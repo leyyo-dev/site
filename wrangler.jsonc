@@ -1,0 +1,11 @@
+// Cloudflare Workers: the site is published as the static assets of the Worker "leyyo-site".
+// The name must match the project in the Cloudflare dashboard (Workers Builds checks it).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "leyyo-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}
