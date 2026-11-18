@@ -1,0 +1,53 @@
+{
+  "name": "@leyyo/site",
+  "version": "0.1.0",
+  "description": "The website of Leyyo: leyyo.net and docs.leyyo.net, a static site built with Astro and Starlight",
+  "private": true,
+  "keywords": [
+    "leyyo",
+    "site",
+    "typescript",
+    "x-site"
+  ],
+  "homepage": "https://github.com/leyyonet/site#readme",
+  "bugs": {
+    "url": "https://github.com/leyyonet/site/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leyyonet/site.git"
+  },
+  "license": "ISC",
+  "author": {
+    "name": "Mustafa Yelmer"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "check": "npm run x:type && npm run format && npm run build",
+    "fix": "npm run format:fix",
+    "clean": "rimraf dist",
+    "x:type": "astro check",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.1",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/jost": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "rimraf": "^6.1.4",
+    "typescript": "^6.0.3"
+  }
+}

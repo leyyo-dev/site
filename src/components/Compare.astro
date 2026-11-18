@@ -1,0 +1,258 @@
+---
+/**
+ * The comparison cards, NestJS beside leyyo, with the question "What matters most to you?" above
+ * them. A chosen answer shows only the cards of its tag and goes into the address (`#security`).
+ */
+import { Code } from '@astrojs/starlight/components';
+import { CARDS, TAGS } from '../data/cards';
+
+interface Props {
+  /** Only the cards of the landing page. */
+  isLanding?: boolean;
+}
+
+const { isLanding = false } = Astro.props;
+const cards = CARDS.filter((c) => !isLanding || c.isOnLanding);
+const answerOf = Object.fromEntries(TAGS.map((t) => [t.tag, t.answer]));
+---
+
+<section class="ly-compare" data-answers={JSON.stringify(answerOf)}>
+  <div class="ly-ask">
+    <p class="ly-ask-title">What matters most to you?</p>
+    <p class="ly-ask-sub">Pick one; we'll show you the examples for it.</p>
+    <div class="ly-opts">
+      {TAGS.map((t) => (
+        <button type="button" class="ly-opt" data-tag={t.tag}>
+          <b>{t.answer}</b>
+          <span>{t.hint}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <p class="ly-status">
+    <span data-status>All {cards.length} examples</span>
+    <button type="button" class="ly-all" data-all>
+      Show all
+    </button>
+  </p>
+
+  {cards.map((card) => {
+    const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
+    return (
+      <article class="ly-card" id={card.id} data-tags={card.tags.join(' ')}>
+        <p class="ly-tags">
+          {card.tags.map((t) => (
+            <button type="button" class="ly-tag" data-tag={t}>
+              {t}
+            </button>
+          ))}
+        </p>
+        <h3 class="ly-title">{card.title}</h3>
+        <p class="ly-situation">{card.situation}</p>
+        <div class="ly-grid">
+          <p class="ly-side ly-nest">{card.nest.label}</p>
+          <p class="ly-side ly-side-leyyo ly-leyyo">{card.leyyo.label}</p>
+          {Array.from({ length: rows }, (_, i) => {
+            const n = card.nest.files[i];
+            const l = card.leyyo.files[i];
+            return (
+              <>
+                <div class="ly-box ly-nest">
+                  {n && <Code code={n.code} lang={n.lang} title={n.file} />}
+                </div>
+                <div class="ly-box ly-leyyo">
+                  {l && <Code code={l.code} lang={l.lang} title={l.file} />}
+                </div>
+              </>
+            );
+          })}
+          <p class="ly-result ly-bad ly-nest">{card.nest.result}</p>
+          <p class="ly-result ly-good ly-leyyo">{card.leyyo.result}</p>
+        </div>
+      </article>
+    );
+  })}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ly-compare')) {
+    const answers = JSON.parse(root.dataset.answers ?? '{}') as Record<string, string>;
+    const cards = [...root.querySelectorAll<HTMLElement>('.ly-card')];
+    const opts = [...root.querySelectorAll<HTMLElement>('.ly-opt')];
+    const status = root.querySelector<HTMLElement>('[data-status]');
+
+    const show = (tag: string | undefined): void => {
+      let count = 0;
+      for (const card of cards) {
+        const isShown = tag === undefined || (card.dataset.tags ?? '').split(' ').includes(tag);
+        card.hidden = !isShown;
+        if (isShown) count++;
+      }
+      for (const opt of opts) {
+        opt.classList.toggle('is-on', opt.dataset.tag === tag);
+      }
+      if (status) {
+        const label = tag === undefined ? 'All' : `${answers[tag] ?? tag}:`;
+        status.textContent = `${label} ${count} example${count === 1 ? '' : 's'}`;
+      }
+      history.replaceState(null, '', tag === undefined ? location.pathname : `#${tag}`);
+    };
+
+    root.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-tag], [data-all]');
+      if (!target) return;
+      const tag = target.dataset.tag;
+      const isOn = target.classList.contains('ly-opt') && target.classList.contains('is-on');
+      show(tag === undefined || isOn ? undefined : tag);
+    });
+
+    const fromHash = location.hash.slice(1);
+    if (fromHash !== '' && fromHash in answers) show(fromHash);
+  }
+</script>
+
+<style>
+  .ly-ask {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: var(--sl-color-gray-6);
+  }
+  .ly-ask-title {
+    font-size: var(--sl-text-xl);
+    font-weight: 500;
+    margin: 0;
+  }
+  .ly-ask-sub {
+    margin: 0;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .ly-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .ly-opt {
+    text-align: start;
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    cursor: pointer;
+  }
+  .ly-opt b {
+    display: block;
+    font-weight: 500;
+  }
+  .ly-opt span {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-opt.is-on {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    box-shadow: inset 0 0 0 1px var(--sl-color-accent);
+  }
+  .ly-status {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .ly-all {
+    font: inherit;
+    background: none;
+    border: none;
+    color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .ly-card {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .ly-card[hidden] {
+    display: none;
+  }
+  .ly-tags {
+    margin: 0;
+  }
+  .ly-tag {
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    border: none;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    cursor: pointer;
+    margin-inline-end: 0.25rem;
+  }
+  .ly-title {
+    margin: 0.25rem 0 0;
+  }
+  .ly-situation {
+    margin: 0.1rem 0 0.75rem;
+    color: var(--sl-color-gray-3);
+  }
+  .ly-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.4rem 0.75rem;
+    align-items: start;
+  }
+  .ly-grid > * {
+    margin: 0;
+  }
+  .ly-side {
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+  }
+  .ly-side-leyyo {
+    color: var(--sl-color-accent);
+    font-style: italic;
+  }
+  .ly-result {
+    font-size: var(--sl-text-sm);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+  }
+  .ly-bad {
+    background: var(--ly-bad-bg);
+    color: var(--ly-bad-text);
+  }
+  .ly-good {
+    background: var(--ly-good-bg);
+    color: var(--ly-good-text);
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  @media (max-width: 50rem) {
+    /* One column: NestJS's label, files and result first, then leyyo's. */
+    .ly-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ly-nest {
+      order: 1;
+    }
+    .ly-leyyo {
+      order: 2;
+    }
+    .ly-box:empty {
+      display: none;
+    }
+    .ly-side-leyyo {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

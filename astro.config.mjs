@@ -1,0 +1,41 @@
+// @ts-check
+import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://leyyo.net',
+  integrations: [
+    starlight({
+      title: 'leyyo',
+      description:
+        'Thin core, growing edges… until your perfect fit. A TypeScript platform for Node.js services.',
+      logo: {
+        light: './src/assets/leyyo-logo-light.svg',
+        dark: './src/assets/leyyo-logo-dark.svg',
+        replacesTitle: true,
+      },
+      favicon: '/favicon.svg',
+      expressiveCode: { defaultProps: { wrap: true } },
+      head: [
+        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+      ],
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyonet' }],
+      editLink: { baseUrl: 'https://github.com/leyyonet/site/edit/main/' },
+      customCss: [
+        '@fontsource/jost/400.css',
+        '@fontsource/jost/500.css',
+        '@fontsource/jost/500-italic.css',
+        '@fontsource/jetbrains-mono/400.css',
+        './src/styles/brand.css',
+      ],
+      sidebar: [
+        {
+          label: 'Start here',
+          items: [{ label: 'Getting started', slug: 'guides/getting-started' }],
+        },
+        { label: 'Compare', items: [{ label: 'Side by side with NestJS', slug: 'vs-nestjs' }] },
+      ],
+    }),
+  ],
+});
