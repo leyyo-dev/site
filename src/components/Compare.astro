@@ -13,7 +13,9 @@ interface Props {
 
 const { isLanding = false } = Astro.props;
 const cards = CARDS.filter((c) => !isLanding || c.isOnLanding);
-const answerOf = Object.fromEntries(TAGS.map((t) => [t.tag, t.answer]));
+// Only the answers that have cards on this page: an answer never leads to "0 examples".
+const tags = TAGS.filter((t) => cards.some((c) => c.tags.includes(t.tag)));
+const answerOf = Object.fromEntries(tags.map((t) => [t.tag, t.answer]));
 ---
 
 <section class="ly-compare" data-answers={JSON.stringify(answerOf)}>
@@ -21,7 +23,7 @@ const answerOf = Object.fromEntries(TAGS.map((t) => [t.tag, t.answer]));
     <p class="ly-ask-title">What matters most to you?</p>
     <p class="ly-ask-sub">Pick one; we'll show you the examples for it.</p>
     <div class="ly-opts">
-      {TAGS.map((t) => (
+      {tags.map((t) => (
         <button type="button" class="ly-opt" data-tag={t.tag}>
           <b>{t.answer}</b>
           <span>{t.hint}</span>
@@ -51,7 +53,10 @@ const answerOf = Object.fromEntries(TAGS.map((t) => [t.tag, t.answer]));
         <h3 class="ly-title">{card.title}</h3>
         <p class="ly-situation">{card.situation}</p>
         <div class="ly-grid">
-          <p class="ly-side ly-nest">{card.nest.label}</p>
+          <p class="ly-side ly-nest">
+            {card.nest.label}{' '}
+            <span class="ly-version">checked against NestJS {card.nestVersion}</span>
+          </p>
           <p class="ly-side ly-side-leyyo ly-leyyo">{card.leyyo.label}</p>
           {Array.from({ length: rows }, (_, i) => {
             const n = card.nest.files[i];
@@ -215,6 +220,11 @@ const answerOf = Object.fromEntries(TAGS.map((t) => [t.tag, t.answer]));
   .ly-side {
     font-size: var(--sl-text-sm);
     font-weight: 500;
+  }
+  .ly-version {
+    font-weight: 400;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
   }
   .ly-side-leyyo {
     color: var(--sl-color-accent);

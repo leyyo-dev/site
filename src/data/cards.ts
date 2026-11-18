@@ -9,7 +9,7 @@ export const TAGS = [
   { tag: 'security', answer: 'Safe by default', hint: 'Nothing leaks by accident' },
   { tag: 'observability', answer: 'See production', hint: 'Logs, traces and ids that join' },
   { tag: 'portability', answer: 'Run anywhere', hint: 'Express, Fastify, Lambda…' },
-  { tag: 'cold-start', answer: 'Fast cold starts', hint: "Load only what's used" },
+  { tag: 'cold-start', answer: 'Lean start', hint: "Load only what's used" },
   {
     tag: 'standardization',
     answer: 'One way for every team',
@@ -42,121 +42,29 @@ export interface Card {
   readonly situation: string;
   readonly tags: readonly CardTag[];
   readonly isOnLanding: boolean;
+  /**
+   * The NestJS release the NestJS side was checked against (`12.5`); every card says it, so a
+   * reader knows what was compared.
+   */
+  readonly nestVersion: string;
   readonly nest: CardSide;
   readonly leyyo: CardSide;
 }
 
 export const CARDS: readonly Card[] = [
-  {
-    id: 'entity-api',
-    title: 'A full API from one entity',
-    situation: 'List, filter, sort and page orders, safe for input from the browser.',
-    tags: ['standardization', 'short-code', 'security'],
-    isOnLanding: true,
-    nest: {
-      label: 'NestJS',
-      files: [
-        {
-          file: 'order-filter.dto.ts',
-          lang: 'ts',
-          code: `class PageQueryDto {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100)
-  limit = 20;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(0)
-  offset = 0;
-}
-
-class FilterCondition {
-  @IsIn(['status', 'total']) name: string;
-  @IsIn(['eq', 'in', 'gt', 'lt']) op: string;
-  @IsOptional() @IsArray() values?: unknown[];
-}
-
-class OrderFilterDto {
-  @IsOptional() @ValidateNested({ each: true })
-  @Type(() => FilterCondition)
-  where?: FilterCondition[];
-}
-// + Page<T>, an ApiPage() decorator for Swagger,
-//   a query branch per operator, the controller`,
-        },
-      ],
-      result: '?limit=500 → 400. Forget one @Type and where is not checked at all.',
-    },
-    leyyo: {
-      label: 'leyyo',
-      files: [
-        {
-          file: 'order.ts',
-          lang: 'ts',
-          code: `@Entity('com.acme.orders.Order')
-@Infer()
-class Order {
-  @Filterable()
-  status!: OrderStatus;
-
-  @Filterable() @Sortable()
-  total!: Integer;
-}
-
-@HttpApi('/orders')
-export class OrderApi extends EntityApi(Order) {}
-
-@Controller()
-export class OrderController extends EntityController(OrderApi, Order) {}`,
-        },
-      ],
-      result:
-        'Zero handler code. limit is corrected to 100; a field or operator not allowed is a 422.',
-    },
-  },
-  {
-    id: 'output-whitelist',
-    title: 'Output is a whitelist',
-    situation:
-      'Next month someone adds resetToken to the users table. What does GET /users/42 send?',
-    tags: ['security'],
-    isOnLanding: true,
-    nest: {
-      label: 'NestJS',
-      files: [
-        {
-          file: 'user.entity.ts',
-          lang: 'ts',
-          code: `class UserEntity {
-  id: string;
-  email: string;
-  @Exclude() passwordHash: string;
-  resetToken: string; // new
-}`,
-        },
-        { file: 'answer', lang: 'json', code: `{ "id": "42", "email": "…", "resetToken": "…" }` },
-      ],
-      result:
-        'A list of what to hide: a new field leaks; a plain object (Prisma) leaks every column.',
-    },
-    leyyo: {
-      label: 'leyyo',
-      files: [
-        {
-          file: 'user.dto.ts',
-          lang: 'ts',
-          code: `interface UserDto {
-  id: string;
-  email: Email;
-}`,
-        },
-        { file: 'answer', lang: 'json', code: `{ "id": "42", "email": "…" }` },
-      ],
-      result: 'A list of what to send: nothing new leaves.',
-    },
-  },
+  // 'A full API from one entity' (cards 3 and 4 of common-mono docs/site-home.md) was taken out on
+  // 2026-11-19: card 4 waits for its recheck against NestJS 12.5. Only cards checked against 12.5
+  // are shown.
+  // 'Output is a whitelist' was taken out on 2026-11-19: NestJS 12's
+  // StandardSchemaSerializerInterceptor checks the output against a schema. Rewrite it for that
+  // path (common-mono docs/site-home.md, card 1) before it comes back.
   {
     id: 'pii',
     title: 'Personal data, marked once, safe everywhere',
     situation: 'The same user in a log line, an error and a value logged on its own.',
     tags: ['security', 'short-code'],
     isOnLanding: true,
+    nestVersion: '12.5',
     nest: {
       label: 'NestJS + nestjs-pino',
       files: [
@@ -205,6 +113,7 @@ lookup=[Redacted]`,
     situation: 'Orders calls billing over HTTP and publishes an event; mail consumes it and fails.',
     tags: ['observability', 'short-code'],
     isOnLanding: true,
+    nestVersion: '12.5',
     nest: {
       label: 'NestJS + nestjs-cls',
       files: [
@@ -264,6 +173,7 @@ mail     cid=7f3a`,
     situation: 'The same routes as an AWS Lambda function.',
     tags: ['portability', 'cold-start', 'short-code'],
     isOnLanding: true,
+    nestVersion: '12.5',
     nest: {
       label: 'NestJS + serverless-express',
       files: [
@@ -308,6 +218,7 @@ export const handler = AwsLambdaProvider.handler();`,
     situation: 'The same entity after tsc: what Node.js loads with it.',
     tags: ['modernity', 'cold-start'],
     isOnLanding: true,
+    nestVersion: '12.5',
     nest: {
       label: 'NestJS',
       files: [
