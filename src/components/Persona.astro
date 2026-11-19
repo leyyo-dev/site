@@ -1,0 +1,100 @@
+---
+/**
+ * The landing page's question "Who are you?": a choice shows a sentence, its next steps and the
+ * cards of its tags, and goes into the address (`/?for=serverless`).
+ */
+import { CARDS } from '../data/cards';
+import { PERSONAS } from '../data/personas';
+import CardView from './Card.astro';
+
+const cards = CARDS.filter((c) => c.isOnLanding);
+// Only personas that have cards here, so a choice never leads to an empty list.
+const personas = PERSONAS.filter((p) => cards.some((c) => c.tags.some((t) => p.tags.includes(t))));
+const tagsOf = Object.fromEntries(personas.map((p) => [p.id, p.tags]));
+---
+
+<section class="ly-compare ly-personas" data-tags-of={JSON.stringify(tagsOf)}>
+  <div class="ly-persona">
+    <p class="ly-ask-title">Who are you?</p>
+    <p class="ly-ask-sub">Pick the one closest to you; we'll show you where to start.</p>
+    <div class="ly-opts">
+      {personas.map((p) => (
+        <button type="button" class="ly-opt" data-persona={p.id}>
+          <b>{p.answer}</b>
+          <span>{p.hint}</span>
+        </button>
+      ))}
+    </div>
+    {personas.map((p) => (
+      <div class="ly-path" data-path={p.id} hidden>
+        <p>{p.pitch}</p>
+        <ul>
+          {p.links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <p class="ly-status">
+    <span data-status>All {cards.length} examples</span>
+    <button type="button" class="ly-all" data-all>
+      Show all
+    </button>
+  </p>
+
+  {cards.map((card) => (
+    <CardView card={card} />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ly-personas')) {
+    const tagsOf = JSON.parse(root.dataset.tagsOf ?? '{}') as Record<string, string[]>;
+    const cards = [...root.querySelectorAll<HTMLElement>('.ly-card')];
+    const opts = [...root.querySelectorAll<HTMLElement>('.ly-opt')];
+    const paths = [...root.querySelectorAll<HTMLElement>('.ly-path')];
+    const status = root.querySelector<HTMLElement>('[data-status]');
+
+    const show = (persona: string | undefined): void => {
+      const tags = persona === undefined ? undefined : (tagsOf[persona] ?? []);
+      let count = 0;
+      for (const card of cards) {
+        const own = (card.dataset.tags ?? '').split(' ');
+        const isShown = tags === undefined || own.some((t) => tags.includes(t));
+        card.hidden = !isShown;
+        if (isShown) count++;
+      }
+      for (const opt of opts) opt.classList.toggle('is-on', opt.dataset.persona === persona);
+      for (const path of paths) path.hidden = path.dataset.path !== persona;
+      if (status) {
+        status.textContent = `${persona === undefined ? 'All' : 'For you:'} ${count} example${count === 1 ? '' : 's'}`;
+      }
+      const url = new URL(location.href);
+      if (persona === undefined) url.searchParams.delete('for');
+      else url.searchParams.set('for', persona);
+      history.replaceState(null, '', url);
+    };
+
+    root.addEventListener('click', (e) => {
+      // A tag of a card opens the comparison page on that tag.
+      const tag = (e.target as HTMLElement).closest<HTMLElement>('.ly-tag')?.dataset.tag;
+      if (tag !== undefined) {
+        location.href = `/vs-nestjs/#${tag}`;
+        return;
+      }
+      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-persona], [data-all]');
+      if (!target) return;
+      const persona = target.dataset.persona;
+      show(persona === undefined || target.classList.contains('is-on') ? undefined : persona);
+    });
+
+    const fromUrl = new URL(location.href).searchParams.get('for');
+    if (fromUrl !== null && fromUrl in tagsOf) show(fromUrl);
+  }
+</script>

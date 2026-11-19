@@ -1,0 +1,46 @@
+---
+/** One comparison card: NestJS beside leyyo, one box per file, a result line under each side. */
+import { Code } from '@astrojs/starlight/components';
+import type { Card } from '../data/cards';
+
+interface Props {
+  card: Card;
+}
+
+const { card } = Astro.props;
+const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
+---
+
+<article class="ly-card" id={card.id} data-tags={card.tags.join(' ')}>
+  <p class="ly-tags">
+    {card.tags.map((t) => (
+      <button type="button" class="ly-tag" data-tag={t}>
+        {t}
+      </button>
+    ))}
+  </p>
+  <h3 class="ly-title">{card.title}</h3>
+  <p class="ly-situation">{card.situation}</p>
+  <div class="ly-grid">
+    <p class="ly-side ly-nest">
+      {card.nest.label} <span class="ly-version">checked against NestJS {card.nestVersion}</span>
+    </p>
+    <p class="ly-side ly-side-leyyo ly-leyyo">{card.leyyo.label}</p>
+    {Array.from({ length: rows }, (_, i) => {
+      const n = card.nest.files[i];
+      const l = card.leyyo.files[i];
+      return (
+        <>
+          <div class="ly-box ly-nest">
+            {n && <Code code={n.code} lang={n.lang} title={n.file} />}
+          </div>
+          <div class="ly-box ly-leyyo">
+            {l && <Code code={l.code} lang={l.lang} title={l.file} />}
+          </div>
+        </>
+      );
+    })}
+    <p class="ly-result ly-bad ly-nest">{card.nest.result}</p>
+    <p class="ly-result ly-good ly-leyyo">{card.leyyo.result}</p>
+  </div>
+</article>

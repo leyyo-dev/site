@@ -251,4 +251,74 @@ import { Entity, Filterable, Sortable } from '@leyyo/entity';
       result: 'Standard TC39 decorators; the types are found by name at first use.',
     },
   },
+  {
+    // Card 44 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-19. Nest has
+    // no relation layer: its best form is the ORM's join with select and a batched call by hand.
+    id: 'relations',
+    title: 'Relations without joins, N+1 or stale names',
+    situation:
+      '100 order lines with their bike model and branch; the models live in another service.',
+    tags: ['standardization', 'short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + TypeORM + @nestjs/axios',
+      files: [
+        {
+          file: 'order-line.service.ts',
+          lang: 'ts',
+          code: `const lines = await this.lines.find({
+  relations: { branch: true },
+  select: { id: true, quantity: true, modelId: true, branch: { id: true, name: true } },
+  take: 100,
+});
+const ids = [...new Set(lines.map((l) => l.modelId))];
+const { data } = await firstValueFrom(
+  this.http.post<ModelPairDto[]>(\`\${CATALOG_URL}/models/pairs\`, { ids }),
+);
+const byId = new Map(data.map((m) => [m.id, m]));
+return lines.map(({ modelId, ...l }) => ({ ...l, model: byId.get(modelId) }));`,
+        },
+        {
+          file: 'catalog: models.controller.ts',
+          lang: 'ts',
+          code: `@Post('pairs')
+pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
+  return this.models.find({ where: { id: In(ids) }, select: { id: true, name: true } });
+}
+// IdsDto and ModelPairDto: by hand, in both services`,
+        },
+      ],
+      result:
+        'A join for the branch, a route, two DTOs and a merge for the model, per relation. A model that is gone: model: undefined.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order-line.ts',
+          lang: 'ts',
+          code: `@Entity('com.velo.sales.OrderLine')
+class OrderLine {
+  @Field('object') @Relation(() => BikeModel) model!: { id: string };
+  @Field('object') @Relation(() => Branch) branch!: { id: string };
+  @Field('integer') quantity!: number;
+}
+
+// main.ts, once: the catalog's own entity, through its @Remote
+pairSources.remote(BikeModel, inject(BikeModelRemote));`,
+        },
+        {
+          file: 'order-line.service.ts',
+          lang: 'ts',
+          code: `const views = await lines.views(docs);
+// [{ model: { id: 'corvelli-rondine', name: 'Rondine' },
+//    branch: { id: 'velo-istanbul', name: 'Velo Kadıköy' }, quantity: 2 }, ...]
+// a model that is gone: { id: 'corvelli-gheppio', name: '?corvelli-gheppio' }`,
+        },
+      ],
+      result:
+        'Only ids are stored; one read per target for the whole list. Names are never stale, the pair routes are made.',
+    },
+  },
 ];

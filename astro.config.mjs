@@ -28,6 +28,7 @@ export default defineConfig({
         '@fontsource/jost/500-italic.css',
         '@fontsource/jetbrains-mono/400.css',
         './src/styles/brand.css',
+        './src/styles/compare.css',
       ],
       sidebar: [
         {
