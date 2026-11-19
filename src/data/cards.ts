@@ -52,12 +52,8 @@ export interface Card {
 }
 
 export const CARDS: readonly Card[] = [
-  // 'A full API from one entity' (cards 3 and 4 of common-mono docs/site-home.md) was taken out on
-  // 2026-11-19: card 4 waits for its recheck against NestJS 12.5. Only cards checked against 12.5
-  // are shown.
-  // 'Output is a whitelist' was taken out on 2026-11-19: NestJS 12's
-  // StandardSchemaSerializerInterceptor checks the output against a schema. Rewrite it for that
-  // path (common-mono docs/site-home.md, card 1) before it comes back.
+  // 'Output is a whitelist' (card 1) was dropped on 2026-11-20: NestJS 12's
+  // StandardSchemaSerializerInterceptor with a zod or Valibot schema strips undeclared fields too.
   {
     id: 'pii',
     title: 'Personal data, marked once, safe everywhere',
@@ -168,6 +164,76 @@ mail     cid=7f3a`,
     },
   },
   {
+    // Card 44 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-19. Nest has
+    // no relation layer: its best form is the ORM's join with select and a batched call by hand.
+    id: 'relations',
+    title: 'Relations without joins, N+1 or stale names',
+    situation:
+      '100 order lines with their bike model and branch; the models live in another service.',
+    tags: ['standardization', 'short-code'],
+    isOnLanding: true,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + TypeORM + @nestjs/axios',
+      files: [
+        {
+          file: 'order-line.service.ts',
+          lang: 'ts',
+          code: `const lines = await this.lines.find({
+  relations: { branch: true },
+  select: { id: true, quantity: true, modelId: true, branch: { id: true, name: true } },
+  take: 100,
+});
+const ids = [...new Set(lines.map((l) => l.modelId))];
+const { data } = await firstValueFrom(
+  this.http.post<ModelPairDto[]>(\`\${CATALOG_URL}/models/pairs\`, { ids }),
+);
+const byId = new Map(data.map((m) => [m.id, m]));
+return lines.map(({ modelId, ...l }) => ({ ...l, model: byId.get(modelId) }));`,
+        },
+        {
+          file: 'catalog: models.controller.ts',
+          lang: 'ts',
+          code: `@Post('pairs')
+pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
+  return this.models.find({ where: { id: In(ids) }, select: { id: true, name: true } });
+}
+// IdsDto and ModelPairDto: by hand, in both services`,
+        },
+      ],
+      result:
+        'A join for the branch, a route, two DTOs and a merge for the model, per relation. A model that is gone: model: undefined.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order-line.ts',
+          lang: 'ts',
+          code: `@Entity('com.velo.sales.OrderLine')
+class OrderLine {
+  @Field('object') @Relation(() => BikeModel) model!: { id: string };
+  @Field('object') @Relation(() => Branch) branch!: { id: string };
+  @Field('leyyo.core.Integer') quantity!: number;
+}
+
+// main.ts, once: the catalog's own entity, through its @Remote
+pairSources.remote(BikeModel, inject(BikeModelRemote));`,
+        },
+        {
+          file: 'order-line.service.ts',
+          lang: 'ts',
+          code: `const views = await lines.views(docs);
+// [{ model: { id: 'corvelli-rondine', name: 'Rondine' },
+//    branch: { id: 'velo-istanbul', name: 'Velo Kadıköy' }, quantity: 2 }, ...]
+// a model that is gone: { id: 'corvelli-gheppio', name: '?corvelli-gheppio' }`,
+        },
+      ],
+      result:
+        'Only ids are stored; one read per target for the whole list. Names are never stale, the pair routes are made.',
+    },
+  },
+  {
     id: 'serverless',
     title: 'Serverless without a wrapper',
     situation: 'The same routes as an AWS Lambda function.',
@@ -252,73 +318,1059 @@ import { Entity, Filterable, Sortable } from '@leyyo/entity';
     },
   },
   {
-    // Card 44 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-19. Nest has
-    // no relation layer: its best form is the ORM's join with select and a batched call by hand.
-    id: 'relations',
-    title: 'Relations without joins, N+1 or stale names',
+    // Cards 3 and 4 of common-mono docs/site-home.md, merged; checked against NestJS 12.5 on
+    // 2026-11-20 (nestjs-paginate 16, TypeORM 1.1). Nest has no CRUD layer: its best form is
+    // nestjs-paginate for the list and `nest g resource` for the rest.
+    id: 'entity-api',
+    title: 'A full API from one entity',
     situation:
-      '100 order lines with their bike model and branch; the models live in another service.',
-    tags: ['standardization', 'short-code'],
+      'Orders: a list with filters, sort and paging, plus create, read, update and delete.',
+    tags: ['short-code', 'standardization', 'portability'],
     isOnLanding: false,
     nestVersion: '12.5',
     nest: {
-      label: 'NestJS + TypeORM + @nestjs/axios',
+      label: 'NestJS + nestjs-paginate + TypeORM',
       files: [
         {
-          file: 'order-line.service.ts',
+          file: 'order.entity.ts',
           lang: 'ts',
-          code: `const lines = await this.lines.find({
-  relations: { branch: true },
-  select: { id: true, quantity: true, modelId: true, branch: { id: true, name: true } },
-  take: 100,
-});
-const ids = [...new Set(lines.map((l) => l.modelId))];
-const { data } = await firstValueFrom(
-  this.http.post<ModelPairDto[]>(\`\${CATALOG_URL}/models/pairs\`, { ids }),
-);
-const byId = new Map(data.map((m) => [m.id, m]));
-return lines.map(({ modelId, ...l }) => ({ ...l, model: byId.get(modelId) }));`,
+          code: `@Entity()
+export class Order {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column() status: string;
+  @Column('int') total: number;
+  @Column() note: string;
+}`,
         },
         {
-          file: 'catalog: models.controller.ts',
+          file: 'orders.controller.ts',
           lang: 'ts',
-          code: `@Post('pairs')
-pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
-  return this.models.find({ where: { id: In(ids) }, select: { id: true, name: true } });
-}
-// IdsDto and ModelPairDto: by hand, in both services`,
+          code: `const LIST: PaginateConfig<Order> = {
+  sortableColumns: ['id', 'total'],
+  filterableColumns: {
+    status: [FilterOperator.EQ, FilterOperator.IN],
+    total: [FilterOperator.GT, FilterOperator.LT],
+  },
+  maxLimit: 100,
+  throwOnInvalidFilter: true,
+};
+
+@Controller('orders')
+export class OrdersController {
+  constructor(@InjectRepository(Order) private readonly orders: Repository<Order>) {}
+
+  @Get()
+  @PaginatedSwaggerDocs(Order, LIST)
+  list(@Paginate() query: PaginateQuery): Promise<Paginated<Order>> {
+    return paginate(query, this.orders, LIST);
+  }
+  // create, findOne, update, remove, two DTOs and a service: by hand
+}`,
         },
       ],
       result:
-        'A join for the branch, a route, two DTOs and a merge for the model, per relation. A model that is gone: model: undefined.',
+        'A config per list: ?limit=500 → 100, an unlisted filter → 400. The other routes are yours; SQL through TypeORM only.',
     },
     leyyo: {
       label: 'leyyo',
       files: [
         {
-          file: 'order-line.ts',
+          file: 'order.ts',
           lang: 'ts',
-          code: `@Entity('com.velo.sales.OrderLine')
-class OrderLine {
-  @Field('object') @Relation(() => BikeModel) model!: { id: string };
-  @Field('object') @Relation(() => Branch) branch!: { id: string };
-  @Field('integer') quantity!: number;
+          code: `@Entity('com.velo.sales.Order')
+export class Order {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable() status!: string;
+  @Field('leyyo.core.Integer') @Filterable() @Sortable() total!: number;
+  @Field('leyyo.core.PlainText') note!: string;
 }
 
-// main.ts, once: the catalog's own entity, through its @Remote
-pairSources.remote(BikeModel, inject(BikeModelRemote));`,
+export class OrderRepo extends Repo<Order> {
+  constructor() {
+    super(Order, { collection: 'orders' });
+  }
+}`,
         },
         {
-          file: 'order-line.service.ts',
+          file: 'order.controller.ts',
           lang: 'ts',
-          code: `const views = await lines.views(docs);
-// [{ model: { id: 'corvelli-rondine', name: 'Rondine' },
-//    branch: { id: 'velo-istanbul', name: 'Velo Kadıköy' }, quantity: 2 }, ...]
-// a model that is gone: { id: 'corvelli-gheppio', name: '?corvelli-gheppio' }`,
+          code: `@HttpApi('/orders')
+export class OrderApi extends EntityApi(Order) {}
+
+@Controller()
+export class OrderController extends EntityController(OrderApi, Order) {}
+// ?limit=500 → 100; filter by note → 422 FilterFieldError`,
         },
       ],
       result:
-        'Only ids are stored; one read per target for the whole list. Names are never stale, the pair routes are made.',
+        'List, filter, report, one, create, replace, patch, remove, clone and pairs, as { items, pagination }, on SQL, MongoDB, Couchbase and more.',
+    },
+  },
+  {
+    // Card 7 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'time-limits',
+    title: 'Time limits built in',
+    situation: 'A report may run for 3 seconds at most.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'timeout.interceptor.ts',
+          lang: 'ts',
+          code: `export const Timeout = Reflector.createDecorator<number>();
+
+@Injectable()
+export class TimeoutInterceptor implements NestInterceptor {
+  constructor(private reflector: Reflector) {}
+  intercept(context: ExecutionContext, next: CallHandler) {
+    const ms = this.reflector.get(Timeout, context.getHandler()) ?? 5000;
+    return next.handle().pipe(
+      timeout(ms),
+      catchError((e) =>
+        throwError(() => (e instanceof TimeoutError ? new RequestTimeoutException() : e)),
+      ),
+    );
+  }
+}`,
+        },
+        {
+          file: 'report.controller.ts',
+          lang: 'ts',
+          code: `@Controller('reports')
+@UseInterceptors(TimeoutInterceptor)
+export class ReportController {
+  @Get()
+  @Timeout(3000)
+  report() { ... }
+}`,
+        },
+      ],
+      result: 'An interceptor and a decorator of your own; the docs’ version answers 408.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'report.controller.ts',
+          lang: 'ts',
+          code: `@Controller({ path: '/reports' })
+export class ReportController {
+  @Get()
+  @Timeout(3_000)
+  report() { ... }
+}`,
+        },
+      ],
+      result: 'Built in, on every transport; a call over its limit answers 504.',
+    },
+  },
+  {
+    // Card 8 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'own-instance',
+    title: 'Bring your own instance',
+    situation: 'A knex pool and an AWS S3Client, injected as they are, closed at shutdown.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'database.module.ts',
+          lang: 'ts',
+          code: `export const KNEX = 'KNEX_CONNECTION';
+
+@Global()
+@Module({
+  providers: [
+    {
+      provide: KNEX,
+      useFactory: (c: ConfigService) => knex({ client: 'pg', connection: c.get('DB_URL') }),
+      inject: [ConfigService],
+    },
+    { provide: S3Client, useFactory: () => new S3Client({ region: 'eu-central-1' }) },
+  ],
+  exports: [KNEX, S3Client],
+})
+export class DatabaseModule implements OnModuleDestroy {
+  constructor(@Inject(KNEX) private db: Knex) {}
+  onModuleDestroy() {
+    return this.db.destroy();
+  }
+}`,
+        },
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `@Module({ imports: [DatabaseModule, OrdersModule] })
+export class AppModule {}`,
+        },
+        {
+          file: 'order.repo.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrderRepo {
+  constructor(
+    @Inject(KNEX) private db: Knex,
+    private s3: S3Client,
+  ) {}
+}`,
+        },
+      ],
+      result:
+        'A module to wire; the token has no type, so @Inject(KNEX) private db: Redis compiles.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'db.ts',
+          lang: 'ts',
+          code: `export const KNEX = token<Knex>('velo.orders.Knex');
+
+container.provide(KNEX, {
+  useFactory: () => knex({ client: 'pg', connection: config.get(DbConfig).url }),
+});
+container.provide(S3Client, { useValue: new S3Client({ region: 'eu-central-1' }) });
+
+@Injectable()
+class KnexPool {
+  @Inject(KNEX) accessor db!: Knex;
+  @OnShutdown() close() {
+    return this.db.destroy();
+  }
+}`,
+        },
+        {
+          file: 'order.repo.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrderRepo {
+  @Inject(KNEX) accessor db!: Knex;
+  @Inject(S3Client) accessor s3!: S3Client;
+}`,
+        },
+      ],
+      result: 'No module; the token is typed, so a wrong type does not compile.',
+    },
+  },
+  {
+    // Card 9 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'no-modules',
+    title: 'No modules to wire',
+    situation: 'Orders and payments need each other.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'orders.module.ts',
+          lang: 'ts',
+          code: `@Module({
+  imports: [forwardRef(() => PaymentsModule)],
+  providers: [OrderService],
+  exports: [OrderService],
+})
+export class OrdersModule {}`,
+        },
+        {
+          file: 'payments.module.ts',
+          lang: 'ts',
+          code: `@Module({
+  imports: [forwardRef(() => OrdersModule)],
+  providers: [PaymentService],
+  exports: [PaymentService],
+})
+export class PaymentsModule {}`,
+        },
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrderService {
+  constructor(@Inject(forwardRef(() => PaymentService)) private payments: PaymentService) {}
+}`,
+        },
+        {
+          file: 'payment.service.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class PaymentService {
+  constructor(@Inject(forwardRef(() => OrderService)) private orders: OrderService) {}
+}`,
+        },
+      ],
+      result:
+        'Two modules and four forwardRefs; ESM projects add a wrapper type on both constructors.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrderService {
+  @Inject(PaymentService) accessor payments!: PaymentService;
+}`,
+        },
+        {
+          file: 'payment.service.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class PaymentService {
+  @Inject(lazyRef(() => OrderService)) accessor orders!: OrderService;
+}`,
+        },
+      ],
+      result: 'No modules; accessors resolve on first read, one lazyRef closes the import cycle.',
+    },
+  },
+  {
+    // Card 14 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'error-language',
+    title: "Errors in the caller's language",
+    situation: 'A Turkish user hits a locked order, through a broker hop.',
+    tags: ['standardization', 'short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + nestjs-i18n',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `throw new ConflictException(
+  I18nContext.current()!.t('errors.ORDER_LOCKED', { args: { orderId } }),
+);`,
+        },
+        {
+          file: 'i18n/tr/errors.json',
+          lang: 'json',
+          code: `{ "ORDER_LOCKED": "{orderId} numaralı sipariş kilitli" }`,
+        },
+      ],
+      result: 'A key per throw, fixed where thrown; the language to the next hop is your own code.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order-locked.error.ts',
+          lang: 'ts',
+          code: `@Fqn(FQN)
+@ErrorDef({ message: 'Order {{orderId}} is locked' })
+export class OrderLockedError extends ConflictError {}`,
+        },
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `throw new OrderLockedError({ orderId });`,
+        },
+        {
+          file: 'assets/i18n/tr.json',
+          lang: 'json',
+          code: `{ "velo.orders.error": { "OrderLockedError": "{{orderId}} numaralı sipariş kilitli" } }`,
+        },
+      ],
+      result:
+        'The class is the key; the language rides every hop, the text is picked where it’s answered.',
+    },
+  },
+  {
+    // Card 27 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Nest's
+    // best form is the official @nestjs/outbox (0.1.4).
+    id: 'outbox',
+    title: 'No write without its event',
+    situation: 'An order is saved and its event must reach Kafka, never one without the other.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/outbox + TypeORM',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `await this.dataSource.transaction(async (m) => {
+  await m.save(order);
+  await this.outbox.add(m, { topic: 'orders.order-created', key: order.id, payload: order });
+});`,
+        },
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `OutboxModule.forRoot({ transports: { kafka: ClientProxyTransport('KAFKA') } }),
+{
+  provide: PostgresOutboxStore,
+  inject: [DataSource, OutboxStorage],
+  useFactory: (ds: DataSource, storage: OutboxStorage) =>
+    new PostgresOutboxStore({ executor: fromTypeOrm(ds) }, storage),
+},`,
+        },
+      ],
+      result:
+        'An official outbox with leases, order per key and retries; every write adds its event in a transaction of its own, on PostgreSQL or MySQL.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `await orders.insert(order); // velo.orders.order.record-created, in the record's transaction`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));`,
+        },
+      ],
+      result:
+        "The repository writes every lifecycle event in the write's transaction, on any entity store with transactions: SQL or documents.",
+    },
+  },
+  {
+    // Card 28 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 (run:
+    // store 80, cache 90 after a read that outlived an update).
+    id: 'cache-aside',
+    title: "A cache that can't lie",
+    situation: 'A bike model is read through Redis while another request updates it.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/cache-manager',
+      files: [
+        {
+          file: 'bike-model.service.ts',
+          lang: 'ts',
+          code: `find(id: string) {
+  return this.cache
+    .wrap(
+      \`bike-model:\${id}\`,
+      async () => (await this.repo.findOneBy({ id })) ?? NOT_FOUND,
+      (v) => (v === NOT_FOUND ? 300_000 : 600_000),
+    )
+    .then((m) => (m === NOT_FOUND ? undefined : m));
+}
+
+async update(id: string, d: BikeModelPatch) {
+  await this.repo.update(id, d);
+  await this.cache.del(\`bike-model:\${id}\`);
+}`,
+        },
+      ],
+      result:
+        'Joined loads and cached misses, by hand per service; a read that outlives an update puts the old model back for 10 minutes.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'bike-model.repo.ts',
+          lang: 'ts',
+          code: `@Injectable()
+class BikeModelRepo extends Repo<BikeModel> {
+  constructor() {
+    super(BikeModel, { collection: 'bike_models', cache: 'main' });
+  }
+}
+// models.find(id), models.update(id, changes): the cache is read and cleared inside`,
+        },
+      ],
+      result:
+        'Misses cached, one store read per key, writes guarded by revision; lost clears replayed, a failing cache is a miss.',
+    },
+  },
+  {
+    // Card 30 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 with
+    // @casl/ability 7.1.3 and @casl/mongoose 9.1.1 (accessibleBy run).
+    id: 'record-rules',
+    title: 'Row rules inside the query',
+    situation:
+      'A branch manager lists only the repair tickets of her branches, and writes only those.',
+    tags: ['security'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + CASL',
+      files: [
+        {
+          file: 'repair-ticket.controller.ts',
+          lang: 'ts',
+          code: `@Get('repair-tickets')
+list(@Req() req: AuthRequest) {
+  const ability = this.abilities.createForUser(req.user);
+  return this.tickets.find(accessibleBy(ability).ofType(RepairTicket));
+}`,
+        },
+        {
+          file: 'casl-ability.factory.ts',
+          lang: 'ts',
+          code: `can('read', RepairTicket, { branchId: { $in: user.branchIds } });
+// Mongoose and Prisma; other stores and the write side by hand`,
+        },
+      ],
+      result:
+        'The rule goes into each query you pass it to, on Mongoose or Prisma; writes check it after a read, by hand.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'repair-ticket.ts',
+          lang: 'ts',
+          code: `@Entity('velo.workshop.RepairTicket')
+class RepairTicket {
+  @Field('leyyo.core.PlainText') @Boundary('branch') branchId!: string;
+}`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `securityEntity.install();
+recordAccess.useSubject(() => iam.subject()); // the caller's branches, from your IAM`,
+        },
+        {
+          file: 'repair-ticket.controller.ts',
+          lang: 'ts',
+          code: `@Get('/repair-tickets')
+@AuthorizeQuery('see')
+list() {
+  return this.tickets.list();
+}`,
+        },
+      ],
+      result:
+        'Every read of the call carries the rule on any entity store; a write out of reach is a 403, a missing filter fails at start.',
+    },
+  },
+  {
+    // Card 32 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 (run:
+    // terminus 12.2 degradedOnFailure answers 200 degraded with the driver's message).
+    id: 'health-checks',
+    title: 'Redis is down. Should every pod leave?',
+    situation: 'The cache of an order service stops answering; the database is fine.',
+    tags: ['observability'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + terminus',
+      files: [
+        {
+          file: 'health.controller.ts',
+          lang: 'ts',
+          code: `@Get('ready')
+@HealthCheck()
+ready() {
+  return this.health.check([
+    () => this.db.pingCheck('database'),
+    () =>
+      this.indicator.check('redis').attempt(() => this.redis.ping())
+        .withTimeout(500).degradedOnFailure(),
+  ]);
+}`,
+        },
+        {
+          file: 'GET /ready: 200',
+          lang: 'json',
+          code: `{ "status": "degraded",
+  "info": { "database": { "responseTime": 0, "status": "up" },
+    "redis": { "message": "connect ECONNREFUSED 127.0.0.1:6379",
+      "responseTime": 0, "status": "degraded" } } }`,
+        },
+      ],
+      result:
+        "Each check by hand; the pod stays, and the driver's error with host and port is in the answer.",
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'health checks',
+          lang: 'ts',
+          code: `// nothing to write: every connection registers its own check, not critical
+// (INFRA_CRITICAL_REQUIRED=true makes the required ones critical)`,
+        },
+        {
+          file: 'GET /infra/ready: 200',
+          lang: 'json',
+          code: `{ "status": "DEGRADED",
+  "components": {
+    "entity-store-main": { "status": "UP", "critical": false, "durationMs": 2.41,
+      "required": true, "usedBy": ["OrderRepo"] },
+    "cache-main": { "status": "DOWN", "critical": false, "durationMs": 1.37,
+      "required": true, "usedBy": ["OrderRepo"] } } }`,
+        },
+      ],
+      result:
+        'Checks come with the connections; the report says what needs each one, errors stay in the log.',
+    },
+  },
+  {
+    // Card 20 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'context-every-call',
+    title: 'A context in every call',
+    situation:
+      'The branch of the caller, read deep in a repository, for calls, events and jobs alike.',
+    tags: ['short-code', 'standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + nestjs-cls',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `ClsModule.forRoot({
+  global: true,
+  interceptor: {
+    mount: true, // HTTP, microservices, gateways
+    setup: (cls, ctx) => cls.set('branchId', branchIdOf(ctx)),
+  },
+});
+// cron, queue jobs, lifecycle hooks: @UseCls({ setup }) on each method`,
+        },
+        {
+          file: 'order.repo.ts',
+          lang: 'ts',
+          code: `constructor(private readonly cls: ClsService<AppStore>) {}
+
+find() {
+  const branchId = this.cls.get('branchId');
+}`,
+        },
+      ],
+      result:
+        'One setup per kind of entry point; a guard that runs before the interceptor sees no context.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'caller.ts',
+          lang: 'ts',
+          code: `export const caller = defineAslRules<CallerFields>('velo.orders.Caller', {
+  branchId: { type: 'leyyo.core.PlainText', setOnce: true },
+});
+
+// in the authentication, on any transport
+caller.set('branchId', 'velo-istanbul');`,
+        },
+        {
+          file: 'order.repo.ts',
+          lang: 'ts',
+          code: `find() {
+  const branchId = caller.branchId;
+}`,
+        },
+      ],
+      result:
+        'Every handler call, job, command and lifecycle stage runs in its own context, from the core.',
+    },
+  },
+  {
+    // Card 21 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'context-field-rules',
+    title: 'Context fields with rules',
+    situation:
+      'The branch of the caller, set once, sent on to the next service; the user name, never.',
+    tags: ['security'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + nestjs-cls',
+      files: [
+        {
+          file: 'cls.store.ts',
+          lang: 'ts',
+          code: `export interface AppStore extends ClsStore {
+  branchId: string;
+  userName: string;
+}
+// set once? setIfUndefined keeps the first silently
+// not logged? a redact path
+// sent on? a header and a reader, by hand`,
+        },
+      ],
+      result: 'The store is typed; once, propagation and masking are code of your own per field.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'caller.ts',
+          lang: 'ts',
+          code: `export const caller = defineAslRules<CallerFields>('velo.orders.Caller', {
+  branchId: { type: 'leyyo.core.PlainText', setOnce: true, propagate: true },
+  userName: { type: 'leyyo.core.PlainText', pii: true },
+});
+
+caller.set('branchId', 'velo-istanbul'); // in the authentication
+caller.branchId; // anywhere in the call`,
+        },
+      ],
+      result:
+        'A second set is refused, branchId rides baggage from trusted callers only, pii never leaves.',
+    },
+  },
+  {
+    // Card 22 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'metrics-traces',
+    title: 'Metrics and traces without code',
+    situation: 'Spans for every handler and request metrics by route, for Prometheus.',
+    tags: ['observability', 'short-code', 'standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + OpenTelemetry SDK',
+      files: [
+        {
+          file: 'tracing.ts',
+          lang: 'ts',
+          code: `const sdk = new NodeSDK({
+  serviceName: 'orders-api',
+  metricReaders: [new PrometheusExporter({ port: 9464 })],
+  instrumentations: [getNodeAutoInstrumentations()],
+});
+sdk.start();`,
+        },
+        {
+          file: ':9464/metrics',
+          lang: 'text',
+          code: `http_server_request_duration_count{http_request_method="GET",
+  http_response_status_code="200",...} 2`,
+        },
+      ],
+      result:
+        'Spans with no interceptor; the request metric has no route and sits on an open port.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `import '@leyyo/app-otel';
+import '@leyyo/app-infra';
+// node --import @leyyo/app-otel/register dist/main.js`,
+        },
+        {
+          file: '/orders-api/infra/metrics',
+          lang: 'text',
+          code: `http_server_requests_total{method="GET",
+  route="/orders-api/orders/:orderId",status="200"} 2`,
+        },
+      ],
+      result: 'A span per handler on every transport; metrics by route template, behind a token.',
+    },
+  },
+  {
+    // Card 34 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'bulk',
+    title: 'Three calls, one round trip',
+    situation: 'A page needs an order, its customer and a new note in one request.',
+    tags: ['security'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'batch.controller.ts',
+          lang: 'ts',
+          code: `@Post('batch')
+async batch(@Body() b: BatchDto) {
+  return {
+    order: await this.orders.find(b.orderId),
+    customer: await this.customers.find(b.customerId),
+    note: await this.orders.addNote(b.orderId, b.text),
+  };
+}`,
+        },
+      ],
+      result:
+        'A route per batch, written by hand; the guards of the real routes are skipped and one failure fails all.',
+    },
+    leyyo: {
+      label: 'leyyo + @leyyo/app-bulk',
+      files: [
+        {
+          file: 'POST /orders-api/bulk',
+          lang: 'json',
+          code: `{
+  "order": { "method": "GET", "path": "/orders/order-7" },
+  "customer": { "method": "GET", "path": "/customers/layla-benali" },
+  "note": { "method": "POST", "path": "/orders/order-7/notes", "body": { "text": "call" } }
+}`,
+        },
+      ],
+      result:
+        'Each entry runs through its real route, guards included, with its own status; one failure fails alone.',
+    },
+  },
+  {
+    // Card 35 of common-mono docs/site-home.md; checked against NestJS 12.5 and @nestjs/cli 12.0.13
+    // on 2026-11-20.
+    id: 'dev',
+    title: 'After npm install, one command to traces',
+    situation: 'A new developer runs the service with its database and sees its traces.',
+    tags: ['short-code', 'observability'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/observe',
+      files: [
+        {
+          file: 'docker-compose.yml',
+          lang: 'yaml',
+          code: `services:
+  postgres:
+    image: postgres:17
+    ports: ['5432:5432']
+    environment:
+      POSTGRES_PASSWORD: secret`,
+        },
+        {
+          file: 'terminal',
+          lang: 'bash',
+          code: `docker compose up -d       # DATABASE_URL copied into .env by hand
+npx @nestjs/observe link   # an account at NestJS Observe, keys into .env
+nest start --watch`,
+        },
+      ],
+      result:
+        'A compose file per repository, values copied by hand; traces go to a hosted service.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'terminal',
+          lang: 'bash',
+          code: `leyyo dev`,
+        },
+      ],
+      result:
+        'Containers for its drivers, the missing .env values and a local trace dashboard at :18888.',
+    },
+  },
+  {
+    // Card 36 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Both
+    // cookie values were produced by running the code.
+    id: 'encrypted-cookies',
+    title: 'Cookies nobody can read, keys that rotate',
+    situation: 'A session id in a cookie, with keys that change without logging anyone out.',
+    tags: ['security', 'short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `NestFactory.create(AppModule, {
+  cookies: { secret: [process.env.COOKIE_SECRET_NEW, process.env.COOKIE_SECRET_OLD] },
+});`,
+        },
+        {
+          file: 'session.controller.ts',
+          lang: 'ts',
+          code: `this.host.httpAdapter.setCookie(res, 'sid', sessionId, { signed: true });`,
+        },
+        {
+          file: 'Set-Cookie',
+          lang: 'text',
+          code: `sid=s%3Au-7f3a9c.e2zorEne2XQoASWEoCdYVt4eF%2FjdjPQ696DI3fAnilc`,
+        },
+      ],
+      result: 'Signed, secrets rotate by hand in the environment; the browser reads u-7f3a9c.',
+    },
+    leyyo: {
+      label: 'leyyo + @leyyo/protect',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `dataProtection.configure({ store: new EntityKeyStore() });`,
+        },
+        {
+          file: 'session.controller.ts',
+          lang: 'ts',
+          code: `cookieJar.setSigned(ctx, 'sid', sessionId);`,
+        },
+        {
+          file: 'Set-Cookie',
+          lang: 'text',
+          code: `sid=p:AQAAAAE-Vc0uo2-1fCkisTMHFwOqvW8KtJT34-WlpyWXeUMR-rst9RlVUn6S4-RF-o4OS0Xj54YpWA`,
+        },
+      ],
+      result:
+        'AES-256-GCM on a key ring every pod shares; keys rotate on their own, old cookies still read.',
+    },
+  },
+  {
+    // Card 38 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'test-data',
+    title: 'Test data that tests what breaks',
+    situation: 'Twenty valid orders for a test, the same on every run.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + fishery + faker',
+      files: [
+        {
+          file: 'orders.factory.ts',
+          lang: 'ts',
+          code: `faker.seed(1);
+export const orders = Factory.define<CreateOrderDto>(() => ({
+  name: faker.commerce.productName().slice(0, 200),
+  iban: faker.finance.iban({ countryCode: 'TR' }),
+  lines: [{ modelId: faker.string.uuid(), quantity: faker.number.int({ min: 1, max: 99 }) }],
+}));
+const list = orders.buildList(20);`,
+        },
+      ],
+      result: 'The rules of the DTO written again; city, currency and time zone not tied together.',
+    },
+    leyyo: {
+      label: 'leyyo + @leyyo/test-velo',
+      files: [
+        {
+          file: 'orders.factory.ts',
+          lang: 'ts',
+          code: `export const orders = defineFactory({ type: CreateOrderDto });
+const list = orders.count(20).make();
+
+const velo = veloFactories.orders.count(20).make();
+// order-1 at velo-montreal in CAD ... JPY 207840, ISK 299850`,
+        },
+      ],
+      result:
+        'Sampled from the DTO itself; Velo brings currencies without cents, +5:45 and many scripts.',
+    },
+  },
+  {
+    // Card 40 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'rules',
+    title: 'One rule, every class that needs it',
+    situation:
+      'User, Car and Order carry a server-set id with their own prefix; Order also a timestamp.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + class-validator + @nestjs/swagger',
+      files: [
+        {
+          file: 'identified.ts',
+          lang: 'ts',
+          code: `function Identified<B extends Ctor>(prefix: string, Base: B = class {} as B) {
+  class IdentifiedDto extends Base {
+    @ApiProperty({ readOnly: true })
+    @IsString()
+    @Matches(new RegExp(\`^\${prefix}\`))
+    id: string;
+  }
+  return IdentifiedDto;
+}
+
+class OrderDto extends Timestamped(Identified('ord_')) { ... }`,
+        },
+      ],
+      result:
+        'A mixin works; readOnly is a Swagger hint, a sent id passes, and nothing names the mixins.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'identified.ts',
+          lang: 'ts',
+          code: `export const Identified = defineRule('com.acme.Identified', (o: { prefix: string }, Base) => {
+  class IdentifiedDto extends Base {
+    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;
+  }
+  return IdentifiedDto;
+});
+
+class OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) { ... }
+
+rulesOf(OrderDto);
+// [{ fqn: 'com.acme.Identified', params: { prefix: 'ord_' } },
+//  { fqn: 'com.acme.Timestamped', params: undefined }]`,
+        },
+      ],
+      result:
+        'Named rules in reading order; a sent id is dropped; rulesOf says what a class is built on.',
+    },
+  },
+  {
+    // Card 42 of common-mono docs/site-home.md; the two-module example was run on NestJS 12.5.1 on
+    // 2026-11-20: Checkout of PricingModule still gets PriceService.
+    id: 'override',
+    title: 'Change one method of a library',
+    situation:
+      "A pricing package is right except calculate; the package's own checkout must use the new one too.",
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `@Injectable()
+class MyPriceService extends PriceService {
+  calculate(order: Order) {
+    return super.calculate(order) * 1.2;
+  }
+}
+
+@Module({
+  imports: [PricingModule],
+  providers: [{ provide: PriceService, useClass: MyPriceService }],
+})
+export class AppModule {}`,
+        },
+      ],
+      result:
+        "AppModule's services get the new class; PricingModule's own Checkout still gets the old one.",
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'pricing (the package)',
+          lang: 'ts',
+          code: `@Injectable()
+export class PriceService {
+  @Overridable() calculate(order: Order) { ... }
+  round(value: number) { ... }
+}`,
+        },
+        {
+          file: 'my-price.service.ts',
+          lang: 'ts',
+          code: `@Overrider(PriceService)
+class MyPriceService extends PriceService {
+  override calculate(order: Order) {
+    return super.calculate(order) * 1.2;
+  }
+}`,
+        },
+      ],
+      result:
+        "Every injection of PriceService gets it, the package's own included; only @Overridable members change.",
     },
   },
 ];
