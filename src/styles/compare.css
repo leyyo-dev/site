@@ -165,3 +165,12 @@
 .ly-path ul {
   margin: 0.4rem 0 0;
 }
+
+/* The id of a sample of leyyo's own code (leyyo rule prd.9.5), below its box. */
+.ly-sample {
+  margin: 0.25rem 0 0;
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+  text-align: end;
+}

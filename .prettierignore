@@ -3,3 +3,6 @@ dist/
 public/
 src/assets/
 package-lock.json
+commands/
+src/data/samples.generated.json
+src/data/validators.generated.json

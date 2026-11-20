@@ -1,0 +1,182 @@
+{
+  "app#1": {
+    "source": "app-mono/workspaces/config/test/config-changes.test.ts",
+    "code": "@Config('velo.orders.Db', { prefix: 'DB', path: 'orders.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText') @ConfigKey() @Sealed() host = 'db.local';\n  @Field('leyyo.core.Integer') @ConfigKey({ validate: (v) => Number(v) <= 100 }) poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize') resize(next: number, previous: number) {\n    resized.push([previous, next]);\n  }\n}"
+  },
+  "cli#1": {
+    "source": "cli-mono/workspaces/manifest/test/gen.test.ts",
+    "code": "import type { leyyo } from '@leyyo/rule-types';\n\nexport interface CreateReview {\n  title: string & leyyo.IsTrimmed & leyyo.SingleLine & leyyo.MaxWords<8>;\n  body: string &\n    leyyo.MinWords<5> &\n    leyyo.MaxWords<50> &\n    leyyo.MaxLines<5> &\n    leyyo.NoEmptyLines &\n    leyyo.NoTabs;\n}"
+  },
+  "cli#2": {
+    "source": "cli-mono/workspaces/manifest/test/gen.test.ts",
+    "code": "import type { leyyo } from '@leyyo/rule-types';\n\nexport interface RefundTarget\n  extends leyyo.RequiresAny<['cardId', 'iban']>,\n    leyyo.BanKeysEvery<['cardId', 'iban']> {\n  cardId?: string;\n  iban?: string;\n}"
+  },
+  "cli#3": {
+    "source": "cli-mono/workspaces/manifest/test/gen.test.ts",
+    "code": "import type { Email, Iban, Integer, PlainText } from '@leyyo/rule-types';\n\nexport interface RefundRequest {\n  email: Email;\n  quantity: Integer<{ min: 1; max: 9 }>;\n  reason: PlainText<{ max: 80 }>;\n  iban: Iban<{ countries: ['TR'] }>;\n}"
+  },
+  "cli#4": {
+    "source": "cli-mono/workspaces/manifest/test/gen.test.ts",
+    "code": "import type { Email, leyyo } from '@leyyo/rule-types';\n\nexport interface UserDto {\n  email: Email & leyyo.Pii;\n  phone: string & leyyo.Pii<{ mask: 'partial' }>;\n}"
+  },
+  "common#1": {
+    "source": "common-mono/workspaces/core/test/di.test.ts",
+    "code": "const KNEX = token<Knex>('velo.orders.Knex');\n\ncontainer.provide(KNEX, {\n  useFactory: () => knex({ client: 'pg', connection: config.get(DbConfig).url }),\n});\ncontainer.provide(S3Client, { useValue: new S3Client({ region: 'eu-central-1' }) });\n\n@Injectable()\nclass KnexPool {\n  @Inject(KNEX) accessor db!: Knex;\n  @OnShutdown() close() {\n    return this.db.destroy();\n  }\n}"
+  },
+  "common#10": {
+    "source": "common-mono/workspaces/core/test/fixtures/standard-decorators/order.service.ts",
+    "code": "import { BranchService } from './branch.service.ts';\n@Injectable()\nexport class OrderService {\n  readonly branches = inject(BranchService);\n}"
+  },
+  "common#11": {
+    "source": "common-mono/workspaces/core/test/call-scope.test.ts",
+    "code": "@Injectable({ scope: 'call' })\nclass TenantConnection implements CallScoped {\n  private readonly _conn = pool.connect();\n  private readonly _tx = this._conn.begin();\n  async complete() {\n    await this._tx.commit();\n  }\n  async fail() {\n    await this._tx.rollback();\n  }\n  release() {\n    this._conn.release();\n  }\n}"
+  },
+  "common#12": {
+    "source": "common-mono/workspaces/core/test/asl.test.ts",
+    "code": "const PERMISSIONS = token<Promise<Permissions>>('velo.orders.Permissions');\nconst permissions = () => asl.memo(PERMISSIONS, () => permissionStore.load(caller.userId));"
+  },
+  "common#2": {
+    "source": "common-mono/workspaces/core/test/fixtures/no-modules/order.service.ts",
+    "code": "@Injectable()\nexport class OrderService {\n  @Inject(PaymentService) accessor payments!: PaymentService;\n}"
+  },
+  "common#3": {
+    "source": "common-mono/workspaces/i18n/test/texts.test.ts",
+    "code": "@Fqn(FQN)\n@ErrorDef({ message: 'Order {{orderId}} is locked' })\nclass OrderLockedError extends ConflictError {}"
+  },
+  "common#4": {
+    "source": "common-mono/workspaces/core/test/asl.test.ts",
+    "code": "const caller = defineAslRules<CallerFields>('velo.orders.Caller', {\n  branchId: { type: 'leyyo.core.PlainText', setOnce: true },\n});\n\n// in the authentication, on any transport\ncaller.set('branchId', 'velo-istanbul');"
+  },
+  "common#5": {
+    "source": "common-mono/workspaces/core/test/propagation.test.ts",
+    "code": "const caller = defineAslRules<CallerFields>('velo.orders.Caller', {\n  branchId: { type: 'leyyo.core.PlainText', setOnce: true, propagate: true },\n  userName: { type: 'leyyo.core.PlainText', pii: true },\n});\n\ncaller.set('branchId', 'velo-istanbul'); // in the authentication\nconst branchId = caller.branchId; // anywhere in the call"
+  },
+  "common#6": {
+    "source": "common-mono/workspaces/core/test/rule.test.ts",
+    "code": "const Identified = defineRule('com.acme.Identified', (o: { prefix: string }, Base) => {\n  class IdentifiedDto extends Base {\n    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;\n  }\n  return IdentifiedDto;\n});\n\nclass OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) {\n  @Field('leyyo.core.Integer') total!: number;\n}\n\nrulesOf(OrderDto);\n// [{ fqn: 'com.acme.Identified', params: { prefix: 'ord_' } },\n//  { fqn: 'com.acme.Timestamped', params: undefined }]"
+  },
+  "common#7": {
+    "source": "common-mono/workspaces/core/test/override.test.ts",
+    "code": "@Overrider(PriceService)\nclass MyPriceService extends PriceService {\n  override calculate(order: Order) {\n    return super.calculate(order) * 1.2;\n  }\n}"
+  },
+  "common#8": {
+    "source": "common-mono/workspaces/core/test/developer-warning.test.ts",
+    "code": "@Config(FQN.of('DbConfig'), { prefix: 'DB' })\n@Suppress('leyyo.core.config.unmatched', 'DB_LEGACY_URL is still set for the old release')\nclass DbConfig {\n  @Field('leyyo.core.PlainText') url = 'postgres://db.local/orders';\n}"
+  },
+  "common#9": {
+    "source": "common-mono/workspaces/core/test/registry.test.ts",
+    "code": "registry.classesBy(auditedDef); // [OrderDto, OrderService]\nregistry.decoratorsOf(OrderDto, { category: 'validator' });\n// [{ def: Email, kind: 'field', member: 'email', origin: 'direct' }]\n\n@ClearProto({ decorators: [registry.get(Email)] })\nclass LooseOrderDto extends OrderDto {}"
+  },
+  "doc#1": {
+    "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
+    "code": "class PersonDto {\n  @Field('leyyo.core.Email') email!: string;\n  @Field('string') @Email() emailAsSent!: string;\n}"
+  },
+  "doc#2": {
+    "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
+    "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"format\": \"email\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"emailAsSent\": {\n    \"type\": \"string\",\n    \"format\": \"email\"\n  }\n}"
+  },
+  "doc#3": {
+    "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
+    "code": "{\n  \"name\": {\n    \"type\": \"string\",\n    \"maxLength\": 200\n  }\n}"
+  },
+  "entity#1": {
+    "source": "entity-mono/workspaces/http/test/api.test.ts",
+    "code": "@Entity('velo.orders.OrderLine', { mode: 'current' })\nclass OrderLine {\n  @Field('object') @Relation(() => BikeModel) model!: { id: string };\n  @Field('object') @Relation(() => Branch) branch!: { id: string };\n  @Field('leyyo.core.Integer') quantity!: number;\n}\n\n// main.ts, once: the catalog's own entity, through its @Remote\npairSources.remote(BikeModel, container.get(BikeModelRemote));"
+  },
+  "entity#10": {
+    "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
+    "code": "@Get('/repair-tickets')\n@AuthorizeQuery('see')\nlist() {\n  return this.tickets.list();\n}"
+  },
+  "entity#11": {
+    "source": "entity-mono/workspaces/base/test/encrypted.test.ts",
+    "code": "@Entity('velo.purchasing.Supplier', { isolation: ['tenant'] })\nclass Supplier {\n  @Field('leyyo.core.PlainText') name!: string;\n  @Field('leyyo.core.PlainText') @Encrypted() iban!: string;\n}"
+  },
+  "entity#2": {
+    "source": "entity-mono/workspaces/http/test/api.test.ts",
+    "code": "const views = await lines.views(docs);\n// [{ model: { id: 'corvelli-rondine', name: 'Rondine' },\n//    branch: { id: 'velo-istanbul', name: 'Velo Kadıköy' }, quantity: 2 }, ...]\n// a model that is gone: { id: 'corvelli-gheppio', name: '?corvelli-gheppio' }"
+  },
+  "entity#3": {
+    "source": "entity-mono/workspaces/http/test/api.test.ts",
+    "code": "@Entity('velo.orders.Order')\nclass Order {\n  @Field('leyyo.core.PlainText') id!: string;\n  @Field('leyyo.core.PlainText') @Filterable() status!: string;\n  @Field('leyyo.core.Integer') @Filterable() @Sortable() total!: number;\n  @Field('leyyo.core.PlainText') note!: string;\n}\n\nclass OrderRepo extends Repo {\n  constructor() {\n    super(Order, { collection: 'orders' });\n  }\n}"
+  },
+  "entity#4": {
+    "source": "entity-mono/workspaces/http/test/api.test.ts",
+    "code": "@HttpApi('/orders')\nclass OrderApi extends EntityApi(Order) {}\n\n@Controller()\nclass OrderController extends EntityController(OrderApi, Order) {}\n// ?limit=500 → 100; filter by note → 422 FilterFieldError"
+  },
+  "entity#5": {
+    "source": "entity-mono/workspaces/base/test/outbox.test.ts",
+    "code": "await orders.insert(order); // velo.orders.order.record-created, in the record's transaction"
+  },
+  "entity#6": {
+    "source": "entity-mono/workspaces/base/test/outbox.test.ts",
+    "code": "entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));"
+  },
+  "entity#7": {
+    "source": "entity-mono/workspaces/base/test/repo.test.ts",
+    "code": "@Injectable()\nclass BikeModelRepo extends Repo {\n  constructor() {\n    super(BikeModel, { collection: 'bike_models', cache: 'main' });\n  }\n}\n// models.find(id), models.update(id, changes): the cache is read and cleared inside"
+  },
+  "entity#8": {
+    "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
+    "code": "@Entity('velo.workshop.RepairTicket')\nclass RepairTicket {\n  @Field('leyyo.core.PlainText') @Boundary('branch') branchId!: string;\n}"
+  },
+  "entity#9": {
+    "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
+    "code": "securityEntity.install();\nrecordAccess.useSubject(() => iam.subject()); // the caller's branches, from your IAM"
+  },
+  "graphql#1": {
+    "source": "graphql-mono/workspaces/base/test/schema-builder.test.ts",
+    "code": "input PersonInput {\n  \"\"\"Format email\"\"\"\n  email: Email!\n\n  \"\"\"Format email\"\"\"\n  emailAsSent: String!\n}\n\n\"\"\"An email address: a local part, @ and a domain in lower case\"\"\"\nscalar Email @specifiedBy(url: \"https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2\")"
+  },
+  "graphql#2": {
+    "source": "graphql-mono/workspaces/base/test/schema-builder.test.ts",
+    "code": "input BikeModelInput {\n  \"\"\"Length at most 200\"\"\"\n  name: String!\n}"
+  },
+  "http#1": {
+    "source": "http-mono/workspaces/base/test/contract-sides.test.ts",
+    "code": "@Fqn(FQN)\n@ErrorDef({ message: 'Order {{orderId}} is locked' })\nexport class OrderLockedError extends ConflictError {}"
+  },
+  "http#2": {
+    "source": "http-mono/workspaces/base/test/contract-sides.test.ts",
+    "code": "@HttpApi('/orders')\nexport class OrdersApi {\n  @Get('/:orderId')\n  @Input(OrderIdDto)\n  @Output(OrderDto)\n  @Throws(OrderLockedError)\n  one(input: OrderIdDto): Promise<OrderDto> {\n    return contract(input);\n  }\n}"
+  },
+  "http#3": {
+    "source": "http-mono/workspaces/base/test/contract-sides.test.ts",
+    "code": "@Remote({ baseUrl: () => config.get(OrdersConfig).baseUrl })\nclass OrdersRemote extends OrdersApi {}\n\nconst order = await container.get(OrdersRemote).one({ orderId: 'order-1042' });"
+  },
+  "protect#1": {
+    "source": "protect-mono/workspaces/entity/test/entity-key-store.test.ts",
+    "code": "dataProtection.configure({ store: new EntityKeyStore() });"
+  },
+  "rule#1": {
+    "source": "rule-mono/workspaces/types/test/types.test.ts",
+    "code": "interface PersonDto {\n  email: Email;\n  emailAsSent: string & leyyo.Email;\n}"
+  },
+  "rule#2": {
+    "source": "rule-mono/workspaces/types/test/types.test.ts",
+    "code": "interface BikeModelDto {\n  name: string & leyyo.MaxLength<200>;\n}"
+  },
+  "rule#3": {
+    "source": "rule-mono/workspaces/validator/test/validator.test.ts",
+    "code": "class BikeModelDto {\n  @Field('string') @MaxLength(200) name!: string;\n}"
+  },
+  "scheduler#1": {
+    "source": "scheduler-mono/workspaces/base/test/metrics.test.ts",
+    "code": "@Scheduler({ pattern: '*/15 * * * *' })\nexport class StockSyncScheduler extends BaseScheduler<{ synced: number }> {\n  override async run(ctx: SchedulerContext): Promise<{ synced: number }> {\n    // stops when ctx.signal is aborted at shutdown\n    let synced = 0;\n    while (!ctx.signal.aborted) {\n      synced += await stock.syncNext();\n    }\n    return { synced };\n  }\n}"
+  },
+  "server#1": {
+    "source": "server-mono/workspaces/aws/test/handler.test.ts",
+    "code": "AwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();\n\nexport const handler = AwsLambdaProvider.handler();"
+  },
+  "server#2": {
+    "source": "server-mono/workspaces/base/test/http.test.ts",
+    "code": "export class RentalDto {\n  @Body() @Field('leyyo.core.PlainText') modelId!: string;\n  @Body() @Field('number') @Integer({ min: 18 }) riderAge!: number;\n}"
+  },
+  "server#3": {
+    "source": "server-mono/workspaces/base/test/http.test.ts",
+    "code": "@Controller({ path: '/reports' })\nexport class ReportController {\n  @Get()\n  @Timeout(3_000)\n  report(): Promise<{ rides: number }> {\n    return reportService.build();\n  }\n}"
+  },
+  "test#1": {
+    "source": "test-mono/workspaces/velo/test/velo.test.ts",
+    "code": "export const orders = defineFactory({ type: CreateOrderDto });\nconst list = orders.count(20).make();\n\nconst velo = veloFactories.orders.count(20).make();\n// order-1 at velo-montreal in CAD ... JPY 207840, ISK 299850"
+  }
+}

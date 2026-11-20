@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "The website of Leyyo: leyyo.net and docs.leyyo.net, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -34,6 +34,11 @@
     "check": "npm run x:type && npm run format && npm run build",
     "fix": "npm run format:fix",
     "clean": "rimraf dist",
+    "samples:extract": "node commands/samples.cjs extract",
+    "samples:check": "node commands/samples.cjs check",
+    "samples:coverage": "node commands/samples.cjs coverage",
+    "validators:generate": "node commands/validators.cjs",
+    "validators:check": "node commands/validators.cjs --check",
     "x:type": "astro check",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },

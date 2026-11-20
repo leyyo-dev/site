@@ -4,6 +4,7 @@
  * them. A chosen answer shows only the cards of its tag and goes into the address (`#security`).
  */
 import CardView from './Card.astro';
+import { lineTool } from '../data/versions';
 import { CARDS, TAGS } from '../data/cards';
 
 interface Props {
@@ -12,7 +13,8 @@ interface Props {
 }
 
 const { isLanding = false } = Astro.props;
-const cards = CARDS.filter((c) => !isLanding || c.isOnLanding);
+const line = Astro.locals.line ?? lineTool.current.id;
+const cards = CARDS.filter((c) => lineTool.holds(c, line) && (!isLanding || c.isOnLanding));
 // Only the answers that have cards on this page: an answer never leads to "0 examples".
 const tags = TAGS.filter((t) => cards.some((c) => c.tags.includes(t.tag)));
 const answerOf = Object.fromEntries(tags.map((t) => [t.tag, t.answer]));

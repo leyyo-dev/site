@@ -3,6 +3,9 @@
  * page shows the cards with `isOnLanding`; "Side by side with NestJS" shows them all.
  */
 
+import { sampleTool, type SampleRef } from './samples';
+import type { LineRange } from './versions';
+
 /** A tag of the cards, with the everyday answer the landing page asks with. */
 export const TAGS = [
   { tag: 'short-code', answer: 'Less code', hint: 'Ship the same with fewer lines' },
@@ -32,6 +35,8 @@ export interface CardFile {
   readonly file: string;
   readonly lang: string;
   readonly code: string;
+  /** The sample of leyyo's own code this file shows; its code is then extracted (prd.9). */
+  readonly sample?: SampleRef;
 }
 
 /** One side of a card: who it is, its files, and one line of result. */
@@ -41,8 +46,8 @@ export interface CardSide {
   readonly result: string;
 }
 
-/** A comparison card. */
-export interface Card {
+/** A comparison card; `minVer` / `maxVer` give the lines of the platform it holds for. */
+export interface Card extends LineRange {
   readonly id: string;
   readonly title: string;
   readonly situation: string;
@@ -93,10 +98,8 @@ lookup=jane@x.com`,
         {
           file: 'user.dto.ts',
           lang: 'ts',
-          code: `interface UserDto {
-  email: Email & leyyo.Pii;
-  phone: string & leyyo.Pii<{ mask: 'partial' }>;
-}`,
+          code: sampleTool.code('cli#4'),
+          sample: { id: 'cli#4', covers: ['leyyo.core.Pii', 'leyyo.core.Email'] },
         },
         {
           file: 'log',
@@ -110,50 +113,123 @@ lookup=[Redacted]`,
     },
   },
   {
+    // Card 22 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
+    id: 'metrics-traces',
+    title: 'Metrics and traces without code',
+    situation: 'Spans for every handler and request metrics by route, for Prometheus.',
+    tags: ['observability', 'short-code', 'standardization'],
+    isOnLanding: true,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + OpenTelemetry SDK',
+      files: [
+        {
+          file: 'tracing.ts',
+          lang: 'ts',
+          code: `const sdk = new NodeSDK({
+  serviceName: 'orders-api',
+  metricReaders: [new PrometheusExporter({ port: 9464 })],
+  instrumentations: [getNodeAutoInstrumentations()],
+});
+sdk.start();`,
+        },
+        {
+          file: ':9464/metrics',
+          lang: 'text',
+          code: `http_server_request_duration_count{http_request_method="GET",
+  http_response_status_code="200",...} 2`,
+        },
+      ],
+      result:
+        'Spans with no interceptor; the request metric has no route and sits on an open port.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `import '@leyyo/app-otel';
+import '@leyyo/app-infra';
+// node --import @leyyo/app-otel/register dist/main.js`,
+        },
+        {
+          file: '/orders-api/infra/metrics',
+          lang: 'text',
+          code: `http_server_requests_total{method="GET",
+  route="/orders-api/orders/:orderId",status="200"} 2`,
+        },
+      ],
+      result: 'A span per handler on every transport; metrics by route template, behind a token.',
+    },
+  },
+  {
+    // Card 19 of common-mono docs/site-home.md; rechecked against NestJS 12.5.1 on 2026-11-20 (run
+    // with nestjs-cls 7.0.2, nestjs-pino 5.3.2, @nestjs/axios 12.0.2: HTTP in, axios out, TCP).
     id: 'correlation',
     title: 'One correlation id, every hop',
     situation: 'Orders calls billing over HTTP and publishes an event; mail consumes it and fails.',
     tags: ['observability', 'short-code'],
-    isOnLanding: true,
+    isOnLanding: false,
     nestVersion: '12.5',
     nest: {
-      label: 'NestJS + nestjs-cls',
+      label: 'NestJS + nestjs-cls + nestjs-pino',
       files: [
         {
-          file: 'at every hop',
+          file: 'app.module.ts (every service)',
           lang: 'ts',
-          code: `this.http.post(url, body, {
-  headers: { 'x-correlation-id': this.cls.get('correlationId') },
+          code: `ClsModule.forRoot({
+  global: true,
+  middleware: {
+    mount: true,
+    generateId: true,
+    idGenerator: (req) => req.headers['correlation-id'] ?? randomUUID(),
+  },
+}),
+LoggerModule.forRoot({
+  pinoHttp: { mixin: () => ({ cid: ClsServiceManager.getClsService().getId() }) },
+}),`,
+        },
+        {
+          file: 'orders.module.ts',
+          lang: 'ts',
+          code: `this.http.axiosRef.interceptors.request.use((c) => {
+  c.headers.set('correlation-id', this.cls.getId());
+  return c;
 });
-
-this.client.emit('orders.order-created', {
-  correlationId: this.cls.get('correlationId'),
-  data: order,
-});
-
-@EventPattern('orders.order-created')
-handle(@Payload() msg: OrderEvent) {
-  this.cls.set('correlationId', msg.correlationId);
-}`,
+this.main.setOnDispatchHook((packet) => {
+  packet.metadata = { 'correlation-id': this.cls.getId() };
+});`,
+        },
+        {
+          file: 'mail: main.ts',
+          lang: 'ts',
+          code: `server.setOnProcessingStartHook((_t, ctx, done) =>
+  cls.run(() => {
+    cls.set(CLS_ID, ctx.getMetadata()?.['correlation-id']);
+    void done();
+  }),
+);`,
         },
         {
           file: 'logs',
           lang: 'text',
           code: `orders   cid=7f3a
 billing  cid=7f3a
-mail     cid=(none)`,
+mail     cid=7f3a`,
         },
       ],
-      result: 'Every hop copies it by hand; one forgotten hop breaks the chain.',
+      result:
+        'One hook per entry, client and server, in every service; one left out starts with no id.',
     },
     leyyo: {
       label: 'leyyo',
       files: [
         {
-          file: 'at every hop',
+          file: 'order.service.ts',
           lang: 'ts',
-          code: `// nothing to write: HTTP, gRPC, brokers,
-// cron and the CLI carry it
+          code: `// nothing to set up: HTTP, gRPC, brokers,
+// cron and the logs carry it
 await billing.charge(input);
 await main.publish('orders.order-created', { key: order.id, data: order });`,
         },
@@ -166,7 +242,7 @@ mail     cid=7f3a`,
         },
       ],
       result:
-        'The transports write and read it; every handler runs in that context, with traceparent.',
+        'The transports read, check and write it; every handler and log line runs in that context.',
     },
   },
   {
@@ -216,23 +292,14 @@ pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
         {
           file: 'order-line.ts',
           lang: 'ts',
-          code: `@Entity('com.velo.sales.OrderLine')
-class OrderLine {
-  @Field('object') @Relation(() => BikeModel) model!: { id: string };
-  @Field('object') @Relation(() => Branch) branch!: { id: string };
-  @Field('leyyo.core.Integer') quantity!: number;
-}
-
-// main.ts, once: the catalog's own entity, through its @Remote
-pairSources.remote(BikeModel, inject(BikeModelRemote));`,
+          code: sampleTool.code('entity#1'),
+          sample: { id: 'entity#1', covers: ['leyyo.entity.Entity', 'leyyo.core.Field'] },
         },
         {
           file: 'order-line.service.ts',
           lang: 'ts',
-          code: `const views = await lines.views(docs);
-// [{ model: { id: 'corvelli-rondine', name: 'Rondine' },
-//    branch: { id: 'velo-istanbul', name: 'Velo Kadıköy' }, quantity: 2 }, ...]
-// a model that is gone: { id: 'corvelli-gheppio', name: '?corvelli-gheppio' }`,
+          code: sampleTool.code('entity#2'),
+          sample: { id: 'entity#2', covers: [] },
         },
       ],
       result:
@@ -275,9 +342,8 @@ export const handler: Handler = async (event, context, callback) => {
         {
           file: 'lambda.ts',
           lang: 'ts',
-          code: `AwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();
-
-export const handler = AwsLambdaProvider.handler();`,
+          code: sampleTool.code('server#1'),
+          sample: { id: 'server#1', covers: [] },
         },
       ],
       result:
@@ -383,29 +449,21 @@ export class OrdersController {
         {
           file: 'order.ts',
           lang: 'ts',
-          code: `@Entity('com.velo.sales.Order')
-export class Order {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() status!: string;
-  @Field('leyyo.core.Integer') @Filterable() @Sortable() total!: number;
-  @Field('leyyo.core.PlainText') note!: string;
-}
-
-export class OrderRepo extends Repo<Order> {
-  constructor() {
-    super(Order, { collection: 'orders' });
-  }
-}`,
+          code: sampleTool.code('entity#3'),
+          sample: { id: 'entity#3', covers: ['leyyo.entity.Entity', 'leyyo.core.Field'] },
         },
         {
           file: 'order.controller.ts',
           lang: 'ts',
-          code: `@HttpApi('/orders')
-export class OrderApi extends EntityApi(Order) {}
-
-@Controller()
-export class OrderController extends EntityController(OrderApi, Order) {}
-// ?limit=500 → 100; filter by note → 422 FilterFieldError`,
+          code: sampleTool.code('entity#4'),
+          sample: {
+            id: 'entity#4',
+            covers: [
+              'leyyo.http.HttpApi',
+              'leyyo.http.Controller',
+              'leyyo.entity.FilterFieldError',
+            ],
+          },
         },
       ],
       result:
@@ -462,12 +520,11 @@ export class ReportController {
         {
           file: 'report.controller.ts',
           lang: 'ts',
-          code: `@Controller({ path: '/reports' })
-export class ReportController {
-  @Get()
-  @Timeout(3_000)
-  report() { ... }
-}`,
+          code: sampleTool.code('server#3'),
+          sample: {
+            id: 'server#3',
+            covers: ['leyyo.http.Controller', 'leyyo.http.Get', 'leyyo.core.Timeout'],
+          },
         },
       ],
       result: 'Built in, on every transport; a call over its limit answers 504.',
@@ -535,20 +592,11 @@ export class OrderRepo {
         {
           file: 'db.ts',
           lang: 'ts',
-          code: `export const KNEX = token<Knex>('velo.orders.Knex');
-
-container.provide(KNEX, {
-  useFactory: () => knex({ client: 'pg', connection: config.get(DbConfig).url }),
-});
-container.provide(S3Client, { useValue: new S3Client({ region: 'eu-central-1' }) });
-
-@Injectable()
-class KnexPool {
-  @Inject(KNEX) accessor db!: Knex;
-  @OnShutdown() close() {
-    return this.db.destroy();
-  }
-}`,
+          code: sampleTool.code('common#1'),
+          sample: {
+            id: 'common#1',
+            covers: ['leyyo.core.Injectable', 'leyyo.core.Inject', 'leyyo.core.OnShutdown'],
+          },
         },
         {
           file: 'order.repo.ts',
@@ -620,10 +668,8 @@ export class PaymentService {
         {
           file: 'order.service.ts',
           lang: 'ts',
-          code: `@Injectable()
-export class OrderService {
-  @Inject(PaymentService) accessor payments!: PaymentService;
-}`,
+          code: sampleTool.code('common#2'),
+          sample: { id: 'common#2', covers: ['leyyo.core.Injectable', 'leyyo.core.Inject'] },
         },
         {
           file: 'payment.service.ts',
@@ -669,9 +715,11 @@ export class PaymentService {
         {
           file: 'order-locked.error.ts',
           lang: 'ts',
-          code: `@Fqn(FQN)
-@ErrorDef({ message: 'Order {{orderId}} is locked' })
-export class OrderLockedError extends ConflictError {}`,
+          code: sampleTool.code('common#3'),
+          sample: {
+            id: 'common#3',
+            covers: ['leyyo.core.Fqn', 'leyyo.core.ErrorDef', 'leyyo.core.ConflictError'],
+          },
         },
         {
           file: 'order.service.ts',
@@ -729,12 +777,14 @@ export class OrderLockedError extends ConflictError {}`,
         {
           file: 'order.service.ts',
           lang: 'ts',
-          code: `await orders.insert(order); // velo.orders.order.record-created, in the record's transaction`,
+          code: sampleTool.code('entity#5'),
+          sample: { id: 'entity#5', covers: ['leyyo.entity.EntityEvent'] },
         },
         {
           file: 'main.ts',
           lang: 'ts',
-          code: `entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));`,
+          code: sampleTool.code('entity#6'),
+          sample: { id: 'entity#6', covers: [] },
         },
       ],
       result:
@@ -781,13 +831,8 @@ async update(id: string, d: BikeModelPatch) {
         {
           file: 'bike-model.repo.ts',
           lang: 'ts',
-          code: `@Injectable()
-class BikeModelRepo extends Repo<BikeModel> {
-  constructor() {
-    super(BikeModel, { collection: 'bike_models', cache: 'main' });
-  }
-}
-// models.find(id), models.update(id, changes): the cache is read and cleared inside`,
+          code: sampleTool.code('entity#7'),
+          sample: { id: 'entity#7', covers: ['leyyo.core.Injectable'] },
         },
       ],
       result:
@@ -832,25 +877,23 @@ list(@Req() req: AuthRequest) {
         {
           file: 'repair-ticket.ts',
           lang: 'ts',
-          code: `@Entity('velo.workshop.RepairTicket')
-class RepairTicket {
-  @Field('leyyo.core.PlainText') @Boundary('branch') branchId!: string;
-}`,
+          code: sampleTool.code('entity#8'),
+          sample: {
+            id: 'entity#8',
+            covers: ['leyyo.entity.Entity', 'leyyo.core.Field', 'leyyo.security.Boundary'],
+          },
         },
         {
           file: 'main.ts',
           lang: 'ts',
-          code: `securityEntity.install();
-recordAccess.useSubject(() => iam.subject()); // the caller's branches, from your IAM`,
+          code: sampleTool.code('entity#9'),
+          sample: { id: 'entity#9', covers: [] },
         },
         {
           file: 'repair-ticket.controller.ts',
           lang: 'ts',
-          code: `@Get('/repair-tickets')
-@AuthorizeQuery('see')
-list() {
-  return this.tickets.list();
-}`,
+          code: sampleTool.code('entity#10'),
+          sample: { id: 'entity#10', covers: ['leyyo.http.Get'] },
         },
       ],
       result:
@@ -962,12 +1005,8 @@ find() {
         {
           file: 'caller.ts',
           lang: 'ts',
-          code: `export const caller = defineAslRules<CallerFields>('velo.orders.Caller', {
-  branchId: { type: 'leyyo.core.PlainText', setOnce: true },
-});
-
-// in the authentication, on any transport
-caller.set('branchId', 'velo-istanbul');`,
+          code: sampleTool.code('common#4'),
+          sample: { id: 'common#4', covers: ['leyyo.core.PlainText'] },
         },
         {
           file: 'order.repo.ts',
@@ -1013,68 +1052,12 @@ caller.set('branchId', 'velo-istanbul');`,
         {
           file: 'caller.ts',
           lang: 'ts',
-          code: `export const caller = defineAslRules<CallerFields>('velo.orders.Caller', {
-  branchId: { type: 'leyyo.core.PlainText', setOnce: true, propagate: true },
-  userName: { type: 'leyyo.core.PlainText', pii: true },
-});
-
-caller.set('branchId', 'velo-istanbul'); // in the authentication
-caller.branchId; // anywhere in the call`,
+          code: sampleTool.code('common#5'),
+          sample: { id: 'common#5', covers: ['leyyo.core.PlainText'] },
         },
       ],
       result:
         'A second set is refused, branchId rides baggage from trusted callers only, pii never leaves.',
-    },
-  },
-  {
-    // Card 22 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
-    id: 'metrics-traces',
-    title: 'Metrics and traces without code',
-    situation: 'Spans for every handler and request metrics by route, for Prometheus.',
-    tags: ['observability', 'short-code', 'standardization'],
-    isOnLanding: false,
-    nestVersion: '12.5',
-    nest: {
-      label: 'NestJS + OpenTelemetry SDK',
-      files: [
-        {
-          file: 'tracing.ts',
-          lang: 'ts',
-          code: `const sdk = new NodeSDK({
-  serviceName: 'orders-api',
-  metricReaders: [new PrometheusExporter({ port: 9464 })],
-  instrumentations: [getNodeAutoInstrumentations()],
-});
-sdk.start();`,
-        },
-        {
-          file: ':9464/metrics',
-          lang: 'text',
-          code: `http_server_request_duration_count{http_request_method="GET",
-  http_response_status_code="200",...} 2`,
-        },
-      ],
-      result:
-        'Spans with no interceptor; the request metric has no route and sits on an open port.',
-    },
-    leyyo: {
-      label: 'leyyo',
-      files: [
-        {
-          file: 'main.ts',
-          lang: 'ts',
-          code: `import '@leyyo/app-otel';
-import '@leyyo/app-infra';
-// node --import @leyyo/app-otel/register dist/main.js`,
-        },
-        {
-          file: '/orders-api/infra/metrics',
-          lang: 'text',
-          code: `http_server_requests_total{method="GET",
-  route="/orders-api/orders/:orderId",status="200"} 2`,
-        },
-      ],
-      result: 'A span per handler on every transport; metrics by route template, behind a token.',
     },
   },
   {
@@ -1205,7 +1188,8 @@ nest start --watch`,
         {
           file: 'main.ts',
           lang: 'ts',
-          code: `dataProtection.configure({ store: new EntityKeyStore() });`,
+          code: sampleTool.code('protect#1'),
+          sample: { id: 'protect#1', covers: [] },
         },
         {
           file: 'session.controller.ts',
@@ -1253,11 +1237,8 @@ const list = orders.buildList(20);`,
         {
           file: 'orders.factory.ts',
           lang: 'ts',
-          code: `export const orders = defineFactory({ type: CreateOrderDto });
-const list = orders.count(20).make();
-
-const velo = veloFactories.orders.count(20).make();
-// order-1 at velo-montreal in CAD ... JPY 207840, ISK 299850`,
+          code: sampleTool.code('test#1'),
+          sample: { id: 'test#1', covers: [] },
         },
       ],
       result:
@@ -1301,18 +1282,16 @@ class OrderDto extends Timestamped(Identified('ord_')) { ... }`,
         {
           file: 'identified.ts',
           lang: 'ts',
-          code: `export const Identified = defineRule('com.acme.Identified', (o: { prefix: string }, Base) => {
-  class IdentifiedDto extends Base {
-    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;
-  }
-  return IdentifiedDto;
-});
-
-class OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) { ... }
-
-rulesOf(OrderDto);
-// [{ fqn: 'com.acme.Identified', params: { prefix: 'ord_' } },
-//  { fqn: 'com.acme.Timestamped', params: undefined }]`,
+          code: sampleTool.code('common#6'),
+          sample: {
+            id: 'common#6',
+            covers: [
+              'leyyo.core.Field',
+              'leyyo.core.ServerSet',
+              'leyyo.core.PlainText',
+              'leyyo.core.Integer',
+            ],
+          },
         },
       ],
       result:
@@ -1367,12 +1346,8 @@ export class PriceService {
         {
           file: 'my-price.service.ts',
           lang: 'ts',
-          code: `@Overrider(PriceService)
-class MyPriceService extends PriceService {
-  override calculate(order: Order) {
-    return super.calculate(order) * 1.2;
-  }
-}`,
+          code: sampleTool.code('common#7'),
+          sample: { id: 'common#7', covers: ['leyyo.core.Overrider'] },
         },
       ],
       result:
@@ -1411,9 +1386,16 @@ NestFactory.create(AppModule, { logger: new AppLogger() });`,
         {
           file: 'db.config.ts',
           lang: 'ts',
-          code: `@Config(FQN.of('DbConfig'), { prefix: 'DB' })
-@Suppress('leyyo.core.config.unmatched', 'DB_LEGACY_URL is still set for the old release')
-class DbConfig { ... }`,
+          code: sampleTool.code('common#8'),
+          sample: {
+            id: 'common#8',
+            covers: [
+              'leyyo.core.Config',
+              'leyyo.core.Suppress',
+              'leyyo.core.Field',
+              'leyyo.core.PlainText',
+            ],
+          },
         },
       ],
       result:
@@ -1458,16 +1440,20 @@ this.config.changes$.subscribe((e) => e.path === 'DB_POOL_SIZE' && this.resize(e
         {
           file: 'db.config.ts',
           lang: 'ts',
-          code: `@Config('velo.orders.Db', { prefix: 'DB', path: 'orders.db' })
-class DbConfig {
-  @Field('leyyo.core.PlainText') @ConfigKey() @Sealed() host = 'db.local';
-  @Field('leyyo.core.Integer') @ConfigKey({ validate: (v) => Number(v) <= 100 }) poolSize = 10;
-}
-
-@Injectable()
-class Pool {
-  @OnConfigChange(DbConfig, 'poolSize') resize(next: number, previous: number) { ... }
-}`,
+          code: sampleTool.code('app#1'),
+          sample: {
+            id: 'app#1',
+            covers: [
+              'leyyo.core.Config',
+              'leyyo.core.Field',
+              'leyyo.core.ConfigKey',
+              'leyyo.core.Sealed',
+              'leyyo.core.Injectable',
+              'leyyo.core.OnConfigChange',
+              'leyyo.core.PlainText',
+              'leyyo.core.Integer',
+            ],
+          },
         },
         {
           file: 'admin route',
@@ -1609,15 +1595,822 @@ class LooseOrderDto extends OrderDto {} // the base's validators stay`,
         {
           file: 'audit.ts',
           lang: 'ts',
-          code: `registry.classesBy(auditedDef); // [OrderDto, OrderService]
-registry.decoratorsOf(OrderDto, { category: 'validator' });
-// [{ def: Email, kind: 'field', member: 'email', origin: 'direct' }]
-
-@ClearProto({ decorators: [registry.get(Email)] })
-class LooseOrderDto extends OrderDto {}`,
+          code: sampleTool.code('common#9'),
+          sample: { id: 'common#9', covers: ['leyyo.core.ClearProto', 'leyyo.core.Email'] },
         },
       ],
       result: 'Every linked class, typed entries; a subclass drops one decorator, or all of them.',
+    },
+  },
+  {
+    // Card 45 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
+    // @nestjs/axios rejects with AxiosError, a ClientProxy with the plain RpcException object.
+    id: 'errors-across-services',
+    title: 'Errors across services',
+    situation: 'The orders service answers that an order is locked; its caller must react to it.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/axios',
+      files: [
+        {
+          file: 'orders.controller.ts',
+          lang: 'ts',
+          code: `throw new ConflictException(\`Order \${orderId} is locked\`, {
+  errorCode: 'ORDER_LOCKED',
+});`,
+        },
+        {
+          file: 'checkout.service.ts',
+          lang: 'ts',
+          code: `try {
+  await firstValueFrom(this.http.post(\`\${ORDERS_URL}/orders/\${orderId}/cancel\`));
+} catch (e) {
+  if (isAxiosError(e) && e.response?.data?.errorCode === 'ORDER_LOCKED') {
+    // ...
+  }
+  throw e;
+}`,
+        },
+      ],
+      result: 'The caller gets an AxiosError and compares a string of its body by hand.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order-locked.error.ts',
+          lang: 'ts',
+          code: sampleTool.code('http#1'),
+          sample: {
+            id: 'http#1',
+            covers: ['leyyo.core.Fqn', 'leyyo.core.ErrorDef', 'leyyo.core.ConflictError'],
+          },
+        },
+        {
+          file: 'orders.controller.ts',
+          lang: 'ts',
+          code: `throw new OrderLockedError({ orderId });`,
+        },
+        {
+          file: 'checkout.service.ts',
+          lang: 'ts',
+          code: `try {
+  await orders.cancel({ orderId });
+} catch (e) {
+  if (e instanceof OrderLockedError) {
+    // ...
+  }
+  throw e;
+}`,
+        },
+      ],
+      result: 'The remote answers the class the service threw; the caller catches it by class.',
+    },
+  },
+  {
+    // Card 46 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
+    // HttpService.get<OrderDto> lets { total: 'twelve' } through as a number (a cast).
+    id: 'typed-client',
+    title: 'A typed client',
+    situation: 'The shop service reads an order from the orders service; the route may change.',
+    tags: ['standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/axios',
+      files: [
+        {
+          file: 'orders.client.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrdersClient {
+  constructor(private readonly http: HttpService) {}
+
+  async one(orderId: string): Promise<OrderDto> {
+    const { data } = await firstValueFrom(
+      this.http.get<OrderDto>(\`\${ORDERS_URL}/orders/\${orderId}\`),
+    );
+    return data; // a cast: { total: 'twelve' } passes
+  }
+}`,
+        },
+      ],
+      result:
+        'The URL and the type are written again and the answer is cast; a typed client is a generated SDK (nestia).',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'orders.api.ts',
+          lang: 'ts',
+          code: sampleTool.code('http#2'),
+          sample: {
+            id: 'http#2',
+            covers: [
+              'leyyo.http.HttpApi',
+              'leyyo.http.Get',
+              'leyyo.core.Input',
+              'leyyo.core.Output',
+              'leyyo.http.Throws',
+            ],
+          },
+        },
+        {
+          file: 'orders.controller.ts',
+          lang: 'ts',
+          code: `@Controller()
+export class OrdersController extends OrdersApi {
+  override one({ orderId }: OrderIdDto): Promise<OrderDto> { ... }
+}`,
+        },
+        {
+          file: 'orders.remote.ts',
+          lang: 'ts',
+          code: sampleTool.code('http#3'),
+          sample: { id: 'http#3', covers: ['leyyo.http.Remote'] },
+        },
+      ],
+      result: 'One class for both sides, no generation; the answer is checked against @Output.',
+    },
+  },
+  {
+    // Card 49 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
+    // tenant A's payload copied into tenant B's row read in clear; the cache held the clear IBAN.
+    id: 'encrypted-fields',
+    title: 'Encrypted fields, per tenant, with keys that rotate',
+    situation: "Suppliers' IBANs: no backup, cache or other tenant may read them.",
+    tags: ['security', 'short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + TypeORM',
+      files: [
+        {
+          file: 'encrypted.transformer.ts',
+          lang: 'ts',
+          code: `const key = Buffer.from(process.env.FIELD_KEY!, 'base64');
+export const encrypted: ValueTransformer = {
+  to: (v: string) => {
+    const iv = randomBytes(12);
+    const c = createCipheriv('aes-256-gcm', key, iv);
+    const data = Buffer.concat([c.update(v, 'utf8'), c.final()]);
+    return Buffer.concat([iv, c.getAuthTag(), data]).toString('base64');
+  },
+  from: (v: string) => { /* the same, with createDecipheriv */ },
+};`,
+        },
+        {
+          file: 'supplier.entity.ts',
+          lang: 'ts',
+          code: `@Entity()
+export class Supplier {
+  @PrimaryColumn() id: string;
+  @Column() tenantId: string;
+  @Column({ type: 'text', transformer: encrypted }) iban: string;
+}`,
+        },
+        {
+          file: 'cache',
+          lang: 'text',
+          code: `supplier:zincirli-parca { iban: 'TR469999900000000000001001' }`,
+        },
+      ],
+      result:
+        "One key for every tenant, rotated by hand; another tenant's copy reads, the cache is clear.",
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'supplier.ts',
+          lang: 'ts',
+          code: sampleTool.code('entity#11'),
+          sample: { id: 'entity#11', covers: ['leyyo.entity.Entity', 'leyyo.core.Field'] },
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `// once; PROTECT_MASTER_KEYS comes from the secrets
+dataProtection.configure({ store: new EntityKeyStore() });`,
+        },
+      ],
+      result:
+        'Keys rotate every 90 days; a payload is bound to its field and tenant, the cache keeps it.',
+    },
+  },
+  {
+    // Card 51 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
+    // import type fails at start with emitDecoratorMetadata; under tsx the dependency is undefined.
+    id: 'standard-decorators',
+    title: 'Standard decorators, no metadata flag',
+    situation: 'The service needs another one; its import became import type.',
+    tags: ['modernity'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `import type { BranchService } from './branch.service.js';
+@Injectable()
+export class OrderService {
+  constructor(private readonly branches: BranchService) {}
+}`,
+        },
+        {
+          file: 'start',
+          lang: 'text',
+          code: `Nest can't resolve dependencies of the OrderService (?).
+Please make sure that the argument Function at index [0]
+is available in the AppModule module.`,
+        },
+      ],
+      result:
+        'emitDecoratorMetadata: fails at start; under tsx or esbuild the dependency is undefined.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: sampleTool.code('common#10'),
+          sample: { id: 'common#10', covers: ['leyyo.core.Injectable'] },
+        },
+        {
+          file: 'tsc',
+          lang: 'text',
+          code: `with import type: TS1361 'BranchService' cannot be used
+as a value because it was imported using 'import type'.`,
+        },
+      ],
+      result: 'TC39 decorators: the mistake fails to compile; tsc and tsx run it with no flag.',
+    },
+  },
+  {
+    // Card 52 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
+    // Scope.REQUEST built 3 of each class for 3 requests; nestjs-cls proxies kept singletons.
+    id: 'call-scope',
+    title: 'One instance per call, ended with the call',
+    situation: "A tenant's connection: commit on success, roll back on failure, release after.",
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + nestjs-cls',
+      files: [
+        {
+          file: 'tenant-connection.ts',
+          lang: 'ts',
+          code: `@InjectableProxy() // Scope.REQUEST would rebuild the whole chain per request
+export class TenantConnection {
+  constructor(@Inject(CLS_REQ) req: Request) { /* ... */ }
+}`,
+        },
+        {
+          file: 'tenant-connection.interceptor.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class TenantConnectionInterceptor implements NestInterceptor {
+  constructor(private readonly db: TenantConnection) {}
+  intercept(_ctx: ExecutionContext, next: CallHandler) {
+    return next.handle().pipe(
+      concatMap(async (v) => { await this.db.commit(); return v; }),
+      catchError((e) => from(this.db.rollback()).pipe(concatMap(() => throwError(() => e)))),
+      finalize(() => void this.db.release()),
+    );
+  }
+}`,
+        },
+      ],
+      result: 'Singletons stay with a community package; commit, rollback and release are yours.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'tenant-connection.ts',
+          lang: 'ts',
+          code: sampleTool.code('common#11'),
+          sample: { id: 'common#11', covers: ['leyyo.core.Injectable'] },
+        },
+        {
+          file: 'order.repository.ts',
+          lang: 'ts',
+          code: `@Injectable() // a singleton
+export class OrderRepository {
+  @Inject(TenantConnection) accessor db!: TenantConnection;
+}`,
+        },
+      ],
+      result: 'Ends run with the outcome of every call: HTTP, gRPC, WebSocket, broker, scheduler.',
+    },
+  },
+  {
+    // Card 53 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // @openfeature/nestjs-sdk 0.2.7).
+    id: 'maintenance-switch',
+    title: 'Turn a route off, without a deploy',
+    situation: 'A partner system is down for an hour; the rental routes should say so.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + OpenFeature',
+      files: [
+        {
+          file: 'rental.controller.ts',
+          lang: 'ts',
+          code: `@Controller('rentals')
+@RequireFlagsEnabled({
+  flags: [{ flagKey: 'rentals-on', defaultValue: true }],
+  exception: new ServiceUnavailableException('Rentals are under maintenance'),
+})
+export class RentalController {}`,
+        },
+      ],
+      result: 'Only routes flagged in advance; a fixed 503, no end time, no Retry-After.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: '.env',
+          lang: 'dotenv',
+          code: `SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`,
+        },
+        {
+          file: 'http.maintenance-on (from the hub)',
+          lang: 'json',
+          code: `{
+  "service": "velo-rental",
+  "controller": "velo.rental.RentalController",
+  "reason": "dock firmware update",
+  "until": "2026-11-21T14:00:00Z"
+}`,
+        },
+      ],
+      result: 'Any route, service or pod; 503 with the reason and Retry-After, on again at until.',
+    },
+  },
+  {
+    // Card 54 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // @nestjs/schedule 12.0.4).
+    id: 'drain-time',
+    title: 'A long job and the shutdown that kills it',
+    situation: 'A stock sync runs up to 60 s; Kubernetes replaces the pod in the middle of it.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/schedule',
+      files: [
+        {
+          file: 'stock-sync.job.ts',
+          lang: 'ts',
+          code: `@Cron('*/15 * * * *', { waitForCompletion: true })
+async sync() {
+  // up to 60 s
+}`,
+        },
+        {
+          file: 'values.yaml',
+          lang: 'yaml',
+          code: `terminationGracePeriodSeconds: 30`,
+        },
+      ],
+      result:
+        'The shutdown waits with no limit of its own; SIGKILL at 30 s cuts the run, unwarned.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'stock-sync.scheduler.ts',
+          lang: 'ts',
+          code: sampleTool.code('scheduler#1'),
+          sample: { id: 'scheduler#1', covers: ['leyyo.scheduler.Scheduler'] },
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `import '@leyyo/app-infra';`,
+        },
+      ],
+      result:
+        'The scheduler tells its drain need; a force exit too short for it is warned at start, with the values to set.',
+    },
+  },
+  {
+    // Card 55 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // zod 4).
+    id: 'schema-checks-nothing',
+    title: 'A schema that checks nothing',
+    situation: 'An e-bike rental needs a rider of 18; a 17-year-old sends the form.',
+    tags: ['security'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + zod',
+      files: [
+        {
+          file: 'rental.controller.ts',
+          lang: 'ts',
+          code: `const RentalSchema = z.object({ modelId: z.string(), riderAge: z.int().min(18) });
+
+@Post()
+create(@Body({ schema: RentalSchema }) rental: z.infer<typeof RentalSchema>) {
+  return this.rentals.start(rental);
+}`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `// forgotten:
+// app.useGlobalPipes(new StandardSchemaValidationPipe());`,
+        },
+      ],
+      result: '{ riderAge: 17 } answers 201, extra fields included; nothing warns at start.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'rental.dto.ts',
+          lang: 'ts',
+          code: sampleTool.code('server#2'),
+          sample: {
+            id: 'server#2',
+            covers: [
+              'leyyo.http.Body',
+              'leyyo.core.Field',
+              'leyyo.core.Integer',
+              'leyyo.core.PlainText',
+            ],
+          },
+        },
+        {
+          file: 'rental.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+@Input(RentalDto)
+create(rental: RentalDto) {
+  return this.rentals.start(rental);
+}`,
+        },
+      ],
+      result: '422 ValidationError at $.riderAge; nothing to register, extra fields dropped.',
+    },
+  },
+  {
+    // Card 56 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // nestjs-cls 7.0.2).
+    id: 'memo-per-call',
+    title: 'Once per call, only when it is used',
+    situation: "The caller's permissions, read by several services in one call, and by few routes.",
+    tags: ['observability', 'short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + nestjs-cls',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `ClsModule.forRoot({ global: true, middleware: { mount: true, generateId: true } }),
+ClsModule.forFeatureAsync({
+  provide: PERMISSIONS,
+  imports: [StoreModule],
+  inject: [ClsService, PermissionStore],
+  useFactory: (cls: ClsService, store: PermissionStore) => store.load(cls.get('userId')),
+}),`,
+        },
+      ],
+      result: 'Loaded at the start of every request, read or not; the store starts empty.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'permissions.ts',
+          lang: 'ts',
+          code: sampleTool.code('common#12'),
+          sample: { id: 'common#12', covers: [] },
+        },
+      ],
+      result:
+        "Loaded the first time a call asks, shared within it; every log line carries the call's default fields.",
+    },
+  },
+  {
+    // Card 57 of common-mono docs/site-home.md; run on NestJS 12.5.1 on 2026-11-20.
+    id: 'formats',
+    title: 'Formats that arrive checked and in one form',
+    situation:
+      'A refund request with an email, a quantity, a reason and a Turkish IBAN typed with spaces.',
+    tags: ['short-code', 'standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + zod',
+      files: [
+        {
+          file: 'refund-request.ts',
+          lang: 'ts',
+          code: `const iban = z
+  .string()
+  .transform((s) => s.replace(/\\s+/g, '').toUpperCase())
+  .pipe(z.iban())
+  .refine((s) => s.startsWith('TR'), 'Must be a Turkish IBAN');
+
+export const RefundRequest = z.object({
+  email: z.email(),
+  quantity: z.int().min(1).max(9),
+  reason: z.string().trim().max(80),
+  iban,
+});
+export type RefundRequestDto = z.infer<typeof RefundRequest>; // iban: string`,
+        },
+        {
+          file: 'refund.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(@Body({ schema: RefundRequest }) input: RefundRequestDto) { ... }
+// input.email: 'Defne.Yildirim@MAIL.example', as sent`,
+        },
+      ],
+      result:
+        'One schema; normalizing and the country are your code, the email stays as sent, the type is a plain string.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'refund-request.ts',
+          lang: 'ts',
+          code: sampleTool.code('cli#3'),
+          sample: {
+            id: 'cli#3',
+            covers: [
+              'leyyo.core.Email',
+              'leyyo.core.Integer',
+              'leyyo.core.PlainText',
+              'leyyo.rule.IsIban',
+            ],
+          },
+        },
+        {
+          file: 'refund.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(input: RefundRequest): Promise<Refund> { ... }
+// input.iban: 'TR330006100519786457841326', input.email: 'Defne.Yildirim@mail.example'`,
+        },
+      ],
+      result:
+        "Formats as types; Email, Iban, Phone, IsoDate and Uuid arrive in one form, and a plain string doesn't compile into an Iban.",
+    },
+  },
+  {
+    // Card 59 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // zod 4.6.7, class-validator 0.15.1).
+    id: 'string-rules',
+    title: 'String rules as types',
+    situation:
+      'A Velo review: a one-line title of at most 8 words, a body of 5 to 50 words on at most 5 lines, no empty lines, no tabs.',
+    tags: ['short-code', 'standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + zod',
+      files: [
+        {
+          file: 'create-review.ts',
+          lang: 'ts',
+          code: `const words = (s: string) => s.split(/\\s+/).filter((w) => w !== '').length;
+const lines = (s: string) => s.split(/\\r\\n|\\r|\\n/);
+
+export const CreateReview = z.object({
+  title: z
+    .string()
+    .refine((s) => s.trim() === s, 'Must have no white space at the start or end')
+    .regex(/^[^\\r\\n]*$/, 'Must be a single line')
+    .refine((s) => words(s) <= 8, 'Must have at most 8 words'),
+  body: z
+    .string()
+    .refine((s) => words(s) >= 5, 'Must have at least 5 words')
+    .refine((s) => words(s) <= 50, 'Must have at most 50 words')
+    .refine((s) => lines(s).length <= 5, 'Must have at most 5 lines')
+    .refine((s) => lines(s).every((l) => l.trim() !== ''), 'Must not contain empty lines')
+    .regex(/^[^\\t]*$/, 'Must not contain tabs'),
+});
+export type CreateReviewDto = z.infer<typeof CreateReview>;`,
+        },
+        {
+          file: 'review.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(@Body({ schema: CreateReview }) input: CreateReviewDto) { ... }`,
+        },
+      ],
+      result:
+        'One schema; every line, word and white-space rule is a regex or a refine you write and name yourself.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'create-review.ts',
+          lang: 'ts',
+          code: sampleTool.code('cli#1'),
+          sample: {
+            id: 'cli#1',
+            covers: [
+              'leyyo.rule.IsTrimmed',
+              'leyyo.rule.SingleLine',
+              'leyyo.rule.MaxWords',
+              'leyyo.rule.MinWords',
+              'leyyo.rule.MaxLines',
+              'leyyo.rule.NoEmptyLines',
+              'leyyo.rule.NoTabs',
+            ],
+          },
+        },
+        {
+          file: 'review.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(input: CreateReview): Promise<Review> { ... }`,
+        },
+      ],
+      result:
+        'Ten line, word and white-space checks as types, named and worded the same in every service.',
+    },
+  },
+  {
+    // Card 60 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // zod 4.6.7, class-validator 0.15.1).
+    id: 'cross-field-keys',
+    title: 'One of two, never both',
+    situation:
+      'A Velo rental deposit goes back to a saved card or to an IBAN: exactly one of the two.',
+    tags: ['short-code', 'standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + zod',
+      files: [
+        {
+          file: 'refund-target.ts',
+          lang: 'ts',
+          code: `export const RefundTarget = z
+  .object({ cardId: z.string().optional(), iban: z.string().optional() })
+  .refine((o) => o.cardId !== undefined || o.iban !== undefined, 'Give a cardId or an iban')
+  .refine((o) => o.cardId === undefined || o.iban === undefined, 'Give a cardId or an iban, not both');
+export type RefundTargetDto = z.infer<typeof RefundTarget>;`,
+        },
+        {
+          file: 'refund.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(@Body({ schema: RefundTarget }) input: RefundTargetDto) { ... }`,
+        },
+      ],
+      result:
+        "A refine per rule, written and worded by hand; class-validator has no class-level rule, and with @ValidateIf 'not both' passes.",
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'refund-target.ts',
+          lang: 'ts',
+          code: sampleTool.code('cli#2'),
+          sample: { id: 'cli#2', covers: ['leyyo.rule.RequiresAny', 'leyyo.rule.BanKeysEvery'] },
+        },
+        {
+          file: 'refund.controller.ts',
+          lang: 'ts',
+          code: `@Post()
+create(input: RefundTarget): Promise<Refund> { ... }
+// {} → 422 at $: Must have one of the keys cardId, iban`,
+        },
+      ],
+      result:
+        'Four named key rules for the whole DTO (RequiresAny, RequiresEvery, BanKeysAny, BanKeysEvery), on an interface or a class.',
+    },
+  },
+  {
+    // Card 23 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
+    // @sentry/nestjs 11.15.0: HttpExceptions are never reported). The leyyo side's server is the
+    // sample hook server of leyyo/playbook-mono (in memory, no grouping or delivery).
+    id: 'error-watch',
+    title: 'Act on an error, without a deploy',
+    situation:
+      'Payments are declined more than usual; ops wants to see each one, on every pod, now.',
+    tags: ['operations', 'observability'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @sentry/nestjs',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `@Module({
+  imports: [SentryModule.forRoot()],
+  providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }],
+})
+export class AppModule {}`,
+        },
+        {
+          file: 'payment-declined.error.ts',
+          lang: 'ts',
+          code: `export class PaymentDeclinedError extends UnprocessableEntityException {}
+// a 422 is never sent; to watch it, capture it in code and deploy`,
+        },
+      ],
+      result: 'Crashes grouped and alerted; a handled 4xx reaches Sentry only after a code change.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `hub.use(brokerHookTransport(broker));
+hubAreas.errors(); // HUB_ERRORS_CAN_WATCH=true`,
+        },
+        {
+          file: 'PUT /registry/errors/rules (operator)',
+          lang: 'json',
+          code: `{
+  "name": "velo.orders.PaymentDeclinedError",
+  "service": "velo-orders",
+  "alertCount": 3,
+  "alertWithinMs": 60000
+}`,
+        },
+      ],
+      result:
+        'Any error class watched on every pod at once, counted, alerted; sample server, no grouping.',
+    },
+  },
+  {
+    // Card 24 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run:
+    // Logger.overrideLogger changed every class of the process). The leyyo side's server is the
+    // sample hook server of leyyo/playbook-mono (in memory).
+    id: 'logger-levels',
+    title: 'Debug one class in production, now',
+    situation:
+      'One order fails on some pods; ops wants debug logs of OrderService only, for an hour.',
+    tags: ['operations', 'observability'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'admin.controller.ts',
+          lang: 'ts',
+          code: `@Controller('admin')
+export class AdminController {
+  @Put('log-level')
+  setLevel(@Body() b: { level: LogLevel }) {
+    Logger.overrideLogger(LEVELS.slice(0, LEVELS.indexOf(b.level) + 1));
+  }
+}`,
+        },
+      ],
+      result: 'Every class at debug, on the one pod that answered, until it restarts.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `hub.use(brokerHookTransport(broker));
+logLevels.install();
+hubAreas.logger(logLevels); // HUB_LOGGER_CAN_SET_LEVELS=true`,
+        },
+        {
+          file: 'PUT /registry/logger/levels (operator)',
+          lang: 'json',
+          code: `{
+  "key": "velo.orders.OrderService",
+  "level": "debug",
+  "service": "velo-orders",
+  "until": "2026-11-21T10:00:00Z"
+}`,
+        },
+      ],
+      result: 'One class, every pod at once, kept across restarts, removed at until; audited.',
     },
   },
 ];

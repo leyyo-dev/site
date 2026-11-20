@@ -1,0 +1,17 @@
+---
+/**
+ * A part of a page that holds up to the line `v` (inclusive): `<Until v="2">...</Until>`. For small
+ * differences only, like `<Since>`.
+ */
+import { lineTool } from '../data/versions';
+
+interface Props {
+  v: string;
+}
+
+const { v } = Astro.props;
+if (!lineTool.isLine(v)) throw new TypeError(`<Until v="${v}">: no such line in versions.ts`);
+const line = Astro.locals.line ?? lineTool.current.id;
+---
+
+{lineTool.holds({ maxVer: v }, line) && <slot />}

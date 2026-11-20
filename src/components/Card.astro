@@ -36,6 +36,11 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
           </div>
           <div class="ly-box ly-leyyo">
             {l && <Code code={l.code} lang={l.lang} title={l.file} />}
+            {l?.sample && (
+              <p class="ly-sample" data-sample={l.sample.id}>
+                {l.sample.id}
+              </p>
+            )}
           </div>
         </>
       );

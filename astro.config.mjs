@@ -36,6 +36,10 @@ export default defineConfig({
           items: [{ label: 'Getting started', slug: 'guides/getting-started' }],
         },
         { label: 'Compare', items: [{ label: 'Side by side with NestJS', slug: 'vs-nestjs' }] },
+        {
+          label: 'Stereotypes',
+          items: [{ label: 'Validators', link: '/stereotypes/validator/' }],
+        },
       ],
     }),
   ],

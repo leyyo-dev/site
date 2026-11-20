@@ -3,11 +3,13 @@
  * The landing page's question "Who are you?": a choice shows a sentence, its next steps and the
  * cards of its tags, and goes into the address (`/?for=serverless`).
  */
+import { lineTool } from '../data/versions';
 import { CARDS } from '../data/cards';
 import { PERSONAS } from '../data/personas';
 import CardView from './Card.astro';
 
-const cards = CARDS.filter((c) => c.isOnLanding);
+const line = Astro.locals.line ?? lineTool.current.id;
+const cards = CARDS.filter((c) => lineTool.holds(c, line) && c.isOnLanding);
 // Only personas that have cards here, so a choice never leads to an empty list.
 const personas = PERSONAS.filter((p) => cards.some((c) => c.tags.some((t) => p.tags.includes(t))));
 const tagsOf = Object.fromEntries(personas.map((p) => [p.id, p.tags]));

@@ -1,0 +1,18 @@
+---
+/**
+ * A part of a page that holds from the line `v` on (inclusive): `<Since v="3">...</Since>`. For
+ * small differences only; a page whose blocks grow past about a third of it is split into two
+ * pages with ranges of their own.
+ */
+import { lineTool } from '../data/versions';
+
+interface Props {
+  v: string;
+}
+
+const { v } = Astro.props;
+if (!lineTool.isLine(v)) throw new TypeError(`<Since v="${v}">: no such line in versions.ts`);
+const line = Astro.locals.line ?? lineTool.current.id;
+---
+
+{lineTool.holds({ minVer: v }, line) && <slot />}
