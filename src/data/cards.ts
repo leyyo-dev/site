@@ -16,6 +16,12 @@ export const TAGS = [
     hint: 'Same shapes in every service',
   },
   { tag: 'modernity', answer: 'Modern TypeScript', hint: 'Standard decorators, no flags' },
+  // Decided by Claude, 2026-11-20, user may revise.
+  {
+    tag: 'operations',
+    answer: 'Calm in production',
+    hint: 'Warnings, shutdown, config, consumers',
+  },
 ] as const;
 
 /** A tag of a card. */
@@ -1371,6 +1377,247 @@ class MyPriceService extends PriceService {
       ],
       result:
         "Every injection of PriceService gets it, the package's own included; only @Overridable members change.",
+    },
+  },
+  {
+    // Card 13 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Tag
+    // `operations` decided by Claude, 2026-11-20, user may revise.
+    id: 'warnings',
+    title: 'Warnings you can silence, one at a time',
+    situation: 'A startup warning does not apply to one class; keep it for every other class.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'app-logger.ts',
+          lang: 'ts',
+          code: `class AppLogger extends ConsoleLogger {
+  override warn(message: unknown, ...rest: unknown[]) {
+    if (typeof message === 'string' && message.includes('DB_LEGACY_URL')) return;
+    super.warn(message, ...rest);
+  }
+}
+NestFactory.create(AppModule, { logger: new AppLogger() });`,
+        },
+      ],
+      result: 'Matched by its text: no reason is kept, and a new wording brings it back.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'db.config.ts',
+          lang: 'ts',
+          code: `@Config(FQN.of('DbConfig'), { prefix: 'DB' })
+@Suppress('leyyo.core.config.unmatched', 'DB_LEGACY_URL is still set for the old release')
+class DbConfig { ... }`,
+        },
+      ],
+      result:
+        'Matched by its key on this one class and logged at debug with the reason; every other warning stays.',
+    },
+  },
+  {
+    // Card 26 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Tag
+    // `operations` decided by Claude, 2026-11-20, user may revise.
+    id: 'config-while-running',
+    title: 'Change config while running, safely',
+    situation:
+      'The database pool size changes while the service runs; a bad value or a sealed key comes in.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + @nestjs/config',
+      files: [
+        {
+          file: 'admin.controller.ts',
+          lang: 'ts',
+          code: `// validationSchema: z.object({ DB_POOL_SIZE: z.coerce.number().max(100), ... })
+this.config.set('DB_POOL_SIZE', 500);
+this.config.set('DB_HOST', 'evil.local');
+
+this.config.changes$.subscribe((e) => e.path === 'DB_POOL_SIZE' && this.resize(e.newValue));`,
+        },
+        {
+          file: 'changes$',
+          lang: 'text',
+          code: `{"path":"DB_POOL_SIZE","oldValue":10,"newValue":500}
+{"path":"DB_HOST","oldValue":"db.local","newValue":"evil.local"}`,
+        },
+      ],
+      result:
+        'Values change while running, but the schema is not checked again; nothing is sealed or rolled back.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'db.config.ts',
+          lang: 'ts',
+          code: `@Config('velo.orders.Db', { prefix: 'DB', path: 'orders.db' })
+class DbConfig {
+  @Field('leyyo.core.PlainText') @ConfigKey() @Sealed() host = 'db.local';
+  @Field('leyyo.core.Integer') @ConfigKey({ validate: (v) => Number(v) <= 100 }) poolSize = 10;
+}
+
+@Injectable()
+class Pool {
+  @OnConfigChange(DbConfig, 'poolSize') resize(next: number, previous: number) { ... }
+}`,
+        },
+        {
+          file: 'admin route',
+          lang: 'ts',
+          code: `await configChanges.apply({ 'orders.db': { poolSize: 500, host: 'evil.local' } }, { actor: 'ops' });
+// refused: ConfigChangeRefusedError (422); the old values stay`,
+        },
+      ],
+      result:
+        'Sealed keys never change, a bad value refuses the whole change, a failing listener rolls it back.',
+    },
+  },
+  {
+    // Card 31 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 (run:
+    // terminus 12.2 answers shutting_down; a hung onApplicationShutdown lived until SIGKILL). Tag
+    // `operations` decided by Claude, 2026-11-20, user may revise.
+    id: 'rolling-deploys',
+    title: 'Rolling deploys without 502s',
+    situation: 'Kubernetes replaces a pod while requests run; one shutdown hook hangs.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + terminus',
+      files: [
+        {
+          file: 'app.module.ts, main.ts',
+          lang: 'ts',
+          code: `TerminusModule.forRoot({ gracefulShutdownTimeoutMs: 5000 });
+app.enableShutdownHooks();`,
+        },
+        {
+          file: 'health.controller.ts',
+          lang: 'ts',
+          code: `@Get('ready')
+@HealthCheck()
+ready() {
+  return this.health.check([]); // 503 "shutting_down" from SIGTERM on
+}`,
+        },
+      ],
+      result:
+        'Readiness fails and running requests finish; a hook that hangs keeps the pod until SIGKILL.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `import '@leyyo/app-infra';`,
+        },
+        {
+          file: '.env',
+          lang: 'dotenv',
+          code: `INFRA_DRAIN_DELAY_MS=5000
+INFRA_FORCE_EXIT_AFTER_MS=10000`,
+        },
+      ],
+      result:
+        'Readiness fails, hooks drain in order with timeouts; the stop ends within 15 s, with exit 1 when a hook failed.',
+    },
+  },
+  {
+    // Card 33 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Later
+    // pods start paused only once a central application answers broker.paused-readers. Tag
+    // `operations` decided by Claude, 2026-11-20, user may revise.
+    id: 'pause-consumers',
+    title: 'Stop a consumer on every pod',
+    situation: 'The mail service must stop reading order events for a while, on all its pods.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + kafkajs',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `const [, consumer] = app.getMicroservices()[0].unwrap<[Kafka, Consumer, Producer]>();
+consumer.pause([{ topic: 'orders.order-created' }]);
+// every pod, and pods started later: by hand`,
+        },
+      ],
+      result:
+        'One pod at a time; reaching every pod and keeping the pause for new ones is your code.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `// HUB_MESSAGING_COMMANDS=broker;queue
+hub.use(brokerHookTransport(brokers.get('main')));
+hubAreas.messaging();`,
+        },
+        {
+          file: 'leyyo.broker.pause-reader',
+          lang: 'json',
+          code: `{ "service": "mail", "group": "mail.order-created", "reason": "smtp outage", "by": "ops" }`,
+        },
+      ],
+      result:
+        'One message pauses the readers it names on every running pod, until a resume lifts it.',
+    },
+  },
+  {
+    // Card 41 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Tag
+    // `standardization` decided by Claude, 2026-11-20, user may revise.
+    id: 'reflection',
+    title: 'Ask your code what it is',
+    situation:
+      'Which classes are @Audited, what is on OrderDto, and a subclass without its checks.',
+    tags: ['standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + class-validator',
+      files: [
+        {
+          file: 'audit.ts',
+          lang: 'ts',
+          code: `export const Audited = DiscoveryService.createDecorator();
+this.discovery.getProviders({ metadataKey: Audited.KEY });
+// ['OrderService']: providers and controllers only
+
+Reflect.getMetadataKeys(OrderDto); // ['1041d722c33ab67ba5117']
+
+class LooseOrderDto extends OrderDto {} // the base's validators stay`,
+        },
+      ],
+      result:
+        'Providers only, untyped keys; class-validator keeps its own store; OmitType drops the field.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'audit.ts',
+          lang: 'ts',
+          code: `registry.classesBy(auditedDef); // [OrderDto, OrderService]
+registry.decoratorsOf(OrderDto, { category: 'validator' });
+// [{ def: Email, kind: 'field', member: 'email', origin: 'direct' }]
+
+@ClearProto({ decorators: [registry.get(Email)] })
+class LooseOrderDto extends OrderDto {}`,
+        },
+      ],
+      result: 'Every linked class, typed entries; a subclass drops one decorator, or all of them.',
     },
   },
 ];

@@ -39,7 +39,7 @@ export const PERSONAS: readonly Persona[] = [
     hint: 'Many services, many teams, production',
     pitch:
       'Personal data, correlation and the same shapes in every service come with the platform.',
-    tags: ['security', 'observability', 'standardization'],
+    tags: ['security', 'observability', 'standardization', 'operations'],
     links: [
       { label: 'Safe by default: the examples', href: '/vs-nestjs/#security' },
       { label: 'See production: the examples', href: '/vs-nestjs/#observability' },
