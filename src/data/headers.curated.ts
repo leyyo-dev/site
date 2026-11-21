@@ -33,6 +33,7 @@ import { CallerApp } from '@leyyo/caller-app';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { CallerOrigin } from '@leyyo/caller-origin';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class CallerView {
   @Field('leyyo.core.PlainText | undefined') language?: string;
@@ -45,6 +46,7 @@ class CallerView {
 }
 
 @Controller({ path: '/whoami' })
+@Public()
 @CallerLanguage()
 @CallerAgent()
 @CallerApp()
@@ -101,10 +103,12 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/language' })
+@Public()
 @CallerLanguage()
 class LanguageController {
   @Get()
@@ -152,10 +156,12 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerAgent } from '@leyyo/caller-agent';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/agent' })
+@Public()
 @CallerAgent()
 class AgentController {
   @Get()
@@ -212,10 +218,12 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerApp } from '@leyyo/caller-app';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/app' })
+@Public()
 @CallerApp()
 class AppController {
   @Get()
@@ -265,12 +273,14 @@ import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerApp, CallerAppCheck } from '@leyyo/caller-app';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class PriceList {
   @Field('leyyo.core.PlainText') name!: string;
 }
 
 @Controller({ path: '/prices' })
+@Public()
 @CallerApp()
 @CallerAppCheck()
 class PricesController {
@@ -325,10 +335,12 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerOrigin } from '@leyyo/caller-origin';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/origin' })
+@Public()
 @CallerOrigin()
 class OriginController {
   @Get()
@@ -375,8 +387,10 @@ await app.stop();`,
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerOriginCheck } from '@leyyo/caller-origin';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @Controller({ path: '/orders' })
+@Public()
 @CallerOriginCheck()
 class OrdersController {
   @Get()
@@ -434,10 +448,12 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerIp } from '@leyyo/caller-ip';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/where' })
+@Public()
 @CallerIp()
 class WhereController {
   @Get()
@@ -533,10 +549,12 @@ import { CallerApp } from '@leyyo/caller-app';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { CallerOrigin } from '@leyyo/caller-origin';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/payments/paid' })
+@Public()
 @CallerLanguage()
 @CallerApp()
 @CallerOrigin()
@@ -586,6 +604,7 @@ import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { callerHeaders, defineCallerEnricher } from '@leyyo/caller';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const callTenant = defineAslRules<{ tenantId: string }>('velo.shop.CallTenant', {
   tenantId: { type: 'leyyo.core.PlainText', propagate: true },
@@ -606,6 +625,7 @@ const CallerTenant = tenantDef.factory(() => tenantDef.decorate());
 const seen: unknown[] = [];
 
 @Controller({ path: '/tenant' })
+@Public()
 @CallerTenant()
 class TenantController {
   @Get()

@@ -28,6 +28,7 @@ export const TESTING_SECTIONS: readonly PiiSink[] = [
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @Config('velo.shop.Rentals', { prefix: 'RENTALS' })
 class RentalsConfig {
@@ -50,6 +51,7 @@ class RentalView {
 }
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Inject(RentalRepo) accessor repo!: RentalRepo;
   @Get('/:id')

@@ -27,6 +27,7 @@ export const ERRORS_SECTIONS: readonly PiiSink[] = [
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is rented until {{until}}' })
 class BikeTakenError extends ConflictError {
@@ -36,6 +37,7 @@ class BikeTakenError extends ConflictError {
 }
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Post()
   book(): void {
@@ -69,6 +71,7 @@ import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @ErrorDef({ fqn: 'velo.shop.DockFullError', message: 'Dock {{dockId}} has no free place' })
 class DockFullError extends ConflictError {}
@@ -80,6 +83,7 @@ errorTexts.use(
 );
 
 @Controller({ path: '/returns' })
+@Public()
 @CallerLanguage()
 class ReturnsController {
   @Post()
@@ -157,10 +161,12 @@ out('cast keeps ours', BaseError.cast(ours) === ours);`,
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class PricingConfig {}
 
 @Controller({ path: '/prices' })
+@Public()
 class PricesController {
   @Get()
   list(): void {

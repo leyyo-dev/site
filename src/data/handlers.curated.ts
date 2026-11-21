@@ -29,6 +29,7 @@ import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { MinLength } from '@leyyo/rule-validator';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class NewRentalDto {
   @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
@@ -42,6 +43,7 @@ class RentalView {
 }
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Post()
   @Input(NewRentalDto)
@@ -85,6 +87,7 @@ import { defineCheck, defineEnricher, defineInterceptor, Field, ForbiddenError, 
 import { Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const SHOP = token<string>('velo.shop.Shop');
 const steps: string[] = [];
@@ -135,6 +138,7 @@ class BookDto {
 }
 
 @Controller({ path: '/book' })
+@Public()
 @CurrentShop()
 @ShopOpen()
 class BookController {
@@ -184,10 +188,12 @@ await app.stop();`,
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Controller({ path: '/prices' })
+@Public()
 class PricesController {
   @Get('/live')
   @Timeout(30)
@@ -235,6 +241,7 @@ await app.stop();`,
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class ReturnView {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -242,6 +249,7 @@ class ReturnView {
 }
 
 @Controller({ path: '/returns' })
+@Public()
 class ReturnsController {
   @Get()
   @Output(ReturnView)

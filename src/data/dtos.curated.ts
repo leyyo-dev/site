@@ -28,6 +28,7 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
 import { Get } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const BikeViews = defineView('velo.shop.BikeViews', 'public', 'staff');
 
@@ -47,6 +48,7 @@ roleDef.setCallback((ctx) => {
 });
 
 @Controller({ path: '/bikes' })
+@Public()
 @StaffView()
 class BikesController {
   @Get('/b-17')

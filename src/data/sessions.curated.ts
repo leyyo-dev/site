@@ -30,10 +30,12 @@ import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCookie, cookieJar } from '@leyyo/caller-cookie';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/prefs' })
+@Public()
 @CallerCookie()
 class PrefsController {
   @Post()
@@ -83,10 +85,12 @@ import { Get, Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { CallerSession, sessions } from '@leyyo/caller-session';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const seen: unknown[] = [];
 
 @Controller({ path: '/cart' })
+@Public()
 @CallerSession()
 class CartController {
   @Get()
@@ -146,10 +150,12 @@ import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCsrf, csrfGuard } from '@leyyo/caller-csrf';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const tokens: string[] = [];
 
 @Controller({ path: '/orders' })
+@Public()
 @CallerCsrf()
 class OrdersController {
   @Get('/csrf')
@@ -209,8 +215,10 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerIp } from '@leyyo/caller-ip';
 import { RateLimit } from '@leyyo/caller-limit';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @Controller({ path: '/sign-in' })
+@Public()
 @CallerIp()
 class SignInController {
   @Post()

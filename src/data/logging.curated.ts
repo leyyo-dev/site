@@ -199,6 +199,7 @@ import { Post } from '@leyyo/common-http';
 import { EcsSchemaProvider } from '@leyyo/log-ecs';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const shopCtx = defineAslRules<{ userId: string; shopId: string; plan: string }>('velo.shop.ShopCtx', {
   userId: 'leyyo.core.PlainText',
@@ -221,6 +222,7 @@ class BookDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
 }
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Post()
   @Input(BookDto)

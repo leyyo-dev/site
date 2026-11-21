@@ -34,6 +34,7 @@ import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { MinLength } from '@leyyo/rule-validator';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 // The contract: in the types package of the rentals service.
 class BikeIdDto {
@@ -70,6 +71,7 @@ class BikeApi {
 
 // self.controller: the rentals service serves the contract.
 @Controller()
+@Public()
 class BikeController extends BikeApi {
   override async current(input: BikeIdDto): Promise<RentalDto> {
     if (input.bikeId !== 'b-17') {
@@ -141,6 +143,7 @@ import { contract, Get, HttpApi, Path, Version } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class RentalIdDto {
   @Path() @Field('leyyo.core.PlainText') rentalId!: string;
@@ -185,6 +188,7 @@ class OldRentalApi {
 }
 
 @Controller()
+@Public()
 class RentalController extends RentalApi {
   override async one(): Promise<RentalV1> {
     return Object.assign(new RentalV1(), { totalEur: 27 });
@@ -225,6 +229,7 @@ import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Remote, Timeout } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class ShopIdDto {
   @Path() @Field('leyyo.core.PlainText') shopId!: string;
@@ -243,6 +248,7 @@ class ReportApi {
   }
 }
 @Controller()
+@Public()
 class ReportController extends ReportApi {
   override async daily(): Promise<ReportDto> {
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -321,6 +327,7 @@ import { contract, EventStream, Get, Header, HttpApi } from '@leyyo/common-http'
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 class FeedQuery {
   @Header('Last-Event-ID') @Field('leyyo.core.PlainText | undefined') lastEventId?: string;
@@ -341,6 +348,7 @@ class ReturnApi {
   }
 }
 @Controller()
+@Public()
 class ReturnController extends ReturnApi {
   override async *feed(input: FeedQuery): AsyncIterable<ReturnEvent> {
     const from = Number(input.lastEventId ?? 0);

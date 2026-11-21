@@ -72,6 +72,7 @@ import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { InfraController, InfraHost, InfraMetricsController } from '@leyyo/app-infra';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 const booked = metricFactory.createCounter({
   name: 'rentals_booked_total',
@@ -80,6 +81,7 @@ const booked = metricFactory.createCounter({
 });
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Post()
   book(): void {
@@ -123,8 +125,10 @@ import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { OtelHost } from '@leyyo/app-otel';
 import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {
   @Post()
   book(): void {}

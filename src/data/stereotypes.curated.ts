@@ -75,11 +75,13 @@ out('mistakes', {
         logs: false,
         code: `import { Config, ConflictError, ErrorDef, Field, Injectable, isDto, PartialType, stereotypes } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
+import { Public } from '@leyyo/security';
 
 @Injectable()
 class RentalService {}
 
 @Controller({ path: '/rentals' })
+@Public()
 class RentalsController {}
 
 @ErrorDef({ fqn: 'velo.shop.DockFullError', message: 'Dock {{dockId}} is full' })
