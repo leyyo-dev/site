@@ -38,6 +38,7 @@ rentals.error('rental not closed', new NotFoundError('No rental r-9'), { rentalI
   },
   {
     id: 'masked',
+    principles: ['privacy-by-design'],
     level: 'beginner',
     label: 'What a line never carries',
     summary:
@@ -70,6 +71,7 @@ log.error('charge failed again', failed);`,
   },
   {
     id: 'writers',
+    principles: ['12f-11'],
     level: 'beginner',
     label: 'Where lines go: a writer',
     summary:
@@ -143,6 +145,7 @@ PinoWriterProvider.create()
   },
   {
     id: 'levels',
+    principles: ['12f-3'],
     level: 'expert',
     label: 'Levels per logger, while running',
     summary:
@@ -406,6 +409,7 @@ PUT _index_template/logs-velo
   },
   {
     id: 'pressure',
+    principles: ['graceful-degradation'],
     level: 'expert',
     label: 'When the target does not keep up',
     summary:

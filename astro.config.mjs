@@ -39,7 +39,13 @@ export default defineConfig({
           label: 'Start here',
           items: [{ label: 'Getting started', slug: 'guides/getting-started' }],
         },
-        { label: 'Compare', items: [{ label: 'Side by side with NestJS', slug: 'vs-nestjs' }] },
+        {
+          label: 'Compare',
+          items: [
+            { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
+            { label: 'Principles', link: '/principles/' },
+          ],
+        },
         // The ways of building a service, each with its overview page (src/data/groups.ts).
         ...GROUPS.map((g) => ({
           label: g.label,
@@ -63,7 +69,10 @@ export default defineConfig({
         {
           label: 'Data sources',
           collapsed: true,
-          items: [{ label: 'SQL', link: '/data/sql/' }],
+          items: [
+            { label: 'SQL', link: '/data/sql/' },
+            { label: 'Document stores', link: '/data/document/' },
+          ],
         },
       ],
     }),

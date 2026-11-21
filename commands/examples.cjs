@@ -58,6 +58,7 @@ const PAGES = {
   'http-api': { curated: 'http-api.curated.ts', sections: 'HTTP_API_SECTIONS', noun: 'HTTP API' },
   remote: { curated: 'remote.curated.ts', sections: 'REMOTE_SECTIONS', noun: 'remote' },
   together: { curated: 'together.curated.ts', sections: 'TOGETHER_SECTIONS', noun: 'server and remote' },
+  document: { curated: 'document.curated.ts', sections: 'DOCUMENT_SECTIONS', noun: 'document store' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

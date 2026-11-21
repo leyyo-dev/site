@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const LIFECYCLE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'hooks',
+    principles: ['12f-9'],
     level: 'beginner',
     label: 'Stages and the hooks of a class',
     summary:
@@ -141,6 +142,7 @@ out('a stop with a failing hook', {
   },
   {
     id: 'failed-start',
+    principles: ['fail-fast'],
     level: 'expert',
     label: 'The stage at any moment, and a start that fails',
     summary:
@@ -262,6 +264,7 @@ out('the ready stage', steps);`,
   },
   {
     id: 'tasks',
+    principles: ['12f-12'],
     level: 'expert',
     label: 'Tasks: the connections, and nothing serving',
     summary:
@@ -318,6 +321,7 @@ out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.d
   },
   {
     id: 'shutdown',
+    principles: ['12f-9'],
     level: 'expert',
     label: 'Shutting down on SIGTERM, in Kubernetes',
     summary:

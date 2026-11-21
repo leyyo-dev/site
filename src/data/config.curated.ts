@@ -16,6 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const CONFIG_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
+    principles: ['12f-3', 'fail-fast'],
     level: 'beginner',
     label: 'A config section',
     summary:
@@ -61,6 +62,7 @@ out(
   },
   {
     id: 'sources',
+    principles: ['12f-3', '12f-10'],
     level: 'beginner',
     label: 'Where the values come from',
     summary:
@@ -103,6 +105,7 @@ out(
   },
   {
     id: 'mistakes',
+    principles: ['fail-fast'],
     level: 'expert',
     label: 'A load that fails, all at once',
     summary:
@@ -181,6 +184,7 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
   },
   {
     id: 'secrets',
+    principles: ['secure-by-default'],
     level: 'expert',
     label: 'Secrets',
     summary:

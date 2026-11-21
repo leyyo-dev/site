@@ -1,0 +1,153 @@
+---
+/**
+ * The principles, methodologies and patterns the platform follows, by family (the Twelve-Factor
+ * App, SOLID, ...): what each says and the sections of the site that show it. A section names
+ * its principles in `principles` of its curated data; the badges under its heading link here.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { sectionsFollowing } from '../components/see-also';
+import { PRINCIPLE_FAMILIES, PRINCIPLES } from '../data/principles';
+import { lineTool } from '../data/versions';
+
+const line = lineTool.current;
+const families = PRINCIPLE_FAMILIES.map((f) => ({
+  ...f,
+  principles: PRINCIPLES.filter((p) => p.family === f.id).map((p) => ({
+    ...p,
+    sections: sectionsFollowing(p.id),
+  })),
+}));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Principles',
+    description: `The principles, methodologies and patterns ${line.label} follows, and where the site shows each of them.`,
+  }}
+  headings={families.map((f) => ({ depth: 2, slug: f.id, text: f.label }))}
+>
+  <p>
+    The platform follows well-known principles instead of inventing its own. A section of the site
+    that shows one carries its badge under its heading; this page lists every principle with what it
+    says and the sections that follow it.
+  </p>
+
+  {families.map((f) => (
+    <>
+      <h2 id={f.id}>{f.label}</h2>
+      <p>
+        {f.about}
+        {f.source !== undefined && (
+          <>
+            {' '}
+            <a href={f.source}>{f.source.replace(/^https:\/\//, '')}</a>
+          </>
+        )}
+      </p>
+      <dl class="ly-plist">
+        {f.principles.map((p) => (
+          <div id={p.id} class={`ly-pitem ly-pr-${f.id}`}>
+            <dt>
+              <span class="ly-pbadge">
+                <span class="ly-pfam">{f.short}</span>
+                <span class="ly-pname">{p.badge}</span>
+              </span>
+              {p.label !== p.badge && <span class="ly-plabel">{p.label}</span>}
+            </dt>
+            <dd>
+              <p>{p.says}</p>
+              {p.sections.length === 0 ? (
+                <p class="ly-small">No section of the site shows it yet.</p>
+              ) : (
+                <ul class="ly-psections">
+                  {p.sections.map((s) => (
+                    <li>
+                      <a href={s.href}>
+                        {s.pageTitle} › {s.sectionTitle}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-plist {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ly-pitem {
+    --pr-hue: 220;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-left: 4px solid hsl(var(--pr-hue) 45% 55%);
+    border-radius: 10px;
+    scroll-margin-top: 5rem;
+  }
+  .ly-pitem:target {
+    border-color: hsl(var(--pr-hue) 55% 50%);
+  }
+  .ly-pitem dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ly-pitem dd {
+    margin: 0.3rem 0 0;
+  }
+  .ly-pitem dd p {
+    margin: 0;
+  }
+  .ly-pbadge {
+    display: inline-flex;
+    border: 1px solid hsl(var(--pr-hue) 45% 55% / 0.6);
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: var(--sl-text-xs);
+    line-height: 1.6;
+  }
+  .ly-pfam {
+    padding: 0 0.45rem;
+    background: hsl(var(--pr-hue) 45% 50% / 0.22);
+    font-weight: 600;
+  }
+  .ly-pname {
+    padding: 0 0.55rem 0 0.4rem;
+  }
+  .ly-plabel {
+    font-weight: 600;
+  }
+  .ly-psections {
+    margin: 0.3rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-pr-twelve-factor {
+    --pr-hue: 265;
+  }
+  .ly-pr-solid {
+    --pr-hue: 200;
+  }
+  .ly-pr-design {
+    --pr-hue: 150;
+  }
+  .ly-pr-security {
+    --pr-hue: 0;
+  }
+  .ly-pr-resilience {
+    --pr-hue: 35;
+  }
+  .ly-pr-ddd {
+    --pr-hue: 320;
+  }
+</style>

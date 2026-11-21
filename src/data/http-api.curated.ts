@@ -219,6 +219,7 @@ await app.stop();`,
   },
   {
     id: 'route-checks',
+    principles: ['secure-by-default'],
     level: 'expert',
     label: 'Routes checked once, when the table is built',
     summary:

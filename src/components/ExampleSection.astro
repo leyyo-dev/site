@@ -9,6 +9,7 @@ import { Code } from '@astrojs/starlight/components';
 import type { PiiExample, PiiSink } from '../data/pii.curated';
 import { partsOf } from './inline';
 import SeeAlso from './SeeAlso.astro';
+import PrincipleBadges from './PrincipleBadges.astro';
 
 interface Props {
   readonly section: PiiSink;
@@ -37,6 +38,7 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
 
 <section>
   <Heading id={section.id}>{section.label}</Heading>
+  <PrincipleBadges ids={section.principles ?? []} />
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
   {section.examples.map((e) => (
     <article class="ly-xcard" id={e.id}>

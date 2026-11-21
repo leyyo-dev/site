@@ -16,6 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TOGETHER_SECTIONS: readonly PiiSink[] = [
   {
     id: 'one-contract',
+    principles: ['single-source', 'dry'],
     level: 'beginner',
     label: 'One contract, two ends',
     summary:
@@ -213,6 +214,7 @@ await app.stop();`,
   },
   {
     id: 'limits',
+    principles: ['timeouts'],
     level: 'expert',
     label: 'Time limits, one at each end',
     summary:
@@ -279,6 +281,7 @@ await app.stop();`,
   },
   {
     id: 'types-package',
+    principles: ['single-source'],
     level: 'expert',
     label: 'Where the contract lives',
     summary:

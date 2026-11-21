@@ -55,7 +55,7 @@ const WAYS = [
   },
 ];
 
-const THREE = `// samet-define:literal
+const THREE = `// leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;        // 1. the list, once
 export type BikeKind = (typeof ITEMS)[number];                 // 2. the type, derived
 export const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS; // 3. the list to use

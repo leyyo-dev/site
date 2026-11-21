@@ -4,6 +4,7 @@
  * them once, when this module is first imported, so a broken relation stops the build.
  */
 import { RELATED_PAGES, relatedTool, type RelatedLink } from '../data/related';
+import { PRINCIPLES } from '../data/principles';
 
 const pages = import.meta.glob('../pages/**/*.astro', {
   query: '?raw',
@@ -25,6 +26,7 @@ interface SectionLike {
   readonly id: string;
   readonly label: string;
   readonly examples: readonly unknown[];
+  readonly principles?: readonly string[];
 }
 
 const isSectionList = (value: unknown): value is readonly SectionLike[] =>
@@ -41,6 +43,8 @@ const addressOf = (file: string): string =>
 const sources: Record<string, string> = {};
 const sectioned: Record<string, string[]> = {};
 const labels = new Map<string, string>();
+/** The sections that follow each principle, by its id. */
+const following = new Map<string, { href: string; pageTitle: string; sectionTitle: string }[]>();
 for (const [file, text] of Object.entries(pages)) {
   const page = addressOf(file);
   if (RELATED_PAGES[page] === undefined) continue;
@@ -56,12 +60,36 @@ for (const [file, text] of Object.entries(pages)) {
       for (const s of value) {
         ids.push(s.id);
         labels.set(`${page}#${s.id}`, s.label);
+        for (const principle of s.principles ?? []) {
+          const list = following.get(principle) ?? [];
+          list.push({
+            href: `${page}#${s.id}`,
+            pageTitle: RELATED_PAGES[page] ?? page,
+            sectionTitle: s.label,
+          });
+          following.set(principle, list);
+        }
       }
     }
   }
   sectioned[page] = ids;
 }
 relatedTool.check(sources, sectioned);
+const unknownPrinciples = [...following.keys()].filter(
+  (id) => !PRINCIPLES.some((p) => p.id === id),
+);
+if (unknownPrinciples.length > 0) {
+  throw new TypeError(
+    `sections name principles that principles.ts lacks: ${unknownPrinciples.join(', ')}`,
+  );
+}
+
+/** The sections that follow a principle, for the principles page. */
+export function sectionsFollowing(
+  principle: string,
+): readonly { href: string; pageTitle: string; sectionTitle: string }[] {
+  return following.get(principle) ?? [];
+}
 
 /** A line of "See also", with the titles it shows. */
 export interface SeeLine extends RelatedLink {

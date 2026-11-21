@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TESTING_SECTIONS: readonly PiiSink[] = [
   {
     id: 'app',
+    principles: ['12f-10'],
     level: 'beginner',
     label: 'An application for a test',
     summary:
@@ -323,6 +324,7 @@ out('ascii', ['Yıldırım', 'Weißenborn', 'Øvrebø'].map((n) => veloText.asci
   },
   {
     id: 'shared-suites',
+    principles: ['solid-l'],
     level: 'guru',
     label: 'The shared suites of a package',
     summary:

@@ -108,6 +108,7 @@ out(
   },
   {
     id: 'signatures',
+    principles: ['defense-in-depth'],
     level: 'expert',
     label: 'Signed messages, and what is dropped',
     summary:

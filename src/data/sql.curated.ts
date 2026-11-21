@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const SQL_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
+    principles: ['12f-4'],
     level: 'beginner',
     label: 'A connection and its statements',
     summary:
@@ -305,6 +306,7 @@ await app.stop();`,
   },
   {
     id: 'own-driver',
+    principles: ['solid-d', 'solid-l'],
     level: 'guru',
     label: 'A driver of your own',
     summary:

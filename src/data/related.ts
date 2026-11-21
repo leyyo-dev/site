@@ -47,6 +47,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/domain/validators/': 'Validators',
   '/domain/pipes/': 'Pipes',
   '/data/sql/': 'SQL',
+  '/data/document/': 'Document stores',
   '/rules/class-rules/': 'Class rules and presets',
 };
 
@@ -624,6 +625,36 @@ export const RELATIONS: readonly Relation[] = [
     a: '/configuration/config/#mounted-secrets',
     b: '/observability/health-metrics-traces/#kubernetes',
     about: 'what a pod is given in Kubernetes',
+  },
+  {
+    a: '/data/document/#connect',
+    b: '/data/sql/#connect',
+    about: 'a data source set up in main.ts, the same on every driver',
+  },
+  {
+    a: '/data/document/#transactions',
+    b: '/data/sql/#transactions',
+    about: 'all writes or none',
+  },
+  {
+    a: '/data/document/#errors',
+    b: '/data/sql/#errors',
+    about: 'the errors of a database, by class',
+  },
+  {
+    a: '/data/document/#errors',
+    b: '/platform/providers/#connections',
+    about: 'required and optional connections',
+  },
+  {
+    a: '/data/document/#own-driver',
+    b: '/testing/test-kit/#shared-suites',
+    about: 'the shared suite every driver passes',
+  },
+  {
+    a: '/data/document/#own-driver',
+    b: '/data/sql/#own-driver',
+    about: 'a driver of your own',
   },
   {
     a: '/data/sql/#connect',

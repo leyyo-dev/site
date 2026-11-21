@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'reading',
+    principles: ['fail-fast'],
     level: 'beginner',
     label: 'Reading a developer error',
     summary:
@@ -229,6 +230,7 @@ out('a warning', lines.map((l) => ({ level: l.level, message: l.error?.message, 
   },
   {
     id: 'late',
+    principles: ['fail-fast'],
     level: 'expert',
     label: 'A mistake found after the start',
     summary:

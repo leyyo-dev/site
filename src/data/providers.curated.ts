@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const PROVIDERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'providers',
+    principles: ['solid-d'],
     level: 'beginner',
     label: 'Attaching a provider',
     summary:
@@ -74,6 +75,7 @@ out('what the start prints', provider.report());`,
   },
   {
     id: 'connections',
+    principles: ['12f-4'],
     level: 'expert',
     label: 'Required and optional connections',
     summary:
@@ -144,6 +146,7 @@ out('what the caller gets', { name: answered.name, status: (answered as ServiceU
   },
   {
     id: 'refused',
+    principles: ['fail-fast'],
     level: 'expert',
     label: 'What is refused at once',
     summary:
@@ -187,6 +190,7 @@ out('refused', {
   },
   {
     id: 'own-area',
+    principles: ['solid-o'],
     level: 'guru',
     label: 'An area of your own',
     summary:

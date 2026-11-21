@@ -74,6 +74,7 @@ await app.stop();`,
   },
   {
     id: 'views',
+    principles: ['least-privilege'],
     level: 'expert',
     label: 'One DTO, a view per caller',
     summary:
@@ -176,6 +177,7 @@ try {
   },
   {
     id: 'extra',
+    principles: ['secure-by-default'],
     level: 'expert',
     label: 'Fields the DTO does not declare',
     summary:

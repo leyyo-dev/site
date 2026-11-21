@@ -13,6 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const DI_SECTIONS: readonly PiiSink[] = [
   {
     id: 'basics',
+    principles: ['inversion-of-control', 'solid-d'],
     label: 'A class and what it needs',
     summary:
       'A class says it can be injected (`@Injectable`) and names what it needs on its fields (`@Inject(...) accessor`). There are no modules to list it in and no constructor to keep in order: the container finds a class when something asks for it, and a dependency is read when it is first used.',
@@ -58,6 +59,7 @@ out('a quote', container.get(RentalService).quote('b-17', 3));`,
   },
   {
     id: 'keys',
+    principles: ['solid-d'],
     label: 'Typed keys and providers',
     summary:
       'What is not a class (a time zone, a client from a factory) is provided under a typed key (`token<T>`), so the type of what is injected is checked. An abstract class can stand for an interface: the class that provides it says so, and the rest of the code asks for the abstract one.',
@@ -194,6 +196,7 @@ out('returned', container.get(RentalDesk).returnBike('r-1042'));`,
   },
   {
     id: 'mistakes',
+    principles: ['fail-fast'],
     label: 'A missing provider stops the start',
     summary:
       'An accessor is read on first use, but the start checks every accessor the created instances reach: a key nobody provides fails the start, naming the class, the accessor and the call that fixes it, not the first request that needs it.',

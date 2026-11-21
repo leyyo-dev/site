@@ -101,6 +101,7 @@ out('the outcomes', result);`,
   },
   {
     id: 'contract',
+    principles: ['single-source'],
     level: 'beginner',
     label: 'A contract as a client: @Remote',
     summary:
@@ -153,6 +154,7 @@ out('the result', { isBikeDto: bike instanceof BikeDto, model: bike.model, since
   },
   {
     id: 'retry',
+    principles: ['retry-backoff', 'circuit-breaker'],
     level: 'expert',
     label: 'Trying again, and a circuit that opens',
     summary:
@@ -211,6 +213,7 @@ out('eight calls to a failing service', { errors, reachedTheService: fake.sent.l
   },
   {
     id: 'limits',
+    principles: ['timeouts'],
     level: 'expert',
     label: 'What a client refuses to do',
     summary:

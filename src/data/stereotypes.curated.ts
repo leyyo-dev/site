@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'fqn',
+    principles: ['ubiquitous-language'],
     level: 'beginner',
     label: 'Namespaces and FQNs',
     summary:
@@ -64,6 +65,7 @@ out('mistakes', {
   },
   {
     id: 'roles',
+    principles: ['ubiquitous-language'],
     level: 'beginner',
     label: 'Every class has a role',
     summary:

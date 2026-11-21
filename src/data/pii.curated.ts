@@ -46,6 +46,11 @@ export interface PiiSink {
    * (production and enterprise use, in detail), `guru` (writing a library, niche work).
    */
   readonly level?: SectionLevel;
+  /**
+   * The principles, methodologies and patterns the section shows, by their id in
+   * `principles.ts` (`12f-3`, `solid-o`, `fail-fast`); shown as badges under its heading.
+   */
+  readonly principles?: readonly string[];
 }
 
 /** The levels a page may split its sections into, in reading order. */
@@ -98,6 +103,7 @@ export const PII_MATRIX: Readonly<Record<string, Readonly<Record<string, string>
 export const PII_SINKS: readonly PiiSink[] = [
   {
     id: 'log',
+    principles: ['privacy-by-design'],
     label: 'Log lines',
     summary:
       'A log line masks the fields marked as personal data, the values under known keys at any depth, credentials written as text, and personal data it has seen recently even when it shows up bare.',
@@ -219,6 +225,7 @@ out('error.sensitive, for the code only', error.sensitive);`,
   },
   {
     id: 'response',
+    principles: ['privacy-by-design'],
     label: 'Responses',
     summary:
       'An answer carries personal data: it is the caller’s own record. A secret never leaves, also when the handler returns the whole object.',
@@ -351,6 +358,7 @@ for (const [name, rule] of [
   },
   {
     id: 'stores',
+    principles: ['privacy-by-design'],
     label: 'Caches and templates',
     summary:
       'Personal data of the context never shows in a cache key, and a template never reads a secret, so neither a key list nor a mail holds one.',

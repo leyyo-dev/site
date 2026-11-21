@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const RULES_DRIVEN_SECTIONS: readonly PiiSink[] = [
   {
     id: 'presets',
+    principles: ['dry'],
     level: 'beginner',
     label: 'Presets: the same decorators, written once',
     summary:
@@ -61,6 +62,7 @@ for (const [dto, body] of [[ShopDto, { name: 'Iz', manager: 'A' }], [ReviewDto, 
   },
   {
     id: 'crud',
+    principles: ['dry', 'convention-over-configuration'],
     level: 'beginner',
     label: 'A rule: a base class with parameters',
     summary:
@@ -131,6 +133,7 @@ await app.stop();`,
   },
   {
     id: 'child-controller',
+    principles: ['dry', 'solid-o'],
     level: 'expert',
     label: 'A child controller under many controllers',
     summary:
@@ -202,6 +205,7 @@ await app.stop();`,
   },
   {
     id: 'stacking',
+    principles: ['solid-o'],
     level: 'expert',
     label: 'Rules stacked, and one method changed',
     summary:

@@ -1,0 +1,100 @@
+---
+/**
+ * The principles a section shows, as badges under its heading: the family's short name and the
+ * principle, each a link to it on the principles page. A design of its own, apart from "See also":
+ * See also points to other pages, a badge names an idea the section follows.
+ */
+import { PRINCIPLE_FAMILIES, PRINCIPLES } from '../data/principles';
+
+interface Props {
+  readonly ids: readonly string[];
+}
+
+const { ids } = Astro.props;
+const badges = ids.map((id) => {
+  const principle = PRINCIPLES.find((p) => p.id === id);
+  if (principle === undefined) throw new TypeError(`no principle ${id} in principles.ts`);
+  const family = PRINCIPLE_FAMILIES.find((f) => f.id === principle.family);
+  return {
+    id,
+    badge: principle.badge,
+    label: principle.label,
+    says: principle.says,
+    family: principle.family,
+    short: family?.short ?? '',
+  };
+});
+---
+
+{badges.length > 0 && (
+  <ul class="ly-principles" aria-label="Principles this section follows">
+    {badges.map((b) => (
+      <li>
+        <a
+          href={`/principles/#${b.id}`}
+          class={`ly-pr ly-pr-${b.family}`}
+          title={`${b.label}: ${b.says}`}
+        >
+          <span class="ly-pr-family">{b.short}</span>
+          <span class="ly-pr-name">{b.badge}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .ly-principles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-principles li {
+    margin: 0;
+  }
+  .ly-pr {
+    --pr-hue: 220;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid hsl(var(--pr-hue) 45% 55% / 0.6);
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: var(--sl-text-xs);
+    line-height: 1.6;
+    text-decoration: none;
+    color: var(--sl-color-white);
+  }
+  .ly-pr:hover {
+    border-color: hsl(var(--pr-hue) 55% 50%);
+  }
+  .ly-pr-family {
+    padding: 0 0.45rem;
+    background: hsl(var(--pr-hue) 45% 50% / 0.22);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .ly-pr-name {
+    padding: 0 0.55rem 0 0.4rem;
+  }
+  .ly-pr-twelve-factor {
+    --pr-hue: 265;
+  }
+  .ly-pr-solid {
+    --pr-hue: 200;
+  }
+  .ly-pr-design {
+    --pr-hue: 150;
+  }
+  .ly-pr-security {
+    --pr-hue: 0;
+  }
+  .ly-pr-resilience {
+    --pr-hue: 35;
+  }
+  .ly-pr-ddd {
+    --pr-hue: 320;
+  }
+</style>

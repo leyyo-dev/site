@@ -1,0 +1,122 @@
+{
+  "outputs": {
+    "document-connect": [
+      {
+        "label": "read",
+        "code": "{\n  \"key\": \"b-17\",\n  \"value\": {\n    \"model\": \"Trail Blazer\",\n    \"hourlyEur\": 9,\n    \"tags\": [\n      \"mtb\"\n    ]\n  },\n  \"hasCas\": true\n}"
+      },
+      {
+        "label": "many, in the order of the keys",
+        "code": "[\n  \"b-21\",\n  null,\n  \"b-17\"\n]"
+      },
+      {
+        "label": "exists",
+        "code": "{\n  \"b-21\": false,\n  \"b-30\": true\n}"
+      }
+    ],
+    "document-queries": [
+      {
+        "label": "e-bikes under 12, cheapest first",
+        "code": "[\n  {\n    \"key\": \"b-2\",\n    \"model\": \"Volt City\",\n    \"hourlyEur\": 11\n  }\n]"
+      },
+      {
+        "label": "city bikes of kadikoy or moda, two at a time",
+        "code": "[\n  \"City Glide\",\n  \"Glide Mini\"\n]"
+      },
+      {
+        "label": "models that start with \"Volt\"",
+        "code": "2"
+      }
+    ],
+    "document-queries-checked": [
+      {
+        "label": "wildcard \"*City*\"",
+        "code": "[\n  \"Volt City\",\n  \"City Glide\"\n]"
+      },
+      {
+        "label": "a regular expression from a user",
+        "code": "{\n  \"error\": \"DocumentRegexRefusedError\",\n  \"status\": 422,\n  \"message\": \"The pattern of model may not be a regular expression\"\n}"
+      },
+      {
+        "label": "allowed by the code, but unsafe",
+        "code": "{\n  \"error\": \"DocumentRegexUnsafeError\",\n  \"status\": 422,\n  \"message\": \"The regular expression of model may backtrack without end\"\n}"
+      },
+      {
+        "label": "allowed by the code",
+        "code": "[\n  \"Volt City\",\n  \"Volt Trail\"\n]"
+      }
+    ],
+    "document-cas": [
+      {
+        "label": "Ben",
+        "code": "{\n  \"error\": \"DocumentChangedError\",\n  \"status\": 409,\n  \"message\": \"Document b-17 in bikes changed since it was read\"\n}"
+      },
+      {
+        "label": "after the patches",
+        "code": "{\n  \"hourlyEur\": 10,\n  \"service\": {\n    \"due\": \"2027-01-15\",\n    \"by\": \"moda\"\n  }\n}"
+      },
+      {
+        "label": "rental numbers",
+        "code": "[\n  1000,\n  1001,\n  1011\n]"
+      }
+    ],
+    "document-transactions": [
+      {
+        "label": "first",
+        "code": "\"r-1\""
+      },
+      {
+        "label": "second",
+        "code": "\"bike b-17 is taken\""
+      },
+      {
+        "label": "rentals",
+        "code": "[\n  {\n    \"key\": \"r-1\",\n    \"bikeId\": \"b-17\",\n    \"user\": \"anna\"\n  }\n]"
+      },
+      {
+        "label": "capabilities",
+        "code": "{\n  \"hasUniqueIndexes\": true,\n  \"hasTransactions\": true,\n  \"hasDateType\": false\n}"
+      }
+    ],
+    "document-groups": [
+      {
+        "label": "total groups",
+        "code": "2"
+      },
+      {
+        "label": "groups",
+        "code": "[\n  {\n    \"shop\": \"kadikoy\",\n    \"rentals\": 3,\n    \"revenue\": 38,\n    \"average\": 12.666666666666666\n  },\n  {\n    \"shop\": \"moda\",\n    \"rentals\": 2,\n    \"revenue\": 24,\n    \"average\": 12\n  }\n]"
+      }
+    ],
+    "document-errors": [
+      {
+        "label": "insert a taken key",
+        "code": "{\n  \"error\": \"DocumentExistsError\",\n  \"message\": \"Document b-17 already exists in bikes\",\n  \"params\": {\n    \"key\": \"b-17\",\n    \"collection\": \"bikes\",\n    \"$status\": 409\n  }\n}"
+      },
+      {
+        "label": "replace a missing one",
+        "code": "{\n  \"error\": \"DocumentMissingError\",\n  \"message\": \"Document b-99 does not exist in bikes\",\n  \"params\": {\n    \"key\": \"b-99\",\n    \"collection\": \"bikes\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "a path that is no path",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The document path \\\"model; DROP\\\" is not valid\",\n  \"params\": {\n    \"path\": \"model; DROP\",\n    \"hint\": \"A path is dotted segments of letters, digits and _, not starting with a digit; drivers put it into queries as is.\",\n    \"fix\": \"Write the path as dotted field names, e.g. 'brand.id' or 'lines.qty'; no spaces, dashes, brackets or empty segments.\",\n    \"$code\": \"leyyo.document.invalid-path\"\n  }\n}"
+      }
+    ],
+    "document-indexes": [
+      {
+        "label": "the same frame",
+        "code": "{\n  \"error\": \"DocumentExistsError\",\n  \"params\": {\n    \"key\": \"b-18\",\n    \"collection\": \"bikes\",\n    \"index\": \"ux_bikes_frame\",\n    \"$status\": 409\n  }\n}"
+      }
+    ],
+    "document-scan": [
+      {
+        "label": "ends with \"City\", found by the scan",
+        "code": "[\n  \"b-2\"\n]"
+      },
+      {
+        "label": "four documents, a limit of three",
+        "code": "{\n  \"error\": \"DocumentScanLimitError\",\n  \"params\": {\n    \"store\": \"main\",\n    \"collection\": \"bikes\",\n    \"op\": \"find\",\n    \"limit\": 3,\n    \"$status\": 422\n  }\n}"
+      }
+    ]
+  }
+}

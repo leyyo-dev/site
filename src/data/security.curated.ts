@@ -100,6 +100,7 @@ await app.stop();`,
   },
   {
     id: 'permissions',
+    principles: ['least-privilege'],
     label: 'Permissions, roles and @Public',
     summary:
       "`@LoadPermissions` asks the application (later, IAM) for the permissions, roles and groups of the caller; `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource. Permissions never come from the token. A permission rule without `@Authenticate` in its chain fails the start, so a route can not be left open by mistake; `@Public` on a method opens it on purpose.",
@@ -248,6 +249,7 @@ await app.stop();`,
   },
   {
     id: 'policies',
+    principles: ['least-privilege'],
     label: 'Record policies',
     summary:
       "Rules on a record, not on a route: a `@Policy(Rental)` class has `@Allow` and `@Deny` methods per action; one allow is enough, a deny wins over every allow, and no matching rule denies. `policy.can`, `policy.filter` and `policy.authorize` ask it in code; `@Authorize('read')` checks what a handler returns. Lists that must keep `limit`, `offset` and `total` right are filtered in the query instead (`@AuthorizeQuery`).",
@@ -311,6 +313,7 @@ void RentalPolicy;`,
   },
   {
     id: 'fields',
+    principles: ['least-privilege'],
     label: 'Fields only some may see',
     summary:
       'Rules on a field of a DTO: `@CanView`, `@CanSet`, `@CanUpdate`, `@CanClear` and their `Deny` forms, by permission, role or group. An answer leaves out the fields the caller may not see, whoever wrote the handler, and a write the caller may not make is refused (`FieldAccessDeniedError`, 403), also in nested DTOs. A deny wins over a grant.',

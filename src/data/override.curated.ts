@@ -13,6 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const OVERRIDE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'replace',
+    principles: ['solid-o'],
     label: 'Replacing a class of a library',
     summary:
       'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too. Nothing else changes: no module, no provider list, no option of the library.',
@@ -69,6 +70,7 @@ void MyPriceService;`,
   },
   {
     id: 'mistakes',
+    principles: ['fail-fast'],
     label: 'What the library did not allow',
     summary:
       'The library’s marks are checked as the overrider is defined: a member without `@Overridable`, a class that does not extend the target and a second overrider of one class are developer errors at once, not a behavior that changes quietly at the next update of the library.',

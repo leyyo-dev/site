@@ -29,7 +29,7 @@ export const LITERALS_SECTIONS: readonly PiiSink[] = [
         result:
           'src/bike-kind.ts, src/literals.ts, src/assets/i18n/en.json, src/index.ts (the export) and test/bike-kind.test.ts (the FQN and a text per value)',
         code: `// src/bike-kind.ts
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 /** Bike kind. */
 export type BikeKind = (typeof ITEMS)[number];
@@ -70,7 +70,7 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'));
         logs: false,
         code: `import { defineLiteral, Field, parseInput, ValidationError } from '@leyyo/core';
 
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
@@ -114,7 +114,7 @@ out('a value from a file', {
         logs: false,
         code: `import { ChoiceMismatchError, defineLiteral, Field, parseInput, ValidationError } from '@leyyo/core';
 
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['izmir', 'istanbul', 'ankara', 'berlin', 'hamburg', 'munich', 'paris', 'lyon', 'madrid', 'lisbon', 'porto', 'rome'] as const;
 type ShopCity = (typeof ITEMS)[number];
 const ShopCityItems: readonly [ShopCity, ...ShopCity[]] = ITEMS;
@@ -161,7 +161,7 @@ out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeade
         logs: false,
         code: `import { defineLiteral, getFqn } from '@leyyo/core';
 
-// samet-define:literal
+// leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;

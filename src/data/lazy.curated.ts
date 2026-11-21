@@ -131,6 +131,7 @@ await lifecycle.stop();`,
   },
   {
     id: 'failure',
+    principles: ['graceful-degradation'],
     label: 'A load that fails, and the next one',
     summary:
       'A load is all or nothing: when an entry or the `setup` fails, the unit is hidden again, its providers and instances are dropped, and the caller gets the error. The next `resolve` tries again from the start.',

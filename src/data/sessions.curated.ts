@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const SESSIONS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'cookie',
+    principles: ['secure-by-default'],
     label: '@CallerCookie: cookies read, signed and set safely',
     summary:
       '`@CallerCookie` reads the `Cookie` header: `plain` holds every cookie, `signed` the ones whose signature a secret of `CALLER_COOKIE_SECRETS` verifies (newest first, so a secret rotates without logging anyone out). `cookieJar.set` writes a cookie with the safe defaults, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, filling only what the cookie does not say itself; `setSigned` signs it, or encrypts it with the key ring of `@leyyo/protect` when that is set up. A signed cookie someone changed is simply not in `signed`.',
@@ -135,6 +136,7 @@ await app.stop();`,
   },
   {
     id: 'csrf',
+    principles: ['defense-in-depth'],
     label: '@CallerCsrf: calls a page really made',
     summary:
       'A browser sends cookies with every call to the site, also one another site made it send. `@CallerCsrf` refuses a call that changes something unless it carries, in `Csrf-Token` (or the `_csrf` field of a form), the token of its signed `csrf` cookie: another site can make the browser send the cookie but can not read it to write the header. A page gets its token from `csrfGuard.token(ctx)`; with a session the token is bound to it. `GET`, `HEAD` and `OPTIONS` are never checked, and calls of other services (no browser, no cookie) need no CSRF protection.',

@@ -168,6 +168,7 @@ await app.stop();`,
   },
   {
     id: 'access',
+    principles: ['least-privilege'],
     level: 'expert',
     label: 'Who may read the metrics, and who the service is',
     summary:
@@ -204,6 +205,7 @@ await app.stop();`,
   },
   {
     id: 'kubernetes',
+    principles: ['12f-9'],
     level: 'expert',
     label: 'In Kubernetes',
     summary:
