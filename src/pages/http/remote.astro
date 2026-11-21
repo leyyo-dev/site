@@ -1,41 +1,259 @@
 ---
 /**
- * The remote client page: HttpClient and @Remote of @leyyo/http over a fake provider. The examples
- * are in `src/data/remote.curated.ts`; their outputs are in `src/data/remote.generated.json`.
+ * The remote client page, in four parts: what it is (a client or a remote, the providers, what a
+ * request carries, the errors), getting started (a client, a contract called through @Remote), in
+ * production (errors by class, retries and the circuit, what a client refuses, a third party,
+ * every variable) and extending (a provider of your own). The examples are in
+ * `src/data/remote.curated.ts`; their outputs are in `src/data/remote.generated.json`; the
+ * providers and variables come from `src/data/catalogs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/remote.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
 import { REMOTE_SECTIONS } from '../../data/remote.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+const providers = (catalogs.areas.find((a) => a.area === 'http-client')?.providers ?? []).filter(
+  (p) => !p.name.startsWith('Fake') && !p.name.startsWith('Memory'),
+);
+if (providers.length === 0) throw new TypeError('no http-client providers in the catalog');
+
+/** A client or a remote. */
+const WAYS = [
+  {
+    way: '`HttpClient`',
+    when: 'a service without a contract of ours, a third party, a path built at runtime',
+    gives: '`get`, `post`, ... with a path; the body as parsed JSON',
+  },
+  {
+    way: '`@Remote` on a contract',
+    when: 'a service of the platform with a types package',
+    gives: 'one method per route; the `@Output` class, cast and checked; its errors by class',
+  },
+];
+
+/** What every request carries without a line of code, and how it is turned off. */
+const CARRIES = [
+  {
+    what: 'The correlation id of the call',
+    header: '`Correlation-Id`',
+    off: '`shouldSendCorrelationId: false`',
+  },
+  {
+    what: 'The token of the service',
+    header: '`Authorization: Bearer`',
+    off: '`shouldSendToken: false`',
+  },
+  {
+    what: 'The context fields marked `propagate`',
+    header: '`baggage` (W3C)',
+    off: '`shouldPropagate: false`, or with the correlation id',
+  },
+  {
+    what: 'The version of a route',
+    header: '`Accept`, `Content-Type`',
+    off: 'version 1 names none',
+  },
+];
+
+/** The errors a call ends with. */
+const ERRORS = [
+  {
+    when: 'an error status; the service answered a known error',
+    error: 'that error, revived (`BikeTakenError`)',
+  },
+  { when: 'an error status otherwise', error: 'the class of the status (`NotFoundError`)' },
+  {
+    when: 'an input the service refused (422)',
+    error: '`ValidationError`, with the path of each item',
+  },
+  { when: 'no answer within the time limit', error: '`HttpClientTimeoutError` (504)' },
+  { when: 'the server can not be reached', error: '`HttpClientNetworkError` (502)' },
+  {
+    when: 'an answer larger than `maxResponseBytes`',
+    error: '`HttpClientResponseTooLargeError` (502)',
+  },
+  { when: 'a body that does not match its content type', error: '`HttpClientBodyError` (502)' },
+  { when: 'the circuit of the service is open', error: '`CircuitOpenError` (503)' },
+  { when: 'the signal canceled the request', error: '`HttpClientCanceledError` (not a failure)' },
+];
+
+const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
+  HTTP_CLIENT_TIMEOUT_MS: {
+    initial: 'none',
+    text: 'The time limit of each try when neither the request, the client nor the provider gives one.',
+  },
+  HTTP_CLIENT_MAX_RESPONSE_BYTES: {
+    initial: '10 MiB',
+    text: 'The most bytes of an answer that are read.',
+  },
+  HTTP_CLIENT_STREAM_IDLE_TIMEOUT_MS: {
+    initial: '60000',
+    text: 'The longest wait for the next chunk of a stream; `0` without a limit.',
+  },
+  HTTP_CLIENT_WARN_MS: {
+    initial: 'none',
+    text: 'A call longer than this has the duration kind `warn` (`durationThreshold`), in its headers and params.',
+  },
+  HTTP_CLIENT_ERROR_MS: {
+    initial: 'none',
+    text: 'A call longer than this has the duration kind `error`.',
+  },
+};
+const envs = catalogs.configs
+  .filter((c) => c.package === '@leyyo/http')
+  .flatMap((c) => c.fields.map((f) => f.env));
+const unnoted = envs.filter((env) => ENV_NOTES[env] === undefined);
+if (unnoted.length > 0)
+  throw new TypeError(`HTTP client variables without a note: ${unnoted.join(', ')}`);
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Remote client',
-    description: `How a ${line.label} service calls another: what a request carries, the errors that come back as their class, and a contract called through @Remote, with the output of running each example.`,
+    description: `How a ${line.label} service calls another: what a request carries, errors back as their class, @Remote on a contract, retries and the circuit, what a client refuses, a third party, and a provider of your own.`,
   }}
-  headings={REMOTE_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(REMOTE_SECTIONS)}
 >
   <p>
-    A service calls another through <code>@leyyo/http</code>: an <code>HttpClient</code> per target
-    service, or a <code>@Remote</code> class made from the other service's contract. The library
-    under it (axios, undici, got, ky, superagent or fetch) is a provider the application chooses;
-    the behavior is the same with each. The network here is a fake provider that keeps what is sent;{' '}
-    <a href="/http/together/">server and remote together</a> runs both ends. The outputs below come
-    from running each example against the packages with <code>npm run examples:generate</code>.
+    A service calls another through <code>@leyyo/http</code>. The network here is a fake provider
+    that keeps what is sent; <a href="/http/together/">server and remote together</a> runs both
+    ends. The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
   </p>
 
-  {REMOTE_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="remote" />
-  ))}
+  <PartedSections sections={REMOTE_SECTIONS} outputs={outputs} page="remote">
+    <p>
+      One <code>HttpClient</code> per target service sends its requests through the provider the
+      application attached: one library for the whole service, chosen in <code>main.ts</code>, and
+      every client behaves the same whichever it is. What a call needs (its correlation id, the
+      token, the time limit, the errors by class) is the client's work, never a line of each call.
+    </p>
+
+    <h3 id="client-or-remote">A client, or a remote</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>For</th>
+            <th>Gives</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WAYS.map((w) => (
+            <tr>
+              <td>{inline(w.way).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{w.when}</td>
+              <td>{inline(w.gives).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-providers">The providers</h3>
+    <p class="ly-small">
+      One is attached per service; <code>native</code> is the library’s own object.
+    </p>
+    <ul class="ly-providers">
+      {providers.map((p) => (
+        <li>
+          <code>{p.name}</code> <span class="ly-small">{p.package}</span>
+          {p.native !== undefined && p.native !== 'undefined' && (
+            <span class="ly-small">
+              {' '}
+              · native: <code>{p.native}</code>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <h3 id="what-a-request-carries">What a request carries on its own</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>What</th>
+            <th>As</th>
+            <th>Left out with</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CARRIES.map((c) => (
+            <tr>
+              <td>{inline(c.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(c.header).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(c.off).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors a call ends with</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>The caller gets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ERRORS.map((e) => (
+            <tr>
+              <td>{inline(e.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(e.error).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <Fragment slot="after-third-party">
+      <h3 id="every-variable">Every variable</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {envs.map((env) => (
+              <tr>
+                <td>
+                  <code>{env}</code>
+                </td>
+                <td>{ENV_NOTES[env]?.initial}</td>
+                <td>
+                  {inline(ENV_NOTES[env]?.text ?? '').map((x) =>
+                    x.isCode ? <code>{x.text}</code> : x.text,
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
 
   <p class="ly-note">
-    NestJS and axios are projects of their own authors; leyyo is not affiliated with them.
+    NestJS, axios and the other libraries named are projects of their own authors; leyyo is not
+    affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>
@@ -45,8 +263,19 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   :global(:root) {
     --sl-content-width: 60rem;
   }
-  .ly-note {
+  .ly-note,
+  .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-providers {
+    columns: 2 16rem;
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

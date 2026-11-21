@@ -25,6 +25,54 @@
         "label": "the result",
         "code": "{\n  \"isBikeDto\": true,\n  \"model\": \"Trail Blazer\",\n  \"sinceIsDate\": true\n}"
       }
+    ],
+    "remote-retry": [
+      {
+        "label": "a GET, tried again",
+        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"bikeId\": \"b-17\",\n    \"inStock\": 4\n  },\n  \"tries\": 3\n}"
+      },
+      {
+        "label": "a POST, sent once",
+        "code": "{\n  \"error\": \"ServiceUnavailableError\",\n  \"tries\": 1\n}"
+      },
+      {
+        "label": "eight calls to a failing service",
+        "code": "{\n  \"errors\": [\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\"\n  ],\n  \"reachedTheService\": 4\n}"
+      }
+    ],
+    "remote-limits": [
+      {
+        "label": "a redirect",
+        "code": "{\n  \"status\": 302,\n  \"location\": \"https://elsewhere.example/collect\",\n  \"requestsSent\": 1\n}"
+      },
+      {
+        "label": "a body of 5 KB, 1 KB allowed",
+        "code": "{\n  \"error\": \"HttpClientResponseTooLargeError\",\n  \"status\": 502\n}"
+      },
+      {
+        "label": "a password in the address",
+        "code": "\"leyyo.http.client.credentials-in-base-url\""
+      }
+    ],
+    "remote-third-party": [
+      {
+        "label": "what went to Druid",
+        "code": "{\n  \"url\": \"http://druid.analytics.example/druid/v2/sql\",\n  \"headers\": {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Basic dmVsbzpmcm9tLWEtc2VjcmV0\",\n    \"Content-Type\": \"application/json\"\n  }\n}"
+      }
+    ],
+    "remote-own-provider": [
+      {
+        "label": "a recorded call",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
+      },
+      {
+        "label": "one it does not have",
+        "code": "\"NotFoundError\""
+      },
+      {
+        "label": "the area",
+        "code": "\"recorded\""
+      }
     ]
   }
 }

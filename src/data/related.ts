@@ -427,6 +427,21 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/errors/#services',
     about: 'errors known at both ends',
   },
+  {
+    a: '/http/remote/#retry',
+    b: '/platform/providers/#network',
+    about: 'what counts as a server that can not be reached',
+  },
+  {
+    a: '/http/remote/#limits',
+    b: '/platform/security/#jwt',
+    about: 'the token never reaches another host',
+  },
+  {
+    a: '/http/remote/#own-provider',
+    b: '/platform/providers/#own-area',
+    about: 'a provider of an area',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */
