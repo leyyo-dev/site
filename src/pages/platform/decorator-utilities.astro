@@ -1,0 +1,50 @@
+---
+/**
+ * The decorator utilities page: defining a decorator, finding what carries it, clearing what a
+ * class inherits, and the instance rules of a class. The examples are in
+ * `src/data/decorators.curated.ts`; their outputs are in `src/data/decorators.generated.json`,
+ * written by `npm run examples:generate decorators` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/decorators.generated.json';
+import { DECORATOR_SECTIONS } from '../../data/decorators.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Decorator utilities',
+    description: `How ${line.label} defines decorators, finds the classes that carry them, clears what a class inherits, and rules how a class is created, with the output of running each example.`,
+  }}
+  headings={DECORATOR_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Every decorator of leyyo lives in one registry under the same rules: its FQN, where it may be
+    written, its tags, its category and the check of its options. The registry remembers every use,
+    so the code can ask what a class carries, which classes carry a decorator and what a subclass
+    inherits; the validators, the pipes and the stereotypes of the site are found this way. The
+    outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {DECORATOR_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="decorators" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

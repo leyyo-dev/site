@@ -30,6 +30,8 @@ const PAGES = {
   asl: { curated: 'asl.curated.ts', sections: 'ASL_SECTIONS', noun: 'call context' },
   carry: { curated: 'carry.curated.ts', sections: 'CARRY_SECTIONS', noun: 'carrying values' },
   headers: { curated: 'headers.curated.ts', sections: 'HEADERS_SECTIONS', noun: 'reading headers' },
+  di: { curated: 'di.curated.ts', sections: 'DI_SECTIONS', noun: 'dependency injection' },
+  decorators: { curated: 'decorators.curated.ts', sections: 'DECORATOR_SECTIONS', noun: 'decorator utilities' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 

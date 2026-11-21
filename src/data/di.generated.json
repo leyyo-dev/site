@@ -1,0 +1,34 @@
+{
+  "outputs": {
+    "di-basics": [
+      {
+        "label": "a quote",
+        "code": "{\n  \"bike\": \"Trail Blazer 29\",\n  \"total\": 27\n}"
+      }
+    ],
+    "di-keys": [
+      {
+        "label": "injected",
+        "code": "{\n  \"payment\": \"charged 42 EUR by card\",\n  \"opening\": \"09:00 Europe/Istanbul\"\n}"
+      }
+    ],
+    "di-scopes": [
+      {
+        "label": "two calls",
+        "code": "[\n  \"#1 book b-17\",\n  \"#1 again the same transaction\",\n  \"#1 commit\",\n  \"#1 release\",\n  \"#2 book b-0\",\n  \"#2 rollback\",\n  \"#2 release\"\n]"
+      }
+    ],
+    "di-cycles": [
+      {
+        "label": "returned",
+        "code": "\"invoice for 3 hours\""
+      }
+    ],
+    "di-mistakes": [
+      {
+        "label": "the start fails",
+        "code": "{\n  \"code\": \"leyyo.core.di.no-provider\",\n  \"message\": \"No provider for Token(velo.shop.StockUrl), required by the @Inject accessor StockClient.url\",\n  \"fix\": \"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\"\n}"
+      }
+    ]
+  }
+}

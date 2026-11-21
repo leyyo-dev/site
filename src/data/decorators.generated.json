@@ -1,0 +1,38 @@
+{
+  "outputs": {
+    "decorators-define": [
+      {
+        "label": "classes with @Audited",
+        "code": "[\n  \"RentalService\",\n  \"InvoiceService\"\n]"
+      },
+      {
+        "label": "what RentalService carries",
+        "code": "[\n  {\n    \"fqn\": \"velo.shop.Audited\",\n    \"options\": {\n      \"retainDays\": 90\n    }\n  }\n]"
+      },
+      {
+        "label": "a wrong option",
+        "code": "\"velo.shop.audited.invalid-days\""
+      }
+    ],
+    "decorators-clear": [
+      {
+        "label": "inherited",
+        "code": "[\n  \"velo.shop.Traced\",\n  \"velo.shop.AuditedBase\"\n]"
+      },
+      {
+        "label": "with @ClearProto({ tags: [audit] })",
+        "code": "[\n  \"velo.shop.Traced\",\n  \"leyyo.core.ClearProto\"\n]"
+      }
+    ],
+    "decorators-instances": [
+      {
+        "label": "allowed",
+        "code": "{\n  \"base\": \"EUR\",\n  \"slug\": \"trail-blazer\",\n  \"money\": 5\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"new Currencies()\": \"leyyo.core.class.static\",\n  \"new SlugToolImpl() again\": \"leyyo.core.class.singleton\",\n  \"new Discount(1)\": \"leyyo.core.class.final\"\n}"
+      }
+    ]
+  }
+}

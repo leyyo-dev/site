@@ -57,6 +57,8 @@ export default defineConfig({
             { label: 'Call context', link: '/platform/call-context/' },
             { label: 'Carrying values', link: '/platform/carrying-values/' },
             { label: 'Reading headers', link: '/platform/reading-headers/' },
+            { label: 'Dependency injection', link: '/platform/dependency-injection/' },
+            { label: 'Decorator utilities', link: '/platform/decorator-utilities/' },
             { label: 'Personal data', link: '/personal-data/' },
           ],
         },
