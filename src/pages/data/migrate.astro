@@ -1,0 +1,155 @@
+---
+/**
+ * The migrations page, in four parts: what it is (the areas and how each keeps one pod at a time,
+ * the errors of the engine), getting started (steps in code and their history, SQL files and
+ * their statements), in production (changed files, seeds, locks and leases, how a run starts, one
+ * engine for every area) and extending (an area of your own). The examples are in
+ * `src/data/migrate.curated.ts`; their outputs are in `src/data/migrate.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/migrate.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
+import { MIGRATE_AREAS, MIGRATE_SECTIONS } from '../../data/migrate.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/migrate');
+const missing = MIGRATE_AREAS.filter((a) => !catalogs.configs.some((c) => c.package === a.pkg));
+if (missing.length > 0)
+  throw new TypeError(
+    `migrate packages not in the catalog: ${missing.map((a) => a.pkg).join(', ')}`,
+  );
+
+/** What the engine stops a run for, before any step runs. */
+const DEV_ERRORS = [
+  { code: 'leyyo.migrate.duplicate-version', when: 'a version is given twice for a connection' },
+  { code: 'leyyo.migrate.changed-checksum', when: 'a file changed after it was applied' },
+  {
+    code: 'leyyo.migrate.invalid-file',
+    when: 'a file name is not `V{version}__{name}.{ext}` (`S` for a seed)',
+  },
+  { code: 'leyyo.migrate.invalid-lease', when: 'a lease shorter than a second' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Migrations and seeds',
+    description: `How a ${line.label} service changes its data sources (SQL, NewSQL, document stores, wide-column, graph, columnar, search, vector and time series databases): one engine in Flyway's model, steps in files or code, the history on the data source, checksums that catch an edited file, seeds per environment, one pod at a time through locks and leases, and an area of your own.`,
+  }}
+  headings={partHeadings(MIGRATE_SECTIONS)}
+>
+  <p>
+    The examples run the SQL area on SQLite in memory and the engine of <code>@leyyo/migrate</code>
+    itself (nothing to install); every area runs its steps the same way. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={MIGRATE_SECTIONS} outputs={outputs} page="migrate">
+    <p>
+      <code>@leyyo/migrate</code> is the engine every data source area shares: migrations (versioned
+      changes) and seeds (the starting data of an environment), forward only, each step once, in the
+      order of its version, recorded in a history on the data source. An area package (
+      <code>@leyyo/sql-migrate</code>, <code>@leyyo/document-migrate</code>, ...) gives what is its
+      own: how it lists its connections, how it locks one, where it keeps the history, how a step
+      runs and the extension of its files.
+    </p>
+
+    <h3 id="the-areas">The areas</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Package</th>
+            <th>Steps</th>
+            <th>One pod at a time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MIGRATE_AREAS.map((a) => (
+            <tr>
+              <td>{a.area}</td>
+              <td>
+                <code>{a.pkg}</code>
+              </td>
+              <td>{inline(a.steps).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(a.lock).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each area reads <code>{'{AREA}'}_MIGRATE_ON_START</code> and{' '}
+      <code>{'{AREA}'}_SEED_ON_START</code> (<code>SQL_MIGRATE_ON_START</code>, ...) and defines the
+      tasks <code>{'<area>'}.migrate</code> and <code>{'<area>'}.seed</code>. The NewSQL databases
+      are dialects of the SQL area.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+          {DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.code}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The developer errors stop a run before any step runs; the two classes are the failures of a
+      lock that another process holds too long, or of a lease that could not be renewed.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Flyway, PostgreSQL, SQL Server, MySQL, Oracle, SQLite and Cassandra are projects of
+    their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

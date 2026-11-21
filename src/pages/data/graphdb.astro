@@ -1,0 +1,289 @@
+---
+/**
+ * The graph database page, in four parts: what it is (the drivers and their own keys, the server
+ * options every driver takes, the setup, the members, the errors), getting started (nodes and
+ * edges, walks, queries in each language), in production (constraints, transactions, records, a
+ * service and its tests, time limits and the HTTP drivers, errors and optional connections, the
+ * drivers and migrations, health and hooks) and extending (a driver of your own). The examples
+ * are in `src/data/graphdb.curated.ts`; their outputs are in `src/data/graphdb.generated.json`;
+ * the drivers' own keys and the errors come from `src/data/catalogs.generated.json`; the server
+ * options every driver has are one table, and left out of each driver's row.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/graphdb.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
+import {
+  GRAPHDB_OPTIONS,
+  GRAPHDB_MEMBERS,
+  GRAPHDB_SECTIONS,
+  GRAPHDB_SETUP,
+} from '../../data/graphdb.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The keys of the server options every driver has (the options table); a row shows the rest. */
+const SERVER_KEYS = new Set([
+  'URL',
+  'DATABASE',
+  'USER',
+  'PASSWORD',
+  'POOL_MAX',
+  'POOL_IDLE_TIMEOUT_MS',
+  'CONNECT_TIMEOUT_MS',
+  'QUERY_TIMEOUT_MS',
+]);
+
+/** What each driver runs on and what it has, by package. */
+const DRIVER_NOTES: Readonly<Record<string, { store: string; kind: string }>> = {
+  '@leyyo/graphdb-neo4j': {
+    store: 'Neo4j, on `neo4j-driver`: Cypher over Bolt',
+    kind: 'transactions; records',
+  },
+  '@leyyo/graphdb-memgraph': {
+    store: 'Memgraph, on the Neo4j driver: Cypher over Bolt',
+    kind: 'transactions; records',
+  },
+  '@leyyo/graphdb-arango': {
+    store: 'ArangoDB, on `arangojs`: AQL',
+    kind: 'transactions (naming the collections written); records',
+  },
+  '@leyyo/graphdb-arcade': {
+    store: 'ArcadeDB, on its HTTP API: SQL, Cypher, Gremlin',
+    kind: 'transactions; records; an `http-client` provider',
+  },
+  '@leyyo/graphdb-dgraph': {
+    store: 'Dgraph, on `dgraph-js`: DQL over gRPC',
+    kind: 'no transactions; records',
+  },
+  '@leyyo/graphdb-neptune': {
+    store: 'AWS Neptune: openCypher over HTTPS, signed with SigV4',
+    kind: 'no transactions; records; an `http-client` provider',
+  },
+  '@leyyo/graphdb-gremlin': {
+    store: 'any Gremlin Server: JanusGraph, TinkerGraph, Cosmos DB for Gremlin',
+    kind: 'transactions and records where the graph has them',
+  },
+};
+const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
+  const config = catalogs.configs.find((c) => c.package === pkg);
+  if (config === undefined) throw new TypeError(`graph driver not in the catalog: ${pkg}`);
+  const keys = config.fields
+    .filter((f) => !SERVER_KEYS.has(f.env.slice(config.prefix.length + 1)))
+    .map((f) => `${f.env.slice(config.prefix.length + 1)}${f.isSecret ? ' (secret)' : ''}`);
+  return { pkg, prefix: config.prefix, keys, ...note };
+});
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/graphdb');
+
+/** The packages of the area besides the drivers. */
+const MORE = [
+  {
+    pkg: '@leyyo/graphdb',
+    what: 'the base: the pool (`graphs`), `@InjectGraph`, `GraphHost`, the errors, `graphHttp`, `graphdbMetrics`',
+  },
+  {
+    pkg: '@leyyo/graphdb/testing',
+    what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language), and `graphSuite`, the shared suite of every driver',
+  },
+  {
+    pkg: '@leyyo/graphdb-migrate',
+    what: 'migrations and seeds, under a lease record (`GRAPHDB_MIGRATE_ON_START`, `GRAPHDB_SEED_ON_START`)',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Graph databases',
+    description: `How a ${line.label} service follows links (Neo4j, Memgraph, ArangoDB, ArcadeDB, Dgraph, AWS Neptune, Gremlin servers): one connection on every database, queries in each database’s own language with named parameters, transactions, unique constraints and conflicts by class, records for leases, time limits the server keeps, migrations, and a driver of your own.`,
+  }}
+  headings={partHeadings(GRAPHDB_SECTIONS)}
+>
+  <p>
+    The examples run on the memory graph of <code>@leyyo/graphdb/testing</code> (nothing to
+    install), through its own graph API, since it runs no query language; the queries are shown in
+    the language of each database. The outputs come from running each example against the packages
+    with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={GRAPHDB_SECTIONS} outputs={outputs} page="graphdb">
+    <p>
+      <code>@leyyo/graphdb</code> gives every graph database one shape: a connection set up the same
+      way and injected into services, <code>execute</code> for one query in the database’s own
+      language with named parameters, transactions where the database has them, records for leases,
+      time limits that let the server stop a query first, and the same errors by class. It does not
+      translate Cypher, AQL, DQL or Gremlin: each database keeps its language. Everything else goes
+      through the library’s own client (<code>native</code>).
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Database</th>
+            <th>Transactions; records</th>
+            <th>Own keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drivers.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{inline(d.store).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(d.kind).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>
+                <code>{d.prefix}_</code>{' '}
+                {d.keys.length > 0 ? d.keys.join(', ') : 'the server options only'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      {MORE.map((m) => (
+        <li>
+          <code>{m.pkg}</code>:{' '}
+          {inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      Every driver also takes the server options below (<code>GRAPHDB_NEO4J_URL</code>, ...), which
+      the table leaves out; a connection named other than <code>main</code> reads the keys with its
+      name after the prefix (<code>GRAPHDB_NEO4J_SOCIAL_URL</code>).
+    </p>
+
+    <h3 id="the-options">The server options, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRAPHDB_OPTIONS.map((l) => (
+            <tr>
+              <td>
+                <code>{l.option}</code>
+              </td>
+              <td>{inline(l.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Under each driver’s prefix: <code>{'GRAPHDB_{DRIVER}_URL'}</code>, <code>_DATABASE</code>,{' '}
+      <code>_USER</code>, <code>_PASSWORD</code> (secret), <code>_POOL</code>,{' '}
+      <code>_CONNECT_TIMEOUT_MS</code>, <code>_QUERY_TIMEOUT_MS</code>. A time limit is a whole
+      number of milliseconds; another value is a developer error when the options are read.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRAPHDB_SETUP.map((s) => (
+            <tr>
+              <td>
+                <code>{s.method}</code>
+              </td>
+              <td>{s.takes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What a connection does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRAPHDB_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Neo4j, Memgraph, ArangoDB, ArcadeDB, Dgraph, AWS Neptune, Apache TinkerPop (Gremlin),
+    JanusGraph and Azure Cosmos DB are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

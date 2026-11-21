@@ -1,0 +1,112 @@
+{
+  "outputs": {
+    "widecolumn-connect": [
+      {
+        "label": "the row",
+        "code": "{\n  \"key\": \"b-17\",\n  \"cells\": {\n    \"info\": {\n      \"model\": \"Trail Blazer\",\n      \"shop\": \"kadikoy\"\n    },\n    \"state\": {\n      \"battery\": \"64\",\n      \"lock\": \"closed\"\n    }\n  }\n}"
+      },
+      {
+        "label": "after deleting one column",
+        "code": "{\n  \"battery\": \"64\"\n}"
+      },
+      {
+        "label": "a row that does not exist",
+        "code": "null"
+      }
+    ],
+    "widecolumn-row-keys": [
+      {
+        "label": "every ride of b-17, in time order",
+        "code": "[\n  \"bike#b-17#2026-11-21T17:05\",\n  \"bike#b-17#2026-11-22T08:15\",\n  \"bike#b-17#2026-11-22T12:30\"\n]"
+      },
+      {
+        "label": "without the last separator, b-170 comes too",
+        "code": "[\n  \"bike#b-17#2026-11-21T17:05\",\n  \"bike#b-17#2026-11-22T08:15\",\n  \"bike#b-17#2026-11-22T12:30\",\n  \"bike#b-170#2026-11-22T09:00\"\n]"
+      },
+      {
+        "label": "b-17 on 2026-11-22",
+        "code": "[\n  \"bike#b-17#2026-11-22T08:15\",\n  \"bike#b-17#2026-11-22T12:30\"\n]"
+      },
+      {
+        "label": "the first two rows of the table",
+        "code": "[\n  \"bike#b-17#2026-11-21T17:05\",\n  \"bike#b-17#2026-11-22T08:15\"\n]"
+      }
+    ],
+    "widecolumn-families": [
+      {
+        "label": "one column",
+        "code": "{\n  \"key\": \"bike#b-17#2026-11-22T08:15\",\n  \"cells\": {\n    \"ride\": {\n      \"minutes\": \"25\"\n    }\n  }\n}"
+      },
+      {
+        "label": "one family",
+        "code": "{\n  \"stops\": {\n    \"08:21\": \"moda\",\n    \"08:33\": \"fenerbahce\"\n  }\n}"
+      },
+      {
+        "label": "as bytes",
+        "code": "[\n  41,\n  15,\n  58,\n  18\n]"
+      },
+      {
+        "label": "after deleting the family",
+        "code": "[\n  \"ride\",\n  \"raw\"\n]"
+      }
+    ],
+    "widecolumn-conditional": [
+      {
+        "label": "both try",
+        "code": "{\n  \"u-ada\": true,\n  \"u-bora\": false,\n  \"holder\": \"u-ada\"\n}"
+      },
+      {
+        "label": "bora tries to free it",
+        "code": "false"
+      },
+      {
+        "label": "ada frees it",
+        "code": "true"
+      },
+      {
+        "label": "bora reserves it now",
+        "code": "true"
+      }
+    ],
+    "widecolumn-checks": [
+      {
+        "label": "an empty key",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A row key is not empty\"\n}"
+      },
+      {
+        "label": "a column without its family",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A column is a family (`profile`) or a family and a qualifier (`profile:name`)\"\n}"
+      },
+      {
+        "label": "a prefix and a range",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A scan takes a prefix or a range of keys, not both\"\n}"
+      },
+      {
+        "label": "a family the table lacks",
+        "code": "{\n  \"error\": \"WidecolumnQueryError\",\n  \"message\": \"Wide-column database main could not run the operation (put)\"\n}"
+      },
+      {
+        "label": "a scan of 50",
+        "code": "3"
+      }
+    ],
+    "widecolumn-inject": [
+      {
+        "label": "the last reading of b-17",
+        "code": "{\n  \"at\": \"2026-11-22T08:01:00Z\",\n  \"battery\": \"81\",\n  \"pos\": \"40.9895,29.0281\"\n}"
+      }
+    ],
+    "widecolumn-errors": [
+      {
+        "label": "a find on a lost connection",
+        "code": "{\n  \"error\": \"WidecolumnUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Wide-column database main is unavailable (find)\"\n}"
+      }
+    ],
+    "widecolumn-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"widecolumn\",\n    \"tech\": \"memory\",\n    \"name\": \"telemetry\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"maxScanRows\": 5000\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"telemetry\"\n  }\n]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "outputs": {
+    "orm-connect": [
+      {
+        "label": "under 10 EUR, cheapest first",
+        "code": "[\n  {\n    \"id\": 2,\n    \"model\": \"City Glide\",\n    \"kind\": \"city\",\n    \"hourlyEur\": 6\n  },\n  {\n    \"id\": 1,\n    \"model\": \"Trail Blazer\",\n    \"kind\": \"mtb\",\n    \"hourlyEur\": 9\n  }\n]"
+      },
+      {
+        "label": "by id",
+        "code": "{\n  \"id\": 3,\n  \"model\": \"Volt City\",\n  \"kind\": \"e-bike\",\n  \"hourlyEur\": 11\n}"
+      }
+    ],
+    "orm-fields": [
+      {
+        "label": "table",
+        "code": "\"rental_shop\""
+      },
+      {
+        "label": "columns",
+        "code": "[\n  {\n    \"name\": \"id\",\n    \"type\": \"integer\",\n    \"nullable\": false\n  },\n  {\n    \"name\": \"name\",\n    \"type\": \"varchar\",\n    \"length\": \"40\",\n    \"nullable\": false\n  },\n  {\n    \"name\": \"state\",\n    \"type\": \"simple-enum\",\n    \"nullable\": false,\n    \"enum\": [\n      \"open\",\n      \"closed\"\n    ]\n  },\n  {\n    \"name\": \"docks\",\n    \"type\": \"integer\",\n    \"nullable\": true\n  },\n  {\n    \"name\": \"tags\",\n    \"type\": \"simple-json\",\n    \"nullable\": false\n  },\n  {\n    \"name\": \"openedAt\",\n    \"type\": \"datetime\",\n    \"nullable\": false\n  }\n]"
+      },
+      {
+        "label": "unique indexes",
+        "code": "[\n  [\n    \"name\"\n  ]\n]"
+      }
+    ],
+    "orm-drizzle": [
+      {
+        "label": "under 10 EUR",
+        "code": "[\n  {\n    \"model\": \"City Glide\",\n    \"eur\": 6\n  },\n  {\n    \"model\": \"Trail Blazer\",\n    \"eur\": 9\n  }\n]"
+      },
+      {
+        "label": "connections in the pool of SQL",
+        "code": "[\n  \"main\"\n]"
+      },
+      {
+        "label": "seen through the leyyo connection",
+        "code": "[\n  {\n    \"n\": 3\n  }\n]"
+      }
+    ],
+    "orm-sequelize": [
+      {
+        "label": "under 10 EUR, with the shop",
+        "code": "[\n  {\n    \"model\": \"Trail Blazer\",\n    \"shop\": \"Kadikoy\"\n  }\n]"
+      }
+    ],
+    "orm-pairs-search": [
+      {
+        "label": "pairs of \"trail\"",
+        "code": "{\n  \"items\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Trail Blazer\"\n    },\n    {\n      \"id\": \"2\",\n      \"name\": \"Volt Trail\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
+      },
+      {
+        "label": "pairs of ids, in their order",
+        "code": "[\n  \"City Glide\",\n  \"Trail Blazer\"\n]"
+      },
+      {
+        "label": "search e-bikes",
+        "code": "[\n  \"Volt Trail\"\n]"
+      }
+    ],
+    "orm-errors": [
+      {
+        "label": "the ORM threw",
+        "code": "\"QueryFailedError\""
+      },
+      {
+        "label": "mapError made",
+        "code": "{\n  \"error\": \"SqlDuplicateError\",\n  \"status\": 409\n}"
+      }
+    ],
+    "orm-own-adapter": [
+      {
+        "label": "the model",
+        "code": "[\n  {\n    \"name\": \"id\",\n    \"kind\": \"string\",\n    \"isRequired\": true,\n    \"isNullable\": false,\n    \"maxLength\": 36\n  },\n  {\n    \"name\": \"hours\",\n    \"kind\": \"integer\",\n    \"isRequired\": true,\n    \"isNullable\": false,\n    \"minimum\": 1,\n    \"maximum\": 12\n  },\n  {\n    \"name\": \"state\",\n    \"kind\": \"string\",\n    \"isRequired\": true,\n    \"isNullable\": false,\n    \"values\": [\n      \"open\",\n      \"closed\"\n    ]\n  },\n  {\n    \"name\": \"endedAt\",\n    \"kind\": \"date\",\n    \"isRequired\": false,\n    \"isNullable\": true\n  },\n  {\n    \"name\": \"stops\",\n    \"kind\": \"array\",\n    \"isRequired\": true,\n    \"isNullable\": false\n  },\n  {\n    \"name\": \"note\",\n    \"kind\": \"unknown\",\n    \"isRequired\": true,\n    \"isNullable\": false\n  }\n]"
+      }
+    ]
+  }
+}

@@ -12,13 +12,24 @@
  * - errors: every public error class with its parent, its message and params, and its status;
  *   a class without its own status takes the nearest one up its chain of parents.
  * - env: every config section (`@Config`) with its keys; every settings class (no keys: changed
- *   through the hub, never from the environment).
+ *   through the hub, never from the environment). The manifest sees the fields a class declares
+ *   itself; the fields it inherits, or gets from a mixin (`awsCredentials.fieldsOf(Base)` of
+ *   `@leyyo/cloud-aws`), are read at run time: each config class is loaded from its package and its
+ *   fields are taken from the core (`fieldsOf`), keyed the way the config engine keys them.
  * - literals: every public literal with its values.
  * - areas: every provider area with its base class and the providers that extend it.
  */
 
+const fs = require('node:fs');
 const path = require('node:path');
-const { SITE, workspaces, manifestEntries, fail, writeOrCheck } = require('./catalog.cjs');
+const {
+  SITE,
+  workspaces,
+  linkPackages,
+  manifestEntries,
+  fail,
+  writeOrCheck,
+} = require('./catalog.cjs');
 
 const GENERATED = path.join(SITE, 'src', 'data', 'catalogs.generated.json');
 
@@ -59,6 +70,137 @@ function fieldsOf(fields, prefix) {
   }));
 }
 
+
+/** `poolSize` → `POOL_SIZE`, as the config engine names keys (`keyOfName(..., 'upper-snake')`). */
+function upperSnake(name) {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
+    .toUpperCase();
+}
+
+/** A type node of the core as TypeScript writes it: `leyyo.core.Integer | undefined`. */
+function textOf(node) {
+  if (node === undefined || node === null) return 'unknown';
+  switch (node.kind) {
+    case 'ref':
+      return node.args !== undefined && node.args.length > 0
+        ? `${node.name}<${node.args.map(textOf).join(', ')}>`
+        : node.name;
+    case 'array':
+      return `${textOf(node.item)}[]`;
+    case 'tuple':
+      return `[${node.items.map(textOf).join(', ')}]`;
+    case 'union':
+      return node.items.map(textOf).join(' | ');
+    case 'intersection':
+      return node.items.map(textOf).join(' & ');
+    case 'literal':
+      return JSON.stringify(node.value).replace(/^"|"$/g, "'");
+    default:
+      return 'unknown';
+  }
+}
+
+const hasUndefined = (node) =>
+  node?.kind === 'union' && node.items.some((i) => i.kind === 'ref' && i.name === 'undefined');
+
+/** The nested config class of a field (`pool: SqlPoolConfig`), as the config engine finds it. */
+function nestedOf(core, node) {
+  const real =
+    node?.kind === 'union'
+      ? node.items.find((i) => !(i.kind === 'ref' && ['undefined', 'null'].includes(i.name)))
+      : node;
+  if (real?.kind !== 'ref' || (real.args ?? []).length > 0) return undefined;
+  const cls = core.classOfNode(real);
+  return cls !== undefined && core.fieldsOf(cls).length > 0 ? cls : undefined;
+}
+
+/** The keys of a config class and of its nested classes (`POOL_MIN` of `pool.min`). */
+function fieldsOfClass(core, secret, cls, prefix, path) {
+  let defaults = {};
+  try {
+    defaults = new cls();
+  } catch {
+    defaults = {};
+  }
+  return core.fieldsOf(cls).flatMap((f) => {
+    const env = prefix === '' ? upperSnake(f.name) : `${prefix}_${upperSnake(f.name)}`;
+    const name = path === '' ? f.name : `${path}.${f.name}`;
+    const nested = nestedOf(core, f.node);
+    if (nested !== undefined) return fieldsOfClass(core, secret, nested, env, name);
+    const isSecret = core.registry.decoratorsOf(cls, { member: f.name }).some((d) => d.def.isA(secret));
+    const value = defaults?.[f.name];
+    return [
+      {
+        name,
+        env,
+        type: textOf(f.node),
+        ...(value === undefined || typeof value === 'object' ? {} : { initial: String(value) }),
+        isOptional: hasUndefined(f.node),
+        isSecret,
+      },
+    ];
+  });
+}
+
+/**
+ * The fields of the config classes as the core sees them at run time, by `package|class`: every
+ * field the class has, declared, inherited or added by a mixin. A package that does not load (a
+ * missing native library) is left to its manifest, with a line on the console.
+ */
+async function runtimeFields(configEntries) {
+  const map = new Map();
+  linkPackages(workspaces(), 'leyyo-catalogs');
+  const core = await import('@leyyo/core');
+  const secret = core.registry.get(core.Secret);
+  const folders = workspaces();
+  for (const { pkg, entry } of configEntries) {
+    // An application exports nothing to load; its manifest is all there is.
+    const manifest = JSON.parse(fs.readFileSync(path.join(folders.get(pkg) ?? '', 'package.json'), 'utf8'));
+    if (manifest.main === undefined && manifest.exports === undefined) continue;
+    let cls;
+    try {
+      cls = (await import(pkg))[entry.name];
+    } catch (e) {
+      console.warn(`${pkg}: not loaded (${String(e?.message ?? e).split('\n')[0]}); its manifest is used`);
+      continue;
+    }
+    if (typeof cls !== 'function') continue;
+    const fields = fieldsOfClass(core, secret, cls, entry.prefix ?? '', '');
+    map.set(`${pkg}|${entry.name}`, fields);
+  }
+  return map;
+}
+
+/**
+ * The fields of a config: those of its manifest, in the order of the class at run time, with the
+ * fields only the run time knows (inherited, from a mixin) added where the class has them. A field
+ * of the manifest whose keys are nested (`LINK_BASE_URL` of `link`) stays as the manifest has it.
+ */
+function mergeFields(staticFields, live) {
+  if (live === undefined) return staticFields;
+  const byEnv = new Map(staticFields.map((f) => [f.env, f]));
+  const used = new Set();
+  const out = [];
+  for (const f of live) {
+    const own = byEnv.get(f.env);
+    if (own !== undefined) {
+      out.push(own);
+      used.add(own.env);
+      continue;
+    }
+    const nested = staticFields.filter((s) => s.env !== undefined && s.env.startsWith(`${f.env}_`));
+    if (nested.length > 0) {
+      for (const n of nested) if (!used.has(n.env)) out.push(n), used.add(n.env);
+      continue;
+    }
+    out.push(f);
+  }
+  for (const f of staticFields) if (!used.has(f.env)) out.push(f);
+  return out;
+}
+
 /**
  * Bases of providers that are neither an area's class nor an exported provider: a provider that
  * extends one of them is in the area of the class given here.
@@ -82,8 +224,9 @@ function areaOf(entry, areas, providers, seen = new Set()) {
   return up === undefined ? undefined : areaOf(up.entry, areas, providers, seen);
 }
 
-function main(isCheck) {
+async function main(isCheck) {
   const all = manifestEntries(workspaces());
+  const live = await runtimeFields(all.filter((x) => x.entry.kind === 'config'));
   const problems = [];
   const errors = all.filter((x) => x.entry.kind === 'error');
   const out = {
@@ -108,7 +251,7 @@ function main(isCheck) {
         ...(entry.fqn === undefined ? {} : { fqn: entry.fqn }),
         package: pkg,
         prefix: entry.prefix ?? '',
-        fields: fieldsOf(entry.fields, entry.prefix ?? ''),
+        fields: mergeFields(fieldsOf(entry.fields, entry.prefix ?? ''), live.get(`${pkg}|${entry.name}`)),
       }))
       .sort(byName),
     settings: all
@@ -168,4 +311,7 @@ function main(isCheck) {
   );
 }
 
-main(process.argv.slice(2).includes('--check'));
+main(process.argv.slice(2).includes('--check')).catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

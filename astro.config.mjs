@@ -37,7 +37,10 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Start here',
-          items: [{ label: 'Getting started', slug: 'guides/getting-started' }],
+          items: [
+            { label: 'Getting started', slug: 'guides/getting-started' },
+            { label: 'Packages', link: '/packages/' },
+          ],
         },
         {
           label: 'Compare',
@@ -71,7 +74,18 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'SQL', link: '/data/sql/' },
+            { label: 'NewSQL databases', link: '/data/newsql/' },
+            { label: 'ORM adapters', link: '/data/orm/' },
             { label: 'Document stores', link: '/data/document/' },
+            { label: 'Caches', link: '/data/cache/' },
+            { label: 'Object storage', link: '/data/bucket/' },
+            { label: 'Search engines', link: '/data/search/' },
+            { label: 'Vector stores', link: '/data/vector/' },
+            { label: 'Columnar databases', link: '/data/columnar/' },
+            { label: 'Wide-column databases', link: '/data/widecolumn/' },
+            { label: 'Time series databases', link: '/data/timeseries/' },
+            { label: 'Graph databases', link: '/data/graphdb/' },
+            { label: 'Migrations and seeds', link: '/data/migrate/' },
           ],
         },
       ],

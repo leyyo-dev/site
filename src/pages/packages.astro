@@ -1,0 +1,296 @@
+---
+/**
+ * The packages page: every published package of leyyo, grouped by the repository (monorepo) it
+ * lives in, each with the pages of the site that name it. The list comes from
+ * `src/data/packages.generated.json` (`npm run packages:generate`); the links are found at build
+ * time in the pages themselves: a page names a package when its source, or a curated file it
+ * imports, holds the package's name (`@leyyo/cache`, `@leyyo/cache/testing`), and a section of it
+ * when the section's own text does. The catalogs (errors, keys, literals) are linked, filtered by
+ * the package, when the package has entries there.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
+import { lineTool } from '../data/versions';
+import { RELATED_PAGES } from '../data/related';
+import catalogs from '../data/catalogs.generated.json';
+import list from '../data/packages.generated.json';
+
+const line = lineTool.current;
+
+const pageFiles = import.meta.glob('./**/*.astro', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const docFiles = import.meta.glob('../content/docs/**/*.{md,mdx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const dataText = import.meta.glob('../data/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const dataModules = import.meta.glob('../data/*.curated.ts', { eager: true }) as Record<
+  string,
+  Record<string, unknown>
+>;
+
+interface SectionLike {
+  readonly id: string;
+  readonly label: string;
+  readonly examples: readonly unknown[];
+}
+const isSectionList = (value: unknown): value is readonly SectionLike[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every(
+    (s) => typeof s === 'object' && s !== null && 'id' in s && 'label' in s && 'examples' in s,
+  );
+
+/** A page of the site: its address, title, whole text and the texts of its sections. */
+interface SitePage {
+  readonly href: string;
+  readonly title: string;
+  readonly text: string;
+  readonly sections: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly text: string;
+  }[];
+}
+
+const titleOf = (text: string): string | undefined =>
+  /^\s*title:\s*['"`](.+?)['"`],?\s*$/m.exec(text)?.[1] ??
+  /^title:\s*(.+)$/m.exec(text)?.[1]?.replace(/^['"]|['"]$/g, '');
+
+const sitePages: SitePage[] = [];
+for (const [file, source] of Object.entries(pageFiles)) {
+  if (file.includes('[') || file === './packages.astro') continue;
+  const href = `${file.slice(1).replace(/(\/index)?\.astro$/, '')}/`;
+  const imported = [...source.matchAll(/data\/([\w.-]+)['"]/g)].map((m) => m[1] ?? '');
+  const title = RELATED_PAGES[href] ?? titleOf(source);
+  if (title === undefined) continue;
+  const sections = imported.flatMap((name) =>
+    Object.values(dataModules[`../data/${name}.ts`] ?? {})
+      .filter(isSectionList)
+      .flatMap((list) => list.map((s) => ({ id: s.id, label: s.label, text: JSON.stringify(s) }))),
+  );
+  const text = [source, ...imported.map((name) => dataText[`../data/${name}.ts`] ?? '')].join('\n');
+  sitePages.push({ href, title, text, sections });
+}
+for (const [file, source] of Object.entries(docFiles)) {
+  const slug = file.replace('../content/docs/', '').replace(/\.(md|mdx)$/, '');
+  const href = slug === 'index' ? '/' : `/${slug}/`;
+  const title = titleOf(source);
+  if (title !== undefined) sitePages.push({ href, title, text: source, sections: [] });
+}
+sitePages.sort((a, b) => a.title.localeCompare(b.title));
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A package named as itself or by one of its entry points, never as the start of another name. */
+const mentions = (name: string) => new RegExp(`${escape(name)}(?![\\w-])`);
+
+/** The catalogs a package has entries in, linked filtered by it. */
+const CATALOGS = [
+  {
+    href: '/errors/catalog/',
+    label: 'errors',
+    has: new Set(catalogs.errors.map((e) => e.package)),
+  },
+  {
+    href: '/configuration/environment-keys/',
+    label: 'environment keys',
+    has: new Set(catalogs.configs.map((c) => c.package)),
+  },
+  {
+    href: '/domain/literal-catalog/',
+    label: 'literals',
+    has: new Set(catalogs.literals.map((l) => l.package)),
+  },
+];
+
+const repos = list.repos.map((r) => ({
+  ...r,
+  packages: r.packages.map((p) => {
+    const pattern = mentions(p.name);
+    const pages = sitePages
+      .filter((page) => pattern.test(page.text))
+      .map((page) => ({
+        href: page.href,
+        title: page.title,
+        sections: page.sections.filter((s) => pattern.test(s.text)),
+      }));
+    const inCatalogs = CATALOGS.filter((c) => c.has.has(p.name)).map((c) => ({
+      label: c.label,
+      href: `${c.href}?package=${encodeURIComponent(p.name)}`,
+    }));
+    return { ...p, pages, inCatalogs };
+  }),
+}));
+const total = repos.reduce((n, r) => n + r.packages.length, 0);
+const named = repos.reduce((n, r) => n + r.packages.filter((p) => p.pages.length > 0).length, 0);
+const searchOf = (p: (typeof repos)[number]['packages'][number], repo: string) =>
+  [p.name, p.description, repo, ...p.tags, ...p.pages.map((x) => x.title)].join(' ').toLowerCase();
+const TYPES: Readonly<Record<string, string>> = {
+  'x-be-component': 'Node.js',
+  'x-js-component': 'Node.js and browsers',
+  'x-nj-component': 'NestJS',
+  'x-ng-component': 'Angular',
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Packages',
+    description: `Every published package of ${line.label}, grouped by the repository it lives in, with the pages that show how to use it.`,
+  }}
+  headings={repos.map((r) => ({ depth: 2, slug: r.repo, text: r.repo }))}
+>
+  <p>
+    The <strong>{total}</strong> published packages of {line.label}, in{' '}
+    <strong>{repos.length}</strong> repositories. Each repository is a monorepo whose packages
+    version on their own; a package links to the pages that show it ({named} of them are on a page
+    today) and to the catalogs of its errors, keys and literals. An application installs only the
+    packages it uses: a driver brings its library with it.
+  </p>
+
+  <CatalogFilter
+    packages={repos.map((r) => r.repo)}
+    noun="packages"
+    total={total}
+    placeholder="cache, redis, payment, Angular..."
+  />
+
+  {repos.map((r) => (
+    <section data-group>
+      <h2 id={r.repo}>
+        <code>{r.repo}</code> <span class="ly-ccount">({r.packages.length})</span>
+      </h2>
+      {r.description !== '' && <p class="ly-rdesc">{r.description}</p>}
+      <div class="ly-cscroll">
+        <table class="ly-ctable">
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>What it is</th>
+              <th>On the site</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.packages.map((p) => (
+              <tr data-row data-package={r.repo} data-search={searchOf(p, r.repo)}>
+                <td>
+                  <code>{p.name}</code>
+                  <div class="ly-csub">{TYPES[p.type] ?? p.type}</div>
+                </td>
+                <td>{p.description}</td>
+                <td>
+                  {p.pages.length === 0 && p.inCatalogs.length === 0 && (
+                    <span class="ly-csub">not on a page yet</span>
+                  )}
+                  {p.pages.length > 0 && (
+                    <ul class="ly-plinks">
+                      {p.pages.map((page) => (
+                        <li>
+                          <a href={page.href}>{page.title}</a>
+                          {page.sections.length > 0 && (
+                            <span class="ly-csub">
+                              {' '}
+                              ·{' '}
+                              {page.sections.map((s, index) => (
+                                <>
+                                  {index > 0 && ', '}
+                                  <a href={`${page.href}#${s.id}`}>{s.label}</a>
+                                </>
+                              ))}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {p.inCatalogs.length > 0 && (
+                    <div class="ly-csub">
+                      catalogs:{' '}
+                      {p.inCatalogs.map((c, index) => (
+                        <>
+                          {index > 0 && ', '}
+                          <a href={c.href}>{c.label}</a>
+                        </>
+                      ))}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-ccount {
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .ly-rdesc {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-cscroll {
+    overflow-x: auto;
+  }
+  .ly-ctable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ctable td {
+    vertical-align: top;
+  }
+  .ly-csub {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-plinks {
+    margin: 0;
+    padding-left: 1rem;
+  }
+  .ly-plinks li {
+    margin: 0;
+  }
+  /* On a phone a row is a card: the package, what it is, then its pages. */
+  @media (max-width: 50rem) {
+    .ly-ctable,
+    .ly-ctable tbody,
+    .ly-ctable tr,
+    .ly-ctable td {
+      display: block;
+      width: 100%;
+    }
+    .ly-ctable thead {
+      display: none;
+    }
+    .ly-ctable tr {
+      border-bottom: 1px solid var(--sl-color-gray-5);
+      padding: 0.5rem 0;
+    }
+    .ly-ctable tr[hidden] {
+      display: none;
+    }
+    .ly-ctable td {
+      border: 0;
+      padding: 0.15rem 0;
+    }
+  }
+</style>

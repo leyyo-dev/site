@@ -1,0 +1,90 @@
+{
+  "outputs": {
+    "columnar-connect": [
+      {
+        "label": "revenue by shop",
+        "code": "[\n  {\n    \"shop\": \"moda\",\n    \"rentals\": \"2\",\n    \"eur\": 76\n  },\n  {\n    \"shop\": \"kadikoy\",\n    \"rentals\": \"2\",\n    \"eur\": 45\n  },\n  {\n    \"shop\": \"besiktas\",\n    \"rentals\": \"1\",\n    \"eur\": 24\n  }\n]"
+      }
+    ],
+    "columnar-files": [
+      {
+        "label": "the two busiest hours",
+        "code": "[\n  {\n    \"hour\": \"17\",\n    \"rentals\": \"3\",\n    \"eur\": \"36\"\n  },\n  {\n    \"hour\": \"8\",\n    \"rentals\": \"2\",\n    \"eur\": \"15\"\n  }\n]"
+      }
+    ],
+    "columnar-params": [
+      {
+        "label": "a name with a quote, as a parameter",
+        "code": "[\n  {\n    \"n\": \"0\"\n  }\n]"
+      },
+      {
+        "label": "by position",
+        "code": "[\n  {\n    \"shop\": \"kadikoy\"\n  },\n  {\n    \"shop\": \"moda\"\n  }\n]"
+      },
+      {
+        "label": "a sum past 2^53",
+        "code": "[\n  {\n    \"total\": \"18014398509481986\",\n    \"type\": \"HUGEINT\"\n  }\n]"
+      },
+      {
+        "label": "takes parameters",
+        "code": "true"
+      }
+    ],
+    "columnar-loads": [
+      {
+        "label": "a table name with a quote",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A table name of insert is not a plain, optionally dotted, identifier\",\n  \"status\": null\n}"
+      },
+      {
+        "label": "a column that is no column",
+        "code": "{\n  \"error\": \"ColumnarQueryError\",\n  \"message\": \"Columnar database main could not run the statement (insert)\",\n  \"status\": null\n}"
+      },
+      {
+        "label": "what landed",
+        "code": "[\n  {\n    \"id\": 3,\n    \"shop\": \"kadikoy\",\n    \"eur\": 0\n  }\n]"
+      }
+    ],
+    "columnar-inject": [
+      {
+        "label": "2026-11-21",
+        "code": "[\n  {\n    \"shop\": \"kadikoy\",\n    \"rentals\": \"2\",\n    \"hours\": \"5\",\n    \"avgEur\": 22.5\n  },\n  {\n    \"shop\": \"moda\",\n    \"rentals\": \"1\",\n    \"hours\": \"5\",\n    \"avgEur\": 70\n  }\n]"
+      }
+    ],
+    "columnar-timeouts": [
+      {
+        "label": "the long one",
+        "code": "{\n  \"error\": \"ColumnarTimeoutError\",\n  \"status\": 504,\n  \"message\": \"Columnar database main did not finish the statement in time (execute)\"\n}"
+      },
+      {
+        "label": "the next one",
+        "code": "[\n  {\n    \"answer\": 42\n  }\n]"
+      }
+    ],
+    "columnar-records": [
+      {
+        "label": "both try",
+        "code": "{\n  \"pod-a\": true,\n  \"pod-b\": false,\n  \"holder\": \"pod-a|2026-11-22T02:00:00Z\"\n}"
+      },
+      {
+        "label": "pod-a is done",
+        "code": "true"
+      }
+    ],
+    "columnar-errors": [
+      {
+        "label": "a table that does not exist",
+        "code": "{\n  \"error\": \"ColumnarQueryError\",\n  \"status\": null,\n  \"message\": \"Columnar database main could not run the statement (execute)\"\n}"
+      },
+      {
+        "label": "a statement on a lost connection",
+        "code": "{\n  \"error\": \"ColumnarUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Columnar database main is unavailable (execute)\"\n}"
+      }
+    ],
+    "columnar-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"columnar\",\n    \"tech\": \"duckdb\",\n    \"name\": \"events\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"file\": \":memory:\"\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"events\"\n  }\n]"
+      }
+    ]
+  }
+}

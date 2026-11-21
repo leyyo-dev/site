@@ -1,0 +1,82 @@
+{
+  "outputs": {
+    "graphdb-connect": [
+      {
+        "label": "a node",
+        "code": "{\n  \"id\": \"n3\",\n  \"labels\": [\n    \"Station\",\n    \"Coastal\"\n  ],\n  \"properties\": {\n    \"name\": \"Fenerbahce\",\n    \"docks\": 16\n  }\n}"
+      },
+      {
+        "label": "coastal stations",
+        "code": "[\n  \"Fenerbahce\"\n]"
+      },
+      {
+        "label": "routes out of Kadikoy",
+        "code": "[\n  {\n    \"type\": \"ROUTE\",\n    \"to\": \"Moda\",\n    \"km\": 1.4\n  }\n]"
+      },
+      {
+        "label": "a query on the memory graph",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory graph runs no query language; use its native MemoryGraph\"\n}"
+      }
+    ],
+    "graphdb-walks": [
+      {
+        "label": "Ada rode with (out)",
+        "code": "[\n  \"Bora\"\n]"
+      },
+      {
+        "label": "Ada rode with (both ways)",
+        "code": "[\n  \"Bora\",\n  \"Deniz\"\n]"
+      },
+      {
+        "label": "within two rides of Ada",
+        "code": "[\n  \"Bora\",\n  \"Deniz\",\n  \"Cem\"\n]"
+      },
+      {
+        "label": "from Ada to Ece",
+        "code": "[\n  \"Ada\",\n  \"Bora\",\n  \"Cem\",\n  \"Ece\"\n]"
+      }
+    ],
+    "graphdb-constraints": [
+      {
+        "label": "a second rider with the email",
+        "code": "{\n  \"error\": \"GraphConstraintError\",\n  \"status\": 409,\n  \"message\": \"Node n1 already has Rider.email of this value\"\n}"
+      },
+      {
+        "label": "riders",
+        "code": "[\n  \"Ada\"\n]"
+      }
+    ],
+    "graphdb-no-transactions": [
+      {
+        "label": "a transaction",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"memory (main) runs no transactions\"\n}"
+      }
+    ],
+    "graphdb-records": [
+      {
+        "label": "both try",
+        "code": "{\n  \"pod-a\": true,\n  \"pod-b\": false,\n  \"holder\": \"pod-a|2026-11-22T04:00:00Z\"\n}"
+      },
+      {
+        "label": "pod-a is done",
+        "code": "true"
+      }
+    ],
+    "graphdb-errors": [
+      {
+        "label": "a node that is not there",
+        "code": "{\n  \"error\": \"GraphQueryError\",\n  \"status\": null,\n  \"message\": \"No node n404 in the memory graph\"\n}"
+      },
+      {
+        "label": "a record on a lost connection",
+        "code": "{\n  \"error\": \"GraphUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Graph database main is unavailable (get-record)\"\n}"
+      }
+    ],
+    "graphdb-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"graphdb\",\n    \"tech\": \"memory\",\n    \"name\": \"social\",\n    \"driver\": \"GraphdbMemory\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"social\"\n  }\n]"
+      }
+    ]
+  }
+}

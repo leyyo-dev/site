@@ -1,0 +1,300 @@
+---
+/**
+ * The vector store page, in four parts: what it is (the drivers and their keys, the metrics, field
+ * types and operators, the setup, the members, the errors), getting started (a collection and the
+ * closest records, distances, filters), in production (checks, SQLite in the process, a store in a
+ * service with its model, LangChain, markers, errors and optional stores, the drivers and
+ * migrations, health and hooks) and extending (a driver of your own). The examples are in
+ * `src/data/vector.curated.ts`; their outputs are in `src/data/vector.generated.json`; the
+ * drivers' keys, the errors and the literals come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/vector.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
+import { VECTOR_MEMBERS, VECTOR_SECTIONS, VECTOR_SETUP } from '../../data/vector.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** What each driver runs on and where it runs, by package. */
+const DRIVER_NOTES: Readonly<Record<string, { store: string; kind: string }>> = {
+  '@leyyo/vector-qdrant': {
+    store: 'Qdrant, on `@qdrant/js-client-rest`',
+    kind: 'server; no markers',
+  },
+  '@leyyo/vector-milvus': {
+    store: 'Milvus, on `@zilliz/milvus2-sdk-node`',
+    kind: 'server; no markers',
+  },
+  '@leyyo/vector-weaviate': { store: 'Weaviate, on `weaviate-client`', kind: 'server; no markers' },
+  '@leyyo/vector-chroma': { store: 'Chroma, on `chromadb`', kind: 'server; no markers' },
+  '@leyyo/vector-postgres': {
+    store: 'PostgreSQL with pgvector, through `@leyyo/sql-postgres`',
+    kind: 'a database; shares its pool',
+  },
+  '@leyyo/vector-mongo': {
+    store: 'MongoDB Atlas Vector Search, through `@leyyo/document-mongodb`',
+    kind: 'a database; shares its client',
+  },
+  '@leyyo/vector-couchbase': {
+    store: 'the vector indexes of Couchbase 8, through `@leyyo/document-couchbase`',
+    kind: 'a database; shares its cluster',
+  },
+  '@leyyo/vector-redis': {
+    store: 'the Redis Query Engine, through `@leyyo/cache-redis`',
+    kind: 'a database; one server',
+  },
+  '@leyyo/vector-pinecone': {
+    store: 'Pinecone, on `@pinecone-database/pinecone`',
+    kind: 'cloud; no markers',
+  },
+  '@leyyo/vector-aws': {
+    store: 'Amazon S3 Vectors, on `@aws-sdk/client-s3vectors`',
+    kind: 'cloud; no markers',
+  },
+  '@leyyo/vector-sqlite': {
+    store: 'SQLite with sqlite-vec, on `node:sqlite` of `@leyyo/sql-sqlite`',
+    kind: 'in the process; no dot product',
+  },
+  '@leyyo/vector-lance': {
+    store: 'LanceDB, on `@lancedb/lancedb`',
+    kind: 'in the process (or LanceDB Cloud); no markers',
+  },
+  '@leyyo/vector-faiss': {
+    store: 'Faiss, on `faiss-node`',
+    kind: 'in the process, saved to a folder',
+  },
+};
+const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
+  const config = catalogs.configs.find((c) => c.package === pkg);
+  if (config === undefined) throw new TypeError(`vector driver not in the catalog: ${pkg}`);
+  const keys = config.fields.map(
+    (f) => `${f.env.slice(config.prefix.length + 1)}${f.isSecret ? ' (secret)' : ''}`,
+  );
+  return { pkg, prefix: config.prefix, keys, ...note };
+});
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/vector');
+const literals = catalogs.literals.filter((l) => l.package === '@leyyo/vector');
+
+/** The packages of the area besides the drivers. */
+const MORE = [
+  {
+    pkg: '@leyyo/vector',
+    what: 'the base: the pool (`vectors`), `@InjectVector`, `VectorHost`, `VectorMemory`, the errors, `vectorDriverTool`, `vectorMetrics`',
+  },
+  { pkg: '@leyyo/vector/testing', what: '`vectorSuite`, the shared suite of every driver' },
+  {
+    pkg: '@leyyo/vector-langchain',
+    what: '`LangChainVectorStore`: retrievers and chains of LangChain on any store',
+  },
+  {
+    pkg: '@leyyo/vector-migrate',
+    what: 'migrations and seeds of the stores, under a lease marker (`VECTOR_MIGRATE_ON_START`, `VECTOR_SEED_ON_START`)',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Vector stores',
+    description: `How a ${line.label} service finds what is alike (Qdrant, Milvus, Weaviate, Chroma, pgvector, MongoDB, Couchbase, Redis, Pinecone, S3 Vectors, SQLite, LanceDB, Faiss): collections of embeddings, the closest records with filters, one form of distance on every store, LangChain on any of them, markers for leases, errors by class, new models by migrations, and a driver of your own.`,
+  }}
+  headings={partHeadings(VECTOR_SECTIONS)}
+>
+  <p>
+    The examples run on the memory store of <code>@leyyo/vector</code> and on the SQLite driver with
+    an in-memory database (nothing to install); every driver takes the same calls. The vectors have
+    three dimensions so they can be read, where a model gives hundreds. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={VECTOR_SECTIONS} outputs={outputs} page="vector">
+    <p>
+      <code>@leyyo/vector</code> gives every vector store one shape: a store set up the same way and
+      injected into services, collections of vectors of one size compared by one metric, records
+      written and read by id, and one query for the closest records with filters on their metadata.
+      Every store’s score comes back as a distance, lower is closer, so a threshold means the same
+      everywhere; what a store cannot do is refused, never ignored. Everything else goes through the
+      library’s own client (<code>native</code>). So a feature moves from the memory store of its
+      tests to Qdrant, or from Pinecone to the pgvector of the PostgreSQL it already has, by
+      changing its setup line.
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Store</th>
+            <th>Runs as</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drivers.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{inline(d.store).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{d.kind}</td>
+              <td>
+                <code>{d.prefix}_</code> {d.keys.join(', ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      {MORE.map((m) => (
+        <li>
+          <code>{m.pkg}</code>:{' '}
+          {inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      A store named other than <code>main</code> reads the same keys with its name after the prefix
+      (<code>VECTOR_QDRANT_DOCS_URL</code>). The drivers on a database fall back to that database’s
+      keys, secrets excepted (<code>VECTOR_SQLITE_FILE</code>, else <code>SQL_SQLITE_FILE</code>);
+      every driver has <code>TIMEOUT_MS</code>, 5 minutes by default.
+    </p>
+
+    <h3 id="the-types">Metrics, field types and operators</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Literal</th>
+            <th>Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          {literals.map((l) => (
+            <tr>
+              <td>
+                <code>{l.name}</code>
+              </td>
+              <td>
+                {l.values.map((v, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <code>{v}</code>
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Distances are lower-is-closer on every store: <code>cosine</code> is 1 minus the cosine
+      similarity, <code>euclidean</code> the L2 distance, <code>dot</code> the negative dot product.
+      A filter joins its conditions with AND; <code>in</code> and <code>not-in</code> take one or
+      more values, the others one.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {VECTOR_SETUP.map((s) => (
+            <tr>
+              <td>
+                <code>{s.method}</code>
+              </td>
+              <td>{s.takes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What a store does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {VECTOR_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Qdrant, Milvus, Weaviate, Chroma, PostgreSQL, pgvector, MongoDB, Couchbase, Redis,
+    Pinecone, Amazon S3 Vectors, SQLite, sqlite-vec, LanceDB, Faiss and LangChain are projects of
+    their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

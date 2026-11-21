@@ -59,6 +59,17 @@ const PAGES = {
   remote: { curated: 'remote.curated.ts', sections: 'REMOTE_SECTIONS', noun: 'remote' },
   together: { curated: 'together.curated.ts', sections: 'TOGETHER_SECTIONS', noun: 'server and remote' },
   document: { curated: 'document.curated.ts', sections: 'DOCUMENT_SECTIONS', noun: 'document store' },
+  cache: { curated: 'cache.curated.ts', sections: 'CACHE_SECTIONS', noun: 'cache' },
+  bucket: { curated: 'bucket.curated.ts', sections: 'BUCKET_SECTIONS', noun: 'object storage' },
+  search: { curated: 'search.curated.ts', sections: 'SEARCH_SECTIONS', noun: 'search' },
+  vector: { curated: 'vector.curated.ts', sections: 'VECTOR_SECTIONS', noun: 'vector store' },
+  columnar: { curated: 'columnar.curated.ts', sections: 'COLUMNAR_SECTIONS', noun: 'columnar database' },
+  widecolumn: { curated: 'widecolumn.curated.ts', sections: 'WIDECOLUMN_SECTIONS', noun: 'wide-column database' },
+  timeseries: { curated: 'timeseries.curated.ts', sections: 'TIMESERIES_SECTIONS', noun: 'time series database' },
+  graphdb: { curated: 'graphdb.curated.ts', sections: 'GRAPHDB_SECTIONS', noun: 'graph database' },
+  newsql: { curated: 'newsql.curated.ts', sections: 'NEWSQL_SECTIONS', noun: 'NewSQL' },
+  orm: { curated: 'orm.curated.ts', sections: 'ORM_SECTIONS', noun: 'ORM adapters' },
+  migrate: { curated: 'migrate.curated.ts', sections: 'MIGRATE_SECTIONS', noun: 'migrations' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

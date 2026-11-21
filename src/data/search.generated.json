@@ -1,0 +1,170 @@
+{
+  "outputs": {
+    "search-connect": [
+      {
+        "label": "\"trail\"",
+        "code": "[\n  \"b-17\",\n  \"b-30\"\n]"
+      },
+      {
+        "label": "\"trail bl\", still typing",
+        "code": "[\n  \"b-17\"\n]"
+      },
+      {
+        "label": "get",
+        "code": "[\n  {\n    \"id\": \"b-21\",\n    \"model\": \"City Glide\",\n    \"shop\": \"moda\",\n    \"hourlyEur\": 6,\n    \"isElectric\": false,\n    \"tags\": [\n      \"city\"\n    ]\n  }\n]"
+      },
+      {
+        "label": "count after delete",
+        "code": "2"
+      }
+    ],
+    "search-filters": [
+      {
+        "label": "first page",
+        "code": "{\n  \"items\": [\n    \"b-1 9 EUR\",\n    \"b-3 14 EUR\"\n  ],\n  \"limit\": 2,\n  \"offset\": 0,\n  \"total\": 3\n}"
+      },
+      {
+        "label": "second page",
+        "code": "{\n  \"items\": [\n    \"b-4 16 EUR\"\n  ],\n  \"limit\": 2,\n  \"offset\": 2,\n  \"total\": 3\n}"
+      },
+      {
+        "label": "shops that start with \"b\" or \"k\"",
+        "code": "[\n  \"kadikoy\",\n  \"besiktas\"\n]"
+      }
+    ],
+    "search-user-request": [
+      {
+        "label": "a field the index lacks",
+        "code": "{\n  \"error\": \"SearchRequestError\",\n  \"status\": 422,\n  \"message\": \"The search on bikes is invalid: ownerEmail is not a declared field\"\n}"
+      },
+      {
+        "label": "starts on a number",
+        "code": "{\n  \"error\": \"SearchRequestError\",\n  \"status\": 422,\n  \"message\": \"The search on bikes is invalid: starts does not fit the number field hourlyEur\"\n}"
+      },
+      {
+        "label": "a regular expression",
+        "code": "{\n  \"error\": \"SearchRegexRefusedError\",\n  \"status\": 422,\n  \"message\": \"The pattern of shop may not be a regular expression\"\n}"
+      },
+      {
+        "label": "a sort on a text field",
+        "code": "{\n  \"error\": \"SearchRequestError\",\n  \"status\": 422,\n  \"message\": \"The search on bikes is invalid: model is not a declared keyword, number or date field to sort by\"\n}"
+      },
+      {
+        "label": "limit 5000, offset -3",
+        "code": "{\n  \"limit\": 250,\n  \"offset\": 0\n}"
+      },
+      {
+        "label": "a query of \"!!!\"",
+        "code": "0"
+      }
+    ],
+    "search-facets": [
+      {
+        "label": "found",
+        "code": "[\n  \"b-1\",\n  \"b-2\",\n  \"b-3\"\n]"
+      },
+      {
+        "label": "facets",
+        "code": "{\n  \"shop\": {\n    \"moda\": 2,\n    \"kadikoy\": 1\n  },\n  \"tags\": {\n    \"mtb\": 3,\n    \"e-bike\": 1,\n    \"kids\": 1\n  }\n}"
+      },
+      {
+        "label": "highlights",
+        "code": "{\n  \"b-1\": {\n    \"model\": \"<em>Trail</em> Blazer\",\n    \"note\": \"… for the forest <em>trail</em> above the coast road\"\n  },\n  \"b-2\": {\n    \"model\": \"Volt <em>Trail</em>\",\n    \"note\": \"Electric, for long <em>trails</em> &lt;b&gt;and&lt;/b&gt; hills\"\n  },\n  \"b-3\": {\n    \"model\": \"<em>Trail</em> Kid\"\n  }\n}"
+      }
+    ],
+    "search-text": [
+      {
+        "label": "memory, with the settings",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory engine plain has no weights of text fields (model)\"\n}"
+      },
+      {
+        "label": "\"blazr\"",
+        "code": "{\n  \"memory\": [],\n  \"minisearch\": [\n    \"b-1\"\n  ]\n}"
+      },
+      {
+        "label": "\"bike\"",
+        "code": "{\n  \"memory\": [],\n  \"minisearch\": [\n    \"b-1\"\n  ]\n}"
+      },
+      {
+        "label": "\"trail\"",
+        "code": "{\n  \"memory\": [\n    \"b-1\",\n    \"b-2\"\n  ],\n  \"minisearch\": [\n    \"b-1\",\n    \"b-2\"\n  ]\n}"
+      }
+    ],
+    "search-nested": [
+      {
+        "label": "in istanbul, by district",
+        "code": "[\n  {\n    \"city\": \"istanbul\",\n    \"district\": \"kadikoy\"\n  },\n  {\n    \"city\": \"istanbul\",\n    \"district\": \"moda\"\n  }\n]"
+      },
+      {
+        "label": "renting mtb or e-bike",
+        "code": "[\n  \"s-1\",\n  \"s-2\",\n  \"s-3\"\n]"
+      },
+      {
+        "label": "renting both city and e-bike",
+        "code": "[\n  \"s-2\"\n]"
+      }
+    ],
+    "search-writes": [
+      {
+        "label": "count",
+        "code": "2000"
+      },
+      {
+        "label": "an id twice",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A document id is given twice\"\n}"
+      },
+      {
+        "label": "an id with a slash",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Invalid document: the id is 1 to 200 letters, digits, - or _\"\n}"
+      },
+      {
+        "label": "a price as text",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Invalid document: hourlyEur is a number value\"\n}"
+      },
+      {
+        "label": "an index never declared",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The index is not declared in this process; call ensureIndex or define first\"\n}"
+      }
+    ],
+    "search-records": [
+      {
+        "label": "has records",
+        "code": "true"
+      },
+      {
+        "label": "both try to take it",
+        "code": "{\n  \"pod-a\": true,\n  \"pod-b\": false,\n  \"holder\": \"pod-a|2026-11-22T10:05:00Z\"\n}"
+      },
+      {
+        "label": "pod-a gives it back",
+        "code": "true"
+      },
+      {
+        "label": "pod-b takes it",
+        "code": "true"
+      }
+    ],
+    "search-errors": [
+      {
+        "label": "what the engine runs",
+        "code": "{\n  \"groups\": true,\n  \"facets\": true,\n  \"operators\": 17\n}"
+      },
+      {
+        "label": "a search on a lost connection",
+        "code": "{\n  \"error\": \"SearchUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Search engine main is unavailable (search)\"\n}"
+      }
+    ],
+    "search-inject": [
+      {
+        "label": "trail, 10 EUR at most",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\",\n    \"hourlyEur\": 9\n  }\n]"
+      }
+    ],
+    "search-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"search\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\",\n    \"fields\": {}\n  },\n  {\n    \"event\": \"opened\",\n    \"area\": \"search\",\n    \"tech\": \"minisearch\",\n    \"name\": \"help\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"fuzzy\": 0.2\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"help\"\n  }\n]"
+      }
+    ]
+  }
+}

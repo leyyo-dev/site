@@ -1,0 +1,184 @@
+{
+  "outputs": {
+    "cache-connect": [
+      {
+        "label": "one",
+        "code": "\"9\""
+      },
+      {
+        "label": "many, in the order of the keys",
+        "code": "[\n  \"8\",\n  null,\n  \"6\"\n]"
+      },
+      {
+        "label": "removed",
+        "code": "1"
+      },
+      {
+        "label": "the key the server keeps",
+        "code": "\"bikes:rate:b-17\""
+      }
+    ],
+    "cache-aside": [
+      {
+        "label": "read twice",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"since\": \"2026-03-01T00:00:00.000Z\",\n  \"isDate\": true,\n  \"isSameObject\": false\n}"
+      },
+      {
+        "label": "the loader was called for",
+        "code": "[\n  \"b-17\",\n  \"b-99\"\n]"
+      },
+      {
+        "label": "after the insert and forget",
+        "code": "\"Volt City\""
+      },
+      {
+        "label": "the loader was called for",
+        "code": "[\n  \"b-17\",\n  \"b-99\",\n  \"b-99\"\n]"
+      }
+    ],
+    "cache-cacheable": [
+      {
+        "label": "izmir, twice",
+        "code": "[\n  6,\n  6\n]"
+      },
+      {
+        "label": "ankara",
+        "code": "7"
+      },
+      {
+        "label": "the method ran",
+        "code": "2"
+      },
+      {
+        "label": "after izmir changed its rate",
+        "code": "{\n  \"izmir\": 5,\n  \"ankara\": 7,\n  \"calls\": 3\n}"
+      }
+    ],
+    "cache-revisions": [
+      {
+        "label": "revision 5 written",
+        "code": "true"
+      },
+      {
+        "label": "revision 4 refused",
+        "code": "false"
+      },
+      {
+        "label": "after retire 7",
+        "code": "{\n  \"value\": null,\n  \"revision 6 written\": false\n}"
+      },
+      {
+        "label": "the slow read answers what it saw",
+        "code": "9"
+      },
+      {
+        "label": "the next read loads again, and keeps it",
+        "code": "[\n  12,\n  12\n]"
+      }
+    ],
+    "cache-links": [
+      {
+        "label": "by frame, then by id",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"byId\": \"Trail Blazer\"\n}"
+      },
+      {
+        "label": "loads",
+        "code": "[\n  \"frame WTU-0042\"\n]"
+      },
+      {
+        "label": "after the change",
+        "code": "{\n  \"old\": null,\n  \"new\": \"Trail Blazer\"\n}"
+      },
+      {
+        "label": "loads",
+        "code": "[\n  \"frame WTU-0042\",\n  \"frame WTU-0042\",\n  \"frame WTU-0099\"\n]"
+      }
+    ],
+    "cache-single-flight": [
+      {
+        "label": "fifty reads at once",
+        "code": "{\n  \"loads\": 1,\n  \"answers\": 1\n}"
+      },
+      {
+        "label": "a batch: the cache once, the source once for the rest",
+        "code": "{\n  \"batches\": [\n    [\n      \"b-21\",\n      \"b-30\",\n      \"b-99\"\n    ]\n  ],\n  \"found\": [\n    [\n      \"b-17\",\n      \"model of b-17\"\n    ],\n    [\n      \"b-21\",\n      \"model of b-21\"\n    ],\n    [\n      \"b-30\",\n      \"model of b-30\"\n    ],\n    [\n      \"b-99\",\n      null\n    ]\n  ]\n}"
+      },
+      {
+        "label": "a failing source",
+        "code": "{\n  \"results\": [\n    \"rejected\",\n    \"rejected\"\n  ],\n  \"loads\": 2,\n  \"next\": \"model of b-40\"\n}"
+      }
+    ],
+    "cache-errors": [
+      {
+        "label": "a TTL of 0",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache TTL is a positive integer of seconds\"\n}"
+      },
+      {
+        "label": "an empty key",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache key is not empty\"\n}"
+      },
+      {
+        "label": "a revision of -1",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache revision is a non-negative integer\"\n}"
+      },
+      {
+        "label": "a get on a lost connection",
+        "code": "{\n  \"error\": \"CacheUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Cache main is unavailable (get)\"\n}"
+      },
+      {
+        "label": "the cache-aside reads the source",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"again\": \"Trail Blazer\",\n  \"loads\": 2\n}"
+      }
+    ],
+    "cache-named": [
+      {
+        "label": "the connections",
+        "code": "[\n  {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"prefix\": \"bikes\",\n    \"canScan\": true\n  },\n  {\n    \"name\": \"sessions\",\n    \"tech\": \"memory\",\n    \"prefix\": \"auth\",\n    \"canScan\": true\n  }\n]"
+      },
+      {
+        "label": "a key of sessions",
+        "code": "\"auth:session:s-1\""
+      },
+      {
+        "label": "not in main",
+        "code": "null"
+      },
+      {
+        "label": "a name nobody attached",
+        "code": "null"
+      }
+    ],
+    "cache-operations": [
+      {
+        "label": "removed under \"rate:\"",
+        "code": "2"
+      },
+      {
+        "label": "left",
+        "code": "[\n  null,\n  \"Trail Blazer\"\n]"
+      },
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"cache\",\n    \"tech\": \"memory\",\n    \"name\": \"main\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ],
+    "cache-primitives": [
+      {
+        "label": "members",
+        "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-30\"\n]"
+      },
+      {
+        "label": "a link holds the full key",
+        "code": "\"bikes:bike:b-17\""
+      },
+      {
+        "label": "follow the slug",
+        "code": "\"{\\\"model\\\":\\\"Trail Blazer\\\"}\""
+      },
+      {
+        "label": "after purge",
+        "code": "{\n  \"slug\": null,\n  \"frame\": null,\n  \"value\": null\n}"
+      }
+    ]
+  }
+}

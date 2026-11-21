@@ -1,0 +1,3895 @@
+{
+  "repos": [
+    {
+      "repo": "app-mono",
+      "description": "Application-level packages of the Leyyo platform for Node.js: health probes, metrics, traces, graceful shutdown and bulk requests of a service",
+      "packages": [
+        {
+          "name": "@leyyo/app-bulk",
+          "description": "Bulk requests of a Leyyo service: one POST runs several requests through the routes of @leyyo/server, each answered on its own",
+          "type": "x-be-component",
+          "tags": [
+            "bulk",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config",
+          "description": "Changes of config and settings while running for the Leyyo platform: applies pushed values to the fields that listen (onChange), checks them, runs the listeners, rolls back, rotates secrets, keeps an audit, loads remote sources and watches the settings files",
+          "type": "x-be-component",
+          "tags": [
+            "app",
+            "config",
+            "settings"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config-client",
+          "description": "The client of the config server: the values of the service at start (one HTTP call through @leyyo/http), the start without the server and its return in the background; a memory server for tests",
+          "type": "x-be-component",
+          "tags": [
+            "config-server"
+          ]
+        },
+        {
+          "name": "@leyyo/app-events",
+          "description": "In-process events of the Leyyo platform: defineLocalEvent, localEvents and @OnLocalEvent listeners attached by the lifecycle",
+          "type": "x-be-component",
+          "tags": [
+            "app",
+            "events",
+            "local-events"
+          ]
+        },
+        {
+          "name": "@leyyo/app-hub",
+          "description": "The hub areas of the Leyyo platform beyond the core: the errors the central application watches, the logger levels and the config values it sets",
+          "type": "x-be-component",
+          "tags": [
+            "app",
+            "hub",
+            "errors",
+            "config"
+          ]
+        },
+        {
+          "name": "@leyyo/app-infra",
+          "description": "Health probes, Prometheus metrics and graceful shutdown of a Leyyo service, served by @leyyo/server and tied to the lifecycle",
+          "type": "x-be-component",
+          "tags": [
+            "health",
+            "metrics",
+            "prometheus",
+            "shutdown"
+          ]
+        },
+        {
+          "name": "@leyyo/app-otel",
+          "description": "OpenTelemetry traces of a Leyyo service: a span per call, the trace context across services, the library instrumentations and the OTLP exporter",
+          "type": "x-be-component",
+          "tags": [
+            "opentelemetry",
+            "otel",
+            "tracing"
+          ]
+        },
+        {
+          "name": "@leyyo/app-types",
+          "description": "Types of the Leyyo application packages, shared with front ends: the bulk request and its results",
+          "type": "x-js-component",
+          "tags": [
+            "types",
+            "bulk"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "broker-mono",
+      "description": "Message brokers of the Leyyo platform for Node.js: the broker base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/broker",
+          "description": "The message broker base of the Leyyo platform for Node.js: named brokers, publishing, consumer groups, retries and dead letters, and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "events"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-aws",
+          "description": "The AWS driver of the Leyyo broker: SNS topics and SQS queues, through the AWS SDK",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "aws",
+            "sns",
+            "sqs"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-azure",
+          "description": "The Azure driver of the Leyyo broker: Service Bus topics and subscriptions",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "azure",
+            "service-bus"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-gcp",
+          "description": "The Google Cloud driver of the Leyyo broker: Pub/Sub topics and subscriptions",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "gcp",
+            "pubsub"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-kafka",
+          "description": "The Kafka driver of the Leyyo broker, through the official Confluent client",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "kafka"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-nats",
+          "description": "The NATS JetStream driver of the Leyyo broker, through the official nats.js client",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "nats",
+            "jetstream"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-rabbitmq",
+          "description": "The RabbitMQ driver of the Leyyo broker, through rabbitmq-client",
+          "type": "x-be-component",
+          "tags": [
+            "broker",
+            "rabbitmq",
+            "amqp"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "bucket-mono",
+      "description": "Object storage of the Leyyo platform for Node.js: the bucket base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/bucket",
+          "description": "The object storage base of the Leyyo platform for Node.js: named buckets, one API for objects and signed links, one set of errors and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-aws",
+          "description": "The AWS S3 driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "aws",
+            "s3"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-azure",
+          "description": "The Azure Blob Storage driver of the Leyyo bucket base, on @azure/storage-blob",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "azure",
+            "blob"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-b2",
+          "description": "The Backblaze B2 driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "backblaze",
+            "b2"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-ceph",
+          "description": "The Ceph RGW driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "ceph",
+            "rgw"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-fs",
+          "description": "The file system driver of the Leyyo bucket base: a mounted folder (disk, NFS, SMB, Kubernetes volume) as a bucket",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "file-system",
+            "fs"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-garage",
+          "description": "The Garage driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "garage"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-gcs",
+          "description": "The Google Cloud Storage driver of the Leyyo bucket base, on @google-cloud/storage",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "gcs",
+            "google-cloud"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-gridfs",
+          "description": "The MongoDB GridFS driver of the Leyyo bucket base, on @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "gridfs",
+            "mongodb"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-minio",
+          "description": "The MinIO driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "minio"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-r2",
+          "description": "The Cloudflare R2 driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "cloudflare",
+            "r2"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-s3",
+          "description": "The S3 driver of the Leyyo bucket base, on the AWS SDK: AWS S3 and every S3-compatible storage (MinIO, Ceph, Garage, SeaweedFS, Cloudflare R2, Backblaze B2, Wasabi, ...)",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "aws",
+            "minio",
+            "r2",
+            "b2"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-seaweedfs",
+          "description": "The SeaweedFS driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "seaweedfs"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-sftp",
+          "description": "The SFTP driver of the Leyyo bucket base, built on @leyyo/bucket-fs and @leyyo/legacy-sftp: a folder of an SFTP server as a bucket",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "file-system",
+            "sftp",
+            "ssh"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-spaces",
+          "description": "The DigitalOcean Spaces driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "digitalocean",
+            "spaces"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-wasabi",
+          "description": "The Wasabi driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "storage",
+            "object-storage",
+            "s3",
+            "wasabi"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "cache-mono",
+      "description": "Caches of the Leyyo platform for Node.js: the cache base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/cache",
+          "description": "The cache base of the Leyyo platform for Node.js: named connections, keys with TTL, revision-guarded writes and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "cache"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-aside",
+          "description": "Cache-aside over a Leyyo cache: reads through the cache with negative entries, one load per key at a time, and the invalidation of writes",
+          "type": "x-be-component",
+          "tags": [
+            "cache",
+            "cache-aside"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-ioredis",
+          "description": "The ioredis driver of the Leyyo cache: a named Redis connection through ioredis",
+          "type": "x-be-component",
+          "tags": [
+            "cache",
+            "redis"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-memcached",
+          "description": "The Memcached driver of the Leyyo cache: a named Memcached connection through memcache-client",
+          "type": "x-be-component",
+          "tags": [
+            "cache",
+            "memcached"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-redis",
+          "description": "The Redis driver of the Leyyo cache: a named Redis connection through node-redis",
+          "type": "x-be-component",
+          "tags": [
+            "cache",
+            "redis"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "caller-mono",
+      "description": "Caller middleware of the Leyyo platform for Node.js: who is calling, from their headers (language, user agent, IP, app, origin), their cookies, sessions, CSRF tokens and rate limits, and the geo reference data",
+      "packages": [
+        {
+          "name": "@leyyo/caller",
+          "description": "Who is calling, for the Leyyo platform on Node.js: the caller context fields, the header reader and the shared parts of the caller middleware",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "headers"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-agent",
+          "description": "Caller middleware of the Leyyo platform: browser, OS, device, engine and CPU of the caller from User-Agent",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "user-agent"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-app",
+          "description": "Caller middleware of the Leyyo platform: the name and version of the calling mobile app, with minimum versions and a check that refuses outdated apps",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "app",
+            "version",
+            "semver"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-cookie",
+          "description": "Caller middleware of the Leyyo platform: cookies read and signed, and the secure defaults of the cookies an answer sets",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "cookie"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-csrf",
+          "description": "Caller middleware of the Leyyo platform: CSRF protection by a double-submit token, signed in a cookie and sent back in the Csrf-Token header",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "csrf"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-gateway",
+          "description": "Caller middleware of the Leyyo platform: the caller fields a gateway works out once and sends in one header (Caller), written on the gateway and read in the apps behind it",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "gateway",
+            "structured-fields",
+            "baggage"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-geo",
+          "description": "Countries, currencies and time zones for the Leyyo platform on Node.js, with validators; wraps i18n-iso-countries, currency-codes, country-to-currency and countries-and-timezones",
+          "type": "x-be-component",
+          "tags": [
+            "geo",
+            "country",
+            "currency",
+            "timezone"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-ip",
+          "description": "Caller middleware of the Leyyo platform: the real client IP behind trusted proxies, its country and time zone",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "ip",
+            "geoip",
+            "proxy"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-language",
+          "description": "Caller middleware of the Leyyo platform: the language of the caller from Accept-Language",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "language",
+            "accept-language",
+            "i18n"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-limit",
+          "description": "Caller middleware of the Leyyo platform: rate limiting and slowing down by IP, user, client or session, in memory or in Redis",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "rate-limit",
+            "throttle",
+            "slow-down"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-origin",
+          "description": "Caller middleware of the Leyyo platform: the host the call comes from (Origin, Referer) and its kind, and a check that refuses forbidden hosts",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "origin",
+            "referer",
+            "cors"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-session",
+          "description": "Caller middleware of the Leyyo platform: sessions of HTTP calls, their id in a signed cookie, kept in a store (memory, or a document collection of the database)",
+          "type": "x-be-component",
+          "tags": [
+            "caller",
+            "middleware",
+            "session"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "cli-mono",
+      "description": "The leyyo command line for Node.js: status, pull, check and cascade publish over the leyyo monorepos",
+      "packages": [
+        {
+          "name": "@leyyo/build",
+          "description": "The leyyo-build bin of a Leyyo package: writes its static manifest (dist/leyyo.manifest.json) at the end of its build, and its GraphQL SDL (dist/schema.graphql) when it asks for it",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/cli",
+          "description": "The engine of the leyyo command line: the cluster of monorepos, their graph, status and cascade publish",
+          "type": "x-be-component",
+          "tags": [
+            "cli",
+            "monorepo",
+            "publish"
+          ]
+        },
+        {
+          "name": "@leyyo/cli-eslint",
+          "description": "ESLint plugin of the Leyyo rules (size limits, file names, the config folder, hook imports, topic names, developer error and warning keys, FQNs by hand) and a recommended config, on the roles and names of @leyyo/cli-manifest; the same findings in the editor, in leyyo doctor and in CI",
+          "type": "x-be-component",
+          "tags": [
+            "eslint",
+            "eslint-plugin",
+            "eslintplugin"
+          ]
+        },
+        {
+          "name": "@leyyo/cli-manifest",
+          "description": "The static manifest reader of a Leyyo package (ts-morph): its classes, definitions, errors, literals, config and routes, the listings, the build-time checks and the types of empty @Field()s",
+          "type": "x-be-component",
+          "tags": [
+            "manifest",
+            "ts-morph"
+          ]
+        },
+        {
+          "name": "@leyyo/cli-runner",
+          "description": "The leyyo and leyyo-all commands of the leyyo command line",
+          "type": "x-be-component",
+          "tags": [
+            "cli",
+            "bin"
+          ]
+        },
+        {
+          "name": "@leyyo/cli-schemas",
+          "description": "JSON schemas (draft 2020-12) of the Leyyo files (texts, settings, cluster.yaml) for completion in VS Code and IntelliJ; leyyo editor maps them",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/cli-ts",
+          "description": "TypeScript language service plugin: Leyyo completions, diagnostics and quick fixes in VS Code and IntelliJ (FQNs of defineNamespace, the editor features the area packages bring through \"leyyo\": { \"editor\" }), on the engine of @leyyo/cli",
+          "type": "x-be-component",
+          "tags": [
+            "typescript-plugin",
+            "language-service"
+          ]
+        },
+        {
+          "name": "@leyyo/create",
+          "description": "npm create @leyyo <name>: a new Leyyo monorepo from the templates of the leyyo command line",
+          "type": "x-be-component",
+          "tags": [
+            "create",
+            "scaffold",
+            "monorepo"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "cloud-mono",
+      "description": "Cloud credentials of the Leyyo platform for Node.js: one config and resolver per cloud (AWS, Azure, Google Cloud) for every driver that calls it",
+      "packages": [
+        {
+          "name": "@leyyo/cloud-aws",
+          "description": "AWS credentials of the Leyyo platform for Node.js: one config of keys, profile, assumed role and web identity for every AWS driver, resolved by the AWS SDK's providers, and a SigV4 signer on them",
+          "type": "x-be-component",
+          "tags": [
+            "aws",
+            "credentials",
+            "sigv4"
+          ]
+        },
+        {
+          "name": "@leyyo/cloud-azure",
+          "description": "Azure credentials of the Leyyo platform for Node.js: one Entra ID config (client secret, certificate, workload and managed identity) for every Azure driver, resolved by @azure/identity, and a bearer token for REST calls",
+          "type": "x-be-component",
+          "tags": [
+            "azure",
+            "credentials",
+            "entra-id"
+          ]
+        },
+        {
+          "name": "@leyyo/cloud-gcp",
+          "description": "Google Cloud credentials of the Leyyo platform for Node.js: one config (project, key or federation JSON, impersonation) for every Google Cloud driver, resolved by google-auth-library, and an access token for REST calls",
+          "type": "x-be-component",
+          "tags": [
+            "gcp",
+            "google-cloud",
+            "credentials"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "columnar-mono",
+      "description": "Columnar databases of the Leyyo platform for Node.js: the columnar base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/columnar",
+          "description": "The columnar base of the Leyyo platform for Node.js: named connections, one execute, one insert, one set of errors and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "analytics"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-bigquery",
+          "description": "The BigQuery driver of the Leyyo columnar base, on @google-cloud/bigquery",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "bigquery"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-clickhouse",
+          "description": "The ClickHouse driver of the Leyyo columnar base, on @clickhouse/client",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "clickhouse"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-databricks",
+          "description": "The Databricks SQL driver of the Leyyo columnar base, on @databricks/sql",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "databricks"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-druid",
+          "description": "The Apache Druid driver of the Leyyo columnar base, over its SQL API through @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "druid"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-duckdb",
+          "description": "The DuckDB driver of the Leyyo columnar base, on @duckdb/node-api",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "duckdb"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-migrate",
+          "description": "Migrations and seeds of the columnar databases of @leyyo/columnar: steps in code, SQL files, history and lease in records",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "analytics",
+            "database",
+            "migration",
+            "seed"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-pinot",
+          "description": "The Apache Pinot driver of the Leyyo columnar base, over its broker SQL API through @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "pinot"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-redshift",
+          "description": "The Redshift driver of the Leyyo columnar base: the PostgreSQL protocol through @leyyo/sql-postgres, or the Redshift Data API",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "redshift"
+          ]
+        },
+        {
+          "name": "@leyyo/columnar-snowflake",
+          "description": "The Snowflake driver of the Leyyo columnar base, on snowflake-sdk",
+          "type": "x-be-component",
+          "tags": [
+            "columnar",
+            "database",
+            "snowflake"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "common-mono",
+      "description": "Monorepo of the Leyyo platform for Node.js: the core and a playground",
+      "packages": [
+        {
+          "name": "@leyyo/common-http",
+          "description": "The HTTP contract of the Leyyo platform for Node.js: routes, field sources, statuses, errors and lists, shared by the server (leyyo/server-mono) and the remote client (leyyo/http-mono)",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "contract",
+            "rest"
+          ]
+        },
+        {
+          "name": "@leyyo/common-i18n",
+          "description": "The texts of the Leyyo platform for Node.js: the i18n files of every package and of the application in layers, the language of the call, error texts, a text server and OTA",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "translation"
+          ]
+        },
+        {
+          "name": "@leyyo/core",
+          "description": "Leyyo core for Node.js: decorator registry, type system, DI, lifecycle, handler pipeline, async local storage, config, logging",
+          "type": "x-be-component",
+          "tags": [
+            "decorators",
+            "dependency-injection",
+            "lifecycle",
+            "dto",
+            "validation",
+            "config",
+            "nodejs",
+            "async-local-storage",
+            "context"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "cqrs-mono",
+      "description": "Commands and queries of the Leyyo platform: one handler each, sent in the process or through a transport to another service (a job queue, HTTP)",
+      "packages": [
+        {
+          "name": "@leyyo/cqrs",
+          "description": "Commands and queries of the Leyyo platform: @Command and @Query DTOs, one @CommandHandler or @QueryHandler each, commands.send and queries.ask with validation, a log line, metrics and a trace span, and routes to the transports that carry them to another service",
+          "type": "x-be-component",
+          "tags": [
+            "cqrs",
+            "command",
+            "query"
+          ]
+        },
+        {
+          "name": "@leyyo/cqrs-http",
+          "description": "Commands and queries of the Leyyo platform over HTTP: cqrsHttp routes a class to another service through an HttpClient (send and ask answer what its handler returns, its errors revived), cqrsHttpReceiver serves the local handlers at /leyyo/cqrs",
+          "type": "x-be-component",
+          "tags": [
+            "cqrs",
+            "command",
+            "query",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/cqrs-queue",
+          "description": "Commands of the Leyyo platform through a job queue: cqrsQueue routes a command class to a queue (send answers the id of the job), cqrsQueueWorker runs the jobs with the local handler of the command class",
+          "type": "x-be-component",
+          "tags": [
+            "cqrs",
+            "command",
+            "queue",
+            "jobs"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "doc-mono",
+      "description": "API documents of the Leyyo platform for Node.js: the api-doc area, JSON Schema of DTOs and the OpenAPI provider",
+      "packages": [
+        {
+          "name": "@leyyo/doc",
+          "description": "The api-doc area of the Leyyo platform for Node.js: its providers' base, the doc decorators and the JSON Schema of types and DTOs",
+          "type": "x-be-component",
+          "tags": [
+            "doc",
+            "api-doc",
+            "json-schema"
+          ]
+        },
+        {
+          "name": "@leyyo/doc-asyncapi",
+          "description": "The AsyncAPI 3.0 provider of the Leyyo api-doc area: builds the document of the event contracts (producers and listeners of leyyo/broker-mono) and serves it",
+          "type": "x-be-component",
+          "tags": [
+            "doc",
+            "asyncapi",
+            "events"
+          ]
+        },
+        {
+          "name": "@leyyo/doc-asyncapi-ui",
+          "description": "The AsyncAPI viewer for the AsyncAPI documents of the Leyyo api-doc area: the page and its files, served next to the documents",
+          "type": "x-be-component",
+          "tags": [
+            "doc",
+            "asyncapi",
+            "events"
+          ]
+        },
+        {
+          "name": "@leyyo/doc-openapi",
+          "description": "The OpenAPI 3.1 provider of the Leyyo api-doc area: builds the document of the HTTP routes and serves it",
+          "type": "x-be-component",
+          "tags": [
+            "doc",
+            "openapi",
+            "swagger"
+          ]
+        },
+        {
+          "name": "@leyyo/doc-swagger-ui",
+          "description": "Swagger UI for the OpenAPI documents of the Leyyo api-doc area: the page and its files, served next to the documents",
+          "type": "x-be-component",
+          "tags": [
+            "doc",
+            "openapi",
+            "swagger",
+            "swagger-ui"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "document-mono",
+      "description": "Document stores of the Leyyo platform for Node.js: the document base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/document",
+          "description": "The document store base of the Leyyo platform for Node.js: named stores, collections, a query AST and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/document-cosmos",
+          "description": "The Azure Cosmos DB (NoSQL API) driver of the Leyyo document store: one container per store, transactions inside a partition, SQL queries, ETag CAS",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "cosmos",
+            "azure"
+          ]
+        },
+        {
+          "name": "@leyyo/document-couchbase",
+          "description": "The Couchbase driver of the Leyyo document store: KV, SQL++ queries and transactions",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "couchbase"
+          ]
+        },
+        {
+          "name": "@leyyo/document-dynamodb",
+          "description": "The DynamoDB driver of the Leyyo document store: a table per collection, filters on scans, conditional transactions",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "dynamodb",
+            "aws"
+          ]
+        },
+        {
+          "name": "@leyyo/document-firestore",
+          "description": "The Firestore driver of the Leyyo document store: native filters, the rest scanned, buffered transactions",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "firestore",
+            "firebase"
+          ]
+        },
+        {
+          "name": "@leyyo/document-migrate",
+          "description": "Migrations and seeds of the document stores of @leyyo/document: steps in code, a history collection and a lease",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "database",
+            "migration",
+            "seed"
+          ]
+        },
+        {
+          "name": "@leyyo/document-mongodb",
+          "description": "The MongoDB driver of the Leyyo document store: keys, filters, aggregations and transactions",
+          "type": "x-be-component",
+          "tags": [
+            "document",
+            "mongodb"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "email-mono",
+      "description": "E-mail senders of the Leyyo platform for Node.js: SMTP and the HTTP APIs of e-mail providers, as named connections in the DI layer",
+      "packages": [
+        {
+          "name": "@leyyo/email",
+          "description": "The base of the Leyyo e-mail senders (SMTP, Resend, SendGrid, Postmark): lifecycle, pool, setup, message checks, errors, metrics and a memory sender",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/email-acs",
+          "description": "The Azure Communication Services Email driver of the Leyyo e-mail senders: emails:send through HttpClient of @leyyo/http, with the access key (HMAC-SHA256, @leyyo/http-signers) or an Entra ID token, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "azure",
+            "azure-communication-services",
+            "acs",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-alibaba",
+          "description": "The Alibaba Cloud DirectMail driver of the Leyyo e-mail senders: SingleSendMail of its RPC API through HttpClient of @leyyo/http, signed with ACS3-HMAC-SHA256 (signature V3) by @leyyo/http-signers, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "alibaba",
+            "directmail",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-azure",
+          "description": "The Microsoft 365 driver of the Leyyo e-mail senders: sendMail of Microsoft Graph with an Entra ID application token, through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "azure",
+            "microsoft-graph",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-brevo",
+          "description": "The Brevo driver of the Leyyo e-mail senders: its transactional email API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "brevo",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-cloudflare",
+          "description": "The Cloudflare Email Service driver of the Leyyo e-mail senders: email/sending/send of its REST API with an API token, through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "cloudflare",
+            "email-service",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-gmail",
+          "description": "The Google Workspace driver of the Leyyo e-mail senders: messages.send of the Gmail API with a service account and domain-wide delegation, through HttpClient of @leyyo/http, without the Google SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "gmail",
+            "google-workspace",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-mailgun",
+          "description": "The Mailgun driver of the Leyyo e-mail senders: its messages API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "mailgun",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-mailjet",
+          "description": "The Mailjet driver of the Leyyo e-mail senders: its Send API v3.1 through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "mailjet",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-mailtrap",
+          "description": "The Mailtrap driver of the Leyyo e-mail senders: its sending and sandbox APIs through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "mailtrap",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-oracle",
+          "description": "The Oracle Cloud (OCI) Email Delivery driver of the Leyyo e-mail senders: SubmitRawEmail of its submission API through the OCI SDK (OCI request signing), the MIME written by nodemailer",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "oracle",
+            "oci",
+            "email-delivery"
+          ]
+        },
+        {
+          "name": "@leyyo/email-postmark",
+          "description": "The Postmark driver of the Leyyo e-mail senders: its email API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "postmark",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-resend",
+          "description": "The Resend driver of the Leyyo e-mail senders: its HTTP API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "resend",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-scaleway",
+          "description": "The Scaleway Transactional Email driver of the Leyyo e-mail senders: its REST API (emails of v1alpha1) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "scaleway",
+            "transactional-email",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-sendgrid",
+          "description": "The SendGrid driver of the Leyyo e-mail senders: its v3 mail send API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "sendgrid",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-ses",
+          "description": "The Amazon SES driver of the Leyyo e-mail senders: SendEmail of its API v2 through the AWS SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "ses",
+            "aws"
+          ]
+        },
+        {
+          "name": "@leyyo/email-smtp",
+          "description": "The SMTP driver of the Leyyo e-mail senders, on nodemailer: a pooled SMTP transport with STARTTLS or implicit TLS, its replies mapped to the errors of @leyyo/email",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "smtp",
+            "nodemailer"
+          ]
+        },
+        {
+          "name": "@leyyo/email-sparkpost",
+          "description": "The SparkPost driver of the Leyyo e-mail senders: its transmissions API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "sparkpost",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-tencent",
+          "description": "The Tencent Cloud SES driver of the Leyyo e-mail senders: SendEmail of its API 3.0 through HttpClient of @leyyo/http, signed with TC3-HMAC-SHA256 by @leyyo/http-signers, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "tencent",
+            "tencent-cloud",
+            "ses",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/email-yandex",
+          "description": "The Yandex Cloud Postbox driver of the Leyyo e-mail senders: SendEmail of its Amazon SES v2 compatible API, through the SES driver and the AWS SDK",
+          "type": "x-be-component",
+          "tags": [
+            "email",
+            "yandex",
+            "postbox",
+            "ses"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "entity-mono",
+      "description": "Entities of the Leyyo platform for Node.js: portions, projections, isolation, trash and cache-aside over document stores",
+      "packages": [
+        {
+          "name": "@leyyo/entity",
+          "description": "Entities of the Leyyo platform for Node.js: definitions, repositories, portions, isolation, trash and cache-aside",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "repository"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-clickhouse",
+          "description": "Entity stores of @leyyo/entity on ClickHouse, over @leyyo/columnar-clickhouse: a replica of the records fed from the outbox (CDC), with plain columns for date parts and exchange values",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "clickhouse",
+            "columnar"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-cosmos",
+          "description": "Entity stores of @leyyo/entity on Azure Cosmos DB (NoSQL API), over @leyyo/document-cosmos: every collection in one container, one logical partition",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "cosmos",
+            "azure"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-couchbase",
+          "description": "Entity stores of @leyyo/entity on Couchbase, over @leyyo/document-couchbase",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "couchbase"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-document",
+          "description": "Entity stores on the document stores of @leyyo/document: the shared part of the Couchbase, MongoDB, Firestore and DynamoDB adapters",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "document"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-dynamodb",
+          "description": "Entity stores of @leyyo/entity on DynamoDB, over @leyyo/document-dynamodb",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "dynamodb"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-firestore",
+          "description": "Entity stores of @leyyo/entity on Firestore, over @leyyo/document-firestore",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "firestore"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-graphql",
+          "description": "The standard GraphQL fields of a Leyyo entity: queries, mutations and batched relations",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "graphql"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-http",
+          "description": "The standard endpoints of a Leyyo entity as an HTTP contract: lists, filters, views and pairs",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-mongodb",
+          "description": "Entity stores of @leyyo/entity on MongoDB, over @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "mongodb"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-mssql",
+          "description": "Entity stores of @leyyo/entity on Microsoft SQL Server 2025 and Azure SQL, over @leyyo/sql-mssql: a (key, value json, cas) table per collection on the native json type",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "mssql",
+            "sqlserver"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-mysql",
+          "description": "Entity stores of @leyyo/entity on MySQL, over @leyyo/sql-mysql: a (key, value JSON, cas) table per collection",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "mysql"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-oracle",
+          "description": "Entity stores of @leyyo/entity on Oracle Database 21c and later, over @leyyo/sql-oracle: a (key, value json, cas) table per collection on the native JSON type",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "oracle"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-postgres",
+          "description": "Entity stores of @leyyo/entity on PostgreSQL, over @leyyo/sql-postgres: a (key, value jsonb, cas) table per collection",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "postgres",
+            "postgresql"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-sql",
+          "description": "Entity stores on the SQL databases of @leyyo/sql: a (key, value, cas) table per collection, the shared part of the PostgreSQL, MySQL, MSSQL and Oracle adapters",
+          "type": "x-be-component",
+          "tags": [
+            "entity",
+            "sql"
+          ]
+        },
+        {
+          "name": "@leyyo/entity-types",
+          "description": "Entity types of the Leyyo platform, for Node.js and front ends alike: portions, pairs, system users and lists",
+          "type": "x-js-component",
+          "tags": [
+            "entity",
+            "types"
+          ]
+        },
+        {
+          "name": "@leyyo/security-entity",
+          "description": "Applies the record rules of the Leyyo security (@AuthorizeQuery, @AuthorizeRecord) to the repositories of @leyyo/entity, as conditions of their queries",
+          "type": "x-be-component",
+          "tags": [
+            "security",
+            "authorization",
+            "entity",
+            "acl"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "graphdb-mono",
+      "description": "Graph databases of the Leyyo platform for Node.js: the graph base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/graphdb",
+          "description": "The graph database base of the Leyyo platform for Node.js: named connections, one execute in the database's own language, one set of errors and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-arango",
+          "description": "The ArangoDB driver of the Leyyo graph base, on arangojs (AQL)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "arangodb",
+            "aql"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-arcade",
+          "description": "The ArcadeDB driver of the Leyyo graph base, on its HTTP API (SQL, Cypher, Gremlin)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "arcadedb",
+            "cypher"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-dgraph",
+          "description": "The Dgraph driver of the Leyyo graph base, on dgraph-js (gRPC, DQL)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "dgraph",
+            "dql"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-gremlin",
+          "description": "The Gremlin driver of the Leyyo graph base, on gremlin (JanusGraph, TinkerPop, Cosmos DB, Neptune)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "gremlin",
+            "tinkerpop"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-memgraph",
+          "description": "The Memgraph driver of the Leyyo graph base, on the Neo4j driver (Bolt, Cypher)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "memgraph",
+            "cypher"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-migrate",
+          "description": "Migrations and seeds of the graph databases of @leyyo/graphdb: steps in code, files in each database's language, history and lease in records",
+          "type": "x-be-component",
+          "tags": [
+            "graphdb",
+            "graph",
+            "database",
+            "migration",
+            "seed"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-neo4j",
+          "description": "The Neo4j driver of the Leyyo graph base, on neo4j-driver (Bolt, Cypher)",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "neo4j",
+            "cypher"
+          ]
+        },
+        {
+          "name": "@leyyo/graphdb-neptune",
+          "description": "The AWS Neptune driver of the Leyyo graph base: openCypher over HTTPS, signed with SigV4",
+          "type": "x-be-component",
+          "tags": [
+            "graph",
+            "graphdb",
+            "database",
+            "neptune",
+            "aws",
+            "opencypher"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "graphql-mono",
+      "description": "GraphQL for the Leyyo platform: resolvers on the DI of @leyyo/core, with its validators, pipes and middleware, served over HTTP",
+      "packages": [
+        {
+          "name": "@leyyo/graphql",
+          "description": "GraphQL for the Leyyo platform: resolvers on the DI of @leyyo/core, their schema, and their validators, pipes and middleware in the graphql context",
+          "type": "x-be-component",
+          "tags": [
+            "graphql",
+            "resolver"
+          ]
+        },
+        {
+          "name": "@leyyo/graphql-federation",
+          "description": "A Leyyo GraphQL service as a subgraph of Apollo Federation 2: _service and _entities, @key from its reference resolvers, the federation directives on its types and fields",
+          "type": "x-be-component",
+          "tags": [
+            "graphql",
+            "federation",
+            "subgraph"
+          ]
+        },
+        {
+          "name": "@leyyo/graphql-http",
+          "description": "The GraphQL endpoint of a Leyyo service, served by the http-server of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "graphql",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/graphql-ws",
+          "description": "GraphQL subscriptions of a Leyyo service over WebSocket (graphql-transport-ws), on the port of the http-server of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "graphql",
+            "websocket",
+            "subscriptions"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "grpc-mono",
+      "description": "gRPC of the Leyyo platform for Node.js: the grpc-server and grpc-client areas and their providers",
+      "packages": [
+        {
+          "name": "@leyyo/grpc",
+          "description": "gRPC of the Leyyo platform for Node.js: the grpc-server and grpc-client areas, their providers' base, controllers, clients and errors",
+          "type": "x-be-component",
+          "tags": [
+            "grpc"
+          ]
+        },
+        {
+          "name": "@leyyo/grpc-connect",
+          "description": "The Connect server and client of the Leyyo platform: Connect-ES serves the controllers and sends the calls of @leyyo/grpc",
+          "type": "x-be-component",
+          "tags": [
+            "grpc",
+            "connect",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/grpc-grpcjs",
+          "description": "The grpc-js server and client of the Leyyo platform: @grpc/grpc-js serves the controllers and sends the calls of @leyyo/grpc",
+          "type": "x-be-component",
+          "tags": [
+            "grpc",
+            "grpc-js",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/grpc-web",
+          "description": "gRPC-Web of the Leyyo platform: browsers call the gRPC services of @leyyo/grpc on the port of the HTTP server (@leyyo/server), through Connect-ES",
+          "type": "x-be-component",
+          "tags": [
+            "grpc",
+            "grpc-web",
+            "connect"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "history-mono",
+      "description": "The history of records: keeps the lifecycle events entity-mono writes for every record (created, updated, trashed, recovered, removed) and answers what happened to a record, when and by whom",
+      "packages": [
+        {
+          "name": "@leyyo/history-contracts",
+          "description": "The contract of the history API (HistoryApi) and its remote, for the services that read the history",
+          "type": "x-be-component",
+          "tags": [
+            "history",
+            "contracts"
+          ]
+        },
+        {
+          "name": "@leyyo/history-types",
+          "description": "The types of leyyo/history-mono: the DTOs and literals of the history API, shared with front ends",
+          "type": "x-js-component",
+          "tags": [
+            "history",
+            "types"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "http-mono",
+      "description": "Outgoing HTTP of the Leyyo platform for Node.js: the http-client area, HttpClient and the axios provider",
+      "packages": [
+        {
+          "name": "@leyyo/http",
+          "description": "The http-client area of the Leyyo platform for Node.js: HttpClient, its errors and the base of its providers",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "rest"
+          ]
+        },
+        {
+          "name": "@leyyo/http-axios",
+          "description": "The axios provider of the Leyyo http-client area; the only package that installs axios",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "axios"
+          ]
+        },
+        {
+          "name": "@leyyo/http-fetch",
+          "description": "The fetch provider of the Leyyo http-client area: the fetch of Node.js, without a library",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "fetch"
+          ]
+        },
+        {
+          "name": "@leyyo/http-got",
+          "description": "The got provider of the Leyyo http-client area; the only package that installs got",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "got"
+          ]
+        },
+        {
+          "name": "@leyyo/http-ky",
+          "description": "The ky provider of the Leyyo http-client area; the only package that installs ky",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "ky"
+          ]
+        },
+        {
+          "name": "@leyyo/http-signers",
+          "description": "Request signers of the Leyyo http-client area: Tencent Cloud TC3, Azure HMAC, Alibaba Cloud ACS3, Huawei Cloud AK/SK and WSSE, AWS SigV4, with node:crypto only",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "signature",
+            "hmac"
+          ]
+        },
+        {
+          "name": "@leyyo/http-superagent",
+          "description": "The superagent provider of the Leyyo http-client area; the only package that installs superagent",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "superagent"
+          ]
+        },
+        {
+          "name": "@leyyo/http-undici",
+          "description": "The undici provider of the Leyyo http-client area; the only package that installs undici",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "http-client",
+            "undici"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "i18n-mono",
+      "description": "The text client of the Leyyo platform: the contract of a text server and how services read, cache and follow its texts",
+      "packages": [
+        {
+          "name": "@leyyo/i18n",
+          "description": "The produced texts of the Leyyo platform (catalogs, bundles, resources), their checks, languages, topics and the contract of a text server",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/i18n-broker",
+          "description": "Text changes of a Leyyo text server over a broker: topics per catalog, entity and bundle, the listeners of a service and the publisher of the server",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "broker"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-cache",
+          "description": "The shared cache of the Leyyo text client over a cache of @leyyo/cache (Redis, Valkey, ...)",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "cache"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-client",
+          "description": "The text client of a Leyyo service: texts of a text server through cache-aside, with source modes and changes applied",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "client",
+            "cache-aside"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-http",
+          "description": "The HTTP channel of the Leyyo text client: reading a text server and sending resources to it",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-locale",
+          "description": "Locales for the Leyyo platform: regions, scripts and custom locales (en-x-foo-bar) over the languages of leyyo/core as its language policy, Accept-Language negotiation and the fallback chain of texts",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "locale",
+            "bcp47",
+            "accept-language"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-webhook",
+          "description": "Text changes of a Leyyo text server over webhooks: the routes of a service and the notifier of the server",
+          "type": "x-be-component",
+          "tags": [
+            "i18n",
+            "texts",
+            "webhook"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "legacy-mono",
+      "description": "Legacy systems of the Leyyo platform for Node.js: SFTP, SSH, FTP, LDAP, SOAP and IMAP connections for the DI layer",
+      "packages": [
+        {
+          "name": "@leyyo/legacy",
+          "description": "The base of the Leyyo legacy connections (SFTP, SSH, FTP, LDAP, SOAP, IMAP): lifecycle, pool, setup, errors and the shared file types",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/legacy-ftp",
+          "description": "The FTP driver of the Leyyo legacy base, on basic-ftp: the files of a remote folder over FTP and FTPS, with writes renamed into place",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "ftp",
+            "ftps",
+            "file-transfer"
+          ]
+        },
+        {
+          "name": "@leyyo/legacy-imap",
+          "description": "The IMAP driver of the Leyyo legacy base, on imapflow: search, fetch, move and append the messages of a mailbox",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "imap",
+            "mail",
+            "mailbox"
+          ]
+        },
+        {
+          "name": "@leyyo/legacy-ldap",
+          "description": "The LDAP driver of the Leyyo legacy base, on ldapts: search, authenticate and change the entries of a directory (OpenLDAP, Active Directory, lldap)",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "ldap",
+            "directory",
+            "active-directory"
+          ]
+        },
+        {
+          "name": "@leyyo/legacy-sftp",
+          "description": "The SFTP driver of the Leyyo legacy base, on ssh2: the files of a remote folder over SSH, with atomic writes",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "sftp",
+            "ssh",
+            "file-transfer"
+          ]
+        },
+        {
+          "name": "@leyyo/legacy-soap",
+          "description": "The SOAP driver of the Leyyo legacy base: calls of a WSDL's operations on the soap library",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "soap",
+            "wsdl",
+            "web-services",
+            "ws-security"
+          ]
+        },
+        {
+          "name": "@leyyo/legacy-ssh",
+          "description": "The SSH driver of the Leyyo legacy base, on ssh2: commands on a remote server over one kept-open SSH connection",
+          "type": "x-be-component",
+          "tags": [
+            "legacy",
+            "ssh",
+            "exec",
+            "remote-command"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "llm-mono",
+      "description": "Large language models of the Leyyo platform for Node.js: the LLM base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/llm",
+          "description": "The LLM base of the Leyyo platform for Node.js: named models, chats with tools, streaming, structured output and embeddings, a tool loop, one set of errors, a memory model and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "chat",
+            "embeddings",
+            "tools"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-ai-sdk",
+          "description": "Vercel AI SDK language and embedding models over the Leyyo LLMs, on @ai-sdk/provider",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "ai-sdk"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-anthropic",
+          "description": "The Anthropic driver of the Leyyo LLM base, on @anthropic-ai/sdk",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "anthropic",
+            "claude"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-azure-openai",
+          "description": "The Azure OpenAI driver of the Leyyo LLM base: the OpenAI models of an Azure OpenAI resource, on @leyyo/llm-openai",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "azure",
+            "azure-openai",
+            "openai"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-bedrock",
+          "description": "The Amazon Bedrock driver of the Leyyo LLM base, on @aws-sdk/client-bedrock-runtime (the Converse API)",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "aws",
+            "bedrock"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-google",
+          "description": "The Google driver of the Leyyo LLM base, on @google/genai: the Gemini API and Vertex AI",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "google",
+            "gemini",
+            "vertex"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-langchain",
+          "description": "LangChain chat models and embeddings over the Leyyo LLMs, on @langchain/core",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "langchain"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-mistral",
+          "description": "The Mistral driver of the Leyyo LLM base, on @mistralai/mistralai",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "mistral"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-ollama",
+          "description": "The Ollama driver of the Leyyo LLM base, on ollama: local and self-hosted models",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "ollama"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-openai",
+          "description": "The OpenAI driver of the Leyyo LLM base, on openai: OpenAI and OpenAI-compatible servers",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "openai"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-qwen",
+          "description": "The Qwen driver of the Leyyo LLM base: Alibaba Cloud Model Studio (DashScope) through its OpenAI-compatible API, on @leyyo/llm-openai",
+          "type": "x-be-component",
+          "tags": [
+            "llm",
+            "ai",
+            "qwen",
+            "dashscope"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "log-mono",
+      "description": "Log providers of the Leyyo platform for Node.js: writers and schemas",
+      "packages": [
+        {
+          "name": "@leyyo/log-ecs",
+          "description": "Leyyo log schema for Elastic: Elastic Common Schema lines and the Elasticsearch index template",
+          "type": "x-be-component",
+          "tags": [
+            "log",
+            "ecs",
+            "elastic",
+            "elasticsearch"
+          ]
+        },
+        {
+          "name": "@leyyo/log-levels",
+          "description": "Log levels per logger name for the Leyyo platform: environment, code and over-the-air rules",
+          "type": "x-be-component",
+          "tags": [
+            "log",
+            "levels"
+          ]
+        },
+        {
+          "name": "@leyyo/log-pino",
+          "description": "Leyyo log writer on pino: lines in the active schema, written through pino and its transports",
+          "type": "x-be-component",
+          "tags": [
+            "log",
+            "pino"
+          ]
+        },
+        {
+          "name": "@leyyo/log-stack",
+          "description": "Shorter stacks in the log lines of the Leyyo platform: the project as ~/, node_modules as $/, npm scopes as #letters, no internal frames",
+          "type": "x-be-component",
+          "tags": [
+            "log",
+            "stack"
+          ]
+        },
+        {
+          "name": "@leyyo/log-stdout",
+          "description": "The stdout log writer of the Leyyo platform: buffered lines to stdout, for containers",
+          "type": "x-be-component",
+          "tags": [
+            "log",
+            "stdout",
+            "provider"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "migrate-mono",
+      "description": "Versioned schema changes (migrations) and starting data (seeds) of every data source area of the Leyyo platform: the shared engine",
+      "packages": [
+        {
+          "name": "@leyyo/migrate",
+          "description": "The shared engine of the migrations and seeds of the Leyyo data source areas: ordered steps, checksums, history, selection, tasks and a lease for stores without a lock",
+          "type": "x-be-component",
+          "tags": [
+            "database",
+            "migration",
+            "seed"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "mqtt-mono",
+      "description": "MQTT of the Leyyo platform for Node.js: the MQTT base, its client drivers and the in-process broker",
+      "packages": [
+        {
+          "name": "@leyyo/mqtt",
+          "description": "The MQTT base of the Leyyo platform for Node.js: named connections, topics and filters, QoS, retained messages and shared subscriptions, the mqtt-broker area and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "mqtt",
+            "iot"
+          ]
+        },
+        {
+          "name": "@leyyo/mqtt-aedes",
+          "description": "The in-process MQTT broker of the Leyyo platform: the mqtt-broker provider on Aedes",
+          "type": "x-be-component",
+          "tags": [
+            "mqtt",
+            "broker",
+            "aedes"
+          ]
+        },
+        {
+          "name": "@leyyo/mqtt-aws",
+          "description": "The AWS IoT Core driver of the Leyyo MQTT: the MQTT 5 client of aws-crt, with X.509, SigV4 over WebSocket and custom authorizers",
+          "type": "x-be-component",
+          "tags": [
+            "mqtt",
+            "aws",
+            "iot"
+          ]
+        },
+        {
+          "name": "@leyyo/mqtt-js",
+          "description": "The MQTT.js driver of the Leyyo MQTT: MQTT 3.1.1 and 5 over TCP, TLS and WebSocket",
+          "type": "x-be-component",
+          "tags": [
+            "mqtt",
+            "mqttjs"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "newsql-mono",
+      "description": "NewSQL databases of the Leyyo platform for Node.js: drivers of the Leyyo SQL base",
+      "packages": [
+        {
+          "name": "@leyyo/newsql",
+          "description": "The NewSQL base of the Leyyo platform: the NewsqlBase type and the server config of the NewSQL drivers of @leyyo/sql",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "newsql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/newsql-cockroachdb",
+          "description": "The CockroachDB driver of the Leyyo SQL base, on the pg of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "newsql",
+            "database",
+            "cockroachdb"
+          ]
+        },
+        {
+          "name": "@leyyo/newsql-spanner",
+          "description": "The Google Cloud Spanner driver of the Leyyo SQL base, on @google-cloud/spanner",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "newsql",
+            "database",
+            "spanner",
+            "gcp"
+          ]
+        },
+        {
+          "name": "@leyyo/newsql-tidb",
+          "description": "The TiDB driver of the Leyyo SQL base, on the mysql2 of @leyyo/sql-mysql",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "newsql",
+            "database",
+            "tidb"
+          ]
+        },
+        {
+          "name": "@leyyo/newsql-yugabytedb",
+          "description": "The YugabyteDB (YSQL) driver of the Leyyo SQL base, on the pg of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "newsql",
+            "database",
+            "yugabytedb"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "orm-mono",
+      "description": "Thin adapters for outside ORMs of the Leyyo platform for Node.js: Prisma, Mongoose, TypeORM and MikroORM",
+      "packages": [
+        {
+          "name": "@leyyo/orm",
+          "description": "The base of the ORM adapters of Leyyo: named pools, setups, connection sharing and the reader of @Field",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/orm-drizzle",
+          "description": "Drizzle on a pool of a Leyyo SQL driver, shared when the parameters match, with pairs and search",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "drizzle",
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/orm-mikroorm",
+          "description": "MikroORM with EntitySchema built from @Field, on a pool of a Leyyo SQL driver, shared when the parameters match",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "mikroorm",
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/orm-mongoose",
+          "description": "Mongoose on a MongoDB store of the Leyyo document base, with schemas built from @Field",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "odm",
+            "mongoose",
+            "mongodb",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/orm-prisma",
+          "description": "Prisma on a SQL connection of the Leyyo SQL base, shared with an attached one when the parameters match",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "prisma",
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/orm-sequelize",
+          "description": "Sequelize models defined from @Field (define(), no decorators), on the config of a Leyyo SQL driver",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "sequelize",
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/orm-typeorm",
+          "description": "TypeORM through EntitySchema built from @Field, on the config of a Leyyo SQL driver",
+          "type": "x-be-component",
+          "tags": [
+            "orm",
+            "typeorm",
+            "sql",
+            "database"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "payment-mono",
+      "description": "Payment providers of the Leyyo platform for Node.js: one-off payments, hosted checkouts, refunds and verified webhooks of the global and regional payment gateways, as named connections in the DI layer",
+      "packages": [
+        {
+          "name": "@leyyo/payment",
+          "description": "The base of the Leyyo payment providers: lifecycle, pool, setup, request checks, ISO 4217 amounts, idempotency keys, webhook verification helpers, errors, metrics and a memory provider",
+          "type": "x-be-component",
+          "tags": [
+            "payment"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-adyen",
+          "description": "The Adyen driver of the Leyyo payment providers: Checkout API sessions, payments and modifications, and HMAC-signed notifications through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "adyen",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-amazonpay",
+          "description": "The Amazon Pay driver of the Leyyo payment providers: checkout sessions, charges and refunds of API v2 through HttpClient of @leyyo/http with its RSASSA-PSS request signer, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "amazon-pay",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-braintree",
+          "description": "The Braintree driver of the Leyyo payment providers: its GraphQL API for charges, captures and refunds through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "braintree",
+            "http",
+            "graphql"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-checkoutcom",
+          "description": "The Checkout.com driver of the Leyyo payment providers: Payments, the Hosted Payments Page and signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "checkoutcom",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-craftgate",
+          "description": "The Craftgate driver of the Leyyo payment providers: the checkout form, payments, refunds and signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "craftgate",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-iyzico",
+          "description": "The iyzico driver of the Leyyo payment providers: the Checkout Form, payments, cancels, refunds and signed webhooks through HttpClient of @leyyo/http with its IYZWSv2 request signer, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "iyzico",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-mercadopago",
+          "description": "The Mercado Pago driver of the Leyyo payment providers: Checkout Pro preferences, payments and refunds with signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "mercadopago",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-mollie",
+          "description": "The Mollie driver of the Leyyo payment providers: the Payments API with its hosted checkout, captures and refunds through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "mollie",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-paddle",
+          "description": "The Paddle driver of the Leyyo payment providers: one-off Billing transactions with Paddle Checkout, adjustments and signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "paddle",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-paypal",
+          "description": "The PayPal driver of the Leyyo payment providers: Orders v2, captures and refunds with an OAuth token, and verified webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "paypal",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-paytr",
+          "description": "The PayTR driver of the Leyyo payment providers: the iFrame API, status queries, refunds and hashed callbacks through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "paytr",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-razorpay",
+          "description": "The Razorpay driver of the Leyyo payment providers: Orders, Payments, Payment Links and refunds with signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "razorpay",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-square",
+          "description": "The Square driver of the Leyyo payment providers: Payments, Checkout payment links, refunds and HMAC-signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "square",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-stripe",
+          "description": "The Stripe driver of the Leyyo payment providers: PaymentIntents, Checkout Sessions, refunds and signed webhooks through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "stripe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-wechatpay",
+          "description": "The WeChat Pay driver of the Leyyo payment providers: Native and H5 orders, queries, closes, refunds and verified notifications of API v3 through HttpClient of @leyyo/http with its SHA256-RSA request signer, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "wechat-pay",
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "protect-mono",
+      "description": "Data protection of the Leyyo platform: a key ring that rotates, kept in a store, protecting cookies, tokens and sensitive fields",
+      "packages": [
+        {
+          "name": "@leyyo/protect",
+          "description": "Data protection of the Leyyo platform: protectors by purpose (AES-256-GCM, HKDF-SHA256) over a key ring that rotates, kept in a store and wrapped by master keys, for cookies, tokens and sensitive fields",
+          "type": "x-be-component",
+          "tags": [
+            "data-protection",
+            "encryption",
+            "key-ring",
+            "aes-gcm"
+          ]
+        },
+        {
+          "name": "@leyyo/protect-entity",
+          "description": "Key store of @leyyo/protect on @leyyo/entity: the keys of the data protection ring as records of an entity, in the application's entity store",
+          "type": "x-be-component",
+          "tags": [
+            "data-protection",
+            "key-store",
+            "entity"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "pubsub-mono",
+      "description": "Pub/sub of the Leyyo platform for Node.js: the pub/sub base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/pubsub",
+          "description": "The pub/sub base of the Leyyo platform for Node.js: named connections, channels and patterns, at-most-once delivery to every subscriber, and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "pubsub",
+            "events"
+          ]
+        },
+        {
+          "name": "@leyyo/pubsub-nats",
+          "description": "The NATS driver of the Leyyo pub/sub, through the official NATS client",
+          "type": "x-be-component",
+          "tags": [
+            "pubsub",
+            "nats"
+          ]
+        },
+        {
+          "name": "@leyyo/pubsub-postgres",
+          "description": "The PostgreSQL driver of the Leyyo pub/sub: LISTEN / NOTIFY on a database of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "pubsub",
+            "postgres"
+          ]
+        },
+        {
+          "name": "@leyyo/pubsub-redis",
+          "description": "The Redis driver of the Leyyo pub/sub, on the node-redis of @leyyo/cache-redis",
+          "type": "x-be-component",
+          "tags": [
+            "pubsub",
+            "redis"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "queue-mono",
+      "description": "Job queues of the Leyyo platform for Node.js: the queue base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/queue",
+          "description": "The job queue base of the Leyyo platform for Node.js: named connections, jobs taken by one worker with retries, delays and priorities, workers and dispatchers, and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "queue",
+            "jobs"
+          ]
+        },
+        {
+          "name": "@leyyo/queue-aws",
+          "description": "The AWS drivers of the Leyyo job queue: jobs in Amazon SQS",
+          "type": "x-be-component",
+          "tags": [
+            "queue",
+            "aws",
+            "sqs"
+          ]
+        },
+        {
+          "name": "@leyyo/queue-bullmq",
+          "description": "The BullMQ driver of the Leyyo job queue: jobs in Redis, on the ioredis of @leyyo/cache-ioredis",
+          "type": "x-be-component",
+          "tags": [
+            "queue",
+            "bullmq",
+            "redis"
+          ]
+        },
+        {
+          "name": "@leyyo/queue-pgboss",
+          "description": "The pg-boss driver of the Leyyo job queue: jobs in PostgreSQL, on a database of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "queue",
+            "pg-boss",
+            "postgres"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "rule-mono",
+      "description": "Field rules of the Leyyo platform for Node.js: the validators and pipes of DTO fields",
+      "packages": [
+        {
+          "name": "@leyyo/rule",
+          "description": "The base of the Leyyo field rules: the option checks, the comparison, the JSON Schema parts and the TrimSide literal that the rule packages share",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "validation"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-assert",
+          "description": "Chained asserts for the Leyyo platform on the types of @leyyo/core and the validators of leyyo/rule-mono: the same errors as DTO validation",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "assert",
+            "validation"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-format",
+          "description": "Format validators and pipes of DTO fields for the Leyyo platform, on the validator library: codes, encodings, identifiers, colors and coordinates",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "validator",
+            "format"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-pipe",
+          "description": "Pipes of DTO fields for the Leyyo platform: values changed on the way in and out",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "pipe",
+            "transform"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-sanitize",
+          "description": "Input sanitizing rules of Leyyo: HTML cleaned by an allow list (sanitize-html), and inputs with MongoDB operators or dotted keys refused",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "pipe",
+            "sanitize",
+            "xss",
+            "nosql-injection"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-types",
+          "description": "The types of the Leyyo field rules, with no runtime code and no dependency: the format types, the rule tags and the options of the rules, for -types packages, front ends and Node.js alike",
+          "type": "x-js-component",
+          "tags": [
+            "rule",
+            "types",
+            "validation"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-validator",
+          "description": "Validators of DTO fields for the Leyyo platform: numbers, strings, lists, objects and dates",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "validator",
+            "validation"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-zod",
+          "description": "zod for the Leyyo platform: one copy of zod, with its issues as validation errors of @leyyo/core",
+          "type": "x-be-component",
+          "tags": [
+            "rule",
+            "zod",
+            "validation"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "saga-mono",
+      "description": "Sagas of the Leyyo platform: a business process over several services, step by step through commands, with compensating steps on a failure",
+      "packages": [
+        {
+          "name": "@leyyo/saga",
+          "description": "Sagas of the Leyyo platform: a business process over several services, step by step through commands of @leyyo/cqrs, with compensating steps in reverse order on a failure, its state in an entity record and its end events in the outbox",
+          "type": "x-be-component",
+          "tags": [
+            "saga",
+            "process-manager",
+            "cqrs",
+            "compensation"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "scheduler-mono",
+      "description": "Scheduled jobs of the Leyyo platform for Node.js: the scheduler base, its timing providers and its plugs (SQL store, broker, HTTP)",
+      "packages": [
+        {
+          "name": "@leyyo/scheduler",
+          "description": "The scheduler base of the Leyyo platform for Node.js: the scheduler area, @Scheduler jobs, the runner, the store and hook interfaces and the shared provider tests",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "cron"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-broker",
+          "description": "The broker plug of the Leyyo scheduler: run events out and commands in, on a broker of @leyyo/broker",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "broker",
+            "events"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-croner",
+          "description": "The croner timing provider of the Leyyo scheduler",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "cron",
+            "croner"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-document",
+          "description": "The document store of the Leyyo scheduler: one run per scheduled time, the run history and the control, on a store of @leyyo/document",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "document",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-http",
+          "description": "The HTTP plug of the Leyyo scheduler: a notifier that calls a service, and the endpoints of the remote control",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-k8s",
+          "description": "The Kubernetes CronJob provider of the Leyyo scheduler: Kubernetes times the jobs, and a pod started in the one job mode runs one job, records it and exits",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "kubernetes",
+            "cronjob",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-node-cron",
+          "description": "The node-cron timing provider of the Leyyo scheduler",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "cron",
+            "node-cron"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-sql",
+          "description": "The SQL store of the Leyyo scheduler: one run per scheduled time, the run history and the control, on a connection of @leyyo/sql",
+          "type": "x-be-component",
+          "tags": [
+            "scheduler",
+            "sql",
+            "database"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "search-mono",
+      "description": "Search engines of the Leyyo platform for Node.js: the search base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/search",
+          "description": "The search base of the Leyyo platform for Node.js: named engines, indexes, documents, full-text search with filters, sorts and pages, one set of errors, a memory engine and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "search-engine"
+          ]
+        },
+        {
+          "name": "@leyyo/search-algolia",
+          "description": "The Algolia driver of the Leyyo search base, on algoliasearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "algolia"
+          ]
+        },
+        {
+          "name": "@leyyo/search-azure",
+          "description": "The Azure AI Search driver of the Leyyo search base, on @azure/search-documents",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "azure",
+            "azure-ai-search"
+          ]
+        },
+        {
+          "name": "@leyyo/search-couchbase",
+          "description": "The Couchbase (Search service) driver of the Leyyo search base, on couchbase through @leyyo/document-couchbase",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "couchbase"
+          ]
+        },
+        {
+          "name": "@leyyo/search-elastic",
+          "description": "The Elasticsearch driver of the Leyyo search base, on @elastic/elasticsearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "elasticsearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-flex",
+          "description": "The FlexSearch driver of the Leyyo search base, in process, on flexsearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "flexsearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-fuse",
+          "description": "The Fuse.js driver of the Leyyo search base, in process, on fuse.js",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "fuse",
+            "fuzzy-search"
+          ]
+        },
+        {
+          "name": "@leyyo/search-manticore",
+          "description": "The Manticore Search driver of the Leyyo search base, on manticoresearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "manticore"
+          ]
+        },
+        {
+          "name": "@leyyo/search-meili",
+          "description": "The Meilisearch driver of the Leyyo search base, on meilisearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "meilisearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-migrate",
+          "description": "Migrations and seeds of the search engines of @leyyo/search: steps in code under a lease record, or from one task where the engine has no records",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "database",
+            "migration",
+            "seed",
+            "reindex"
+          ]
+        },
+        {
+          "name": "@leyyo/search-minisearch",
+          "description": "The MiniSearch driver of the Leyyo search base, in process, on minisearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "minisearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-mongo",
+          "description": "The MongoDB (Atlas Search) driver of the Leyyo search base, on mongodb through @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "mongodb",
+            "atlas-search"
+          ]
+        },
+        {
+          "name": "@leyyo/search-open",
+          "description": "The OpenSearch driver of the Leyyo search base, on @opensearch-project/opensearch",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "opensearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-orama",
+          "description": "The Orama driver of the Leyyo search base, in process, on @orama/orama",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "orama"
+          ]
+        },
+        {
+          "name": "@leyyo/search-postgres",
+          "description": "The PostgreSQL (full-text search) driver of the Leyyo search base, on pg through @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "postgres",
+            "postgresql"
+          ]
+        },
+        {
+          "name": "@leyyo/search-redis",
+          "description": "The Redis (Redis Query Engine) driver of the Leyyo search base, on node-redis through @leyyo/cache-redis",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "redis",
+            "redisearch"
+          ]
+        },
+        {
+          "name": "@leyyo/search-solr",
+          "description": "The Apache Solr driver of the Leyyo search base, on HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "solr"
+          ]
+        },
+        {
+          "name": "@leyyo/search-typesense",
+          "description": "The Typesense driver of the Leyyo search base, on typesense",
+          "type": "x-be-component",
+          "tags": [
+            "search",
+            "full-text-search",
+            "typesense"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "security-mono",
+      "description": "Security of the Leyyo platform for Node.js: the security area and its providers, authentication schemes and the JWT scheme",
+      "packages": [
+        {
+          "name": "@leyyo/security",
+          "description": "Security of the Leyyo platform for Node.js: the security area and its providers, authentication schemes and the JWT scheme",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/security-api-key",
+          "description": "The API key scheme of the Leyyo security: a key in the Api-Key header, verified by the application",
+          "type": "x-be-component",
+          "tags": [
+            "security",
+            "auth",
+            "authentication",
+            "api-key"
+          ]
+        },
+        {
+          "name": "@leyyo/security-basic",
+          "description": "The Basic scheme of the Leyyo security: a user and a password in Authorization: Basic, verified by the application",
+          "type": "x-be-component",
+          "tags": [
+            "security",
+            "auth",
+            "authentication",
+            "basic"
+          ]
+        },
+        {
+          "name": "@leyyo/security-jwt",
+          "description": "The JWT scheme of the Leyyo security: verifies the JWT of the caller for @Authenticate of leyyo/core; wraps jose",
+          "type": "x-be-component",
+          "tags": [
+            "security",
+            "auth",
+            "authentication",
+            "jwt",
+            "jwks"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "server-mono",
+      "description": "The HTTP server of the Leyyo platform for Node.js: the contract, the server and its providers (frameworks and clouds)",
+      "packages": [
+        {
+          "name": "@leyyo/server",
+          "description": "The Leyyo server for Node.js: the HTTP contract (routes, sources, statuses), the http-server area and its providers' base, the router and function platforms",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "http",
+            "rest",
+            "controller"
+          ]
+        },
+        {
+          "name": "@leyyo/server-aws",
+          "description": "The AWS servers of the Leyyo platform: Lambda behind API Gateway, function URLs and ALB serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "aws",
+            "lambda",
+            "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-azure",
+          "description": "The Azure servers of the Leyyo platform: Azure Functions serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "azure",
+            "azure-functions",
+            "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-express",
+          "description": "The Express server of the Leyyo platform: Express serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "express",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-fastify",
+          "description": "The Fastify server of the Leyyo platform: Fastify serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "fastify",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-gcp",
+          "description": "The Google Cloud servers of the Leyyo platform: Cloud Run functions serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "server",
+            "gcp",
+            "google-cloud",
+            "cloud-run",
+            "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-node",
+          "description": "The node:http server of the Leyyo platform: the lightest HTTP server, without a framework, for containers",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "node-http",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-render",
+          "description": "@Render: the answer of a route as a page of a template (the template area of @leyyo/template), and its error page",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "render",
+            "template",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sms-mono",
+      "description": "SMS senders of the Leyyo platform for Node.js: the HTTP APIs of SMS providers and the clouds' messaging services, as named connections in the DI layer",
+      "packages": [
+        {
+          "name": "@leyyo/sms",
+          "description": "The base of the Leyyo SMS senders: lifecycle, pool, setup, message checks (E.164, sender ids), segment counting, errors, metrics and a memory sender",
+          "type": "x-be-component",
+          "tags": [
+            "sms"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-acs",
+          "description": "The Azure Communication Services SMS driver of the Leyyo SMS senders: its SMS API over HttpClient of @leyyo/http, the access key's HMAC-SHA256 by @leyyo/http-signers or an Entra ID token",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "azure",
+            "acs",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-alibaba",
+          "description": "The Alibaba Cloud SMS driver of the Leyyo SMS senders: SendSms (templates) and SendMessageToGlobe (texts) of Dysmsapi through HttpClient of @leyyo/http, signed with ACS3-HMAC-SHA256 by @leyyo/http-signers, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "alibaba",
+            "aliyun",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-aws",
+          "description": "The AWS End User Messaging SMS driver of the Leyyo SMS senders: SendTextMessage through the AWS SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "aws",
+            "pinpoint"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-clicksend",
+          "description": "The ClickSend driver of the Leyyo SMS senders: its REST API v3 through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "clicksend",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-huawei",
+          "description": "The Huawei Cloud Message & SMS (MSGSMS) driver of the Leyyo SMS senders: batchSendSms through HttpClient of @leyyo/http with the X-WSSE App Key authentication, without an SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "huawei",
+            "msgsms",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-iletimerkezi",
+          "description": "The İletimerkezi driver of the Leyyo SMS senders: its REST API through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "iletimerkezi",
+            "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-infobip",
+          "description": "The Infobip driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "infobip",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-mobildev",
+          "description": "The Mobildev driver of the Leyyo SMS senders: its XML API through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "mobildev",
+            "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-mutlucell",
+          "description": "The Mutlucell driver of the Leyyo SMS senders: its XML SMS gateway through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "mutlucell",
+            "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-netgsm",
+          "description": "The Netgsm driver of the Leyyo SMS senders: its SMS API v3 with a token login, through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "netgsm",
+            "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-plivo",
+          "description": "The Plivo driver of the Leyyo SMS senders: its Message API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "plivo",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-sinch",
+          "description": "The Sinch driver of the Leyyo SMS senders: its SMS REST API (batches) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "sinch",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-telnyx",
+          "description": "The Telnyx driver of the Leyyo SMS senders: its Messaging API v2 through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "telnyx",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-tencent",
+          "description": "The Tencent Cloud SMS driver of the Leyyo SMS senders: SendSms over HttpClient of @leyyo/http, signed with TC3-HMAC-SHA256 by @leyyo/http-signers, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "tencent",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-twilio",
+          "description": "The Twilio driver of the Leyyo SMS senders: its Messages API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "twilio",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-verimor",
+          "description": "The Verimor driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "verimor",
+            "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-vonage",
+          "description": "The Vonage driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "vonage",
+            "http"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "sql-mono",
+      "description": "SQL databases of the Leyyo platform for Node.js: the SQL base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/sql",
+          "description": "The SQL base of the Leyyo platform for Node.js: named connections, one execute, one set of errors and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-knex",
+          "description": "Knex queries on a SQL connection of the Leyyo SQL base",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "query-builder",
+            "knex"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-kysely",
+          "description": "Kysely on a SQL connection of the Leyyo SQL base, shared with an attached one when the parameters match",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "query-builder",
+            "kysely"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-migrate",
+          "description": "Versioned migrations and seeds of the SQL connections of the Leyyo SQL base",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "migration",
+            "seed"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-mssql",
+          "description": "The Microsoft SQL Server driver of the Leyyo SQL base, on mssql",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "mssql"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-mysql",
+          "description": "The MySQL driver of the Leyyo SQL base, on mysql2",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "mysql"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-oracle",
+          "description": "The Oracle driver of the Leyyo SQL base, on oracledb in thick mode with Oracle Instant Client",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "oracle"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-postgres",
+          "description": "The PostgreSQL driver of the Leyyo SQL base, on pg",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "postgres"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-sqlite",
+          "description": "The SQLite driver of the Leyyo SQL base, on the built-in node:sqlite",
+          "type": "x-be-component",
+          "tags": [
+            "sql",
+            "database",
+            "sqlite"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "template-mono",
+      "description": "The template area of Leyyo and its engines as providers: pages, email bodies, messages and generated files from templates",
+      "packages": [
+        {
+          "name": "@leyyo/template",
+          "description": "The template area of Leyyo and its engines as providers: pages, email bodies, messages and generated files from templates",
+          "type": "x-be-component",
+          "tags": [
+            "template",
+            "mustache",
+            "html",
+            "email"
+          ]
+        },
+        {
+          "name": "@leyyo/template-mustache",
+          "description": "The Mustache engine of the Leyyo template area",
+          "type": "x-be-component",
+          "tags": [
+            "template",
+            "mustache"
+          ]
+        },
+        {
+          "name": "@leyyo/template-sources",
+          "description": "Custom sources of the Leyyo template area: values of the application's own objects in every template ({{#source}}tenant:name{{/source}})",
+          "type": "x-be-component",
+          "tags": [
+            "template",
+            "source"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "test-mono",
+      "description": "The test kit of the Leyyo platform for Node.js: test applications, overrides, handler calls without a server and one reset of every state",
+      "packages": [
+        {
+          "name": "@leyyo/test",
+          "description": "The test kit of Leyyo: test applications, overrides, handler calls without a server, captured logs and one reset of every state",
+          "type": "x-be-component",
+          "tags": [
+            "testing"
+          ]
+        },
+        {
+          "name": "@leyyo/test-velo",
+          "description": "Velo, the made-up bicycle shop chain of the Leyyo samples: one dictionary of cities, people, brands, models, suppliers, branches and logos, and seeded factories over it",
+          "type": "x-be-component",
+          "tags": [
+            "testing",
+            "sample-data"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "text-mono",
+      "description": "Text tools of the Leyyo platform for Node.js: slugs and text cases, wrapped around well-known libraries",
+      "packages": [
+        {
+          "name": "@leyyo/text-case",
+          "description": "Text cases of the Leyyo platform for Node.js: convert, check and detect camel, kebab, snake and other cases, and their pipe and validator of DTO fields (wraps change-case)",
+          "type": "x-be-component",
+          "tags": [
+            "text",
+            "case",
+            "change-case"
+          ]
+        },
+        {
+          "name": "@leyyo/text-slug",
+          "description": "URL slugs of the Leyyo platform for Node.js: create and check slugs, and the slug pipe and validator of DTO fields (wraps @sindresorhus/slugify)",
+          "type": "x-be-component",
+          "tags": [
+            "text",
+            "slug",
+            "slugify"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "timeseries-mono",
+      "description": "Time series databases of the Leyyo platform for Node.js: the time series base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/timeseries",
+          "description": "The time series base of the Leyyo platform for Node.js: named connections, one write for points, one query, one set of errors and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "metrics"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-influx",
+          "description": "The InfluxDB driver of the Leyyo time series base, on the InfluxDB 3 client",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "influxdb"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-migrate",
+          "description": "Migrations and seeds of the time series databases of @leyyo/timeseries: steps in code under a lease record, or from one task where the database keeps plain records only",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "migration",
+            "seed",
+            "retention"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-mongo",
+          "description": "The MongoDB driver of the Leyyo time series base, on time series collections of a store of @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "mongodb"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-postgres",
+          "description": "The PostgreSQL and TimescaleDB driver of the Leyyo time series base, on a database of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "postgres",
+            "timescaledb"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-quest",
+          "description": "The QuestDB driver of the Leyyo time series base, on the QuestDB client and the pg of @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "questdb"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-redis",
+          "description": "The Redis driver of the Leyyo time series base, on RedisTimeSeries and the node-redis of @leyyo/cache-redis",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "redis",
+            "redistimeseries"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-victoria",
+          "description": "The VictoriaMetrics driver of the Leyyo time series base: the InfluxDB line protocol and PromQL over the HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "timeseries",
+            "database",
+            "victoriametrics",
+            "prometheus"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "util-mono",
+      "description": "Small utilities of the Leyyo platform for Node.js: utility types, Either, a fluent builder, error envelopes, masked ids, collections, dates, UUIDs, HTML and retries",
+      "packages": [
+        {
+          "name": "@leyyo/util-builder",
+          "description": "A fluent builder of the Leyyo platform for Node.js, for classes and interfaces",
+          "type": "x-be-component",
+          "tags": [
+            "builder",
+            "fluent"
+          ]
+        },
+        {
+          "name": "@leyyo/util-circuit",
+          "description": "Circuit breakers of the Leyyo platform for Node.js: a call to a failing service fails at once while the service recovers, then a few trial calls close it again",
+          "type": "x-be-component",
+          "tags": [
+            "circuit-breaker",
+            "resilience"
+          ]
+        },
+        {
+          "name": "@leyyo/util-cloak",
+          "description": "Masked ids of the Leyyo platform for Node.js: incremental integer ids shown outside in another form",
+          "type": "x-be-component",
+          "tags": [
+            "id",
+            "mask",
+            "obfuscation"
+          ]
+        },
+        {
+          "name": "@leyyo/util-collection",
+          "description": "Arrays and objects of the Leyyo platform for Node.js: set operations, deep equality and item keys, on es-toolkit",
+          "type": "x-be-component",
+          "tags": [
+            "collection",
+            "array",
+            "object"
+          ]
+        },
+        {
+          "name": "@leyyo/util-date",
+          "description": "Dates of the Leyyo platform for Node.js: adding time, start and end of a unit, parts of a date, in UTC on date-fns",
+          "type": "x-be-component",
+          "tags": [
+            "date",
+            "time"
+          ]
+        },
+        {
+          "name": "@leyyo/util-either",
+          "description": "Either of the Leyyo platform for Node.js: a value that holds one of two choices",
+          "type": "x-be-component",
+          "tags": [
+            "either",
+            "result"
+          ]
+        },
+        {
+          "name": "@leyyo/util-enveloper",
+          "description": "Error envelopes of the Leyyo platform for Node.js: swallow, handle, ignore, propagate and either",
+          "type": "x-be-component",
+          "tags": [
+            "error",
+            "enveloper"
+          ]
+        },
+        {
+          "name": "@leyyo/util-html",
+          "description": "HTML of the Leyyo platform for Node.js: finding and stripping tags, on sanitize-html",
+          "type": "x-be-component",
+          "tags": [
+            "html",
+            "sanitize"
+          ]
+        },
+        {
+          "name": "@leyyo/util-redis",
+          "description": "The errors of node-redis classified once for the Leyyo platform: authentication, quota, query, timeout or a lost connection",
+          "type": "x-be-component",
+          "tags": [
+            "redis",
+            "errors"
+          ]
+        },
+        {
+          "name": "@leyyo/util-remote",
+          "description": "The services a Leyyo service calls, defined once by FQN: address, token, time limit, retry and circuit, shared by every transport (HTTP, gRPC)",
+          "type": "x-be-component",
+          "tags": [
+            "remote",
+            "service-client",
+            "resilience"
+          ]
+        },
+        {
+          "name": "@leyyo/util-retry",
+          "description": "Retries of the Leyyo platform for Node.js: tries again with a doubling wait, a wait the server asks for (Retry-After), abortable waits",
+          "type": "x-be-component",
+          "tags": [
+            "retry",
+            "backoff"
+          ]
+        },
+        {
+          "name": "@leyyo/util-types",
+          "description": "Utility types of the Leyyo platform, for Node.js and front ends alike: object keys by type, exclusive choices, JSON values, key cases and lazy values",
+          "type": "x-js-component",
+          "tags": [
+            "types",
+            "utility-types"
+          ]
+        },
+        {
+          "name": "@leyyo/util-uuid",
+          "description": "UUIDs of the Leyyo platform for Node.js: v4 and v7, validation and versions, on uuid",
+          "type": "x-be-component",
+          "tags": [
+            "uuid",
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "vector-mono",
+      "description": "Vector databases of the Leyyo platform for Node.js: the vector base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/vector",
+          "description": "The vector base of the Leyyo platform for Node.js: named stores, collections, upserts and similarity queries with filters, one set of errors, a memory store and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "embeddings",
+            "similarity-search"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-aws",
+          "description": "The Amazon S3 Vectors driver of the Leyyo vector base, on @aws-sdk/client-s3vectors",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "aws",
+            "s3-vectors"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-chroma",
+          "description": "The Chroma driver of the Leyyo vector base, on chromadb",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "chroma"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-couchbase",
+          "description": "The Couchbase (vector indexes of Couchbase 8) driver of the Leyyo vector base, on a store of @leyyo/document-couchbase",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "couchbase"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-faiss",
+          "description": "The Faiss driver of the Leyyo vector base, in process, on faiss-node",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "faiss"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-lance",
+          "description": "The LanceDB driver of the Leyyo vector base, in process, on @lancedb/lancedb",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "lancedb"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-langchain",
+          "description": "LangChain vector stores over the Leyyo vector stores, on @langchain/core",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "langchain"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-migrate",
+          "description": "Migrations and seeds of the vector stores of @leyyo/vector: steps in code under a lease marker, or from one task where the store has no markers",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "migration",
+            "seed",
+            "embedding"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-milvus",
+          "description": "The Milvus driver of the Leyyo vector base, on @zilliz/milvus2-sdk-node",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "milvus",
+            "zilliz"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-mongo",
+          "description": "The MongoDB (Atlas Vector Search) driver of the Leyyo vector base, on mongodb through @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "mongodb",
+            "atlas"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-pinecone",
+          "description": "The Pinecone driver of the Leyyo vector base, on @pinecone-database/pinecone",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "pinecone"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-postgres",
+          "description": "The PostgreSQL (pgvector) driver of the Leyyo vector base, on pg through @leyyo/sql-postgres",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "postgres",
+            "pgvector"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-qdrant",
+          "description": "The Qdrant driver of the Leyyo vector base, on @qdrant/js-client-rest",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "qdrant"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-redis",
+          "description": "The Redis (Redis Query Engine) driver of the Leyyo vector base, on node-redis through @leyyo/cache-redis",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "redis"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-sqlite",
+          "description": "The SQLite (sqlite-vec) driver of the Leyyo vector base, in process, on node:sqlite through @leyyo/sql-sqlite",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "sqlite",
+            "sqlite-vec"
+          ]
+        },
+        {
+          "name": "@leyyo/vector-weaviate",
+          "description": "The Weaviate driver of the Leyyo vector base, on weaviate-client",
+          "type": "x-be-component",
+          "tags": [
+            "vector",
+            "database",
+            "weaviate"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "websocket-mono",
+      "description": "WebSocket server of the Leyyo platform for Node.js: the ws area and its providers",
+      "packages": [
+        {
+          "name": "@leyyo/websocket",
+          "description": "The Leyyo WebSocket server for Node.js: the ws area and its providers' base, message handlers, connections and rooms",
+          "type": "x-be-component",
+          "tags": [
+            "websocket",
+            "ws"
+          ]
+        },
+        {
+          "name": "@leyyo/websocket-pubsub",
+          "description": "Carries the broadcasts and room messages of the Leyyo WebSocket server to every pod, over @leyyo/pubsub",
+          "type": "x-be-component",
+          "tags": [
+            "websocket",
+            "pubsub"
+          ]
+        },
+        {
+          "name": "@leyyo/websocket-socketio",
+          "description": "The Socket.IO server of the Leyyo platform: Socket.IO serves the message handlers of @leyyo/websocket",
+          "type": "x-be-component",
+          "tags": [
+            "websocket",
+            "socket-io",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/websocket-ws",
+          "description": "The ws WebSocket server of the Leyyo platform: the ws library serves the message handlers of @leyyo/websocket",
+          "type": "x-be-component",
+          "tags": [
+            "websocket",
+            "ws-lib",
+            "provider"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "widecolumn-mono",
+      "description": "Wide-column databases of the Leyyo platform for Node.js: the wide-column base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/widecolumn",
+          "description": "The wide-column base of the Leyyo platform for Node.js: named connections, rows by key in column families, one set of errors, a memory database and the shared driver tests",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "database",
+            "nosql"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-azure",
+          "description": "The Azure Table Storage driver of the Leyyo wide-column base, on @azure/data-tables; also Azure Cosmos DB for Table",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "database",
+            "azure",
+            "table-storage",
+            "cosmos-db"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-bigtable",
+          "description": "The Bigtable driver of the Leyyo wide-column base, on @google-cloud/bigtable",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "database",
+            "bigtable",
+            "google-cloud",
+            "gcp"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-cassandra",
+          "description": "The Cassandra driver of the Leyyo wide-column base, on cassandra-driver; also ScyllaDB, Amazon Keyspaces, Azure Cosmos DB for Apache Cassandra and DataStax Astra",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "database",
+            "cassandra",
+            "scylladb",
+            "keyspaces"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-hbase",
+          "description": "The HBase driver of the Leyyo wide-column base, over the HBase REST server through @leyyo/http",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "database",
+            "hbase",
+            "hadoop"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-migrate",
+          "description": "Migrations and seeds of the wide column databases of @leyyo/widecolumn: steps in code, CQL files on Cassandra, a history table and a lease",
+          "type": "x-be-component",
+          "tags": [
+            "widecolumn",
+            "cassandra",
+            "database",
+            "migration",
+            "seed"
+          ]
+        }
+      ]
+    }
+  ]
+}

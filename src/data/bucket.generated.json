@@ -1,0 +1,144 @@
+{
+  "outputs": {
+    "bucket-connect": [
+      {
+        "label": "written",
+        "code": "{\n  \"key\": \"2026/r-1001.txt\",\n  \"hasEtag\": true\n}"
+      },
+      {
+        "label": "stat",
+        "code": "{\n  \"size\": 28,\n  \"contentType\": \"text/plain; charset=utf-8\",\n  \"metadata\": {\n    \"rental_id\": \"r-1001\",\n    \"shop\": \"kadikoy\"\n  }\n}"
+      },
+      {
+        "label": "read",
+        "code": "\"Rental r-1001: b-17, 3 hours\""
+      },
+      {
+        "label": "exists",
+        "code": "{\n  \"moved\": false,\n  \"copy\": true\n}"
+      }
+    ],
+    "bucket-list": [
+      {
+        "label": "first page",
+        "code": "{\n  \"keys\": [\n    \"bikes/b-17/front.jpg\",\n    \"bikes/b-17/side.jpg\"\n  ],\n  \"hasMore\": true\n}"
+      },
+      {
+        "label": "second page",
+        "code": "{\n  \"keys\": [\n    \"bikes/b-21/front.jpg\"\n  ],\n  \"hasMore\": false\n}"
+      },
+      {
+        "label": "the top level",
+        "code": "{\n  \"objects\": [\n    \"logo.png\"\n  ],\n  \"folders\": [\n    \"bikes/\",\n    \"shops/\"\n  ]\n}"
+      }
+    ],
+    "bucket-links": [
+      {
+        "label": "has links",
+        "code": "true"
+      },
+      {
+        "label": "upload, 10 minutes",
+        "code": "{\n  \"path\": \"avatars/users/u-7.png\",\n  \"method\": \"put\",\n  \"minutesLeft\": 10\n}"
+      },
+      {
+        "label": "download, the default hour",
+        "code": "{\n  \"path\": \"avatars/users/u-7.png\",\n  \"method\": \"get\",\n  \"minutesLeft\": 60\n}"
+      }
+    ],
+    "bucket-inject": [
+      {
+        "label": "the link",
+        "code": "\"velo-photos/bikes/b-17.jpg\""
+      }
+    ],
+    "bucket-streams": [
+      {
+        "label": "get",
+        "code": "{\n  \"size\": 27,\n  \"contentType\": \"application/gpx+xml\",\n  \"body\": \"<gpx><trk>coast</trk></gpx>\"\n}"
+      },
+      {
+        "label": "bytes 5 to 9",
+        "code": "\"<trk>\""
+      },
+      {
+        "label": "a range past the end",
+        "code": "{\n  \"error\": \"BucketRangeError\",\n  \"status\": 416,\n  \"message\": \"Bucket main cannot give this range of the object (get)\"\n}"
+      },
+      {
+        "label": "read with 16 bytes at most",
+        "code": "{\n  \"error\": \"BucketObjectTooLargeError\",\n  \"status\": 413,\n  \"message\": \"Bucket main has an object larger than 16 bytes to read (get)\"\n}"
+      }
+    ],
+    "bucket-create-only": [
+      {
+        "label": "the second write",
+        "code": "{\n  \"error\": \"BucketConflictError\",\n  \"status\": 409,\n  \"key\": \"2026/INV-0042.pdf\"\n}"
+      },
+      {
+        "label": "kept",
+        "code": "\"first\""
+      }
+    ],
+    "bucket-fs": [
+      {
+        "label": "read back",
+        "code": "\"Rental r-1001\""
+      },
+      {
+        "label": "the route checks the link",
+        "code": "{\n  \"key\": \"2026/r-1001.txt\",\n  \"headers\": {\n    \"Content-Disposition\": \"attachment\",\n    \"X-Content-Type-Options\": \"nosniff\"\n  }\n}"
+      },
+      {
+        "label": "the same link to upload",
+        "code": "null"
+      },
+      {
+        "label": "a link someone changed",
+        "code": "null"
+      }
+    ],
+    "bucket-errors": [
+      {
+        "label": "read a missing object",
+        "code": "{\n  \"error\": \"BucketObjectNotFoundError\",\n  \"message\": \"Bucket main has no object of this key (get)\",\n  \"params\": {\n    \"bucket\": \"main\",\n    \"op\": \"get\",\n    \"key\": \"2026/r-9999.txt\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "a key that leaves the bucket",
+        "code": "{\n  \"error\": \"BucketInputError\",\n  \"message\": \"Bucket main refused the key of the call (put)\",\n  \"params\": {\n    \"bucket\": \"main\",\n    \"op\": \"put\",\n    \"key\": \"../secrets.txt\",\n    \"field\": \"key\",\n    \"reason\": \"dot-segment\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "a metadata name in capitals",
+        "code": "{\n  \"error\": \"BucketInputError\",\n  \"message\": \"Bucket main refused the metadata of the call (put)\",\n  \"params\": {\n    \"bucket\": \"main\",\n    \"op\": \"put\",\n    \"field\": \"metadata\",\n    \"reason\": \"wrong-entry\",\n    \"entry\": \"RentalId\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "stat of a missing object",
+        "code": "{\n  \"error\": \"BucketObjectNotFoundError\",\n  \"message\": \"Bucket main has no object of this key (stat)\",\n  \"params\": {\n    \"bucket\": \"main\",\n    \"op\": \"stat\",\n    \"key\": \"2026/r-9999.txt\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "exists of a missing object",
+        "code": "false"
+      }
+    ],
+    "bucket-prefix": [
+      {
+        "label": "avatars lists",
+        "code": "[\n  \"u-7.png\"\n]"
+      },
+      {
+        "label": "exports lists",
+        "code": "[\n  \"2026-11.csv\"\n]"
+      },
+      {
+        "label": "the full key in the storage",
+        "code": "[\n  \"users/u-7.png\"\n]"
+      }
+    ],
+    "bucket-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"bucket\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"driver\": \"BucketMemory\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"name\": \"contracts\",\n      \"prefix\": \"velo\"\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ]
+  }
+}
