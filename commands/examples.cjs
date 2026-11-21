@@ -43,6 +43,7 @@ const PAGES = {
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
   literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
   logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },
+  handlers: { curated: 'handlers.curated.ts', sections: 'HANDLERS_SECTIONS', noun: 'handlers' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

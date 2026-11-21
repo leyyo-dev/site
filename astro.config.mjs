@@ -67,6 +67,7 @@ export default defineConfig({
             { label: 'Types', link: '/platform/types/' },
             { label: 'Literals', link: '/platform/literals/' },
             { label: 'Logging', link: '/platform/logging/' },
+            { label: 'Handlers and middleware', link: '/platform/handlers/' },
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },

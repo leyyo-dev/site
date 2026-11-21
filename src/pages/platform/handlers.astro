@@ -1,0 +1,49 @@
+---
+/**
+ * The handlers page: a route with its input and output, middleware of your own and its order,
+ * time limits and streamed answers. The examples are in `src/data/handlers.curated.ts`; their
+ * outputs are in `src/data/handlers.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/handlers.generated.json';
+import { HANDLERS_SECTIONS } from '../../data/handlers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Handlers and middleware',
+    description: `How a ${line.label} handler takes its input, gives its answer, runs its middleware in a fixed order, keeps its time limits and streams, with the output of running each example.`,
+  }}
+  headings={HANDLERS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A handler is a method; the transports call it, and around it runs one pipeline whatever the
+    transport: the middleware, the input pipeline, the handler, the output pipeline, the measure of
+    its time. The outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>, through the in-memory HTTP server of the test kit.
+  </p>
+
+  {HANDLERS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="handlers" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and rxjs are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
