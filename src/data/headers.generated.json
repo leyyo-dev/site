@@ -6,18 +6,22 @@
         "code": "{\n  \"language\": \"tr\",\n  \"browser\": \"Mobile Safari\",\n  \"os\": \"iOS\",\n  \"deviceType\": \"mobile\",\n  \"appName\": \"velo-app\",\n  \"appVersion\": \"3.2.0\",\n  \"originHost\": \"shop.velo.example\"\n}"
       }
     ],
-    "headers-ip": [
+    "headers-language": [
       {
-        "label": "through the load balancer 10.0.0.5",
-        "code": "\"8.8.8.8\""
-      },
+        "label": "caller.language and caller.locale",
+        "code": "{\n  \"tr-TR,en;q=0.8\": {\n    \"language\": \"tr\",\n    \"locale\": \"tr\"\n  },\n  \"de-CH, fr;q=0.5\": {\n    \"language\": \"de\",\n    \"locale\": \"de\"\n  },\n  \"tlh (Klingon)\": {\n    \"language\": \"en\",\n    \"locale\": \"en\"\n  },\n  \"nothing sent\": {\n    \"language\": \"en\",\n    \"locale\": \"en\"\n  }\n}"
+      }
+    ],
+    "headers-agent": [
       {
-        "label": "straight from 203.0.113.9",
-        "code": "\"203.0.113.9\""
-      },
+        "label": "what caller holds",
+        "code": "{\n  \"iPhone\": {\n    \"browser\": \"Mobile Safari\",\n    \"browserVersion\": \"17.5\",\n    \"os\": \"iOS\",\n    \"osVersion\": \"17.5\",\n    \"deviceType\": \"mobile\",\n    \"deviceVendor\": \"Apple\",\n    \"deviceModel\": \"iPhone\",\n    \"engine\": \"WebKit\"\n  },\n  \"laptop\": {\n    \"browser\": \"Chrome\",\n    \"browserVersion\": \"131.0.0.0\",\n    \"os\": \"Windows\",\n    \"osVersion\": \"10\",\n    \"engine\": \"Blink\",\n    \"cpu\": \"amd64\"\n  },\n  \"tablet\": {\n    \"browser\": \"Chrome\",\n    \"browserVersion\": \"131.0.0.0\",\n    \"os\": \"Android\",\n    \"osVersion\": \"14\",\n    \"deviceType\": \"tablet\",\n    \"deviceVendor\": \"Samsung\",\n    \"deviceModel\": \"SM-X710\",\n    \"engine\": \"Blink\"\n  },\n  \"curl\": {}\n}"
+      }
+    ],
+    "headers-app-read": [
       {
-        "label": "where 8.8.8.8 is",
-        "code": "{\n  \"country\": \"US\",\n  \"timeZone\": \"America/Chicago\"\n}"
+        "label": "what caller holds",
+        "code": "{\n  \"velo-app/3.2.0\": {\n    \"appName\": \"velo-app\",\n    \"appVersion\": \"3.2.0\",\n    \"isKnownApp\": true,\n    \"isOutdatedApp\": false,\n    \"status\": 204\n  },\n  \"velo-app/2.9.0\": {\n    \"appName\": \"velo-app\",\n    \"appVersion\": \"2.9.0\",\n    \"isKnownApp\": true,\n    \"isOutdatedApp\": true,\n    \"status\": 204,\n    \"App-Expected-Version\": \"3.0.0\"\n  },\n  \"velo-courier\": {\n    \"appName\": \"velo-courier\",\n    \"isKnownApp\": true,\n    \"isOutdatedApp\": false,\n    \"status\": 204\n  },\n  \"fietsr/1.4.0\": {\n    \"appName\": \"fietsr\",\n    \"appVersion\": \"1.4.0\",\n    \"isKnownApp\": false,\n    \"isOutdatedApp\": false,\n    \"status\": 204\n  }\n}"
       }
     ],
     "headers-app": [
@@ -26,8 +30,68 @@
         "code": "{\n  \"status\": 403,\n  \"expected\": \"3.0.0\",\n  \"error\": \"leyyo.caller.OutdatedAppError\"\n}"
       },
       {
-        "label": "velo-app/3.2.0",
-        "code": "{\n  \"status\": 200\n}"
+        "label": "the other callers",
+        "code": "{\n  \"velo-app/3.2.0\": 200,\n  \"velo-app, no version\": 403,\n  \"velo-courier/0.1.0, no minimum\": 200,\n  \"a browser, no App header\": 200\n}"
+      }
+    ],
+    "headers-origin": [
+      {
+        "label": "what caller holds",
+        "code": "{\n  \"the shop\": {\n    \"originHost\": \"shop.velo.example\",\n    \"originKind\": \"known\"\n  },\n  \"a developer\": {\n    \"originHost\": \"localhost\",\n    \"originKind\": \"dev\"\n  },\n  \"a stranger\": {\n    \"originHost\": \"bikes.example\",\n    \"originKind\": \"other\"\n  },\n  \"a blocked site\": {\n    \"originHost\": \"scraper.example\",\n    \"originKind\": \"forbidden\"\n  },\n  \"no header\": {}\n}"
+      }
+    ],
+    "headers-origin-check": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"POST from the shop\": 204,\n  \"POST from a blocked site\": \"403 leyyo.caller.ForbiddenOriginError\",\n  \"POST with no host\": \"403 leyyo.caller.MissingOriginError\",\n  \"POST, the host only in the query\": \"403 leyyo.caller.MissingOriginError\",\n  \"GET with no host\": 204\n}"
+      }
+    ],
+    "headers-ip": [
+      {
+        "label": "what caller holds",
+        "code": "{\n  \"through the load balancer\": {\n    \"ip\": \"8.8.8.8\",\n    \"country\": \"US\",\n    \"timeZone\": \"America/Chicago\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"a forged hop before it\": {\n    \"ip\": \"8.8.8.8\",\n    \"country\": \"US\",\n    \"timeZone\": \"America/Chicago\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"straight from a stranger\": {\n    \"ip\": \"203.0.113.9\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"our office\": {\n    \"ip\": \"192.0.2.10\",\n    \"isKnownIp\": true,\n    \"isVpn\": false\n  },\n  \"a VPN\": {\n    \"ip\": \"198.51.100.7\",\n    \"isKnownIp\": false,\n    \"isVpn\": true\n  }\n}"
+      }
+    ],
+    "headers-geo": [
+      {
+        "label": "findCountry(\"tur\")",
+        "code": "{\n  \"code\": \"TR\",\n  \"alpha3\": \"TUR\",\n  \"currency\": \"TRY\"\n}"
+      },
+      {
+        "label": "countryName(\"DE\", \"tr\")",
+        "code": "\"Almanya\""
+      },
+      {
+        "label": "the euro is used in",
+        "code": "\"37 countries\""
+      },
+      {
+        "label": "Europe/Istanbul",
+        "code": "\"180 minutes after UTC\""
+      },
+      {
+        "label": "refused",
+        "code": "[\n  \"$.country\",\n  \"$.timeZone\"\n]"
+      }
+    ],
+    "headers-query": [
+      {
+        "label": "from the query",
+        "code": "{\n  \"language\": \"tr\",\n  \"appName\": \"velo-pay\",\n  \"appVersion\": \"1.0.0\"\n}"
+      },
+      {
+        "label": "the header wins",
+        "code": "{\n  \"language\": \"de\"\n}"
+      }
+    ],
+    "headers-own": [
+      {
+        "label": "the calls",
+        "code": "{\n  \"Tenant: izmir-shop\": {\n    \"status\": 204,\n    \"tenantId\": \"izmir-shop\"\n  },\n  \"?--tenant=berlin-shop\": {\n    \"status\": 204,\n    \"tenantId\": \"berlin-shop\"\n  },\n  \"Tenant: DROP TABLE\": {\n    \"status\": 204,\n    \"tenantId\": \"none\"\n  }\n}"
+      },
+      {
+        "label": "the warning",
+        "code": "[\n  {\n    \"message\": \"caller middleware failed\",\n    \"error\": \"velo.shop.tenant.invalid\"\n  }\n]"
       }
     ]
   }

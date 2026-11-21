@@ -29,8 +29,11 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     in the caller's language and the services this call reaches read it from there, never from a
     header again (<a href="/platform/carrying-values/#caller">carrying values</a> shows how it
     travels on). Every header has its key to rename it or turn it off, listed among the
-    <a href="/catalog/env/?q=caller_">environment keys</a>. The outputs below come from running each
-    example against the packages with
+    <a href="/catalog/env/?q=caller_">environment keys</a>. Cookies, sessions, CSRF tokens and rate
+    limits are on <a href="/platform/cookies-sessions-limits/">their own page</a>; the services
+    behind a gateway read all of this from one header (
+    <a href="/platform/behind-a-gateway/">behind a gateway</a>). The outputs below come from running
+    each example against the packages with
     <code>npm run examples:generate</code>.
   </p>
 

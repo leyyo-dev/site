@@ -1,0 +1,38 @@
+{
+  "outputs": {
+    "types-expressions": [
+      {
+        "label": "cast",
+        "code": "{\n  \"maxHours\": 12,\n  \"stock\": {\n    \"isMap\": true,\n    \"izmir\": 7\n  },\n  \"openHours\": [\n    9,\n    18\n  ]\n}"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  \"$.kind\",\n  \"$.maxHours\",\n  \"$.openHours\"\n]"
+      }
+    ],
+    "types-generics": [
+      {
+        "label": "a page of bikes",
+        "code": "{\n  \"isBike\": true,\n  \"total\": 1\n}"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  {\n    \"min\": 3,\n    \"path\": \"$.items[0].model\",\n    \"rule\": \"leyyo.rule.MinLength\",\n    \"$status\": 422\n  }\n]"
+      }
+    ],
+    "types-unions": [
+      {
+        "label": "picked",
+        "code": "{\n  \"isCargoBike\": true,\n  \"loadKg\": 80\n}"
+      },
+      {
+        "label": "refused: cargo",
+        "code": "[\n  \"$.bike.loadKg\"\n]"
+      },
+      {
+        "label": "refused: tandem",
+        "code": "[\n  \"$.bike.type\"\n]"
+      }
+    ]
+  }
+}

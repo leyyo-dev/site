@@ -1,0 +1,52 @@
+---
+/**
+ * The types page: type expressions of fields, generic DTOs and unions of DTOs, checked and cast at
+ * run time. The examples are in `src/data/types.curated.ts`; their outputs are in
+ * `src/data/types.generated.json`, written by `npm run examples:generate types` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/types.generated.json';
+import { TYPES_SECTIONS } from '../../data/types.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Types',
+    description: `The types of ${line.label} at run time: unions, literals, collections, maps, tuples, generic DTOs and unions of DTOs, checked and cast, with the output of running each example.`,
+  }}
+  headings={TYPES_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    TypeScript's types are gone when the code runs; leyyo keeps the ones a field says, written in
+    TypeScript's own syntax, and checks and casts input against them: unions and literals,
+    collections and maps, tuples, generics and unions of DTOs. The same type gives the OpenAPI
+    document, the GraphQL schema and the client of another service, so it is written once. The
+    outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {TYPES_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="types" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, class-validator, class-transformer and zod are projects of their own authors; leyyo is
+    not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

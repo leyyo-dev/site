@@ -14,3 +14,9 @@ src/data/carry.generated.json
 src/data/headers.generated.json
 src/data/di.generated.json
 src/data/decorators.generated.json
+src/data/lazy.generated.json
+src/data/types.generated.json
+src/data/rules.generated.json
+src/data/override.generated.json
+src/data/config.generated.json
+src/data/sessions.generated.json

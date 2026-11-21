@@ -25,6 +25,11 @@ export interface PiiExample {
   readonly source?: string;
   /** For `kind: 'code'`: what happens, as a short output box. */
   readonly result?: string;
+  /**
+   * For `kind: 'run'`: whether the log lines the example writes are outputs too; true by default.
+   * `false` for an example whose lines only tell of its setup (a lifecycle that starts and stops).
+   */
+  readonly logs?: boolean;
 }
 
 /** A place a value can leave the service. */

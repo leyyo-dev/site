@@ -18,6 +18,7 @@
  * so a file only changes when the code does.
  */
 
+const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -32,6 +33,12 @@ const PAGES = {
   headers: { curated: 'headers.curated.ts', sections: 'HEADERS_SECTIONS', noun: 'reading headers' },
   di: { curated: 'di.curated.ts', sections: 'DI_SECTIONS', noun: 'dependency injection' },
   decorators: { curated: 'decorators.curated.ts', sections: 'DECORATOR_SECTIONS', noun: 'decorator utilities' },
+  lazy: { curated: 'lazy.curated.ts', sections: 'LAZY_SECTIONS', noun: 'lazy loading' },
+  types: { curated: 'types.curated.ts', sections: 'TYPES_SECTIONS', noun: 'types' },
+  rules: { curated: 'rules.curated.ts', sections: 'RULES_SECTIONS', noun: 'rules' },
+  override: { curated: 'override.curated.ts', sections: 'OVERRIDE_SECTIONS', noun: 'override' },
+  config: { curated: 'config.curated.ts', sections: 'CONFIG_SECTIONS', noun: 'config' },
+  sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 
@@ -153,7 +160,8 @@ async function runPage(id, isCheck) {
       problems.push(`${e.id}: the example gave no output (no out(...) and no log line)`);
       continue;
     }
-    out[e.id] = r.outputs.map((o) => ({
+    const shown = e.logs === false ? r.outputs.filter((o) => !o.label.startsWith('log line')) : r.outputs;
+    out[e.id] = shown.map((o) => ({
       label: o.label,
       // A class of an example has no FQN (in an application the build gives it one), so the core
       // names it with a counter of the run: `ContactDto$3` is shown as `ContactDto`.
@@ -180,15 +188,25 @@ async function main(args) {
   const asked = args.filter((a) => !a.startsWith('--'));
   const unknown = asked.filter((a) => PAGES[a] === undefined);
   if (unknown.length > 0) return fail([`no page ${unknown.join(', ')}; pages: ${Object.keys(PAGES).join(', ')}`]);
+  const pages = asked.length > 0 ? asked : Object.keys(PAGES);
+  if (pages.length > 1) {
+    // Each page in a process of its own: what a page leaves in the process (config sections, units
+    // of the catalog, overriders) never reaches the next one.
+    for (const id of pages) {
+      const run = childProcess.spawnSync(process.execPath, [__filename, id, ...(isCheck ? ['--check'] : [])], {
+        stdio: 'inherit',
+      });
+      if (run.status !== 0) process.exitCode = 1;
+    }
+    return;
+  }
   linkPackages(workspaces(), 'leyyo-examples');
   // The examples run as a service of Velo: `systemInfo` of @leyyo/core reads the service's name
   // from the package.json of the script it was started with (`rentals` in an error's `services`).
   const service = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-examples-service-'));
   fs.writeFileSync(path.join(service, 'package.json'), JSON.stringify({ name: '@velo/rentals' }));
   process.argv[1] = path.join(service, 'main.js');
-  for (const id of asked.length > 0 ? asked : Object.keys(PAGES)) {
-    await runPage(id, isCheck);
-  }
+  await runPage(pages[0], isCheck);
 }
 
 main(process.argv.slice(2)).catch((e) => {

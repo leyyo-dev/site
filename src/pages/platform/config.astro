@@ -1,0 +1,52 @@
+---
+/**
+ * The config page: how to define a config section, where its values come from, the mistakes a load
+ * finds, copies, sections turned off and secrets. The examples are in `src/data/config.curated.ts`;
+ * their outputs are in `src/data/config.generated.json`, written by
+ * `npm run examples:generate config` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/config.generated.json';
+import { CONFIG_SECTIONS } from '../../data/config.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Config',
+    description: `How a ${line.label} service defines and reads its config: sections, sources, the checks of a load, copies, sections turned off and secrets, with the output of running each example.`,
+  }}
+  headings={CONFIG_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Config is what differs per environment and is set by the deployment: hosts, limits, keys. A
+    service reads it at the start, from the environment, files and a config server, into typed
+    sections that every part of the code reads the same way. The sections of the packages are listed
+    among the <a href="/catalog/env/">environment keys</a>; values that people change while the
+    service runs are settings. The outputs below come from running each example against the packages
+    with <code>npm run examples:generate</code>.
+  </p>
+
+  {CONFIG_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="config" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and Joi are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

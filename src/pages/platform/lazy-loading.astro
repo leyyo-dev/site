@@ -1,0 +1,50 @@
+---
+/**
+ * The lazy loading page: units of code loaded on demand, with their dependencies, providers and
+ * hooks. The examples are in `src/data/lazy.curated.ts`; their outputs are in
+ * `src/data/lazy.generated.json`, written by `npm run examples:generate lazy` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/lazy.generated.json';
+import { LAZY_SECTIONS } from '../../data/lazy.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Lazy loading',
+    description: `How ${line.label} loads code on demand: units known by name before they load, with their dependencies, providers and hooks, with the output of running each example.`,
+  }}
+  headings={LAZY_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Code that most calls never need (reports, exports, a rarely used integration) can stay out of
+    the start: a unit of <code>@leyyo/core</code> lists what it holds by FQN and imports it only
+    when one of those names is first asked for. Its classes then join the container and the
+    lifecycle like the others: their hooks run, their dependencies are injected, they are shut down
+    at stop. To add one, write the unit (<code>leyyo generate unit Reports</code>) and list each
+    class, error or token it holds with the import of its module. The outputs below come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {LAZY_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="lazy" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

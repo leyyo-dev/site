@@ -1089,7 +1089,8 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
   {
     fqn: 'leyyo.rule.RequiresAny',
     family: 'cross-field',
-    checks: 'At least one of `names` among the keys: `@RequiresAny("email", "phone")` on a class.',
+    checks:
+      'At least one of `names` among the keys: `@RequiresAny(["email", "phone"])` on a class.',
     example: {
       dto: 'velo.people.Person',
       field: 'contact',

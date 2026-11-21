@@ -1,0 +1,40 @@
+{
+  "outputs": {
+    "lazy-unit": [
+      {
+        "label": "what happened",
+        "code": "[\n  \"started; velo.shop.ReportService is in velo.shop.ReportsUnit, defined\",\n  \"report.service.ts evaluated\",\n  \"ReportService: template cache opened\",\n  \"rentals of 2026-11\",\n  \"asked again: ready, nothing evaluated twice\",\n  \"ReportService: template cache closed\"\n]"
+      }
+    ],
+    "lazy-deps": [
+      {
+        "label": "the order of loading",
+        "code": "[\n  \"currency unit loaded\",\n  \"pricing unit loaded\"\n]"
+      },
+      {
+        "label": "a price",
+        "code": "315"
+      }
+    ],
+    "lazy-failure": [
+      {
+        "label": "the first load",
+        "code": "{\n  \"result\": \"UnitLoadError\",\n  \"state\": \"failed\",\n  \"isProvided\": false\n}"
+      },
+      {
+        "label": "the second load",
+        "code": "{\n  \"state\": \"ready\",\n  \"templates\": \"monthly-report.hbs\"\n}"
+      }
+    ],
+    "lazy-mistakes": [
+      {
+        "label": "listed twice",
+        "code": "\"velo.shop.InvoiceService is listed by units velo.shop.InvoicesUnit and velo.shop.BillingUnit\""
+      },
+      {
+        "label": "listed nowhere",
+        "code": "{\n  \"code\": \"leyyo.core.catalog.unknown-entry\",\n  \"fix\": \"Add velo.shop.InvoicePdf to the entries of a unit: entries: { 'velo.shop.InvoicePdf': () => import('./the-module.ts') }, and check the FQN for a typo.\"\n}"
+      }
+    ]
+  }
+}

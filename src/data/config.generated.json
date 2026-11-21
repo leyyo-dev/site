@@ -1,0 +1,70 @@
+{
+  "outputs": {
+    "config-define": [
+      {
+        "label": "config.get(RentalsConfig)",
+        "code": "{\n  \"maxHours\": 72,\n  \"currency\": \"EUR\",\n  \"cities\": [\n    \"izmir\",\n    \"berlin\"\n  ],\n  \"timeZone\": \"Europe/Istanbul\",\n  \"isFrozen\": true\n}"
+      },
+      {
+        "label": "config.report()",
+        "code": "[\n  {\n    \"key\": \"RENTALS_MAX_HOURS\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_CURRENCY\",\n    \"status\": \"default\"\n  },\n  {\n    \"key\": \"RENTALS_CITIES\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_TIME_ZONE\",\n    \"status\": \"filled\",\n    \"source\": \"env\",\n    \"alias\": \"TZ\"\n  }\n]"
+      }
+    ],
+    "config-sources": [
+      {
+        "label": "config.get(PricingConfig)",
+        "code": "{\n  \"vatRate\": 20,\n  \"depositEur\": 80,\n  \"lateFeeEur\": 10\n}"
+      },
+      {
+        "label": "where each came from",
+        "code": "[\n  {\n    \"key\": \"velo.pricing.vat-rate\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"velo.pricing.deposit\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"PRICING_LATE_FEE_EUR\",\n    \"source\": \"env\"\n  }\n]"
+      }
+    ],
+    "config-mistakes": [
+      {
+        "label": "refused",
+        "code": "[\n  \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n  \"RENTALS_MAX_HOURS: Must be at most 168\",\n  \"PRICING_VAT_RATE: Expected leyyo.core.Integer at $.vatRate, got string\"\n]"
+      },
+      {
+        "label": "still loaded",
+        "code": "{\n  \"maxHours\": 48\n}"
+      },
+      {
+        "label": "a typo",
+        "code": "[\n  \"RENTALS_MAX_HOUR (env) matches no config field\"\n]"
+      }
+    ],
+    "config-copies": [
+      {
+        "label": "two stores",
+        "code": "{\n  \"live\": \"db.velo.internal\",\n  \"archive\": \"archive.velo.internal\"\n}"
+      },
+      {
+        "label": "the cache",
+        "code": "{\n  \"isEnabled\": false\n}"
+      }
+    ],
+    "config-secrets": [
+      {
+        "label": "read without the key",
+        "code": "[\n  \"PAYMENTS_API_KEY: Expected leyyo.core.PlainText at $.apiKey, got undefined\"\n]"
+      },
+      {
+        "label": "the code reads",
+        "code": "\"pk_live_…\""
+      },
+      {
+        "label": "a log line gets",
+        "code": "{\n  \"apiKey\": \"***\",\n  \"merchant\": \"velo\"\n}"
+      },
+      {
+        "label": "the report says",
+        "code": "{\n  \"key\": \"PAYMENTS_API_KEY\",\n  \"section\": \"velo.shop.Payments\",\n  \"status\": \"removed\",\n  \"source\": \"env\"\n}"
+      },
+      {
+        "label": "the environment after the load",
+        "code": "{\n  \"PAYMENTS_API_KEY\": \"removed\"\n}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+---
+/**
+ * The rules page: validators and pipes of your own, formats, groups and conditions, class rules and
+ * options read while running. The examples are in `src/data/rules.curated.ts`; their outputs are in
+ * `src/data/rules.generated.json`, written by `npm run examples:generate rules` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/rules.generated.json';
+import { RULES_SECTIONS } from '../../data/rules.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Rules',
+    description: `How a field's rules are defined and run in ${line.label}: validators and pipes of your own, formats, groups and conditions, rules of a whole object and options read while running, with the output of running each example.`,
+  }}
+  headings={RULES_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A rule is a validator that checks a value or a pipe that changes it, written on a field of a
+    DTO. The ones the packages ship are listed among the
+    <a href="/stereotypes/validator/">validators</a> and the <a href="/stereotypes/pipe/">pipes</a>;
+    this page shows how one of your own is made and how rules run. Every transport runs the same
+    pipeline, so a rule written once checks a request, a message and a job alike; a rule that says
+    its part of a JSON Schema (<code>properties</code>) adds it to the API documents. The outputs
+    below come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {RULES_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="rules" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, class-validator and class-transformer are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

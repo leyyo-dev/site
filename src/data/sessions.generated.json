@@ -1,0 +1,44 @@
+{
+  "outputs": {
+    "sessions-cookie": [
+      {
+        "label": "Set-Cookie",
+        "code": "[\n  \"theme=dark; Max-Age=86400; Path=/; HttpOnly; Secure; SameSite=Lax\",\n  \"cart=s:b-17.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc; Path=/; HttpOnly; Secure; SameSite=Lax\"\n]"
+      },
+      {
+        "label": "sent back",
+        "code": "{\n  \"plain\": {\n    \"theme\": \"dark\",\n    \"cart\": \"s:b-17.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc\"\n  },\n  \"signed\": {\n    \"cart\": \"b-17\"\n  }\n}"
+      },
+      {
+        "label": "the cart edited by hand",
+        "code": "{\n  \"plain\": {\n    \"theme\": \"dark\",\n    \"cart\": \"s:b-99.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc\"\n  },\n  \"signed\": {}\n}"
+      }
+    ],
+    "sessions-session": [
+      {
+        "label": "a look, nothing kept",
+        "code": "{\n  \"cart\": [],\n  \"setCookie\": []\n}"
+      },
+      {
+        "label": "two bikes added",
+        "code": "{\n  \"cookie\": \"sid\",\n  \"cart\": [\n    \"b-17\",\n    \"b-18\"\n  ]\n}"
+      },
+      {
+        "label": "after the sign-out",
+        "code": "{\n  \"setCookie\": [\n    \"sid=\"\n  ],\n  \"oldCookieGives\": []\n}"
+      }
+    ],
+    "sessions-csrf": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"the cookie\": \"__Host-csrf\",\n  \"the page: cookie and token\": 204,\n  \"another site: the cookie only\": \"403 leyyo.caller.CsrfTokenError\",\n  \"a token of another page\": \"403 leyyo.caller.CsrfTokenError\",\n  \"a token without its cookie\": \"403 leyyo.caller.CsrfTokenError\"\n}"
+      }
+    ],
+    "sessions-limit": [
+      {
+        "label": "five tries",
+        "code": "[\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"2\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"1\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"0\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 429,\n    \"remaining\": \"0\",\n    \"retryAfter\": \"60\",\n    \"error\": \"leyyo.core.TooManyRequestsError\"\n  },\n  {\n    \"ip\": \"198.51.100.4\",\n    \"status\": 204,\n    \"remaining\": \"2\"\n  }\n]"
+      }
+    ]
+  }
+}

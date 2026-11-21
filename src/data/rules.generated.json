@@ -1,0 +1,64 @@
+{
+  "outputs": {
+    "rules-validator": [
+      {
+        "label": "refused",
+        "code": "[\n  {\n    \"path\": \"$.frameCm\",\n    \"message\": \"Must be a frame size from 44 to 62 cm\"\n  },\n  {\n    \"path\": \"$.sizesInStock[1]\",\n    \"message\": \"Must be a frame size from 44 to 62 cm\"\n  }\n]"
+      },
+      {
+        "label": "a wrong use",
+        "code": "\"velo.shop.frame-size.invalid-range\""
+      }
+    ],
+    "rules-pipe": [
+      {
+        "label": "the handler gets",
+        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857\n}"
+      },
+      {
+        "label": "the caller gets",
+        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.86\n}"
+      }
+    ],
+    "rules-format": [
+      {
+        "label": "from a request",
+        "code": "\"WB1042337\""
+      },
+      {
+        "label": "from a file",
+        "code": "\"KC0007711\""
+      },
+      {
+        "label": "is it one?",
+        "code": "{\n  \"canonical\": true,\n  \"lowerCase\": false\n}"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  \"Must be a frame number: two letters and seven digits\"\n]"
+      }
+    ],
+    "rules-when": [
+      {
+        "label": "checked",
+        "code": "{\n  \"person, update\": \"passed\",\n  \"person, create\": [\n    \"$.name\"\n  ],\n  \"company, update\": [\n    \"$.taxNo\"\n  ]\n}"
+      }
+    ],
+    "rules-class": [
+      {
+        "label": "refused",
+        "code": "[\n  {\n    \"rule\": \"velo.shop.ReturnAfterPickUp\",\n    \"path\": \"$\"\n  },\n  {\n    \"rule\": \"leyyo.rule.RequiresAny\",\n    \"path\": \"$\"\n  }\n]"
+      }
+    ],
+    "rules-dynamic": [
+      {
+        "label": "48 hours at most",
+        "code": "[\n  \"Must be at most 48\"\n]"
+      },
+      {
+        "label": "72 hours at most",
+        "code": "60"
+      }
+    ]
+  }
+}

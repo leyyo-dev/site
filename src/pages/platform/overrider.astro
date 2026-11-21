@@ -1,0 +1,51 @@
+---
+/**
+ * The overrider page: replacing a class of a library where it allows it, what the start says, the
+ * mistakes found as the class is defined, and a second copy of a class. The examples are in
+ * `src/data/override.curated.ts`; their outputs are in `src/data/override.generated.json`, written
+ * by `npm run examples:generate override` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/override.generated.json';
+import { OVERRIDE_SECTIONS } from '../../data/override.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Overrider',
+    description: `How an application replaces a class of a ${line.label} package where the package allows it, and adds a second copy of a class, with the output of running each example.`,
+  }}
+  headings={OVERRIDE_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A package says which of its members an application may write again; the application writes a
+    subclass, and every place that asks for the class gets it, the package's own code included. It
+    is the stereotype <code>overrider</code> of the
+    <a href="/platform/dependency-injection/">container</a>: replaced classes are listed at the
+    start, and what the package did not allow fails as the class is defined. The outputs below come
+    from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {OVERRIDE_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="override" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
