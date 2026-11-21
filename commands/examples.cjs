@@ -51,6 +51,7 @@ const PAGES = {
   hub: { curated: 'hub.curated.ts', sections: 'HUB_SECTIONS', noun: 'hub' },
   observability: { curated: 'observability.curated.ts', sections: 'OBSERVABILITY_SECTIONS', noun: 'observability' },
   stereotypes: { curated: 'stereotypes.curated.ts', sections: 'STEREOTYPES_SECTIONS', noun: 'stereotypes' },
+  editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

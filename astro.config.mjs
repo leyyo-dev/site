@@ -75,6 +75,7 @@ export default defineConfig({
             { label: 'The hub', link: '/platform/hub/' },
             { label: 'Health, metrics and traces', link: '/platform/observability/' },
             { label: 'Stereotypes and FQNs', link: '/platform/stereotypes/' },
+            { label: 'Editor support', link: '/platform/editor/' },
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },

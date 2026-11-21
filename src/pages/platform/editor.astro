@@ -1,0 +1,51 @@
+---
+/**
+ * The editor support page: the TypeScript language service plugin of @leyyo/cli-ts and the editor
+ * features of the core. The examples quote the tests that check them; they are in
+ * `src/data/editor.curated.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/editor.generated.json';
+import { EDITOR_SECTIONS } from '../../data/editor.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Editor support',
+    description: `Completions, warnings and quick fixes of ${line.label} in VS Code and IntelliJ: FQNs, environment keys and the types of context fields, as their tests check them.`,
+  }}
+  headings={EDITOR_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Many mistakes leyyo finds at the start (an FQN taken twice, a config key nobody set, a type
+    nobody defines) are found earlier still, while the code is written: the editor shows them as
+    warnings with a quick fix. The plugin runs inside the editor's own TypeScript, so the examples
+    below are the code of the tests that check it, a real tsserver among them, and the boxes are the
+    warnings those tests expect, word for word.
+  </p>
+
+  {EDITOR_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="editor" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, VS Code and IntelliJ are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
