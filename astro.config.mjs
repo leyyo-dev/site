@@ -69,6 +69,7 @@ export default defineConfig({
             { label: 'Literals', link: '/platform/literals/' },
             { label: 'Logging', link: '/platform/logging/' },
             { label: 'Handlers and middleware', link: '/platform/handlers/' },
+            { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },

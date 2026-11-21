@@ -1,0 +1,48 @@
+---
+/**
+ * The lifecycle page: stages and hooks in dependency order, hooks that fail or hang, and tasks run
+ * with the connections and nothing serving. The examples are in `src/data/lifecycle.curated.ts`;
+ * their outputs are in `src/data/lifecycle.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/lifecycle.generated.json';
+import { LIFECYCLE_SECTIONS } from '../../data/lifecycle.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Lifecycle and shutdown',
+    description: `How a ${line.label} application starts, runs its hooks in dependency order, stops cleanly and runs tasks, with the output of running each example.`,
+  }}
+  headings={LIFECYCLE_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A service starts in fixed stages and stops in them backwards, so a pod that Kubernetes replaces
+    finishes its work and closes its connections before it goes. The health probes, the graceful
+    shutdown on <code>SIGTERM</code> and the waits of the owners that need time to drain (
+    <code>drainNeeds</code>) come with <code>@leyyo/app-infra</code>. The outputs below come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {LIFECYCLE_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="lifecycle" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

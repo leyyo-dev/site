@@ -1,0 +1,30 @@
+{
+  "outputs": {
+    "lifecycle-hooks": [
+      {
+        "label": "what happened",
+        "code": "[\n  \"Database: connected\",\n  \"RentalRepo: cache warmed\",\n  \"ReturnConsumer: listening\",\n  \"--- running ---\",\n  \"ReturnConsumer: takes nothing new\",\n  \"RentalRepo: cache flushed\",\n  \"Database: closed\"\n]"
+      }
+    ],
+    "lifecycle-failures": [
+      {
+        "label": "a start that hangs",
+        "code": "{\n  \"result\": \"LifecycleTimeoutError\",\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ]\n}"
+      },
+      {
+        "label": "a stop with a failing hook",
+        "code": "{\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ],\n  \"logged\": [\n    {\n      \"message\": \"lifecycle hook failed\",\n      \"error\": \"LifecycleHookError\"\n    }\n  ]\n}"
+      }
+    ],
+    "lifecycle-tasks": [
+      {
+        "label": "the run",
+        "code": "[\n  \"SearchIndex: connected\",\n  \"task: reindexed the bikes of izmir\",\n  \"SearchIndex: closed\"\n]"
+      },
+      {
+        "label": "leyyo run lists",
+        "code": "[\n  {\n    \"name\": \"velo.shop.reindex\",\n    \"description\": \"Rebuilds the search index of the bikes of a city.\"\n  }\n]"
+      }
+    ]
+  }
+}
