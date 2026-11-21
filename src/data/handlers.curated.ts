@@ -1,5 +1,5 @@
 /**
- * The handlers page (`/platform/handlers/`): a route with its input and output, the three kinds of
+ * The handlers page (`/platform/handlers/`), in four parts: a route with its input and output, the three kinds of
  * middleware of your own and their order, time limits, and answers streamed item by item. Each
  * example's code is shown as it is written here and run as it is by
  * `npm run examples:generate handlers` (`commands/examples.cjs`); its outputs go into
@@ -13,6 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const HANDLERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'route',
+    level: 'beginner',
     label: 'A route, its input and its output',
     summary:
       'A handler is a method of a controller. `@Input` names the DTO of its input: the body is cast, checked and refused with every problem at its path before the handler runs, so the handler gets a typed, valid object. `@Output` names the DTO of its answer: the output pipes run, and fields that never leave (`@Exclude`, `@Secret`) are left out, whatever the handler returned. The same handler serves HTTP, GraphQL, WebSocket or a message, by its decorators.',
@@ -72,6 +73,7 @@ await app.stop();`,
   },
   {
     id: 'middleware',
+    level: 'expert',
     label: 'Middleware of your own, in a fixed order',
     summary:
       'Three kinds, each defined once and written as a decorator on a controller or a method (or `pipeline.use` for the whole application): an enricher writes into the call’s context, a check answers yes or no and its `false` is the error it names, an interceptor wraps the handler. They run in that order: enrichers, the checks of the request, the input pipeline, the checks of the input, interceptors, the handler; `after` orders two of one kind. A middleware lists the transports it joins (`http`, `ws`, `event`, ...).',
@@ -174,6 +176,7 @@ await app.stop();`,
   },
   {
     id: 'time',
+    level: 'expert',
     label: 'Time limits',
     summary:
       '`@Timeout(ms)` ends a call that takes longer with 504 (`HandlerTimeoutError` in the log; the caller gets the plain answer of a 5xx); the work itself goes on, as JavaScript can not cancel a promise, so the handler should stop what it can. Every call is measured from end to end, errors included, and its duration is logged at the level its limits give (`@Duration({ warnMs, errorMs })` per class or method, the application’s limits otherwise): a slow handler shows up in the logs without code of its own.',
@@ -226,6 +229,7 @@ await app.stop();`,
   },
   {
     id: 'streams',
+    level: 'expert',
     label: 'An answer item by item',
     summary:
       'A handler that returns an async iterable streams its items, each through the output pipeline: NDJSON by default, server-sent events when the client asks for them (`Accept: text/event-stream`) or the route is an `@EventStream`. A failure ends an event stream with an `error` event; a client that goes away stops the handler’s iterator; a reader too slow to keep up is cut after a time limit, so a stuck socket never holds memory. Function platforms read the stream to its end and send it at once.',
@@ -269,5 +273,71 @@ await app.stop();`,
       },
     ],
     nest: '`@Sse()` with an rxjs `Observable<MessageEvent>`; NDJSON is a `StreamableFile` or the response object written by hand.',
+  },
+  {
+    id: 'transport',
+    level: 'guru',
+    label: 'A transport of your own',
+    summary:
+      'Every transport of leyyo (HTTP, GraphQL, gRPC, WebSocket, events, cron, MQTT) runs its handlers through the same pipeline, and a new one does too: it names its context (`registry.defineContext`), defines a host decorator for its classes (`defineHost`) and an endpoint decorator for their methods (`defineEndpoint`), and compiles each handler once at startup (`compileHandler`). A call is `plan.invoke(raw)`: the enrichers, the checks, the input pipeline, the interceptors, the handler, the output cast and the response pipes, with a time limit, in a context of its own; it never throws, it answers a result. Middleware that names no contexts runs on the new transport as it is; one that names its contexts (`@Timeout` of the core: http, graphql, grpc, ...) is refused there when the handler is compiled, so it never seems to work while it does nothing.',
+    examples: [
+      {
+        id: 'handlers-transport',
+        title: 'Text messages as a transport',
+        intro: 'A customer texts a keyword; the handler answers what the SMS gateway sends back.',
+        kind: 'run',
+        logs: false,
+        code: `import { compileHandler, Container, defineEndpoint, defineHost, Field, Input, Output, registry, Timeout } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+
+registry.defineContext('sms');
+const hostDef = defineHost({ fqn: 'velo.sms.SmsHandler', context: 'sms' });
+const SmsHandler = hostDef.factory(() => hostDef.decorate());
+const keywordDef = defineEndpoint<string>({ fqn: 'velo.sms.OnKeyword', context: 'sms' });
+const OnKeyword = keywordDef.factory((keyword: string) => keywordDef.decorate(keyword));
+
+class TextDto {
+  @Field('leyyo.core.PlainText') from!: string;
+  @Field('leyyo.core.PlainText') @MinLength(2) body!: string;
+}
+class ReplyDto {
+  @Field('leyyo.core.PlainText') text!: string;
+}
+
+@SmsHandler()
+class RentalTexts {
+  @OnKeyword('RENT')
+  @Input(TextDto)
+  @Output(ReplyDto)
+  rent(input: TextDto): ReplyDto {
+    return Object.assign(new ReplyDto(), { text: \`Bike \${input.body.split(' ')[1]} is yours for an hour\` });
+  }
+}
+
+@SmsHandler()
+class SlowTexts {
+  @OnKeyword('REPORT')
+  @Timeout(1000) // names the contexts it runs in; sms is not one of them
+  report(): void {}
+}
+
+// The transport, once at startup: one plan per handler.
+const container = new Container({ classes: [RentalTexts, SlowTexts] });
+const plan = compileHandler(RentalTexts, 'rent', { container });
+out('the plan', { context: plan.context, keyword: plan.endpoints[0]?.options });
+try {
+  compileHandler(SlowTexts, 'report', { container });
+} catch (e) {
+  out('a middleware of other contexts', (e as { code: string }).code);
+}
+
+// Every text that comes in:
+for (const raw of [{ from: '+90 555 010 2030', body: 'RENT b-17' }, { from: '+90 555 010 2030', body: 'R' }]) {
+  const result = await plan.invoke(raw);
+  out(\`"\${raw.body}"\`, result.ok ? result.body : { error: result.error.name, paths: (result.error as { items?: { params: { path: string } }[] }).items?.map((i) => i.params.path) });
+}`,
+      },
+    ],
+    nest: 'A custom transport strategy of `@nestjs/microservices` (`CustomTransportStrategy`) with `@MessagePattern`; the pipes, guards and interceptors run, configured per transport.',
   },
 ];

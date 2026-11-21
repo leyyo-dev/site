@@ -23,6 +23,34 @@
         "label": "what a service is",
         "code": "\"A class the container creates\""
       }
+    ],
+    "stereotypes-report": [
+      {
+        "label": "a few counts",
+        "code": "{\n  \"service\": 2,\n  \"dto\": 3,\n  \"error\": 92,\n  \"literal\": 11\n}"
+      },
+      {
+        "label": "the services of the shop",
+        "code": "[\n  \"RentalService\"\n]"
+      },
+      {
+        "label": "every stereotype",
+        "code": "{\n  \"service\": {\n    \"description\": \"A class the container creates\",\n    \"suffix\": \"service\"\n  },\n  \"dto\": {\n    \"description\": \"A class whose fields carry types and rules\",\n    \"suffix\": \"dto\",\n    \"subs\": [\n      \"partial\",\n      \"required\",\n      \"pick\",\n      \"omit\",\n      \"intersection\",\n      \"shape\"\n    ]\n  },\n  \"config\": {\n    \"description\": \"A config section read from the environment and files\",\n    \"suffix\": \"config\",\n    \"folder\": \"config\"\n  },\n  \"settings\": {\n    \"description\": \"Tuning values with defaults in code, never from the environment\",\n    \"suffix\": \"settings\"\n  },\n  \"error\": {\n    \"description\": \"An error class\",\n    \"suffix\": \"error\",\n    \"hasTexts\": true\n  },\n  \"enum\": {\n    \"description\": \"An enum with an FQN\",\n    \"hasTexts\": true\n  },\n  \"literal\": {\n    \"description\": \"A list of allowed values with an FQN\",\n    \"hasTexts\": true\n  },\n  \"type\": {\n    \"description\": \"A type usable in type expressions by its FQN\"\n  },\n  \"decorator\": {\n    \"description\": \"A decorator definition\"\n  },\n  \"validator\": {\n    \"description\": \"A validator of DTO fields\"\n  },\n  \"pipe\": {\n    \"description\": \"A pipe of DTO fields\"\n  },\n  \"enricher\": {\n    \"description\": \"Middleware that writes into the call context\"\n  },\n  \"check\": {\n    \"description\": \"Middleware that answers yes or no\"\n  },\n  \"interceptor\": {\n    \"description\": \"Middleware that wraps the handler\"\n  },\n  \"host\": {\n    \"description\": \"A class that holds endpoints of one context\"\n  },\n  \"rule\": {\n    \"description\": \"A class rule that builds a base class\"\n  },\n  \"asl\": {\n    \"description\": \"A set of call context fields\",\n    \"suffix\": \"ctx\"\n  },\n  \"unit\": {\n    \"description\": \"A unit of the catalog, loaded on demand\"\n  },\n  \"overrider\": {\n    \"description\": \"A class that replaces another one\"\n  },\n  \"provider\": {\n    \"description\": \"A provider of an area; the area is its sub-kind\"\n  },\n  \"contract\": {\n    \"description\": \"The HTTP routes of a service, as a class\",\n    \"suffix\": \"api\"\n  },\n  \"controller\": {\n    \"description\": \"A class that serves a contract\",\n    \"suffix\": \"controller\"\n  },\n  \"policy\": {\n    \"description\": \"A class of rules that decide the actions on a record class\",\n    \"suffix\": \"policy\"\n  },\n  \"access\": {\n    \"description\": \"A rule of who may view, set, update or clear a field\"\n  }\n}"
+      }
+    ],
+    "stereotypes-own": [
+      {
+        "label": "their roles",
+        "code": "[\n  {\n    \"name\": \"StockReportJob\",\n    \"role\": \"shop-job\"\n  },\n  {\n    \"name\": \"PriceSyncJob\",\n    \"role\": \"shop-job\"\n  }\n]"
+      },
+      {
+        "label": "the jobs of the process",
+        "code": "[\n  \"StockReportJob\",\n  \"PriceSyncJob\"\n]"
+      },
+      {
+        "label": "what the role is",
+        "code": "{\n  \"description\": \"A job that runs on a schedule\",\n  \"suffix\": \"job\",\n  \"folder\": \"jobs\",\n  \"subs\": [\n    \"nightly\",\n    \"hourly\"\n  ]\n}"
+      }
     ]
   }
 }

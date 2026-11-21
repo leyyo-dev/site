@@ -49,6 +49,30 @@
         "label": "a class it does not know",
         "code": "{\n  \"name\": \"velo.billing.CardExpiredError\",\n  \"isPaymentRequired\": true,\n  \"status\": 402\n}"
       }
+    ],
+    "errors-multiple": [
+      {
+        "label": "two rows, one kind",
+        "code": "{\n  \"name\": \"MultipleError\",\n  \"status\": 409,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-1 is in use\",\n    \"velo.shop.FrameTakenError: Frame TRK-2 is in use\"\n  ]\n}"
+      },
+      {
+        "label": "a conflict and a missing model",
+        "code": "{\n  \"name\": \"MultipleError\",\n  \"status\": 400,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-3 is in use\",\n    \"leyyo.core.NotFoundError: Not Found\"\n  ]\n}"
+      },
+      {
+        "label": "one row hit the database",
+        "code": "{\n  \"name\": \"MultipleError\",\n  \"status\": 500,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-4 is in use\",\n    \"leyyo.core.ServiceUnavailableError: The database did not answer\"\n  ]\n}"
+      }
+    ],
+    "errors-groups": [
+      {
+        "label": "groups",
+        "code": "{\n  \"InvoiceLockedError\": \"billing\",\n  \"CreditNoteLockedError (inherited)\": \"billing\",\n  \"the bank did not answer\": \"billing\",\n  \"a plain 503\": \"connection\"\n}"
+      },
+      {
+        "label": "in the JSON of a log line",
+        "code": "\"billing\""
+      }
     ]
   }
 }

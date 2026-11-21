@@ -19,6 +19,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/platform/decorator-utilities/': 'Decorator utilities',
   '/platform/lazy-loading/': 'Lazy loading',
   '/platform/errors/': 'Errors',
+  '/platform/developer-errors/': 'Developer errors and warnings',
   '/platform/dtos/': 'DTOs',
   '/platform/types/': 'Types',
   '/platform/literals/': 'Literals',
@@ -44,6 +45,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/catalog/literals/': 'Literal catalog',
   '/stereotypes/validator/': 'Validators',
   '/stereotypes/pipe/': 'Pipes',
+  '/data/sql/': 'SQL',
 };
 
 /** Two related pages and what joins them, in words that read from either side. */
@@ -527,6 +529,114 @@ export const RELATIONS: readonly Relation[] = [
     a: '/platform/observability/#access',
     b: '/platform/config/#secrets',
     about: 'the metrics token is a secret',
+  },
+  {
+    a: '/platform/editor/#contracts',
+    b: '/http/together/#one-contract',
+    about: 'a controller and its contract',
+  },
+  { a: '/platform/editor/#areas', b: '/platform/errors/#texts', about: 'the texts of errors' },
+  {
+    a: '/platform/stereotypes/#own-stereotype',
+    b: '/platform/decorator-utilities/#own-work',
+    about: 'a decorator that gives a role',
+  },
+  {
+    a: '/platform/stereotypes/#manifest',
+    b: '/catalog/errors/',
+    about: 'a catalog built from the manifests',
+  },
+  { a: '/platform/errors/#groups', b: '/platform/logging/#ecs', about: 'the group in a log line' },
+  {
+    a: '/platform/errors/#multiple',
+    b: '/platform/dtos/#basics',
+    about: 'every problem of an input, collected',
+  },
+  {
+    a: '/platform/handlers/#transport',
+    b: '/platform/decorator-utilities/#rules-of-use',
+    about: 'contexts a decorator takes part in',
+  },
+  {
+    a: '/platform/handlers/#transport',
+    b: '/http/server/#add-route',
+    about: 'a route without a contract',
+  },
+  {
+    a: '/platform/config/#mounted-secrets',
+    b: '/platform/observability/#kubernetes',
+    about: 'what a pod is given in Kubernetes',
+  },
+  {
+    a: '/data/sql/#connect',
+    b: '/platform/dependency-injection/#keys',
+    about: 'a connection injected by name',
+  },
+  {
+    a: '/data/sql/#named',
+    b: '/platform/config/#copies',
+    about: 'a copy of the driver’s config per name',
+  },
+  {
+    a: '/data/sql/#transactions',
+    b: '/platform/errors/#define',
+    about: 'an error of the work rolls it back',
+  },
+  { a: '/data/sql/#errors', b: '/platform/errors/#wrap', about: 'an error of a library, wrapped' },
+  {
+    a: '/data/sql/#operations',
+    b: '/platform/providers/#connections',
+    about: 'required and optional connections',
+  },
+  {
+    a: '/data/sql/#operations',
+    b: '/platform/observability/#package-parts',
+    about: 'checks and metrics of a package',
+  },
+  {
+    a: '/data/sql/#own-driver',
+    b: '/platform/testing/#shared-suites',
+    about: 'the shared suite of a data source',
+  },
+  {
+    a: '/platform/developer-errors/#reading',
+    b: '/platform/errors/#developer',
+    about: 'developer errors among the errors',
+  },
+  {
+    a: '/platform/developer-errors/#warnings',
+    b: '/platform/logging/#warnings',
+    about: 'warnings in the log',
+  },
+  {
+    a: '/platform/developer-errors/#warnings',
+    b: '/platform/overrider/#replace',
+    about: 'an overrider that changes nothing',
+  },
+  {
+    a: '/platform/developer-errors/#answered',
+    b: '/http/server/#error-answers',
+    about: 'the answer of a 5xx',
+  },
+  {
+    a: '/platform/developer-errors/#late',
+    b: '/platform/lazy-loading/#unit',
+    about: 'code loaded after the start',
+  },
+  {
+    a: '/platform/developer-errors/#late',
+    b: '/platform/decorator-utilities/#rules-of-use',
+    about: 'checks of the start',
+  },
+  {
+    a: '/platform/developer-errors/#todo',
+    b: '/platform/config/#define',
+    about: '`IS_LOCAL` of the common keys',
+  },
+  {
+    a: '/platform/developer-errors/#own',
+    b: '/platform/editor/#own-entry',
+    about: 'guiding developers in the editor too',
   },
 ];
 

@@ -1,0 +1,350 @@
+/**
+ * The developer errors and warnings page (`/platform/developer-errors/`), in four parts: reading
+ * one, and what a caller sees of it; warnings and how they are silenced, `.TODO.md` of a developer
+ * machine, a mistake found after the start; developer errors and warnings of your own package.
+ * Each example's code is shown as it is written here and run as it is by
+ * `npm run examples:generate dev-errors` (`commands/examples.cjs`); its outputs go into
+ * `dev-errors.generated.json`.
+ *
+ * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
+ */
+
+import type { PiiSink } from './pii.curated.ts';
+
+export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
+  {
+    id: 'reading',
+    level: 'beginner',
+    label: 'Reading a developer error',
+    summary:
+      'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call.',
+    examples: [
+      {
+        id: 'dev-errors-reading',
+        title: 'A provider with a name that is not kebab-case',
+        intro:
+          'The text log of a developer machine prints the block under the line; the time is left out, and so is `where`, which here would point into the runner of the examples instead of an application.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, logger, renderText } from '@leyyo/core';
+import { StdoutWriterProvider } from '@leyyo/log-stdout';
+
+const lines = logger.$testCapture();
+try {
+  StdoutWriterProvider.create('Shop_Log').attach();
+} catch (e) {
+  const error = e as DeveloperError;
+  out('the error', { name: error.name, code: error.code, group: error.group, hasHint: 'hint' in error.params, hasFix: 'fix' in error.params });
+  logger.named('velo.shop.Main').error('the start failed', error);
+}
+const [record] = lines;
+out(
+  'in the text log',
+  record === undefined ? [] : renderText(record).slice(13).split('\\n').filter((l) => !l.trimStart().startsWith('where:')).slice(0, 4),
+);`,
+      },
+    ],
+    nest: 'An `Error` with a message, thrown wherever the framework found the mistake; what to change is looked up in the docs or an issue tracker.',
+  },
+  {
+    id: 'answered',
+    level: 'beginner',
+    label: 'What a caller sees of it',
+    summary:
+      'A developer error is meant for the developer, never for a caller. When a call meets one (a handler that returns what its `@Output` does not allow, a route closed by a check of the start), the answer is a plain 500 `InternalError` with nothing of the inside, and the details go to the log with the correlation id of the call, so the developer finds the line from the answer’s id. On a developer machine it is also written to `.TODO.md`.',
+    examples: [
+      {
+        id: 'dev-errors-answered',
+        title: 'A handler that returns text where its output is a number',
+        intro: 'The caller’s answer, and the line the developer gets.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Output } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class PriceView {
+  @Field('leyyo.core.Integer') totalEur!: number;
+}
+@Controller({ path: '/prices' })
+@Public()
+class PriceController {
+  @Get('/b-17')
+  @Output(PriceView)
+  price(): PriceView {
+    return Object.assign(new PriceView(), { totalEur: 'twenty seven' as unknown as number });
+  }
+}
+
+const app = await testKit.app({ classes: [PriceController, HttpServerHost] });
+const answer = await app.inject({ method: 'GET', path: '/prices/b-17' });
+const { time, correlation, ...body } = answer.body as Record<string, unknown>;
+out('the caller gets', { status: answer.status, body });
+const logged = app.logs.find((l) => l.error?.name === 'DeveloperError');
+out('the developer gets', { code: logged?.error?.code, message: logged?.error?.message, fix: String(logged?.error?.params?.['fix'] ?? '').split('\\n') });
+await app.stop();`,
+      },
+    ],
+    nest: 'An unexpected exception answers 500 with `Internal server error`; what it was is in the log, without a hint of the fix.',
+  },
+  {
+    id: 'warnings',
+    level: 'expert',
+    label: 'Warnings, and silencing one on purpose',
+    summary:
+      'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why.',
+    examples: [
+      {
+        id: 'dev-errors-warnings',
+        title: 'Two overriders that change nothing, one on purpose',
+        intro:
+          'The warning of the core for an overrider that writes nothing. The silenced one is written at `debug` with its reason, a level that is off here.',
+        kind: 'run',
+        logs: false,
+        code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress } from '@leyyo/core';
+
+@Injectable()
+class FeeService {
+  @Overridable() lateFee(minutes: number): number {
+    return minutes > 15 ? 5 : 0;
+  }
+}
+@Injectable()
+class DepositService {
+  @Overridable() deposit(): number {
+    return 50;
+  }
+}
+@Overrider(FeeService)
+class SpringFees extends FeeService {}
+@Overrider(DepositService)
+@Suppress('leyyo.core.override.empty', 'the winter deposit comes with the next release')
+class WinterDeposits extends DepositService {}
+
+const lines = logger.$testCapture();
+const warnOf = (cls: abstract new () => unknown, target: string) =>
+  developerWarnings.warn('leyyo.core.override.empty', \`\${cls.name} writes no member of \${target}\`, { hint: 'An overrider replaces its target everywhere.', fix: 'Write the members it should change.' }, { cls });
+warnOf(SpringFees, 'FeeService');
+warnOf(SpringFees, 'FeeService'); // the same key, place and message: not logged again
+warnOf(WinterDeposits, 'DepositService');
+out(
+  'what the log got',
+  lines.map((l) => ({ level: l.level, message: l.error?.message ?? l.message, key: l.error?.code ?? (l.error as { key?: string } | undefined)?.key, reason: l.fields?.['reason'] })),
+);
+try {
+  developerWarnings.warn('leyyo.core.Override-Empty', 'a key in the form of an error');
+} catch (e) {
+  out('a warning key that is not dot case', (e as { code: string }).code);
+}`,
+      },
+    ],
+    nest: 'A deprecation or a misconfiguration is a `Logger.warn` line, every time; silencing it means raising the level of its logger for everything else too.',
+  },
+  {
+    id: 'todo',
+    level: 'expert',
+    label: 'The to-do file of a developer machine',
+    summary:
+      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled.',
+    examples: [
+      {
+        id: 'dev-errors-todo',
+        title: 'A missing permission, on a laptop and on a server',
+        intro: 'A temporary folder stands for the project; `report` is what the packages call.',
+        kind: 'run',
+        logs: false,
+        code: `import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { config, DeveloperError, developerTodos, envSource } from '@leyyo/core';
+
+const problem = new DeveloperError('velo.shop.permission-missing', 'No permission rental:refund is defined', {
+  permission: 'rental:refund',
+  hint: 'A route asks for a permission that no role grants.',
+  fix: 'Add rental:refund to a role of the IAM, or ask for another permission.',
+});
+
+const project = mkdtempSync(join(tmpdir(), 'velo-shop-'));
+const home = process.cwd();
+process.chdir(project);
+config.load({ sources: [envSource({ env: { IS_LOCAL: 'true' } })] });
+out('on a laptop', { written: developerTodos.report(problem) });
+out('.TODO.md', readFileSync(join(project, '.TODO.md'), 'utf8').split('\\n').filter((l) => l.trim() !== '' && !l.includes(' at ')).slice(0, 6));
+
+config.load({ sources: [envSource({ env: { IS_LOCAL: 'false', DEPLOY_ENV: 'production' } })] });
+out('on a server', { written: developerTodos.report(problem), thenTheCaller: 'throws it' });
+process.chdir(home);
+rmSync(project, { recursive: true });`,
+      },
+    ],
+    nest: 'Nothing like it: a problem for the developer is a log line among the others.',
+  },
+  {
+    id: 'own',
+    level: 'guru',
+    label: 'Developer errors and warnings of your own package',
+    summary:
+      'A package guides the developers who use it the same way. A mistake in their code or setup is `new DeveloperError(key, message, { ...params, hint, fix })`, with a kebab-case key under the package’s namespace (`velo.catalog.unknown-unit`), the application’s own names in the message and a `fix` they can copy; never personal data or values in it. A check of the setup creates it with `setupError(...)`, which gives a `LateSetupError` after the start. A recommendation is `developerWarnings.warn(key, message, { hint, fix }, { cls, member })`, with a dot-case key and the class it is about, so `@Suppress` on that class silences it. A runtime failure (a server down, a refused input) is never a developer error: it is an error class of its own.',
+    examples: [
+      {
+        id: 'dev-errors-own',
+        title: 'A catalog package that guides its users',
+        intro: 'An error for a wrong unit name, and a warning for a unit nobody loads.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, developerWarnings, logger, setupError } from '@leyyo/core';
+
+const UNITS = ['bikes', 'parts', 'accessories'];
+const unitOf = (name: string) => {
+  if (!UNITS.includes(name)) {
+    throw setupError('velo.catalog.unknown-unit', \`The catalog has no unit "\${name}"\`, {
+      unit: name,
+      hint: 'A unit is one of the parts the catalog loads on demand; its name is one of a fixed list.',
+      fix: \`Use one of \${UNITS.join(', ')}.\`,
+    });
+  }
+  return name;
+};
+
+class AccessoryShelf {}
+const lines = logger.$testCapture();
+try {
+  unitOf('accesories');
+} catch (e) {
+  const error = e as DeveloperError;
+  out('an error', { name: error.name, code: error.code, message: error.message, fix: error.params['fix'] });
+}
+developerWarnings.warn(
+  'velo.catalog.unit.unused',
+  'AccessoryShelf asks for no unit of the catalog',
+  { hint: 'A shelf without a unit shows nothing.', fix: 'Give it a unit, or remove it.' },
+  { cls: AccessoryShelf },
+);
+out('a warning', lines.map((l) => ({ level: l.level, message: l.error?.message, group: l.error?.group })));`,
+      },
+    ],
+    nest: 'An `Error` or a `ConfigurationError` of your own, with whatever message and fields you choose.',
+  },
+  {
+    id: 'late',
+    level: 'expert',
+    label: 'A mistake found after the start',
+    summary:
+      'The setup checks run at the start and stop it on a mistake. Code loaded while the service runs (a lazy import, a unit of the catalog) can still break one of their rules; then the same mistake, with the same code, is a `LateSetupError`, a developer error that fails only the work that loaded the code, never the running service. Its code is the one the mistake has during the setup, so a search of the logs finds both.',
+    examples: [
+      {
+        id: 'dev-errors-late',
+        title: 'The same mistake, before and after the start',
+        intro: 'A decorator that belongs in a `@Job` class, used outside one.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, Lifecycle, registry, Registry } from '@leyyo/core';
+
+const jobDef = registry.define({ fqn: 'velo.shop.Job', targets: ['class'] });
+const nightlyDef = registry.define({ fqn: 'velo.shop.Nightly', targets: ['method'], requiresClass: [jobDef] });
+const Nightly = nightlyDef.factory(() => nightlyDef.decorate());
+// A class that uses @Nightly without @Job, as a lazy module might.
+const loadReport = () => {
+  class Report {
+    @Nightly() run() {}
+  }
+  registry.link(Report);
+  registry.check(); // what the start runs, and what a load of a unit runs later
+};
+const whatFails = () => {
+  try {
+    loadReport();
+    return 'nothing';
+  } catch (e) {
+    return { error: (e as Error).name, code: (e as { code: string }).code };
+  }
+};
+
+out('during the setup: the start stops', whatFails());
+const lifecycle = new Lifecycle({ container: new Container({ classes: [] }), registry: new Registry() });
+await lifecycle.start(); // the setup is over
+out('after the start: only that load fails', whatFails());
+await lifecycle.stop();`,
+      },
+    ],
+    nest: 'A mistake in a lazily loaded module is an exception like any other, whenever it is found.',
+  },
+];
+
+/** The kinds of errors, side by side. */
+export const DEV_KINDS: readonly {
+  kind: string;
+  when: string;
+  key: string;
+  caller: string;
+  log: string;
+}[] = [
+  {
+    kind: '`DeveloperError`',
+    when: 'a mistake in the code or its setup, usually at the start',
+    key: 'kebab: `leyyo.core.provider.invalid-name`',
+    caller: 'a plain 500 `InternalError`',
+    log: '`error`, with where, why and fix',
+  },
+  {
+    kind: '`LateSetupError`',
+    when: 'the same mistake, in code loaded after the start',
+    key: 'the same as during the setup',
+    caller: 'a plain 500; only that work fails',
+    log: '`error`',
+  },
+  {
+    kind: '`DeveloperWarning`',
+    when: 'works, but is likely a mistake',
+    key: 'dot case: `leyyo.core.override.empty`',
+    caller: 'nothing: never thrown',
+    log: '`warn` once; `debug` when suppressed',
+  },
+  {
+    kind: 'An error of its own class',
+    when: 'a failure while running: input, a record, a dependency',
+    key: 'none: told apart by its class',
+    caller: 'its status, name, message and params',
+    log: 'by its status',
+  },
+];
+
+/** The warnings the core gives at the start. */
+export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
+  {
+    key: 'leyyo.core.settings.unmatched',
+    when: 'a settings file names an FQN that no `@Settings` class has',
+  },
+  {
+    key: 'leyyo.core.config.unmatched',
+    when: 'a key with the prefix of a config section matches no field',
+  },
+  {
+    key: 'leyyo.core.config.alias.differs',
+    when: 'a config key and its alias both have a value, and they differ',
+  },
+  { key: 'leyyo.core.security.none', when: 'nothing fills `permissionCheck` and `fieldGuard`' },
+  { key: 'leyyo.core.override.empty', when: 'an `@Overrider` writes no member of its target' },
+  {
+    key: 'leyyo.core.hub.signature.none',
+    when: 'the hub takes downstream messages without a signature',
+  },
+  {
+    key: 'leyyo.core.hub.signature.shared',
+    when: 'the hub checks downstream messages with a shared key',
+  },
+  {
+    key: 'leyyo.core.messaging.policy.outside',
+    when: 'a messaging target is used outside its policy',
+  },
+  {
+    key: 'leyyo.core.types.major.differs',
+    when: 'an installed types package has another major version than its referrer expects',
+  },
+  {
+    key: 'leyyo.server.route.*',
+    when: 'a route the table refuses: duplicate, ambiguous, unsecured, ... (HTTP server)',
+  },
+];

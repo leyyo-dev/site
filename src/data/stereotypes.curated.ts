@@ -1,5 +1,5 @@
 /**
- * The stereotypes and FQNs page (`/platform/stereotypes/`): the namespace of a project and the
+ * The stereotypes and FQNs page (`/platform/stereotypes/`), in four parts: the namespace of a project and the
  * FQNs it gives, the role (stereotype) every class and definition gets from what defines it, and
  * the manifest the build writes from both, which the catalogs of this site read. Each example's
  * code is shown as it is written here and run as it is by
@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'fqn',
+    level: 'beginner',
     label: 'Namespaces and FQNs',
     summary:
       'Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once (`src/namespace.ts`, `defineNamespace`), so nobody writes the prefix by hand. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.',
@@ -63,6 +64,7 @@ out('mistakes', {
   },
   {
     id: 'roles',
+    level: 'beginner',
     label: 'Every class has a role',
     summary:
       'What defines a class gives it its stereotype: `@Injectable` a `service`, `@Controller` a `controller`, `@ErrorDef` an `error`, `@Config` a `config` (not a `dto`, although it has fields), a mapped type a `dto` of the sub-kind `partial`, `pick`, ...; a plain class with fields becomes a `dto` when its fields are first read. A class has one role; two that clash fail at the start. The roles are what the start counts, what the editor plugin and the CLI read, and what the catalogs of this site list.',
@@ -118,6 +120,7 @@ out('what a service is', stereotypes.info('service').description);`,
   },
   {
     id: 'manifest',
+    level: 'expert',
     label: 'The manifest of a package',
     summary:
       'The build writes `dist/leyyo.manifest.json` beside the code of every package: each definition with its stereotype, FQN, file and line, and what its kind needs (a validator its message, a literal its values, an error its status and params, a config its keys). Nothing reads the source again: the CLI, the editor plugin, the hub and the catalogs of this site read the manifests. A definition that is not exported is listed too, marked so.',
@@ -153,5 +156,78 @@ out('what a service is', stereotypes.info('service').description);`,
       },
     ],
     nest: 'No manifest: a tool that lists the providers or the routes reads them from a running application (`DiscoveryService`) or from the source.',
+  },
+  {
+    id: 'report',
+    level: 'expert',
+    label: 'What the process knows of its roles',
+    summary:
+      'Every stereotype says what it is, which file suffix and folder its definitions take (`error` → `*.error.ts`, `config` → `src/config/`), and whether each one needs English texts. `stereotypes.report()` counts the targets of each role in the process, the line the start writes, so a service that suddenly has a controller fewer, or a hundred errors more, shows it; `stereotypes.list(kind)` gives the targets of one role. The table above is built from the same information.',
+    examples: [
+      {
+        id: 'stereotypes-report',
+        title: 'The roles of the shop, counted',
+        intro: 'This process has loaded the packages of the page; a service counts its own.',
+        kind: 'run',
+        logs: false,
+        code: `import { stereotypes } from '@leyyo/core';
+
+const report = stereotypes.report();
+out('a few counts', { service: report['service'], dto: report['dto'], error: report['error'], literal: report['literal'] });
+out('the services of the shop', stereotypes.list('service').map((e) => (e.target as { name?: string }).name).filter((n) => n?.startsWith('Rental')));
+out(
+  'every stereotype',
+  Object.fromEntries(
+    stereotypes.kinds().map((kind) => {
+      const info = stereotypes.info(kind);
+      return [kind, { description: info.description, suffix: info.suffix, folder: info.folder, hasTexts: info.hasTexts, subs: stereotypes.subsOf(kind) }];
+    }),
+  ),
+);`,
+      },
+    ],
+    nest: 'Nothing counts them: the modules list their providers and controllers, the rest is not known to the framework.',
+  },
+  {
+    id: 'own-stereotype',
+    level: 'guru',
+    label: 'A stereotype of your own',
+    summary:
+      'A package that brings a new kind of class (jobs of a scheduler, handlers of a queue) defines its stereotype: `stereotypes.define(kind, { description, suffix, folder, hasTexts, subs })`, with the kind added to `StereotypeMap` so TypeScript knows it, and gives it to the decorator that defines such a class (`stereotype` of `registry.define`). From then on its classes have that role: the start counts them, the manifest lists them, the CLI and the editor plugin know their files, and the catalogs of the site get a page for them. A kind defined twice with other information fails at once.',
+    examples: [
+      {
+        id: 'stereotypes-own',
+        title: 'Jobs, a role of the scheduler',
+        intro: 'The decorator gives the role; nothing else marks the class.',
+        kind: 'run',
+        logs: false,
+        code: `import { registry, stereotypes } from '@leyyo/core';
+
+declare module '@leyyo/core' {
+  interface StereotypeMap {
+    'shop-job': true;
+  }
+}
+
+stereotypes.define('shop-job', {
+  description: 'A job that runs on a schedule',
+  suffix: 'job',
+  folder: 'jobs',
+  subs: ['nightly', 'hourly'],
+});
+const jobDef = registry.define<'nightly' | 'hourly'>({ fqn: 'velo.shop.ShopJob', targets: ['class'], stereotype: 'shop-job' });
+const ShopJob = jobDef.factory((when: 'nightly' | 'hourly') => jobDef.decorate(when));
+
+@ShopJob('nightly')
+class StockReportJob {}
+@ShopJob('hourly')
+class PriceSyncJob {}
+
+out('their roles', [StockReportJob, PriceSyncJob].map((cls) => ({ name: cls.name, role: stereotypes.of(cls)?.kind })));
+out('the jobs of the process', stereotypes.list('shop-job').map((e) => (e.target as { name: string }).name));
+out('what the role is', stereotypes.info('shop-job'));`,
+      },
+    ],
+    nest: 'A custom decorator with `SetMetadata`; nothing knows it as a kind of class.',
   },
 ];

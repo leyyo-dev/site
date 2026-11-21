@@ -65,6 +65,16 @@
         "label": "the environment after the load",
         "code": "{\n  \"PAYMENTS_API_KEY\": \"removed\"\n}"
       }
+    ],
+    "config-mounted-secrets": [
+      {
+        "label": "a log line gets",
+        "code": "{\n  \"host\": \"db.velo.internal\",\n  \"password\": \"***\",\n  \"poolMax\": 20\n}"
+      },
+      {
+        "label": "where each came from",
+        "code": "[\n  {\n    \"key\": \"ORDERS_DB_HOST\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  },\n  {\n    \"key\": \"ORDERS_DB_PASSWORD\",\n    \"source\": \"secret-files\",\n    \"status\": \"removed\"\n  },\n  {\n    \"key\": \"ORDERS_DB_POOL_MAX\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  }\n]"
+      }
     ]
   }
 }

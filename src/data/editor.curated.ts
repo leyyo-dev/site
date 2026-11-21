@@ -1,6 +1,6 @@
 /**
- * The editor support page (`/platform/editor/`): the TypeScript language service plugin of
- * `@leyyo/cli-ts` and the editor features the packages bring (`"leyyo": { "editor" }`), here those
+ * The editor support page (`/platform/editor/`), in four parts: the TypeScript language service
+ * plugin of `@leyyo/cli-ts` and the editor features the packages bring (`"leyyo": { "editor" }`), here those
  * of `@leyyo/core`: FQNs, environment keys of config sections, the types of call context fields.
  * The plugin runs inside the editor's tsserver, so the examples quote the code of the tests that
  * check it (a real tsserver in `cli-mono/workspaces/ts/test/plugin.test.ts`, the core's entry in
@@ -15,6 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const EDITOR_SECTIONS: readonly PiiSink[] = [
   {
     id: 'setup',
+    level: 'beginner',
     label: 'The plugin, in the editor’s own TypeScript',
     summary:
       '`@leyyo/cli-ts` is a TypeScript language service plugin: it gives completions, warnings and quick fixes in VS Code and IntelliJ, inside the TypeScript the editor already runs, with no extension to install. It holds no rules of its own: each package that wants editor features names a module in its package.json (`"leyyo": { "editor" }`), and the plugin loads the ones of the project’s dependencies. Its warnings have the source `leyyo` and the rule at the end; a fix changes the editor’s buffers, never a file behind its back.',
@@ -46,6 +47,7 @@ leyyo editor
   },
   {
     id: 'fqn',
+    level: 'beginner',
     label: 'FQNs',
     summary:
       "In `FQN.of('…')` the plugin completes the name of what the FQN is given to (the class, the literal, the unit), and in `@Fqn('…')` the prefix of the namespace with the class name. It warns when an FQN does not end with the name of its class (`leyyo.fqn.name`, with the fix that puts it in), when one is defined at two places of the package (`leyyo.fqn.twice`, which would fail at the start) and when `FQN` is used without `src/namespace.ts` (`leyyo.fqn.scope`, with the fix that writes it). A use of an FQN is never checked, only a definition.",
@@ -76,6 +78,7 @@ export const fail = (): string => FQN.of('Other');`,
   },
   {
     id: 'env',
+    level: 'expert',
     label: 'Environment keys of a config section',
     summary:
       "The core warns, in the TypeScript file of a `@Config` section, about every required field whose key (its aliases and fallback too) is in neither `.env` nor `.env.example` of the package, with the fix that adds `KEY=` to `.env.example`: a missing key is seen while writing the class, not at the start of a deploy. Optional fields, defaults, `onDemand` sections and switchable ones turned `off` are skipped. In `@Config(fqn, { prefix: '…' })` it completes the prefix from the class name and from the env keys no section claims yet.",
@@ -111,6 +114,7 @@ PGDATABASE=orders`,
   },
   {
     id: 'context',
+    level: 'expert',
     label: 'Types of the call context fields',
     summary:
       'In a schema of `defineAslRules`, the core completes the type names: the built-in ones, those the package defines and those of its dependencies, read from their manifests. A type name nobody defines is a warning (`leyyo.ctx.type`) at once, instead of an error the first time the field is written while a call runs. The field names are left to TypeScript, which already checks them against the interface of the context.',
@@ -138,5 +142,110 @@ export const orderCtx = defineAslRules<OrderFields>(FQN.of('OrderCtx'), {
       },
     ],
     nest: 'nestjs-cls keeps a typed store; its values are not checked against types at all.',
+  },
+  {
+    id: 'contracts',
+    level: 'expert',
+    label: 'A controller against its contract',
+    summary:
+      'The editor entry of `@leyyo/server` checks every `@Controller` against the contract it extends. A route of the contract the controller does not override (`leyyo.http.contract-method`) would answer every call with a developer error; the quick fix writes the missing methods with the contract’s signature and a `TODO`. An override with route decorators of its own (`leyyo.http.contract-route`) would serve another route than the one the clients and the API document call; the fix removes them. A contract read from a published types package has no decorators there, so all its public methods count.',
+    examples: [
+      {
+        id: 'editor-contracts',
+        title: 'A controller that forgot a route and moved another',
+        intro:
+          'The contract has `one` and `book`; the controller writes only `one`, on a path of its own.',
+        kind: 'code',
+        source: 'server-mono/workspaces/base/README.md',
+        result:
+          'leyyo.http.contract-method: BikeApi.book is not overridden, so a call answers leyyo.http.not-implemented (quick fix: add the method)\nleyyo.http.contract-route: BikeController.one has route decorators of its own; the clients call the contract’s route (quick fix: remove them)',
+        code: `@HttpApi('/bikes')
+export class BikeApi {
+  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeDto)
+  one(input: BikeIdDto): Promise<BikeDto> {
+    return contract(input);
+  }
+  @Post('/:bikeId/rentals') @Input(BookDto) @Output(RentalDto)
+  book(input: BookDto): Promise<RentalDto> {
+    return contract(input);
+  }
+}
+
+@Controller()
+export class BikeController extends BikeApi {
+  @Get('/bike/:bikeId') // a route of its own
+  override async one(input: BikeIdDto): Promise<BikeDto> { ... }
+  // book is missing
+}`,
+      },
+    ],
+    nest: 'Nothing ties a controller to a client; a route the client calls and the controller does not serve is a 404 found by a call.',
+  },
+  {
+    id: 'areas',
+    level: 'expert',
+    label: 'The features of the areas',
+    summary:
+      'Each area brings its own: `@leyyo/entity` completes the fields of an entity where a query names them (`select`, `where` only with `@Filterable`, `orderBy` only with `@Sortable`, `findBy` only with `@Unique`) and warns of a name that is none, or of a validator that refuses every value of its field’s type; `@leyyo/common-i18n` completes text keys and warns of an error class with no English text, with the fix that writes it; `@leyyo/grpc` compares a contract with its `.proto` (methods, streams, messages, field types). They read the source and the files of the project, never run it.',
+    examples: [
+      {
+        id: 'editor-areas',
+        title: 'An entity query with two mistakes, and an error with no text',
+        intro: '`Bike` has `model` and `hourlyEur` (filterable), but `stock` is not filterable.',
+        kind: 'code',
+        source: 'entity-mono/workspaces/base/README.md, common-mono/workspaces/i18n/README.md',
+        result:
+          'leyyo.entity.field: modle is no field of velo.catalog.Bike\nleyyo.entity.filterable: stock is not @Filterable\nleyyo.i18n.error-text: velo.catalog.OutOfStockError has no text in src/assets/i18n/en.json under velo.catalog.error (quick fix: insert "Out of stock")',
+        code: `const bikes = await bikeRepo.list({
+  select: ['modle', 'hourlyEur'],
+  where: [{ name: 'stock', op: 'gt', values: [0] }],
+});
+
+@ErrorDef({ fqn: FQN.of('OutOfStockError') })
+export class OutOfStockError extends ConflictError {}`,
+      },
+    ],
+    nest: 'A misspelt column in a query builder or a filter is found by the database at run time.',
+  },
+  {
+    id: 'own-entry',
+    level: 'guru',
+    label: 'Editor features of your own package',
+    summary:
+      'A package brings completions, warnings and quick fixes for its own area by naming a module in its package.json, `"leyyo": { "editor": { "entry": "./dist/editor.js" } }`, which exports an `EditorEntry`. The plugin finds it in the dependencies of the project without running the package, and loads it on the project’s versions. Every method is optional and synchronous, reads the file and its program only and answers plain objects: `completions`, `diagnostics` (a rule, a message, where) and `fixes` (text edits the editor applies). It uses the `ts` it is given, never an imported `typescript`, and never writes a file; an entry that throws is logged and left out, and the editor goes on.',
+    examples: [
+      {
+        id: 'editor-own-entry',
+        title: 'Catalog keys of @velo/catalog, checked while they are written',
+        intro: "A key given to `catalog.find('…')` must be one of the keys of the catalog file.",
+        kind: 'code',
+        source: 'cli-mono/workspaces/ts/README.md',
+        result:
+          'velo.catalog.key: frame.colour is no key of the catalog; did you mean frame.color? (quick fix: velo-catalog-key)',
+        code: `// package.json of @velo/catalog
+{ "leyyo": { "editor": { "entry": "./dist/editor.js" } } }
+
+// src/editor.ts
+import type { EditorEntry } from '@leyyo/cli-ts';
+import { keys } from './catalog-keys.ts';
+
+export const editor: EditorEntry = {
+  name: '@velo/catalog',
+  completions: (context, position) => keys.map((name) => ({ name, kind: 'string' })),
+  diagnostics: ({ ts, sourceFile }) => {
+    const found = [];
+    const visit = (node) => {
+      if (ts.isStringLiteral(node) && isCatalogFindArgument(ts, node) && !keys.includes(node.text)) {
+        found.push({ rule: 'velo.catalog.key', message: \`\${node.text} is no key of the catalog\`, severity: 'warning', start: node.getStart(), length: node.getWidth() });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(sourceFile);
+    return found;
+  },
+};`,
+      },
+    ],
+    nest: 'An extension of each editor, or a TypeScript plugin of your own; nothing loads the plugins of the libraries a project uses.',
   },
 ];

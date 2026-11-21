@@ -1,5 +1,5 @@
 /**
- * The config page (`/platform/config/`): how to define a config section (`@Config`, `@Field`,
+ * The config page (`/platform/config/`), in four parts: how to define a config section (`@Config`, `@Field`,
  * `@Alias`, `@ConfigKey`, `@Secret`), where its values come from, the mistakes a load finds, a
  * second copy of a section, a section turned off, and secrets. Each example's code is shown as it
  * is written here and run as it is by `npm run examples:generate config` (`commands/examples.cjs`);
@@ -16,6 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const CONFIG_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
+    level: 'beginner',
     label: 'A config section',
     summary:
       'A section is a class with `@Config(fqn, { prefix })`; its fields are `@Field`s like those of a DTO, read from `<PREFIX>_<FIELD>` keys, cast to their types and checked by their rules. A field without a value keeps its default; `@Alias` names keys that other tools already use. The loaded section is frozen, and `config.report()` tells where every key came from.',
@@ -60,6 +61,7 @@ out(
   },
   {
     id: 'sources',
+    level: 'beginner',
     label: 'Where the values come from',
     summary:
       'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase`; the other fields come from the environment and the files only.',
@@ -101,6 +103,7 @@ out(
   },
   {
     id: 'mistakes',
+    level: 'expert',
     label: 'A load that fails, all at once',
     summary:
       'A load collects every problem, by key, before it changes anything: a value of the wrong type, a value a rule refuses, a required key that is missing. The service does not start with half a config, and the previous values stay. A key with a section’s prefix that no field reads is a warning: likely a typo.',
@@ -135,6 +138,7 @@ out('a typo', warnings);`,
   },
   {
     id: 'copies',
+    level: 'expert',
     label: 'A second copy, and a section turned off',
     summary:
       '`forkConfig` makes a second section from one class, under its own FQN and prefix: a replica of a database, a second mail account. A `switchable` section is turned off with `<PREFIX>=off`: nothing of it is read, and `config.isEnabled` tells the code.',
@@ -177,6 +181,7 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
   },
   {
     id: 'secrets',
+    level: 'expert',
     label: 'Secrets',
     summary:
       'A `@Secret` field is masked in logs and error params, never shown in the report, never changed while running (only a rotation changes it), and its key is removed from the environment after a successful load, so a child process or a dump never sees it. A section the code reads only sometimes is `onDemand`: its required keys are asked for when it is first read.',
@@ -213,5 +218,59 @@ out('the environment after the load', { PAYMENTS_API_KEY: env['PAYMENTS_API_KEY'
       },
     ],
     nest: 'No secret marker: a key read from `ConfigService` is a plain string in logs and errors, and it stays in `process.env`.',
+  },
+  {
+    id: 'mounted-secrets',
+    level: 'guru',
+    label: 'A source of your own: secrets mounted as files',
+    summary:
+      'Kubernetes, Docker and most secret stores hand secrets to a pod as files (one file per key in a mounted folder), so they never sit in the environment of the process. A source for them is a few lines: `keys()` lists the files, `get(key)` reads one, and `clear(keys)` forgets the values after a successful load, as `envSource` deletes its keys. Placed after the environment, it wins over it; the report names it as the source of each key, and a `@Secret` field read from it is masked like any other.',
+    examples: [
+      {
+        id: 'config-mounted-secrets',
+        title: 'The database password, from /var/run/secrets',
+        intro:
+          'A temporary folder stands for the mounted volume; the host and the pool come from the environment.',
+        kind: 'run',
+        logs: false,
+        code: `import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Config, config, type ConfigSource, envSource, Field, redact, Secret } from '@leyyo/core';
+
+@Config('velo.shop.OrdersDb', { prefix: 'ORDERS_DB' })
+class OrdersDbConfig {
+  @Field('leyyo.core.PlainText') host!: string;
+  @Field('leyyo.core.PlainText') @Secret() password!: string;
+  @Field('leyyo.core.Integer') poolMax = 10;
+}
+
+// The volume Kubernetes mounts: one file per key.
+const folder = mkdtempSync(join(tmpdir(), 'velo-secrets-'));
+writeFileSync(join(folder, 'ORDERS_DB_PASSWORD'), 's3cr3t-from-vault\\n');
+
+function secretFiles(path: string): ConfigSource {
+  const cache = new Map<string, string>();
+  return {
+    name: 'secret-files',
+    keys: () => readdirSync(path),
+    get: (key) => {
+      if (!cache.has(key) && readdirSync(path).includes(key)) cache.set(key, readFileSync(join(path, key), 'utf8').trim());
+      return cache.get(key);
+    },
+    clear: (keys) => keys.forEach((key) => cache.delete(key)),
+  };
+}
+
+config.load({ sources: [envSource({ env: { ORDERS_DB_HOST: 'db.velo.internal', ORDERS_DB_POOL_MAX: '20' } }), secretFiles(folder)] });
+out('a log line gets', redact(config.get(OrdersDbConfig)));
+out(
+  'where each came from',
+  config.report().filter((r) => r.section === 'velo.shop.OrdersDb').map((r) => ({ key: r.key, source: r.source, status: r.status })),
+);
+rmSync(folder, { recursive: true });`,
+      },
+    ],
+    nest: 'A custom loader reads the files into the object `ConfigModule` merges; nothing marks the value as a secret or removes it afterwards.',
   },
 ];

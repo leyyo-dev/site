@@ -35,6 +35,24 @@
         "label": "server-sent events",
         "code": "{\n  \"type\": \"text/event-stream; charset=utf-8\",\n  \"body\": \"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\"\n}"
       }
+    ],
+    "handlers-transport": [
+      {
+        "label": "the plan",
+        "code": "{\n  \"context\": \"sms\",\n  \"keyword\": \"RENT\"\n}"
+      },
+      {
+        "label": "a middleware of other contexts",
+        "code": "\"leyyo.core.middleware.wrong-context\""
+      },
+      {
+        "label": "\"RENT b-17\"",
+        "code": "{\n  \"text\": \"Bike b-17 is yours for an hour\"\n}"
+      },
+      {
+        "label": "\"R\"",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"paths\": [\n    \"$.body\"\n  ]\n}"
+      }
     ]
   }
 }

@@ -1,38 +1,127 @@
 ---
 /**
- * The errors page: how an error class is defined, its text in the caller's language, wrapping
- * another library's error, developer errors and errors across services. The examples are in
- * `src/data/errors.curated.ts`; their outputs are in `src/data/errors.generated.json`.
+ * The errors page, in four parts: what it is (a class per kind of error, the base classes of the
+ * statuses, what an error carries and where), getting started (an error class of your own), in
+ * production (texts, wrapping, developer errors, across services, several errors as one) and
+ * extending (error groups). The examples are in `src/data/errors.curated.ts`; their outputs are
+ * in `src/data/errors.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/errors.generated.json';
 import { ERRORS_SECTIONS } from '../../data/errors.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The base classes most errors extend, by status. */
+const BASES = [
+  { status: '400', cls: 'BadRequestError', when: 'a request that can not be read' },
+  { status: '401', cls: 'UnauthorizedError', when: 'no valid credential' },
+  { status: '403', cls: 'ForbiddenError', when: 'a credential without the right' },
+  { status: '404', cls: 'NotFoundError', when: 'a record that is not there' },
+  { status: '409', cls: 'ConflictError', when: 'the state does not allow it' },
+  {
+    status: '422',
+    cls: 'UnprocessableContentError',
+    when: 'input that does not fit (`ValidationError`)',
+  },
+  { status: '423', cls: 'LockedError', when: 'a record that is locked' },
+  { status: '429', cls: 'TooManyRequestsError', when: 'a limit of calls' },
+  { status: '503', cls: 'ServiceUnavailableError', when: 'a dependency that is down' },
+  { status: '504', cls: 'GatewayTimeoutError', when: 'a dependency that did not answer in time' },
+];
+
+/** What an error carries and where each part goes. */
+const PARTS = [
+  { part: 'name', where: 'the answer, the logs, the status text: the FQN of its class' },
+  { part: 'message', where: 'the answer in the caller’s language; the logs in English' },
+  { part: 'params', where: 'the answer and the logs; filled into the message' },
+  { part: '$sensitive', where: 'the logs only, masked; never the answer' },
+  { part: 'causes and the stack', where: 'the logs only' },
+  { part: 'group', where: 'the logs (`ctx.errorGroup`, `event.category`)' },
+  { part: 'services, correlation, time', where: 'the answer: where it came from and which call' },
+];
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Errors',
-    description: `How ${line.label} errors are defined, answered in the caller's language, kept from leaking and carried across services, with the output of running each example.`,
+    description: `How ${line.label} errors are defined, answered in the caller's language, kept from leaking, carried across services, collected into one, and grouped for those who watch them.`,
   }}
-  headings={ERRORS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(ERRORS_SECTIONS)}
 >
   <p>
-    An error says what went wrong by its class: the caller, a handler upstream and a front end tell
-    errors apart by their names, never by codes or messages. The classes of the packages are listed
-    in the <a href="/catalog/errors/">error catalog</a>; this page shows how one of your own is
-    made, how it is answered and what never leaves with it. The outputs below come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    An error says what went wrong by its class. The classes of the packages are listed in the
+    <a href="/catalog/errors/">error catalog</a>. The outputs come from running each example against
+    the packages with <code>npm run examples:generate</code>.
   </p>
 
-  {ERRORS_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="errors" />
-  ))}
+  <PartedSections sections={ERRORS_SECTIONS} outputs={outputs} page="errors">
+    <p>
+      The caller, a handler upstream, another service and a front end tell errors apart by their
+      names, never by codes or messages: every kind of error is a class of its own, extending the
+      class of its HTTP status, so it answers the right status everywhere and a handler catches a
+      whole family with one <code>instanceof</code>. The same kind for another entity is the same
+      class with another param. What an error must not show (a driver’s message, a host, a value)
+      stays in the logs.
+    </p>
+
+    <h3 id="the-bases">The classes to extend</h3>
+    <p class="ly-small">
+      Every status of HTTP has its class in <code>@leyyo/core</code>; these are the ones most errors
+      extend.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Class</th>
+            <th>For</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BASES.map((b) => (
+            <tr>
+              <td>{b.status}</td>
+              <td>
+                <code>{b.cls}</code>
+              </td>
+              <td>{inline(b.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="what-an-error-carries">What an error carries, and where it goes</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Goes to</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PARTS.map((p) => (
+            <tr>
+              <td>
+                <code>{p.part}</code>
+              </td>
+              <td>{inline(p.where).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
 
   <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
   <SeeAlso />
@@ -43,8 +132,16 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   :global(:root) {
     --sl-content-width: 60rem;
   }
-  .ly-note {
+  .ly-note,
+  .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

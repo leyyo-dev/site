@@ -51,6 +51,8 @@ const PAGES = {
   observability: { curated: 'observability.curated.ts', sections: 'OBSERVABILITY_SECTIONS', noun: 'observability' },
   stereotypes: { curated: 'stereotypes.curated.ts', sections: 'STEREOTYPES_SECTIONS', noun: 'stereotypes' },
   editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
+  sql: { curated: 'sql.curated.ts', sections: 'SQL_SECTIONS', noun: 'SQL' },
+  'dev-errors': { curated: 'devErrors.curated.ts', sections: 'DEV_ERRORS_SECTIONS', noun: 'developer errors' },
   testing: { curated: 'testing.curated.ts', sections: 'TESTING_SECTIONS', noun: 'testing' },
   'http-api': { curated: 'http-api.curated.ts', sections: 'HTTP_API_SECTIONS', noun: 'HTTP API' },
   remote: { curated: 'remote.curated.ts', sections: 'REMOTE_SECTIONS', noun: 'remote' },

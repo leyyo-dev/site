@@ -1,0 +1,68 @@
+{
+  "outputs": {
+    "dev-errors-reading": [
+      {
+        "label": "the error",
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"leyyo.core.provider.invalid-name\",\n  \"group\": \"developer\",\n  \"hasHint\": true,\n  \"hasFix\": true\n}"
+      },
+      {
+        "label": "in the text log",
+        "code": "[\n  \" ERROR  velo.shop.Main  the start failed\",\n  \"  DeveloperError [leyyo.core.provider.invalid-name, developer]: Provider technology and name must be kebab-case: stdout, Shop_Log\",\n  \"    why:   Provider names are part of labels and lookups (provider.get(Class, name)); kebab-case keeps them one form everywhere.\",\n  \"    fix:   Give the setup a kebab-case name, e.g. XProvider.named('orders-admin'); a provider class passes a kebab-case technology to super(tech, name).\"\n]"
+      }
+    ],
+    "dev-errors-answered": [
+      {
+        "label": "the caller gets",
+        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {},\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "the developer gets",
+        "code": "{\n  \"code\": \"leyyo.core.handler.invalid-output\",\n  \"message\": \"PriceController.price returned a value that does not match its @Output\",\n  \"fix\": [\n    \"Fix in what PriceController.price returns, or in its @Output type:\",\n    \"$.totalEur: expected leyyo.core.Integer, got string\"\n  ]\n}"
+      }
+    ],
+    "dev-errors-warnings": [
+      {
+        "label": "what the log got",
+        "code": "[\n  {\n    \"level\": \"warn\",\n    \"message\": \"SpringFees writes no member of FeeService\",\n    \"key\": \"leyyo.core.override.empty\"\n  }\n]"
+      },
+      {
+        "label": "a warning key that is not dot case",
+        "code": "\"leyyo.core.warning.invalid-key\""
+      }
+    ],
+    "dev-errors-todo": [
+      {
+        "label": "on a laptop",
+        "code": "{\n  \"written\": true\n}"
+      },
+      {
+        "label": ".TODO.md",
+        "code": "[\n  \"## 2026-11-21T20:23:55.450Z DeveloperError: No permission rental:refund is defined\",\n  \"```json\",\n  \"{\",\n  \"  \\\"permission\\\": \\\"rental:refund\\\",\",\n  \"  \\\"hint\\\": \\\"A route asks for a permission that no role grants.\\\",\",\n  \"  \\\"fix\\\": \\\"Add rental:refund to a role of the IAM, or ask for another permission.\\\",\"\n]"
+      },
+      {
+        "label": "on a server",
+        "code": "{\n  \"written\": false,\n  \"thenTheCaller\": \"throws it\"\n}"
+      }
+    ],
+    "dev-errors-own": [
+      {
+        "label": "an error",
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"velo.catalog.unknown-unit\",\n  \"message\": \"The catalog has no unit \\\"accesories\\\"\",\n  \"fix\": \"Use one of bikes, parts, accessories.\"\n}"
+      },
+      {
+        "label": "a warning",
+        "code": "[\n  {\n    \"level\": \"warn\",\n    \"message\": \"AccessoryShelf asks for no unit of the catalog\",\n    \"group\": \"developer\"\n  }\n]"
+      }
+    ],
+    "dev-errors-late": [
+      {
+        "label": "during the setup: the start stops",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"code\": \"leyyo.core.decorator.requires-class\"\n}"
+      },
+      {
+        "label": "after the start: only that load fails",
+        "code": "{\n  \"error\": \"LateSetupError\",\n  \"code\": \"leyyo.core.decorator.requires-class\"\n}"
+      }
+    ]
+  }
+}
