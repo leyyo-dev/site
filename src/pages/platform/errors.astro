@@ -5,6 +5,7 @@
  * `src/data/errors.curated.ts`; their outputs are in `src/data/errors.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import ExampleSection from '../../components/ExampleSection.astro';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/errors.generated.json';
@@ -34,6 +35,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   ))}
 
   <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

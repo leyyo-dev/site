@@ -5,6 +5,7 @@
  * manifests of the packages.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import CatalogFilter from '../../components/CatalogFilter.astro';
 import { lineTool } from '../../data/versions';
 import catalogs from '../../data/catalogs.generated.json';
@@ -85,6 +86,7 @@ const searchOf = (l: Literal): string =>
       </div>
     </section>
   ))}
+  <SeeAlso />
 </StarlightPage>
 
 <style>

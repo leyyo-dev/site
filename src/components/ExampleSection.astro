@@ -8,6 +8,7 @@
 import { Code } from '@astrojs/starlight/components';
 import type { PiiExample, PiiSink } from '../data/pii.curated';
 import { partsOf } from './inline';
+import SeeAlso from './SeeAlso.astro';
 
 interface Props {
   readonly section: PiiSink;
@@ -64,6 +65,7 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
     <span>NestJS 12.6:</span>{' '}
     {partsOf(section.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
   </p>
+  <SeeAlso section={section.id} />
 </section>
 
 <style>

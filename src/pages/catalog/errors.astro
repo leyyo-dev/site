@@ -5,6 +5,7 @@
  * `npm run catalogs:generate` from the manifests of the packages.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import CatalogFilter from '../../components/CatalogFilter.astro';
 import { lineTool } from '../../data/versions';
 import catalogs from '../../data/catalogs.generated.json';
@@ -115,6 +116,7 @@ const searchOf = (e: ErrorRow): string =>
       </div>
     </section>
   ))}
+  <SeeAlso />
 </StarlightPage>
 
 <style>

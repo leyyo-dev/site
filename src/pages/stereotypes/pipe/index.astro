@@ -7,6 +7,7 @@
  * example, the NestJS line) is in `src/data/pipes.curated.ts`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../../components/SeeAlso.astro';
 import { Code } from '@astrojs/starlight/components';
 import { lineTool } from '../../../data/versions';
 import generated from '../../../data/pipes.generated.json';
@@ -250,6 +251,7 @@ const nestOf = (c: Card): string[] =>
     NestJS, class-transformer and zod are projects of their own authors; leyyo is not affiliated
     with them. Checked against class-transformer 0.5.1 and zod 4.6.7.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

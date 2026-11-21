@@ -6,6 +6,7 @@
  * `npm run examples:generate headers` by running them.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import ExampleSection from '../../components/ExampleSection.astro';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/headers.generated.json';
@@ -45,6 +46,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     NestJS, Express and ua-parser-js are projects of their own authors; leyyo is not affiliated with
     them.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

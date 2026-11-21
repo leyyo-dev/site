@@ -5,6 +5,7 @@
  * run are in `src/data/pii.generated.json`, written by `npm run examples:generate pii` by running them.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import ExampleSection from '../../components/ExampleSection.astro';
 import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
@@ -124,6 +125,7 @@ const MASKS = [
     NestJS, class-transformer, class-validator, pino and nestjs-cls are projects of their own
     authors; leyyo is not affiliated with them.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

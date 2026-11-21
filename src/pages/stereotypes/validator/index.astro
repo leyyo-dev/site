@@ -7,6 +7,7 @@
  * is in `src/data/validators.curated.ts`. The worked examples are samples (leyyo rule prd.9).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../../components/SeeAlso.astro';
 import { Code } from '@astrojs/starlight/components';
 import { lineTool } from '../../../data/versions';
 import { sampleTool } from '../../../data/samples';
@@ -274,6 +275,7 @@ const nestOf = (c: Card): string[] =>
     NestJS, class-validator and zod are projects of their own authors; leyyo is not affiliated with
     them. Checked against class-validator 0.15.1 and zod 4.6.7.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

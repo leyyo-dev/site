@@ -1,0 +1,99 @@
+---
+/**
+ * "See also", like `@see` of JSDoc: the sections of other pages related to this section (or to
+ * this page, when it has no sections), from `src/data/related.ts`. A relation is written once and
+ * shows at both of its ends, so every link has its way back. One design wherever it is used.
+ */
+import { partsOf } from './inline';
+import { pageOf, seeAlsoOf } from './see-also';
+
+interface Props {
+  /** The section the lines belong to; left out at the end of a page without sections. */
+  readonly section?: string;
+}
+
+const { section } = Astro.props;
+const lines = seeAlsoOf(pageOf(Astro.url.pathname), section);
+---
+
+{lines.length > 0 && (
+  <aside class="ly-see" aria-label="See also">
+    <p class="ly-see-head">See also</p>
+    <ul>
+      {lines.map((l) => (
+        <li>
+          <a href={l.href}>
+            <span class="ly-see-tag">@see</span>
+            <span class="ly-see-title">
+              {l.pageTitle}
+              {l.sectionTitle !== undefined && (
+                <span class="ly-see-section"> › {l.sectionTitle}</span>
+              )}
+            </span>
+            <span class="ly-see-about">
+              {partsOf(l.about).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .ly-see {
+    margin-top: 0.9rem;
+  }
+  .ly-see-head {
+    margin-bottom: 0.35rem !important;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+  }
+  .ly-see ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-see li {
+    margin: 0 !important;
+  }
+  .ly-see a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+    height: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .ly-see a:hover,
+  .ly-see a:focus-visible {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-see-tag {
+    grid-row: span 2;
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-accent-high);
+  }
+  .ly-see-title {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  .ly-see-section {
+    font-weight: 500;
+  }
+  .ly-see-about {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+</style>

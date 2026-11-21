@@ -4,6 +4,7 @@
  * are in `src/data/remote.curated.ts`; their outputs are in `src/data/remote.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import ExampleSection from '../../components/ExampleSection.astro';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/remote.generated.json';
@@ -36,6 +37,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   <p class="ly-note">
     NestJS and axios are projects of their own authors; leyyo is not affiliated with them.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

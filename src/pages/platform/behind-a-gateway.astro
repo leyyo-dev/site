@@ -5,6 +5,7 @@
  * examples like the other platform pages.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import { lineTool } from '../../data/versions';
 
 const line = lineTool.current;
@@ -35,6 +36,7 @@ const line = lineTool.current;
     reaches a service directly can not write the fields. It never carries the address, the user or
     the session: each service checks its token itself.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>

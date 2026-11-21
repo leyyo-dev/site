@@ -7,6 +7,7 @@
  * `src/data/logging.generated.json`; the variables come from `src/data/catalogs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
 import { Code } from '@astrojs/starlight/components';
 import PartedSections from '../../components/PartedSections.astro';
 import { partHeadings } from '../../components/parts';
@@ -237,6 +238,7 @@ LOG_FORMAT=json`;
     NestJS, pino, Elasticsearch and Kibana are projects of their own authors; leyyo is not
     affiliated with them.
   </p>
+  <SeeAlso />
 </StarlightPage>
 
 <style>
