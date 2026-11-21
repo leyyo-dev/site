@@ -53,7 +53,7 @@
   },
   "common#6": {
     "source": "common-mono/workspaces/core/test/rule.test.ts",
-    "code": "const Identified = defineRule('com.acme.Identified', (o: { prefix: string }, Base) => {\n  class IdentifiedDto extends Base {\n    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;\n  }\n  return IdentifiedDto;\n});\n\nclass OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) {\n  @Field('leyyo.core.Integer') total!: number;\n}\n\nrulesOf(OrderDto);\n// [{ fqn: 'com.acme.Identified', params: { prefix: 'ord_' } },\n//  { fqn: 'com.acme.Timestamped', params: undefined }]"
+    "code": "const Identified = defineRule('velo.Identified', (o: { prefix: string }, Base) => {\n  class IdentifiedDto extends Base {\n    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;\n  }\n  return IdentifiedDto;\n});\n\nclass OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) {\n  @Field('leyyo.core.Integer') total!: number;\n}\n\nrulesOf(OrderDto);\n// [{ fqn: 'velo.Identified', params: { prefix: 'ord_' } },\n//  { fqn: 'velo.Timestamped', params: undefined }]"
   },
   "common#7": {
     "source": "common-mono/workspaces/core/test/override.test.ts",
