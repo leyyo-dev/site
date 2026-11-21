@@ -28,3 +28,4 @@ src/data/logging.generated.json
 src/data/handlers.generated.json
 src/data/dtos.generated.json
 src/data/lifecycle.generated.json
+src/data/providers.generated.json

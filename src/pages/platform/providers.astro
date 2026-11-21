@@ -1,0 +1,49 @@
+---
+/**
+ * The providers and connections page: providers by area, required and optional connections, and
+ * the network errors every driver shares. The examples are in `src/data/providers.curated.ts`;
+ * their outputs are in `src/data/providers.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/providers.generated.json';
+import { PROVIDERS_SECTIONS } from '../../data/providers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Providers and connections',
+    description: `How a ${line.label} service attaches its providers, opens its connections as required or optional, and tells a server that can not be reached, with the output of running each example.`,
+  }}
+  headings={PROVIDERS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A service runs on providers (the HTTP server, the log writer) and talks to data sources through
+    drivers (a database, a cache, a broker). Both are set up the same way, with a chain that ends in{' '}
+    <code>attach()</code>, and every driver behaves the same when its server is gone. The outputs
+    below come from running each example against the packages with
+    <code>npm run examples:generate</code>; the cache is the Redis driver of
+    <code>@leyyo/cache-redis</code>, pointed at an address where nothing listens.
+  </p>
+
+  {PROVIDERS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="providers" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

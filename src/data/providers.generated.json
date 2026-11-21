@@ -1,0 +1,42 @@
+{
+  "outputs": {
+    "providers-areas": [
+      {
+        "label": "before",
+        "code": "{}"
+      },
+      {
+        "label": "after",
+        "code": "{\n  \"log-writer\": \"stdout\"\n}"
+      },
+      {
+        "label": "a second writer",
+        "code": "\"leyyo.core.provider.already-defined\""
+      }
+    ],
+    "providers-connections": [
+      {
+        "label": "started without it",
+        "code": "{\n  \"isRequired\": false,\n  \"isUp\": false\n}"
+      },
+      {
+        "label": "a read while it is down",
+        "code": "{\n  \"error\": \"CacheUnavailableError\",\n  \"isQuick\": true\n}"
+      },
+      {
+        "label": "a required one",
+        "code": "\"LifecycleHookError\""
+      }
+    ],
+    "providers-network": [
+      {
+        "label": "what the table finds",
+        "code": "{\n  \"code\": \"ECONNREFUSED\",\n  \"isNetwork\": true\n}"
+      },
+      {
+        "label": "what the caller gets",
+        "code": "{\n  \"name\": \"ServiceUnavailableError\",\n  \"status\": 503\n}"
+      }
+    ]
+  }
+}
