@@ -1385,6 +1385,95 @@
       ]
     },
     {
+      "name": "EmailAuthenticationError",
+      "fqn": "leyyo.email.EmailAuthenticationError",
+      "package": "@leyyo/email",
+      "parent": "BaseError",
+      "message": "E-mail connection {{connection}} was refused its credentials or its sender ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "EmailInvalidError",
+      "fqn": "leyyo.email.EmailInvalidError",
+      "package": "@leyyo/email",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "E-mail message for {{connection}} is invalid ({{field}})",
+      "params": [
+        "connection",
+        "field"
+      ]
+    },
+    {
+      "name": "EmailProviderError",
+      "fqn": "leyyo.email.EmailProviderError",
+      "package": "@leyyo/email",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "E-mail connection {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "EmailQuotaError",
+      "fqn": "leyyo.email.EmailQuotaError",
+      "package": "@leyyo/email",
+      "parent": "TooManyRequestsError",
+      "status": 429,
+      "isInherited": true,
+      "message": "E-mail connection {{connection}} reached a limit of the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "EmailRejectedError",
+      "fqn": "leyyo.email.EmailRejectedError",
+      "package": "@leyyo/email",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "E-mail connection {{connection}} was refused the message by the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "EmailTimeoutError",
+      "fqn": "leyyo.email.EmailTimeoutError",
+      "package": "@leyyo/email",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "E-mail connection {{connection}} did not answer in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "EmailUnavailableError",
+      "fqn": "leyyo.email.EmailUnavailableError",
+      "package": "@leyyo/email",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "E-mail connection {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
       "name": "AcrossDeniedError",
       "fqn": "leyyo.entity.AcrossDeniedError",
       "package": "@leyyo/entity",
@@ -6463,6 +6552,209 @@
       ]
     },
     {
+      "name": "EmailPostmarkConfig",
+      "package": "@leyyo/email-postmark",
+      "prefix": "EMAIL_POSTMARK",
+      "fields": [
+        {
+          "name": "serverToken",
+          "env": "EMAIL_POSTMARK_SERVER_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "messageStream",
+          "env": "EMAIL_POSTMARK_MESSAGE_STREAM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "EMAIL_POSTMARK_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "EMAIL_POSTMARK_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "EMAIL_POSTMARK_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "EMAIL_POSTMARK_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "EmailResendConfig",
+      "package": "@leyyo/email-resend",
+      "prefix": "EMAIL_RESEND",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "EMAIL_RESEND_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "EMAIL_RESEND_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "EMAIL_RESEND_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "EMAIL_RESEND_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "EmailSendgridConfig",
+      "package": "@leyyo/email-sendgrid",
+      "prefix": "EMAIL_SENDGRID",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "EMAIL_SENDGRID_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "EMAIL_SENDGRID_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "EMAIL_SENDGRID_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "EMAIL_SENDGRID_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "EMAIL_SENDGRID_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "EmailSmtpConfig",
+      "package": "@leyyo/email-smtp",
+      "prefix": "EMAIL_SMTP",
+      "fields": [
+        {
+          "name": "host",
+          "env": "EMAIL_SMTP_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "EMAIL_SMTP_PORT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "secure",
+          "env": "EMAIL_SMTP_SECURE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "EMAIL_SMTP_USER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "EMAIL_SMTP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "pool",
+          "env": "EMAIL_SMTP_POOL",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "EMAIL_SMTP_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "tagsHeader",
+          "env": "EMAIL_SMTP_TAGS_HEADER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "EMAIL_SMTP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "EMAIL_SMTP_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "GraphdbArangoConfig",
       "package": "@leyyo/graphdb-arango",
       "prefix": "GRAPHDB_ARANGO",
@@ -7600,6 +7892,29 @@
       "package": "@leyyo/newsql-yugabytedb",
       "prefix": "NEWSQL_YUGABYTEDB",
       "fields": []
+    },
+    {
+      "name": "PlaygroundConfig",
+      "package": "@leyyo/playground",
+      "prefix": "PLAYGROUND",
+      "fields": [
+        {
+          "name": "greeting",
+          "env": "PLAYGROUND_GREETING",
+          "type": "leyyo.core.PlainText",
+          "initial": "'Hello from Leyyo'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "volume",
+          "env": "PLAYGROUND_VOLUME",
+          "type": "leyyo.core.Integer",
+          "initial": "5",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
     },
     {
       "name": "ProtectConfig",
@@ -12220,6 +12535,234 @@
         "cosine",
         "euclidean",
         "dot"
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "area": "api-doc",
+      "base": "ApiDocProvider",
+      "package": "@leyyo/doc",
+      "providers": [
+        {
+          "name": "AsyncApiProvider",
+          "package": "@leyyo/doc-asyncapi",
+          "native": "undefined"
+        },
+        {
+          "name": "OpenApiProvider",
+          "package": "@leyyo/doc-openapi",
+          "native": "undefined"
+        }
+      ]
+    },
+    {
+      "area": "grpc-client",
+      "base": "GrpcClientProvider",
+      "package": "@leyyo/grpc",
+      "providers": [
+        {
+          "name": "ConnectClientProvider",
+          "package": "@leyyo/grpc-connect",
+          "native": "undefined"
+        },
+        {
+          "name": "GrpcJsClientProvider",
+          "package": "@leyyo/grpc-grpcjs",
+          "native": "undefined"
+        }
+      ]
+    },
+    {
+      "area": "grpc-server",
+      "base": "GrpcServerProvider",
+      "package": "@leyyo/grpc",
+      "providers": [
+        {
+          "name": "ConnectServerProvider",
+          "package": "@leyyo/grpc-connect",
+          "native": "Http2Server"
+        },
+        {
+          "name": "GrpcJsServerProvider",
+          "package": "@leyyo/grpc-grpcjs",
+          "native": "Server"
+        }
+      ]
+    },
+    {
+      "area": "http-client",
+      "base": "HttpClientProvider",
+      "package": "@leyyo/http",
+      "providers": [
+        {
+          "name": "FakeHttpClientProvider",
+          "package": "@leyyo/http",
+          "native": "undefined"
+        },
+        {
+          "name": "MemoryHttpClientProvider",
+          "package": "@leyyo/http",
+          "native": "undefined"
+        },
+        {
+          "name": "AxiosProvider",
+          "package": "@leyyo/http-axios",
+          "native": "AxiosInstance"
+        },
+        {
+          "name": "FetchProvider",
+          "package": "@leyyo/http-fetch",
+          "native": "typeof fetch"
+        },
+        {
+          "name": "GotProvider",
+          "package": "@leyyo/http-got",
+          "native": "Got"
+        },
+        {
+          "name": "KyProvider",
+          "package": "@leyyo/http-ky",
+          "native": "KyInstance"
+        },
+        {
+          "name": "SuperagentProvider",
+          "package": "@leyyo/http-superagent",
+          "native": "SuperagentAgent"
+        },
+        {
+          "name": "UndiciProvider",
+          "package": "@leyyo/http-undici",
+          "native": "Agent"
+        }
+      ]
+    },
+    {
+      "area": "http-server",
+      "base": "HttpServerProvider",
+      "package": "@leyyo/server",
+      "providers": [
+        {
+          "name": "MemoryHttpProvider",
+          "package": "@leyyo/server"
+        },
+        {
+          "name": "AwsLambdaProvider",
+          "package": "@leyyo/server-aws"
+        },
+        {
+          "name": "AzureFunctionsProvider",
+          "package": "@leyyo/server-azure"
+        },
+        {
+          "name": "ExpressProvider",
+          "package": "@leyyo/server-express",
+          "native": "Express"
+        },
+        {
+          "name": "FastifyProvider",
+          "package": "@leyyo/server-fastify",
+          "native": "FastifyInstance"
+        },
+        {
+          "name": "GoogleFunctionsProvider",
+          "package": "@leyyo/server-gcp"
+        },
+        {
+          "name": "NodeHttpProvider",
+          "package": "@leyyo/server-node",
+          "native": "Server"
+        }
+      ]
+    },
+    {
+      "area": "log-schema",
+      "base": "LogSchemaProvider",
+      "package": "@leyyo/core",
+      "providers": [
+        {
+          "name": "EcsSchemaProvider",
+          "package": "@leyyo/log-ecs"
+        }
+      ]
+    },
+    {
+      "area": "log-writer",
+      "base": "LogWriterProvider",
+      "package": "@leyyo/core",
+      "providers": [
+        {
+          "name": "PinoWriterProvider",
+          "package": "@leyyo/log-pino",
+          "native": "DestinationStream"
+        },
+        {
+          "name": "StdoutWriterProvider",
+          "package": "@leyyo/log-stdout",
+          "native": "Writable"
+        }
+      ]
+    },
+    {
+      "area": "mqtt-broker",
+      "base": "MqttBrokerProvider",
+      "package": "@leyyo/mqtt",
+      "providers": [
+        {
+          "name": "AedesProvider",
+          "package": "@leyyo/mqtt-aedes",
+          "native": "Aedes"
+        }
+      ]
+    },
+    {
+      "area": "scheduler",
+      "base": "SchedulerProvider",
+      "package": "@leyyo/scheduler",
+      "providers": [
+        {
+          "name": "ManualSchedulerProvider",
+          "package": "@leyyo/scheduler",
+          "native": "undefined"
+        },
+        {
+          "name": "CronerProvider",
+          "package": "@leyyo/scheduler-croner",
+          "native": "ReadonlyMap<string, Cron>"
+        },
+        {
+          "name": "K8sCronJobProvider",
+          "package": "@leyyo/scheduler-k8s",
+          "native": "undefined"
+        },
+        {
+          "name": "NodeCronProvider",
+          "package": "@leyyo/scheduler-node-cron",
+          "native": "NodeCron"
+        }
+      ]
+    },
+    {
+      "area": "template",
+      "base": "TemplateProvider",
+      "package": "@leyyo/template",
+      "providers": []
+    },
+    {
+      "area": "ws",
+      "base": "WsProvider",
+      "package": "@leyyo/websocket",
+      "providers": [
+        {
+          "name": "SocketIoProvider",
+          "package": "@leyyo/websocket-socketio",
+          "native": "Server"
+        },
+        {
+          "name": "WsLibProvider",
+          "package": "@leyyo/websocket-ws",
+          "native": "WebSocketServer"
+        }
       ]
     }
   ]

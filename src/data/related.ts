@@ -352,6 +352,26 @@ export const RELATIONS: readonly Relation[] = [
     b: '/http/server/#versions',
     about: 'the OpenAPI document of the routes',
   },
+  {
+    a: '/platform/providers/#native',
+    b: '/http/remote/#client',
+    about: 'the HTTP client on the technology picked',
+  },
+  {
+    a: '/platform/providers/#refused',
+    b: '/platform/dependency-injection/#mistakes',
+    about: 'mistakes stopped at the line that made them',
+  },
+  {
+    a: '/platform/providers/#own-area',
+    b: '/platform/logging/#own-writer',
+    about: 'a log writer is a provider of an area',
+  },
+  {
+    a: '/platform/providers/#own-connection',
+    b: '/platform/observability/#health',
+    about: 'the users of a connection in the readiness report',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

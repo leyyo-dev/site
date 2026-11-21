@@ -14,6 +14,7 @@
  * - env: every config section (`@Config`) with its keys; every settings class (no keys: changed
  *   through the hub, never from the environment).
  * - literals: every public literal with its values.
+ * - areas: every provider area with its base class and the providers that extend it.
  */
 
 const path = require('node:path');
@@ -56,6 +57,29 @@ function fieldsOf(fields, prefix) {
     isOptional: f.isOptional === true,
     isSecret: f.isSecret === true,
   }));
+}
+
+/**
+ * Bases of providers that are neither an area's class nor an exported provider: a provider that
+ * extends one of them is in the area of the class given here.
+ */
+const PROVIDER_BASES = { HttpFunctionProvider: 'HttpServerProvider' };
+
+/** Area classes whose type parameter is not the library's object (`native`): the log schema's is its targets. */
+const NOT_NATIVE = new Set(['LogSchemaProvider']);
+
+/** The area of a provider entry, through its parent class; `undefined` when none is found. */
+function areaOf(entry, areas, providers, seen = new Set()) {
+  if (entry.area !== undefined) return entry.area;
+  const parent = (entry.parent ?? '').replace(/<.*$/, '');
+  if (parent === '' || seen.has(parent)) return undefined;
+  seen.add(parent);
+  const base = areas.find((a) => a.entry.name === parent);
+  if (base !== undefined) return base.entry.area;
+  const via = PROVIDER_BASES[parent];
+  if (via !== undefined) return areas.find((a) => a.entry.name === via)?.entry.area;
+  const up = providers.find((x) => x.entry.name === parent);
+  return up === undefined ? undefined : areaOf(up.entry, areas, providers, seen);
 }
 
 function main(isCheck) {
@@ -106,6 +130,30 @@ function main(isCheck) {
       }))
       .sort(byName),
   };
+  const areaEntries = all.filter((x) => x.entry.kind === 'area');
+  const providerEntries = all.filter((x) => x.entry.kind === 'provider');
+  out.areas = areaEntries
+    .map(({ pkg, entry }) => ({
+      area: entry.area,
+      base: entry.name,
+      package: pkg,
+      providers: providerEntries
+        .filter((x) => areaOf(x.entry, areaEntries, providerEntries) === entry.area)
+        .map((x) => ({
+          name: x.entry.name,
+          package: x.pkg,
+          ...(/<(.+)>$/.test(x.entry.parent ?? '') && !NOT_NATIVE.has(entry.name)
+            ? { native: /<(.+)>$/.exec(x.entry.parent)[1] }
+            : {}),
+        }))
+        .sort((a, b) => a.package.localeCompare(b.package) || a.name.localeCompare(b.name)),
+    }))
+    .sort((a, b) => a.area.localeCompare(b.area));
+  for (const x of providerEntries) {
+    if (areaOf(x.entry, areaEntries, providerEntries) === undefined) {
+      problems.push(`${x.entry.name} (${x.pkg}): its area is not found; add its base to PROVIDER_BASES`);
+    }
+  }
   for (const c of out.configs) {
     if (c.fields.some((f) => f.env === undefined)) problems.push(`${c.name}: a field without its key`);
   }
@@ -116,7 +164,7 @@ function main(isCheck) {
   console.log(
     `${isCheck ? 'up to date' : `wrote ${path.relative(SITE, GENERATED)}`}: ${out.errors.length} errors, ` +
       `${out.configs.length} config sections (${keys} keys), ${out.settings.length} settings, ` +
-      `${out.literals.length} literals`,
+      `${out.literals.length} literals, ${out.areas.length} provider areas`,
   );
 }
 

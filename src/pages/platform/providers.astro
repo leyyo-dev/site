@@ -1,41 +1,200 @@
 ---
 /**
- * The providers and connections page: providers by area, required and optional connections, and
- * the network errors every driver shares. The examples are in `src/data/providers.curated.ts`;
- * their outputs are in `src/data/providers.generated.json`.
+ * The providers and connections page, in four parts: what it is (provider, connection and
+ * injectable; the path of an attach; every area and its providers), getting started, in production
+ * and extending. The examples are in `src/data/providers.curated.ts`; their outputs are in
+ * `src/data/providers.generated.json`; the areas come from `src/data/catalogs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/providers.generated.json';
-import { PROVIDERS_SECTIONS } from '../../data/providers.curated';
+import catalogs from '../../data/catalogs.generated.json';
+import { PROVIDER_ERRORS, PROVIDER_KINDS, PROVIDERS_SECTIONS } from '../../data/providers.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const areas = catalogs.areas;
+const providerCount = areas.reduce((n, a) => n + a.providers.length, 0);
+const inline = (text: string) => partsOf(text);
+
+/** The path of an attach, left to right. */
+const FLOW = [
+  { title: 'create', text: '`XProvider.create(name?)` gives a setup; nothing is made yet' },
+  { title: 'options', text: 'the setup methods of the technology, each once' },
+  {
+    title: 'attach',
+    text: 'the provider is made and checked: its name, its area, its class, one per area',
+  },
+  {
+    title: 'start',
+    text: 'setups left without `attach()` are attached; areas that need others are checked',
+  },
+  { title: 'report', text: 'the line `providers` says what runs: `{ "http-server": "fastify" }`' },
+  {
+    title: 'use',
+    text: '`provider.get(AreaClass, name?)`, typed; `native` for the library itself',
+  },
+];
+
+const MAIN = `// main.ts: before anything else runs
+import { StdoutWriterProvider } from '@leyyo/log-stdout';
+import { FastifyProvider } from '@leyyo/server-fastify';
+import { UndiciProvider } from '@leyyo/http-undici';
+import { CacheRedis } from '@leyyo/cache-redis';
+
+StdoutWriterProvider.create().attach();                       // log-writer
+FastifyProvider.create().http({ port: 7100 }).attach();       // http-server
+UndiciProvider.create().attach();                             // http-client
+CacheRedis.create('sessions').configure({ url: process.env.REDIS_URL }).optional().attach(); // a connection`;
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Providers and connections',
-    description: `How a ${line.label} service attaches its providers, opens its connections as required or optional, and tells a server that can not be reached, with the output of running each example.`,
+    description: `How a ${line.label} service picks its technologies (providers by area), opens its data sources as required or optional connections, tells a server that can not be reached, and how a package adds an area or a connection of its own.`,
   }}
-  headings={PROVIDERS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(PROVIDERS_SECTIONS)}
 >
   <p>
     A service runs on providers (the HTTP server, the log writer) and talks to data sources through
-    drivers (a database, a cache, a broker). Both are set up the same way, with a chain that ends in{' '}
-    <code>attach()</code>, and every driver behaves the same when its server is gone. The outputs
-    below come from running each example against the packages with
-    <code>npm run examples:generate</code>; the cache is the Redis driver of
-    <code>@leyyo/cache-redis</code>, pointed at an address where nothing listens.
+    connections (a database, a cache, a broker). Both are set up in <code>main.ts</code> with a
+    chain that ends in <code>attach()</code>, and every driver behaves the same when its server is
+    gone. The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
   </p>
 
-  {PROVIDERS_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="providers" />
-  ))}
+  <PartedSections sections={PROVIDERS_SECTIONS} outputs={outputs} page="providers">
+    <p>
+      The code of a service says what it does: answer a route, read a cache, send a mail. Which web
+      framework answers, which HTTP library calls out, where the log lines go and which Redis holds
+      the sessions is decided once, in <code>main.ts</code>, and can change without touching that
+      code.
+    </p>
 
-  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+    <h3 id="three-kinds">Provider, connection, injectable</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>What it is</th>
+            <th>For example</th>
+            <th>How it is made and reached</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PROVIDER_KINDS.map((k) => (
+            <tr>
+              <td>
+                <strong>{k.kind}</strong>
+              </td>
+              <td>{k.is}</td>
+              <td>{k.examples}</td>
+              <td>{inline(k.made).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-path-of-an-attach">The path of an attach</h3>
+    <ol class="ly-flow">
+      {FLOW.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="every-area">Every area and its providers</h3>
+    <p class="ly-small">
+      {areas.length} areas, {providerCount} providers, from the manifests of the packages. Each
+      provider is a package of its own, installed only when it is used; <code>native</code> is the
+      type of the library’s own object.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Class</th>
+            <th>Providers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {areas.map((a) => (
+            <tr>
+              <td>
+                <code>{a.area}</code>
+              </td>
+              <td>
+                <code>{a.base}</code>
+                <br />
+                <span class="ly-small">{a.package}</span>
+              </td>
+              <td>
+                {a.providers.length === 0 ? (
+                  <span class="ly-small">none yet</span>
+                ) : (
+                  <ul class="ly-plain">
+                    {a.providers.map((p) => (
+                      <li>
+                        <code>{p.name}</code> <span class="ly-small">{p.package}</span>
+                        {p.native !== undefined && p.native !== 'undefined' && (
+                          <span class="ly-small">
+                            {' '}
+                            · native: <code>{p.native}</code>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-smallest-setup">A typical main.ts</h3>
+    <Code code={MAIN} lang="ts" />
+
+    <Fragment slot="after-refused">
+      <h4 id="every-developer-error">Every developer error of providers and setups</h4>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROVIDER_ERRORS.map((e) => (
+              <tr>
+                <td>
+                  <code>{e.code}</code>
+                </td>
+                <td>{inline(e.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Fastify, Redis and the other libraries named are projects of their own authors; leyyo is
+    not affiliated with them.
+  </p>
   <SeeAlso />
 </StarlightPage>
 
@@ -44,8 +203,47 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   :global(:root) {
     --sl-content-width: 60rem;
   }
-  .ly-note {
+  .ly-note,
+  .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-plain {
+    margin: 0;
+    padding-left: 1rem;
+  }
+  .ly-plain li {
+    margin: 0;
   }
 </style>
