@@ -33,6 +33,34 @@
         "label": "refused",
         "code": "{\n  \"new Currencies()\": \"leyyo.core.class.static\",\n  \"new SlugToolImpl() again\": \"leyyo.core.class.singleton\",\n  \"new Discount(1)\": \"leyyo.core.class.final\"\n}"
       }
+    ],
+    "decorators-rules-of-use": [
+      {
+        "label": "uses",
+        "code": "{\n  \"on a method of a @Job\": \"accepted\",\n  \"on a class\": \"leyyo.core.decorator.invalid-target\",\n  \"twice on one method\": \"leyyo.core.decorator.repeated\",\n  \"the alias, on a method of a @Job\": \"accepted\"\n}"
+      },
+      {
+        "label": "a method of a class without @Job",
+        "code": "\"leyyo.core.decorator.requires-class\""
+      }
+    ],
+    "decorators-own-work": [
+      {
+        "label": "the method still answers",
+        "code": "27"
+      },
+      {
+        "label": "what @Timed measured",
+        "code": "[\n  \"price.quote: measured\"\n]"
+      },
+      {
+        "label": "what onApply heard",
+        "code": "[\n  \"quote as price.quote\",\n  \"refund as price.refund\"\n]"
+      },
+      {
+        "label": "every method interceptor tagged metrics",
+        "code": "[\n  \"velo.shop.Timed\"\n]"
+      }
     ]
   }
 }

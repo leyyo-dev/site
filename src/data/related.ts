@@ -498,6 +498,16 @@ export const RELATIONS: readonly Relation[] = [
     b: '/http/remote/#own-provider',
     about: 'the shared tests of a provider',
   },
+  {
+    a: '/platform/decorator-utilities/#rules-of-use',
+    b: '/platform/lifecycle/#hooks',
+    about: 'checked at the lock stage',
+  },
+  {
+    a: '/platform/decorator-utilities/#own-work',
+    b: '/platform/handlers/#middleware',
+    about: 'middleware are decorators that do work in a call',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */
