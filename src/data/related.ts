@@ -25,7 +25,6 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/platform/logging/': 'Logging',
   '/platform/handlers/': 'Handlers and middleware',
   '/platform/lifecycle/': 'Lifecycle and shutdown',
-  '/platform/lifecycle-stages/': 'Lifecycle stages',
   '/platform/providers/': 'Providers and connections',
   '/platform/hub/': 'The hub',
   '/platform/observability/': 'Health, metrics and traces',
@@ -276,11 +275,6 @@ export const RELATIONS: readonly Relation[] = [
   { a: '/platform/logging/#levels', b: '/platform/hub/#change', about: 'levels set over the air' },
   { a: '/platform/logging/#writers', b: '/catalog/env/', about: 'the `LOG_*` variables' },
   {
-    a: '/platform/lifecycle/#hooks',
-    b: '/platform/lifecycle-stages/#run',
-    about: 'the stages of a start and a stop',
-  },
-  {
     a: '/platform/lifecycle/#tasks',
     b: '/platform/providers/#connections',
     about: 'connections opened at start, closed at stop',
@@ -390,6 +384,21 @@ export const RELATIONS: readonly Relation[] = [
     a: '/platform/hub/#own-area',
     b: '/platform/providers/#own-area',
     about: 'an area of the hub and an area of providers',
+  },
+  {
+    a: '/platform/lifecycle/#failed-start',
+    b: '/platform/providers/#connections',
+    about: 'a required connection that does not open fails the start',
+  },
+  {
+    a: '/platform/lifecycle/#extensions',
+    b: '/platform/decorator-utilities/#define',
+    about: 'a decorator of your own, found at start',
+  },
+  {
+    a: '/platform/lifecycle/#order',
+    b: '/http/server/#lists',
+    about: 'routes added before the server listens',
   },
 ];
 

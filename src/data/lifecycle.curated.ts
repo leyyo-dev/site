@@ -1,7 +1,8 @@
 /**
- * The lifecycle page (`/platform/lifecycle/`): the stages of an application and the hooks of its
- * classes, in dependency order; a hook that fails or takes too long; tasks run with the
- * application's connections and nothing serving (`leyyo run`). Each example's code is shown as it
+ * The lifecycle page (`/platform/lifecycle/`), in four parts: the stages (the table is in the page
+ * itself); the hooks of a class in dependency order; a hook that fails or hangs, a start that
+ * fails, the order of hooks of one stage, the shutdown on `SIGTERM` and tasks run with the
+ * application's connections and nothing serving (`leyyo run`); an extension of the lifecycle. Each example's code is shown as it
  * is written here and run as it is by `npm run examples:generate lifecycle`
  * (`commands/examples.cjs`); its outputs go into `lifecycle.generated.json`.
  *
@@ -13,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const LIFECYCLE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'hooks',
+    level: 'beginner',
     label: 'Stages and the hooks of a class',
     summary:
       'An application goes through fixed stages: the config is loaded, `@OnBootstrap` hooks open what the classes need (connections, caches), everything is locked, `@OnReady` hooks start the work, and at the stop `@OnDrain` hooks stop taking new work and let the running one end, then `@OnShutdown` hooks close what is open. Hooks run in the order of the dependencies: a repository opens after its database and closes before it, without a list kept by hand.',
@@ -73,6 +75,7 @@ out('what happened', steps);`,
   },
   {
     id: 'failures',
+    level: 'expert',
     label: 'A hook that fails or hangs',
     summary:
       'Every hook has a time limit (10 seconds by default, `timeoutMs` per hook), and the whole stop has one (`LIFECYCLE_STOP_TIMEOUT_MS`). A bootstrap hook that fails or hangs fails the start, and what had opened is closed again, so a half-started service never serves. At the stop, a hook that fails is logged and the others still run: one broken close never keeps the rest open.',
@@ -137,7 +140,129 @@ out('a stop with a failing hook', {
     nest: 'No time limit of a hook: a hook that never resolves keeps the start or the stop waiting; a hook that throws at the stop ends the shutdown there.',
   },
   {
+    id: 'failed-start',
+    level: 'expert',
+    label: 'The stage at any moment, and a start that fails',
+    summary:
+      '`lifecycle.state` tells the stage at any moment, and every hook sees its own: `bootstrap`, `ready`, `draining`, `shutdown`. The start ends in `running`. A start that fails in any stage before `running` closes what it had opened, and only that: a class whose bootstrap hook never ran is not closed; the lifecycle ends in `failed`; a failed or stopped lifecycle never starts again, a new process does.',
+    examples: [
+      {
+        id: 'stages-run',
+        title: 'A start and a stop, and a start that fails',
+        intro:
+          'In the second application the payment provider does not answer at bootstrap, after the cache opened and before the search index could.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, Inject, Injectable, Lifecycle, OnBootstrap, OnDrain, OnReady, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
+
+const seen: string[] = [];
+let lifecycle: Lifecycle;
+
+@Injectable()
+class Shop {
+  @OnBootstrap() open() {
+    seen.push(\`@OnBootstrap sees \${lifecycle.state}\`);
+  }
+  @OnReady() serve() {
+    seen.push(\`@OnReady sees \${lifecycle.state}\`);
+  }
+  @OnDrain() finish() {
+    seen.push(\`@OnDrain sees \${lifecycle.state}\`);
+  }
+  @OnShutdown() close() {
+    seen.push(\`@OnShutdown sees \${lifecycle.state}\`);
+  }
+}
+
+lifecycle = new Lifecycle({ container: new Container({ classes: [Shop] }), registry: new Registry() });
+seen.push(\`before the start: \${lifecycle.state}\`);
+await lifecycle.start();
+seen.push(\`after the start: \${lifecycle.state}\`);
+await lifecycle.stop();
+seen.push(\`after the stop: \${lifecycle.state}\`);
+out('one application', seen);
+
+@Injectable()
+class Cache {
+  @OnBootstrap() open() {
+    seen.push('Cache: opened');
+  }
+  @OnShutdown() close() {
+    seen.push('Cache: closed again');
+  }
+}
+@Injectable()
+class Payments {
+  @Inject(Cache) accessor cache!: Cache;
+  @OnBootstrap() connect() {
+    throw new ServiceUnavailableError('The payment provider did not answer');
+  }
+}
+@Injectable()
+class Search {
+  @Inject(Payments) accessor payments!: Payments;
+  @OnBootstrap() open() {
+    seen.push('Search: opened');
+  }
+  @OnShutdown() close() {
+    seen.push('Search: closed again');
+  }
+}
+seen.length = 0;
+const second = new Lifecycle({ container: new Container({ classes: [Cache, Payments, Search] }), registry: new Registry() });
+const failed = await second.start().then(
+  () => 'started',
+  (e: unknown) => (e as { name: string }).name,
+);
+out('a start that fails in bootstrap', { error: failed, state: second.state, steps: seen });`,
+      },
+    ],
+    nest: '`app.init()` and `app.close()`; there is no state to read, and a failed start leaves what it had opened to the process exit.',
+  },
+  {
+    id: 'order',
+    level: 'expert',
+    label: 'The order of the hooks of one stage',
+    summary:
+      'Inside a stage the hooks run in the order of the dependencies, and backwards at the stop. Where two classes do not depend on each other but one must run first (a class that adds routes to a server that listens in the same stage), the hook says so itself: `@OnReady({ before: [HttpServer] })` or `after: [...]`, without the other class knowing it. A class named there that is not in the container is ignored, so a package can name a class of another package it may run without.',
+    examples: [
+      {
+        id: 'lifecycle-order',
+        title: 'Admin routes, added before the server listens',
+        intro: 'The server is listed first and nothing depends on anything.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, Injectable, Lifecycle, OnReady, Registry } from '@leyyo/core';
+
+const steps: string[] = [];
+
+@Injectable()
+class HttpServer {
+  @OnReady() listen() {
+    steps.push('HttpServer: listening');
+  }
+}
+@Injectable()
+class AdminRoutes {
+  @OnReady({ before: [HttpServer] }) add() {
+    steps.push('AdminRoutes: routes added');
+  }
+}
+
+const lifecycle = new Lifecycle({
+  container: new Container({ classes: [HttpServer, AdminRoutes] }),
+  registry: new Registry(),
+});
+await lifecycle.start();
+await lifecycle.stop();
+out('the ready stage', steps);`,
+      },
+    ],
+    nest: 'The order of the modules decides; inside one, the order the providers were listed in.',
+  },
+  {
     id: 'tasks',
+    level: 'expert',
     label: 'Tasks: the connections, and nothing serving',
     summary:
       'Some work needs the application’s config and connections but is not the application serving: creating indexes, replaying dead letters, a one-off migration. A package or the application defines it as a task; `leyyo run <task> [args]` starts the application for it: the bootstrap hooks open the connections, no server listens and no consumer takes messages, the task runs, and everything closes again. Packages bring their own (`entity.schema`); `leyyo run` alone lists them.',
@@ -190,5 +315,112 @@ out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.d
       },
     ],
     nest: '`NestFactory.createApplicationContext(AppModule)` in a script of your own: every module starts, the hooks of the consumers too unless you leave them out by hand.',
+  },
+  {
+    id: 'shutdown',
+    level: 'expert',
+    label: 'Shutting down on SIGTERM, in Kubernetes',
+    summary:
+      'With `@leyyo/app-infra`, a `SIGTERM` (Kubernetes replacing a pod) or `SIGINT` starts the shutdown: the readiness probe fails at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own.',
+    examples: [
+      {
+        id: 'lifecycle-shutdown',
+        title: 'An export that needs longer than the pod is given',
+        intro:
+          'The drain delay is short here; `run` is what the signal handler of `@leyyo/app-infra` calls. The fix names the force exit; `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) must be raised with it, or the drain is still cut at 30 s.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, envSource, logger } from '@leyyo/core';
+import { shutdown } from '@leyyo/app-infra';
+
+config.load({ sources: [envSource({ env: { INFRA_DRAIN_DELAY_MS: '50' } })] }); // a short delay for the page; the force exit stays 10 s
+const lines = logger.$testCapture();
+
+shutdown.need('velo.shop.ExportJob', 40_000); // what the job says it needs to finish
+out(
+  'warned at start',
+  lines.filter((l) => l.level === 'warn').map((l) => ({ message: l.message, owner: l.fields?.['owner'], fix: l.error?.params?.['fix'] ?? l.fields?.['fix'] })),
+);
+
+const steps: string[] = [];
+const started = Date.now();
+const code = await shutdown.run('SIGTERM', async () => {
+  steps.push(\`the lifecycle stops after the drain delay: \${Date.now() - started >= 50 ? 'yes' : 'no'}\`);
+  return [];
+});
+out('the shutdown', { isRunning: shutdown.isRunning, steps, exitCode: code });`,
+      },
+      {
+        id: 'lifecycle-kubernetes',
+        title: 'The limits of a service with a scheduler',
+        intro: 'The scheduler waits up to 60 s for its running runs; the three limits follow it.',
+        kind: 'code',
+        source: 'app-mono/workspaces/infra/README.md',
+        result:
+          'a SIGTERM fails readiness, waits 5 s, then the drain has 65 s; Kubernetes waits 75 s before it kills the pod, so it never does',
+        code: `# the environment of the deploy
+INFRA_DRAIN_DELAY_MS=5000
+INFRA_FORCE_EXIT_AFTER_MS=65000
+LIFECYCLE_STOP_TIMEOUT_MS=65000
+
+# the pod spec
+spec:
+  terminationGracePeriodSeconds: 75   # above 5 s + 65 s`,
+      },
+    ],
+    nest: '`app.enableShutdownHooks()` listens to the signals; failing readiness first, a delay for the load balancer and a forced exit are code of your own (or Terminus with `gracefulShutdownTimeoutMs`).',
+  },
+  {
+    id: 'extensions',
+    level: 'guru',
+    label: 'An extension of the lifecycle',
+    summary:
+      'A package that gives classes a role of its own (listeners of local events, scheduled jobs) does not ask the application to wire them: it adds a lifecycle extension at import. Its `bootstrap` runs at the bootstrap stage before the instances are created (to load what they need from a remote source; a throw fails the start), its `attach(container)` runs after the bootstrap hooks and takes what it needs from the container, and the function it returns detaches everything after the drain hooks. An extension added again by its name replaces the first, so a module loaded twice adds it once.',
+    examples: [
+      {
+        id: 'lifecycle-extensions',
+        title: 'Nightly jobs, found by a decorator of the package',
+        intro:
+          '`@Nightly` only marks a class; the extension finds the marked ones in the container.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, Injectable, Lifecycle, lifecycleExtensions, OnShutdown, Registry } from '@leyyo/core';
+
+const steps: string[] = [];
+const marked = new Set<new () => object>();
+const Nightly = () => (value: new () => object, _context: ClassDecoratorContext) => {
+  marked.add(value);
+};
+
+lifecycleExtensions.add({
+  name: 'velo.shop.NightlyJobs',
+  async bootstrap() {
+    steps.push('extension: bootstrap, before the instances');
+  },
+  attach(container) {
+    const jobs = [...marked].filter((cls) => container.has(cls)).map((cls) => cls.name);
+    steps.push(\`extension: scheduled \${jobs.join(', ')}\`);
+    return () => steps.push('extension: unscheduled');
+  },
+});
+
+@Nightly()
+@Injectable()
+class StockReport {
+  @OnShutdown() close() {
+    steps.push('StockReport: closed');
+  }
+}
+@Injectable()
+class RentalApi {}
+
+const lifecycle = new Lifecycle({ container: new Container({ classes: [StockReport, RentalApi] }), registry: new Registry() });
+await lifecycle.start();
+steps.push('--- running ---');
+await lifecycle.stop();
+out('what happened', steps);`,
+      },
+    ],
+    nest: '`DiscoveryService` of `@nestjs/core` finds the providers with a metadata key in `onModuleInit` of a module of your own; removing what it set up is `onModuleDestroy`.',
   },
 ];

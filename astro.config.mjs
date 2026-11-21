@@ -4,6 +4,8 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://leyyo.net',
+  // Lifecycle stages joined the lifecycle page (2026-11-21); its address still leads there.
+  redirects: { '/platform/lifecycle-stages/': '/platform/lifecycle/' },
   integrations: [
     starlight({
       title: 'leyyo',
@@ -70,7 +72,6 @@ export default defineConfig({
             { label: 'Logging', link: '/platform/logging/' },
             { label: 'Handlers and middleware', link: '/platform/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
-            { label: 'Lifecycle stages', link: '/platform/lifecycle-stages/' },
             { label: 'Providers and connections', link: '/platform/providers/' },
             { label: 'The hub', link: '/platform/hub/' },
             { label: 'Health, metrics and traces', link: '/platform/observability/' },

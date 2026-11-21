@@ -46,7 +46,6 @@ const PAGES = {
   handlers: { curated: 'handlers.curated.ts', sections: 'HANDLERS_SECTIONS', noun: 'handlers' },
   dtos: { curated: 'dtos.curated.ts', sections: 'DTOS_SECTIONS', noun: 'DTOs' },
   lifecycle: { curated: 'lifecycle.curated.ts', sections: 'LIFECYCLE_SECTIONS', noun: 'lifecycle' },
-  stages: { curated: 'stages.curated.ts', sections: 'STAGES_SECTIONS', noun: 'lifecycle stages' },
   providers: { curated: 'providers.curated.ts', sections: 'PROVIDERS_SECTIONS', noun: 'providers' },
   hub: { curated: 'hub.curated.ts', sections: 'HUB_SECTIONS', noun: 'hub' },
   observability: { curated: 'observability.curated.ts', sections: 'OBSERVABILITY_SECTIONS', noun: 'observability' },

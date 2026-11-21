@@ -16,6 +16,22 @@
         "code": "{\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ],\n  \"logged\": [\n    {\n      \"message\": \"lifecycle hook failed\",\n      \"error\": \"LifecycleHookError\"\n    }\n  ]\n}"
       }
     ],
+    "stages-run": [
+      {
+        "label": "one application",
+        "code": "[\n  \"before the start: define\",\n  \"@OnBootstrap sees bootstrap\",\n  \"@OnReady sees ready\",\n  \"after the start: running\",\n  \"@OnDrain sees draining\",\n  \"@OnShutdown sees shutdown\",\n  \"after the stop: shutdown\"\n]"
+      },
+      {
+        "label": "a start that fails in bootstrap",
+        "code": "{\n  \"error\": \"LifecycleHookError\",\n  \"state\": \"failed\",\n  \"steps\": [\n    \"Cache: opened\",\n    \"Cache: closed again\"\n  ]\n}"
+      }
+    ],
+    "lifecycle-order": [
+      {
+        "label": "the ready stage",
+        "code": "[\n  \"AdminRoutes: routes added\",\n  \"HttpServer: listening\"\n]"
+      }
+    ],
     "lifecycle-tasks": [
       {
         "label": "the run",
@@ -24,6 +40,22 @@
       {
         "label": "leyyo run lists",
         "code": "[\n  {\n    \"name\": \"velo.shop.reindex\",\n    \"description\": \"Rebuilds the search index of the bikes of a city.\"\n  }\n]"
+      }
+    ],
+    "lifecycle-shutdown": [
+      {
+        "label": "warned at start",
+        "code": "[\n  {\n    \"message\": \"a drain takes longer than the force exit allows\",\n    \"owner\": \"velo.shop.ExportJob\",\n    \"fix\": \"Set INFRA_FORCE_EXIT_AFTER_MS=45000 and the Kubernetes terminationGracePeriodSeconds above 46, or shorten the drain of velo.shop.ExportJob.\"\n  }\n]"
+      },
+      {
+        "label": "the shutdown",
+        "code": "{\n  \"isRunning\": true,\n  \"steps\": [\n    \"the lifecycle stops after the drain delay: yes\"\n  ],\n  \"exitCode\": 0\n}"
+      }
+    ],
+    "lifecycle-extensions": [
+      {
+        "label": "what happened",
+        "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\",\n  \"--- running ---\",\n  \"extension: unscheduled\",\n  \"StockReport: closed\"\n]"
       }
     ]
   }
