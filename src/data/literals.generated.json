@@ -1,0 +1,14 @@
+{
+  "outputs": {
+    "literals-use": [
+      {
+        "label": "sent → read",
+        "code": "{\n  \"cargo\": \"cargo\",\n  \"CARGO\": \"cargo\",\n  \"e-bike\": \"electric\",\n  \"tandem\": [\n    \"Expected one of city, cargo, electric at $.kind (velo.shop.BikeKind)\"\n  ]\n}"
+      },
+      {
+        "label": "a value from a file",
+        "code": "{\n  \"isBikeKind\": false,\n  \"every\": [\n    \"city\",\n    \"cargo\",\n    \"electric\"\n  ]\n}"
+      }
+    ]
+  }
+}

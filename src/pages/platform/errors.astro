@@ -1,0 +1,48 @@
+---
+/**
+ * The errors page: how an error class is defined, its text in the caller's language, wrapping
+ * another library's error, developer errors and errors across services. The examples are in
+ * `src/data/errors.curated.ts`; their outputs are in `src/data/errors.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/errors.generated.json';
+import { ERRORS_SECTIONS } from '../../data/errors.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Errors',
+    description: `How ${line.label} errors are defined, answered in the caller's language, kept from leaking and carried across services, with the output of running each example.`,
+  }}
+  headings={ERRORS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    An error says what went wrong by its class: the caller, a handler upstream and a front end tell
+    errors apart by their names, never by codes or messages. The classes of the packages are listed
+    in the <a href="/catalog/errors/">error catalog</a>; this page shows how one of your own is
+    made, how it is answered and what never leaves with it. The outputs below come from running each
+    example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {ERRORS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="errors" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

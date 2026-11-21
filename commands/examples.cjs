@@ -40,6 +40,8 @@ const PAGES = {
   config: { curated: 'config.curated.ts', sections: 'CONFIG_SECTIONS', noun: 'config' },
   settings: { curated: 'settings.curated.ts', sections: 'SETTINGS_SECTIONS', noun: 'settings' },
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security' },
+  errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
+  literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

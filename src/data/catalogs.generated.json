@@ -632,6 +632,19 @@
       "params": []
     },
     {
+      "name": "ChoiceMismatchError",
+      "package": "@leyyo/core",
+      "parent": "TypeMismatchError",
+      "status": 422,
+      "isInherited": false,
+      "message": "Expected one of {{allowed}} at {{path}} ({{expected}})",
+      "params": [
+        "allowed",
+        "path",
+        "expected"
+      ]
+    },
+    {
       "name": "ConfigLoadError",
       "fqn": "leyyo.core.ConfigLoadError",
       "package": "@leyyo/core",

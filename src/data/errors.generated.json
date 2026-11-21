@@ -1,0 +1,54 @@
+{
+  "outputs": {
+    "errors-define": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-17 is rented until 18:00\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"until\": \"18:00\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      }
+    ],
+    "errors-texts": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"tr-TR\": {\n    \"message\": \"Alsancak-3 istasyonunda boş yer yok\",\n    \"Content-Language\": \"tr\"\n  },\n  \"de\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  },\n  \"en\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  }\n}"
+      }
+    ],
+    "errors-wrap": [
+      {
+        "label": "params, sent and logged",
+        "code": "{\n  \"provider\": \"kestrel-pay\",\n  \"$status\": 503\n}"
+      },
+      {
+        "label": "sensitive, never logged",
+        "code": "{\n  \"request\": {\n    \"cardToken\": \"tok_4242_visa\",\n    \"amount\": 27\n  },\n  \"merchantKey\": \"mk_live_9\"\n}"
+      },
+      {
+        "label": "in JSON",
+        "code": "\"no card token\""
+      },
+      {
+        "label": "cast keeps ours",
+        "code": "true"
+      }
+    ],
+    "errors-developer": [
+      {
+        "label": "the caller gets",
+        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {},\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "the log has",
+        "code": "{\n  \"code\": \"leyyo.core.config.not-section\",\n  \"message\": \"PricingConfig is not a @Config class\",\n  \"fix\": \"Mark PricingConfig with @Config(FQN.of('PricingConfig'), { prefix: '...' }), or read a @Settings class with settings.get(PricingConfig).\"\n}"
+      }
+    ],
+    "errors-services": [
+      {
+        "label": "a class the shop knows",
+        "code": "{\n  \"isSeatTaken\": true,\n  \"params\": {\n    \"seat\": 4,\n    \"tourId\": \"t-9\",\n    \"$status\": 409\n  }\n}"
+      },
+      {
+        "label": "a class it does not know",
+        "code": "{\n  \"name\": \"velo.billing.CardExpiredError\",\n  \"isPaymentRequired\": true,\n  \"status\": 402\n}"
+      }
+    ]
+  }
+}

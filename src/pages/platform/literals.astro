@@ -1,0 +1,51 @@
+---
+/**
+ * The literals page: how a literal is defined (the generator, defineLiteral, its texts) and how it
+ * behaves as the type of a field. The examples are in `src/data/literals.curated.ts`; their outputs
+ * are in `src/data/literals.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/literals.generated.json';
+import { LITERALS_SECTIONS } from '../../data/literals.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Literals',
+    description: `How a ${line.label} literal is defined and used as a type, with the output of running each example.`,
+  }}
+  headings={LITERALS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A literal is a list of allowed values with an FQN, the leyyo way instead of an enum: callers
+    write the plain string, the type comes from the list, and the texts of its values are kept with
+    it. The literals of the packages are listed in the{' '}
+    <a href="/catalog/literals/">literal catalog</a>. The outputs below come from running the
+    examples against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {LITERALS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="literals" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and class-validator are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
