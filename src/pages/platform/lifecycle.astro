@@ -25,8 +25,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     A service starts in fixed stages and stops in them backwards, so a pod that Kubernetes replaces
     finishes its work and closes its connections before it goes. The health probes, the graceful
     shutdown on <code>SIGTERM</code> and the waits of the owners that need time to drain (
-    <code>drainNeeds</code>) come with <code>@leyyo/app-infra</code>. The outputs below come from
-    running each example against the packages with <code>npm run examples:generate</code>.
+    <code>drainNeeds</code>) come with <code>@leyyo/app-infra</code>. The order of the stages and
+    what each does are on
+    <a href="/platform/lifecycle-stages/">lifecycle stages</a>. The outputs below come from running
+    each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
   {LIFECYCLE_SECTIONS.map((s) => (

@@ -1,0 +1,28 @@
+{
+  "outputs": {
+    "stereotypes-fqn": [
+      {
+        "label": "the names",
+        "code": "{\n  \"rental\": \"velo.shop.RentalService\",\n  \"invoice\": \"velo.shop.billing.InvoiceService\",\n  \"found\": \"InvoiceService\"\n}"
+      },
+      {
+        "label": "mistakes",
+        "code": "{\n  \"the same FQN twice\": \"leyyo.core.fqn.duplicated\",\n  \"a name with a space\": \"leyyo.core.fqn.invalid\",\n  \"a namespace ending with a dot\": \"leyyo.core.fqn.invalid\"\n}"
+      }
+    ],
+    "stereotypes-roles": [
+      {
+        "label": "roles",
+        "code": "{\n  \"RentalService\": \"service\",\n  \"RentalsController\": \"controller\",\n  \"DockFullError\": \"error\",\n  \"RentalsConfig\": \"config\",\n  \"NewRentalDto, not used yet\": \"none\"\n}"
+      },
+      {
+        "label": "the DTOs, once read",
+        "code": "{\n  \"NewRentalDto\": \"dto\",\n  \"RentalPatchDto\": \"dto:partial\"\n}"
+      },
+      {
+        "label": "what a service is",
+        "code": "\"A class the container creates\""
+      }
+    ]
+  }
+}

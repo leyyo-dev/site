@@ -1,0 +1,191 @@
+---
+/**
+ * The lifecycle stages page: the states of an application from its definition to its stop, what
+ * happens in each and what can end it, written from `Lifecycle` of leyyo/core
+ * (`lifecycle/lifecycle.ts`), and a runnable example whose outputs are in
+ * `src/data/stages.generated.json` (`npm run examples:generate stages`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/stages.generated.json';
+import { STAGES_SECTIONS } from '../../data/stages.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+
+/** The stages in order, as `lifecycle.state` names them. */
+const stages = [
+  {
+    id: 'define',
+    what: 'The modules load: classes get their decorators, FQNs and roles, packages define their config sections, units and tasks. Nothing runs yet.',
+    hooks: '',
+    fails:
+      'A mistake in a definition (an FQN taken twice, a wrong option) throws as the module loads.',
+  },
+  {
+    id: 'config',
+    what: 'The config is loaded from its sources and checked, then the settings; the developer’s `.TODO.md` is emptied; the log writer and every provider setup are verified. Lines written so far wait until the log is set up.',
+    hooks: '',
+    fails:
+      'A config value that does not fit, a setup never attached, a writer that can not write its format.',
+  },
+  {
+    id: 'bootstrap',
+    what: 'The container resolves the async providers and creates every class with a hook; `@OnBootstrap` hooks run in dependency order and open what the classes need: connections, caches, the units loaded so far.',
+    hooks: '@OnBootstrap',
+    fails:
+      'A hook that throws or passes its time limit (10 s by default), a required connection that can not open.',
+  },
+  {
+    id: 'lock',
+    what: 'The registry and the container are locked: no decorator, provider or key is added after it. Every accessor the instances reach is checked, so a missing provider fails here, not at the first call. A task run (`leyyo run`) runs its task here, shuts down and ends.',
+    hooks: '',
+    fails: 'A key nobody provides, a rule a decorator breaks.',
+  },
+  {
+    id: 'ready',
+    what: '`@OnReady` hooks run in dependency order and start the work: servers listen, consumers subscribe. The hub starts last; the last checks run (unions that can be told apart, classes loaded meanwhile).',
+    hooks: '@OnReady',
+    fails: 'A hook that throws or passes its time limit, a server that can not listen.',
+  },
+  {
+    id: 'running',
+    what: 'The service serves; the startup probe of `@leyyo/app-infra` says `UP`. A unit loaded now joins: its classes run their bootstrap and ready hooks.',
+    hooks: '',
+    fails: 'Nothing ends it but `stop()`; `SIGTERM` calls it through `@leyyo/app-infra`.',
+  },
+  {
+    id: 'draining',
+    what: 'The hub stops, then `@OnDrain` hooks stop taking new work and let the running one end, in reverse dependency order. The whole stop, this stage and the next, has `LIFECYCLE_STOP_TIMEOUT_MS` (30 s).',
+    hooks: '@OnDrain',
+    fails: 'Nothing: a hook that fails or hangs is logged, and the others still run.',
+  },
+  {
+    id: 'shutdown',
+    what: '`@OnShutdown` hooks close what is open, in reverse dependency order; the log is flushed last. A lifecycle never starts again: a new process does.',
+    hooks: '@OnShutdown',
+    fails: 'Nothing: a hook that fails or hangs is logged, and the others still run.',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Lifecycle stages',
+    description: `The stages a ${line.label} application goes through from its definition to its stop, what happens in each and what can end it, with the output of running an example.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'stages', text: 'The stages' },
+    { depth: 2, slug: 'each', text: 'What happens in each' },
+    ...STAGES_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label })),
+  ]}
+>
+  <p>
+    An application is started by <code>lifecycle.start()</code> and stopped by
+    <code>lifecycle.stop()</code>; <code>lifecycle.state</code> tells where it is. The hooks of the
+    classes and the guarantees of each stage are on{' '}
+    <a href="/platform/lifecycle/">lifecycle and shutdown</a>; this page is the map.
+  </p>
+
+  <h2 id="stages">The stages</h2>
+  <ol class="ly-flow" aria-label="The stages of a lifecycle, in order">
+    {stages.map((s) => (
+      <li class:list={['ly-stage', s.hooks !== '' && 'has-hooks']}>
+        <code>{s.id}</code>
+        {s.hooks !== '' && <span class="ly-hooks">{s.hooks}</span>}
+      </li>
+    ))}
+  </ol>
+  <p class="ly-failed">
+    A start that fails in <code>config</code>, <code>bootstrap</code>, <code>lock</code> or
+    <code>ready</code> closes what it had opened (a class whose bootstrap hook never ran is not
+    closed) and ends in
+    <code>failed</code>.
+  </p>
+
+  <h2 id="each">What happens in each</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>What happens</th>
+          <th>What ends the start</th>
+        </tr>
+      </thead>
+      <tbody>
+        {stages.map((s) => (
+          <tr>
+            <td>
+              <code>{s.id}</code>
+              {s.hooks !== '' && <div class="ly-hooks">{s.hooks}</div>}
+            </td>
+            <td set:html={s.what.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+            <td set:html={s.fails.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {STAGES_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="stages" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: stage;
+  }
+  .ly-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-7, var(--sl-color-black));
+  }
+  .ly-stage.has-hooks {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-stage:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -1.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-hooks {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-accent-high);
+  }
+  .ly-failed {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

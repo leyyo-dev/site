@@ -1,0 +1,14 @@
+{
+  "outputs": {
+    "stages-run": [
+      {
+        "label": "one application",
+        "code": "[\n  \"before the start: define\",\n  \"@OnBootstrap sees bootstrap\",\n  \"@OnReady sees ready\",\n  \"after the start: running\",\n  \"@OnDrain sees draining\",\n  \"@OnShutdown sees shutdown\",\n  \"after the stop: shutdown\"\n]"
+      },
+      {
+        "label": "a start that fails in bootstrap",
+        "code": "{\n  \"error\": \"LifecycleHookError\",\n  \"state\": \"failed\",\n  \"steps\": [\n    \"Cache: opened\",\n    \"Cache: closed again\"\n  ]\n}"
+      }
+    ]
+  }
+}

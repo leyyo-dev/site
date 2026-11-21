@@ -1,0 +1,48 @@
+---
+/**
+ * The stereotypes and FQNs page: namespaces and FQNs, the role of every class, and the manifest of a
+ * package. The examples are in `src/data/stereotypes.curated.ts`; their outputs are in
+ * `src/data/stereostereotypes.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/stereotypes.generated.json';
+import { STEREOTYPES_SECTIONS } from '../../data/stereotypes.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Stereotypes and FQNs',
+    description: `How ${line.label} names everything a project defines, gives every class its role and writes both into the manifest of a package, with the output of running each example.`,
+  }}
+  headings={STEREOTYPES_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    leyyo knows what a project defines without running it: every definition has a name that lasts
+    (its FQN) and a role (its stereotype), and the build writes both into a manifest. The
+    validators, pipes, errors, environment keys and literals listed on this site come from those
+    manifests. The outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {STEREOTYPES_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="stereotypes" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -31,3 +31,5 @@ src/data/lifecycle.generated.json
 src/data/providers.generated.json
 src/data/hub.generated.json
 src/data/observability.generated.json
+src/data/stereotypes.generated.json
+src/data/stages.generated.json
