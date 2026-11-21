@@ -15,9 +15,12 @@ interface Props {
   readonly outputs: Readonly<Record<string, readonly { label: string; code: string }[]>>;
   /** The page id of `commands/examples.cjs`, for the message when an output is missing. */
   readonly page: string;
+  /** The heading level of the section: 3 on a page split into parts, 2 otherwise. */
+  readonly depth?: 2 | 3;
 }
 
-const { section, outputs, page } = Astro.props;
+const { section, outputs, page, depth = 2 } = Astro.props;
+const Heading = depth === 3 ? 'h3' : 'h2';
 
 /** The output boxes of an example: the run's outputs, or the result written for a quote. */
 const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }[] => {
@@ -32,7 +35,7 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
 ---
 
 <section>
-  <h2 id={section.id}>{section.label}</h2>
+  <Heading id={section.id}>{section.label}</Heading>
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
   {section.examples.map((e) => (
     <article class="ly-xcard" id={e.id}>

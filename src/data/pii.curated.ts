@@ -41,7 +41,15 @@ export interface PiiSink {
   readonly examples: readonly PiiExample[];
   /** The NestJS 12.6 way. */
   readonly nest: string;
+  /**
+   * Who the section is for, on pages split into levels: `beginner` (simple use), `expert`
+   * (production and enterprise use, in detail), `guru` (writing a library, niche work).
+   */
+  readonly level?: SectionLevel;
 }
+
+/** The levels a page may split its sections into, in reading order. */
+export type SectionLevel = 'beginner' | 'expert' | 'guru';
 
 /** The ways a value is marked as personal data, as the matrix of the page lists them. */
 export const PII_MARKS = [

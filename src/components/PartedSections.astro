@@ -1,0 +1,120 @@
+---
+/**
+ * A page split into four parts, top to bottom: "What it is" (the default slot), then the sections
+ * of each level (`level` of a section) under a part of its own. A box at the top says who each part
+ * is for and links to it. A slot named `after-<section id>` is rendered right after that section
+ * (a reference table that belongs to it).
+ */
+import type { PiiSink } from '../data/pii.curated';
+import ExampleSection from './ExampleSection.astro';
+import { LEVEL_PARTS, LEVELS, OVERVIEW_PART } from './parts';
+
+interface Props {
+  readonly sections: readonly PiiSink[];
+  /** The outputs of the page's generated file, by example id. */
+  readonly outputs: Readonly<Record<string, readonly { label: string; code: string }[]>>;
+  /** The page id of `commands/examples.cjs`. */
+  readonly page: string;
+}
+
+const { sections, outputs, page } = Astro.props;
+const parts = LEVELS.map((level) => ({
+  part: LEVEL_PARTS[level],
+  sections: sections.filter((s) => s.level === level),
+})).filter((p) => p.sections.length > 0);
+const afters = new Map<string, string>();
+for (const s of sections) {
+  const name = `after-${s.id}`;
+  if (Astro.slots.has(name)) afters.set(s.id, await Astro.slots.render(name));
+}
+---
+
+<nav class="ly-parts" aria-label="Parts of the page">
+  {[OVERVIEW_PART, ...parts.map((p) => p.part)].map((part, index) => (
+    <a href={`#${part.id}`} class="ly-part-link">
+      <span class="ly-part-no">{index + 1}</span>
+      <span class="ly-part-title">{part.title}</span>
+      <span class="ly-part-reader">{part.reader}</span>
+    </a>
+  ))}
+</nav>
+
+<section class="ly-part">
+  <h2 id={OVERVIEW_PART.id}>
+    <span class="ly-part-no">1</span>
+    {OVERVIEW_PART.title}
+  </h2>
+  <slot />
+</section>
+
+{parts.map((p, index) => (
+  <section class="ly-part">
+    <h2 id={p.part.id}>
+      <span class="ly-part-no">{index + 2}</span>
+      {p.part.title}
+    </h2>
+    <p class="ly-part-lead">{p.part.reader}</p>
+    {p.sections.map((s) => (
+      <>
+        <ExampleSection section={s} outputs={outputs} page={page} depth={3} />
+        {afters.has(s.id) && <Fragment set:html={afters.get(s.id)} />}
+      </>
+    ))}
+  </section>
+))}
+
+<style>
+  .ly-parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .ly-part-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .ly-part-link:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-part-link .ly-part-no {
+    grid-row: span 2;
+  }
+  .ly-part-title {
+    font-weight: 600;
+  }
+  .ly-part-reader {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-part-no {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .ly-part {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--sl-color-gray-5);
+  }
+  .ly-part > h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .ly-part-lead {
+    color: var(--sl-color-gray-2);
+  }
+</style>

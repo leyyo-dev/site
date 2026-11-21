@@ -28,6 +28,16 @@
         "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.shop.PaymentClient\",\n  \"message\": \"charge failed again\",\n  \"error\": {\n    \"name\": \"ServiceUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"The provider did not answer\",\n    \"alreadyLogged\": {\n      \"logger\": \"velo.shop.PaymentClient\",\n      \"count\": 2\n    }\n  }\n}"
       }
     ],
+    "logging-writer": [
+      {
+        "label": "on stdout, as JSON (the leyyo schema)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.shop.RentalService\",\n  \"message\": \"rental booked\",\n  \"fields\": {\n    \"shop\": \"izmir\",\n    \"rentalId\": \"r-1042\",\n    \"hours\": 3\n  }\n}"
+      },
+      {
+        "label": "the same line as text",
+        "code": "\" INFO   velo.shop.RentalService  rental booked  shop=izmir rentalId=r-1042 hours=3\""
+      }
+    ],
     "logging-levels": [
       {
         "label": "the rule of PriceService",
@@ -58,16 +68,60 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.StockService\",\n  \"message\": \"stock low\",\n  \"fields\": {\n    \"round\": \"after\"\n  }\n}"
       }
     ],
-    "logging-text": [
+    "logging-ecs": [
       {
-        "label": "text",
-        "code": "\" INFO   velo.shop.RentalService  rental booked  shop=izmir rentalId=r-1042 hours=3\""
+        "label": "a line of the handler",
+        "code": "{\n  \"log\": {\n    \"level\": \"info\",\n    \"logger\": \"velo.shop.RentalService\"\n  },\n  \"message\": \"booking\",\n  \"ecs\": {\n    \"version\": \"8.11.0\"\n  },\n  \"ctx\": {\n    \"kind\": \"http\",\n    \"fields\": \"{\\\"bikeId\\\":\\\"b-17\\\"}\",\n    \"custom\": \"{\\\"plan\\\":\\\"basic\\\"}\"\n  },\n  \"code\": {\n    \"function\": {\n      \"name\": \"RentalsController.book\"\n    }\n  },\n  \"http\": {\n    \"request\": {\n      \"method\": \"POST\"\n    },\n    \"route\": \"/rentals\"\n  },\n  \"url\": {\n    \"path\": \"/rentals\"\n  },\n  \"user\": {\n    \"id\": \"u-42\"\n  },\n  \"labels\": {\n    \"shop\": \"izmir\"\n  }\n}"
+      },
+      {
+        "label": "a line with an error",
+        "code": "{\n  \"log\": {\n    \"level\": \"warn\",\n    \"logger\": \"velo.shop.RentalService\"\n  },\n  \"message\": \"booking refused\",\n  \"ecs\": {\n    \"version\": \"8.11.0\"\n  },\n  \"error\": {\n    \"type\": \"ConflictError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"stack_trace\": \"ConflictError: Bike b-17 is taken\\n    at …\"\n  },\n  \"ctx\": {\n    \"params\": \"{\\\"bikeId\\\":\\\"b-17\\\"}\",\n    \"kind\": \"http\",\n    \"custom\": \"{\\\"plan\\\":\\\"basic\\\"}\"\n  },\n  \"code\": {\n    \"function\": {\n      \"name\": \"RentalsController.book\"\n    }\n  },\n  \"http\": {\n    \"request\": {\n      \"method\": \"POST\"\n    },\n    \"route\": \"/rentals\"\n  },\n  \"url\": {\n    \"path\": \"/rentals\"\n  },\n  \"user\": {\n    \"id\": \"u-42\"\n  },\n  \"labels\": {\n    \"shop\": \"izmir\"\n  }\n}"
+      }
+    ],
+    "logging-template": [
+      {
+        "label": "dynamic templates",
+        "code": "[\n  {\n    \"labels\": {\n      \"path_match\": \"labels.*\",\n      \"match_mapping_type\": \"string\",\n      \"mapping\": {\n        \"type\": \"keyword\"\n      }\n    }\n  }\n]"
+      },
+      {
+        "label": "a few fields",
+        "code": "{\n  \"log\": {\n    \"properties\": {\n      \"level\": {\n        \"type\": \"keyword\"\n      },\n      \"logger\": {\n        \"type\": \"keyword\"\n      }\n    }\n  },\n  \"message\": {\n    \"type\": \"match_only_text\"\n  },\n  \"error\": {\n    \"properties\": {\n      \"type\": {\n        \"type\": \"keyword\"\n      },\n      \"code\": {\n        \"type\": \"keyword\"\n      },\n      \"message\": {\n        \"type\": \"match_only_text\"\n      },\n      \"stack_trace\": {\n        \"type\": \"text\"\n      }\n    }\n  },\n  \"labels\": {\n    \"dynamic\": true,\n    \"properties\": {}\n  },\n  \"ctxIsDynamic\": false\n}"
+      },
+      {
+        "label": "every field",
+        "code": "{\n  \"@timestamp\": \"date\",\n  \"log.level\": \"keyword\",\n  \"log.logger\": \"keyword\",\n  \"message\": \"match_only_text\",\n  \"ecs.version\": \"keyword\",\n  \"tags\": \"keyword\",\n  \"service.name\": \"keyword\",\n  \"service.version\": \"keyword\",\n  \"service.environment\": \"keyword\",\n  \"cloud.region\": \"keyword\",\n  \"host.hostname\": \"keyword\",\n  \"process.pid\": \"long\",\n  \"process.thread.id\": \"long\",\n  \"process.command\": \"keyword\",\n  \"process.exit.code\": \"long\",\n  \"event.duration\": \"long\",\n  \"event.category\": \"keyword\",\n  \"error.type\": \"keyword\",\n  \"error.code\": \"keyword\",\n  \"error.message\": \"match_only_text\",\n  \"error.stack_trace\": \"text\",\n  \"trace.id\": \"keyword\",\n  \"span.id\": \"keyword\",\n  \"user.id\": \"keyword\",\n  \"organization.id\": \"keyword\",\n  \"ctx.kind\": \"keyword\",\n  \"ctx.correlationId\": \"keyword\",\n  \"ctx.contextId\": \"keyword\",\n  \"ctx.contextPath\": \"keyword\",\n  \"ctx.errorGroup\": \"keyword\",\n  \"ctx.errorWhere\": \"keyword\",\n  \"ctx.alreadyLogged\": \"boolean\",\n  \"ctx.truncated\": \"boolean\",\n  \"ctx.fields\": \"text\",\n  \"ctx.params\": \"text\",\n  \"ctx.custom\": \"text\",\n  \"ctx.causes\": \"text\",\n  \"ctx.errorItems\": \"text\",\n  \"ctx.problems\": \"text\",\n  \"code.function.name\": \"keyword\",\n  \"messaging.system\": \"keyword\",\n  \"messaging.destination.name\": \"keyword\",\n  \"messaging.consumer.group.name\": \"keyword\",\n  \"messaging.message.id\": \"keyword\",\n  \"faas.invocation_id\": \"keyword\",\n  \"faas.coldstart\": \"boolean\",\n  \"http.request.method\": \"keyword\",\n  \"http.route\": \"keyword\",\n  \"url.path\": \"keyword\"\n}"
+      }
+    ],
+    "logging-pressure": [
+      {
+        "label": "after 100 lines",
+        "code": "{\n  \"dropped\": {\n    \"lines\": 90,\n    \"bytes\": 28530\n  }\n}"
+      }
+    ],
+    "logging-stack": [
+      {
+        "label": "shortened",
+        "code": "[\n  \"ConflictError: Bike b-17 is taken\",\n  \"    at RentalService.book (~/rentals/rental.service:42:11)\",\n  \"    at $/#v/catalog/stock:17:5\",\n  \"    at Pipeline.run ($/#_/core/handler/pipeline:88:20)\"\n]"
+      },
+      {
+        "label": "the legend, logged once at the start",
+        "code": "\"~=<working directory>/|/srv/rentals/, $=node_modules, #v=@velo, #_=@leyyo\""
       }
     ],
     "logging-warnings": [
       {
         "label": "warned",
         "code": "[\n  {\n    \"message\": \"MyMailService writes no member of MailService\",\n    \"fix\": \"Write again the @Overridable members of MailService that MyMailService should change, or remove @Overrider(MailService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on MyMailService.\"\n  }\n]"
+      }
+    ],
+    "logging-own-writer": [
+      {
+        "label": "what the store got",
+        "code": "[\n  {\n    \"level\": \"info\",\n    \"logger\": \"velo.shop.RentalService\",\n    \"message\": \"rental closed\",\n    \"fields\": {\n      \"rentalId\": \"r-1042\",\n      \"password\": \"[Redacted]\"\n    }\n  }\n]"
+      },
+      {
+        "label": "the writer",
+        "code": "{\n  \"label\": \"shop-store:store\",\n  \"area\": \"log-writer\",\n  \"writesText\": false\n}"
       }
     ]
   }
