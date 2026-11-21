@@ -1,0 +1,52 @@
+---
+/**
+ * The DTOs page: views per caller, DTOs made from others, and fields a DTO does not declare or the
+ * server sets. The examples are in `src/data/dtos.curated.ts`; their outputs are in
+ * `src/data/dtos.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/dtos.generated.json';
+import { DTOS_SECTIONS } from '../../data/dtos.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'DTOs',
+    description: `How ${line.label} DTOs show a view per caller, are made from one another and treat fields they do not declare, with the output of running each example.`,
+  }}
+  headings={DTOS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A DTO is a class whose fields say their <a href="/platform/types/">types</a> and
+    <a href="/platform/rules/">rules</a>; the same class is the input of a handler, its answer, a
+    message and a document of the API. This page shows how one DTO serves several callers, how DTOs
+    are made from one another and what happens to fields they do not declare. The outputs below come
+    from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {DTOS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="dtos" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, class-validator and class-transformer are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

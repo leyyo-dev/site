@@ -26,3 +26,4 @@ src/data/errors.generated.json
 src/data/literals.generated.json
 src/data/logging.generated.json
 src/data/handlers.generated.json
+src/data/dtos.generated.json

@@ -64,6 +64,7 @@ export default defineConfig({
             { label: 'Decorator utilities', link: '/platform/decorator-utilities/' },
             { label: 'Lazy loading', link: '/platform/lazy-loading/' },
             { label: 'Errors', link: '/platform/errors/' },
+            { label: 'DTOs', link: '/platform/dtos/' },
             { label: 'Types', link: '/platform/types/' },
             { label: 'Literals', link: '/platform/literals/' },
             { label: 'Logging', link: '/platform/logging/' },

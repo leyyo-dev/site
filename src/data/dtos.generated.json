@@ -1,0 +1,46 @@
+{
+  "outputs": {
+    "dtos-views": [
+      {
+        "label": "a rider gets",
+        "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9\n}"
+      },
+      {
+        "label": "the staff gets",
+        "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9,\n  \"kmSinceService\": 412,\n  \"lastRider\": \"ada\"\n}"
+      }
+    ],
+    "dtos-mapped": [
+      {
+        "label": "an update with one field",
+        "code": "{\n  \"read\": {\n    \"email\": \"ADA@velo.example\"\n  },\n  \"logged\": {\n    \"email\": \"A***@velo.example\"\n  }\n}"
+      },
+      {
+        "label": "the rule of name still holds",
+        "code": "[\n  \"$.name\"\n]"
+      },
+      {
+        "label": "a sign-up cannot choose its role",
+        "code": "[\n  \"name\",\n  \"email\"\n]"
+      },
+      {
+        "label": "a field that is not there",
+        "code": "\"leyyo.core.dto.unknown-field\""
+      }
+    ],
+    "dtos-extra": [
+      {
+        "label": "default: dropped, id ignored",
+        "code": "{\n  \"stars\": 5\n}"
+      },
+      {
+        "label": "@Strict: refused",
+        "code": "[\n  \"Expected nothing at $.isVerified, got boolean\"\n]"
+      },
+      {
+        "label": "@AllowExtraProperties: kept",
+        "code": "{\n  \"stars\": 5,\n  \"isVerified\": true\n}"
+      }
+    ]
+  }
+}
