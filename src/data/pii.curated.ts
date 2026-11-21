@@ -50,10 +50,10 @@ export const PII_MARKS = [
 export const PII_MATRIX: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   log: { pii: 'masked', secret: '`***`', keys: '`[Redacted]`', context: 'masked' },
   errors: {
-    pii: 'masked in the log; the client gets no value of a validation error',
-    secret: '`***` in the log',
-    keys: '`[Redacted]` in the log',
-    context: 'masked in the log',
+    pii: 'masked in the log and in the answer; a validation error sends no value',
+    secret: '`***` in the log and in the answer',
+    keys: '`[Redacted]` in the log and in the answer',
+    context: 'masked in the log and in the answer',
   },
   response: { pii: 'sent', secret: 'never sent', keys: 'sent', context: 'not part of it' },
   openapi: {
@@ -157,7 +157,7 @@ logger.warn('Mail bounced', { to: 'liam.brown@mail.example' });`,
     id: 'errors',
     label: 'Errors',
     summary:
-      'An error never echoes the value that broke a rule; its params are masked like the fields of a log line, and values given as `$sensitive` are neither logged nor sent.',
+      'An error never echoes the value that broke a rule; its params are masked like the fields of a log line, in the log and in the answer alike, and values given as `$sensitive` are neither logged nor sent.',
     examples: [
       {
         id: 'error-validation',
@@ -179,9 +179,9 @@ try {
       },
       {
         id: 'error-params',
-        title: 'Params masked in the log, sensitive values left out',
+        title: 'Params masked in the log and in the answer',
         intro:
-          'A DTO in the params of an error is masked in the log line; `$sensitive` keeps a value for the code that catches the error, never for a log or an answer.',
+          'A DTO in the params of an error is masked in the log line and in the answer the same way; `$sensitive` keeps a value for the code that catches the error, never for a log or an answer.',
         kind: 'run',
         code: `import { BaseError, Field, Pii, logger, parseInput } from '@leyyo/core';
 

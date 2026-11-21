@@ -27,7 +27,7 @@
     "error-params": [
       {
         "label": "the answer",
-        "code": "{\n  \"name\": \"SignUpRefusedError\",\n  \"message\": \"The sign-up was refused\",\n  \"params\": {\n    \"applicant\": {\n      \"email\": \"noah@mail.example\"\n    }\n  }\n}"
+        "code": "{\n  \"name\": \"SignUpRefusedError\",\n  \"message\": \"The sign-up was refused\",\n  \"params\": {\n    \"applicant\": {\n      \"email\": \"n***@mail.example\"\n    }\n  }\n}"
       },
       {
         "label": "error.sensitive, for the code only",
