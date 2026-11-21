@@ -2561,4 +2561,66 @@ export class OrderController {
         'The return type is the contract: checked, stripped, documented in OpenAPI and cast by the remote.',
     },
   },
+  {
+    // Card 39 of common-mono docs/site-home.md; drawn 2026-11-21 from the dry run of the Velo
+    // rentals fixture of leyyo/cli-mono (convert.test.ts [18.1.11]). NestJS has no counterpart: its
+    // side is the service the tool reads.
+    id: 'convert-nest',
+    title: 'Leave NestJS with a tool',
+    situation: 'A NestJS service of Velo, read by a codemod before anything is changed.',
+    tags: ['portability'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'rentals.controller.ts',
+          lang: 'ts',
+          code: `@ApiTags('rentals')
+@Controller('rentals')
+export class RentalsController {
+  constructor(private readonly rentals: RentalsService) {}
+
+  @Post()
+  @HttpCode(201)
+  @UseGuards(BranchGuard)
+  book(@Body() dto: CreateRentalDto, @Headers('branch-code') branch: string): void {
+    this.rentals.book(dto);
+  }
+
+  @Patch(':id')
+  change(@Param('id') id: string, @Body() dto: UpdateRentalDto, @Req() req: unknown): string {
+    return \`\${id} \${String(dto.days)} \${String(req)}\`;
+  }
+}`,
+        },
+      ],
+      result: 'Leaving NestJS is work by hand: modules, guards, DTOs and tests move one by one.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'terminal',
+          lang: 'bash',
+          code: 'leyyo convert nest --dry-run',
+        },
+        {
+          file: 'report',
+          lang: 'text',
+          code: sampleTool.code('cli#5'),
+          sample: { id: 'cli#5', covers: [] },
+        },
+        {
+          file: 'leyyo-convert.md',
+          lang: 'markdown',
+          code: sampleTool.code('cli#6'),
+          sample: { id: 'cli#6', covers: [] },
+        },
+      ],
+      result:
+        'A report before any change; what it cannot convert stays in a marked region with its fix, never skipped.',
+    },
+  },
 ];
