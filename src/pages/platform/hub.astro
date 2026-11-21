@@ -1,0 +1,48 @@
+---
+/**
+ * The hub page: a running service changed from the central application on every pod, and the
+ * signatures that keep anyone else from doing it. The examples are in `src/data/hub.curated.ts`;
+ * their outputs are in `src/data/hub.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/hub.generated.json';
+import { HUB_SECTIONS } from '../../data/hub.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'The hub',
+    description: `How the central application changes a running ${line.label} service on every pod, and how signatures keep anyone else from doing it, with the output of running the example.`,
+  }}
+  headings={HUB_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Log levels, config values, the errors to watch, a paused queue: some things must change on a
+    running service, on every pod at once, without a deploy. The hub carries them from a central
+    application, area by area, each off until the service turns it on. The output below comes from
+    running the example against the packages with <code>npm run examples:generate</code>; the
+    transport is the in-memory one of the test kit, standing for the broker the hub runs on.
+  </p>
+
+  {HUB_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="hub" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

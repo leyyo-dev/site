@@ -1,0 +1,18 @@
+{
+  "outputs": {
+    "hub-change": [
+      {
+        "label": "what the service declared",
+        "code": "[\n  \"logger.declared\"\n]"
+      },
+      {
+        "label": "six messages",
+        "code": "{\n  \"unsigned\": \"dropped: unsigned\",\n  \"changed after signing\": \"dropped: bad-signature\",\n  \"signed for another channel\": \"dropped (its reason was logged a moment ago: one line a minute per reason)\",\n  \"signed with another key\": \"dropped: unknown-key\",\n  \"signed\": \"applied: PriceService is debug\",\n  \"the same again\": \"dropped: replayed\"\n}"
+      },
+      {
+        "label": "written before it applied",
+        "code": "[\n  {\n    \"logger\": \"leyyo.audit.hub\",\n    \"level\": \"warn\",\n    \"message\": \"log levels change from the hub\",\n    \"reason\": \"ticket 4711\"\n  },\n  {\n    \"logger\": \"leyyo.audit.LogLevels\",\n    \"level\": \"warn\",\n    \"message\": \"log levels changed\",\n    \"reason\": \"ticket 4711\"\n  }\n]"
+      }
+    ]
+  }
+}

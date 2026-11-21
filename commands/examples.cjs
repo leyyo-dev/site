@@ -47,6 +47,7 @@ const PAGES = {
   dtos: { curated: 'dtos.curated.ts', sections: 'DTOS_SECTIONS', noun: 'DTOs' },
   lifecycle: { curated: 'lifecycle.curated.ts', sections: 'LIFECYCLE_SECTIONS', noun: 'lifecycle' },
   providers: { curated: 'providers.curated.ts', sections: 'PROVIDERS_SECTIONS', noun: 'providers' },
+  hub: { curated: 'hub.curated.ts', sections: 'HUB_SECTIONS', noun: 'hub' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
