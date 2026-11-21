@@ -48,6 +48,7 @@ const PAGES = {
   lifecycle: { curated: 'lifecycle.curated.ts', sections: 'LIFECYCLE_SECTIONS', noun: 'lifecycle' },
   providers: { curated: 'providers.curated.ts', sections: 'PROVIDERS_SECTIONS', noun: 'providers' },
   hub: { curated: 'hub.curated.ts', sections: 'HUB_SECTIONS', noun: 'hub' },
+  observability: { curated: 'observability.curated.ts', sections: 'OBSERVABILITY_SECTIONS', noun: 'observability' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

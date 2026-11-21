@@ -53,10 +53,16 @@ function linkPackages(map, prefix) {
   for (const [name, folder] of map) fs.symlinkSync(folder, path.join(dir, 'node_modules', name));
   const anchor = pathToFileURL(path.join(dir, 'anchor.mjs')).href;
   const graphql = pathToFileURL(GRAPHQL).href;
+  // OpenTelemetry from the folder of @leyyo/app-otel, so an example gets the copy the package uses.
+  const otelFolder = map.get('@leyyo/app-otel');
+  const otel = otelFolder === undefined ? undefined : pathToFileURL(path.join(otelFolder, 'package.json')).href;
   registerHooks({
     resolve(specifier, context, next) {
       if (specifier.startsWith('@leyyo/')) return next(specifier, { ...context, parentURL: anchor });
       if (specifier === 'graphql') return next(specifier, { ...context, parentURL: graphql });
+      if (otel !== undefined && specifier.startsWith('@opentelemetry/')) {
+        return next(specifier, { ...context, parentURL: otel });
+      }
       return next(specifier, context);
     },
   });

@@ -1,0 +1,26 @@
+{
+  "outputs": {
+    "observability-health": [
+      {
+        "label": "/infra/live",
+        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"status\": \"UP\"\n  }\n}"
+      },
+      {
+        "label": "/infra/ready",
+        "code": "{\n  \"status\": 200,\n  \"service\": \"DEGRADED\",\n  \"components\": {\n    \"sql-rentals\": {\n      \"status\": \"UP\",\n      \"critical\": true\n    },\n    \"mail\": {\n      \"status\": \"DOWN\",\n      \"critical\": false\n    }\n  }\n}"
+      }
+    ],
+    "observability-metrics": [
+      {
+        "label": "/infra/metrics",
+        "code": "[\n  \"rentals_booked_total{kind=\\\"cargo\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\",\n  \"http_server_requests_total{method=\\\"POST\\\",route=\\\"/rentals\\\",status=\\\"204\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\"\n]"
+      }
+    ],
+    "observability-traces": [
+      {
+        "label": "the spans",
+        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true,\n    \"status\": \"ok\",\n    \"route\": \"/rentals\"\n  },\n  {\n    \"name\": \"POST /rentals/close\",\n    \"isOnTheCallersTrace\": false,\n    \"status\": \"ok\",\n    \"route\": \"/rentals/close\",\n    \"errorType\": \"NotFoundError\"\n  }\n]"
+      }
+    ]
+  }
+}

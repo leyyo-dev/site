@@ -1,0 +1,54 @@
+---
+/**
+ * The health, metrics and traces page: the probes and readiness report of @leyyo/app-infra, a
+ * metric of your own on the Prometheus endpoint, and the spans of @leyyo/app-otel. The examples are
+ * in `src/data/observability.curated.ts`; their outputs are in
+ * `src/data/observability.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/observability.generated.json';
+import { OBSERVABILITY_SECTIONS } from '../../data/observability.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Health, metrics and traces',
+    description: `The probes, the readiness report, the metrics and the traces of a ${line.label} service, with the output of running each example.`,
+  }}
+  headings={OBSERVABILITY_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    What Kubernetes, Prometheus and a tracing backend ask of a service comes with two packages:
+    <code>@leyyo/app-infra</code> for the probes, the readiness report and the metrics,
+    <code>@leyyo/app-otel</code> for the traces. The packages of the data sources plug into them
+    through the core, so a driver checks and measures itself without depending on either. The
+    outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>; the spans stay in memory instead of going to a
+    Collector.
+  </p>
+
+  {OBSERVABILITY_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="observability" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, Terminus, prom-client and OpenTelemetry are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

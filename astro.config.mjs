@@ -72,6 +72,7 @@ export default defineConfig({
             { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
             { label: 'Providers and connections', link: '/platform/providers/' },
             { label: 'The hub', link: '/platform/hub/' },
+            { label: 'Health, metrics and traces', link: '/platform/observability/' },
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },
