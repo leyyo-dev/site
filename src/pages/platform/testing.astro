@@ -1,42 +1,124 @@
 ---
 /**
- * The testing page: the test kit of leyyo/test-mono, model factories and the Velo dictionary. The
- * examples are in `src/data/testing.curated.ts`; their outputs are in
- * `src/data/testing.generated.json`.
+ * The testing page, in four parts: what it is (the pieces of the kit and the conventions of a
+ * test), getting started (an application for a test, model factories), in production (settings,
+ * context and logs of a call, a fake server, the resets, a test file, Velo) and extending (the
+ * shared suites of a package). The examples are in `src/data/testing.curated.ts`; their outputs
+ * are in `src/data/testing.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/testing.generated.json';
 import { TESTING_SECTIONS } from '../../data/testing.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The pieces of testing, and where each lives. */
+const PIECES = [
+  {
+    name: '`testKit`',
+    from: '@leyyo/test',
+    does: 'an application for a test, calls with and without HTTP, a fake server, temp folders, failures by class',
+  },
+  {
+    name: '`defineFactory`',
+    from: '@leyyo/test',
+    does: 'records with fake values and states, saved in one call',
+  },
+  {
+    name: '`vitestKit`',
+    from: '@leyyo/test/vitest',
+    does: 'the application per file or per test, mocks of a class, helpers closed after the test',
+  },
+  {
+    name: 'Shared suites',
+    from: '@leyyo/test/vitest, @leyyo/http/testing, @leyyo/server/testing',
+    does: 'the contract a driver or a provider keeps, run in its own tests',
+  },
+  {
+    name: '`testTool`, `testMatch`',
+    from: '@leyyo/core/testing',
+    does: 'a config source, a recording hub transport, the recorder of health and metrics, partial matches',
+  },
+  {
+    name: 'Velo',
+    from: '@leyyo/test-velo',
+    does: 'one made-up bicycle shop for every test and sample',
+  },
+];
+
+/** How a test of the platform is written. */
+const CONVENTIONS = [
+  'Vitest runs it; `test`, never `it`; assertions of `node:assert` (and `testMatch`), never `expect`.',
+  'Every suite and test is numbered: `[file.suite]` and `[file.suite.case]`; a number is never reused.',
+  'A failure is checked by its class (`testKit.assertFailure(result, NotFoundError)`), never by a message or a code.',
+  'Config comes only from the test (`config`), never from the environment of the machine.',
+  'A method only tests may call starts with `$test` (`$testReset`); code never calls one.',
+  'Every state goes back after the test: `app.stop()` runs the resets of every package.',
+];
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Testing',
-    description: `How ${line.label} services are tested: an application started for a test, endpoints called through the whole pipeline, model factories and the Velo dictionary, with the output of running each example.`,
+    description: `How a ${line.label} service is tested: an application for a test, model factories, settings and context of a call, a fake server for a client, the resets, a test file, Velo, and the shared suites of a package.`,
   }}
-  headings={TESTING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(TESTING_SECTIONS)}
 >
   <p>
-    A test starts the application the way production does and calls it the way a client does, with
-    its own config and the providers it replaces; nothing of one test is left for the next. The test
-    kit is <code>@leyyo/test</code> (with <code>@leyyo/test/vitest</code> for Vitest), the shared
-    data <code>@leyyo/test-velo</code>. The outputs below come from running each example against the
-    packages with <code>npm run examples:generate</code>.
+    The test kit starts the application as production does, with what the test gives it. The outputs
+    come from running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  {TESTING_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="testing" />
-  ))}
+  <PartedSections sections={TESTING_SECTIONS} outputs={outputs} page="testing">
+    <p>
+      A test of a service runs the service: the same container, the same pipeline of middleware,
+      input and output, the same error answers, with the config the test gives and the providers it
+      replaces. What would reach the outside (a database, another service, a payment provider) is
+      replaced by a memory driver, a fake or a server on a local port, never by mocking the code
+      under test.
+    </p>
+
+    <h3 id="the-pieces">The pieces</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>From</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PIECES.map((p) => (
+            <tr>
+              <td>{inline(p.name).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>
+                <code>{p.from}</code>
+              </td>
+              <td>{p.does}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-conventions">How a test is written</h3>
+    <ul>
+      {CONVENTIONS.map((c) => (
+        <li>{inline(c).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</li>
+      ))}
+    </ul>
+  </PartedSections>
 
   <p class="ly-note">
-    NestJS, Vitest and Laravel are projects of their own authors; leyyo is not affiliated with them.
-    Everything of Velo is made up but its cities.
+    NestJS, Vitest and Jest are projects of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>
@@ -49,5 +131,12 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   .ly-note {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

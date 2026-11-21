@@ -487,6 +487,17 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/types/#generics',
     about: 'the types of the fields',
   },
+  { a: '/platform/testing/#calls', b: '/platform/logging/#masked', about: 'what a log line masks' },
+  {
+    a: '/platform/testing/#fake-server',
+    b: '/http/remote/#third-party',
+    about: 'a client of a third party',
+  },
+  {
+    a: '/platform/testing/#shared-suites',
+    b: '/http/remote/#own-provider',
+    about: 'the shared tests of a provider',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

@@ -1,5 +1,5 @@
 /**
- * The testing page (`/platform/testing/`): the test kit of leyyo/test-mono (an application for a
+ * The testing page (`/platform/testing/`), in four parts: the test kit of leyyo/test-mono (an application for a
  * test, a provider replaced, endpoints called through the whole pipeline with or without HTTP,
  * failures checked by their class), model factories, and the Velo dictionary every sample draws
  * from. Each example's code is shown as it is written here and run as it is by
@@ -14,6 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TESTING_SECTIONS: readonly PiiSink[] = [
   {
     id: 'app',
+    level: 'beginner',
     label: 'An application for a test',
     summary:
       '`testKit.app` builds and starts the application as production would, with the config given to the test (the only source: no environment variable leaks in) and the providers it replaces. `call(Controller, method, input)` runs an endpoint through the whole pipeline, middleware and input and output included, without a server; `inject` sends a request to the in-memory HTTP server. A call never throws: its result is checked, and `testKit.assertFailure` checks a failure by its class and params, the way a client tells errors apart. `stop()` puts every state of every package back.',
@@ -91,6 +92,7 @@ await app.stop();`,
   },
   {
     id: 'factories',
+    level: 'beginner',
     label: 'Model factories',
     summary:
       'A factory builds valid records with fake values: one, or `count(n)`, with states (`paid`, `trashed`) applied in order and overrides that win last, an object or a function of the built record. `create()` saves them through `persist` in one call. The sequence starts at 1 again with the resets of a test, so a run gives the same records every time.',
@@ -129,7 +131,175 @@ out('saved through persist', saved.map((r) => \`\${r.id} \${r.status}\`));`,
     nest: 'Nothing built in: fixtures written by hand, or a factory library of your own.',
   },
   {
+    id: 'calls',
+    level: 'expert',
+    label: 'Settings, context values and the logs of a call',
+    summary:
+      'A test sets what the call depends on and reads what it left behind. `settings` of `testKit.app` are loaded like a settings server, so a value the section’s rules refuse stops the start, as it would in production. `call(..., { values })` runs the call with context fields set (a tenant, a user), as the middleware would have set them. The lines the application wrote are in `app.logs`, masked as the writers get them, so a test checks that a warning was logged, or that a password never was.',
+    examples: [
+      {
+        id: 'testing-calls',
+        title: 'A shop whose late fee depends on its settings and its tenant',
+        intro:
+          'The fee comes from settings, the tenant from the context; the service logs every fee it charges, with a card number that must never be written.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineAslRules, Field, Input, logger, Settings, settings } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+@Settings('velo.shop.FeeSettings')
+class FeeSettings {
+  @Field('leyyo.core.Integer') lateFeeEur = 5;
+}
+const shopCtx = defineAslRules<{ tenantId: string }>('velo.shop.FeeCtx', { tenantId: 'leyyo.core.PlainText' });
+
+class LateDto {
+  @Field('leyyo.core.Integer') minutes!: number;
+}
+@Controller({ path: '/fees' })
+@Public()
+class FeeController {
+  @Post('/late')
+  @Input(LateDto)
+  charge(input: LateDto) {
+    const fee = input.minutes > 15 ? settings.get(FeeSettings).lateFeeEur : 0;
+    logger.named('velo.shop.FeeService').info('late fee', { tenant: shopCtx.tenantId, fee, card: '4111 1111 1111 1111' });
+    return { fee };
+  }
+}
+
+const app = await testKit.app({
+  classes: [FeeController, HttpServerHost],
+  config: { LOG_PII_KEYS: 'card' }, // as the deploy sets it
+  settings: { 'velo.shop.FeeSettings': { lateFeeEur: 7 } },
+});
+const result = await app.call(FeeController, 'charge', { minutes: 40 }, { values: [[shopCtx.tokens.tenantId, 'izmir']] });
+out('the call', { ok: result.ok, body: result.ok ? result.body : undefined });
+out(
+  'what it logged',
+  app.logs.filter((l) => l.logger === 'velo.shop.FeeService').map((l) => ({ message: l.message, fields: l.fields })),
+);
+await app.stop();`,
+      },
+    ],
+    nest: 'Settings and context are code of your own in each test; the logs go to the console unless the logger is replaced with a spy.',
+  },
+  {
+    id: 'fake-server',
+    level: 'expert',
+    label: 'A fake server for a client under test',
+    summary:
+      'A client of a third party (a payment provider, an LLM) is tested against a real HTTP server on `127.0.0.1` and a free port, `testKit.httpServer(handler)`: every request is kept in `server.requests` (method, path, query, headers, the body parsed), and the handler answers as the third party would, including its failures. The client goes through its real provider and its real network code, so a header it forgot or a body it encodes wrongly is caught, which a mock of the client would hide.',
+    examples: [
+      {
+        id: 'testing-fake-server',
+        title: 'The payment provider, played by a fake server',
+        intro:
+          'The client under test sends a charge; the fake answers the first one and refuses the second.',
+        kind: 'run',
+        logs: false,
+        code: `import { HttpClient } from '@leyyo/http';
+import { FetchProvider } from '@leyyo/http-fetch';
+import { testKit } from '@leyyo/test';
+
+FetchProvider.create().client({ timeoutMs: 2000 }).attach(); // the provider the service uses
+
+let charges = 0;
+const server = await testKit.httpServer((request) => {
+  if (request.path !== '/v1/charges') return { status: 404 };
+  charges++;
+  return charges === 1 ? { status: 201, body: { id: 'ch_1', status: 'paid' } } : { status: 402, body: { name: 'CardDeclinedError', message: 'Card declined', params: {} } };
+});
+
+const payments = new HttpClient({ baseUrl: server.url, shouldSendCorrelationId: false, basicAuth: { user: 'sk_test', password: '' } });
+const first = await payments.post('/v1/charges', { amount: 2700, currency: 'eur' });
+let refused = '';
+try {
+  await payments.post('/v1/charges', { amount: 2700, currency: 'eur' });
+} catch (e) {
+  refused = (e as Error).name;
+}
+out('the client saw', { first: first.body, second: refused });
+out('the server got', server.requests.map((r) => ({ method: r.method, path: r.path, body: r.body, hasAuthorization: r.headers['authorization']?.startsWith('Basic ') === true })));
+await server.close();`,
+      },
+    ],
+    nest: 'nock or msw intercept the requests inside the process; a real server on a port is a library of your own.',
+  },
+  {
+    id: 'resets',
+    level: 'expert',
+    label: 'Every state back, after every test',
+    summary:
+      'A test never leaves a state for the next one: `app.stop()` (and `testKit.reset()`) runs every reset registered in `testResets`, the last registered first, so a package resets before the packages it builds on. Each package registers the resets of its own process-wide states (a pool, a cache, a registry) when it loads; a state missing there leaks into the next test, so the fix is in the package, never in the test. A failing reset does not stop the others; their failures come together at the end.',
+    examples: [
+      {
+        id: 'testing-resets',
+        title: 'A module-level cache of the shop, reset with the rest',
+        intro: 'The application registers its own state the way the packages do.',
+        kind: 'run',
+        logs: false,
+        code: `import { testResets } from '@leyyo/core';
+import { testKit } from '@leyyo/test';
+
+// prices.cache.ts of the application
+const priceCache = new Map<string, number>();
+testResets.register('velo.shop.priceCache', () => priceCache.clear());
+
+const app = await testKit.app({ classes: [] });
+priceCache.set('b-17', 9);
+out('during the test', { cached: priceCache.size });
+await app.stop();
+out('after stop()', { cached: priceCache.size });
+out('some of the resets of this process', { count: testResets.names.length, first: testResets.names.slice(0, 5) });`,
+      },
+    ],
+    nest: '`afterEach` with the cleanups of each test written by hand; a state a library keeps is its own business.',
+  },
+  {
+    id: 'vitest',
+    level: 'expert',
+    label: 'A test file, as the platform writes them',
+    summary:
+      "Tests run on Vitest, but the kit is not tied to it: `testKit` and its assertions throw the `AssertionError` of `node:assert`, so they work under any runner. `@leyyo/test/vitest` adds what Vitest makes easy: `useTestApp` starts the application before the file (or before every test with `per: 'test'`) and stops it after, `mockOf(Class)` makes every method a `vi.fn()`. The tests of the platform are numbered (`[1.1.1]`), use `test` and `node:assert`, never `it` or `expect`, and assert errors by their class.",
+    examples: [
+      {
+        id: 'testing-vitest',
+        title: 'orders.test.ts',
+        intro: 'The application once per file; the repository a mock.',
+        kind: 'code',
+        source: 'test-mono/workspaces/base/README.md',
+        result:
+          '[1.1] orders › [1.1.1] a missing order is a 404 › passed; the application started once for the file and stopped after it, every state reset',
+        code: `import { describe, test } from 'vitest';
+import { NotFoundError } from '@leyyo/core';
+import { testKit } from '@leyyo/test';
+import { vitestKit } from '@leyyo/test/vitest';
+
+describe('[1.1] orders', () => {
+  const repo = vitestKit.mockOf(OrderRepo);
+  const app = vitestKit.useTestApp({
+    config: { ORDERS_CURRENCY: 'TRY' },
+    overrides: [{ key: OrderRepo, provider: { useValue: repo } }],
+  });
+
+  test('[1.1.1] a missing order is a 404', async () => {
+    repo.find.mockReturnValue(undefined);
+    const result = await app().call(OrderController, 'get', { id: 'x' });
+    testKit.assertFailure(result, NotFoundError, { entity: 'order' });
+    testKit.assertFailure(await app().inject({ method: 'GET', path: '/orders/x' }), NotFoundError);
+  });
+});`,
+      },
+    ],
+    nest: '`Test.createTestingModule` in a `beforeEach` per file, Jest by default; `close()` of the module, and the rest of the cleanup by hand.',
+  },
+  {
     id: 'velo',
+    level: 'expert',
     label: 'Velo: one made-up world for every sample',
     summary:
       'Velo is a made-up bicycle shop chain: cities, branches, people, brands, models, colours, reviews, test cards, and seeded factories over them, so tests, samples and these pages draw the same data from one place. Every company, brand, person, street, phone number and IBAN is made up; only the cities are real, chosen for what they test (scripts, time zones, letters). The FQNs of its types are fixed, so a sample and a test name the same `velo.catalog.Bike`.',
@@ -150,5 +320,48 @@ out('ascii', ['Yıldırım', 'Weißenborn', 'Øvrebø'].map((n) => veloText.asci
       },
     ],
     nest: 'Each test makes up its own names and values; the docs, the samples and the tests do not share them.',
+  },
+  {
+    id: 'shared-suites',
+    level: 'guru',
+    label: 'The shared suites of a package',
+    summary:
+      'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source), `httpClientSuite` of `@leyyo/http/testing`, `serverSuite` of `@leyyo/server/testing`, and `guardSuite` (one copy of the package per process). The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
+    examples: [
+      {
+        id: 'testing-shared-suites',
+        title: 'A graph database driver, tested like every other',
+        intro: 'Nine sections of the data source contract, and the guard.',
+        kind: 'code',
+        source: 'test-mono/workspaces/base/README.md',
+        result:
+          '[9.1] to [9.9]: the pool, the setup, the host, who attaches, optional connections, health checks, hooks and metrics, all against the fake driver; [2.1] one copy of @leyyo/graphdb-neo4j per process',
+        code: `import { connections } from '@leyyo/core';
+import { dataSourceContractSuite, guardSuite } from '@leyyo/test/vitest';
+
+dataSourceContractSuite(9, {
+  area: 'graphdb',
+  tech: 'fake',
+  pool: graphs,
+  setup: (name) => FakeDatabase.create(name).configure({ url: 'fake://' }),
+  bare: (name) => FakeDatabase.create(name),
+  host: () => new GraphHost(),
+  operate: (db) => db.execute('RETURN 1'),
+  unavailable: GraphUnavailableError,
+  failOpen: (db, isFailing) => {
+    db.failOpen = isFailing ? fakeLibraryError('unavailable', 'refused') : undefined;
+  },
+  inject: (name) => InjectGraph(name),
+  infra: true,
+  reset: () => {
+    connections.$testReset();
+    graphdbMetrics.$testReset();
+  },
+});
+
+guardSuite(2, '@leyyo/graphdb-neo4j', () => import('@leyyo/graphdb-neo4j'));`,
+      },
+    ],
+    nest: 'Nothing shared: each adapter of a library is tested by its own tests, if at all.',
   },
 ];

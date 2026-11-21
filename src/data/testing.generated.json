@@ -32,6 +32,40 @@
         "code": "[\n  \"r-5 paid\",\n  \"r-6 paid\",\n  \"r-7 paid\"\n]"
       }
     ],
+    "testing-calls": [
+      {
+        "label": "the call",
+        "code": "{\n  \"ok\": true,\n  \"body\": {\n    \"fee\": 7\n  }\n}"
+      },
+      {
+        "label": "what it logged",
+        "code": "[\n  {\n    \"message\": \"late fee\",\n    \"fields\": {\n      \"tenant\": \"izmir\",\n      \"fee\": 7,\n      \"card\": \"[Redacted]\"\n    }\n  }\n]"
+      }
+    ],
+    "testing-fake-server": [
+      {
+        "label": "the client saw",
+        "code": "{\n  \"first\": {\n    \"id\": \"ch_1\",\n    \"status\": \"paid\"\n  },\n  \"second\": \"PaymentRequiredError\"\n}"
+      },
+      {
+        "label": "the server got",
+        "code": "[\n  {\n    \"method\": \"POST\",\n    \"path\": \"/v1/charges\",\n    \"body\": {\n      \"amount\": 2700,\n      \"currency\": \"eur\"\n    },\n    \"hasAuthorization\": true\n  },\n  {\n    \"method\": \"POST\",\n    \"path\": \"/v1/charges\",\n    \"body\": {\n      \"amount\": 2700,\n      \"currency\": \"eur\"\n    },\n    \"hasAuthorization\": true\n  }\n]"
+      }
+    ],
+    "testing-resets": [
+      {
+        "label": "during the test",
+        "code": "{\n  \"cached\": 1\n}"
+      },
+      {
+        "label": "after stop()",
+        "code": "{\n  \"cached\": 0\n}"
+      },
+      {
+        "label": "some of the resets of this process",
+        "code": "{\n  \"count\": 44,\n  \"first\": [\n    \"leyyo.core.messaging-hook-tool\",\n    \"leyyo.core.hub\",\n    \"leyyo.core.messaging-command-tool\",\n    \"leyyo.core.call-endpoint-tool\",\n    \"leyyo.core.setup\"\n  ]\n}"
+      }
+    ],
     "testing-velo": [
       {
         "label": "a paid order",
