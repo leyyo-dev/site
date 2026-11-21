@@ -1,0 +1,50 @@
+---
+/**
+ * The logging page: a named logger and its lines, what a line never carries, levels per logger
+ * while running, the text form of a line and silenced developer warnings. The examples are in
+ * `src/data/logging.curated.ts`; their outputs are in `src/data/logging.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/logging.generated.json';
+import { LOGGING_SECTIONS } from '../../data/logging.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Logging',
+    description: `How ${line.label} services log: named loggers, fields, masking, levels per class while running and the writers, with the lines the examples wrote.`,
+  }}
+  headings={LOGGING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Every package and every application logs through one logger of the process. A line is masked,
+    limited and tied to its call before a writer sees it, so what reaches the log store is the same
+    whatever writer or schema is attached. The boxes below are the lines the examples wrote, run
+    against the packages with <code>npm run examples:generate</code>; the time of a line and the
+    call it ran in are left out.
+  </p>
+
+  {LOGGING_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="logging" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and pino are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

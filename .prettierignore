@@ -24,3 +24,4 @@ src/data/settings.generated.json
 src/data/security.generated.json
 src/data/errors.generated.json
 src/data/literals.generated.json
+src/data/logging.generated.json

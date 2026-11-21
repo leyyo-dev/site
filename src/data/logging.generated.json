@@ -1,0 +1,74 @@
+{
+  "outputs": {
+    "logging-lines": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.shop.RentalService\",\n  \"message\": \"rental booked\",\n  \"fields\": {\n    \"shop\": \"izmir\",\n    \"rentalId\": \"r-1042\",\n    \"bikeId\": \"b-17\",\n    \"hours\": 3\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.RentalService\",\n  \"message\": \"price overridden\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"shop\": \"izmir\",\n    \"rentalId\": \"r-1042\",\n    \"by\": \"desk-1\"\n  }\n}"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.shop.RentalService\",\n  \"message\": \"rental not closed\",\n  \"fields\": {\n    \"shop\": \"izmir\",\n    \"rentalId\": \"r-9\"\n  },\n  \"error\": {\n    \"name\": \"NotFoundError\",\n    \"message\": \"No rental r-9\"\n  }\n}"
+      }
+    ],
+    "logging-masked": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.shop.PaymentClient\",\n  \"message\": \"calling the provider\",\n  \"fields\": {\n    \"url\": \"https://pay.example/charge\",\n    \"headers\": {\n      \"authorization\": \"[Redacted]\"\n    },\n    \"account\": {\n      \"user\": \"velo-shop\",\n      \"password\": \"[Redacted]\",\n      \"apiToken\": \"[Redacted]\",\n      \"tokenCount\": 2\n    },\n    \"proxy\": \"[Redacted]\",\n    \"note\": \"retried with Basic [Redacted] on the Basic plan\"\n  }\n}"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.shop.PaymentClient\",\n  \"message\": \"charge failed\",\n  \"error\": {\n    \"name\": \"ServiceUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"The provider did not answer\",\n    \"params\": {\n      \"provider\": \"kestrel-pay\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.shop.PaymentClient\",\n  \"message\": \"charge failed again\",\n  \"error\": {\n    \"name\": \"ServiceUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"The provider did not answer\",\n    \"alreadyLogged\": {\n      \"logger\": \"velo.shop.PaymentClient\",\n      \"count\": 2\n    }\n  }\n}"
+      }
+    ],
+    "logging-levels": [
+      {
+        "label": "the rule of PriceService",
+        "code": "{\n  \"level\": \"debug\",\n  \"matchedBy\": \"velo.shop.PriceService\",\n  \"source\": \"ota\"\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.PriceService\",\n  \"message\": \"price missing\",\n  \"fields\": {\n    \"round\": \"before\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.StockService\",\n  \"message\": \"stock low\",\n  \"fields\": {\n    \"round\": \"before\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.LogLevels\",\n  \"message\": \"log levels changed\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"source\": \"ota\",\n    \"actor\": \"ops\",\n    \"reason\": \"ticket 4711\",\n    \"changes\": {\n      \"velo.shop.PriceService\": \"debug\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (debug)",
+        "code": "{\n  \"level\": \"debug\",\n  \"logger\": \"velo.shop.PriceService\",\n  \"message\": \"price table read\",\n  \"fields\": {\n    \"round\": \"after\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.PriceService\",\n  \"message\": \"price missing\",\n  \"fields\": {\n    \"round\": \"after\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.shop.StockService\",\n  \"message\": \"stock low\",\n  \"fields\": {\n    \"round\": \"after\"\n  }\n}"
+      }
+    ],
+    "logging-text": [
+      {
+        "label": "text",
+        "code": "\" INFO   velo.shop.RentalService  rental booked  shop=izmir rentalId=r-1042 hours=3\""
+      }
+    ],
+    "logging-warnings": [
+      {
+        "label": "warned",
+        "code": "[\n  {\n    \"message\": \"MyMailService writes no member of MailService\",\n    \"fix\": \"Write again the @Overridable members of MailService that MyMailService should change, or remove @Overrider(MailService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on MyMailService.\"\n  }\n]"
+      }
+    ]
+  }
+}

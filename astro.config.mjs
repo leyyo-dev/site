@@ -66,6 +66,7 @@ export default defineConfig({
             { label: 'Errors', link: '/platform/errors/' },
             { label: 'Types', link: '/platform/types/' },
             { label: 'Literals', link: '/platform/literals/' },
+            { label: 'Logging', link: '/platform/logging/' },
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },

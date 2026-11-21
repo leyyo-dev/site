@@ -42,6 +42,7 @@ const PAGES = {
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security' },
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
   literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
+  logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
@@ -116,7 +117,7 @@ function runModule(examples) {
 
 /** A line as the page shows it: the parts a reader looks at, in a fixed order. */
 function lineOf(value) {
-  const keep = ['level', 'logger', 'message', 'fields', 'error', 'context'];
+  const keep = ['level', 'logger', 'message', 'tags', 'fields', 'error', 'context'];
   const out = {};
   for (const key of keep) if (value[key] !== undefined) out[key] = value[key];
   if (out.context !== undefined) {
