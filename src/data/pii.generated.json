@@ -3,7 +3,7 @@
     "log-dto": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Signed up\",\n  \"fields\": {\n    \"person\": {\n      \"email\": \"E***@mail.example\",\n      \"phone\": \"*********0000\",\n      \"recoveryCode\": \"***\",\n      \"city\": \"Izmir\"\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Signed up\",\n  \"fields\": {\n    \"person\": {\n      \"email\": \"E***@mail.example\",\n      \"phone\": \"*********0000\",\n      \"recoveryCode\": \"***\",\n      \"workEmail\": \"e***@velo.example\",\n      \"city\": \"Izmir\"\n    }\n  }\n}"
       }
     ],
     "log-keys": [

@@ -31,6 +31,23 @@ const partsOf = (text: string): { text: string; isCode: boolean }[] =>
 /** The masks of `piiMasker` and `@Pii`, for the table at the top. */
 const MASKS = [
   ['`@Pii()` on an email', '`e***@mail.example`', 'the mask of the validator (`leyyo.core.Email`)'],
+  ['`@Pii()` on a phone', '`*********0321`', 'the last four digits (`leyyo.rule.IsPhoneNumber`)'],
+  [
+    '`@Pii()` on an IBAN',
+    '`GB****************5432`',
+    'the country and the last four (`leyyo.rule.IsIban`)',
+  ],
+  [
+    '`@Pii()` on a card number',
+    '`************1111`',
+    'the last four digits (`leyyo.rule.IsCardNumber`)',
+  ],
+  [
+    '`@IsCardNumber()` without `@Pii`',
+    '`************1111`',
+    'a validator or type of personal data masks its field on its own',
+  ],
+  ["`@Pii({ mask: 'none' })`", 'the value', 'kept on purpose, where the field would be masked'],
   ["`@Pii({ mask: 'partial' })`", '`*********0000`', 'the last four characters'],
   ["`@Pii({ mask: 'full' })`", '`***`', 'nothing of the value'],
   ["`@Pii({ mask: 'remove' })`", 'left out', 'not even the key'],

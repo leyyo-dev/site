@@ -40,7 +40,7 @@ export interface PiiSink {
 
 /** The ways a value is marked as personal data, as the matrix of the page lists them. */
 export const PII_MARKS = [
-  { id: 'pii', label: '`@Pii()` on a DTO field' },
+  { id: 'pii', label: '`@Pii()`, or a validator of personal data, on a DTO field' },
   { id: 'secret', label: '`@Secret()` / `Secret<T>`' },
   { id: 'keys', label: 'Keys: `password`, `token`, `apiKey`, ... and `LOG_PII_KEYS`' },
   { id: 'context', label: 'A context field with `pii: true`' },
@@ -93,7 +93,7 @@ export const PII_SINKS: readonly PiiSink[] = [
         id: 'log-dto',
         title: 'A DTO in a log line',
         intro:
-          'The mask comes from the validator: `e***@mail.example` for an email, the last four characters with `partial`, nothing with `remove`. A field without `@Pii` stays.',
+          'The mask comes from the validator: `e***@mail.example` for an email, the last four characters with `partial`, nothing with `remove`. A field whose validator or type masks it is masked also without `@Pii`; a plain text without one stays.',
         kind: 'run',
         code: `import { Email, Field, Pii, Secret, logger, parseInput } from '@leyyo/core';
 
@@ -102,6 +102,7 @@ class PersonDto {
   @Field('leyyo.core.PlainText') @Pii({ mask: 'partial' }) phone!: string;
   @Field('leyyo.core.PlainText') @Pii({ mask: 'remove' }) birthDate!: string;
   @Field('leyyo.core.PlainText') @Secret() recoveryCode!: string;
+  @Field('leyyo.core.Email') workEmail!: string;
   @Field('leyyo.core.PlainText') city!: string;
 }
 
@@ -111,6 +112,7 @@ const person = parseInput<PersonDto>(
     phone: '+905550100000',
     birthDate: '1990-04-13',
     recoveryCode: 'rc-4417-9902',
+    workEmail: 'emma@velo.example',
     city: 'Izmir',
   },
   PersonDto,
