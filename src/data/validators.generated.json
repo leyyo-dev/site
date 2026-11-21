@@ -1627,17 +1627,17 @@
         "field"
       ],
       "tag": "leyyo.IsEmpty",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { IsEmpty } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string') @IsEmpty() honeypot!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsEmpty } from '@leyyo/rule-validator';\n\nclass RentalDto {\n  @Field('string') @IsEmpty() returnedAt!: string;\n}",
       "interface": {
         "form": "tag",
-        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  honeypot: string & leyyo.IsEmpty;\n}"
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  returnedAt: string & leyyo.IsEmpty;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"honeypot\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\s*$\"\n  }\n}"
+        "code": "{\n  \"returnedAt\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\s*$\"\n  }\n}"
       },
       "graphql": {
         "emits": "description",
-        "code": "input PersonInput {\n  \"\"\"Pattern /^\\s*$/\"\"\"\n  honeypot: String!\n}"
+        "code": "input RentalInput {\n  \"\"\"Pattern /^\\s*$/\"\"\"\n  returnedAt: String!\n}"
       }
     },
     {
@@ -2175,18 +2175,18 @@
         "isBranded": false
       },
       "tag": "leyyo.IsIsrc",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { IsIsrc } from '@leyyo/rule-format';\n\nclass BranchDto {\n  @Field('string') @IsIsrc() jingleIsrc!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsIsrc } from '@leyyo/rule-format';\n\nclass BikeModelDto {\n  @Field('string') @IsIsrc() promoSoundtrackIsrc!: string;\n}",
       "interface": {
         "form": "format",
-        "code": "import type { Isrc, leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  jingleIsrc: Isrc; // or string & leyyo.IsIsrc\n}"
+        "code": "import type { Isrc, leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  promoSoundtrackIsrc: Isrc; // or string & leyyo.IsIsrc\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"jingleIsrc\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsIsrc\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"promoSoundtrackIsrc\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsIsrc\"\n      }\n    ]\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
-        "code": "input BranchInput {\n  jingleIsrc: String!\n}"
+        "code": "input BikeModelInput {\n  promoSoundtrackIsrc: String!\n}"
       }
     },
     {

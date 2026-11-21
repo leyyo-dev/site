@@ -766,7 +766,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     fqn: 'leyyo.rule.IsEmpty',
     family: 'general',
     checks: 'Only white space, or a collection without items.',
-    example: { dto: 'velo.people.Person', field: 'honeypot', type: 'string' },
+    example: { dto: 'velo.rental.Rental', field: 'returnedAt', type: 'string' },
     cv: '@IsEmpty',
     nestNote: '@IsEmpty takes only "", null and undefined; "  " and [] fail',
   },
@@ -967,7 +967,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     fqn: 'leyyo.rule.IsIsrc',
     family: 'format',
     checks: 'An ISRC of a recording (ISO 3901), without hyphens.',
-    example: { dto: 'velo.branches.Branch', field: 'jingleIsrc', type: 'string' },
+    example: { dto: 'velo.catalog.BikeModel', field: 'promoSoundtrackIsrc', type: 'string' },
     cv: '@IsISRC',
   },
   {

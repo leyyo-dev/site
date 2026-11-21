@@ -2413,4 +2413,152 @@ hubAreas.logger(logLevels); // HUB_LOGGER_CAN_SET_LEVELS=true`,
       result: 'One class, every pod at once, kept across restarts, removed at until; audited.',
     },
   },
+  {
+    // Card 12 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20.
+    // Needs common-mono published (todo [132], the accessor check at the lock).
+    id: 'errors-with-fix',
+    title: 'Errors that tell you the fix',
+    situation: 'A service nobody provided: what the start prints.',
+    tags: ['standardization'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class OrderService {
+  constructor(private payments: PaymentService, private stock: StockService) {}
+}`,
+        },
+        {
+          file: 'orders.module.ts',
+          lang: 'ts',
+          code: `// StockService is not in providers
+@Module({ providers: [PaymentService, OrderService] })
+export class OrdersModule {}`,
+        },
+        {
+          file: 'npm start',
+          lang: 'text',
+          code: `ERROR [ExceptionHandler] UnknownDependenciesException [Error]: Nest can't resolve dependencies of the OrderService (PaymentService, ?). Please make sure that the argument StockService at index [1] is available in the OrdersModule module.
+
+Potential solutions:
+- Is OrdersModule a valid NestJS module?
+- If StockService is a provider, is it part of the current OrdersModule?
+- If StockService is exported from a separate @Module, is that module imported within OrdersModule?
+  @Module({
+    imports: [ /* the Module containing StockService */ ]
+  })
+
+For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+    at Injector.lookupComponentInParentModules (.../@nestjs/core/injector/injector.js:471:19)`,
+        },
+      ],
+      result:
+        'The start fails; it names the argument by its index and the module, with likely causes and a link.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.service.ts',
+          lang: 'ts',
+          code: `// StockService is not @Injectable
+@Injectable()
+export class OrderService {
+  @Inject(PaymentService) accessor payments!: PaymentService;
+  @Inject(StockService) accessor stock!: StockService;
+}`,
+        },
+        {
+          file: 'npm start',
+          lang: 'text',
+          code: `FATAL  leyyo.core.Process  uncaught exception
+  DeveloperError [leyyo.core.di.no-provider, developer]: No provider for StockService, required by the @Inject accessor OrderService.stock
+    where: src/main.ts:5
+    why:   An @Inject accessor reads its key on first use; the start checks that every accessor reached from the created instances, the controllers and the policies has a provider, so a missing one fails the start instead of a call.
+    fix:   Mark the class @Injectable(), or provide the key before start:
+           container.provide(StockService, { useValue: ... })  // or useClass / useFactory
+           Check that the module defining it is imported, or remove the accessor stock from OrderService.
+    at Container._checkAccessors (.../@leyyo/core/src/di/container.ts:722:17)`,
+        },
+      ],
+      result: 'The start fails; it names the accessor, a stable key and the call that fixes it.',
+    },
+  },
+  {
+    // Card 2 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20.
+    // Needs common-mono published (todo [127], routesOf reads types.json) and taken by doc-mono,
+    // http-mono and server-mono.
+    id: 'generics-runtime',
+    title: 'Generics that survive runtime',
+    situation: 'Every list answers a page of orders. Check the items, document them.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.5',
+    nest: {
+      label: 'NestJS + zod + @nestjs/swagger',
+      files: [
+        {
+          file: 'order.controller.ts',
+          lang: 'ts',
+          code: `const orderSchema = z.object({ id: z.string(), model: z.string(), quantity: z.int() });
+const pageOf = <T extends z.ZodType>(item: T) =>
+  z.object({ items: z.array(item), total: z.int() });
+const OrderPage = pageOf(orderSchema);
+
+@Controller('orders')
+@UseInterceptors(StandardSchemaSerializerInterceptor)
+export class OrderController {
+  @Get()
+  @SerializeOptions({ schema: OrderPage }) // checks and strips the items
+  @ApiOkResponse({ standardSchema: OrderPage }) // documents them
+  list(): Promise<z.infer<typeof OrderPage>> { ... }
+}`,
+        },
+      ],
+      result:
+        'A schema per shape, as a value, and two decorators per route: one checks, one documents.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.controller.ts',
+          lang: 'ts',
+          code: `export interface OrderDto {
+  id: string;
+  model: string;
+  quantity: Integer;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: Integer;
+}
+
+@Controller()
+@Fqn(FQN.of('OrderController'))
+export class OrderController {
+  @Get('/orders')
+  list(): Promise<Page<OrderDto>> { ... }
+}`,
+        },
+        {
+          file: 'assets/leyyo/types.json (leyyo gen)',
+          lang: 'json',
+          code: `"handlers": {
+  "velo.orders.OrderController.list": {
+    "output": "velo.orders.Page<velo.orders.OrderDto>"
+  }
+}`,
+        },
+      ],
+      result:
+        'The return type is the contract: checked, stripped, documented in OpenAPI and cast by the remote.',
+    },
+  },
 ];
