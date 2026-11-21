@@ -1,0 +1,120 @@
+---
+/**
+ * The literals catalog: every public literal of the current line with its values, by package.
+ * The data is `src/data/catalogs.generated.json`, written by `npm run catalogs:generate` from the
+ * manifests of the packages.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import CatalogFilter from '../../components/CatalogFilter.astro';
+import { lineTool } from '../../data/versions';
+import catalogs from '../../data/catalogs.generated.json';
+
+type Literal = (typeof catalogs.literals)[number];
+
+const line = lineTool.current;
+const literals = catalogs.literals as readonly Literal[];
+const packages = [...new Set(literals.map((l) => l.package))];
+const groups = packages.map((p) => ({
+  id: p.replace(/[@/]/g, '-').replace(/^-/, ''),
+  name: p,
+  rows: literals.filter((l) => l.package === p),
+}));
+
+const searchOf = (l: Literal): string =>
+  [l.name, 'fqn' in l ? l.fqn : undefined, l.package, ...l.values]
+    .filter((s) => s !== undefined)
+    .join(' ')
+    .toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Literals',
+    description: `Every public literal of ${line.label}: its allowed values, by package.`,
+  }}
+  headings={groups.map((g) => ({ depth: 2, slug: g.id, text: g.name }))}
+>
+  <p>
+    The <strong>{literals.length}</strong> public literals of {line.label}. A literal is a list of
+    allowed values with an FQN, used instead of an enum. Callers write the plain string, such as
+    <code>'in-progress'</code>; the type is derived from the list, and the list itself, such as
+    <code>OrderStatusItems</code>, is there to iterate and to validate. Its values are kebab-case,
+    except those a standard fixes (HTTP methods, OpenTelemetry samplers, SQL actions, health states)
+    and those that name code, which keep its spelling: <code>EntityRoute</code> names a route by its
+    method (<code>'pairsOf'</code>).
+  </p>
+
+  <CatalogFilter
+    packages={packages}
+    noun="literals"
+    total={literals.length}
+    placeholder="Environment, level, kind..."
+  />
+
+  {groups.map((g) => (
+    <section data-group>
+      <h2 id={g.id}>
+        <code>{g.name}</code> <span class="ly-ccount">({g.rows.length})</span>
+      </h2>
+      <div class="ly-cscroll">
+        <table class="ly-ctable">
+          <thead>
+            <tr>
+              <th>Literal</th>
+              <th>Values</th>
+            </tr>
+          </thead>
+          <tbody>
+            {g.rows.map((l) => (
+              <tr data-row data-package={l.package} data-search={searchOf(l)}>
+                <td>
+                  <code>{l.name}</code>
+                  {'fqn' in l && l.fqn !== undefined && <div class="ly-csub">{l.fqn}</div>}
+                </td>
+                <td>
+                  {l.values.map((v) => (
+                    <code class="ly-cchip">{v}</code>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-ccount {
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .ly-cscroll {
+    overflow-x: auto;
+  }
+  .ly-ctable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ctable td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .ly-csub {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-family: var(--sl-font-mono);
+  }
+  .ly-cchip {
+    display: inline-block;
+    margin: 0 0.25rem 0.2rem 0;
+  }
+</style>

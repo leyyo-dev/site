@@ -1,0 +1,136 @@
+---
+/**
+ * The filter of a catalog page: a package list and a search box over the rows of the page.
+ * Rows carry `data-row`, `data-package` and `data-search` (lower case); a group of rows carries
+ * `data-group` and is hidden when none of its rows is shown. The choice is kept in the address
+ * (`?package=…&q=…`), so a filtered catalog can be linked.
+ */
+interface Props {
+  /** The packages of the page, in the order of the list. */
+  readonly packages: readonly string[];
+  /** The noun of the count: `errors`, `keys`, `literals`. */
+  readonly noun: string;
+  readonly total: number;
+  readonly placeholder: string;
+}
+
+const { packages, noun, total, placeholder } = Astro.props;
+---
+
+<div class="ly-cfilter" data-catalog data-noun={noun}>
+  <div class="ly-cfilter-row">
+    <label>
+      <span>Package</span>
+      <select data-package-select>
+        <option value="">All packages</option>
+        {packages.map((p) => (
+          <option value={p}>{p}</option>
+        ))}
+      </select>
+    </label>
+    <label class="ly-cfilter-q">
+      <span>Search</span>
+      <input type="search" data-q placeholder={placeholder} />
+    </label>
+  </div>
+  <p class="ly-cstatus" data-status aria-live="polite">
+    {total} {noun}
+  </p>
+</div>
+
+<style>
+  .ly-cfilter {
+    position: sticky;
+    top: var(--sl-nav-height, 4rem);
+    z-index: 2;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: var(--sl-color-bg);
+  }
+  .ly-cfilter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .ly-cfilter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    min-width: 0;
+  }
+  .ly-cfilter-q {
+    flex: 1 1 14rem;
+  }
+  .ly-cfilter select,
+  .ly-cfilter input {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    max-width: 100%;
+  }
+  .ly-cstatus {
+    margin: 0.4rem 0 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  @media (max-width: 50rem) {
+    .ly-cfilter {
+      position: static;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-catalog]')) {
+    const select = root.querySelector<HTMLSelectElement>('[data-package-select]');
+    const query = root.querySelector<HTMLInputElement>('[data-q]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const noun = root.dataset.noun ?? '';
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    if (!select || !query) continue;
+
+    const show = (): void => {
+      const pkg = select.value;
+      const words = query.value
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w !== '');
+      let count = 0;
+      for (const group of groups) {
+        let shown = 0;
+        for (const row of group.querySelectorAll<HTMLElement>('[data-row]')) {
+          const text = row.dataset.search ?? '';
+          const isShown =
+            (pkg === '' || row.dataset.package === pkg) && words.every((w) => text.includes(w));
+          row.hidden = !isShown;
+          if (isShown) shown++;
+        }
+        group.hidden = shown === 0;
+        count += shown;
+      }
+      if (status) status.textContent = `${count} ${noun}`;
+      const params = new URLSearchParams();
+      if (pkg !== '') params.set('package', pkg);
+      if (words.length > 0) params.set('q', query.value.trim());
+      const search = params.toString();
+      history.replaceState(null, '', search === '' ? location.pathname : `?${search}`);
+    };
+
+    const params = new URLSearchParams(location.search);
+    const fromPackage = params.get('package') ?? '';
+    if ([...select.options].some((o) => o.value === fromPackage)) select.value = fromPackage;
+    query.value = params.get('q') ?? '';
+    select.addEventListener('change', show);
+    query.addEventListener('input', show);
+    if (select.value !== '' || query.value !== '') show();
+  }
+</script>

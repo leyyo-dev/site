@@ -8,3 +8,4 @@ src/data/samples.generated.json
 src/data/validators.generated.json
 src/data/pipes.generated.json
 src/data/pii.generated.json
+src/data/catalogs.generated.json

@@ -83,6 +83,27 @@ function publicRules(map, kind) {
   return list;
 }
 
+/** Repositories whose packages are examples, not part of the platform; their entries are left out. */
+const EXAMPLE_REPOS = new Set(['playbook-mono', 'samples-mono', 'legacy-mono']);
+
+/**
+ * Every exported entry of the built manifests, with its package and repository:
+ * `{ pkg, repo, entry }`. Example repositories are left out.
+ */
+function manifestEntries(map) {
+  const list = [];
+  for (const [pkg, folder] of map) {
+    const repo = path.relative(LEYYO, folder).split(path.sep)[0];
+    if (EXAMPLE_REPOS.has(repo)) continue;
+    const file = path.join(folder, 'dist', 'leyyo.manifest.json');
+    if (!fs.existsSync(file)) continue;
+    for (const entry of JSON.parse(fs.readFileSync(file, 'utf8')).entries ?? []) {
+      if (entry.isExported) list.push({ pkg, repo, entry });
+    }
+  }
+  return list;
+}
+
 /** The tags of `@leyyo/rule-types`, by FQN: `{ name, hasOptions }`. */
 function tagsByFqn() {
   const text = fs.readFileSync(path.join(RULE_TYPES, 'tags.ts'), 'utf8');
@@ -160,6 +181,7 @@ module.exports = {
   workspaces,
   linkPackages,
   publicRules,
+  manifestEntries,
   tagsByFqn,
   quote,
   typeLiteral,

@@ -44,6 +44,14 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Catalogs',
+          items: [
+            { label: 'Errors', link: '/catalog/errors/' },
+            { label: 'Environment keys', link: '/catalog/env/' },
+            { label: 'Literals', link: '/catalog/literals/' },
+          ],
+        },
+        {
           label: 'Platform',
           items: [{ label: 'Personal data', link: '/personal-data/' }],
         },
