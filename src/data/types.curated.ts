@@ -1,5 +1,5 @@
 /**
- * The types page (`/platform/types/`): the type expressions of a field (unions, literals,
+ * The types page (`/platform/types/`), in four parts: the type expressions of a field (unions, literals,
  * collections, maps, tuples), generic DTOs and unions of DTOs told apart by a field, all checked
  * and cast at run time. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate types` (`commands/examples.cjs`); its outputs go into
@@ -13,6 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TYPES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'expressions',
+    level: 'beginner',
     label: 'A type written as TypeScript writes it',
     summary:
       'A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and a wrong value names its path.',
@@ -62,6 +63,7 @@ try {
   },
   {
     id: 'generics',
+    level: 'expert',
     label: 'Generic DTOs',
     summary:
       "A DTO can take type parameters (`@Dto({ params: ['T'] })`) and use them in its fields (`T[]`, `Map<string, T>`). A use gives the arguments, `generic(Page, Bike)`; every level is cast and checked with them, and a subclass can fix a parameter once (`bind`).",
@@ -106,6 +108,7 @@ try {
   },
   {
     id: 'unions',
+    level: 'expert',
     label: 'A union of DTOs',
     summary:
       "A field can hold one of several DTOs (`Car | Truck`). The members’ own literal fields tell them apart (`type: 'truck'`), so the value becomes an instance of the right class and only its rules run; `@Discriminator` or `@DiscriminatorKeys` name the field or the keys where the members do not say it themselves. A union that can not be told apart fails the start.",
@@ -151,5 +154,80 @@ for (const bike of [{ type: 'cargo' }, { type: 'tandem' }]) {
       },
     ],
     nest: 'class-transformer picks a class with `@Type(() => Base, { discriminator: { property, subTypes } })`; class-validator then checks it with `@ValidateNested`. zod has `z.discriminatedUnion`.',
+  },
+  {
+    id: 'checks',
+    level: 'expert',
+    label: 'The names a type expression may use',
+    summary:
+      'A type expression is parsed once, when its field is defined, and a mistake in its syntax fails there with the place it is at. Its names are the built-in types (`string`, `number`, `boolean`, `date`, `List`, `Map`, ...), the types the packages define by FQN (`leyyo.core.Integer`, `leyyo.core.Email`, the formats of `@leyyo/rule-types`), the literals and enums, and the DTOs by their FQN. A name nobody defines fails at its first use with `Unknown type`, and the editor plugin warns of it while the field is written.',
+    examples: [
+      {
+        id: 'types-checks',
+        title: 'Two mistakes, and the names that are always there',
+        intro: '`parseType` is what `@Field` runs on its expression.',
+        kind: 'run',
+        logs: false,
+        code: `import { BUILTIN_TYPES, DeveloperError, formatType, parseType, resolveType } from '@leyyo/core';
+
+const codeOf = (run: () => unknown) => {
+  try {
+    run();
+    return 'accepted';
+  } catch (e) {
+    return { name: (e as Error).name, code: (e as DeveloperError).code, message: (e as Error).message };
+  }
+};
+out('a syntax error', codeOf(() => parseType('List<leyyo.core.Integer')));
+out('a name nobody defines', codeOf(() => resolveType('velo.shop.FrameSise')));
+out('printed back', formatType(parseType("Map<string, 'city' | 'cargo'>[] | null")));
+out('the built-in names', BUILTIN_TYPES);`,
+      },
+    ],
+    nest: 'Types are TypeScript only; at run time a decorator per rule says what to check, and a misspelt `@Type(() => ...)` is a reference error at load.',
+  },
+  {
+    id: 'own-type',
+    level: 'guru',
+    label: 'A type of your own',
+    summary:
+      "A value with a form of its own (a frame number, an IBAN, a SKU) becomes a type with `defineType({ name, apply, mask, properties })`: `apply` casts or refuses a value (`ctx.fail(...)` names the path), `mask` says how its values are shown in logs (the last four characters, not nothing): a type with a mask is personal data on its own, so every field of it is masked without `@Pii`, in lists too, and `properties['json-schema']` gives the schema the API document writes for it. Its FQN is a name every field of every package may use, one definition for the whole platform; the formats of `@leyyo/rule-types` are defined this way.",
+    examples: [
+      {
+        id: 'types-own-type',
+        title: 'The frame number of a bike',
+        intro: 'Three letters, a dash, six digits; written upper-case whatever came.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineType, Field, parseInput, redact, resolveType, ValidationError, type WalkContext } from '@leyyo/core';
+
+const PATTERN = /^[A-Z]{3}-\\d{6}$/;
+defineType({
+  name: 'velo.shop.FrameNumber',
+  apply: (value: unknown, _args, ctx: WalkContext) => {
+    const text = typeof value === 'string' ? value.trim().toUpperCase() : '';
+    return PATTERN.test(text) ? text : ctx.fail('velo.shop.FrameNumber', value);
+  },
+  mask: (value: unknown) => \`***-**\${String(value).slice(-4)}\`,
+  properties: { 'json-schema': { type: 'string', pattern: PATTERN.source } },
+});
+
+class BikeDto {
+  @Field('velo.shop.FrameNumber') frame!: string; // masked in logs by its type, no @Pii needed
+  @Field('List<velo.shop.FrameNumber>') spares!: string[];
+}
+
+const bike = parseInput<BikeDto>({ frame: ' trk-004217', spares: ['TRK-000001'] }, BikeDto);
+out('read', bike);
+out('in a log line', redact(bike));
+try {
+  parseInput({ frame: 'TRK-42', spares: ['x'] }, BikeDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((i) => i.params['path']));
+}
+out('its schema', resolveType('velo.shop.FrameNumber').properties?.['json-schema']);`,
+      },
+    ],
+    nest: 'A class-validator constraint (`registerDecorator`) checks it; masking and the OpenAPI schema are written apart, by hand, per use.',
   },
 ];

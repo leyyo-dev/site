@@ -508,6 +508,16 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/handlers/#middleware',
     about: 'middleware are decorators that do work in a call',
   },
+  {
+    a: '/platform/types/#own-type',
+    b: '/personal-data/#log',
+    about: 'a type that masks its values',
+  },
+  {
+    a: '/platform/types/#checks',
+    b: '/platform/editor/#context',
+    about: 'unknown type names warned in the editor',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

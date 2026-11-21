@@ -33,6 +33,42 @@
         "label": "refused: tandem",
         "code": "[\n  \"$.bike.type\"\n]"
       }
+    ],
+    "types-checks": [
+      {
+        "label": "a syntax error",
+        "code": "{\n  \"name\": \"TypeSyntaxError\",\n  \"message\": \"Invalid type expression at column 24: expected \\\">\\\" but found the end\"\n}"
+      },
+      {
+        "label": "a name nobody defines",
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"leyyo.core.type.unknown\",\n  \"message\": \"Unknown type \\\"velo.shop.FrameSise\\\"\"\n}"
+      },
+      {
+        "label": "printed back",
+        "code": "\"Map<string, 'city' | 'cargo'>[] | null\""
+      },
+      {
+        "label": "the built-in names",
+        "code": "[\n  \"unknown\",\n  \"any\",\n  \"undefined\",\n  \"string\",\n  \"leyyo.core.PlainText\",\n  \"number\",\n  \"leyyo.core.Integer\",\n  \"boolean\",\n  \"bigint\",\n  \"date\",\n  \"symbol\",\n  \"object\",\n  \"Array\",\n  \"List\",\n  \"Set\",\n  \"Map\",\n  \"Record\"\n]"
+      }
+    ],
+    "types-own-type": [
+      {
+        "label": "read",
+        "code": "{\n  \"frame\": \"TRK-004217\",\n  \"spares\": [\n    \"TRK-000001\"\n  ]\n}"
+      },
+      {
+        "label": "in a log line",
+        "code": "{\n  \"frame\": \"***-**4217\",\n  \"spares\": [\n    \"***-**0001\"\n  ]\n}"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  \"$.frame\",\n  \"$.spares[0]\"\n]"
+      },
+      {
+        "label": "its schema",
+        "code": "{\n  \"type\": \"string\",\n  \"pattern\": \"^[A-Z]{3}-\\\\d{6}$\"\n}"
+      }
     ]
   }
 }
