@@ -1,39 +1,128 @@
 ---
 /**
- * The DTOs page: views per caller, DTOs made from others, and fields a DTO does not declare or the
- * server sets. The examples are in `src/data/dtos.curated.ts`; their outputs are in
- * `src/data/dtos.generated.json`.
+ * The DTOs page, in four parts: what it is (the way of a value in and out, the decorators of a
+ * DTO), getting started (fields with types and rules, DTOs made from others), in production
+ * (views per caller, undeclared fields) and extending (reading the fields of a DTO). The examples
+ * are in `src/data/dtos.curated.ts`; their outputs are in `src/data/dtos.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/dtos.generated.json';
 import { DTOS_SECTIONS } from '../../data/dtos.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The way of a value into a DTO, and out of it. */
+const INTO = [
+  { title: 'Pipes before the cast', text: 'a missing value, a JSON text' },
+  { title: 'Cast', text: '`"5"` → `5`, a date text → `Date`, a nested object → its DTO' },
+  { title: 'Pipes before the rules', text: 'trimmed, lower-cased' },
+  { title: 'Rules', text: 'every problem collected with its path' },
+  { title: 'Pipes after the rules', text: 'on a value already checked' },
+];
+const OUT = [
+  { title: 'Declared fields only', text: 'anything else of the object is dropped' },
+  { title: 'The view', text: '`@Expose` per caller; `@Exclude` never' },
+  { title: 'Response pipes', text: 'the value as sent; the handler keeps its own' },
+  { title: 'Logs', text: '`@Pii`, `@Secret` and the log pipes mask the copy written' },
+];
+
+/** The decorators of a DTO. */
+const DECORATORS = [
+  {
+    name: '@Field(type)',
+    does: "the type of the field: a type expression (`leyyo.core.Email`, `List<velo.shop.Line>`, `'EUR' | 'TRY'`) or a class",
+  },
+  {
+    name: '@MinLength, @Min, @Max, ...',
+    does: 'rules of `@leyyo/rule-validator`; the validators page lists them all',
+  },
+  {
+    name: '@Trim, @Lowercase, ...',
+    does: 'pipes of `@leyyo/rule-pipe`; the pipes page lists them all',
+  },
+  { name: '@Pii, @Secret', does: 'personal data and secrets: masked in logs, a secret never sent' },
+  { name: '@Expose(views, ...), @Exclude', does: 'which views a field leaves in; never out' },
+  { name: '@ServerSet', does: 'set by the server: its input is ignored' },
+  {
+    name: '@Strict, @AllowExtraProperties',
+    does: 'refuse or keep the fields the DTO does not declare (dropped by default)',
+  },
+  {
+    name: 'PartialType, PickType, OmitType, IntersectionType',
+    does: 'a DTO made from others, with their rules',
+  },
+];
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'DTOs',
-    description: `How ${line.label} DTOs show a view per caller, are made from one another and treat fields they do not declare, with the output of running each example.`,
+    description: `How ${line.label} DTOs read and check a value, answer only what they declare, are made from one another, show a view per caller, treat fields they do not declare, and how a library reads their fields.`,
   }}
-  headings={DTOS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(DTOS_SECTIONS)}
 >
   <p>
     A DTO is a class whose fields say their <a href="/platform/types/">types</a> and
-    <a href="/platform/rules/">rules</a>; the same class is the input of a handler, its answer, a
-    message and a document of the API. This page shows how one DTO serves several callers, how DTOs
-    are made from one another and what happens to fields they do not declare. The outputs below come
-    from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    <a href="/platform/rules/">rules</a>. The outputs come from running each example against the
+    packages with <code>npm run examples:generate</code>.
   </p>
 
-  {DTOS_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="dtos" />
-  ))}
+  <PartedSections sections={DTOS_SECTIONS} outputs={outputs} page="dtos">
+    <p>
+      One class is the input of a handler, its answer, a message on a broker and a schema of the API
+      document: its fields are the contract. What comes in is cast and checked against them before
+      the handler runs; what goes out is only what they declare, so a new column of a table or an
+      internal flag never leaks by accident.
+    </p>
+
+    <h3 id="the-way-in">The way in</h3>
+    <ol class="ly-flow">
+      {INTO.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+    <h3 id="the-way-out">The way out</h3>
+    <ol class="ly-flow">
+      {OUT.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="the-decorators">The decorators of a DTO</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Decorator</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DECORATORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.name}</code>
+              </td>
+              <td>{inline(d.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
 
   <p class="ly-note">
     NestJS, class-validator and class-transformer are projects of their own authors; leyyo is not
@@ -50,5 +139,36 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   .ly-note {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

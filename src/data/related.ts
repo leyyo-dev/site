@@ -472,6 +472,21 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/dependency-injection/#scopes',
     about: 'a service lives long; a setting is read where it is used',
   },
+  {
+    a: '/platform/dtos/#basics',
+    b: '/http/server/#lists',
+    about: 'a DTO as the input and output of a route',
+  },
+  {
+    a: '/platform/dtos/#basics',
+    b: '/platform/literals/#use',
+    about: 'a literal as the type of a field',
+  },
+  {
+    a: '/platform/dtos/#reflection',
+    b: '/platform/types/#generics',
+    about: 'the types of the fields',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */
