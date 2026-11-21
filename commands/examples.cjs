@@ -38,6 +38,7 @@ const PAGES = {
   rules: { curated: 'rules.curated.ts', sections: 'RULES_SECTIONS', noun: 'rules' },
   override: { curated: 'override.curated.ts', sections: 'OVERRIDE_SECTIONS', noun: 'override' },
   config: { curated: 'config.curated.ts', sections: 'CONFIG_SECTIONS', noun: 'config' },
+  settings: { curated: 'settings.curated.ts', sections: 'SETTINGS_SECTIONS', noun: 'settings' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

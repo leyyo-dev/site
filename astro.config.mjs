@@ -66,6 +66,7 @@ export default defineConfig({
             { label: 'Rules', link: '/platform/rules/' },
             { label: 'Overrider', link: '/platform/overrider/' },
             { label: 'Config', link: '/platform/config/' },
+            { label: 'Settings', link: '/platform/settings/' },
             { label: 'Personal data', link: '/personal-data/' },
           ],
         },

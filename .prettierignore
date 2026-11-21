@@ -20,3 +20,4 @@ src/data/rules.generated.json
 src/data/override.generated.json
 src/data/config.generated.json
 src/data/sessions.generated.json
+src/data/settings.generated.json

@@ -1,0 +1,52 @@
+---
+/**
+ * The settings page: tuning values that do not depend on the environment, their layers, changes
+ * while running and what a load refuses. The examples are in `src/data/settings.curated.ts`; their
+ * outputs are in `src/data/settings.generated.json`, written by
+ * `npm run examples:generate settings` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/settings.generated.json';
+import { SETTINGS_SECTIONS } from '../../data/settings.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Settings',
+    description: `How a ${line.label} service is tuned with settings that are the same in every environment, changed while it runs, with the output of running each example.`,
+  }}
+  headings={SETTINGS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <a href="/platform/config/">Config</a> differs per environment and is set by the deployment;
+    settings are the same everywhere and tune how the service works: grace periods, fees, batch
+    sizes, retries. They live in code and in the settings files of the packages and the application,
+    change while the service runs without a restart, and the ones of the packages are listed with
+    the <a href="/catalog/env/#settings">environment keys</a>. The outputs below come from running
+    each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {SETTINGS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="settings" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and Joi are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

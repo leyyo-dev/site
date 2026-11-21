@@ -1,0 +1,42 @@
+{
+  "outputs": {
+    "settings-define": [
+      {
+        "label": "the defaults in code",
+        "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 5,\n  \"remindBeforeMinutes\": [\n    60,\n    15\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 30\n  }\n}"
+      },
+      {
+        "label": "with the application’s file",
+        "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 7,\n  \"remindBeforeMinutes\": [\n    30\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 25\n  },\n  \"isFrozen\": true\n}"
+      }
+    ],
+    "settings-changes": [
+      {
+        "label": "the outcomes",
+        "code": "{\n  \"grace 30, fee 9, currency TRY\": {\n    \"outcome\": \"applied\"\n  },\n  \"the same again\": {\n    \"outcome\": \"unchanged\"\n  },\n  \"grace -5\": {\n    \"outcome\": \"refused\",\n    \"error\": \"ConfigChangeRefusedError\"\n  },\n  \"fee 80\": {\n    \"outcome\": \"rolled-back\",\n    \"error\": \"ConfigChangeRolledBackError\"\n  }\n}"
+      },
+      {
+        "label": "the listener heard",
+        "code": "[\n  \"graceMinutes 15 → 30\"\n]"
+      },
+      {
+        "label": "now",
+        "code": "{\n  \"graceMinutes\": 30,\n  \"lateFeeEur\": 9,\n  \"currency\": \"EUR\"\n}"
+      }
+    ],
+    "settings-mistakes": [
+      {
+        "label": "refused",
+        "code": "[\n  \"velo.shop.ReturnSettings.lateFeeEur: Expected leyyo.core.Integer at $.lateFeeEur, got string\",\n  \"velo.shop.ReturnSettings.graceMinutes: Must be at least 0\"\n]"
+      },
+      {
+        "label": "a typo",
+        "code": "[\n  \"settings velo.shop.ReturnSetings matches no @Settings class\"\n]"
+      },
+      {
+        "label": "no default",
+        "code": "{\n  \"code\": \"leyyo.core.settings.no-default\",\n  \"fix\": \"Give the field its default: openingHour = <default>; in velo.shop.PickUpSettings.\"\n}"
+      }
+    ]
+  }
+}
