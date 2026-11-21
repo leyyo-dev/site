@@ -1,7 +1,8 @@
 /**
- * The literals page (`/platform/literals/`): how a literal is defined (`leyyo generate literal`, the
- * list, its type and its FQN with `defineLiteral`, its texts) and how it behaves as the type of a
- * field. The generated files are quoted as `leyyo generate literal BikeKind --values
+ * The literals page (`/platform/literals/`), in four parts: how a literal is defined (`leyyo
+ * generate literal`, the list, its type and its FQN with `defineLiteral`, its texts) and how it
+ * behaves as the type of a field; a value outside the list and the texts of the values; an enum you
+ * do not own. The generated files are quoted as `leyyo generate literal BikeKind --values
  * city,cargo,electric` wrote them in an empty package; the rest runs as it is written here by
  * `npm run examples:generate literals` (`commands/examples.cjs`); its outputs go into
  * `literals.generated.json`.
@@ -14,6 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const LITERALS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
+    level: 'beginner',
     label: 'A literal of your own',
     summary:
       'A literal is a list of allowed values with an FQN, used instead of an enum: the list is written once, the type is derived from it, and `{Name}Items` is the list to iterate and to check. `defineLiteral` gives it its FQN, so a field can name it as a type and its texts are found under it. `leyyo generate literal` writes all of it, with the texts of each value and a test that keeps the texts and the values together.',
@@ -55,6 +57,7 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'));
   },
   {
     id: 'use',
+    level: 'beginner',
     label: 'A literal as the type of a field',
     summary:
       "A field that names the literal’s FQN takes only its values: any case is read as the value, extra spellings given with `alt` are taken too, and anything else is refused at its path, naming the values it takes (the first ten). Code writes the plain string (`'cargo'`), and checks an outside value against `{Name}Items`.",
@@ -95,5 +98,125 @@ out('a value from a file', {
       },
     ],
     nest: 'class-validator `@IsEnum(BikeKind)` or `@IsIn([...])`: the case must match, and another spelling is a transform of your own.',
+  },
+  {
+    id: 'checks',
+    level: 'expert',
+    label: 'A value that is not in the list',
+    summary:
+      'A value outside the list is refused before the handler runs, as a `ChoiceMismatchError` at its path inside the `ValidationError` (422) of the call: its params name the type, the kind of what came (never the value itself, which may be personal) and the values it takes, the first ten, so a long list never floods an answer or a log line. A caller tells it apart by its class, not by its message. Code that reads a value from outside a DTO (a file, a header, a row of another system) narrows it with `{Name}Items`, so it never casts a string to the type unchecked.',
+    examples: [
+      {
+        id: 'literals-checks',
+        title: 'A city the shop does not serve',
+        intro: 'Twelve cities; the error names ten and ends with `…`.',
+        kind: 'run',
+        logs: false,
+        code: `import { ChoiceMismatchError, defineLiteral, Field, parseInput, ValidationError } from '@leyyo/core';
+
+// samet-define:literal
+const ITEMS = ['izmir', 'istanbul', 'ankara', 'berlin', 'hamburg', 'munich', 'paris', 'lyon', 'madrid', 'lisbon', 'porto', 'rome'] as const;
+type ShopCity = (typeof ITEMS)[number];
+const ShopCityItems: readonly [ShopCity, ...ShopCity[]] = ITEMS;
+defineLiteral(ShopCityItems, 'velo.shop.ShopCity');
+
+class BranchDto {
+  @Field('velo.shop.ShopCity') city!: ShopCity;
+}
+
+try {
+  parseInput({ city: 'oslo' }, BranchDto);
+} catch (e) {
+  const [item] = (e as ValidationError).items;
+  out('the error of the call', {
+    error: (e as ValidationError).name,
+    status: (e as ValidationError).params['$status'],
+    item: item?.name,
+    isChoiceMismatch: item instanceof ChoiceMismatchError,
+    params: item?.params,
+  });
+}
+
+// A value from outside a DTO: narrowed, never cast.
+const isShopCity = (value: string): value is ShopCity => (ShopCityItems as readonly string[]).includes(value);
+const fromAHeader = 'Porto'.toLowerCase();
+out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeader) });`,
+      },
+    ],
+    nest: '`@IsIn(cities)` answers 400 with the sentence `city must be one of the following values: ...`, every value listed, in a message the client has to parse.',
+  },
+  {
+    id: 'texts',
+    level: 'expert',
+    label: 'The texts of the values',
+    summary:
+      'A value is shown to people in their language: `cargo` is “Cargo” and “Kargo”. The texts live in the language files of the package, one entity per literal under its FQN, a text per value (`assets/i18n/en.json`, `tr.json`); the text server of the platform serves them, and a front end reads them by the FQN and the value. English is required for every value of every literal; the test `leyyo generate literal` writes keeps the values and the texts together, so a value added without its text fails the tests, not a screen.',
+    examples: [
+      {
+        id: 'literals-texts',
+        title: 'A value added without its text',
+        intro:
+          'What the generated test checks, run against a language file that missed `electric`.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineLiteral, getFqn } from '@leyyo/core';
+
+// samet-define:literal
+const ITEMS = ['city', 'cargo', 'electric'] as const;
+type BikeKind = (typeof ITEMS)[number];
+const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
+defineLiteral(BikeKindItems, 'velo.shop.Kind');
+
+// src/assets/i18n/en.json and tr.json
+const en: Record<string, Record<string, string>> = { 'velo.shop.Kind': { city: 'City', cargo: 'Cargo' } };
+const tr: Record<string, Record<string, string>> = { 'velo.shop.Kind': { city: 'Şehir', cargo: 'Kargo', electric: 'Elektrikli' } };
+
+const fqn = getFqn(BikeKindItems) ?? '';
+const missing = (file: typeof en) => BikeKindItems.filter((v) => file[fqn]?.[v] === undefined);
+out('the check', { fqn, missingInEn: missing(en), missingInTr: missing(tr) });
+out('what a screen shows for cargo', { en: en[fqn]?.['cargo'], tr: tr[fqn]?.['cargo'] });`,
+      },
+    ],
+    nest: 'The texts of an enum are a map of your own, in code or in a translation file, with nothing that keeps them next to the values.',
+  },
+  {
+    id: 'enum',
+    level: 'guru',
+    label: 'An enum you do not own',
+    summary:
+      'A library that ships a TypeScript enum (a payment provider’s statuses, a cloud SDK’s regions) can not be turned into a literal, but it can still be a type with an FQN: `defineEnum(Enum, fqn, { alt })` registers it, and a field names it like any literal. Its values, its keys and the extra spellings are taken, all in any case, so `PAID`, `Paid` and `paid` are one value. New code of your own writes literals; numeric enums are never written (their values say nothing in a log or an answer).',
+    examples: [
+      {
+        id: 'literals-enum',
+        title: 'The statuses of a payment provider',
+        intro: 'The enum is the provider’s; only its FQN and one extra spelling are yours.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineEnum, Field, parseInput, ValidationError } from '@leyyo/core';
+
+// From the provider's SDK: not yours to change.
+enum PaymentStatus {
+  Pending = 'pending',
+  Paid = 'paid',
+  Refunded = 'refunded',
+}
+defineEnum(PaymentStatus, 'velo.shop.PaymentStatus', { alt: { settled: PaymentStatus.Paid } });
+
+class PaymentDto {
+  @Field('velo.shop.PaymentStatus') status!: PaymentStatus;
+}
+
+const read: Record<string, unknown> = {};
+for (const sent of ['paid', 'Paid', 'PAID', 'settled', 'charged']) {
+  try {
+    read[sent] = parseInput<PaymentDto>({ status: sent }, PaymentDto).status;
+  } catch (e) {
+    read[sent] = (e as ValidationError).items.map((i) => i.name);
+  }
+}
+out('sent → read', read);`,
+      },
+    ],
+    nest: '`@IsEnum(PaymentStatus)` takes the values only, in their exact case; a key or another spelling is a transform of your own.',
   },
 ];

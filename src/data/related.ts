@@ -400,6 +400,21 @@ export const RELATIONS: readonly Relation[] = [
     b: '/http/server/#lists',
     about: 'routes added before the server listens',
   },
+  {
+    a: '/platform/literals/#checks',
+    b: '/platform/errors/#define',
+    about: 'an error told apart by its class',
+  },
+  {
+    a: '/platform/literals/#texts',
+    b: '/platform/errors/#texts',
+    about: 'texts in the language files',
+  },
+  {
+    a: '/platform/literals/#enum',
+    b: '/platform/types/#expressions',
+    about: 'a type named by its FQN',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

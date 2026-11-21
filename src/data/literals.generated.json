@@ -9,6 +9,32 @@
         "label": "a value from a file",
         "code": "{\n  \"isBikeKind\": false,\n  \"every\": [\n    \"city\",\n    \"cargo\",\n    \"electric\"\n  ]\n}"
       }
+    ],
+    "literals-checks": [
+      {
+        "label": "the error of the call",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"item\": \"ChoiceMismatchError\",\n  \"isChoiceMismatch\": true,\n  \"params\": {\n    \"allowed\": [\n      \"izmir\",\n      \"istanbul\",\n      \"ankara\",\n      \"berlin\",\n      \"hamburg\",\n      \"munich\",\n      \"paris\",\n      \"lyon\",\n      \"madrid\",\n      \"lisbon\",\n      \"…\"\n    ],\n    \"path\": \"$.city\",\n    \"expected\": \"velo.shop.ShopCity\",\n    \"actual\": \"string\",\n    \"$status\": 422\n  }\n}"
+      },
+      {
+        "label": "a header narrowed",
+        "code": "{\n  \"value\": \"porto\",\n  \"isShopCity\": true\n}"
+      }
+    ],
+    "literals-texts": [
+      {
+        "label": "the check",
+        "code": "{\n  \"fqn\": \"velo.shop.Kind\",\n  \"missingInEn\": [\n    \"electric\"\n  ],\n  \"missingInTr\": []\n}"
+      },
+      {
+        "label": "what a screen shows for cargo",
+        "code": "{\n  \"en\": \"Cargo\",\n  \"tr\": \"Kargo\"\n}"
+      }
+    ],
+    "literals-enum": [
+      {
+        "label": "sent → read",
+        "code": "{\n  \"paid\": \"paid\",\n  \"Paid\": \"paid\",\n  \"PAID\": \"paid\",\n  \"settled\": \"paid\",\n  \"charged\": [\n    \"ChoiceMismatchError\"\n  ]\n}"
+      }
     ]
   }
 }
