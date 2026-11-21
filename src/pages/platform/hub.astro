@@ -1,40 +1,185 @@
 ---
 /**
- * The hub page: a running service changed from the central application on every pod, and the
- * signatures that keep anyone else from doing it. The examples are in `src/data/hub.curated.ts`;
- * their outputs are in `src/data/hub.generated.json`.
+ * The hub page, in four parts: what it is (the central application, the areas, what a channel
+ * says), getting started (turning it on, a level changed), in production (signatures, watched
+ * errors, the transports, every variable) and extending (an area on a transport of your own). The
+ * examples are in `src/data/hub.curated.ts`; their outputs are in `src/data/hub.generated.json`;
+ * the variables come from `src/data/catalogs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/hub.generated.json';
-import { HUB_SECTIONS } from '../../data/hub.curated';
+import catalogs from '../../data/catalogs.generated.json';
+import { HUB_AREAS, HUB_ENV_NOTES, HUB_SECTIONS } from '../../data/hub.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+// Every variable of the hub, from the config catalog; each needs a note, and every note a variable.
+const envs = catalogs.configs
+  .filter(
+    (c) =>
+      c.name.startsWith('Hub') && (c.package === '@leyyo/core' || c.package === '@leyyo/app-hub'),
+  )
+  .flatMap((c) => c.fields.map((f) => ({ env: f.env, package: c.package })));
+const unnoted = envs.filter((e) => HUB_ENV_NOTES[e.env] === undefined).map((e) => e.env);
+if (unnoted.length > 0)
+  throw new TypeError(`hub variables without a note in HUB_ENV_NOTES: ${unnoted.join(', ')}`);
+const envRows = Object.entries(HUB_ENV_NOTES).map(([env, note]) => ({
+  env,
+  ...note,
+  package: envs.find((e) => e.env === env)?.package ?? '',
+}));
+const stale = envRows.filter((r) => r.package === '').map((r) => r.env);
+if (stale.length > 0)
+  throw new TypeError(`HUB_ENV_NOTES names variables no package reads: ${stale.join(', ')}`);
+
+/** The path of a change, left to right. */
+const FLOW = [
+  { title: 'Central application', text: 'an operator sets a level, a value, the errors to watch' },
+  { title: 'Signed', text: 'with the key of the hub: HMAC or Ed25519' },
+  { title: 'Transport', text: 'a broker topic or HTTP polling, to every pod or to one' },
+  { title: 'Checked', text: 'signature, channel, age, replay: dropped before the area sees it' },
+  { title: 'Written', text: 'at `warn` under `leyyo.audit`, before it applies' },
+  { title: 'Applied', text: 'by the area, without a restart; kept until the next change' },
+];
+
+/** What a channel says. */
+const CHANNEL = [
+  { property: 'direction', values: '`upstream` (a service tells), `downstream` (it is told)' },
+  {
+    property: 'mode',
+    values:
+      '`broadcast`: every pod (a level, a cache); `shared`: one pod of the service (a piece of work)',
+  },
+  { property: 'version', values: 'every change carries one; an older change is skipped' },
+  {
+    property: 'resync',
+    values: 'a pod that starts asks for the whole state first, so it misses nothing set before it',
+  },
+];
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'The hub',
-    description: `How the central application changes a running ${line.label} service on every pod, and how signatures keep anyone else from doing it, with the output of running the example.`,
+    description: `How the central application changes a running ${line.label} service on every pod without a deploy: the areas, signed messages, watched errors, the transports, and an area of your own.`,
   }}
-  headings={HUB_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(HUB_SECTIONS)}
 >
   <p>
     Log levels, config values, the errors to watch, a paused queue: some things must change on a
-    running service, on every pod at once, without a deploy. The hub carries them from a central
-    application, area by area, each off until the service turns it on. The output below comes from
-    running the example against the packages with <code>npm run examples:generate</code>; the
-    transport is the in-memory one of the test kit, standing for the broker the hub runs on.
+    running service, on every pod at once, without a deploy. The outputs come from running each
+    example against the packages with <code>npm run examples:generate</code>; the transport is the
+    in-memory one of the test kit, standing for the broker the hub runs on.
   </p>
 
-  {HUB_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="hub" />
-  ))}
+  <PartedSections sections={HUB_SECTIONS} outputs={outputs} page="hub">
+    <p>
+      The hub ties every pod of every service to a central application. Each area of it is a pair:
+      what a service has goes up (its loggers, its config schema), what changes for it comes down (a
+      level, a value). A package declares its area and knows no transport; the application decides,
+      in <code>main.ts</code>, whether the hub runs and over what. An area that changes what a
+      service does stays off until the deploy turns it on.
+    </p>
 
-  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+    <h3 id="the-path-of-a-change">The path of a change</h3>
+    <ol class="ly-flow">
+      {FLOW.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="the-areas">The areas</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Set up with</th>
+            <th>Goes up</th>
+            <th>Comes down</th>
+            <th>On with</th>
+          </tr>
+        </thead>
+        <tbody>
+          {HUB_AREAS.map((a) => (
+            <tr>
+              <td>
+                <code>{a.area}</code>
+              </td>
+              <td>{inline(a.setup).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(a.up).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{a.down}</td>
+              <td>{inline(a.on).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="what-a-channel-says">What a channel says</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {CHANNEL.map((c) => (
+            <tr>
+              <td>
+                <code>{c.property}</code>
+              </td>
+              <td>{inline(c.values).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <Fragment slot="after-transports">
+      <h3 id="every-variable">Every variable</h3>
+      <p class="ly-small">
+        From the config sections of <code>@leyyo/core</code> and <code>@leyyo/app-hub</code>.
+      </p>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>Package</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {envRows.map((r) => (
+              <tr>
+                <td>
+                  <code>{r.env}</code>
+                </td>
+                <td>{r.initial}</td>
+                <td>
+                  <code>{r.package}</code>
+                </td>
+                <td>{inline(r.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and the libraries named are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
   <SeeAlso />
 </StarlightPage>
 
@@ -43,8 +188,40 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   :global(:root) {
     --sl-content-width: 60rem;
   }
-  .ly-note {
+  .ly-note,
+  .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

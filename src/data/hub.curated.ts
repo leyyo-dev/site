@@ -1,8 +1,9 @@
 /**
- * The hub page (`/platform/hub/`): a running service changed from the central application on every
- * pod (the logger area of `@leyyo/app-hub` feeding `@leyyo/log-levels`), and the signatures that
- * keep anyone else from doing it. The transport is the in-memory one of the test kit
- * (`testTool.transport()`), standing for the broker or the connection the hub runs on. Each
+ * The hub page (`/platform/hub/`), in four parts: turning the hub on and changing a level from the
+ * central application; the signatures, watched errors and the transports of production; an area of
+ * your own on a transport of your own. The transport of the examples is the in-memory one of the
+ * test kit (`testTool.transport()`), standing for the broker or the HTTP connection the hub runs
+ * on; the examples share one process, so the later ones take it back with `hub.transport`. Each
  * example's code is shown as it is written here and run as it is by
  * `npm run examples:generate hub` (`commands/examples.cjs`); its outputs go into
  * `hub.generated.json`.
@@ -14,45 +15,117 @@ import type { PiiSink } from './pii.curated.ts';
 
 export const HUB_SECTIONS: readonly PiiSink[] = [
   {
-    id: 'change',
-    label: 'Changing a running service, only from the central application',
+    id: 'start',
+    level: 'beginner',
+    label: 'Turning the hub on',
     summary:
-      'The hub ties every pod of every service to a central application over a transport (a broker, a WebSocket). Each area of `@leyyo/app-hub` says what a service declares at start (its loggers, its config schema, the errors it can watch) and what the central application may change while it runs: log levels, config and settings values, the errors to watch, pausing the readers of a queue. An area that changes what a service does is off until the service turns it on (`HUB_LOGGER_CAN_SET_LEVELS=true`), and every change is written before it applies, under `leyyo.audit.hub`. A message of the central application is signed with `HUB_SIGNING_KEY` (HMAC, or an Ed25519 pair whose public key is all a service holds); a service drops one that is unsigned, changed, signed for another channel or with another key, older than five minutes or seen before. What a service sends up is signed with its own `HUB_REPORT_KEY`, never with the key of the commands.',
+      'A service takes part in the hub with two things in `main.ts`: the areas it wants (`hubAreas.logger(logLevels)`, `hubAreas.errors()`, ...), and one transport, `hub.use(transport)`. When the application starts, after its ready hooks, the hub listens to the channels of each area, asks the central application for the current state where the area says so, and sends what the service has (`logger.declared`: its loggers). Without a transport nothing runs and nothing breaks: a service that is not part of a hub starts as before. An area that changes what a service does listens only once the deploy turns it on.',
     examples: [
       {
-        id: 'hub-change',
-        title: 'Debug for the price service, and five messages that never apply',
+        id: 'hub-start',
+        title: 'A rentals service joins the hub',
         intro:
-          '`central` stands for the transport; `deliver` is a message the central application sends.',
+          '`central` stands for the transport; in production it is `brokerHookTransport(...)` or `httpHookTransport(...)` (below).',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, hub, hubSigning, logger } from '@leyyo/core';
+        code: `import { config, envSource, hub, logger } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { hubAreas } from '@leyyo/app-hub';
 import { logLevels } from '@leyyo/log-levels';
 
+// The variables of the deploy; the central application signs with the same key.
 config.load({
   sources: [
     envSource({
       env: {
-        HUB_LOGGER_CAN_SET_LEVELS: 'true',
-        HUB_LOGGER_SHOULD_FETCH_ON_START: 'false',
         HUB_SIGNING_KEY: 'velo-hub-signing-key-of-32-bytes-at-least',
+        HUB_LOGGER_CAN_SET_LEVELS: 'true',
+        HUB_ERRORS_CAN_WATCH: 'true',
+        HUB_ERRORS_WINDOW_MS: '300',
+        HUB_LOGGER_SHOULD_FETCH_ON_START: 'false',
+        HUB_ERRORS_SHOULD_FETCH_ON_START: 'false',
       },
     }),
   ],
 });
+
+// main.ts: the areas the service takes part in, then its transport
 logLevels.install();
 hubAreas.logger(logLevels);
-logger.named('velo.shop.PriceService');
-
+hubAreas.errors();
 const central = testTool.transport();
 hub.use(central);
+
+logger.named('velo.shop.PriceService').info('price table loaded'); // the loggers used so far are declared
+await hub.start(); // the lifecycle calls it after the ready hooks
+
+out(
+  'what went up',
+  central.sent.map((m) => ({ channel: m.channel, data: Object.fromEntries(Object.entries(m.data).filter(([k]) => !['serviceVersion', 'loggers'].includes(k))) })),
+);
+const declared = central.sent.find((m) => m.channel === 'logger.declared')?.data as { loggers?: string[] } | undefined;
+out('the loggers it declared, of its own', declared?.loggers?.filter((n) => n.startsWith('velo.')));
+out('what it listens to, and how', Object.fromEntries(central.modes));`,
+      },
+    ],
+    nest: 'Nothing like it: each running service is changed by a new deploy, or by a config server and a reload written for each one.',
+  },
+  {
+    id: 'change',
+    level: 'beginner',
+    label: 'A level changed from the central application',
+    summary:
+      'What comes down is a signed message on a channel of an area: `logger.levels-changed` with the levels and a reason. Every pod of the service applies it (`broadcast`), without a restart, and keeps it until the next change. A pod that starts later asks for the current levels first, so it does not miss what was set before it (`HUB_LOGGER_SHOULD_FETCH_ON_START`). The change is written before it applies, at `warn`, under `leyyo.audit`, a logger the hub can never silence.',
+    examples: [
+      {
+        id: 'hub-change',
+        title: 'Debug for the price service, for one ticket',
+        intro:
+          'The hub of the example above; `deliver` is a message the central application sends.',
+        kind: 'run',
+        logs: false,
+        code: `import { hub, hubSigning, logger } from '@leyyo/core';
+import type { RecordingTransport } from '@leyyo/core/testing';
+import { logLevels } from '@leyyo/log-levels';
+
+const central = hub.transport as RecordingTransport;
 const lines = logger.$testCapture();
-await hub.start();
-out('what the service declared', central.sent.map((m) => m.channel));
+out('before', logLevels.match('velo.shop.PriceService'));
 
 const change = { version: 1, levels: { 'velo.shop.PriceService': 'debug' }, reason: 'ticket 4711' };
+await central.deliver('logger.levels-changed', hubSigning.sign('logger.levels-changed', change));
+
+out('after', logLevels.match('velo.shop.PriceService'));
+out(
+  'written before it applied',
+  lines
+    .filter((l) => l.logger.startsWith('leyyo.audit'))
+    .map((l) => ({ logger: l.logger, level: l.level, tags: l.tags, message: l.message, reason: l.fields?.['reason'] })),
+);`,
+      },
+    ],
+    nest: 'A level is set at start (`app.useLogger([...])`); a change is a deploy.',
+  },
+  {
+    id: 'signatures',
+    level: 'expert',
+    label: 'Signed messages, and what is dropped',
+    summary:
+      'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The key is a shared HMAC secret of at least 32 bytes, or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason is logged once a minute, never per message. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands.',
+    examples: [
+      {
+        id: 'hub-signatures',
+        title: 'Six messages, one applied',
+        intro: 'Each is delivered as the broker would; the level tells whether it applied.',
+        kind: 'run',
+        logs: false,
+        code: `import { hub, hubSigning, logger } from '@leyyo/core';
+import type { RecordingTransport } from '@leyyo/core/testing';
+import { logLevels } from '@leyyo/log-levels';
+
+const central = hub.transport as RecordingTransport;
+const lines = logger.$testCapture();
+const change = { version: 2, levels: { 'velo.shop.PriceService': 'trace' }, reason: 'ticket 4712' };
 const signed = hubSigning.sign('logger.levels-changed', change);
 const tries: Record<string, unknown> = {
   'unsigned': change,
@@ -75,16 +148,279 @@ for (const [label, message] of Object.entries(tries)) {
         ? 'dropped (its reason was logged a moment ago: one line a minute per reason)'
         : \`dropped: \${String(dropped.fields?.['reason'])}\`;
 }
-out('six messages', result);
+out('six messages', result);`,
+      },
+    ],
+    nest: 'No signatures: whoever can publish to the topic a service reads can change it.',
+  },
+  {
+    id: 'watched',
+    level: 'expert',
+    label: 'Errors the central application watches',
+    summary:
+      'With `hubAreas.errors()` and `HUB_ERRORS_CAN_WATCH=true`, the central application names the errors it wants to hear of (`errors.watch-changed`: an FQN, a prefix `velo.shop.*`, or `*`), and every pod sends each such error up as it is created, as `errors.raised`: its name, message and params as they leave the service (never its sensitive values), the pod and the correlation id. A flood never floods the hub: the first error of a name goes up at once, the others of its window (`HUB_ERRORS_WINDOW_MS`, 10 s by default) are counted and sent as one message with `count` and `firstAt`, at most `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second over all names.',
+    examples: [
+      {
+        id: 'hub-watched',
+        title: 'Fifty refused rentals in a moment',
+        intro: 'The window is 300 ms here; one error of a name nobody watches is created too.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, ErrorDef, hub, hubSigning } from '@leyyo/core';
+import type { RecordingTransport } from '@leyyo/core/testing';
+
+@ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+class BikeTakenError extends ConflictError {}
+@ErrorDef({ fqn: 'velo.shop.CouponExpiredError', message: 'Coupon {{code}} expired' })
+class CouponExpiredError extends ConflictError {}
+
+const central = hub.transport as RecordingTransport;
+await central.deliver('errors.watch-changed', hubSigning.sign('errors.watch-changed', { version: 1, on: ['velo.shop.BikeTakenError'] }));
+
+const before = central.sent.length;
+for (let index = 1; index <= 50; index++) {
+  new BikeTakenError({ bikeId: \`b-\${index}\` });
+}
+new CouponExpiredError({ code: 'SPRING' });
+await new Promise((resolve) => setTimeout(resolve, 700));
+
 out(
-  'written before it applied',
-  lines
-    .filter((l) => l.logger?.startsWith('leyyo.audit') === true)
-    .map((l) => ({ logger: l.logger, level: l.level, message: l.message, reason: l.fields?.['reason'] })),
-);
+  'what went up',
+  central.sent
+    .slice(before)
+    .filter((m) => m.channel === 'errors.raised')
+    .map((m) => {
+      const raised = m.data as { name: string; message: string; count?: number; firstAt?: string };
+      return { name: raised.name, message: raised.message, count: raised.count, hasFirstAt: raised.firstAt !== undefined };
+    }),
+);`,
+      },
+    ],
+    nest: 'An error tracker (Sentry and the like) hears every error of every service, configured per service; choosing which ones while the services run is its own console.',
+  },
+  {
+    id: 'transports',
+    level: 'expert',
+    label: 'The transport, in production',
+    summary:
+      'The hub runs on what the services already have. Over a broker (`brokerHookTransport` of `@leyyo/broker`: Kafka, RabbitMQ, NATS, ...), a downstream channel is a topic every pod reads with a group of its own (`broadcast`) or one group for the service (`shared`), and a request waits for its answer on a reply topic. Over HTTP (`httpHookTransport` of `@leyyo/http`), sends and requests are `POST`s to the central application and channels are polled (every 5 s by default), for a service without a broker. An area may use another transport than the default, for a central application of its own (the config server). Every call of the hub to its transport is limited by `HUB_CALL_TIMEOUT_MS` (10 s): a central application that does not answer never holds up the start of a service; the hub goes on in the background and tries again with growing waits.',
+    examples: [
+      {
+        id: 'hub-transports',
+        title: 'main.ts of a service in production',
+        intro: 'One default transport; one area on a transport of its own.',
+        kind: 'code',
+        source: 'Written for this page, from broker-mono and http-mono `hook-transport.ts`',
+        result:
+          'logger and errors talk over the broker named bus; config talks over HTTP to the config server; a pod that starts while one of them is down starts anyway and joins when it is back',
+        code: `import { hub } from '@leyyo/core';
+import { brokerHookTransport, brokers } from '@leyyo/broker';
+import { HttpClient, httpHookTransport } from '@leyyo/http';
+
+// the default transport: the broker the services already use
+hub.use(brokerHookTransport(brokers.get('bus')));
+
+// config from the config server, polled over HTTP; no correlation id leaves with it
+const configServer = new HttpClient({ baseUrl: 'http://config.velo.internal', shouldSendCorrelationId: false });
+hub.use(httpHookTransport(configServer, { pollMs: 5000 }), { areas: ['config'] });`,
+      },
+    ],
+    nest: 'A message bus of your own per concern, or a config server with its own client.',
+  },
+  {
+    id: 'own-area',
+    level: 'guru',
+    label: 'An area of your own, on a transport of your own',
+    summary:
+      'A package that wants to be changed from a central application registers an area at import, `hub.area({ name, declare, channels, resync })`, and attaches nothing: the application decides whether the hub runs. `declare` is what goes up at start as `{name}.declared`; each channel says its mode and what to do with an item (a failure is logged and the item dropped); `resync` asks for the whole state when a pod starts. The hub checks the signatures before the area sees anything, and skips nothing for the area: versions are its own business. A transport is any object with `send`, `request` and `consume`; a package keeps what comes down inside the process with local events, so its own code knows no transport.',
+    examples: [
+      {
+        id: 'hub-own-area',
+        title: 'The price table, changed from the central application',
+        intro:
+          'The hub of the examples above is stopped first: an area joins before the hub starts. Its own transport keeps the price area apart from the default one.',
+        kind: 'run',
+        logs: false,
+        code: `import { hub, hubSigning, type HookTransport } from '@leyyo/core';
+
+await hub.stop();
+
+// A transport of your own: in memory here; a real one speaks its protocol.
+class PriceServerTransport implements HookTransport {
+  readonly sent: { channel: string; data: object }[] = [];
+  readonly handlers = new Map<string, (data: unknown) => Promise<void>>();
+  async send(channel: string, data: object): Promise<void> {
+    this.sent.push({ channel, data });
+  }
+  async request<R>(channel: string): Promise<R> {
+    return hubSigning.sign(channel, { version: 3, rows: 240 }) as R; // the central application signs its answers
+  }
+  async consume(channel: string, handler: (data: unknown) => Promise<void>): Promise<() => Promise<void>> {
+    this.handlers.set(channel, handler);
+    return async () => {
+      this.handlers.delete(channel);
+    };
+  }
+}
+
+// The area, registered by a package at import.
+let table = { version: 0, rows: 0 };
+const apply = (data: unknown) => {
+  const next = data as typeof table;
+  if (next.version > table.version) table = { version: next.version, rows: next.rows };
+};
+hub.area({
+  name: 'prices',
+  declare: () => ({ currencies: ['EUR', 'TRY'] }),
+  channels: [{ channel: 'prices.table-changed', mode: 'broadcast', apply }],
+  resync: { channel: 'prices.table', isOn: () => true, request: () => ({ service: 'rentals' }), apply },
+});
+
+// main.ts of the application
+const prices = new PriceServerTransport();
+hub.use(prices, { areas: ['prices'] });
+await hub.start();
+out('at start', { table, declared: prices.sent.map((m) => ({ channel: m.channel, currencies: (m.data as { currencies?: string[] }).currencies })) });
+
+await prices.handlers.get('prices.table-changed')?.(hubSigning.sign('prices.table-changed', { version: 4, rows: 250 }));
+await prices.handlers.get('prices.table-changed')?.(hubSigning.sign('prices.table-changed', { version: 2, rows: 10 }));
+out('after a change, and an older one', table);
 await hub.stop();`,
       },
     ],
-    nest: 'Nothing like it: a change of a running service is a new deploy, or a config server and a reload of your own on each pod.',
+    nest: 'A microservice transport of `@nestjs/microservices` with handlers of your own; what is signed, versioned and fetched at start is code of your own.',
   },
 ];
+
+/** The areas of the hub, for the table of "What it is": what goes up, what comes down. */
+export const HUB_AREAS: readonly {
+  area: string;
+  setup: string;
+  up: string;
+  down: string;
+  on: string;
+}[] = [
+  {
+    area: 'logger',
+    setup: '`hubAreas.logger(logLevels)`',
+    up: 'the loggers the service uses',
+    down: 'levels per logger name or prefix',
+    on: '`HUB_LOGGER_CAN_SET_LEVELS`',
+  },
+  {
+    area: 'errors',
+    setup: '`hubAreas.errors()`',
+    up: 'the watched errors as they are created',
+    down: 'the names of the errors to watch',
+    on: '`HUB_ERRORS_CAN_WATCH`',
+  },
+  {
+    area: 'config',
+    setup: '`hubAreas.config(configChanges, settingsChanges)`',
+    up: 'the schemas of its config and settings (secret fields marked)',
+    down: 'values of config and settings',
+    on: '`HUB_CONFIG_CAN_CHANGE`',
+  },
+  {
+    area: '{area}-commands',
+    setup: '`hubAreas.messaging()`',
+    up: 'the readers it paused',
+    down: 'pause and resume the readers of a broker, queue, pubsub or MQTT area',
+    on: '`HUB_MESSAGING_COMMANDS`',
+  },
+  {
+    area: 'sources',
+    setup: 'every data source, with `hub.use`',
+    up: 'each connection opened and closed (`sql.opened`, `cache.closed`)',
+    down: 'nothing',
+    on: 'always, once a transport is attached',
+  },
+];
+
+/** The variables of the hub for the reference table: default and meaning, by variable. */
+export const HUB_ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
+  HUB_SIGNING_KEY: {
+    initial: 'none',
+    text: 'The key the messages of the central application are signed with: an HMAC secret of 32 bytes or more, or an Ed25519 key in PEM.',
+  },
+  HUB_PREVIOUS_SIGNING_KEY: {
+    initial: 'none',
+    text: 'The key before it, accepted while a rotation runs.',
+  },
+  HUB_VERIFY_KEY: {
+    initial: 'none',
+    text: 'The public Ed25519 key a service checks with, so it holds nothing that signs.',
+  },
+  HUB_PREVIOUS_VERIFY_KEY: {
+    initial: 'none',
+    text: 'The public key before it, during a rotation.',
+  },
+  HUB_REPORT_KEY: {
+    initial: 'none',
+    text: 'The key of what a service sends up; never the key of the commands.',
+  },
+  HUB_PREVIOUS_REPORT_KEY: {
+    initial: 'none',
+    text: 'The report key before it, during a rotation.',
+  },
+  HUB_SIGNATURE_MAX_AGE_MS: {
+    initial: '300000',
+    text: 'How old a signed message may be; an older one is dropped.',
+  },
+  HUB_CALL_TIMEOUT_MS: {
+    initial: '10000',
+    text: 'The longest one call of the hub to its transport may take; `0` without a limit.',
+  },
+  HUB_LOGGER_SHOULD_FETCH_ON_START: {
+    initial: 'true',
+    text: 'Take the levels set centrally when a pod starts.',
+  },
+  HUB_LOGGER_CAN_SET_LEVELS: {
+    initial: 'false',
+    text: 'Let the central application set levels; off, the channel is not listened to.',
+  },
+  HUB_LOGGER_SIGNING_KEY: {
+    initial: 'none',
+    text: 'An own key of the logger area, when another publisher sends it.',
+  },
+  HUB_LOGGER_PREVIOUS_SIGNING_KEY: { initial: 'none', text: 'Its key before, during a rotation.' },
+  HUB_ERRORS_SHOULD_FETCH_ON_START: {
+    initial: 'true',
+    text: 'Take the watched errors when a pod starts.',
+  },
+  HUB_ERRORS_CAN_WATCH: {
+    initial: 'false',
+    text: 'Let the central application name the errors to watch.',
+  },
+  HUB_ERRORS_MAX_WATCHED: {
+    initial: '1000',
+    text: 'The names watched at most; a name past it is skipped with a warning.',
+  },
+  HUB_ERRORS_WINDOW_MS: {
+    initial: '10000',
+    text: 'The errors of one name in a window go up as one message with `count`; `0` sends each on its own.',
+  },
+  HUB_ERRORS_MAX_PER_SECOND: {
+    initial: '20',
+    text: 'The `errors.raised` messages a pod sends at most a second.',
+  },
+  HUB_ERRORS_SIGNING_KEY: { initial: 'none', text: 'An own key of the errors area.' },
+  HUB_ERRORS_PREVIOUS_SIGNING_KEY: { initial: 'none', text: 'Its key before, during a rotation.' },
+  HUB_CONFIG_SHOULD_FETCH_ON_START: {
+    initial: 'true',
+    text: 'Take the values set centrally when a pod starts.',
+  },
+  HUB_CONFIG_CAN_CHANGE: {
+    initial: 'false',
+    text: 'Let the central application change config and settings values.',
+  },
+  HUB_CONFIG_SIGNING_KEY: {
+    initial: 'none',
+    text: 'An own key of the config area (the config server signs it).',
+  },
+  HUB_CONFIG_PREVIOUS_SIGNING_KEY: { initial: 'none', text: 'Its key before, during a rotation.' },
+  HUB_MESSAGING_COMMANDS: {
+    initial: 'none',
+    text: 'The messaging areas whose readers take pause and resume: `broker;queue`.',
+  },
+};

@@ -1,17 +1,53 @@
 {
   "outputs": {
-    "hub-change": [
+    "hub-start": [
       {
-        "label": "what the service declared",
-        "code": "[\n  \"logger.declared\"\n]"
+        "label": "what went up",
+        "code": "[\n  {\n    \"channel\": \"logger.declared\",\n    \"data\": {\n      \"service\": \"rentals\"\n    }\n  }\n]"
       },
       {
-        "label": "six messages",
-        "code": "{\n  \"unsigned\": \"dropped: unsigned\",\n  \"changed after signing\": \"dropped: bad-signature\",\n  \"signed for another channel\": \"dropped (its reason was logged a moment ago: one line a minute per reason)\",\n  \"signed with another key\": \"dropped: unknown-key\",\n  \"signed\": \"applied: PriceService is debug\",\n  \"the same again\": \"dropped: replayed\"\n}"
+        "label": "the loggers it declared, of its own",
+        "code": "[\n  \"velo.shop.PriceService\"\n]"
+      },
+      {
+        "label": "what it listens to, and how",
+        "code": "{\n  \"logger.levels-changed\": \"broadcast\",\n  \"errors.watch-changed\": \"broadcast\"\n}"
+      }
+    ],
+    "hub-change": [
+      {
+        "label": "before",
+        "code": "{\n  \"level\": \"info\",\n  \"matchedBy\": \"*\",\n  \"source\": \"env\"\n}"
+      },
+      {
+        "label": "after",
+        "code": "{\n  \"level\": \"debug\",\n  \"matchedBy\": \"velo.shop.PriceService\",\n  \"source\": \"ota\"\n}"
       },
       {
         "label": "written before it applied",
-        "code": "[\n  {\n    \"logger\": \"leyyo.audit.hub\",\n    \"level\": \"warn\",\n    \"message\": \"log levels change from the hub\",\n    \"reason\": \"ticket 4711\"\n  },\n  {\n    \"logger\": \"leyyo.audit.LogLevels\",\n    \"level\": \"warn\",\n    \"message\": \"log levels changed\",\n    \"reason\": \"ticket 4711\"\n  }\n]"
+        "code": "[\n  {\n    \"logger\": \"leyyo.audit.hub\",\n    \"level\": \"warn\",\n    \"tags\": [\n      \"audit\"\n    ],\n    \"message\": \"log levels change from the hub\",\n    \"reason\": \"ticket 4711\"\n  },\n  {\n    \"logger\": \"leyyo.audit.LogLevels\",\n    \"level\": \"warn\",\n    \"tags\": [\n      \"audit\"\n    ],\n    \"message\": \"log levels changed\",\n    \"reason\": \"ticket 4711\"\n  }\n]"
+      }
+    ],
+    "hub-signatures": [
+      {
+        "label": "six messages",
+        "code": "{\n  \"unsigned\": \"dropped: unsigned\",\n  \"changed after signing\": \"dropped: bad-signature\",\n  \"signed for another channel\": \"dropped (its reason was logged a moment ago: one line a minute per reason)\",\n  \"signed with another key\": \"dropped: unknown-key\",\n  \"signed\": \"applied: PriceService is trace\",\n  \"the same again\": \"dropped: replayed\"\n}"
+      }
+    ],
+    "hub-watched": [
+      {
+        "label": "what went up",
+        "code": "[\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-1 is taken\",\n    \"hasFirstAt\": false\n  },\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-50 is taken\",\n    \"count\": 49,\n    \"hasFirstAt\": true\n  }\n]"
+      }
+    ],
+    "hub-own-area": [
+      {
+        "label": "at start",
+        "code": "{\n  \"table\": {\n    \"version\": 3,\n    \"rows\": 240\n  },\n  \"declared\": [\n    {\n      \"channel\": \"prices.declared\",\n      \"currencies\": [\n        \"EUR\",\n        \"TRY\"\n      ]\n    }\n  ]\n}"
+      },
+      {
+        "label": "after a change, and an older one",
+        "code": "{\n  \"version\": 4,\n  \"rows\": 250\n}"
       }
     ]
   }

@@ -310,7 +310,11 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/settings/#changes',
     about: 'settings changed from the hub',
   },
-  { a: '/platform/hub/#change', b: '/platform/security/#schemes', about: 'signed hub messages' },
+  {
+    a: '/platform/hub/#signatures',
+    b: '/platform/security/#schemes',
+    about: 'signed hub messages',
+  },
   {
     a: '/platform/config/#define',
     b: '/platform/settings/#define',
@@ -371,6 +375,21 @@ export const RELATIONS: readonly Relation[] = [
     a: '/platform/providers/#own-connection',
     b: '/platform/observability/#health',
     about: 'the users of a connection in the readiness report',
+  },
+  {
+    a: '/platform/hub/#watched',
+    b: '/platform/errors/#services',
+    about: 'errors as they leave the service',
+  },
+  {
+    a: '/platform/hub/#transports',
+    b: '/http/remote/#client',
+    about: 'the HTTP transport of the hub',
+  },
+  {
+    a: '/platform/hub/#own-area',
+    b: '/platform/providers/#own-area',
+    about: 'an area of the hub and an area of providers',
   },
 ];
 
