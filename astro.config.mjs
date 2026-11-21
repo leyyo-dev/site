@@ -58,6 +58,7 @@ export default defineConfig({
             { label: 'Carrying values', link: '/platform/carrying-values/' },
             { label: 'Reading headers', link: '/platform/reading-headers/' },
             { label: 'Cookies, sessions and limits', link: '/platform/cookies-sessions-limits/' },
+            { label: 'Security', link: '/platform/security/' },
             { label: 'Behind a gateway', link: '/platform/behind-a-gateway/' },
             { label: 'Dependency injection', link: '/platform/dependency-injection/' },
             { label: 'Decorator utilities', link: '/platform/decorator-utilities/' },

@@ -1,0 +1,56 @@
+{
+  "outputs": {
+    "security-jwt": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"no token\": \"401 leyyo.core.UnauthorizedError\",\n  \"a good token\": {\n    \"status\": 204,\n    \"userId\": \"ada\",\n    \"clientId\": \"velo-web\"\n  },\n  \"expired an hour ago\": \"401 leyyo.security.TokenExpiredError\",\n  \"made for the invoices service\": \"401 leyyo.security.TokenInvalidError\",\n  \"signed with another secret\": \"401 leyyo.security.TokenInvalidError\",\n  \"the good token in the query\": \"401 leyyo.core.UnauthorizedError\"\n}"
+      }
+    ],
+    "security-permissions": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"ada (rental:cancel) cancels\": 204,\n  \"bob (glo:cancel) cancels\": 204,\n  \"cem (rental:see) cancels\": \"403 leyyo.core.ForbiddenError\",\n  \"no token, the prices\": 204\n}"
+      }
+    ],
+    "security-claims": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"gold, mfa\": 204,\n  \"silver, mfa\": \"403 leyyo.security.ClaimRequiredError\",\n  \"gold, password only\": \"403 leyyo.security.AuthMethodRequiredError\",\n  \"a service\": \"403 leyyo.security.MachineTokenDeniedError\"\n}"
+      }
+    ],
+    "security-policies": [
+      {
+        "label": "ada reads",
+        "code": "[\n  \"r-1\",\n  \"r-3\"\n]"
+      },
+      {
+        "label": "the desk reads",
+        "code": "[\n  \"r-1\",\n  \"r-2\",\n  \"r-3\"\n]"
+      },
+      {
+        "label": "may update",
+        "code": "{\n  \"ada, her open rental\": true,\n  \"ada, her closed rental\": false,\n  \"the desk, a closed rental\": false\n}"
+      },
+      {
+        "label": "ada updates bob’s",
+        "code": "{\n  \"error\": \"PolicyDeniedError\",\n  \"params\": {\n    \"action\": \"update\",\n    \"policy\": \"RentalPolicy\",\n    \"$status\": 403\n  }\n}"
+      }
+    ],
+    "security-fields": [
+      {
+        "label": "fin gets",
+        "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"incomeEur\": 4210\n}"
+      },
+      {
+        "label": "ada gets",
+        "code": "{\n  \"model\": \"Trail Blazer 29\"\n}"
+      }
+    ],
+    "security-schemes": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"a known key\": {\n    \"status\": 204,\n    \"clientId\": \"bikemap\"\n  },\n  \"an unknown key\": \"401 leyyo.security.CredentialsInvalidError\",\n  \"a key and a token\": \"400 leyyo.security.MultipleCredentialsError\",\n  \"nothing\": \"401 leyyo.core.UnauthorizedError\"\n}"
+      }
+    ]
+  }
+}
