@@ -11,3 +11,4 @@ src/data/pii.generated.json
 src/data/catalogs.generated.json
 src/data/asl.generated.json
 src/data/carry.generated.json
+src/data/headers.generated.json

@@ -56,6 +56,7 @@ export default defineConfig({
           items: [
             { label: 'Call context', link: '/platform/call-context/' },
             { label: 'Carrying values', link: '/platform/carrying-values/' },
+            { label: 'Reading headers', link: '/platform/reading-headers/' },
             { label: 'Personal data', link: '/personal-data/' },
           ],
         },

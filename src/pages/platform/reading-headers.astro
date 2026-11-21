@@ -1,0 +1,56 @@
+---
+/**
+ * The page on reading headers: the caller middleware of leyyo/caller-mono, which read who calls
+ * from the headers of a request into the `caller` fields of the call. The examples are in
+ * `src/data/headers.curated.ts`; their outputs are in `src/data/headers.generated.json`, written by
+ * `npm run examples:generate headers` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/headers.generated.json';
+import { HEADERS_SECTIONS } from '../../data/headers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Reading headers',
+    description: `How ${line.label} reads who calls from the headers of a request (language, user agent, address, app, origin) into the context of the call, with the output of running each example.`,
+  }}
+  headings={HEADERS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    Who calls is read once, where the call comes in, by a middleware per header of
+    <code>@leyyo/caller-*</code>. What they find goes into the <code>caller</code> fields of the
+    <a href="/platform/call-context/">call context</a>: the handler, a security check, an error text
+    in the caller's language and the services this call reaches read it from there, never from a
+    header again (<a href="/platform/carrying-values/#caller">carrying values</a> shows how it
+    travels on). Every header has its key to rename it or turn it off, listed among the
+    <a href="/catalog/env/?q=caller_">environment keys</a>. The outputs below come from running each
+    example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {HEADERS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="headers" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, Express and ua-parser-js are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

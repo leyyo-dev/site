@@ -29,6 +29,7 @@ const PAGES = {
   pii: { curated: 'pii.curated.ts', sections: 'PII_SINKS', noun: 'personal data' },
   asl: { curated: 'asl.curated.ts', sections: 'ASL_SECTIONS', noun: 'call context' },
   carry: { curated: 'carry.curated.ts', sections: 'CARRY_SECTIONS', noun: 'carrying values' },
+  headers: { curated: 'headers.curated.ts', sections: 'HEADERS_SECTIONS', noun: 'reading headers' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 
