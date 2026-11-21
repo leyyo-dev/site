@@ -1,0 +1,30 @@
+{
+  "outputs": {
+    "remote-client": [
+      {
+        "label": "what was sent",
+        "code": "{\n  \"method\": \"GET\",\n  \"url\": \"http://catalog.velo.internal/catalog-api/bikes?city=izmir&city=berlin\",\n  \"headers\": {\n    \"Accept\": \"application/json\",\n    \"Correlation-Id\": \"c-7f3a91\",\n    \"Authorization\": \"Bearer eyJ-service-token\"\n  }\n}"
+      },
+      {
+        "label": "the answer",
+        "code": "{\n  \"status\": 200,\n  \"body\": [\n    {\n      \"id\": \"b-17\",\n      \"model\": \"Trail Blazer\"\n    }\n  ]\n}"
+      }
+    ],
+    "remote-errors": [
+      {
+        "label": "the outcomes",
+        "code": "{\n  \"a 404\": {\n    \"class\": \"NotFoundError\",\n    \"isBikeTaken\": false,\n    \"status\": 404\n  },\n  \"a known error\": {\n    \"class\": \"BikeTakenError\",\n    \"isBikeTaken\": true,\n    \"status\": 409\n  },\n  \"a 503, then a 200 on the second try\": {\n    \"status\": 200,\n    \"tries\": 2\n  }\n}"
+      }
+    ],
+    "remote-contract": [
+      {
+        "label": "the request",
+        "code": "{\n  \"method\": \"GET\",\n  \"url\": \"http://rentals.velo.internal/rentals-api/bikes/b-17?currency=TRY\"\n}"
+      },
+      {
+        "label": "the result",
+        "code": "{\n  \"isBikeDto\": true,\n  \"model\": \"Trail Blazer\",\n  \"sinceIsDate\": true\n}"
+      }
+    ]
+  }
+}

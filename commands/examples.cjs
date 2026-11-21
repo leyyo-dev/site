@@ -53,6 +53,9 @@ const PAGES = {
   stereotypes: { curated: 'stereotypes.curated.ts', sections: 'STEREOTYPES_SECTIONS', noun: 'stereotypes' },
   editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
   testing: { curated: 'testing.curated.ts', sections: 'TESTING_SECTIONS', noun: 'testing' },
+  'http-api': { curated: 'http-api.curated.ts', sections: 'HTTP_API_SECTIONS', noun: 'HTTP API' },
+  remote: { curated: 'remote.curated.ts', sections: 'REMOTE_SECTIONS', noun: 'remote' },
+  together: { curated: 'together.curated.ts', sections: 'TOGETHER_SECTIONS', noun: 'server and remote' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

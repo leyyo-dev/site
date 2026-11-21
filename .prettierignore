@@ -35,3 +35,6 @@ src/data/stereotypes.generated.json
 src/data/stages.generated.json
 src/data/editor.generated.json
 src/data/testing.generated.json
+src/data/http-api.generated.json
+src/data/remote.generated.json
+src/data/together.generated.json

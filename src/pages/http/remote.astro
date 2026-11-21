@@ -1,0 +1,50 @@
+---
+/**
+ * The remote client page: HttpClient and @Remote of @leyyo/http over a fake provider. The examples
+ * are in `src/data/remote.curated.ts`; their outputs are in `src/data/remote.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/remote.generated.json';
+import { REMOTE_SECTIONS } from '../../data/remote.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Remote client',
+    description: `How a ${line.label} service calls another: what a request carries, the errors that come back as their class, and a contract called through @Remote, with the output of running each example.`,
+  }}
+  headings={REMOTE_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A service calls another through <code>@leyyo/http</code>: an <code>HttpClient</code> per target
+    service, or a <code>@Remote</code> class made from the other service's contract. The library
+    under it (axios, undici, got, ky, superagent or fetch) is a provider the application chooses;
+    the behavior is the same with each. The network here is a fake provider that keeps what is sent;{' '}
+    <a href="/http/together/">server and remote together</a> runs both ends. The outputs below come
+    from running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {REMOTE_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="remote" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and axios are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

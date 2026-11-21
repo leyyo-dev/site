@@ -1,0 +1,10 @@
+{
+  "outputs": {
+    "together-one-contract": [
+      {
+        "label": "the shop calls",
+        "code": "{\n  \"current(b-17)\": {\n    \"isRentalDto\": true,\n    \"rental\": {\n      \"id\": \"r-1042\",\n      \"totalEur\": 27\n    }\n  },\n  \"current(b-99)\": {\n    \"error\": \"NotFoundError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"entity\": \"bike\",\n      \"id\": \"b-99\",\n      \"$status\": 404\n    }\n  },\n  \"book(b-21, 3 hours)\": {\n    \"isRentalDto\": true,\n    \"rental\": {\n      \"id\": \"r-1043\",\n      \"totalEur\": 27\n    }\n  },\n  \"book(b-17)\": {\n    \"error\": \"BikeTakenError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  },\n  \"current(b)\": {\n    \"error\": \"ValidationError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"type\": \"BikeIdDto\",\n      \"$status\": 422\n    },\n    \"paths\": [\n      \"$.bikeId\"\n    ]\n  }\n}"
+      }
+    ]
+  }
+}

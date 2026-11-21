@@ -84,6 +84,14 @@ export default defineConfig({
             { label: 'Personal data', link: '/personal-data/' },
           ],
         },
+        {
+          label: 'HTTP',
+          items: [
+            { label: 'HTTP server', link: '/http/server/' },
+            { label: 'Remote client', link: '/http/remote/' },
+            { label: 'Server and remote together', link: '/http/together/' },
+          ],
+        },
       ],
     }),
   ],

@@ -1,0 +1,48 @@
+---
+/**
+ * The server and remote together page: one contract, a controller that extends it and a remote
+ * that extends it. The example is in `src/data/together.curated.ts`; its output is in
+ * `src/data/together.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/together.generated.json';
+import { TOGETHER_SECTIONS } from '../../data/together.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Server and remote together',
+    description: `One ${line.label} contract served by a controller and called by a remote: the same DTOs and the same errors at both ends, with the output of running the example.`,
+  }}
+  headings={TOGETHER_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    The <a href="/http/server/">server</a> and the <a href="/http/remote/">remote client</a> are two
+    ends of one contract: <code>self.controller</code> extends it and writes the bodies,
+    <code>remote.client</code> extends it and writes nothing. The output below comes from running
+    the example against the packages with <code>npm run examples:generate</code>; the test kit sends
+    the remote to the application's own in-memory server.
+  </p>
+
+  {TOGETHER_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="together" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
