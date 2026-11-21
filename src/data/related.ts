@@ -415,6 +415,18 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/types/#expressions',
     about: 'a type named by its FQN',
   },
+  { a: '/http/together/#versions', b: '/http/server/#versions', about: 'versions by media type' },
+  {
+    a: '/http/together/#limits',
+    b: '/platform/handlers/#time',
+    about: 'the time limit of a handler',
+  },
+  { a: '/http/together/#limits', b: '/http/remote/#errors', about: 'a call that times out' },
+  {
+    a: '/http/together/#types-package',
+    b: '/platform/errors/#services',
+    about: 'errors known at both ends',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */
