@@ -457,6 +457,21 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/lifecycle/#order',
     about: 'a route added before the server listens',
   },
+  {
+    a: '/platform/settings/#audit',
+    b: '/platform/hub/#change',
+    about: 'the config area of the hub declares the schema',
+  },
+  {
+    a: '/platform/settings/#remote',
+    b: '/platform/lifecycle/#hooks',
+    about: 'loaded at the bootstrap stage',
+  },
+  {
+    a: '/platform/settings/#in-a-service',
+    b: '/platform/dependency-injection/#scopes',
+    about: 'a service lives long; a setting is read where it is used',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

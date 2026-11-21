@@ -10,6 +10,16 @@
         "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 7,\n  \"remindBeforeMinutes\": [\n    30\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 25\n  },\n  \"isFrozen\": true\n}"
       }
     ],
+    "settings-in-a-service": [
+      {
+        "label": "at the start",
+        "code": "{\n  \"readWhereUsed\": 3,\n  \"keptAtStart\": 3\n}"
+      },
+      {
+        "label": "after the change",
+        "code": "{\n  \"readWhereUsed\": 5,\n  \"keptAtStart\": 3\n}"
+      }
+    ],
     "settings-changes": [
       {
         "label": "the outcomes",
@@ -22,6 +32,30 @@
       {
         "label": "now",
         "code": "{\n  \"graceMinutes\": 30,\n  \"lateFeeEur\": 9,\n  \"currency\": \"EUR\"\n}"
+      }
+    ],
+    "settings-audit": [
+      {
+        "label": "what can change",
+        "code": "[\n  {\n    \"field\": \"graceMinutes\",\n    \"isSealed\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"lateFeeEur\",\n    \"isSealed\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"currency\",\n    \"isSealed\": true,\n    \"isOpen\": false\n  }\n]"
+      },
+      {
+        "label": "the record",
+        "code": "[\n  {\n    \"actor\": \"ops\",\n    \"reason\": \"spring season\",\n    \"section\": \"velo.shop.CartSettings\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"maxBikes\": {\n        \"previous\": 3,\n        \"next\": 5\n      }\n    }\n  },\n  {\n    \"actor\": \"ops\",\n    \"section\": \"velo.shop.DepositSettings\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"graceMinutes\": {\n        \"previous\": 15,\n        \"next\": 30\n      },\n      \"lateFeeEur\": {\n        \"previous\": 5,\n        \"next\": 9\n      }\n    }\n  },\n  {\n    \"actor\": \"ops\",\n    \"section\": \"velo.shop.DepositSettings\",\n    \"outcome\": \"rolled-back\",\n    \"changes\": {\n      \"lateFeeEur\": {\n        \"previous\": 9,\n        \"next\": 80\n      }\n    }\n  }\n]"
+      }
+    ],
+    "settings-remote": [
+      {
+        "label": "before",
+        "code": "{\n  \"openingHour\": 9,\n  \"closingHour\": 19\n}"
+      },
+      {
+        "label": "asked",
+        "code": "[\n  \"GET /settings?service=rentals\"\n]"
+      },
+      {
+        "label": "after",
+        "code": "{\n  \"openingHour\": 9,\n  \"closingHour\": 21\n}"
       }
     ],
     "settings-mistakes": [
