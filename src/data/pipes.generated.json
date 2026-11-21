@@ -1,0 +1,959 @@
+{
+  "pipes": [
+    {
+      "fqn": "leyyo.rule.Trim",
+      "name": "Trim",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Trim",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Trim } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string') @Trim() name!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  name: string & leyyo.Trim;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"name\": \"  Ridgeway Cycles  \"\n}\n\n// the handler gets body.name\n'Ridgeway Cycles'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns name\n'Ridgeway Cycles'\n\n// the body answered\n{\n  \"name\": \"Ridgeway Cycles\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Lowercase",
+      "name": "Lowercase",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Lowercase",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Lowercase } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @Lowercase() domain!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  domain: string & leyyo.Lowercase;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"domain\": \"Kestrel-Parts.EXAMPLE\"\n}\n\n// the handler gets body.domain\n'kestrel-parts.example'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns domain\n'kestrel-parts.example'\n\n// the body answered\n{\n  \"domain\": \"kestrel-parts.example\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Uppercase",
+      "name": "Uppercase",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Uppercase",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Uppercase } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Uppercase() currency!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  currency: string & leyyo.Uppercase;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"currency\": \"eur\"\n}\n\n// the handler gets body.currency\n'EUR'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns currency\n'EUR'\n\n// the body answered\n{\n  \"currency\": \"EUR\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Replace",
+      "name": "Replace",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Replace",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Replace } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string') @Replace({ search: '-', replacement: '' }) frameNumber!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  frameNumber: string & leyyo.Replace<{ search: '-'; replacement: '' }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"frameNumber\": \"VX-2026-0042\"\n}\n\n// the handler gets body.frameNumber\n'VX20260042'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns frameNumber\n'VX20260042'\n\n// the body answered\n{\n  \"frameNumber\": \"VX20260042\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Extract",
+      "name": "Extract",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Extract",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Extract } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Extract({ start: '[', end: ']' }) couponCode!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  couponCode: string & leyyo.Extract<{ start: '['; end: ']' }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"couponCode\": \"Code: [SPRING26]\"\n}\n\n// the handler gets body.couponCode\n'SPRING26'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns couponCode\n'SPRING26'\n\n// the body answered\n{\n  \"couponCode\": \"SPRING26\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Substring",
+      "name": "Substring",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Substring",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Substring } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string') @Substring({ start: 0, end: 5 }) postalCode!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  postalCode: string & leyyo.Substring<{ start: 0; end: 5 }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"postalCode\": \"34710-1234\"\n}\n\n// the handler gets body.postalCode\n'34710'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns postalCode\n'34710'\n\n// the body answered\n{\n  \"postalCode\": \"34710\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.CropLength",
+      "name": "CropLength",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.CropLength",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropLength } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string') @CropLength(20) slogan!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  slogan: string & leyyo.CropLength<20>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"slogan\": \"Ride further, ride lighter\"\n}\n\n// the handler gets body.slogan\n'Ride further, ride l'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns slogan\n'Ride further, ride l'\n\n// the body answered\n{\n  \"slogan\": \"Ride further, ride l\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.PadStart",
+      "name": "PadStart",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.PadStart",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { PadStart } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string') @PadStart({ length: 4, fill: '0' }) code!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  code: string & leyyo.PadStart<{ length: 4; fill: '0' }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"code\": \"42\"\n}\n\n// the handler gets body.code\n'0042'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns code\n'0042'\n\n// the body answered\n{\n  \"code\": \"0042\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.PadEnd",
+      "name": "PadEnd",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.PadEnd",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { PadEnd } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @PadEnd({ length: 6, fill: '.' }) bayLabel!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  bayLabel: string & leyyo.PadEnd<{ length: 6; fill: '.' }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"bayLabel\": \"B7\"\n}\n\n// the handler gets body.bayLabel\n'B7....'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns bayLabel\n'B7....'\n\n// the body answered\n{\n  \"bayLabel\": \"B7....\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.AppendStart",
+      "name": "AppendStart",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.AppendStart",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendStart } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @AppendStart('https://') website!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  website: string & leyyo.AppendStart<'https://'>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"website\": \"kestrel-parts.example\"\n}\n\n// the handler gets body.website\n'https://kestrel-parts.example'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns website\n'https://kestrel-parts.example'\n\n// the body answered\n{\n  \"website\": \"https://kestrel-parts.example\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.AppendEnd",
+      "name": "AppendEnd",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.AppendEnd",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendEnd } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @AppendEnd('/') ftpPath!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  ftpPath: string & leyyo.AppendEnd<'/'>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"ftpPath\": \"/incoming\"\n}\n\n// the handler gets body.ftpPath\n'/incoming/'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns ftpPath\n'/incoming/'\n\n// the body answered\n{\n  \"ftpPath\": \"/incoming/\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.RemoveTabs",
+      "name": "RemoveTabs",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.RemoveTabs",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveTabs } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @RemoveTabs() issue!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.RemoveTabs;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"issue\": \"Rear brake\\tsqueaks\"\n}\n\n// the handler gets body.issue\n'Rear brake squeaks'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns issue\n'Rear brake squeaks'\n\n// the body answered\n{\n  \"issue\": \"Rear brake squeaks\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.StripEmptyLines",
+      "name": "StripEmptyLines",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.StripEmptyLines",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { StripEmptyLines } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @StripEmptyLines() notes!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  notes: string & leyyo.StripEmptyLines;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"notes\": \"Chain worn\\r\\n\\n   \\nRear brake loose\\n\"\n}\n\n// the handler gets body.notes\n'Chain worn\\nRear brake loose'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns notes\n'Chain worn\\nRear brake loose'\n\n// the body answered\n{\n  \"notes\": \"Chain worn\\nRear brake loose\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.text.ToCase",
+      "name": "ToCase",
+      "package": "@leyyo/text-case",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToCase",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToCase } from '@leyyo/text-case';\n\nclass BikeModelDto {\n  @Field('string') @ToCase('kebab') code!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  code: string & leyyo.ToCase<'kebab'>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"code\": \"TrailBlazer Pro\"\n}\n\n// the handler gets body.code\n'trail-blazer-pro'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns code\n'trail-blazer-pro'\n\n// the body answered\n{\n  \"code\": \"trail-blazer-pro\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.text.ToSlug",
+      "name": "ToSlug",
+      "package": "@leyyo/text-slug",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToSlug",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToSlug } from '@leyyo/text-slug';\n\nclass BikeModelDto {\n  @Field('string') @ToSlug() slug!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  slug: string & leyyo.ToSlug;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"slug\": \"Trail Blazer 29\\\" Pro!\"\n}\n\n// the handler gets body.slug\n'trail-blazer-29-pro'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns slug\n'trail-blazer-29-pro'\n\n// the body answered\n{\n  \"slug\": \"trail-blazer-29-pro\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.CropMin",
+      "name": "CropMin",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.CropMin",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMin } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number') @CropMin(0) discount!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderLineDto {\n  discount: number & leyyo.CropMin<0>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"discount\": -5\n}\n\n// the handler gets body.discount\n0"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns discount\n0\n\n// the body answered\n{\n  \"discount\": 0\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.CropMax",
+      "name": "CropMax",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.CropMax",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMax } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @CropMax(100) batteryPercent!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  batteryPercent: number & leyyo.CropMax<100>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"batteryPercent\": 104\n}\n\n// the handler gets body.batteryPercent\n100"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns batteryPercent\n100\n\n// the body answered\n{\n  \"batteryPercent\": 100\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Floor",
+      "name": "Floor",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Floor",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Floor } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @Floor() minutes!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  minutes: number & leyyo.Floor;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"minutes\": 12.9\n}\n\n// the handler gets body.minutes\n12"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns minutes\n12\n\n// the body answered\n{\n  \"minutes\": 12\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Round",
+      "name": "Round",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Round",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Round } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('number') @Round() rating!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  rating: number & leyyo.Round;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"rating\": 4.5\n}\n\n// the handler gets body.rating\n5"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns rating\n5\n\n// the body answered\n{\n  \"rating\": 5\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Trunc",
+      "name": "Trunc",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Trunc",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Trunc } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('number') @Trunc() batteryWh!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  batteryWh: number & leyyo.Trunc;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"batteryWh\": 625.8\n}\n\n// the handler gets body.batteryWh\n625"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns batteryWh\n625\n\n// the body answered\n{\n  \"batteryWh\": 625\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Multiply",
+      "name": "Multiply",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Multiply",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Multiply } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @Multiply(1000) holdMs!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  holdMs: number & leyyo.Multiply<1000>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"holdMs\": 90\n}\n\n// the handler gets body.holdMs\n90000"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns holdMs\n90000\n\n// the body answered\n{\n  \"holdMs\": 90000\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Divide",
+      "name": "Divide",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Divide",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Divide } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number') @Divide(100) price!: number;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderLineDto {\n  price: number & leyyo.Divide<100>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"price\": 129900\n}\n\n// the handler gets body.price\n1299"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns price\n1299\n\n// the body answered\n{\n  \"price\": 1299\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Split",
+      "name": "Split",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeCast",
+      "tag": "leyyo.Split",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Split } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Split(',') sizes!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Split<','>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"sizes\": \"S,M,L\"\n}\n\n// the handler gets body.sizes\n[ 'S', 'M', 'L' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns sizes\n[ 'S', 'M', 'L' ]\n\n// the body answered\n{\n  \"sizes\": [\n    \"S\",\n    \"M\",\n    \"L\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Unique",
+      "name": "Unique",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Unique",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Unique } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Unique() sizes!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Unique;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"sizes\": [\n    \"M\",\n    \"L\",\n    \"M\"\n  ]\n}\n\n// the handler gets body.sizes\n[ 'M', 'L' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns sizes\n[ 'M', 'L' ]\n\n// the body answered\n{\n  \"sizes\": [\n    \"M\",\n    \"L\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Sort",
+      "name": "Sort",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Sort",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Sort } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Sort() sizes!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Sort;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"sizes\": [\n    \"XL\",\n    \"M\",\n    \"L\"\n  ]\n}\n\n// the handler gets body.sizes\n[ 'L', 'M', 'XL' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns sizes\n[ 'L', 'M', 'XL' ]\n\n// the body answered\n{\n  \"sizes\": [\n    \"L\",\n    \"M\",\n    \"XL\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.CropSize",
+      "name": "CropSize",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.CropSize",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropSize } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('string[]') @CropSize(2) photos!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  photos: string[] & leyyo.CropSize<2>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"photos\": [\n    \"front.jpg\",\n    \"side.jpg\",\n    \"saddle.jpg\"\n  ]\n}\n\n// the handler gets body.photos\n[ 'front.jpg', 'side.jpg' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns photos\n[ 'front.jpg', 'side.jpg' ]\n\n// the body answered\n{\n  \"photos\": [\n    \"front.jpg\",\n    \"side.jpg\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.RemoveItems",
+      "name": "RemoveItems",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.RemoveItems",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveItems } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string[]') @RemoveItems(['']) tags!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  tags: string[] & leyyo.RemoveItems<['']>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"tags\": [\n    \"gift\",\n    \"\",\n    \"express\"\n  ]\n}\n\n// the handler gets body.tags\n[ 'gift', 'express' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns tags\n[ 'gift', 'express' ]\n\n// the body answered\n{\n  \"tags\": [\n    \"gift\",\n    \"express\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.AddItems",
+      "name": "AddItems",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.AddItems",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AddItems } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string[]') @AddItems(['bell']) features!: string[];\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  features: string[] & leyyo.AddItems<['bell']>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"features\": [\n    \"lights\"\n  ]\n}\n\n// the handler gets body.features\n[ 'lights', 'bell' ]"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns features\n[ 'lights', 'bell' ]\n\n// the body answered\n{\n  \"features\": [\n    \"lights\",\n    \"bell\"\n  ]\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.RemoveKeys",
+      "name": "RemoveKeys",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.RemoveKeys",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>') @RemoveKeys(['internalNote']) specs!: Record<string, string>;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  specs: Record<string, string> & leyyo.RemoveKeys<['internalNote']>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"specs\": {\n    \"frame\": \"alloy\",\n    \"internalNote\": \"scratched\"\n  }\n}\n\n// the handler gets body.specs\n{ frame: 'alloy' }"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns specs\n{ frame: 'alloy' }\n\n// the body answered\n{\n  \"specs\": {\n    \"frame\": \"alloy\"\n  }\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.AddKeys",
+      "name": "AddKeys",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.AddKeys",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AddKeys } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>') @AddKeys({ source: 'web' }) meta!: Record<string, string>;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  meta: Record<string, string> & leyyo.AddKeys<{ source: 'web' }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"meta\": {\n    \"channel\": \"app\",\n    \"source\": \"unknown\"\n  }\n}\n\n// the handler gets body.meta\n{ channel: 'app', source: 'web' }"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns meta\n{ channel: 'app', source: 'web' }\n\n// the body answered\n{\n  \"meta\": {\n    \"channel\": \"app\",\n    \"source\": \"web\"\n  }\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.SortedKeys",
+      "name": "SortedKeys",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeValidate",
+      "tag": "leyyo.SortedKeys",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { SortedKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>') @SortedKeys() specs!: Record<string, string>;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  specs: Record<string, string> & leyyo.SortedKeys;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"specs\": {\n    \"wheel\": \"29\",\n    \"frame\": \"alloy\",\n    \"brakes\": \"disc\"\n  }\n}\n\n// the handler gets body.specs\n{ brakes: 'disc', frame: 'alloy', wheel: '29' }"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns specs\n{ brakes: 'disc', frame: 'alloy', wheel: '29' }\n\n// the body answered\n{\n  \"specs\": {\n    \"brakes\": \"disc\",\n    \"frame\": \"alloy\",\n    \"wheel\": \"29\"\n  }\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.core.ToEmail",
+      "name": "ToEmail",
+      "package": "@leyyo/core",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToEmail",
+      "decorator": "import { Field, ToEmail } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string') @ToEmail() email!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  email: string & leyyo.ToEmail;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"email\": \"  Emma.Clark@MAIL.Example \"\n}\n\n// the handler gets body.email\n'Emma.Clark@mail.example'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns email\n'Emma.Clark@mail.example'\n\n// the body answered\n{\n  \"email\": \"Emma.Clark@mail.example\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.ToIban",
+      "name": "ToIban",
+      "package": "@leyyo/rule-validator",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToIban",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIban } from '@leyyo/rule-validator';\n\nclass SupplierDto {\n  @Field('string') @ToIban() iban!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  iban: string & leyyo.ToIban;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"iban\": \"gb82 west 1234 5698 7654 32\"\n}\n\n// the handler gets body.iban\n'GB82WEST12345698765432'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns iban\n'GB82WEST12345698765432'\n\n// the body answered\n{\n  \"iban\": \"GB82WEST12345698765432\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.ToIsoDate",
+      "name": "ToIsoDate",
+      "package": "@leyyo/rule-validator",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToIsoDate",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIsoDate } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string') @ToIsoDate() birthDate!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  birthDate: string & leyyo.ToIsoDate;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"birthDate\": \"1990-04-12T23:30:00-03:00\"\n}\n\n// the handler gets body.birthDate\n'1990-04-13'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns birthDate\n'1990-04-13'\n\n// the body answered\n{\n  \"birthDate\": \"1990-04-13\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.ToPhoneNumber",
+      "name": "ToPhoneNumber",
+      "package": "@leyyo/rule-validator",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToPhoneNumber",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToPhoneNumber } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string') @ToPhoneNumber() phone!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  phone: string & leyyo.ToPhoneNumber;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"phone\": \"+90 (555) 010-00-00\"\n}\n\n// the handler gets body.phone\n'+905550100000'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns phone\n'+905550100000'\n\n// the body answered\n{\n  \"phone\": \"+905550100000\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.ToUuid",
+      "name": "ToUuid",
+      "package": "@leyyo/rule-validator",
+      "mode": "beforeValidate",
+      "tag": "leyyo.ToUuid",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToUuid } from '@leyyo/rule-validator';\n\nclass OrderDto {\n  @Field('string') @ToUuid() id!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  id: string & leyyo.ToUuid;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"id\": \" 3F2504E0-4F89-41D3-9A0C-0305E82C3301 \"\n}\n\n// the handler gets body.id\n'3f2504e0-4f89-41d3-9a0c-0305e82c3301'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns id\n'3f2504e0-4f89-41d3-9a0c-0305e82c3301'\n\n// the body answered\n{\n  \"id\": \"3f2504e0-4f89-41d3-9a0c-0305e82c3301\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Escape",
+      "name": "Escape",
+      "package": "@leyyo/rule-format",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Escape",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Escape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string') @Escape() title!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  title: string & leyyo.Escape;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"title\": \"<b>Light</b> & fast\"\n}\n\n// the handler gets body.title\n'&lt;b&gt;Light&lt;&#x2F;b&gt; &amp; fast'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns title\n'&lt;b&gt;Light&lt;&#x2F;b&gt; &amp; fast'\n\n// the body answered\n{\n  \"title\": \"&lt;b&gt;Light&lt;&#x2F;b&gt; &amp; fast\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Unescape",
+      "name": "Unescape",
+      "package": "@leyyo/rule-format",
+      "mode": "beforeValidate",
+      "tag": "leyyo.Unescape",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Unescape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string') @Unescape() title!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  title: string & leyyo.Unescape;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"title\": \"&lt;3 this bike &amp; its gears\"\n}\n\n// the handler gets body.title\n'<3 this bike & its gears'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns title\n'<3 this bike & its gears'\n\n// the body answered\n{\n  \"title\": \"<3 this bike & its gears\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.StripLow",
+      "name": "StripLow",
+      "package": "@leyyo/rule-format",
+      "mode": "beforeValidate",
+      "tag": "leyyo.StripLow",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { StripLow } from '@leyyo/rule-format';\n\nclass RepairTicketDto {\n  @Field('string') @StripLow({ keepNewLines: true }) issue!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.StripLow<{ keepNewLines: true }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"issue\": \"Bell\\u0007 broken\\nfront light dim\"\n}\n\n// the handler gets body.issue\n'Bell broken\\nfront light dim'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns issue\n'Bell broken\\nfront light dim'\n\n// the body answered\n{\n  \"issue\": \"Bell broken\\nfront light dim\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.SanitizeHtml",
+      "name": "SanitizeHtml",
+      "package": "@leyyo/rule-sanitize",
+      "mode": "beforeValidate",
+      "tag": "leyyo.SanitizeHtml",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { SanitizeHtml } from '@leyyo/rule-sanitize';\n\nclass ReviewDto {\n  @Field('string') @SanitizeHtml({ allowedTags: ['b', 'i'] }) text!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  text: string & leyyo.SanitizeHtml<{ allowedTags: ['b', 'i'] }>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"text\": \"<p onclick=\\\"steal()\\\">Fast <script>alert(1)</script><b>bike</b></p>\"\n}\n\n// the handler gets body.text\n'Fast <b>bike</b>'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns text\n'Fast <b>bike</b>'\n\n// the body answered\n{\n  \"text\": \"Fast <b>bike</b>\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.Default",
+      "name": "Default",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeCast",
+      "tag": "leyyo.Default",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Default } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Default('standard') delivery!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  delivery: string & leyyo.Default<'standard'>;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"delivery\": null\n}\n\n// the handler gets body.delivery\n'standard'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns delivery\n'standard'\n\n// the body answered\n{\n  \"delivery\": \"standard\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.FromJsonString",
+      "name": "FromJsonString",
+      "package": "@leyyo/rule-pipe",
+      "mode": "beforeCast",
+      "tag": "leyyo.FromJsonString",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { FromJsonString } from '@leyyo/rule-pipe';\n\nclass OrderSearchDto {\n  @Field('Record<string, string>') @FromJsonString() filter!: Record<string, string>;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderSearchDto {\n  filter: Record<string, string> & leyyo.FromJsonString;\n}"
+      },
+      "request": {
+        "changes": true,
+        "code": "// the body sent\n{\n  \"filter\": \"{\\\"status\\\":\\\"paid\\\",\\\"currency\\\":\\\"EUR\\\"}\"\n}\n\n// the handler gets body.filter\n{ status: 'paid', currency: 'EUR' }"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns filter\n{ status: 'paid', currency: 'EUR' }\n\n// the body answered\n{\n  \"filter\": {\n    \"status\": \"paid\",\n    \"currency\": \"EUR\"\n  }\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.ToJsonString",
+      "name": "ToJsonString",
+      "package": "@leyyo/rule-pipe",
+      "mode": "response",
+      "tag": "leyyo.ToJsonString",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToJsonString } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>') @ToJsonString() meta!: Record<string, string>;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  meta: Record<string, string> & leyyo.ToJsonString;\n}"
+      },
+      "request": {
+        "changes": false,
+        "note": "Unchanged on the way in: the handler gets the value as it was sent.",
+        "code": "// the body sent\n{\n  \"meta\": {\n    \"channel\": \"app\"\n  }\n}\n\n// the handler gets body.meta\n{ channel: 'app' }"
+      },
+      "response": {
+        "changes": true,
+        "code": "// the handler returns meta\n{ channel: 'app', source: 'web' }\n\n// the body answered\n{\n  \"meta\": \"{\\\"channel\\\":\\\"app\\\",\\\"source\\\":\\\"web\\\"}\"\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.core.Pii",
+      "name": "Pii",
+      "package": "@leyyo/core",
+      "mode": "log",
+      "tag": "leyyo.Pii",
+      "decorator": "import { Field, Pii } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string') @Pii({ mask: 'partial' }) phone!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  phone: string & leyyo.Pii<{ mask: 'partial' }>;\n}"
+      },
+      "request": {
+        "changes": false,
+        "note": "Unchanged on the way in: the handler gets the value as it was sent.",
+        "code": "// the body sent\n{\n  \"phone\": \"+905550100000\"\n}\n\n// the handler gets body.phone\n'+905550100000'"
+      },
+      "response": {
+        "changes": false,
+        "note": "Unchanged on the way out: the answer carries the value as the handler returns it.",
+        "code": "// the handler returns phone\n'+905550100000'\n\n// the body answered\n{\n  \"phone\": \"+905550100000\"\n}"
+      },
+      "log": {
+        "changes": true,
+        "code": "// logged, and put into error params\n{ phone: '*********0000' }"
+      }
+    },
+    {
+      "fqn": "leyyo.core.Secret",
+      "name": "Secret",
+      "package": "@leyyo/core",
+      "mode": "log",
+      "tag": "leyyo.Secret",
+      "decorator": "import { Field, Secret } from '@leyyo/core';\n\nclass SupplierAccountDto {\n  @Field('string') @Secret() apiKey!: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierAccountDto {\n  apiKey: string & leyyo.Secret;\n}"
+      },
+      "request": {
+        "changes": false,
+        "note": "Unchanged on the way in: the handler gets the value as it was sent.",
+        "code": "// the body sent\n{\n  \"apiKey\": \"kp_test_7f3a91c2e4\"\n}\n\n// the handler gets body.apiKey\n'kp_test_7f3a91c2e4'"
+      },
+      "response": {
+        "changes": true,
+        "note": "Never sent: the answer leaves the field out.",
+        "code": "// the handler returns apiKey\n'kp_test_7f3a91c2e4'\n\n// the body answered\n{}"
+      },
+      "log": {
+        "changes": true,
+        "code": "// logged, and put into error params\n{ apiKey: '***' }"
+      }
+    }
+  ]
+}

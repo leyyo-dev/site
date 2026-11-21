@@ -1,0 +1,242 @@
+---
+/**
+ * The personal data page: where a value marked as personal data may leave a service and what
+ * leyyo does there. The examples are in `src/data/pii.curated.ts`; the outputs of the ones that
+ * run are in `src/data/pii.generated.json`, written by `npm run pii:generate` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/pii.generated.json';
+import { PII_MARKS, PII_MATRIX, PII_SINKS, type PiiExample } from '../../data/pii.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+
+/** The output boxes of an example: the run's outputs, or the result written for a quote. */
+const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }[] => {
+  if (e.kind === 'code') {
+    return e.result === undefined ? [] : [{ label: 'What happens', code: e.result, lang: 'ts' }];
+  }
+  const list = outputs[e.id];
+  // The build stops here: an example the generated file lacks would show no output.
+  if (list === undefined) throw new TypeError(`${e.id}: run npm run pii:generate`);
+  return list.map((o) => ({ ...o, lang: 'json' }));
+};
+
+/** Turns `code` spans of a short text into parts, so they render as `<code>`. */
+const partsOf = (text: string): { text: string; isCode: boolean }[] =>
+  text.split('`').map((part, index) => ({ text: part, isCode: index % 2 === 1 }));
+
+/** The masks of `piiMasker` and `@Pii`, for the table at the top. */
+const MASKS = [
+  ['`@Pii()` on an email', '`e***@mail.example`', 'the mask of the validator (`leyyo.core.Email`)'],
+  ["`@Pii({ mask: 'partial' })`", '`*********0000`', 'the last four characters'],
+  ["`@Pii({ mask: 'full' })`", '`***`', 'nothing of the value'],
+  ["`@Pii({ mask: 'remove' })`", 'left out', 'not even the key'],
+  ['`@Secret()`', '`***`', 'and never in an answer'],
+  ['a key such as `password`', '`[Redacted]`', 'at any depth, any object'],
+] as const;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Personal data',
+    description: `Where personal data can leave a service of ${line.label} (logs, errors, answers, the OpenAPI document, the call context, messages, caches, templates) and what leyyo does at each, with the output of running it.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'marks', text: 'Marking it once' },
+    { depth: 2, slug: 'matrix', text: 'Where it can leave' },
+    ...PII_SINKS.map((s) => ({ depth: 2, slug: s.id, text: s.label })),
+  ]}
+>
+  <p>
+    Personal data is marked once, where it is defined: a field of a DTO, a key, a field of the call
+    context. From there every place a value can leave the service knows it: a log line masks it, an
+    error never echoes it, an answer never carries a secret, the OpenAPI document names it, the
+    context never sends it to another service. The outputs below come from running each example
+    against the packages (<code>npm run pii:generate</code>); the parts that need a server quote the
+    code of their package.
+  </p>
+
+  <h2 id="marks">Marking it once</h2>
+  <table class="ly-ptable">
+    <thead>
+      <tr>
+        <th>Written</th>
+        <th>In a log line</th>
+        <th>Shows</th>
+      </tr>
+    </thead>
+    <tbody>
+      {MASKS.map((row) => (
+        <tr>
+          {row.map((cell) => (
+            <td>{partsOf(cell).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="ly-note">
+    The masks are in <code>piiMasker</code> of <code>@leyyo/core</code>; a validator gives its own
+    as <code>mask</code>, and its format type takes it.
+  </p>
+
+  <h2 id="matrix">Where it can leave</h2>
+  <div class="ly-pscroll">
+    <table class="ly-ptable">
+      <thead>
+        <tr>
+          <th></th>
+          {PII_MARKS.map((m) => (
+            <th>{partsOf(m.label).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {PII_SINKS.map((s) => (
+          <tr>
+            <th>
+              <a href={`#${s.id}`}>{s.label}</a>
+            </th>
+            {PII_MARKS.map((m) => (
+              <td>
+                {partsOf(PII_MATRIX[s.id]?.[m.id] ?? '-').map((p) =>
+                  p.isCode ? <code>{p.text}</code> : p.text,
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {PII_SINKS.map((s) => (
+    <section>
+      <h2 id={s.id}>{s.label}</h2>
+      <p>{partsOf(s.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+      {s.examples.map((e) => (
+        <article class="ly-vcard" id={e.id}>
+          <p class="ly-ptitle">{e.title}</p>
+          <p class="ly-vchecks">
+            {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+          </p>
+          <div class="ly-vgrid">
+            <div class="ly-vbox">
+              <p class="ly-vbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
+              {e.source !== undefined && <p class="ly-vbox-note">{e.source}</p>}
+              <Code
+                code={e.code}
+                lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'}
+              />
+            </div>
+            <div class="ly-vbox">
+              {outputsOf(e).map((o) => (
+                <>
+                  <p class="ly-vbox-title">{o.label}</p>
+                  <Code code={o.code} lang={o.lang} />
+                </>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+      <p class="ly-vnest">
+        <span>NestJS 12.5:</span>{' '}
+        {partsOf(s.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+      </p>
+    </section>
+  ))}
+
+  <p class="ly-note">
+    NestJS, class-transformer, class-validator, pino and nestjs-cls are projects of their own
+    authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-pscroll {
+    overflow-x: auto;
+  }
+  .ly-ptable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ptable th,
+  .ly-ptable td {
+    vertical-align: top;
+  }
+  .ly-ptitle {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    font-weight: 500;
+  }
+  .ly-vcard {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .ly-vchecks {
+    margin-top: 0.4rem !important;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-vgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  @media (max-width: 50rem) {
+    .ly-vgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .ly-vbox {
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .ly-vbox > * {
+    margin-top: 0 !important;
+  }
+  .ly-vbox > :global(.expressive-code) + .ly-vbox-title {
+    margin-top: 0.75rem !important;
+  }
+  .ly-vbox-title {
+    margin-bottom: 0.25rem !important;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+  }
+  .ly-vbox-note {
+    margin-bottom: 0.3rem !important;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    overflow-wrap: anywhere;
+  }
+  .ly-vbox :global(.expressive-code) {
+    margin: 0;
+  }
+  .ly-vnest {
+    margin: 0.75rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-vnest > span:first-child {
+    font-weight: 500;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

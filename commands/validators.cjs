@@ -25,20 +25,26 @@
  */
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { registerHooks } = require('node:module');
 const { pathToFileURL } = require('node:url');
+const {
+  SITE,
+  RULE_TYPES,
+  dtoOf,
+  workspaces,
+  linkPackages,
+  publicRules,
+  tagsByFqn,
+  typeLiteral,
+  evaluate,
+  runTs,
+  fail,
+  writeOrCheck,
+} = require('./catalog.cjs');
 
-const SITE = path.resolve(__dirname, '..');
-const LEYYO = path.resolve(SITE, '..');
 const CURATED = path.join(SITE, 'src', 'data', 'validators.curated.ts');
 const GENERATED = path.join(SITE, 'src', 'data', 'validators.generated.json');
-const RULE_TYPES = path.join(LEYYO, 'rule-mono', 'workspaces', 'types', 'src');
-const GRAPHQL = path.join(LEYYO, 'graphql-mono', 'workspaces', 'base', 'dist', 'index.js');
 
-/** The class name of a Velo FQN: `velo.catalog.Review` → `ReviewDto`. */
-const dtoOf = (fqn) => `${fqn.split('.').pop()}Dto`;
 /** GraphQL scalars of leyyo itself that a field's type gives, not its validator. */
 const TYPE_SCALARS = new Set(['String', 'Int', 'Float', 'Boolean', 'ID', 'DateTime', 'JSON', 'Long']);
 /** TypeScript types of the `@Field` type expressions the examples use. */
@@ -54,79 +60,7 @@ const TS_TYPES = {
 const PRIMITIVE_TS = { string: 'string', number: 'number', boolean: 'boolean', bigint: 'bigint', date: 'Date' };
 
 // ---------------------------------------------------------------------------------------------
-// The packages of leyyo, each from its own repository
-
-/** `@leyyo/x` → the folder of its workspace, for every built workspace under `~/projects/leyyo`. */
-function workspaces() {
-  const map = new Map();
-  for (const repo of fs.readdirSync(LEYYO, { withFileTypes: true })) {
-    if (!repo.isDirectory() || repo.name.startsWith('.') || repo.name === 'node_modules') continue;
-    const root = path.join(LEYYO, repo.name);
-    const dirs = [root];
-    const ws = path.join(root, 'workspaces');
-    if (fs.existsSync(ws)) dirs.push(...fs.readdirSync(ws).map((w) => path.join(ws, w)));
-    for (const dir of dirs) {
-      const file = path.join(dir, 'package.json');
-      if (!fs.existsSync(file) || !fs.existsSync(path.join(dir, 'dist'))) continue;
-      const name = JSON.parse(fs.readFileSync(file, 'utf8')).name;
-      if (typeof name === 'string' && name.startsWith('@leyyo/') && !map.has(name)) {
-        map.set(name, dir);
-      }
-    }
-  }
-  return map;
-}
-
-/**
- * Makes every `@leyyo/*` import resolve to its own repository: a folder of links
- * (`node_modules/@leyyo/x` → the workspace), from which the import is resolved again. Other
- * imports resolve as usual, from the repository of the importing file; `graphql` from
- * leyyo/graphql-mono, so the script prints with the copy the schema was built with.
- */
-function linkPackages(map) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-validators-'));
-  fs.mkdirSync(path.join(dir, 'node_modules', '@leyyo'), { recursive: true });
-  for (const [name, folder] of map) fs.symlinkSync(folder, path.join(dir, 'node_modules', name));
-  const anchor = pathToFileURL(path.join(dir, 'anchor.mjs')).href;
-  const graphql = pathToFileURL(GRAPHQL).href;
-  registerHooks({
-    resolve(specifier, context, next) {
-      if (specifier.startsWith('@leyyo/')) return next(specifier, { ...context, parentURL: anchor });
-      if (specifier === 'graphql') return next(specifier, { ...context, parentURL: graphql });
-      return next(specifier, context);
-    },
-  });
-  return dir;
-}
-
-// ---------------------------------------------------------------------------------------------
-// What the code says: manifests, tags, format types
-
-/** The public validators of the built manifests: name, FQN, package, targets. */
-function publicValidators(map) {
-  const list = [];
-  for (const [pkg, folder] of map) {
-    const file = path.join(folder, 'dist', 'leyyo.manifest.json');
-    if (!fs.existsSync(file)) continue;
-    for (const e of JSON.parse(fs.readFileSync(file, 'utf8')).entries ?? []) {
-      if (e.kind !== 'validator' || !e.isExported) continue;
-      list.push({ name: e.name, fqn: e.fqn, package: pkg, targets: e.targets ?? ['field'] });
-    }
-  }
-  return list;
-}
-
-/** The tags of `@leyyo/rule-types`, by FQN: `{ name, hasOptions }`. */
-function tagsByFqn() {
-  const text = fs.readFileSync(path.join(RULE_TYPES, 'tags.ts'), 'utf8');
-  const map = new Map();
-  for (const chunk of text.split(/^export interface /m).slice(1)) {
-    const name = /^\w+/.exec(chunk)[0];
-    const fqn = /readonly fqn: '([^']+)'/.exec(chunk)?.[1];
-    if (fqn !== undefined) map.set(fqn, { name, hasOptions: /readonly options: /.test(chunk) });
-  }
-  return map;
-}
+// What the code says: format types (the manifests and the tags are read by catalog.cjs)
 
 /** The format types of `@leyyo/rule-types`, by FQN: `{ name, hasOptions, isBranded, primitive }`. */
 function formatsByFqn() {
@@ -147,30 +81,6 @@ function formatsByFqn() {
 
 // ---------------------------------------------------------------------------------------------
 // The boxes
-
-const quote = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-
-/** A value as a type argument (`{ min: 3; max: 20 }`); `undefined` when a type can't hold it. */
-function typeLiteral(value) {
-  if (value === null) return 'null';
-  if (typeof value === 'string') return quote(value);
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (Array.isArray(value)) {
-    const items = value.map(typeLiteral);
-    return items.includes(undefined) ? undefined : `[${items.join(', ')}]`;
-  }
-  if (typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
-    const parts = Object.entries(value).map(([k, v]) => [k, typeLiteral(v)]);
-    if (parts.some(([, v]) => v === undefined)) return undefined;
-    return `{ ${parts.map(([k, v]) => `${k}: ${v}`).join('; ')} }`;
-  }
-  return undefined;
-}
-
-/** The value of an example's argument; its source is plain TypeScript without types. */
-function evaluate(source) {
-  return source === undefined ? undefined : new Function(`return (${source});`)();
-}
 
 /** How a validator is written in each box, from the code and its curated example. */
 function plan(v, curated, tag, format) {
@@ -423,10 +333,10 @@ function graphqlOf(sdl, dto) {
 
 async function main(isCheck) {
   const map = workspaces();
-  linkPackages(map);
+  linkPackages(map, 'leyyo-validators');
   const curatedModule = await import(pathToFileURL(CURATED).href);
   const curated = new Map(curatedModule.CURATED_VALIDATORS.map((c) => [c.fqn, c]));
-  const found = new Map(publicValidators(map).map((v) => [v.fqn, v]));
+  const found = new Map(publicRules(map, 'validator').map((v) => [v.fqn, v]));
   const problems = [];
   for (const fqn of found.keys()) {
     if (!curated.has(fqn)) problems.push(`${fqn}: a public validator with no entry in ${path.relative(SITE, CURATED)}`);
@@ -443,15 +353,7 @@ async function main(isCheck) {
     return { v, c, p: plan(v, c, tags.get(v.fqn), formats.get(v.fqn)) };
   });
 
-  const ts = require(path.join(SITE, 'node_modules', 'typescript'));
-  const source = runModule(rows);
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  });
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-validators-run-'));
-  const file = path.join(dir, 'examples.mjs');
-  fs.writeFileSync(file, compiled.outputText);
-  await import(pathToFileURL(file).href);
+  await runTs(runModule(rows), 'leyyo-validators');
   const results = globalThis.__validatorResults;
 
   const out = [];
@@ -493,25 +395,17 @@ async function main(isCheck) {
   if (problems.length > 0) return fail(problems);
 
   const text = `${JSON.stringify({ validators: out }, null, 2)}\n`;
+  if (!writeOrCheck(GENERATED, text, isCheck, 'validators:generate')) return;
   if (isCheck) {
-    const old = fs.existsSync(GENERATED) ? fs.readFileSync(GENERATED, 'utf8') : '';
-    if (old !== text) return fail([`${path.relative(SITE, GENERATED)} is out of date (npm run validators:generate)`]);
     console.log(`${out.length} validators: up to date`);
     return;
   }
-  fs.writeFileSync(GENERATED, text);
   const emits = {};
   for (const o of out) emits[o.graphql.emits] = (emits[o.graphql.emits] ?? 0) + 1;
   const forms = {};
   for (const o of out) forms[o.interface.form] = (forms[o.interface.form] ?? 0) + 1;
   console.log(`wrote ${out.length} validators into ${path.relative(SITE, GENERATED)}`);
   console.log(`interface forms: ${JSON.stringify(forms)}; GraphQL emits: ${JSON.stringify(emits)}`);
-}
-
-function fail(problems) {
-  for (const p of problems) console.error(p);
-  console.error(`${problems.length} problem(s)`);
-  process.exitCode = 1;
 }
 
 const args = process.argv.slice(2);

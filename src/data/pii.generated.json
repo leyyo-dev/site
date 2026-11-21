@@ -1,0 +1,74 @@
+{
+  "outputs": {
+    "log-dto": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Signed up\",\n  \"fields\": {\n    \"person\": {\n      \"email\": \"E***@mail.example\",\n      \"phone\": \"*********0000\",\n      \"recoveryCode\": \"***\",\n      \"city\": \"Izmir\"\n    }\n  }\n}"
+      }
+    ],
+    "log-keys": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Calling the supplier\",\n  \"fields\": {\n    \"request\": {\n      \"url\": \"https://kestrel-parts.example/orders\",\n      \"headers\": {\n        \"Authorization\": \"[Redacted]\",\n        \"Accept\": \"application/json\"\n      },\n      \"body\": {\n        \"orderId\": \"o-1042\",\n        \"password\": \"[Redacted]\"\n      }\n    },\n    \"note\": \"[Redacted]\"\n  }\n}"
+      }
+    ],
+    "log-known": [
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"Mail bounced\",\n  \"fields\": {\n    \"to\": \"[Redacted]\"\n  }\n}"
+      }
+    ],
+    "error-validation": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"ContactDto\",\n    \"$status\": 422\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.email\",\n        \"rule\": \"leyyo.core.Email\",\n        \"$status\": 422\n      }\n    }\n  ]\n}"
+      }
+    ],
+    "error-params": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"name\": \"SignUpRefusedError\",\n  \"message\": \"The sign-up was refused\",\n  \"params\": {\n    \"applicant\": {\n      \"email\": \"noah@mail.example\"\n    }\n  }\n}"
+      },
+      {
+        "label": "error.sensitive, for the code only",
+        "code": "{\n  \"token\": \"one-time-7d1c\"\n}"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"message\": \"Sign-up refused\",\n  \"error\": {\n    \"name\": \"SignUpRefusedError\",\n    \"message\": \"The sign-up was refused\",\n    \"params\": {\n      \"applicant\": {\n        \"email\": \"n***@mail.example\"\n      }\n    }\n  }\n}"
+      }
+    ],
+    "response-dto": [
+      {
+        "label": "the body answered",
+        "code": "{\n  \"email\": \"orders@kestrel-parts.example\"\n}"
+      }
+    ],
+    "openapi-fields": [
+      {
+        "label": "components.schemas.SupplierAccount.properties",
+        "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"x-pii\": true,\n    \"format\": \"email\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"apiKey\": {\n    \"type\": \"string\",\n    \"minLength\": 1,\n    \"format\": \"password\",\n    \"x-pii\": true,\n    \"writeOnly\": true\n  }\n}"
+      }
+    ],
+    "context-log": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Order placed\",\n  \"fields\": {\n    \"by\": \"[Redacted]\",\n    \"tenant\": \"izmir\"\n  },\n  \"context\": {\n    \"kind\": \"http\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
+    "context-rules": [
+      {
+        "label": "propagate",
+        "code": "\"leyyo.core.asl.propagate-pii\""
+      },
+      {
+        "label": "attribute",
+        "code": "\"leyyo.core.asl.attribute-pii\""
+      },
+      {
+        "label": "render",
+        "code": "\"leyyo.core.asl.render-pii\""
+      }
+    ]
+  }
+}

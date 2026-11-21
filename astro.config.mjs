@@ -38,7 +38,14 @@ export default defineConfig({
         { label: 'Compare', items: [{ label: 'Side by side with NestJS', slug: 'vs-nestjs' }] },
         {
           label: 'Stereotypes',
-          items: [{ label: 'Validators', link: '/stereotypes/validator/' }],
+          items: [
+            { label: 'Validators', link: '/stereotypes/validator/' },
+            { label: 'Pipes', link: '/stereotypes/pipe/' },
+          ],
+        },
+        {
+          label: 'Platform',
+          items: [{ label: 'Personal data', link: '/personal-data/' }],
         },
       ],
     }),
