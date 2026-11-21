@@ -1,5 +1,5 @@
 /**
- * The settings page (`/platform/settings/`), in four parts: a section and reading it where it is
+ * The settings page (`/configuration/settings/`), in four parts: a section and reading it where it is
  * used; changes while running, the schema and the record, what a load refuses; a settings server
  * of your own. Tuning values that do not depend on the environment (`@Settings`), their layers, the mistakes a load finds, and changes while the service runs
  * (`settingsChanges` of `@leyyo/app-config`): who may change, a change refused, a change rolled

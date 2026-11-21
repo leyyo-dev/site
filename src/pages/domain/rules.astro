@@ -25,8 +25,8 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   <p>
     A rule is a validator that checks a value or a pipe that changes it, written on a field of a
     DTO. The ones the packages ship are listed among the
-    <a href="/stereotypes/validator/">validators</a> and the <a href="/stereotypes/pipe/">pipes</a>;
-    this page shows how one of your own is made and how rules run. Every transport runs the same
+    <a href="/domain/validators/">validators</a> and the <a href="/domain/pipes/">pipes</a>; this
+    page shows how one of your own is made and how rules run. Every transport runs the same
     pipeline, so a rule written once checks a request, a message and a job alike; a rule that says
     its part of a JSON Schema (<code>properties</code>) adds it to the API documents. The outputs
     below come from running each example against the packages with{' '}

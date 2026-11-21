@@ -1,0 +1,143 @@
+---
+/**
+ * The class rules and presets page, in four parts: what it is (the tools, what they replace),
+ * getting started (presets, a rule), in production (a child controller under many controllers,
+ * rules stacked and one method changed) and extending (a package of rules for a company). The
+ * examples are in `src/data/rules-driven.curated.ts`; their outputs are in
+ * `src/data/rules-driven.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/rules-driven.generated.json';
+import { RULE_TOOLS, RULES_DRIVEN_SECTIONS } from '../../data/rules-driven.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** Chores a rule takes over, as a company meets them. */
+const CHORES = [
+  {
+    chore: 'The same field rules in every DTO (a title, money, a person’s name)',
+    rule: 'a preset: `@Title`, `@AmountEur`, `@PersonName(60)`',
+  },
+  {
+    chore: 'List, item, create, update, delete in every controller',
+    rule: '`Crud({ entity, dto })`',
+  },
+  {
+    chore: 'Comments under rentals, bikes, shops, invoices',
+    rule: '`Comments({ entity })`, a child controller',
+  },
+  {
+    chore: 'Attachments under invoices and contracts, with the company’s limits',
+    rule: '`Attachments({ entity, maxSizeMb, types })`',
+  },
+  { chore: 'The history of every record', rule: '`History({ entity })`' },
+  {
+    chore: 'Paged lists with the same filters and the same answer',
+    rule: '`Paged({ fields })` on a list route',
+  },
+  {
+    chore: 'Created and updated by and at, on every entity DTO',
+    rule: 'a rule of fields: `Audited()`',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Class rules and presets',
+    description: `How a ${line.label} team writes what it repeats once: presets that make many decorators one, class rules that are base classes with parameters, a child controller under many controllers, rules stacked, and a package of rules for a company.`,
+  }}
+  headings={partHeadings(RULES_DRIVEN_SECTIONS)}
+>
+  <p>
+    The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={RULES_DRIVEN_SECTIONS} outputs={outputs} page="rules-driven">
+    <p>
+      In a large code base the same lines are written a hundred times: the decorators of a title,
+      the routes of a list, the comments under every record. Copied, they drift; inherited from one
+      base, they can not take parameters; written as a mixin, nothing knows what a class was made
+      of. A rule is all three done right: written once, with parameters, stacked with others,
+      checked when it is used, and known to the tools.
+    </p>
+
+    <h3 id="the-tools">The tools</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Makes</th>
+            <th>Used as</th>
+          </tr>
+        </thead>
+        <tbody>
+          {RULE_TOOLS.map((t) => (
+            <tr>
+              <td>
+                <code>{t.tool}</code>
+              </td>
+              <td>{t.makes}</td>
+              <td>{inline(t.use).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-chores">Chores a rule takes over</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Written again and again</th>
+            <th>Written once</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CHORES.map((c) => (
+            <tr>
+              <td>{c.chore}</td>
+              <td>{inline(c.rule).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The rules in the right column are examples of what a company writes; the examples of this page
+      build four of them.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

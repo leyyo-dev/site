@@ -65,8 +65,8 @@ const COMMON_NOTES: Readonly<Record<string, string>> = {
 >
   <p>
     Config is what differs per environment and is set by the deployment; values people change while
-    the service runs are <a href="/platform/settings/">settings</a>. The outputs come from running
-    each example against the packages with <code>npm run examples:generate</code>.
+    the service runs are <a href="/configuration/settings/">settings</a>. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
   <PartedSections sections={CONFIG_SECTIONS} outputs={outputs} page="config">
@@ -76,7 +76,7 @@ const COMMON_NOTES: Readonly<Record<string, string>> = {
       and checked, every problem of a load is reported at once, a secret never reaches a log, and
       the report says where each value came from. The packages of the platform define
       {sectionCount} sections with {keyCount} keys, all listed among the
-      <a href="/catalog/env/">environment keys</a>.
+      <a href="/configuration/environment-keys/">environment keys</a>.
     </p>
 
     <h3 id="the-decorators">The decorators of a section</h3>

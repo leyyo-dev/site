@@ -1,5 +1,5 @@
 /**
- * The types page (`/platform/types/`), in four parts: the type expressions of a field (unions, literals,
+ * The types page (`/domain/types/`), in four parts: the type expressions of a field (unions, literals,
  * collections, maps, tuples), generic DTOs and unions of DTOs told apart by a field, all checked
  * and cast at run time. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate types` (`commands/examples.cjs`); its outputs go into

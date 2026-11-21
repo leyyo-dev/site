@@ -1,5 +1,5 @@
 /**
- * The personal data page (`/personal-data/`): where a value marked as personal data may leave a
+ * The personal data page (`/security/personal-data/`): where a value marked as personal data may leave a
  * service, and what leyyo does there. Each example's code is shown as it is written here and run
  * as it is by `npm run examples:generate pii` (`commands/examples.cjs`) against the built packages; its outputs
  * (the `out(...)` calls and the log lines the example writes) go into `pii.generated.json`. The

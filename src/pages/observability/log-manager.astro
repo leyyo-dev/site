@@ -1,0 +1,109 @@
+---
+/**
+ * The log manager page: the central application of the Impala products that will run the logging
+ * of every service, and what of it the services already do. A placeholder until the log manager
+ * is built in impala-rd; then it gets examples like the other platform pages.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import { lineTool } from '../../data/versions';
+
+const line = lineTool.current;
+
+/** What the services already do, and what the manager will add. */
+const READY = [
+  ['Every service declares its loggers', 'logger.declared of the hub, at every start'],
+  [
+    'Levels change on every pod, without a deploy',
+    'logger.levels-changed, applied by @leyyo/log-levels',
+  ],
+  ['A pod that starts takes the current levels', 'HUB_LOGGER_SHOULD_FETCH_ON_START'],
+  ['Changes are signed and audited', 'HUB_SIGNING_KEY, the audit logger leyyo.audit'],
+  ['Errors watched by name, without a flood', 'errors.watch-changed and errors.raised, in windows'],
+  ['Masked keys added over the air', 'logLevels.ota.setPiiKeys'],
+];
+const PLANNED = [
+  'every service and pod, with its loggers and their levels now',
+  'a level for one logger, a prefix or a service, with a reason and, once it is decided, an end',
+  'the history of every change: who, why, when, applied by which pods',
+  'the errors to watch, and what they did: counts per window, the last one, its correlation id',
+  'a link from an error to its lines in the log store, by correlation id and trace id',
+  'the masked keys of the platform, added without a release',
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Log manager',
+    description: `The central application that will run the logging of every ${line.label} service: levels, watched errors and masked keys from one place; written in full once it is built.`,
+  }}
+>
+  <aside class="ly-wait">
+    <strong>Waiting for the log manager.</strong> This page is written in full, with examples that
+    run, once the log manager of the Impala products is built. What the services need of it is built
+    already, and works with any central application that speaks the hub.
+  </aside>
+
+  <p>
+    A service of the platform never needs a deploy to log more or less: the
+    <a href="/configuration/hub/">hub</a> ties every pod to a central application, and the logger
+    area takes its levels from there, signed and audited. The log manager will be that application
+    for logging: one screen for every service, its loggers, its levels and the errors watched.
+  </p>
+
+  <h2 id="ready">Ready in the services</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th>What</th>
+          <th>Through</th>
+        </tr>
+      </thead>
+      <tbody>
+        {READY.map(([what, how]) => (
+          <tr>
+            <td>{what}</td>
+            <td>
+              <code>{how}</code>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="planned">What the manager will show and do</h2>
+  <ul>
+    {PLANNED.map((p) => (
+      <li>{p}</li>
+    ))}
+  </ul>
+
+  <p class="ly-small">
+    Until then, any application that signs its messages with the key of the hub can set levels and
+    watch errors; the <a href="/observability/logging/">logging</a> page shows a level changed that
+    way.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-wait {
+    border-inline-start: 4px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    padding: 0.75rem 1rem;
+    margin-block-end: 1.5rem;
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

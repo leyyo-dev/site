@@ -18,6 +18,7 @@ import catalogs from '../../data/catalogs.generated.json';
 import {
   ECS_FIELD_NOTES,
   LOG_ENV_NOTES,
+  LOGGING_HIGHLIGHTS,
   LOGGING_PACKAGES,
   LOGGING_SECTIONS,
 } from '../../data/logging.curated';
@@ -117,6 +118,18 @@ LOG_FORMAT=json`;
       happened; how the line looks, what it hides and where it goes is decided once, at startup, for
       the whole service.
     </p>
+
+    <h3 id="at-a-glance">At a glance</h3>
+    <ul class="ly-glance">
+      {LOGGING_HIGHLIGHTS.map((h) => (
+        <li>
+          <a href={`#${h.section}`}>
+            <strong>{h.title}</strong>
+            <span>{inline(h.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
 
     <h3 id="the-path-of-a-line">The path of a line</h3>
     <ol class="ly-flow">
@@ -250,6 +263,34 @@ LOG_FORMAT=json`;
   .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-glance li {
+    margin: 0;
+  }
+  .ly-glance a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    height: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    font-size: var(--sl-text-xs);
+  }
+  .ly-glance a:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-glance strong {
+    font-size: var(--sl-text-sm);
   }
   .ly-flow {
     display: grid;

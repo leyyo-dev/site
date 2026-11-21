@@ -1,5 +1,5 @@
 /**
- * The HTTP server page (`/http/server/`), in four parts: lists with paging, filters and sorting
+ * The HTTP server page (`/api/http-server/`), in four parts: lists with paging, filters and sorting
  * (`limit` and `offset`, `POST .../filter`) and file uploads; versions of a route by media type,
  * the checks of the route table, the error answer and its filters, redirects and downloads; a
  * route a package adds, from

@@ -1,5 +1,5 @@
 /**
- * The rules page (`/platform/rules/`): how the validators and pipes of a field are defined and
+ * The rules page (`/domain/rules/`): how the validators and pipes of a field are defined and
  * run: a validator and a pipe of your own, a format made of both, rules that run only in a group
  * or under a condition, rules of a whole class and options read while running. Each example's code
  * is shown as it is written here and run as it is by `npm run examples:generate rules`

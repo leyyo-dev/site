@@ -1,5 +1,5 @@
 /**
- * The literals page (`/platform/literals/`), in four parts: how a literal is defined (`leyyo
+ * The literals page (`/domain/literals/`), in four parts: how a literal is defined (`leyyo
  * generate literal`, the list, its type and its FQN with `defineLiteral`, its texts) and how it
  * behaves as the type of a field; a value outside the list and the texts of the values; an enum you
  * do not own. The generated files are quoted as `leyyo generate literal BikeKind --values

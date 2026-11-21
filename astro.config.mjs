@@ -1,11 +1,13 @@
 // @ts-check
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { GROUPS, MOVED } from './src/data/groups.ts';
 
 export default defineConfig({
   site: 'https://leyyo.net',
-  // Lifecycle stages joined the lifecycle page (2026-11-21); its address still leads there.
-  redirects: { '/platform/lifecycle-stages/': '/platform/lifecycle/' },
+  // Pages that moved keep their old addresses as redirects: the lifecycle stages joined the
+  // lifecycle page, and the pages of the groups moved under them (src/data/groups.ts).
+  redirects: { '/platform/lifecycle-stages/': '/platform/lifecycle/', ...MOVED },
   integrations: [
     starlight({
       title: 'leyyo',
@@ -38,65 +40,30 @@ export default defineConfig({
           items: [{ label: 'Getting started', slug: 'guides/getting-started' }],
         },
         { label: 'Compare', items: [{ label: 'Side by side with NestJS', slug: 'vs-nestjs' }] },
-        {
-          label: 'Stereotypes',
-          items: [
-            { label: 'Validators', link: '/stereotypes/validator/' },
-            { label: 'Pipes', link: '/stereotypes/pipe/' },
-          ],
-        },
-        {
-          label: 'Catalogs',
-          items: [
-            { label: 'Errors', link: '/catalog/errors/' },
-            { label: 'Environment keys', link: '/catalog/env/' },
-            { label: 'Literals', link: '/catalog/literals/' },
-          ],
-        },
+        // The ways of building a service, each with its overview page (src/data/groups.ts).
+        ...GROUPS.map((g) => ({
+          label: g.label,
+          collapsed: true,
+          items: [{ label: 'Overview', link: `/${g.slug}/` }, ...g.pages],
+        })),
         {
           label: 'Platform',
+          collapsed: true,
           items: [
             { label: 'Call context', link: '/platform/call-context/' },
             { label: 'Carrying values', link: '/platform/carrying-values/' },
-            { label: 'Reading headers', link: '/platform/reading-headers/' },
-            { label: 'Cookies, sessions and limits', link: '/platform/cookies-sessions-limits/' },
-            { label: 'Security', link: '/platform/security/' },
-            { label: 'Behind a gateway', link: '/platform/behind-a-gateway/' },
             { label: 'Dependency injection', link: '/platform/dependency-injection/' },
             { label: 'Decorator utilities', link: '/platform/decorator-utilities/' },
             { label: 'Lazy loading', link: '/platform/lazy-loading/' },
-            { label: 'Errors', link: '/platform/errors/' },
-            { label: 'Developer errors and warnings', link: '/platform/developer-errors/' },
-            { label: 'DTOs', link: '/platform/dtos/' },
-            { label: 'Types', link: '/platform/types/' },
-            { label: 'Literals', link: '/platform/literals/' },
-            { label: 'Logging', link: '/platform/logging/' },
             { label: 'Handlers and middleware', link: '/platform/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
             { label: 'Providers and connections', link: '/platform/providers/' },
-            { label: 'The hub', link: '/platform/hub/' },
-            { label: 'Health, metrics and traces', link: '/platform/observability/' },
-            { label: 'Stereotypes and FQNs', link: '/platform/stereotypes/' },
-            { label: 'Editor support', link: '/platform/editor/' },
-            { label: 'Testing', link: '/platform/testing/' },
-            { label: 'Rules', link: '/platform/rules/' },
-            { label: 'Overrider', link: '/platform/overrider/' },
-            { label: 'Config', link: '/platform/config/' },
-            { label: 'Settings', link: '/platform/settings/' },
-            { label: 'Personal data', link: '/personal-data/' },
           ],
         },
         {
           label: 'Data sources',
+          collapsed: true,
           items: [{ label: 'SQL', link: '/data/sql/' }],
-        },
-        {
-          label: 'HTTP',
-          items: [
-            { label: 'HTTP server', link: '/http/server/' },
-            { label: 'Remote client', link: '/http/remote/' },
-            { label: 'Server and remote together', link: '/http/together/' },
-          ],
         },
       ],
     }),

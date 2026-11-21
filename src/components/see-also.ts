@@ -34,7 +34,7 @@ const isSectionList = (value: unknown): value is readonly SectionLike[] =>
     (s) => typeof s === 'object' && s !== null && 'id' in s && 'label' in s && 'examples' in s,
   );
 
-/** The address of a page file: `../pages/platform/logging.astro` -> `/platform/logging/`. */
+/** The address of a page file: `../pages/observability/logging.astro` -> `/observability/logging/`. */
 const addressOf = (file: string): string =>
   `${file.replace('../pages', '').replace(/(\/index)?\.astro$/, '')}/`;
 

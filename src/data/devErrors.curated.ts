@@ -1,5 +1,5 @@
 /**
- * The developer errors and warnings page (`/platform/developer-errors/`), in four parts: reading
+ * The developer errors and warnings page (`/errors/developer-errors/`), in four parts: reading
  * one, and what a caller sees of it; warnings and how they are silenced, `.TODO.md` of a developer
  * machine, a mistake found after the start; developer errors and warnings of your own package.
  * Each example's code is shown as it is written here and run as it is by
@@ -171,7 +171,7 @@ const home = process.cwd();
 process.chdir(project);
 config.load({ sources: [envSource({ env: { IS_LOCAL: 'true' } })] });
 out('on a laptop', { written: developerTodos.report(problem) });
-out('.TODO.md', readFileSync(join(project, '.TODO.md'), 'utf8').split('\\n').filter((l) => l.trim() !== '' && !l.includes(' at ')).slice(0, 6));
+out('.TODO.md', readFileSync(join(project, '.TODO.md'), 'utf8').split('\\n').filter((l) => l.trim() !== '' && !l.includes(' at ')).slice(0, 6).map((l) => l.replace(/\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z/, '<time>')));
 
 config.load({ sources: [envSource({ env: { IS_LOCAL: 'false', DEPLOY_ENV: 'production' } })] });
 out('on a server', { written: developerTodos.report(problem), thenTheCaller: 'throws it' });

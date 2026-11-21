@@ -78,6 +78,12 @@
         "code": "{\n  \"log\": {\n    \"level\": \"warn\",\n    \"logger\": \"velo.shop.RentalService\"\n  },\n  \"message\": \"booking refused\",\n  \"ecs\": {\n    \"version\": \"8.11.0\"\n  },\n  \"error\": {\n    \"type\": \"ConflictError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"stack_trace\": \"ConflictError: Bike b-17 is taken\\n    at …\"\n  },\n  \"ctx\": {\n    \"params\": \"{\\\"bikeId\\\":\\\"b-17\\\"}\",\n    \"kind\": \"http\",\n    \"custom\": \"{\\\"plan\\\":\\\"basic\\\"}\"\n  },\n  \"code\": {\n    \"function\": {\n      \"name\": \"RentalsController.book\"\n    }\n  },\n  \"http\": {\n    \"request\": {\n      \"method\": \"POST\"\n    },\n    \"route\": \"/rentals\"\n  },\n  \"url\": {\n    \"path\": \"/rentals\"\n  },\n  \"user\": {\n    \"id\": \"u-42\"\n  },\n  \"labels\": {\n    \"shop\": \"izmir\"\n  }\n}"
       }
     ],
+    "logging-correlation": [
+      {
+        "label": "the lines of both services",
+        "code": "[\n  {\n    \"logger\": \"velo.shop.RentalService\",\n    \"message\": \"booking b-17\",\n    \"kind\": \"http\",\n    \"correlationId\": \"c-7f3a91\"\n  },\n  {\n    \"logger\": \"velo.stock.StockService\",\n    \"message\": \"stock read\",\n    \"kind\": \"http\",\n    \"correlationId\": \"c-7f3a91\"\n  },\n  {\n    \"logger\": \"velo.shop.RentalService\",\n    \"message\": \"booked\",\n    \"kind\": \"http\",\n    \"correlationId\": \"c-7f3a91\"\n  }\n]"
+      }
+    ],
     "logging-template": [
       {
         "label": "dynamic templates",

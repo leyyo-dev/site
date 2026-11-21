@@ -53,6 +53,7 @@ const PAGES = {
   editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
   sql: { curated: 'sql.curated.ts', sections: 'SQL_SECTIONS', noun: 'SQL' },
   'dev-errors': { curated: 'devErrors.curated.ts', sections: 'DEV_ERRORS_SECTIONS', noun: 'developer errors' },
+  'rules-driven': { curated: 'rules-driven.curated.ts', sections: 'RULES_DRIVEN_SECTIONS', noun: 'rule-driven' },
   testing: { curated: 'testing.curated.ts', sections: 'TESTING_SECTIONS', noun: 'testing' },
   'http-api': { curated: 'http-api.curated.ts', sections: 'HTTP_API_SECTIONS', noun: 'HTTP API' },
   remote: { curated: 'remote.curated.ts', sections: 'REMOTE_SECTIONS', noun: 'remote' },

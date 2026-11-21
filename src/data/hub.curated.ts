@@ -1,5 +1,5 @@
 /**
- * The hub page (`/platform/hub/`), in four parts: turning the hub on and changing a level from the
+ * The hub page (`/configuration/hub/`), in four parts: turning the hub on and changing a level from the
  * central application; the signatures, watched errors and the transports of production; an area of
  * your own on a transport of your own. The transport of the examples is the in-memory one of the
  * test kit (`testTool.transport()`), standing for the broker or the HTTP connection the hub runs

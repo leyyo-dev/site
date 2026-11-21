@@ -1,5 +1,5 @@
 /**
- * The errors page (`/platform/errors/`), in four parts: how an error class is defined (`@ErrorDef`), its text in
+ * The errors page (`/errors/error-classes/`), in four parts: how an error class is defined (`@ErrorDef`), its text in
  * the caller's language, wrapping an error of another library without leaking it, developer
  * errors with their fix, and an error that crosses services. Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate errors` (`commands/examples.cjs`);

@@ -1,5 +1,5 @@
 /**
- * The cookies, sessions and limits page (`/platform/cookies-sessions-limits/`): the middleware of
+ * The cookies, sessions and limits page (`/security/cookies-sessions-limits/`): the middleware of
  * leyyo/caller-mono that work on the call rather than read who calls: cookies (`@CallerCookie`),
  * sessions (`@CallerSession`), CSRF tokens (`@CallerCsrf`) and rate limits (`@RateLimit`). Each
  * example's code is shown as it is written here and run as it is by

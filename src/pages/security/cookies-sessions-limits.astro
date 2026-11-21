@@ -25,12 +25,12 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
 >
   <p>
     The <code>@leyyo/caller-*</code> packages that work on the call rather than read who it is (that
-    is <a href="/platform/reading-headers/">reading headers</a>): cookies with safe defaults,
-    sessions kept in a store, CSRF tokens for routes browsers call, and rate limits. Each is a
-    decorator on a route or a controller, or <code>pipeline.use(...)</code> for every call, and each
-    has its keys to change or turn it off, listed among the
-    <a href="/catalog/env/?q=caller_">environment keys</a>. The outputs below come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    is <a href="/api/reading-headers/">reading headers</a>): cookies with safe defaults, sessions
+    kept in a store, CSRF tokens for routes browsers call, and rate limits. Each is a decorator on a
+    route or a controller, or <code>pipeline.use(...)</code> for every call, and each has its keys
+    to change or turn it off, listed among the
+    <a href="/configuration/environment-keys/?q=caller_">environment keys</a>. The outputs below
+    come from running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
   {SESSIONS_SECTIONS.map((s) => (

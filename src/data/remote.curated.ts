@@ -1,5 +1,5 @@
 /**
- * The remote client page (`/http/remote/`), in four parts: `HttpClient` and `@Remote` of
+ * The remote client page (`/api/remote-client/`), in four parts: `HttpClient` and `@Remote` of
  * `@leyyo/http` (leyyo/http-mono) seen from the requests they send and the errors they give back,
  * retries and the circuit, what a client refuses, a third party, and a provider of your own. The network is
  * `FakeHttpClientProvider` of `@leyyo/http/testing`, which keeps every request and answers what

@@ -1,5 +1,5 @@
 /**
- * The logging page (`/platform/logging/`): a named logger and its lines, what a line never
+ * The logging page (`/observability/logging/`): a named logger and its lines, what a line never
  * carries, levels per logger while running (`@leyyo/log-levels`), the text form of a line and
  * developer warnings silenced with a reason. Each example's code is shown as it is written here and
  * run as it is by `npm run examples:generate logging` (`commands/examples.cjs`); its log lines
@@ -260,6 +260,79 @@ out('a line with an error', refused === undefined ? {} : shown(ecs.toObject(refu
       },
     ],
     nest: 'Nothing built in: `nestjs-pino` with `@elastic/ecs-pino-format`, and the fields of the request, the user and the error are mapped by hand in its `customProps` and serializers.',
+  },
+  {
+    id: 'correlation',
+    level: 'expert',
+    label: 'One call across services, by its correlation id',
+    summary:
+      'A call has a correlation id from the moment it enters the platform (the `Correlation-Id` header of the caller, or a new one), and every line written while it runs carries it, in every service it passes: the HTTP client, the remotes and the broker producers send it on by themselves, and the next service reads it into its own call. A search for one id in the log store finds the whole story of a request across services, in order, without anyone passing an id by hand; the error answer carries it too, so a user’s report leads to the lines. With `@leyyo/app-otel` the same lines also carry `trace.id`.',
+    examples: [
+      {
+        id: 'logging-correlation',
+        title: 'A rental in the shop that asks the stock service',
+        intro:
+          'Both services run in one process here; the remote goes through the in-memory server, as it would go over the network.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Inject, Input, logger, Output } from '@leyyo/core';
+import { contract, Get, HttpApi, Path, Post } from '@leyyo/common-http';
+import { Remote } from '@leyyo/http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+class StockDto {
+  @Field('leyyo.core.Integer') inStock!: number;
+}
+@HttpApi('/stock')
+class StockApi {
+  @Get('/:bikeId') @Input(BikeIdDto) @Output(StockDto)
+  count(input: BikeIdDto): Promise<StockDto> {
+    return contract(input);
+  }
+}
+
+// The stock service
+@Controller()
+@Public()
+class StockController extends StockApi {
+  override async count(input: BikeIdDto): Promise<StockDto> {
+    logger.named('velo.stock.StockService').info('stock read', { bikeId: input.bikeId });
+    return Object.assign(new StockDto(), { inStock: 3 });
+  }
+}
+// The shop, calling it
+@Remote({ baseUrl: 'http://stock/shop-api', timeoutMs: 1000 })
+class StockRemote extends StockApi {}
+@Controller({ path: '/bookings' })
+@Public()
+class BookingsController {
+  @Inject(StockRemote) accessor stock!: StockRemote;
+  @Post()
+  async book(): Promise<void> {
+    const log = logger.named('velo.shop.RentalService');
+    log.info('booking b-17');
+    const { inStock } = await this.stock.count(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
+    log.info('booked', { inStock });
+  }
+}
+
+const app = await testKit.app({ classes: [StockController, StockRemote, BookingsController, HttpServerHost], http: { contextPath: 'shop-api' }, remote: true });
+await app.inject({ method: 'POST', path: '/shop-api/bookings', headers: { 'correlation-id': 'c-7f3a91' } });
+out(
+  'the lines of both services',
+  app.logs
+    .filter((l) => l.logger.startsWith('velo.'))
+    .map((l) => ({ logger: l.logger, message: l.message, kind: l.context?.kind, correlationId: l.context?.correlationId })),
+);
+await app.stop();`,
+      },
+    ],
+    nest: 'An id passed by hand: a middleware reads it, an interceptor of the HTTP client sends it, and a logger library of your own (nestjs-cls with pino) writes it on every line.',
   },
   {
     id: 'template',
@@ -706,3 +779,62 @@ export const LOG_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
     text: 'Folders dropped at the start of paths; never `bin`.',
   },
 };
+
+/** The points of logging that matter most, each with the section that shows it. */
+export const LOGGING_HIGHLIGHTS: readonly { title: string; text: string; section: string }[] = [
+  {
+    title: 'Named loggers',
+    text: 'every line names who wrote it (`velo.shop.RentalService`), so a level, a search or an alert picks one class or a whole namespace',
+    section: 'lines',
+  },
+  {
+    title: 'Levels on and off while running',
+    text: 'one class to `debug` on every pod, from the central application, signed, without a deploy, and back again',
+    section: 'levels',
+  },
+  {
+    title: 'Keywords for monitoring',
+    text: 'every field has its Elasticsearch type: levels, loggers, error classes and labels are keywords to filter, count and alert on',
+    section: 'template',
+  },
+  {
+    title: 'No personal data, no secrets',
+    text: 'tokens, passwords, keys ending in `token` or `secret`, `@Pii` and `@Secret` fields are masked before any writer sees a line',
+    section: 'masked',
+  },
+  {
+    title: 'An error written once',
+    text: 'the first line has the error, its causes and its stack; a later line about the same error only its head and a count',
+    section: 'masked',
+  },
+  {
+    title: 'The call, in full',
+    text: 'every line carries its call: the kind, the route, the user and tenant of the context mapping, the handler',
+    section: 'ecs',
+  },
+  {
+    title: 'Services joined by one id',
+    text: 'the correlation id travels to every service a request reaches, so one search finds its whole story',
+    section: 'correlation',
+  },
+  {
+    title: 'Logs joined to traces',
+    text: '`trace.id` and `span.id` on every line written in a span',
+    section: 'ecs',
+  },
+  {
+    title: 'Never in the way',
+    text: 'a slow log agent costs dropped, counted lines, never a blocked call; sizes are cut, never flooded',
+    section: 'pressure',
+  },
+  {
+    title: 'Free when off',
+    text: 'a line below its level is one empty call; fields given as a function are never built',
+    section: 'lines',
+  },
+  {
+    title: 'Changes are audited',
+    text: 'a level changed from outside is written before it applies, under `leyyo.audit`, which the hub can never silence',
+    section: 'levels',
+  },
+];

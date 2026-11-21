@@ -1,0 +1,101 @@
+---
+/**
+ * The overview page of a group (`/observability/`, `/errors/`, ...): what the idea of the group
+ * means, what the platform does for it, its pages and what is still to come. One page per group
+ * of `src/data/groups.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { partsOf } from '../../components/inline';
+import { GROUPS, type Group } from '../../data/groups';
+import { lineTool } from '../../data/versions';
+
+export function getStaticPaths() {
+  return GROUPS.map((group) => ({ params: { group: group.slug }, props: { group } }));
+}
+
+interface Props {
+  readonly group: Group;
+}
+
+const { group } = Astro.props;
+const line = lineTool.current;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: group.label,
+    description: `${group.label} with ${line.label}: ${group.idea}`,
+  }}
+  headings={[
+    { depth: 2, slug: 'the-idea', text: 'The idea' },
+    { depth: 2, slug: 'the-pages', text: 'The pages' },
+    ...(group.planned.length > 0
+      ? [{ depth: 2, slug: 'still-to-come', text: 'Still to come' }]
+      : []),
+  ]}
+>
+  <h2 id="the-idea">The idea</h2>
+  <p>{inline(group.idea).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
+  <p class="ly-small">
+    {group.isEstablished
+      ? 'An established name of the software world; the platform builds it in.'
+      : 'A name this platform gives itself, for something it builds in throughout.'}
+  </p>
+  <p>
+    <strong>What the platform does:</strong>{' '}
+    {inline(group.platform).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+  </p>
+
+  <h2 id="the-pages">The pages</h2>
+  {group.pages.length === 0 ? (
+    <p class="ly-small">None yet; the pages below are being written.</p>
+  ) : (
+    <ul class="ly-pages">
+      {group.pages.map((p) => (
+        <li>
+          <a href={p.link}>{p.label}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {group.planned.length > 0 && (
+    <>
+      <h2 id="still-to-come">Still to come</h2>
+      <ul>
+        {group.planned.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    </>
+  )}
+</StarlightPage>
+
+<style>
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-pages li {
+    margin: 0;
+  }
+  .ly-pages a {
+    display: block;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ly-pages a:hover {
+    border-color: var(--sl-color-accent);
+  }
+</style>

@@ -37,7 +37,7 @@
       },
       {
         "label": ".TODO.md",
-        "code": "[\n  \"## 2026-11-21T20:23:55.450Z DeveloperError: No permission rental:refund is defined\",\n  \"```json\",\n  \"{\",\n  \"  \\\"permission\\\": \\\"rental:refund\\\",\",\n  \"  \\\"hint\\\": \\\"A route asks for a permission that no role grants.\\\",\",\n  \"  \\\"fix\\\": \\\"Add rental:refund to a role of the IAM, or ask for another permission.\\\",\"\n]"
+        "code": "[\n  \"## <time> DeveloperError: No permission rental:refund is defined\",\n  \"```json\",\n  \"{\",\n  \"  \\\"permission\\\": \\\"rental:refund\\\",\",\n  \"  \\\"hint\\\": \\\"A route asks for a permission that no role grants.\\\",\",\n  \"  \\\"fix\\\": \\\"Add rental:refund to a role of the IAM, or ask for another permission.\\\",\"\n]"
       },
       {
         "label": "on a server",

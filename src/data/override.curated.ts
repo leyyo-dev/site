@@ -1,5 +1,5 @@
 /**
- * The overrider page (`/platform/overrider/`): replacing a class of a library where the library
+ * The overrider page (`/configuration/overrider/`): replacing a class of a library where the library
  * allows it (`@Overridable`, `@Overrider`), what the start says about it, the mistakes found as the
  * class is defined, and a second copy of a class (`fork`). Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate override` (`commands/examples.cjs`);

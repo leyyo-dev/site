@@ -1,5 +1,5 @@
 /**
- * The editor support page (`/platform/editor/`), in four parts: the TypeScript language service
+ * The editor support page (`/documentation/editor/`), in four parts: the TypeScript language service
  * plugin of `@leyyo/cli-ts` and the editor features the packages bring (`"leyyo": { "editor" }`), here those
  * of `@leyyo/core`: FQNs, environment keys of config sections, the types of call context fields.
  * The plugin runs inside the editor's tsserver, so the examples quote the code of the tests that

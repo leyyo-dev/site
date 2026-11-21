@@ -1,5 +1,5 @@
 /**
- * The page on reading headers (`/platform/reading-headers/`): the caller middleware of
+ * The page on reading headers (`/api/reading-headers/`): the caller middleware of
  * leyyo/caller-mono, which read who calls from the headers of a request and write it into the
  * `caller` fields of the call. Each example's code is shown as it is written here and run as it is
  * by `npm run examples:generate headers` (`commands/examples.cjs`): a test application of

@@ -1,5 +1,5 @@
 /**
- * The testing page (`/platform/testing/`), in four parts: the test kit of leyyo/test-mono (an application for a
+ * The testing page (`/testing/test-kit/`), in four parts: the test kit of leyyo/test-mono (an application for a
  * test, a provider replaced, endpoints called through the whole pipeline with or without HTTP,
  * failures checked by their class), model factories, and the Velo dictionary every sample draws
  * from. Each example's code is shown as it is written here and run as it is by

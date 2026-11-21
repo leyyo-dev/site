@@ -27,8 +27,8 @@ const line = lineTool.current;
     of the address, app, origin) and sends it to the services in one header,
     <code>Caller</code>, an RFC 8941 dictionary. A service reads it with
     <code>@CallerFromGateway</code> of <code>@leyyo/caller-gateway</code> instead of reading each
-    header again; the middleware on <a href="/platform/reading-headers/">reading headers</a> then
-    stand aside, and <code>@CallerIp</code> writes only the address.
+    header again; the middleware on <a href="/api/reading-headers/">reading headers</a> then stand
+    aside, and <code>@CallerIp</code> writes only the address.
   </p>
   <p>
     The header is believed only from the gateways of <code>CALLER_GATEWAY_TRUSTED_PROXIES</code>;
