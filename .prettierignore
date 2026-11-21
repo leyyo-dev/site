@@ -34,3 +34,4 @@ src/data/observability.generated.json
 src/data/stereotypes.generated.json
 src/data/stages.generated.json
 src/data/editor.generated.json
+src/data/testing.generated.json

@@ -1,0 +1,51 @@
+---
+/**
+ * The testing page: the test kit of leyyo/test-mono, model factories and the Velo dictionary. The
+ * examples are in `src/data/testing.curated.ts`; their outputs are in
+ * `src/data/testing.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/testing.generated.json';
+import { TESTING_SECTIONS } from '../../data/testing.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Testing',
+    description: `How ${line.label} services are tested: an application started for a test, endpoints called through the whole pipeline, model factories and the Velo dictionary, with the output of running each example.`,
+  }}
+  headings={TESTING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A test starts the application the way production does and calls it the way a client does, with
+    its own config and the providers it replaces; nothing of one test is left for the next. The test
+    kit is <code>@leyyo/test</code> (with <code>@leyyo/test/vitest</code> for Vitest), the shared
+    data <code>@leyyo/test-velo</code>. The outputs below come from running each example against the
+    packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {TESTING_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="testing" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, Vitest and Laravel are projects of their own authors; leyyo is not affiliated with them.
+    Everything of Velo is made up but its cities.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

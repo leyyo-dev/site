@@ -1,0 +1,54 @@
+{
+  "outputs": {
+    "testing-app": [
+      {
+        "label": "call, found",
+        "code": "{\n  \"ok\": true,\n  \"body\": {\n    \"id\": \"r-1042\",\n    \"total\": \"27 TRY\"\n  }\n}"
+      },
+      {
+        "label": "call, missing",
+        "code": "{\n  \"status\": 404,\n  \"params\": {\n    \"entity\": \"rental\",\n    \"id\": \"r-9\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "inject, missing",
+        "code": "{\n  \"status\": 404\n}"
+      }
+    ],
+    "testing-factories": [
+      {
+        "label": "make()",
+        "code": "{\n  \"id\": \"r-1\",\n  \"hours\": 1,\n  \"status\": \"open\"\n}"
+      },
+      {
+        "label": "count(2).state(paid)",
+        "code": "[\n  {\n    \"id\": \"r-2\",\n    \"hours\": 1,\n    \"status\": \"paid\",\n    \"paidAt\": \"2026-11-21T10:00:00Z\"\n  },\n  {\n    \"id\": \"r-3\",\n    \"hours\": 2,\n    \"status\": \"paid\",\n    \"paidAt\": \"2026-11-21T10:00:00Z\"\n  }\n]"
+      },
+      {
+        "label": "an override",
+        "code": "{\n  \"id\": \"r-4\",\n  \"hours\": 10,\n  \"status\": \"open\"\n}"
+      },
+      {
+        "label": "saved through persist",
+        "code": "[\n  \"r-5 paid\",\n  \"r-6 paid\",\n  \"r-7 paid\"\n]"
+      }
+    ],
+    "testing-velo": [
+      {
+        "label": "a paid order",
+        "code": "{\n  \"id\": \"order-1\",\n  \"customer\": \"joaquin-etxeberria\",\n  \"branch\": \"velo-montreal\",\n  \"lines\": [\n    {\n      \"model\": \"tsubaro-botan\",\n      \"quantity\": 2,\n      \"unitPrice\": {\n        \"currency\": \"CAD\",\n        \"amount\": 284850\n      }\n    }\n  ],\n  \"total\": {\n    \"currency\": \"CAD\",\n    \"amount\": 569700\n  },\n  \"status\": \"paid\",\n  \"createdAt\": \"2026-06-01T09:00:00.000Z\"\n}"
+      },
+      {
+        "label": "a person",
+        "code": "{\n  \"givenName\": \"Defne\",\n  \"familyName\": \"Yıldırım\",\n  \"isFamilyNameFirst\": false,\n  \"language\": \"tr\",\n  \"city\": \"istanbul\",\n  \"isStaff\": true,\n  \"role\": \"branch-manager\",\n  \"id\": \"defne-yildirim\",\n  \"email\": \"defne.yildirim@velo.example\"\n}"
+      },
+      {
+        "label": "the cities",
+        "code": "{\n  \"count\": 17,\n  \"some\": [\n    \"İstanbul\",\n    \"Amsterdam\",\n    \"København\",\n    \"Kraków\"\n  ]\n}"
+      },
+      {
+        "label": "ascii",
+        "code": "[\n  \"yildirim\",\n  \"weissenborn\",\n  \"ovrebo\"\n]"
+      }
+    ]
+  }
+}
