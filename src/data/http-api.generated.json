@@ -29,6 +29,50 @@
         "label": "three uploads",
         "code": "{\n  \"a small PNG\": {\n    \"status\": 204,\n    \"handlerGot\": {\n      \"note\": \"scratch on the frame\",\n      \"name\": \"frame.png\",\n      \"type\": \"image/png\",\n      \"size\": 200\n    }\n  },\n  \"a large PNG\": \"413 leyyo.http.UploadTooLargeError\",\n  \"a PDF\": \"422 leyyo.http.UploadTypeError\"\n}"
       }
+    ],
+    "http-api-route-checks": [
+      {
+        "label": "the warnings of the start",
+        "code": "[\n  {\n    \"code\": \"leyyo.server.route.ambiguous\"\n  },\n  {\n    \"code\": \"leyyo.server.route.param.unknown\",\n    \"route\": \"GET /catalog/brands/:brandId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.unsecured\",\n    \"route\": \"GET /stock/:bikeId\"\n  }\n]"
+      },
+      {
+        "label": "what each route answers",
+        "code": "{\n  \"/catalog/categories/all\": {\n    \"category\": \"every one\"\n  },\n  \"/catalog/categories/gravel\": {\n    \"category\": \"gravel\"\n  },\n  \"/catalog/brands/velo\": \"500 InternalError\",\n  \"/stock/b-17\": {\n    \"inStock\": 4\n  }\n}"
+      }
+    ],
+    "http-api-error-answers": [
+      {
+        "label": "the standard answer",
+        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"body\": {\n    \"name\": \"velo.shop.RentalLockedError\",\n    \"message\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "with the filter of the controller: the status only",
+        "code": "{\n  \"status\": 423,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"body\": {\n    \"name\": \"velo.shop.RentalLockedError\",\n    \"message\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "with problemJsonFilter on the route",
+        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"contentType\": \"application/problem+json\",\n  \"body\": {\n    \"type\": \"velo.shop.RentalLockedError\",\n    \"status\": 409,\n    \"detail\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      }
+    ],
+    "http-api-answers": [
+      {
+        "label": "after the POST",
+        "code": "{\n  \"status\": 303,\n  \"location\": \"/returns/rt-88\",\n  \"body\": null\n}"
+      },
+      {
+        "label": "the receipt",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/pdf\",\n  \"disposition\": \"attachment; filename=\\\"iade-fi?i-rt-88.pdf\\\"; filename*=UTF-8''iade-fi%C5%9Fi-rt-88.pdf\"\n}"
+      }
+    ],
+    "http-api-add-route": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"status\": 202,\n  \"body\": {\n    \"accepted\": true\n  }\n}"
+      },
+      {
+        "label": "what the package got",
+        "code": "[\n  {\n    \"body\": {\n      \"type\": \"payment.paid\",\n      \"rentalId\": \"r-1042\"\n    },\n    \"signature\": \"v1,abc\"\n  }\n]"
+      }
     ]
   }
 }

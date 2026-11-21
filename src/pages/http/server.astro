@@ -1,42 +1,212 @@
 ---
 /**
- * The HTTP server page: lists with paging, filters and sorting, versions by media type and uploads,
- * from @leyyo/common-http served by @leyyo/server. The examples are in
- * `src/data/http-api.curated.ts`; their outputs are in `src/data/http-api.generated.json`.
+ * The HTTP server page, in four parts: what it is (the path of a request, the providers, the
+ * options of .http(...)), getting started (lists, uploads), in production (versions, the checks of
+ * the route table, the error answer, redirects and downloads, every variable) and extending (a
+ * route a package adds). The examples are in `src/data/http-api.curated.ts`; their outputs are in
+ * `src/data/http-api.generated.json`; the providers and variables come from
+ * `src/data/catalogs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../../components/SeeAlso.astro';
-import ExampleSection from '../../components/ExampleSection.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/http-api.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
 import { HTTP_API_SECTIONS } from '../../data/http-api.curated';
 
 const line = lineTool.current;
-const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const all = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const outputs = all;
+const inline = (text: string) => partsOf(text);
+
+const providers = (catalogs.areas.find((a) => a.area === 'http-server')?.providers ?? []).filter(
+  (p) => !p.name.startsWith('Memory'),
+);
+if (providers.length === 0) throw new TypeError('no http-server providers in the catalog');
+
+/** The path of a request, left to right. */
+const FLOW = [
+  { title: 'Target', text: 'empty segments, `..`, backslashes: 400 before any route' },
+  { title: 'Route', text: 'by specificity; CORS preflights first' },
+  { title: 'Body', text: 'read within its limits; 413 past them' },
+  { title: 'Middleware', text: 'enrichers, checks (security), interceptors' },
+  { title: 'Input', text: 'cast and checked: 422 with a path per item' },
+  { title: 'Handler', text: 'your method, within its time limit' },
+  { title: 'Output', text: 'only the fields of `@Output`, cast' },
+  { title: 'Answer', text: 'redirect, download, compression, `ETag`; errors through the filters' },
+];
+
+/** The options of `.http(...)` of a provider on `node:http`. */
+const OPTIONS = [
+  { option: 'contextPath', value: '`orders-api`: every route below `/orders-api`' },
+  {
+    option: 'cors',
+    value: '`{ origins, credentials, maxAgeSeconds }`; off by default (a gateway often does it)',
+  },
+  {
+    option: 'securityHeaders',
+    value: '`true` or helmet’s options: HSTS, nosniff, frame options, CSP',
+  },
+  { option: 'compression', value: 'Brotli, zstd or gzip above 1 KB, off the event loop' },
+  { option: 'etag', value: 'a weak `ETag`; `If-None-Match` answers 304' },
+  {
+    option: 'bodyLimitBytes, uploadLimitBytes',
+    value: 'what a body and a multipart form may hold',
+  },
+  {
+    option: 'requestTimeoutMs, headersTimeoutMs, keepAliveTimeoutMs',
+    value: '300 s, 60 s, 72 s: a slow client can not hold a connection',
+  },
+  {
+    option: 'drainTimeoutMs',
+    value: '10 s: the running requests at shutdown, then streams and sockets are closed',
+  },
+  {
+    option: 'query',
+    value: '`nested` reads `?filter[status]=open` into objects; `flat` by default',
+  },
+];
+
+const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
+  SERVER_IS_BAGGAGE_TRUSTED: {
+    initial: 'none',
+    text: 'Read the context fields other services propagate in `baggage`; for a service behind the gateway.',
+  },
+  SERVER_SHOULD_LOG_ACCESS: {
+    initial: 'false',
+    text: 'One `info` line per request; off, as an Ingress often writes one.',
+  },
+  SERVER_STREAM_WRITE_STALL_MS: {
+    initial: '60000',
+    text: 'A stream whose client stops reading is stopped after this; `0` never.',
+  },
+  SERVER_SHOULD_CLOSE_UNSECURED_ROUTES: {
+    initial: 'true',
+    text: 'Close the routes without security or `@Public` in production and staging.',
+  },
+  SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB: {
+    initial: 'false',
+    text: 'Let the central application turn routes off for maintenance (503).',
+  },
+  SERVER_SIGNED_URL_BASE_URL: {
+    initial: 'none',
+    text: 'Written before the path of a signed link, to make it absolute.',
+  },
+};
+const envs = catalogs.configs
+  .filter((c) => c.package === '@leyyo/server')
+  .flatMap((c) => c.fields.map((f) => f.env));
+const unnoted = envs.filter((env) => ENV_NOTES[env] === undefined);
+if (unnoted.length > 0)
+  throw new TypeError(`server variables without a note: ${unnoted.join(', ')}`);
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'HTTP server',
-    description: `What a ${line.label} HTTP server answers: lists with paging, filters and sorting, versions by media type, uploads, with the output of running each example.`,
+    description: `What a ${line.label} HTTP server answers: lists, uploads, versions, the checks of the route table, the error answer and its filters, redirects and downloads, and a route a package adds.`,
   }}
-  headings={HTTP_API_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={partHeadings(HTTP_API_SECTIONS)}
 >
   <p>
-    An HTTP API is a contract of <code>@leyyo/common-http</code> (routes, inputs, outputs, errors),
-    served by <code>@leyyo/server</code> on any HTTP framework or function platform and called by
-    the <a href="/http/remote/">remote client</a> of another service; how the two meet is on
-    <a href="/http/together/">server and remote together</a>. This page shows what the server
-    answers. The outputs below come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    An HTTP API is a contract of <code>@leyyo/common-http</code>, served by
+    <code>@leyyo/server</code> on any HTTP framework or function platform and called by the
+    <a href="/http/remote/">remote client</a> of another service; how the two meet is on
+    <a href="/http/together/">server and remote together</a>. The outputs come from running each
+    example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  {HTTP_API_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="http-api" />
-  ))}
+  <PartedSections sections={HTTP_API_SECTIONS} outputs={outputs} page="http-api">
+    <p>
+      A controller serves routes: its methods take a checked input and return an output, and the
+      server does the rest the same way on every framework: the route, the body, the middleware, the
+      casts, the answer and the errors. The framework is a provider picked in
+      <code>main.ts</code>; a controller never touches it.
+    </p>
+
+    <h3 id="the-path-of-a-request">The path of a request</h3>
+    <ol class="ly-flow">
+      {FLOW.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="the-providers">The providers</h3>
+    <p class="ly-small">
+      A framework that listens, or a function platform (no port; one request per invocation).
+    </p>
+    <ul class="ly-providers">
+      {providers.map((p) => (
+        <li>
+          <code>{p.name}</code> <span class="ly-small">{p.package}</span>
+        </li>
+      ))}
+    </ul>
+
+    <h3 id="the-options">The options of the server</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              Option of <code>.http(...)</code>
+            </th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.option}</code>
+              </td>
+              <td>{inline(o.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <Fragment slot="after-answers">
+      <h3 id="every-variable">Every variable</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {envs.map((env) => (
+              <tr>
+                <td>
+                  <code>{env}</code>
+                </td>
+                <td>{ENV_NOTES[env]?.initial}</td>
+                <td>
+                  {inline(ENV_NOTES[env]?.text ?? '').map((x) =>
+                    x.isCode ? <code>{x.text}</code> : x.text,
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
 
   <p class="ly-note">
-    NestJS and multer are projects of their own authors; leyyo is not affiliated with them.
+    NestJS, Express, Fastify, multer and helmet are projects of their own authors; leyyo is not
+    affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>
@@ -46,8 +216,43 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   :global(:root) {
     --sl-content-width: 60rem;
   }
-  .ly-note {
+  .ly-note,
+  .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-providers {
+    columns: 2 16rem;
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

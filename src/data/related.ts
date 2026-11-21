@@ -442,6 +442,21 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/providers/#own-area',
     about: 'a provider of an area',
   },
+  {
+    a: '/http/server/#route-checks',
+    b: '/platform/security/#permissions',
+    about: '`@Public` and routes without security',
+  },
+  {
+    a: '/http/server/#error-answers',
+    b: '/platform/errors/#texts',
+    about: 'the message in the caller’s language',
+  },
+  {
+    a: '/http/server/#add-route',
+    b: '/platform/lifecycle/#order',
+    about: 'a route added before the server listens',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */
