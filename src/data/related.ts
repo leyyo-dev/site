@@ -518,6 +518,16 @@ export const RELATIONS: readonly Relation[] = [
     b: '/platform/editor/#context',
     about: 'unknown type names warned in the editor',
   },
+  {
+    a: '/platform/observability/#kubernetes',
+    b: '/platform/lifecycle/#shutdown',
+    about: 'probes and the shutdown in Kubernetes',
+  },
+  {
+    a: '/platform/observability/#access',
+    b: '/platform/config/#secrets',
+    about: 'the metrics token is a secret',
+  },
 ];
 
 /** One end of a relation, split: `/platform/logging/#ecs` -> page and section. */

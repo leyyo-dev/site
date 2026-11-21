@@ -21,6 +21,26 @@
         "label": "the spans",
         "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true,\n    \"status\": \"ok\",\n    \"route\": \"/rentals\"\n  },\n  {\n    \"name\": \"POST /rentals/close\",\n    \"isOnTheCallersTrace\": false,\n    \"status\": \"ok\",\n    \"route\": \"/rentals/close\",\n    \"errorType\": \"NotFoundError\"\n  }\n]"
       }
+    ],
+    "observability-access": [
+      {
+        "label": "/infra/metrics",
+        "code": "{\n  \"withoutToken\": {\n    \"status\": 401,\n    \"error\": \"leyyo.infra.MetricsUnauthorizedError\",\n    \"challenge\": \"Bearer\"\n  },\n  \"withToken\": {\n    \"status\": 200,\n    \"lines\": \"the metrics\"\n  }\n}"
+      },
+      {
+        "label": "/infra/info",
+        "code": "{\n  \"stage\": \"ready\",\n  \"name\": \"rentals\",\n  \"environment\": \"production\",\n  \"node\": \"node-eu-1\",\n  \"namespace\": \"velo-rentals\"\n}"
+      }
+    ],
+    "observability-package-parts": [
+      {
+        "label": "/infra/ready",
+        "code": "{\n  \"status\": \"DEGRADED\",\n  \"scheduler-jobs\": {\n    \"status\": \"DOWN\",\n    \"critical\": false,\n    \"required\": false,\n    \"usedBy\": [\n      \"NightlyReport\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "/infra/info, its part",
+        "code": "{\n  \"jobs\": [\n    \"NightlyReport\",\n    \"StockSync\"\n  ]\n}"
+      }
     ]
   }
 }

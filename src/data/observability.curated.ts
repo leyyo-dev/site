@@ -1,5 +1,5 @@
 /**
- * The health, metrics and traces page (`/platform/observability/`): the probes and the readiness
+ * The health, metrics and traces page (`/platform/observability/`), in four parts: the probes and the readiness
  * report of `@leyyo/app-infra`, a metric of your own on its Prometheus endpoint, and the spans of
  * `@leyyo/app-otel` (in memory here, instead of the OTLP exporter). Each example's code is shown
  * as it is written here and run as it is by `npm run examples:generate observability`
@@ -13,6 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const OBSERVABILITY_SECTIONS: readonly PiiSink[] = [
   {
     id: 'health',
+    level: 'beginner',
     label: 'Probes and the readiness report',
     summary:
       '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it.',
@@ -57,6 +58,7 @@ await app.stop();`,
   },
   {
     id: 'metrics',
+    level: 'beginner',
     label: 'Metrics',
     summary:
       'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token outside a developer machine (`INFRA_METRICS_TOKEN`).',
@@ -109,6 +111,7 @@ await app.stop();`,
   },
   {
     id: 'traces',
+    level: 'expert',
     label: 'Traces',
     summary:
       'With `@leyyo/app-otel`, every handler call is a span named after its route (`POST /rentals`), with the call attributes the logs carry too (`http.route`, `error.type`, ...) and never personal data. A call goes on the trace of its caller (`traceparent`), and passes it to the services it calls, the messages it produces and the libraries below it (databases, caches, brokers). Only a failure (5xx) marks a span as an error; a refused call (4xx) does not. Spans leave through OTLP to a Collector; here they stay in memory.',
@@ -162,5 +165,121 @@ await app.stop();`,
       },
     ],
     nest: 'The OpenTelemetry SDK set up by hand before `NestFactory.create`; the spans of the handlers come from the HTTP instrumentation, without the route of the handler unless you add it.',
+  },
+  {
+    id: 'access',
+    level: 'expert',
+    label: 'Who may read the metrics, and who the service is',
+    summary:
+      'The metrics say a lot about a service (its routes, its load, its errors), so the endpoint fails closed: without `INFRA_METRICS_TOKEN` it is open only on a developer machine or in development; everywhere else every call is refused (401) until a token is set or `metricsAccess.use(check)` puts another check in its place. `/infra/info` tells people and tools who the service is: its name and version, the version of the core, the environment, the pod and its node (from the Downward API), the uptime and the stage (`starting`, `ready`, `draining`), and its dependencies as package.json declares them. It never says the Node.js version or the pid, and the readiness report never carries the error of a check, which may name hosts or users: that goes to the log.',
+    examples: [
+      {
+        id: 'observability-access',
+        title: 'A scraper without the token, then with it, and the info of the pod',
+        intro: 'The deploy says production and sets a token; the scraper is Prometheus.',
+        kind: 'run',
+        logs: false,
+        code: `import { HttpServerHost } from '@leyyo/server';
+import { InfraController, InfraHost, InfraMetricsController } from '@leyyo/app-infra';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [InfraController, InfraMetricsController, InfraHost, HttpServerHost],
+  config: { DEPLOY_ENV: 'production', INFRA_METRICS_TOKEN: 'scrape-secret-of-the-cluster', POD_NAMESPACE: 'velo-rentals', NODE_NAME: 'node-eu-1' },
+});
+const without = await app.inject({ method: 'GET', path: '/infra/metrics' });
+const withToken = await app.inject({ method: 'GET', path: '/infra/metrics', headers: { authorization: 'Bearer scrape-secret-of-the-cluster' } });
+out('/infra/metrics', {
+  withoutToken: { status: without.status, error: (without.body as { name?: string }).name, challenge: without.headers['WWW-Authenticate'] },
+  withToken: { status: withToken.status, lines: String(withToken.body).split('\\n').length > 10 ? 'the metrics' : withToken.body },
+});
+const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as Record<string, unknown>;
+// What changes from run to run is left out.
+const { startedAt, uptimeSeconds, version, coreVersion, dependencies, pod, hostname, buildTime, commit, ...rest } = info;
+out('/infra/info', rest);
+await app.stop();`,
+      },
+    ],
+    nest: 'An endpoint of `@willsoto/nestjs-prometheus` is open unless a guard of your own closes it; an info endpoint is a controller of your own.',
+  },
+  {
+    id: 'kubernetes',
+    level: 'expert',
+    label: 'In Kubernetes',
+    summary:
+      'The three probes map one to one: `livenessProbe` on `/infra/live` (never a dependency, so a database that is down does not restart every pod), `startupProbe` on `/infra/startup`, `readinessProbe` on `/infra/ready`, with a timeout above `INFRA_CHECK_TIMEOUT_MS`. Prometheus, or the `prometheus` receiver of an OpenTelemetry Collector, scrapes `/infra/metrics` with the token; traces go to the Collector over OTLP, with the process started through the register entry of `@leyyo/app-otel` so the libraries are instrumented before they load. None of these paths is exposed through the public gateway.',
+    examples: [
+      {
+        id: 'observability-kubernetes',
+        title: 'The Deployment of the rentals service',
+        intro: 'The parts that concern the probes, the metrics and the traces.',
+        kind: 'code',
+        source: 'Written for this page, from the READMEs of @leyyo/app-infra and @leyyo/app-otel',
+        result:
+          'Kubernetes restarts a pod only when its process hangs, sends it calls only while its required checks pass, and gives it time to start; Prometheus and the Collector read it without the gateway',
+        code: `containers:
+  - name: rentals
+    command: ['node', '--import', '@leyyo/app-otel/register', 'dist/main.js']
+    env:
+      - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: 'http://otel-collector:4318' }
+      - { name: INFRA_METRICS_TOKEN, valueFrom: { secretKeyRef: { name: rentals-metrics, key: token } } }
+      - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+      - { name: NODE_NAME, valueFrom: { fieldRef: { fieldPath: spec.nodeName } } }
+    livenessProbe:  { httpGet: { path: /rentals-api/infra/live, port: 7100 } }
+    startupProbe:   { httpGet: { path: /rentals-api/infra/startup, port: 7100 }, failureThreshold: 30, periodSeconds: 2 }
+    readinessProbe: { httpGet: { path: /rentals-api/infra/ready, port: 7100 }, timeoutSeconds: 3 }   # above INFRA_CHECK_TIMEOUT_MS
+
+# Prometheus scrape config
+- job_name: rentals
+  metrics_path: /rentals-api/infra/metrics
+  authorization: { credentials_file: /etc/prometheus/rentals-token }`,
+      },
+    ],
+    nest: 'The probes, the metrics endpoint and the OpenTelemetry SDK are set up per application; the paths are whatever it chose.',
+  },
+  {
+    id: 'package-parts',
+    level: 'guru',
+    label: 'What a package adds',
+    summary:
+      'A package never depends on `@leyyo/app-infra`: it registers its checks with `healthChecks` and creates its metrics with `metricFactory` of the core, and they reach the probes and the endpoint only when the application imported the infra package. A check of a connection names it, so the report shows `required` and what uses it. A package adds a part of its own to `/infra/info` (its jobs, its connections) with `serviceInfoReader.addPart`, metadata only, never counts; a part that throws is logged and left out. Metrics are created at their first use, not at import, so a test can forget them with the package’s own reset.',
+    examples: [
+      {
+        id: 'observability-package-parts',
+        title: 'A scheduler package: its check, its part of the info',
+        intro: 'The connection is optional and down; the check is not critical.',
+        kind: 'run',
+        logs: false,
+        code: `import { connections, healthChecks, ServiceUnavailableError } from '@leyyo/core';
+import { HttpServerHost } from '@leyyo/server';
+import { InfraController, InfraHost, serviceInfoReader } from '@leyyo/app-infra';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({ classes: [InfraController, InfraHost, HttpServerHost] });
+
+// What the scheduler package does when its host boots:
+connections.markOptional('scheduler', 'jobs');
+const store = await connections.open({
+  area: 'scheduler',
+  name: 'jobs',
+  open: async () => {
+    throw Object.assign(new Error('connect ECONNREFUSED 10.0.4.12:5432'), { code: 'ECONNREFUSED' });
+  },
+  unavailable: () => new ServiceUnavailableError('The job store can not be reached'),
+});
+store.use('NightlyReport');
+healthChecks.register({ name: 'scheduler-jobs', critical: false, connection: store, check: async () => store.assertUp() });
+serviceInfoReader.addPart('scheduler', () => ({ jobs: ['NightlyReport', 'StockSync'] }));
+
+const ready = (await app.inject({ method: 'GET', path: '/infra/ready' })).body as { status: string; components: Record<string, Record<string, unknown>> };
+const { time, durationMs, ...check } = ready.components['scheduler-jobs'] ?? {};
+out('/infra/ready', { status: ready.status, 'scheduler-jobs': check });
+const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as { parts?: Record<string, unknown> };
+out('/infra/info, its part', info.parts?.['scheduler']);
+connections.stop('scheduler');
+await app.stop();`,
+      },
+    ],
+    nest: 'A Terminus indicator per library, written by the application; a library can not add one on its own.',
   },
 ];
