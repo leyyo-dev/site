@@ -43,6 +43,10 @@
     "source": "common-mono/workspaces/core/test/asl.test.ts",
     "code": "const PERMISSIONS = token<Promise<Permissions>>('velo.orders.Permissions');\nconst permissions = () => asl.memo(PERMISSIONS, () => permissionStore.load(caller.userId));"
   },
+  "common#13": {
+    "source": "common-mono/workspaces/core/test/propagation.test.ts",
+    "code": "const shop = defineAslRules<{ tenant: string; userId: string }>('velo.shop.Context', {\n  tenant: { type: 'leyyo.core.PlainText', propagate: true },\n  userId: { type: 'leyyo.core.PlainText', pii: true },\n});\n\n// In the pricing service, called by the rentals service:\nconst prices = (): string => `prices of ${shop.tenant ?? 'nobody'}`;"
+  },
   "common#2": {
     "source": "common-mono/workspaces/core/test/fixtures/no-modules/order.service.ts",
     "code": "@Injectable()\nexport class OrderService {\n  @Inject(PaymentService) accessor payments!: PaymentService;\n}"

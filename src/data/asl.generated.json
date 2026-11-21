@@ -1,0 +1,58 @@
+{
+  "outputs": {
+    "asl-fields": [
+      {
+        "label": "read in the call",
+        "code": "{\n  \"tenant\": \"izmir\",\n  \"branch\": 5,\n  \"locale\": \"en\"\n}"
+      },
+      {
+        "label": "read outside a call",
+        "code": "{\n  \"tenant\": null,\n  \"isActive\": false\n}"
+      }
+    ],
+    "asl-follows": [
+      {
+        "label": "two calls at once",
+        "code": "{\n  \"izmir\": \"prices of izmir\",\n  \"berlin\": \"prices of berlin\"\n}"
+      }
+    ],
+    "asl-rules": [
+      {
+        "label": "setOnce, a second time",
+        "code": "\"leyyo.core.asl.set-once\""
+      },
+      {
+        "label": "kinds: [event], in an http call",
+        "code": "\"leyyo.core.asl.wrong-kind\""
+      },
+      {
+        "label": "an Integer given a text",
+        "code": "\"leyyo.core.asl.invalid-value\""
+      }
+    ],
+    "asl-memo": [
+      {
+        "label": "in one call",
+        "code": "{\n  \"loads\": 1,\n  \"isSame\": true\n}"
+      },
+      {
+        "label": "after a second call",
+        "code": "{\n  \"loads\": 2\n}"
+      }
+    ],
+    "asl-across": [
+      {
+        "label": "the outgoing headers",
+        "code": "{\n  \"baggage\": \"velo.shop.TravelContext.locale=%22tr%22,velo.shop.TravelContext.tenant=%22izmir%22\"\n}"
+      },
+      {
+        "label": "from an untrusted caller",
+        "code": "{\n  \"locale\": null,\n  \"tenant\": null\n}"
+      },
+      {
+        "label": "from a trusted caller, then set here",
+        "code": "{\n  \"locale\": \"tr\",\n  \"tenant\": \"berlin\"\n}"
+      }
+    ]
+  }
+}

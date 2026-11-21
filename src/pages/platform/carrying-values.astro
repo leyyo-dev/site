@@ -1,0 +1,54 @@
+---
+/**
+ * The page on carrying values across calls: the correlation id of a flow and the values of its
+ * caller, through outgoing calls and messages, and back in log lines and error answers. The
+ * examples are in `src/data/carry.curated.ts`; their outputs are in `src/data/carry.generated.json`,
+ * written by `npm run examples:generate carry` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/carry.generated.json';
+import { CARRY_SECTIONS } from '../../data/carry.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Carrying values across calls',
+    description: `How ${line.label} carries the correlation id and the caller through outgoing calls and messages, and shows it in every log line and error answer, with the output of running each example.`,
+  }}
+  headings={CARRY_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A request that reaches five services is one flow. leyyo gives it one correlation id and carries
+    it, with the values of the caller, into every call and message the flow makes, without a line of
+    code in the services: a field of the <a href="/platform/call-context/">call context</a> marked
+    <code>propagate</code> travels in the W3C <code>baggage</code> header, the id in
+    <code>Correlation-Id</code> (<code>correlation-id</code> in messages). On the other side the
+    values are suggestions, read only from a trusted caller; personal data never travels. The
+    outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {CARRY_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="carry" />
+  ))}
+
+  <p class="ly-note">
+    NestJS and nestjs-cls are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

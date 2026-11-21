@@ -1,7 +1,7 @@
 /**
  * The personal data page (`/personal-data/`): where a value marked as personal data may leave a
  * service, and what leyyo does there. Each example's code is shown as it is written here and run
- * as it is by `npm run pii:generate` (`commands/pii.cjs`) against the built packages; its outputs
+ * as it is by `npm run examples:generate pii` (`commands/examples.cjs`) against the built packages; its outputs
  * (the `out(...)` calls and the log lines the example writes) go into `pii.generated.json`. The
  * examples of other packages that need a server (a broker, a cache) are quoted from their code
  * instead (`kind: 'code'`), with the file they come from.
@@ -34,7 +34,7 @@ export interface PiiSink {
   /** What leyyo does there, in one sentence. */
   readonly summary: string;
   readonly examples: readonly PiiExample[];
-  /** The NestJS 12.5 way. */
+  /** The NestJS 12.6 way. */
   readonly nest: string;
 }
 

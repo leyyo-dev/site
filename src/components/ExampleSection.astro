@@ -1,0 +1,131 @@
+---
+/**
+ * A section of a page whose examples run (`commands/examples.cjs`): a heading, what the section
+ * shows, one card per example with its code and its outputs side by side, and the NestJS 12.6 way
+ * at the end. An example of `kind: 'code'` quotes a package's code instead and shows the result
+ * written next to it.
+ */
+import { Code } from '@astrojs/starlight/components';
+import type { PiiExample, PiiSink } from '../data/pii.curated';
+import { partsOf } from './inline';
+
+interface Props {
+  readonly section: PiiSink;
+  /** The outputs of the page's generated file, by example id. */
+  readonly outputs: Readonly<Record<string, readonly { label: string; code: string }[]>>;
+  /** The page id of `commands/examples.cjs`, for the message when an output is missing. */
+  readonly page: string;
+}
+
+const { section, outputs, page } = Astro.props;
+
+/** The output boxes of an example: the run's outputs, or the result written for a quote. */
+const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }[] => {
+  if (e.kind === 'code') {
+    return e.result === undefined ? [] : [{ label: 'What happens', code: e.result, lang: 'ts' }];
+  }
+  const list = outputs[e.id];
+  // The build stops here: an example the generated file lacks would show no output.
+  if (list === undefined) throw new TypeError(`${e.id}: run npm run examples:generate ${page}`);
+  return list.map((o) => ({ ...o, lang: 'json' }));
+};
+---
+
+<section>
+  <h2 id={section.id}>{section.label}</h2>
+  <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+  {section.examples.map((e) => (
+    <article class="ly-xcard" id={e.id}>
+      <p class="ly-xtitle">{e.title}</p>
+      <p class="ly-xintro">
+        {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+      </p>
+      <div class="ly-xgrid">
+        <div class="ly-xbox">
+          <p class="ly-xbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
+          {e.source !== undefined && <p class="ly-xbox-note">{e.source}</p>}
+          <Code code={e.code} lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'} />
+        </div>
+        <div class="ly-xbox">
+          {outputsOf(e).map((o) => (
+            <>
+              <p class="ly-xbox-title">{o.label}</p>
+              <Code code={o.code} lang={o.lang} />
+            </>
+          ))}
+        </div>
+      </div>
+    </article>
+  ))}
+  <p class="ly-xnest">
+    <span>NestJS 12.6:</span>{' '}
+    {partsOf(section.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+  </p>
+</section>
+
+<style>
+  .ly-xtitle {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    font-weight: 500;
+  }
+  .ly-xcard {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .ly-xintro {
+    margin-top: 0.4rem !important;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-xgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  @media (max-width: 50rem) {
+    .ly-xgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .ly-xbox {
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .ly-xbox > * {
+    margin-top: 0 !important;
+  }
+  .ly-xbox > :global(.expressive-code) + .ly-xbox-title {
+    margin-top: 0.75rem !important;
+  }
+  .ly-xbox-title {
+    margin-bottom: 0.25rem !important;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+  }
+  .ly-xbox-note {
+    margin-bottom: 0.3rem !important;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    overflow-wrap: anywhere;
+  }
+  .ly-xbox :global(.expressive-code) {
+    margin: 0;
+  }
+  .ly-xnest {
+    margin: 0.75rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-xnest > span:first-child {
+    font-weight: 500;
+  }
+</style>

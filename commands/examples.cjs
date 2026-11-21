@@ -1,27 +1,35 @@
 'use strict';
 
 /**
- * Writes `src/data/pii.generated.json`, the outputs of the personal data page (`/personal-data/`),
- * by running its examples. Run by hand on a developer machine, from the site's folder, after the
- * sibling repositories under `~/projects/leyyo` are built (their `dist/`); the Cloudflare build
- * only reads the generated file.
+ * Writes the outputs of the pages whose examples run (`src/data/<page>.generated.json`), by
+ * running them. Run by hand on a developer machine, from the site's folder, after the sibling
+ * repositories under `~/projects/leyyo` are built (their `dist/`); the Cloudflare build only reads
+ * the generated files.
  *
- *   node commands/pii.cjs            writes the file
- *   node commands/pii.cjs --check    exits 1 when the file is out of date
+ *   node commands/examples.cjs                writes the file of every page
+ *   node commands/examples.cjs asl            writes the file of one page
+ *   node commands/examples.cjs --check [asl]  exits 1 when a file is out of date
  *
- * Every example of `src/data/pii.curated.ts` with `kind: 'run'` is run as it is shown: its imports
- * are gathered into one module, its body runs in a function of its own, `out(label, value)` records
- * an output, and every line it writes to the logger is recorded too (`logger.$testCapture()` of
- * `@leyyo/core`, which keeps the lines as the writers get them: masked). Times are left out of the
- * lines, so the file only changes when the code does.
+ * A page is a curated file in `src/data/` (`PAGES` below) that exports its sections, each with
+ * `examples`. Every example with `kind: 'run'` is run as it is shown: its imports are gathered
+ * into one module, its body runs in a function of its own, `out(label, value)` records an output,
+ * and every line it writes to the logger is recorded too (`logger.$testCapture()` of `@leyyo/core`,
+ * which keeps the lines as the writers get them: masked). Times and the ids of a run are left out,
+ * so a file only changes when the code does.
  */
 
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { SITE, workspaces, linkPackages, runTs, fail, writeOrCheck } = require('./catalog.cjs');
 
-const CURATED = path.join(SITE, 'src', 'data', 'pii.curated.ts');
-const GENERATED = path.join(SITE, 'src', 'data', 'pii.generated.json');
+/** The pages whose examples run: their curated file, the export of its sections, their output. */
+const PAGES = {
+  pii: { curated: 'pii.curated.ts', sections: 'PII_SINKS', noun: 'personal data' },
+  asl: { curated: 'asl.curated.ts', sections: 'ASL_SECTIONS', noun: 'call context' },
+  carry: { curated: 'carry.curated.ts', sections: 'CARRY_SECTIONS', noun: 'carrying values' },
+};
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 
 /** The imports of an example and its body without them. */
@@ -62,7 +70,7 @@ function runModule(examples) {
     ...[...byPackage].map(([from, names]) => `import { ${[...names.keys()].join(', ')} } from '${from}';`),
     '',
     'const results: Record<string, unknown> = {};',
-    '(globalThis as Record<string, unknown>).__piiResults = results;',
+    '(globalThis as Record<string, unknown>).__exampleResults = results;',
     '',
     'function plainOf(value: unknown): unknown {',
     '  return JSON.parse(JSON.stringify(value ?? null));',
@@ -98,9 +106,11 @@ function lineOf(value) {
   const out = {};
   for (const key of keep) if (value[key] !== undefined) out[key] = value[key];
   if (out.context !== undefined) {
-    // Ids of the run (a counter, a random correlation id) would change the file on every run.
-    const { contextId: _id, correlationId: _corr, contextPath: _path, ...context } = out.context;
-    out.context = { ...context, correlationId: '…' };
+    // Ids of the run (a counter, a random correlation id) would change the file on every run; a
+    // correlation id an example gave (`c-7f3a91`) stays.
+    const { contextId: _id, correlationId, contextPath: _path, ...context } = out.context;
+    const isRandom = /^[0-9a-f-]{36}$/.test(correlationId ?? '');
+    out.context = { ...context, correlationId: isRandom ? '…' : correlationId };
   }
   if (out.error !== undefined) {
     // The stack points into the run's own temporary file; a reader learns nothing from it.
@@ -110,11 +120,14 @@ function lineOf(value) {
   return out;
 }
 
-async function main(isCheck) {
-  const map = workspaces();
-  linkPackages(map, 'leyyo-pii');
-  const curated = await import(pathToFileURL(CURATED).href);
-  const examples = curated.PII_SINKS.flatMap((s) => s.examples).filter((e) => e.kind === 'run');
+/** Runs the examples of one page and writes (or checks) its generated file. */
+async function runPage(id, isCheck) {
+  const page = PAGES[id];
+  const generated = path.join(SITE, 'src', 'data', `${id}.generated.json`);
+  const curated = await import(pathToFileURL(path.join(SITE, 'src', 'data', page.curated)).href);
+  const examples = curated[page.sections]
+    .flatMap((s) => s.examples)
+    .filter((e) => e.kind === 'run');
   const ids = new Set();
   const problems = [];
   for (const e of examples) {
@@ -123,8 +136,9 @@ async function main(isCheck) {
   }
   if (problems.length > 0) return fail(problems);
 
-  await runTs(runModule(examples), 'leyyo-pii');
-  const results = globalThis.__piiResults;
+  globalThis.__exampleResults = undefined;
+  await runTs(runModule(examples), `leyyo-examples-${id}`);
+  const results = globalThis.__exampleResults;
   const out = {};
   for (const e of examples) {
     const r = results[e.id];
@@ -150,16 +164,31 @@ async function main(isCheck) {
   if (problems.length > 0) return fail(problems);
 
   const text = `${JSON.stringify({ outputs: out }, null, 2)}\n`;
-  if (!writeOrCheck(GENERATED, text, isCheck, 'pii:generate')) return;
+  if (!writeOrCheck(generated, text, isCheck, `examples:generate ${id}`)) return;
   console.log(
     isCheck
-      ? `${examples.length} personal data examples: up to date`
-      : `wrote ${examples.length} personal data examples into ${path.relative(SITE, GENERATED)}`,
+      ? `${examples.length} ${page.noun} examples: up to date`
+      : `wrote ${examples.length} ${page.noun} examples into ${path.relative(SITE, generated)}`,
   );
 }
 
-const args = process.argv.slice(2);
-main(args.includes('--check')).catch((e) => {
+async function main(args) {
+  const isCheck = args.includes('--check');
+  const asked = args.filter((a) => !a.startsWith('--'));
+  const unknown = asked.filter((a) => PAGES[a] === undefined);
+  if (unknown.length > 0) return fail([`no page ${unknown.join(', ')}; pages: ${Object.keys(PAGES).join(', ')}`]);
+  linkPackages(workspaces(), 'leyyo-examples');
+  // The examples run as a service of Velo: `systemInfo` of @leyyo/core reads the service's name
+  // from the package.json of the script it was started with (`rentals` in an error's `services`).
+  const service = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-examples-service-'));
+  fs.writeFileSync(path.join(service, 'package.json'), JSON.stringify({ name: '@velo/rentals' }));
+  process.argv[1] = path.join(service, 'main.js');
+  for (const id of asked.length > 0 ? asked : Object.keys(PAGES)) {
+    await runPage(id, isCheck);
+  }
+}
+
+main(process.argv.slice(2)).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

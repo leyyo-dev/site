@@ -53,7 +53,11 @@ export default defineConfig({
         },
         {
           label: 'Platform',
-          items: [{ label: 'Personal data', link: '/personal-data/' }],
+          items: [
+            { label: 'Call context', link: '/platform/call-context/' },
+            { label: 'Carrying values', link: '/platform/carrying-values/' },
+            { label: 'Personal data', link: '/personal-data/' },
+          ],
         },
       ],
     }),

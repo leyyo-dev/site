@@ -2,31 +2,17 @@
 /**
  * The personal data page: where a value marked as personal data may leave a service and what
  * leyyo does there. The examples are in `src/data/pii.curated.ts`; the outputs of the ones that
- * run are in `src/data/pii.generated.json`, written by `npm run pii:generate` by running them.
+ * run are in `src/data/pii.generated.json`, written by `npm run examples:generate pii` by running them.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Code } from '@astrojs/starlight/components';
+import ExampleSection from '../../components/ExampleSection.astro';
+import { partsOf } from '../../components/inline';
 import { lineTool } from '../../data/versions';
 import generated from '../../data/pii.generated.json';
-import { PII_MARKS, PII_MATRIX, PII_SINKS, type PiiExample } from '../../data/pii.curated';
+import { PII_MARKS, PII_MATRIX, PII_SINKS } from '../../data/pii.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
-
-/** The output boxes of an example: the run's outputs, or the result written for a quote. */
-const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }[] => {
-  if (e.kind === 'code') {
-    return e.result === undefined ? [] : [{ label: 'What happens', code: e.result, lang: 'ts' }];
-  }
-  const list = outputs[e.id];
-  // The build stops here: an example the generated file lacks would show no output.
-  if (list === undefined) throw new TypeError(`${e.id}: run npm run pii:generate`);
-  return list.map((o) => ({ ...o, lang: 'json' }));
-};
-
-/** Turns `code` spans of a short text into parts, so they render as `<code>`. */
-const partsOf = (text: string): { text: string; isCode: boolean }[] =>
-  text.split('`').map((part, index) => ({ text: part, isCode: index % 2 === 1 }));
 
 /** The masks of `piiMasker` and `@Pii`, for the table at the top. */
 const MASKS = [
@@ -72,8 +58,8 @@ const MASKS = [
     context. From there every place a value can leave the service knows it: a log line masks it, an
     error never echoes it, an answer never carries a secret, the OpenAPI document names it, the
     context never sends it to another service. The outputs below come from running each example
-    against the packages (<code>npm run pii:generate</code>); the parts that need a server quote the
-    code of their package.
+    against the packages (<code>npm run examples:generate</code>); the parts that need a server
+    quote the code of their package.
   </p>
 
   <h2 id="marks">Marking it once</h2>
@@ -131,40 +117,7 @@ const MASKS = [
   </div>
 
   {PII_SINKS.map((s) => (
-    <section>
-      <h2 id={s.id}>{s.label}</h2>
-      <p>{partsOf(s.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
-      {s.examples.map((e) => (
-        <article class="ly-vcard" id={e.id}>
-          <p class="ly-ptitle">{e.title}</p>
-          <p class="ly-vchecks">
-            {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
-          </p>
-          <div class="ly-vgrid">
-            <div class="ly-vbox">
-              <p class="ly-vbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
-              {e.source !== undefined && <p class="ly-vbox-note">{e.source}</p>}
-              <Code
-                code={e.code}
-                lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'}
-              />
-            </div>
-            <div class="ly-vbox">
-              {outputsOf(e).map((o) => (
-                <>
-                  <p class="ly-vbox-title">{o.label}</p>
-                  <Code code={o.code} lang={o.lang} />
-                </>
-              ))}
-            </div>
-          </div>
-        </article>
-      ))}
-      <p class="ly-vnest">
-        <span>NestJS 12.5:</span>{' '}
-        {partsOf(s.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
-      </p>
-    </section>
+    <ExampleSection section={s} outputs={outputs} page="pii" />
   ))}
 
   <p class="ly-note">
@@ -187,70 +140,6 @@ const MASKS = [
   .ly-ptable th,
   .ly-ptable td {
     vertical-align: top;
-  }
-  .ly-ptitle {
-    margin: 0;
-    font-size: var(--sl-text-lg);
-    font-weight: 500;
-  }
-  .ly-vcard {
-    margin-top: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 12px;
-    min-width: 0;
-  }
-  .ly-vchecks {
-    margin-top: 0.4rem !important;
-    font-size: var(--sl-text-sm);
-  }
-  .ly-vgrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-  }
-  @media (max-width: 50rem) {
-    .ly-vgrid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .ly-vbox {
-    min-width: 0;
-    margin: 0 !important;
-  }
-  .ly-vbox > * {
-    margin-top: 0 !important;
-  }
-  .ly-vbox > :global(.expressive-code) + .ly-vbox-title {
-    margin-top: 0.75rem !important;
-  }
-  .ly-vbox-title {
-    margin-bottom: 0.25rem !important;
-    font-size: var(--sl-text-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--sl-color-gray-2);
-  }
-  .ly-vbox-note {
-    margin-bottom: 0.3rem !important;
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-    overflow-wrap: anywhere;
-  }
-  .ly-vbox :global(.expressive-code) {
-    margin: 0;
-  }
-  .ly-vnest {
-    margin: 0.75rem 0 0;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--sl-color-gray-6);
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-2);
-  }
-  .ly-vnest > span:first-child {
-    font-weight: 500;
   }
   .ly-note {
     font-size: var(--sl-text-xs);

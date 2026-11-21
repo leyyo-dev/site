@@ -54,7 +54,7 @@ export interface Card extends LineRange {
   readonly tags: readonly CardTag[];
   readonly isOnLanding: boolean;
   /**
-   * The NestJS release the NestJS side was checked against (`12.5`); every card says it, so a
+   * The NestJS release the NestJS side was checked against (`12.6`); every card says it, so a
    * reader knows what was compared.
    */
   readonly nestVersion: string;
@@ -62,6 +62,11 @@ export interface Card extends LineRange {
   readonly leyyo: CardSide;
 }
 
+// Every card was rechecked against NestJS 12.6.0 on 2026-11-21: its release notes change no NestJS
+// side shown here (graceful shutdown of WebSocket and gRPC, DiscoveryService and @Res fixes, the
+// app type of NestFactory.create); 'reflection' and 'pii' were run again on 12.6.0, and 'pii' now
+// shows Nest's own ConsoleLogger redact instead of nestjs-pino. The comments of the cards keep the
+// release each was first checked against.
 export const CARDS: readonly Card[] = [
   // 'Output is a whitelist' (card 1) was dropped on 2026-11-20: NestJS 12's
   // StandardSchemaSerializerInterceptor with a zod or Valibot schema strips undeclared fields too.
@@ -71,26 +76,27 @@ export const CARDS: readonly Card[] = [
     situation: 'The same user in a log line, an error and a value logged on its own.',
     tags: ['security', 'short-code'],
     isOnLanding: true,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
-      label: 'NestJS + nestjs-pino',
+      label: 'NestJS',
       files: [
         {
-          file: 'app.module.ts',
+          file: 'main.ts',
           lang: 'ts',
-          code: `LoggerModule.forRoot({
-  pinoHttp: { redact: ['user.email', 'user.phone'] },
+          code: `const app = await NestFactory.create(AppModule, {
+  logger: new ConsoleLogger({ json: true, redact: ['user.email', 'user.phone'] }),
 });`,
         },
         {
           file: 'log',
           lang: 'text',
-          code: `order.user.email=jane@x.com
+          code: `order.user.email=[REDACTED]
 EmailTaken email=jane@x.com
 lookup=jane@x.com`,
         },
       ],
-      result: 'A path not on the list, an error param, a bare value: each leaks on its own.',
+      result:
+        'The paths on the list are masked; an error param and a bare value leak on their own.',
     },
     leyyo: {
       label: 'leyyo',
@@ -119,7 +125,7 @@ lookup=[Redacted]`,
     situation: 'Spans for every handler and request metrics by route, for Prometheus.',
     tags: ['observability', 'short-code', 'standardization'],
     isOnLanding: true,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + OpenTelemetry SDK',
       files: [
@@ -171,7 +177,7 @@ import '@leyyo/app-infra';
     situation: 'Orders calls billing over HTTP and publishes an event; mail consumes it and fails.',
     tags: ['observability', 'short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-cls + nestjs-pino',
       files: [
@@ -254,7 +260,7 @@ mail     cid=7f3a`,
       '100 order lines with their bike model and branch; the models live in another service.',
     tags: ['standardization', 'short-code'],
     isOnLanding: true,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + TypeORM + @nestjs/axios',
       files: [
@@ -312,7 +318,7 @@ pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
     situation: 'The same routes as an AWS Lambda function.',
     tags: ['portability', 'cold-start', 'short-code'],
     isOnLanding: true,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + serverless-express',
       files: [
@@ -356,7 +362,7 @@ export const handler: Handler = async (event, context, callback) => {
     situation: 'The same entity after tsc: what Node.js loads with it.',
     tags: ['modernity', 'cold-start'],
     isOnLanding: true,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -399,7 +405,7 @@ import { Entity, Filterable, Sortable } from '@leyyo/entity';
       'Orders: a list with filters, sort and paging, plus create, read, update and delete.',
     tags: ['short-code', 'standardization', 'portability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-paginate + TypeORM',
       files: [
@@ -477,7 +483,7 @@ export class OrdersController {
     situation: 'A report may run for 3 seconds at most.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -537,7 +543,7 @@ export class ReportController {
     situation: 'A knex pool and an AWS S3Client, injected as they are, closed at shutdown.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -618,7 +624,7 @@ export class OrderRepo {
     situation: 'Orders and payments need each other.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -690,7 +696,7 @@ export class PaymentService {
     situation: 'A Turkish user hits a locked order, through a broker hop.',
     tags: ['standardization', 'short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-i18n',
       files: [
@@ -744,7 +750,7 @@ export class PaymentService {
     situation: 'An order is saved and its event must reach Kafka, never one without the other.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/outbox + TypeORM',
       files: [
@@ -799,7 +805,7 @@ export class PaymentService {
     situation: 'A bike model is read through Redis while another request updates it.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/cache-manager',
       files: [
@@ -848,7 +854,7 @@ async update(id: string, d: BikeModelPatch) {
       'A branch manager lists only the repair tickets of her branches, and writes only those.',
     tags: ['security'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + CASL',
       files: [
@@ -908,7 +914,7 @@ list(@Req() req: AuthRequest) {
     situation: 'The cache of an order service stops answering; the database is fine.',
     tags: ['observability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + terminus',
       files: [
@@ -970,7 +976,7 @@ ready() {
       'The branch of the caller, read deep in a repository, for calls, events and jobs alike.',
     tags: ['short-code', 'standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-cls',
       files: [
@@ -1028,7 +1034,7 @@ find() {
       'The branch of the caller, set once, sent on to the next service; the user name, never.',
     tags: ['security'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-cls',
       files: [
@@ -1067,7 +1073,7 @@ find() {
     situation: 'A page needs an order, its customer and a new note in one request.',
     tags: ['security'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -1112,7 +1118,7 @@ async batch(@Body() b: BatchDto) {
     situation: 'A new developer runs the service with its database and sees its traces.',
     tags: ['short-code', 'observability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/observe',
       files: [
@@ -1158,7 +1164,7 @@ nest start --watch`,
     situation: 'A session id in a cookie, with keys that change without logging anyone out.',
     tags: ['security', 'short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -1213,7 +1219,7 @@ nest start --watch`,
     situation: 'Twenty valid orders for a test, the same on every run.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + fishery + faker',
       files: [
@@ -1253,7 +1259,7 @@ const list = orders.buildList(20);`,
       'User, Car and Order carry a server-set id with their own prefix; Order also a timestamp.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + class-validator + @nestjs/swagger',
       files: [
@@ -1307,7 +1313,7 @@ class OrderDto extends Timestamped(Identified('ord_')) { ... }`,
       "A pricing package is right except calculate; the package's own checkout must use the new one too.",
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -1362,7 +1368,7 @@ export class PriceService {
     situation: 'A startup warning does not apply to one class; keep it for every other class.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -1411,7 +1417,7 @@ NestFactory.create(AppModule, { logger: new AppLogger() });`,
       'The database pool size changes while the service runs; a bad value or a sealed key comes in.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/config',
       files: [
@@ -1475,7 +1481,7 @@ this.config.changes$.subscribe((e) => e.path === 'DB_POOL_SIZE' && this.resize(e
     situation: 'Kubernetes replaces a pod while requests run; one shutdown hook hangs.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + terminus',
       files: [
@@ -1526,7 +1532,7 @@ INFRA_FORCE_EXIT_AFTER_MS=10000`,
     situation: 'The mail service must stop reading order events for a while, on all its pods.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + kafkajs',
       files: [
@@ -1570,7 +1576,7 @@ hubAreas.messaging();`,
       'Which classes are @Audited, what is on OrderDto, and a subclass without its checks.',
     tags: ['standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + class-validator',
       files: [
@@ -1610,7 +1616,7 @@ class LooseOrderDto extends OrderDto {} // the base's validators stay`,
     situation: 'The orders service answers that an order is locked; its caller must react to it.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/axios',
       files: [
@@ -1677,7 +1683,7 @@ class LooseOrderDto extends OrderDto {} // the base's validators stay`,
     situation: 'The shop service reads an order from the orders service; the route may change.',
     tags: ['standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/axios',
       files: [
@@ -1744,7 +1750,7 @@ export class OrdersController extends OrdersApi {
     situation: "Suppliers' IBANs: no backup, cache or other tenant may read them.",
     tags: ['security', 'short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + TypeORM',
       files: [
@@ -1809,7 +1815,7 @@ dataProtection.configure({ store: new EntityKeyStore() });`,
     situation: 'The service needs another one; its import became import type.',
     tags: ['modernity'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -1860,7 +1866,7 @@ as a value because it was imported using 'import type'.`,
     situation: "A tenant's connection: commit on success, roll back on failure, release after.",
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-cls',
       files: [
@@ -1919,7 +1925,7 @@ export class OrderRepository {
     situation: 'A partner system is down for an hour; the rental routes should say so.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + OpenFeature',
       files: [
@@ -1966,7 +1972,7 @@ export class RentalController {}`,
     situation: 'A stock sync runs up to 60 s; Kubernetes replaces the pod in the middle of it.',
     tags: ['operations'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @nestjs/schedule',
       files: [
@@ -2014,7 +2020,7 @@ async sync() {
     situation: 'An e-bike rental needs a rider of 18; a 17-year-old sends the form.',
     tags: ['security'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + zod',
       files: [
@@ -2075,7 +2081,7 @@ create(rental: RentalDto) {
     situation: "The caller's permissions, read by several services in one call, and by few routes.",
     tags: ['observability', 'short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + nestjs-cls',
       files: [
@@ -2115,7 +2121,7 @@ ClsModule.forFeatureAsync({
       'A refund request with an email, a quantity, a reason and a Turkish IBAN typed with spaces.',
     tags: ['short-code', 'standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + zod',
       files: [
@@ -2185,7 +2191,7 @@ create(input: RefundRequest): Promise<Refund> { ... }
       'A Velo review: a one-line title of at most 8 words, a body of 5 to 50 words on at most 5 lines, no empty lines, no tabs.',
     tags: ['short-code', 'standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + zod',
       files: [
@@ -2261,7 +2267,7 @@ create(input: CreateReview): Promise<Review> { ... }`,
       'A Velo rental deposit goes back to a saved card or to an IBAN: exactly one of the two.',
     tags: ['short-code', 'standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + zod',
       files: [
@@ -2315,7 +2321,7 @@ create(input: RefundTarget): Promise<Refund> { ... }
       'Payments are declined more than usual; ops wants to see each one, on every pod, now.',
     tags: ['operations', 'observability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + @sentry/nestjs',
       files: [
@@ -2371,7 +2377,7 @@ hubAreas.errors(); // HUB_ERRORS_CAN_WATCH=true`,
       'One order fails on some pods; ops wants debug logs of OrderService only, for an hour.',
     tags: ['operations', 'observability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -2421,7 +2427,7 @@ hubAreas.logger(logLevels); // HUB_LOGGER_CAN_SET_LEVELS=true`,
     situation: 'A service nobody provided: what the start prints.',
     tags: ['standardization'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -2498,7 +2504,7 @@ export class OrderService {
     situation: 'Every list answers a page of orders. Check the items, document them.',
     tags: ['short-code'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS + zod + @nestjs/swagger',
       files: [
@@ -2570,7 +2576,7 @@ export class OrderController {
     situation: 'A NestJS service of Velo, read by a codemod before anything is changed.',
     tags: ['portability'],
     isOnLanding: false,
-    nestVersion: '12.5',
+    nestVersion: '12.6',
     nest: {
       label: 'NestJS',
       files: [
@@ -2621,6 +2627,81 @@ export class RentalsController {
       ],
       result:
         'A report before any change; what it cannot convert stays in a marked region with its fix, never skipped.',
+    },
+  },
+  {
+    // Card 61 of common-mono docs/site-home.md; checked against NestJS 12.6.0 with nestjs-cls
+    // 7.0.2 and @nestjs/axios 12.0.2 on 2026-11-21 (both services run, the value arrived).
+    id: 'propagate',
+    title: 'A value that travels with the call',
+    situation: 'The tenant of a call reaches the pricing service the rentals service calls.',
+    tags: ['short-code', 'security'],
+    isOnLanding: false,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + nestjs-cls',
+      files: [
+        {
+          file: 'tenant.module.ts',
+          lang: 'ts',
+          code: `// In every service: from the incoming header into the store,
+// from the store into every outgoing request.
+@Module({
+  imports: [
+    ClsModule.forRoot({
+      global: true,
+      middleware: {
+        mount: true,
+        setup: (cls, req) => cls.set('tenant', req.headers['tenant']),
+      },
+    }),
+    HttpModule,
+  ],
+  exports: [HttpModule],
+})
+export class TenantModule implements OnModuleInit {
+  constructor(
+    private readonly http: HttpService,
+    private readonly cls: ClsService,
+  ) {}
+
+  onModuleInit(): void {
+    this.http.axiosRef.interceptors.request.use((config) => {
+      config.headers.set('tenant', this.cls.get('tenant'));
+      return config;
+    });
+  }
+}`,
+        },
+        {
+          file: 'prices.controller.ts',
+          lang: 'ts',
+          code: `@Controller('prices')
+export class PricesController {
+  constructor(private readonly cls: ClsService) {}
+
+  @Get()
+  prices(): string {
+    return \`prices of \${String(this.cls.get('tenant'))}\`;
+  }
+}`,
+        },
+      ],
+      result:
+        'A module in every service; messages, a check of who may set it and personal data are code of your own.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'shop.context.ts',
+          lang: 'ts',
+          code: sampleTool.code('common#13'),
+          sample: { id: 'common#13', covers: [] },
+        },
+      ],
+      result:
+        'One word on the field: HTTP, gRPC and messages carry it, personal data never, and only a trusted caller sets it.',
     },
   },
 ];
