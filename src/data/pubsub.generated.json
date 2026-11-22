@@ -1,0 +1,72 @@
+{
+  "outputs": {
+    "pubsub-connect": [
+      {
+        "label": "heard",
+        "code": "[\n  \"pod-a {\\\"kind\\\":\\\"city\\\",\\\"eur\\\":7}\",\n  \"pod-b (pattern) prices.price-changed\"\n]"
+      }
+    ],
+    "pubsub-subscribers": [
+      {
+        "label": "the cache after the change",
+        "code": "[\n  \"bike:b-21\"\n]"
+      }
+    ],
+    "pubsub-at-most-once": [
+      {
+        "label": "handled, in order",
+        "code": "[\n  \"bike:b-17\",\n  \"bike:b-30\"\n]"
+      },
+      {
+        "label": "handler calls (none again)",
+        "code": "3"
+      }
+    ],
+    "pubsub-slow": [
+      {
+        "label": "handled",
+        "code": "[\n  1,\n  2,\n  3\n]"
+      },
+      {
+        "label": "dropped",
+        "code": "7"
+      }
+    ],
+    "pubsub-timeouts": [
+      {
+        "label": "handled",
+        "code": "[\n  \"opening-hours\"\n]"
+      }
+    ],
+    "pubsub-checks": [
+      {
+        "label": "cents, from both versions",
+        "code": "[\n  700,\n  650\n]"
+      },
+      {
+        "label": "a channel in camel case",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A channel is <domain>.<event-name> in kebab-case, without *\"\n}"
+      },
+      {
+        "label": "a data version of 0",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A data version is a positive integer\"\n}"
+      },
+      {
+        "label": "a header the connection writes",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The connection writes this header\"\n}"
+      }
+    ],
+    "pubsub-errors": [
+      {
+        "label": "a publish on a lost connection",
+        "code": "{\n  \"error\": \"PubsubUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Pub/sub main is unavailable (publish)\"\n}"
+      }
+    ],
+    "pubsub-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"pubsub\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"maxPending\": 500\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ]
+  }
+}

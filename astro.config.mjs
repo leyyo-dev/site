@@ -2,6 +2,7 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { GROUPS, MOVED } from './src/data/groups.ts';
+import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 
 export default defineConfig({
   site: 'https://leyyo.net',
@@ -67,6 +68,24 @@ export default defineConfig({
             { label: 'Handlers and middleware', link: '/platform/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
             { label: 'Providers and connections', link: '/platform/providers/' },
+          ],
+        },
+        // The CLI section: one page per command (src/data/cli/), by category.
+        {
+          label: 'CLI',
+          collapsed: true,
+          items: [
+            { label: 'Overview', link: '/cli/' },
+            ...CLI_CATEGORIES.map((c) => ({
+              label: c.label,
+              collapsed: true,
+              items: CLI_COMMANDS.filter((x) => x.category === c.id).map((x) => ({
+                label: x.title.replace(/^leyyo(-all)? /, (m) =>
+                  m === 'leyyo ' ? '' : 'leyyo-all ',
+                ),
+                link: `/cli/${x.name}/`,
+              })),
+            })).filter((c) => c.items.length > 0),
           ],
         },
         {

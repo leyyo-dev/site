@@ -1,0 +1,182 @@
+{
+  "outputs": {
+    "outbox-write": [
+      {
+        "label": "waiting in the outbox",
+        "code": "[\n  {\n    \"topic\": \"velo.rental.rental.record-created\",\n    \"key\": \"rental:<id>\",\n    \"revision\": 1,\n    \"seq\": 0\n  },\n  {\n    \"topic\": \"velo.rental.rental-started\",\n    \"key\": \"rental:<id>\",\n    \"revision\": 1,\n    \"seq\": 1\n  }\n]"
+      },
+      {
+        "label": "an update with a stale revision",
+        "code": "\"RevisionConflictError\""
+      },
+      {
+        "label": "events waiting after it",
+        "code": "2"
+      }
+    ],
+    "outbox-handlers": [
+      {
+        "label": "sent by one round",
+        "code": "3"
+      },
+      {
+        "label": "handled",
+        "code": "[\n  \"audit velo.rental.ride.record-created\",\n  \"stats velo.rental.ride.record-created\",\n  \"audit velo.rental.ride.record-updated\",\n  \"stats velo.rental.ride.record-updated\",\n  \"audit velo.rental.rental-closed\",\n  \"stats velo.rental.rental-closed\"\n]"
+      },
+      {
+        "label": "sent by the next round",
+        "code": "0"
+      }
+    ],
+    "saga-start": [
+      {
+        "label": "status",
+        "code": "\"completed\""
+      },
+      {
+        "label": "results",
+        "code": "{\n  \"reserve-bike\": \"res-b-17\",\n  \"charge-card\": \"pay-12\",\n  \"unlock-bike\": null\n}"
+      },
+      {
+        "label": "commands",
+        "code": "[\n  \"reserve b-17\",\n  \"charge 12\",\n  \"unlock b-17\"\n]"
+      },
+      {
+        "label": "topics",
+        "code": "{\n  \"completed\": \"velo.rental.start-rental.completed\",\n  \"compensated\": \"velo.rental.start-rental.compensated\",\n  \"failed\": \"velo.rental.start-rental.failed\"\n}"
+      },
+      {
+        "label": "end events waiting",
+        "code": "[\n  \"velo.rental.start-rental.completed\"\n]"
+      }
+    ],
+    "outbox-failures": [
+      {
+        "label": "sent by the first round",
+        "code": "0"
+      },
+      {
+        "label": "waiting",
+        "code": "[\n  {\n    \"topic\": \"velo.rental.trip.record-created\",\n    \"attempts\": 1,\n    \"failure\": \"ConflictError\"\n  },\n  {\n    \"topic\": \"velo.rental.trip.record-updated\"\n  }\n]"
+      },
+      {
+        "label": "sent by the second round",
+        "code": "1"
+      },
+      {
+        "label": "parked",
+        "code": "[\n  \"velo.rental.trip.record-created\"\n]"
+      },
+      {
+        "label": "handled",
+        "code": "[\n  \"velo.rental.trip.record-updated\"\n]"
+      },
+      {
+        "label": "a round while billing is down",
+        "code": "\"ServiceUnavailableError\""
+      },
+      {
+        "label": "attempts of the new event",
+        "code": "[\n  0\n]"
+      }
+    ],
+    "saga-compensate": [
+      {
+        "label": "status",
+        "code": "\"compensated\""
+      },
+      {
+        "label": "error",
+        "code": "{\n  \"step\": \"unlock-bike\",\n  \"name\": \"ConflictError\",\n  \"message\": \"The bike is out of order\"\n}"
+      },
+      {
+        "label": "commands",
+        "code": "[\n  \"reserve b-17\",\n  \"charge 12\",\n  \"unlock b-17\",\n  \"refund pay-12\",\n  \"release res-b-17\"\n]"
+      },
+      {
+        "label": "status of the second",
+        "code": "\"failed\""
+      },
+      {
+        "label": "compensation error",
+        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
+      },
+      {
+        "label": "commands of the second",
+        "code": "[\n  \"reserve b-18\",\n  \"charge 9\",\n  \"unlock b-18\",\n  \"refund pay-9\",\n  \"refund pay-9\",\n  \"refund pay-9\"\n]"
+      }
+    ],
+    "saga-retries": [
+      {
+        "label": "status",
+        "code": "\"completed\""
+      },
+      {
+        "label": "commands",
+        "code": "[\n  \"reserve b-17\",\n  \"charge 12\",\n  \"charge 12\",\n  \"charge 12\",\n  \"unlock b-17\"\n]"
+      },
+      {
+        "label": "status when it stays down",
+        "code": "\"compensated\""
+      },
+      {
+        "label": "error",
+        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
+      },
+      {
+        "label": "commands when it stays down",
+        "code": "[\n  \"reserve b-18\",\n  \"charge 9\",\n  \"charge 9\",\n  \"charge 9\",\n  \"refund: nothing was charged\",\n  \"release res-b-18\"\n]"
+      }
+    ],
+    "saga-keys": [
+      {
+        "label": "same run",
+        "code": "{\n  \"id\": \"rental-r-41\",\n  \"revision\": true,\n  \"results\": {\n    \"charge-card\": \"pay-1\"\n  }\n}"
+      },
+      {
+        "label": "keys the payment service kept",
+        "code": "[\n  \"rental-r-41.charge-card\"\n]"
+      },
+      {
+        "label": "the id of another saga",
+        "code": "\"The id rental-r-41 is a run of the saga velo.rental.ChargeRental, not of velo.rental.RefundRental\""
+      }
+    ],
+    "outbox-mistakes": [
+      {
+        "label": "a relay with no target",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"An outbox relay sends to a broker or to handlers in the process, one of them\"\n}"
+      },
+      {
+        "label": "an event topic of the platform",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"leyyo.rental.started is not a topic an event of a record can go to\"\n}"
+      },
+      {
+        "label": "a saga without steps",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The saga velo.rental.Empty has no steps\"\n}"
+      },
+      {
+        "label": "a step without a kebab-case name",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Invalid name in a step of the saga velo.rental.Odd\"\n}"
+      },
+      {
+        "label": "a saga of the platform",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"leyyo.rental.Mine cannot name a saga\"\n}"
+      }
+    ],
+    "saga-recovery": [
+      {
+        "label": "runs taken over",
+        "code": "1"
+      },
+      {
+        "label": "commands",
+        "code": "[\n  \"unlock b-17\"\n]"
+      },
+      {
+        "label": "status",
+        "code": "\"completed\""
+      }
+    ]
+  }
+}

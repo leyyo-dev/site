@@ -84,7 +84,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/domain/pipes/', label: 'Pipes' },
       { link: '/domain/literal-catalog/', label: 'Literal catalog' },
     ],
-    planned: ['entities and their repositories', 'CQRS', 'sagas'],
+    planned: ['entities and their repositories', 'CQRS'],
   },
   {
     slug: 'rules',
@@ -119,15 +119,15 @@ export const GROUPS: readonly Group[] = [
     idea: 'Services tell each other what happened instead of calling each other: a message is produced once and handled by whoever listens, with the same pipeline, errors and context as a call.',
     platform:
       'Brokers, pub/sub, queues and MQTT behind one shape per area, listeners and producers with the correlation id carried, local events inside the process, outboxes and sagas.',
-    pages: [],
-    planned: [
-      'brokers (Kafka, RabbitMQ, NATS, cloud)',
-      'pub/sub',
-      'queues',
-      'MQTT',
-      'local events',
-      'outbox and sagas',
+    pages: [
+      { link: '/events/brokers/', label: 'Message brokers' },
+      { link: '/events/pubsub/', label: 'Pub/sub' },
+      { link: '/events/queues/', label: 'Job queues' },
+      { link: '/events/mqtt/', label: 'MQTT' },
+      { link: '/events/local-events/', label: 'Local events' },
+      { link: '/events/outbox-sagas/', label: 'Outbox and sagas' },
     ],
+    planned: [],
   },
   {
     slug: 'documentation',

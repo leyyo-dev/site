@@ -1,0 +1,110 @@
+---
+/**
+ * The outbox and sagas page, in four parts: what it is (the outbox of `@leyyo/entity`, the sagas
+ * of `@leyyo/saga`, their settings), getting started (a record and its event in one write, the
+ * relay, a saga of commands), in production (a send that fails, compensation, retries and
+ * timeouts, keys and idempotent starts, mistakes) and the guru part (recovery after a crash, order
+ * and claims, why not Temporal, the packages). The examples are in `src/data/outbox.curated.ts`;
+ * their outputs are in `src/data/outbox.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/outbox.generated.json';
+import { OUTBOX_SECTIONS, OUTBOX_SETTINGS } from '../../data/outbox.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Outbox and sagas',
+    description: `How a ${line.label} service never saves a record without its event, or publishes an event of a write that was rolled back, and how a process over several services is carried step by step with compensation: the outbox of the entity repositories, its relay, and sagas of commands that survive a crash.`,
+  }}
+  headings={partHeadings(OUTBOX_SECTIONS)}
+>
+  <p>
+    The examples run the outbox on the memory entity store of <code>@leyyo/entity</code> and sagas
+    whose commands are handled in the process (nothing to install). The outputs come from running
+    each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={OUTBOX_SECTIONS} outputs={outputs} page="outbox">
+    <p>
+      Two patterns that keep the state of several services right when a pod dies, a broker is down
+      or a step fails. The <strong>outbox</strong> of <code>@leyyo/entity</code> writes the events
+      of a record in the record's own transaction and a relay sends them afterwards, to a
+      <a href="/events/brokers/">broker</a> or to handlers in the process: an event is never lost
+      and never sent for a write that did not happen. A <strong>saga</strong> of
+      <code>@leyyo/saga</code> carries a business process over several services as commands of
+      <code>@leyyo/cqrs</code>, keeps its state in an entity record, undoes the completed steps in
+      reverse order when one fails, and ends with an event that goes out through the same outbox.
+    </p>
+
+    <h3 id="the-settings">Settings</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Default</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OUTBOX_SETTINGS.map((s) => (
+            <tr>
+              <td>
+                <code>{s.name}</code>
+              </td>
+              <td>{s.value}</td>
+              <td>{inline(s.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Settings are read at every round, so a change in the application's settings (or over the air)
+      is seen while it runs; a value passed to the relay's constructor wins over them. The developer
+      errors: <code>leyyo.entity.outbox.invalid-target</code>,
+      <code>leyyo.entity.invalid-event-topic</code>, <code>leyyo.entity.no-transactions</code>,
+      <code>leyyo.saga.invalid-fqn</code>, <code>leyyo.saga.no-steps</code>,
+      <code>leyyo.saga.invalid-step</code>, <code>leyyo.saga.duplicate</code>,
+      <code>leyyo.saga.id-taken</code>, <code>leyyo.saga.late-configure</code> and
+      <code>leyyo.saga.steps-changed</code> (logged, not thrown). The one error class of the sagas
+      is
+      <code>SagaStepTimeoutError</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, TypeORM, Temporal, Cadence and AWS Step Functions are projects and trademarks of their
+    own owners; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

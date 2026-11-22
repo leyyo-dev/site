@@ -1,0 +1,98 @@
+{
+  "outputs": {
+    "queues-connect": [
+      {
+        "label": "sent",
+        "code": "[\n  \"r-1001 (try 1)\"\n]"
+      },
+      {
+        "label": "the job",
+        "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 1,\n  \"progress\": 50\n}"
+      }
+    ],
+    "queues-workers": [
+      {
+        "label": "the dispatcher refused",
+        "code": "\"ValidationError\""
+      },
+      {
+        "label": "built",
+        "code": "[\n  {\n    \"id\": true,\n    \"shop\": \"kadikoy\",\n    \"month\": 11\n  }\n]"
+      }
+    ],
+    "queues-scheduling": [
+      {
+        "label": "the same key, the same job",
+        "code": "true"
+      },
+      {
+        "label": "the order they ran in",
+        "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-44\",\n  \"b-30\"\n]"
+      }
+    ],
+    "queues-retries": [
+      {
+        "label": "tries",
+        "code": "{\n  \"ada@example.com\": 3,\n  \"nobody@invalid\": 3\n}"
+      },
+      {
+        "label": "states",
+        "code": "{\n  \"ok\": \"completed\",\n  \"bad\": \"failed\"\n}"
+      },
+      {
+        "label": "hasFailedJobs of the memory queue",
+        "code": "false"
+      }
+    ],
+    "queues-timeouts": [
+      {
+        "label": "tries",
+        "code": "[\n  \"try 1: hangs\",\n  \"try 2: done\"\n]"
+      }
+    ],
+    "queues-features-refused": [
+      {
+        "label": "what it has",
+        "code": "{\n  \"debounce\": false,\n  \"groups\": false,\n  \"rateLimit\": false,\n  \"flows\": false,\n  \"priority\": true\n}"
+      },
+      {
+        "label": "a debounce",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no debounce\"\n}"
+      },
+      {
+        "label": "a flow",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no flows\"\n}"
+      }
+    ],
+    "queues-checks": [
+      {
+        "label": "a queue in camel case",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A queue is <domain>.<command> in kebab-case\"\n}"
+      },
+      {
+        "label": "a data version of 0",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A data version is a positive integer\"\n}"
+      },
+      {
+        "label": "a header the connection writes",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The connection writes this header\"\n}"
+      },
+      {
+        "label": "a priority past the most",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"priority is an integer from 0 to 1000\"\n}"
+      }
+    ],
+    "queues-errors": [
+      {
+        "label": "an add on a lost connection",
+        "code": "{\n  \"error\": \"QueueUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Queue connection main is unavailable (add)\"\n}"
+      }
+    ],
+    "queues-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"queue\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"retries\": 5\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ]
+  }
+}

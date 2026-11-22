@@ -1,0 +1,108 @@
+{
+  "outputs": {
+    "brokers-connect": [
+      {
+        "label": "the group",
+        "code": "\"rentals.billing\""
+      },
+      {
+        "label": "billing heard",
+        "code": "[\n  {\n    \"topic\": \"rentals.rental-created\",\n    \"key\": \"r-1001\",\n    \"data\": {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    },\n    \"dataVersion\": 2,\n    \"headers\": [\n      \"content-type\",\n      \"data-version\"\n    ]\n  }\n]"
+      }
+    ],
+    "brokers-listeners": [
+      {
+        "label": "the producer refused",
+        "code": "\"ValidationError\""
+      },
+      {
+        "label": "invoices",
+        "code": "[\n  {\n    \"key\": \"r-1001\",\n    \"bikeId\": \"b-17\",\n    \"eur\": 27\n  }\n]"
+      }
+    ],
+    "brokers-groups": [
+      {
+        "label": "groups",
+        "code": "[\n  \"rentals.billing\",\n  \"rentals.mail\"\n]"
+      },
+      {
+        "label": "each heard",
+        "code": "{\n  \"billing\": [\n    \"r-1\",\n    \"r-2\",\n    \"r-3\"\n  ],\n  \"mail\": [\n    \"r-1\",\n    \"r-2\",\n    \"r-3\"\n  ]\n}"
+      }
+    ],
+    "brokers-retries": [
+      {
+        "label": "tries",
+        "code": "{\n  \"p-1\": 2,\n  \"p-2\": 3\n}"
+      },
+      {
+        "label": "the dead letter",
+        "code": "{\n  \"key\": \"p-2\",\n  \"headers\": {\n    \"shop-id\": \"kadikoy\",\n    \"dlq-error\": \"Error\",\n    \"dlq-attempts\": \"3\",\n    \"dlq-topic\": \"payments.payment-captured\"\n  }\n}"
+      }
+    ],
+    "brokers-replay": [
+      {
+        "label": "booked before the fix",
+        "code": "[]"
+      },
+      {
+        "label": "replay",
+        "code": "{\n  \"topic\": \"payments.payment-captured\",\n  \"moved\": 1\n}"
+      },
+      {
+        "label": "booked after the replay",
+        "code": "[\n  \"p-2\"\n]"
+      }
+    ],
+    "brokers-timeouts": [
+      {
+        "label": "tries",
+        "code": "[\n  \"slow\",\n  \"quick\"\n]"
+      }
+    ],
+    "brokers-versions": [
+      {
+        "label": "minutes, from both versions",
+        "code": "[\n  120,\n  45\n]"
+      },
+      {
+        "label": "a topic in camel case",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq\"\n}"
+      },
+      {
+        "label": "a publish to the dead letters",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq\"\n}"
+      },
+      {
+        "label": "a data version of 0",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A data version is a positive integer\"\n}"
+      },
+      {
+        "label": "a header the broker writes",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The broker writes this header\"\n}"
+      }
+    ],
+    "brokers-errors": [
+      {
+        "label": "a publish on a lost connection",
+        "code": "{\n  \"error\": \"BrokerUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Broker main is unavailable (publish)\"\n}"
+      }
+    ],
+    "brokers-hooks": [
+      {
+        "label": "the answer",
+        "code": "[\n  {\n    \"job\": \"nightly-invoices\",\n    \"shop\": \"kadikoy\"\n  },\n  {\n    \"job\": \"battery-report\",\n    \"shop\": \"kadikoy\"\n  }\n]"
+      },
+      {
+        "label": "a leyyo topic from code",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Topics starting with leyyo. are Leyyo's\"\n}"
+      }
+    ],
+    "brokers-operations": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"broker\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"retries\": 5\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ]
+  }
+}

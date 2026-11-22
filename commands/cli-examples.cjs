@@ -1,0 +1,147 @@
+'use strict';
+
+/**
+ * Writes the outputs of the command pages of the CLI section (`src/data/cli.generated.json`), by
+ * running their examples with the `leyyo` and `leyyo-all` commands installed on this machine
+ * (`npm i -g @leyyo/cli-runner`). Run by hand on a developer machine, from the site's folder,
+ * with Verdaccio running (the new monorepo installs its packages from it); the Cloudflare build
+ * only reads the generated file.
+ *
+ *   node commands/cli-examples.cjs              runs every page's examples
+ *   node commands/cli-examples.cjs --keep       keeps the work folder and prints where it is
+ *
+ * Every page is a file in `src/data/cli/` that exports `COMMAND` (see `types.ts` there). The
+ * examples share one work folder: a `cluster.yaml`, a bare git remote and the monorepo
+ * `leyyo new velo` makes, installed and committed once (not shown on the pages); then the
+ * examples of every page run in the order of their `order`, so a command that reads what another
+ * wrote comes after it. Each command's output (stdout and stderr together) is kept as the
+ * terminal shows it, without the times at the start of the log lines, the stack lines of an
+ * error and the absolute paths of the work folder (`~/work`).
+ */
+
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const SITE = path.resolve(__dirname, '..');
+const DATA = path.join(SITE, 'src', 'data', 'cli');
+const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
+
+/** What the pages never show: the folder of the work, its remote and the first commit. */
+const SETUP = [
+  `printf "name: velo\\nfolders: ['.']\\nregistry:\\n  default: verdaccio\\n  available: { verdaccio: 'http://localhost:4873' }\\n" > cluster.yaml`,
+  'git init -q --bare origin.git',
+  'leyyo new velo --scope @velo --github velo-bikes --fqn velo.rental',
+  'cd velo-mono && git config user.email dev@velo.test && git config user.name "Velo Dev"',
+  'cd velo-mono && git remote add origin ../origin.git',
+  'cd velo-mono && npm install --no-audit --no-fund',
+  'cd velo-mono && git add -A && git commit -q -m "velo-mono: the first commit" && git push -q -u origin HEAD',
+];
+
+function sh(command, cwd, env) {
+  const r = childProcess.spawnSync('bash', ['-c', `${command} 2>&1`], {
+    cwd,
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', ...env },
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return { code: r.status ?? 1, text: r.stdout ?? '' };
+}
+
+/** The output as a page shows it. */
+function clean(text, work, maxLines) {
+  const real = fs.realpathSync(work);
+  let lines = text
+    .replace(/\x1b\[[0-9;]*m/g, '')
+    .split('\n')
+    .filter((l) => !/^\s+at\s/.test(l))
+    .map((l) => l.replace(/^\d\d:\d\d:\d\d\.\d{3}\s{2}/, ''))
+    .map((l) => l.split(real).join('~/work').split(work).join('~/work'))
+    .map((l) => l.split(fs.realpathSync(os.tmpdir())).join('$TMPDIR').split(os.tmpdir()).join('$TMPDIR'))
+    .map((l) => l.split(os.homedir()).join('~'))
+    .map((l) => l.replace(/\s+$/, ''));
+  while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  if (maxLines !== undefined && lines.length > maxLines) {
+    const cut = lines.length - maxLines;
+    lines = [...lines.slice(0, maxLines), `… ${cut} more line${cut === 1 ? '' : 's'}`];
+  }
+  return lines.join('\n');
+}
+
+async function commandsOf() {
+  const files = fs.readdirSync(DATA).filter((f) => f.endsWith('.ts') && f !== 'types.ts' && f !== 'index.ts');
+  const list = [];
+  for (const f of files) {
+    const mod = await import(pathToFileURL(path.join(DATA, f)).href);
+    if (mod.COMMAND === undefined) throw new Error(`${f}: no COMMAND export`);
+    if (`${mod.COMMAND.name}.ts` !== f) throw new Error(`${f}: its name is ${mod.COMMAND.name}`);
+    list.push(mod.COMMAND);
+  }
+  const index = fs.readFileSync(path.join(DATA, 'index.ts'), 'utf8');
+  for (const c of list) {
+    if (!index.includes(`from './${c.name}.ts'`)) throw new Error(`${c.name}.ts is not listed in src/data/cli/index.ts`);
+  }
+  return list.sort((a, b) => a.order - b.order);
+}
+
+async function main() {
+  const isKeep = process.argv.includes('--keep');
+  const commands = await commandsOf();
+  const ids = new Set();
+  for (const c of commands) {
+    for (const e of c.examples) {
+      if (ids.has(e.id)) throw new Error(`${e.id}: two examples with this id`);
+      ids.add(e.id);
+    }
+  }
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-site-cli-'));
+  const problems = [];
+  for (const step of SETUP) {
+    const r = sh(step, work);
+    if (r.code !== 0) throw new Error(`setup failed: ${step}\n${r.text}`);
+  }
+  const version = sh('npm ls -g @leyyo/cli-runner --depth 0', work).text;
+  const outputs = {};
+  for (const c of commands) {
+    for (const e of c.examples) {
+      const cwd = path.join(work, e.cwd ?? 'velo-mono');
+      for (const step of e.prepare ?? []) {
+        const r = sh(step, cwd);
+        if (r.code !== 0) problems.push(`${e.id}: prepare failed: ${step}\n${r.text}`);
+      }
+      const list = [];
+      for (const command of e.commands) {
+        const r = sh(command, cwd);
+        if (r.code !== 0 && e.mayFail !== true) problems.push(`${e.id}: exit ${r.code}: ${command}\n${clean(r.text, work)}`);
+        list.push({ label: `$ ${command}`, code: clean(r.text, work, e.maxLines) || '(no output)' });
+      }
+      for (const file of e.files ?? []) {
+        const full = path.join(cwd, file);
+        if (!fs.existsSync(full)) {
+          problems.push(`${e.id}: no file ${file}`);
+          continue;
+        }
+        list.push({ label: file, code: clean(fs.readFileSync(full, 'utf8'), work, e.maxLines), isFile: true });
+      }
+      outputs[e.id] = list;
+      console.log(`ran ${e.id}`);
+    }
+  }
+  const runner = /@leyyo\/cli-runner@([\w.-]+)/.exec(version)?.[1];
+  fs.writeFileSync(OUT, `${JSON.stringify({ runner: runner ?? null, outputs }, null, 2)}\n`);
+  if (isKeep) console.log(`work folder: ${work}`);
+  else fs.rmSync(work, { recursive: true, force: true });
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p);
+    console.error(`${problems.length} problem(s)`);
+    process.exitCode = 1;
+  }
+  console.log(`wrote ${ids.size} examples of ${commands.length} commands into ${path.relative(SITE, OUT)}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

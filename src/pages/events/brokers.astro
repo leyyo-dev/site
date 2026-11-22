@@ -1,0 +1,275 @@
+---
+/**
+ * The message broker page, in four parts: what it is (the drivers and their own keys, the options
+ * every driver has, the members, the errors), getting started (a message and its headers,
+ * listeners and producers, groups), in production (retries and dead letters, replay, handler
+ * timeouts, versions and topic names, policies, errors and optional brokers, the drivers, hooks
+ * over a broker, health and endpoints) and extending (a driver of your own). The examples are in
+ * `src/data/brokers.curated.ts`; their outputs are in `src/data/brokers.generated.json`; the
+ * drivers' keys and the errors come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../../components/SeeAlso.astro';
+import PartedSections from '../../components/PartedSections.astro';
+import { partHeadings } from '../../components/parts';
+import { partsOf } from '../../components/inline';
+import { lineTool } from '../../data/versions';
+import generated from '../../data/brokers.generated.json';
+import catalogs from '../../data/catalogs.generated.json';
+import {
+  BROKERS_MEMBERS,
+  BROKERS_OPTIONS,
+  BROKERS_SECTIONS,
+  BROKERS_SETUP,
+} from '../../data/brokers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The keys of the options every driver has (the options table); a row shows the rest. */
+const COMMON_KEYS = new Set([
+  'RETRIES',
+  'RETRY_DELAY_MS',
+  'RETRY_MAX_DELAY_MS',
+  'HANDLER_TIMEOUT_MS',
+  'HANDLER_GRACE_MS',
+  'CALL_TIMEOUT_MS',
+  'MAX_TOPICS',
+  'IS_BAGGAGE_TRUSTED',
+]);
+
+/** What each driver runs on and what keeps a dead letter there, by package. */
+const DRIVER_NOTES: Readonly<Record<string, { store: string; kind: string }>> = {
+  '@leyyo/broker-kafka': {
+    store: 'Kafka and Redpanda, on the official Confluent client',
+    kind: 'partitions; the dead letters a topic',
+  },
+  '@leyyo/broker-rabbitmq': {
+    store: 'RabbitMQ, on `rabbitmq-client`',
+    kind: 'queues; the dead letters a queue',
+  },
+  '@leyyo/broker-nats': {
+    store: 'NATS JetStream, on `nats.js`',
+    kind: 'streams; the dead letters a stream',
+  },
+  '@leyyo/broker-aws': {
+    store: 'AWS SNS topics and SQS queues; credentials of `@leyyo/cloud-aws`',
+    kind: 'the dead letters an SQS queue',
+  },
+  '@leyyo/broker-gcp': {
+    store: 'Google Cloud Pub/Sub; credentials of `@leyyo/cloud-gcp`',
+    kind: 'the dead letters a subscription',
+  },
+  '@leyyo/broker-azure': {
+    store: 'Azure Service Bus; Entra ID of `@leyyo/cloud-azure` or a connection string',
+    kind: 'the dead letters a subscription',
+  },
+};
+const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
+  const config = catalogs.configs.find((c) => c.package === pkg);
+  if (config === undefined) throw new TypeError(`broker driver not in the catalog: ${pkg}`);
+  const keys = config.fields
+    .filter((f) => !COMMON_KEYS.has(f.env.slice(config.prefix.length + 1)))
+    .map((f) => `${f.env.slice(config.prefix.length + 1)}${f.isSecret ? ' (secret)' : ''}`);
+  return { pkg, prefix: config.prefix, keys, ...note };
+});
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/broker');
+
+/** The packages of the area besides the drivers. */
+const MORE = [
+  {
+    pkg: '@leyyo/broker',
+    what: 'the base: the pool (`brokers`), `@Listener` and `@OnEvent`, `@Producer` and `@Publish`, `BrokerHost`, the errors, `brokerHookTransport` and `brokerHookReplier`, `brokerHubTopics`, `brokerMetrics`',
+  },
+  {
+    pkg: '@leyyo/broker/testing',
+    what: '`BrokerMemory`, a broker in memory for tests (each group gets every message once, in order), and `brokerSuite`, the shared suite of every driver',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Message brokers',
+    description: `How ${line.label} services tell each other what happened (Kafka, Redpanda, RabbitMQ, NATS JetStream, AWS SNS and SQS, Google Pub/Sub, Azure Service Bus): one API on every broker, listeners and producers checked like routes, groups, retries and dead letters, replay, handler time limits, data versions, topic policies, hooks over a broker, and a driver of your own.`,
+  }}
+  headings={partHeadings(BROKERS_SECTIONS)}
+>
+  <p>
+    The examples run on the memory broker of <code>@leyyo/broker/testing</code> (nothing to
+    install); every driver takes the same calls. The outputs come from running each example against
+    the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={BROKERS_SECTIONS} outputs={outputs} page="brokers">
+    <p>
+      <code>@leyyo/broker</code> gives every message broker one shape: a broker set up the same way,
+      topics named <code>{'<domain>.<event-name>'}</code>, messages with a key, data and a data
+      version, the correlation id carried, groups of <code>{'<service>.<purpose>'}</code>, retries
+      with a growing wait and dead letters at the end, handler time limits, listeners and producers
+      that check their data like routes, and the same errors by class. So a service moves from the
+      memory broker of its tests to Kafka, or from RabbitMQ to Pub/Sub, by changing its setup line.
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Database</th>
+            <th>Where messages and dead letters live</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drivers.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{inline(d.store).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(d.kind).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>
+                <code>{d.prefix}_</code> {d.keys.join(', ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      {MORE.map((m) => (
+        <li>
+          <code>{m.pkg}</code>:{' '}
+          {inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      A broker named other than <code>main</code> reads the same keys with its name after the prefix
+      (<code>BROKER_KAFKA_EVENTS_BROKERS</code>); every driver also takes the options below.
+    </p>
+
+    <h3 id="the-options">The options every driver has</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default, and what it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BROKERS_OPTIONS.map((l) => (
+            <tr>
+              <td>
+                <code>{l.option}</code>
+              </td>
+              <td>{inline(l.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Under each driver’s prefix: <code>BROKER_KAFKA_RETRIES</code>,{' '}
+      <code>BROKER_KAFKA_HANDLER_TIMEOUT_MS</code>, ...; a <code>@Listener</code> may set the
+      retries and the handler timeout of its own subscription.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BROKERS_SETUP.map((s) => (
+            <tr>
+              <td>
+                <code>{s.method}</code>
+              </td>
+              <td>{s.takes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What a broker does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BROKERS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Apache Kafka, Redpanda, RabbitMQ, NATS, Amazon SNS and SQS, Google Cloud Pub/Sub and
+    Azure Service Bus are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

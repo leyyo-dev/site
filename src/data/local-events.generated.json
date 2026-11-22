@@ -1,0 +1,70 @@
+{
+  "outputs": {
+    "local-events-emit": [
+      {
+        "label": "listeners",
+        "code": "2"
+      },
+      {
+        "label": "done when emit resolved",
+        "code": "[\n  \"banner refreshed (2 shops)\",\n  \"quote cache cleared for kadikoy, moda\"\n]"
+      },
+      {
+        "label": "listeners after one is removed",
+        "code": "1"
+      }
+    ],
+    "local-events-listeners": [
+      {
+        "label": "listeners before the start",
+        "code": "0"
+      },
+      {
+        "label": "listeners after the start",
+        "code": "1"
+      },
+      {
+        "label": "the cache after the emit",
+        "code": "[\n  \"besiktas:city\"\n]"
+      },
+      {
+        "label": "listeners after the stop",
+        "code": "0"
+      }
+    ],
+    "local-events-failures": [
+      {
+        "label": "emit",
+        "code": "\"resolved\""
+      },
+      {
+        "label": "the other listener",
+        "code": "[\n  \"opening hours reloaded after late-fee\"\n]"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.events.LocalEvents\",\n  \"message\": \"a local event listener failed\",\n  \"fields\": {\n    \"event\": \"velo.shop.settings-changed\"\n  },\n  \"error\": {\n    \"name\": \"BaseError\",\n    \"message\": \"the fee table is being rebuilt\",\n    \"causes\": [\n      {\n        \"name\": \"Error\",\n        \"message\": \"the fee table is being rebuilt\"\n      }\n    ]\n  }\n}"
+      }
+    ],
+    "local-events-context": [
+      {
+        "label": "what the listener saw",
+        "code": "[\n  \"izmir: b-17\",\n  \"ankara: b-90\"\n]"
+      }
+    ],
+    "local-events-names": [
+      {
+        "label": "a name in camel case",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A local event name is dotted kebab-case\"\n}"
+      },
+      {
+        "label": "a name without its package",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A local event name is dotted kebab-case\"\n}"
+      },
+      {
+        "label": "a static listener",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"@OnLocalEvent must be on a public instance method: refresh\"\n}"
+      }
+    ]
+  }
+}

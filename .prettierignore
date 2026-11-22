@@ -54,3 +54,10 @@ src/data/dev-errors.generated.json
 src/data/document.generated.json
 src/data/rules-driven.generated.json
 src/data/sql.generated.json
+src/data/brokers.generated.json
+src/data/pubsub.generated.json
+src/data/queues.generated.json
+src/data/mqtt.generated.json
+src/data/local-events.generated.json
+src/data/outbox.generated.json
+src/data/cli.generated.json

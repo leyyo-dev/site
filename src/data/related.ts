@@ -59,6 +59,12 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/data/newsql/': 'NewSQL databases',
   '/data/orm/': 'ORM adapters',
   '/data/migrate/': 'Migrations and seeds',
+  '/events/brokers/': 'Message brokers',
+  '/events/pubsub/': 'Pub/sub',
+  '/events/queues/': 'Job queues',
+  '/events/mqtt/': 'MQTT',
+  '/events/local-events/': 'Local events',
+  '/events/outbox-sagas/': 'Outbox and sagas',
   '/rules/class-rules/': 'Class rules and presets',
 };
 
@@ -636,6 +642,211 @@ export const RELATIONS: readonly Relation[] = [
     a: '/configuration/config/#mounted-secrets',
     b: '/observability/health-metrics-traces/#kubernetes',
     about: 'what a pod is given in Kubernetes',
+  },
+  {
+    a: '/events/outbox-sagas/#relay',
+    b: '/events/brokers/#connect',
+    about: 'where the relay publishes',
+  },
+  {
+    a: '/events/outbox-sagas/#outbox-failures',
+    b: '/events/brokers/#retries',
+    about: 'tried again with backoff, then set aside',
+  },
+  {
+    a: '/events/outbox-sagas/#retries',
+    b: '/events/queues/#retries',
+    about: 'tries counted with the work',
+  },
+  {
+    a: '/events/outbox-sagas/#recovery',
+    b: '/platform/lifecycle/#hooks',
+    about: 'from the ready stage to the drain',
+  },
+  {
+    a: '/events/outbox-sagas/#relay',
+    b: '/configuration/settings/#changes',
+    about: 'settings read at every round',
+  },
+  {
+    a: '/events/outbox-sagas/#outbox',
+    b: '/events/local-events/#which',
+    about: 'what must not be lost, and what may be',
+  },
+  {
+    a: '/events/local-events/#which',
+    b: '/events/brokers/#connect',
+    about: 'work that must not be lost goes through a broker',
+  },
+  {
+    a: '/events/local-events/#which',
+    b: '/events/pubsub/#when',
+    about: 'how far the news must go',
+  },
+  {
+    a: '/events/local-events/#which',
+    b: '/configuration/hub/#transports',
+    about: 'the hub hands its news down as local events',
+  },
+  {
+    a: '/events/local-events/#listeners',
+    b: '/platform/lifecycle/#hooks',
+    about: 'what the lifecycle attaches and removes',
+  },
+  {
+    a: '/events/local-events/#context',
+    b: '/platform/call-context/#follows',
+    about: 'the context follows the call',
+  },
+  {
+    a: '/events/local-events/#failures',
+    b: '/events/pubsub/#at-most-once',
+    about: 'a failure logged, the rest goes on',
+  },
+  {
+    a: '/events/mqtt/#connect',
+    b: '/events/pubsub/#connect',
+    about: 'topics and patterns, every listener reached',
+  },
+  {
+    a: '/events/mqtt/#subscribers',
+    b: '/events/brokers/#listeners',
+    about: 'declared handlers and senders, checked like routes',
+  },
+  {
+    a: '/events/mqtt/#retained',
+    b: '/events/brokers/#groups',
+    about: 'shared subscriptions and groups',
+  },
+  {
+    a: '/events/mqtt/#timeouts',
+    b: '/events/pubsub/#slow',
+    about: 'bounds that keep a flood from filling the memory',
+  },
+  {
+    a: '/events/mqtt/#checks',
+    b: '/events/pubsub/#checks',
+    about: 'names and data versions of messages',
+  },
+  {
+    a: '/events/mqtt/#errors',
+    b: '/events/queues/#errors',
+    about: 'the errors of a connection, by class',
+  },
+  {
+    a: '/events/mqtt/#own-driver',
+    b: '/events/queues/#own-driver',
+    about: 'a driver of your own',
+  },
+  {
+    a: '/events/queues/#connect',
+    b: '/events/brokers/#groups',
+    about: 'one worker of every pod takes the work',
+  },
+  {
+    a: '/events/queues/#workers',
+    b: '/events/brokers/#listeners',
+    about: 'declared handlers and senders, checked like routes',
+  },
+  {
+    a: '/events/queues/#retries',
+    b: '/events/brokers/#retries',
+    about: 'tries again, and what is left at the end',
+  },
+  {
+    a: '/events/queues/#timeouts',
+    b: '/events/pubsub/#timeouts',
+    about: 'a handler that takes too long',
+  },
+  {
+    a: '/events/queues/#drivers',
+    b: '/data/cache/#named',
+    about: 'a Redis that keeps its data, and the cache Redis',
+  },
+  {
+    a: '/events/queues/#errors',
+    b: '/events/pubsub/#errors',
+    about: 'the errors of a connection, by class',
+  },
+  {
+    a: '/events/queues/#own-driver',
+    b: '/events/pubsub/#own-driver',
+    about: 'a driver of your own',
+  },
+  {
+    a: '/events/pubsub/#when',
+    b: '/events/brokers/#connect',
+    about: 'news for every listener, or work that must not be lost',
+  },
+  {
+    a: '/events/pubsub/#subscribers',
+    b: '/events/brokers/#listeners',
+    about: 'declared handlers and senders, checked like routes',
+  },
+  {
+    a: '/events/pubsub/#subscribers',
+    b: '/data/cache/#connect',
+    about: 'a cache, and the news that drops its entries',
+  },
+  {
+    a: '/events/pubsub/#timeouts',
+    b: '/events/brokers/#timeouts',
+    about: 'a handler that takes too long',
+  },
+  {
+    a: '/events/pubsub/#checks',
+    b: '/events/brokers/#versions',
+    about: 'names and data versions of messages',
+  },
+  {
+    a: '/events/pubsub/#errors',
+    b: '/events/brokers/#errors',
+    about: 'the errors of a connection, by class',
+  },
+  {
+    a: '/events/pubsub/#own-driver',
+    b: '/events/brokers/#own-driver',
+    about: 'a driver of your own',
+  },
+  {
+    a: '/events/brokers/#connect',
+    b: '/platform/call-context/#across',
+    about: 'one correlation id across services',
+  },
+  {
+    a: '/events/brokers/#listeners',
+    b: '/platform/handlers/#transport',
+    about: 'a handler pipeline for every transport',
+  },
+  {
+    a: '/events/brokers/#retries',
+    b: '/api/remote-client/#retry',
+    about: 'tries again with a growing wait',
+  },
+  {
+    a: '/events/brokers/#timeouts',
+    b: '/platform/handlers/#time',
+    about: 'how long a handler may take',
+  },
+  {
+    a: '/events/brokers/#hooks',
+    b: '/configuration/hub/#transports',
+    about: 'the hub over a broker',
+  },
+  {
+    a: '/events/brokers/#errors',
+    b: '/data/timeseries/#errors',
+    about: 'the errors of a connection, by class',
+  },
+  {
+    a: '/events/brokers/#drivers',
+    b: '/data/bucket/#vendors',
+    about: 'cloud credentials of cloud-mono',
+  },
+  {
+    a: '/events/brokers/#own-driver',
+    b: '/data/timeseries/#own-driver',
+    about: 'a driver of your own',
   },
   {
     a: '/data/migrate/#connect',

@@ -70,6 +70,12 @@ const PAGES = {
   newsql: { curated: 'newsql.curated.ts', sections: 'NEWSQL_SECTIONS', noun: 'NewSQL' },
   orm: { curated: 'orm.curated.ts', sections: 'ORM_SECTIONS', noun: 'ORM adapters' },
   migrate: { curated: 'migrate.curated.ts', sections: 'MIGRATE_SECTIONS', noun: 'migrations' },
+  brokers: { curated: 'brokers.curated.ts', sections: 'BROKERS_SECTIONS', noun: 'brokers' },
+  pubsub: { curated: 'pubsub.curated.ts', sections: 'PUBSUB_SECTIONS', noun: 'pub/sub' },
+  queues: { curated: 'queues.curated.ts', sections: 'QUEUES_SECTIONS', noun: 'job queues' },
+  mqtt: { curated: 'mqtt.curated.ts', sections: 'MQTT_SECTIONS', noun: 'MQTT' },
+  'local-events': { curated: 'local-events.curated.ts', sections: 'LOCAL_EVENTS_SECTIONS', noun: 'local events' },
+  outbox: { curated: 'outbox.curated.ts', sections: 'OUTBOX_SECTIONS', noun: 'outbox and sagas' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
