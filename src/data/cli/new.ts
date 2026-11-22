@@ -5,45 +5,70 @@ export const COMMAND: CliCommand = {
   title: 'leyyo new',
   category: 'code',
   order: 50,
-  summary: 'Creates a Leyyo monorepo with its base workspace, its tooling and its git repository.',
+  summary:
+    'Creates a Leyyo application that answers GET /hello, with its test, its scripts and the files coding agents read; `--mono` creates a library monorepo instead.',
   usage: [
-    'leyyo new <name> [--scope @x] [--github <org>] [--doc "<text>"] [--fqn x.y] [--no-git] [--no-banner]',
+    'leyyo new <name> [--mono] [--scope @x] [--github <org>] [--doc "<text>"] [--fqn x.y] [--no-git] [--no-banner]',
     'npm create @leyyo <name>',
     'npm create leyyo <name>',
   ],
   details: [
-    'A project starts as a monorepo, `<name>-mono`, with one workspace, `base`, which becomes the package `@scope/<name>`. The root carries the tooling the rules ask for: TypeScript with the base config, ESLint with the rules of `@leyyo/cli-eslint`, Prettier, Vitest (with a `dist` mode that tests the build), knip for unused code, `.nvmrc`, `.editorconfig`, the `.githooks/pre-commit` hook that runs `leyyo guard`, `docs/todo.md`, a README with its banner and a CONTRIBUTING. The scripts are the ones `leyyo doctor` expects, so a new project is healthy from its first commit.',
-    'It writes files and runs `git init` (with the hooks folder set); it does not run `npm install`, so you choose when the registry is asked. The next steps are printed. `npm create @leyyo <name>` (the package `@leyyo/create`) and `npm create leyyo <name>` (`create-leyyo`) do the same without the CLI installed.',
-    'The FQN prefix (`--fqn velo.rental`) names everything the project defines: errors, DTOs, literals, settings. `src/namespace.ts` is written by `leyyo g fqn` before the first file that needs it, so a project that never defines one has no unused file.',
+    'By default one application, `<name>`: `src/main.ts` attaches the HTTP provider on `PORT` (3000) and starts the lifecycle, `src/hello.controller.ts` answers `GET /hello`, `src/namespace.ts` holds its namespace (derived from the package name and locked in package.json), and `test/hello.test.ts` calls the controller on the test kit. `npm run dev` runs `leyyo gen --watch` and the application with tsx, `npm test` runs `leyyo gen` and Vitest, `npm start` builds first. TypeScript, ESLint, Prettier, Vitest, `.nvmrc` and `.editorconfig` are set up; `AGENTS.md` tells a coding agent how the project is built, and `CLAUDE.md` and `.cursor/rules/leyyo.mdc` point to it, so an agent reads the same rules (the packages ship their own `dist/llms.md`).',
+    '`--mono` creates the library monorepo `<name>-mono` with one workspace, `base`, which becomes the package `@scope/<name>`: the root carries TypeScript, ESLint with the rules of `@leyyo/cli-eslint`, Prettier, Vitest (with a `dist` mode that tests the build), knip, the `.githooks/pre-commit` hook that runs `leyyo guard`, `docs/todo.md`, a README with its banner and a CONTRIBUTING, with the scripts `leyyo doctor` expects.',
+    'Both write files and run `git init`; neither runs `npm install`, so you choose when the registry is asked, and the next steps are printed. There is no default scope or GitHub organization: what is left out stays out of package.json. `npm create @leyyo <name>` (the package `@leyyo/create`) and `npm create leyyo <name>` (`create-leyyo`) do the same without the CLI installed.',
   ],
   options: [
     {
       name: '<name>',
-      does: 'the name without `-mono`: `velo` makes `velo-mono` and `@scope/velo`',
+      does: 'kebab-case: the folder and the package; with `--mono` the name without `-mono` (`velo` makes `velo-mono`)',
     },
-    { name: '--scope @x', does: 'the npm scope of the packages' },
+    {
+      name: '--mono',
+      does: 'a library monorepo with its base workspace instead of an application',
+    },
+    { name: '--scope @x', does: 'the npm scope of the package' },
     {
       name: '--github <org>',
       does: 'the GitHub organization of the repository, for `repository`, `bugs` and `homepage`',
     },
-    { name: '--doc "<text>"', does: 'the description of the packages' },
-    { name: '--fqn x.y', does: 'the FQN prefix the next steps use' },
+    { name: '--doc "<text>"', does: 'the description of the package' },
+    {
+      name: '--fqn x.y',
+      does: 'the FQN prefix; derived from the scope and the name when left out',
+    },
     { name: '--no-git', does: 'no `git init`' },
     { name: '--no-banner', does: 'no ASCII banner in the READMEs' },
   ],
   examples: [
     {
       id: 'cli-new',
-      title: 'A second monorepo beside the first',
-      intro: 'Every file it writes, in the folder of the cluster.',
+      title: 'An application',
+      intro: 'Every file it writes, and the controller and the test it starts with.',
       cwd: '.',
       commands: [
-        'leyyo new fleet --scope @velo --github velo-bikes --fqn velo.fleet --doc "The fleet of velo"',
+        'leyyo new rentals-api --scope @velo --doc "The rentals API of velo"',
+        'find rentals-api -type f -not -path "*/.git/*" | sort',
+      ],
+      files: [
+        'rentals-api/package.json',
+        'rentals-api/src/main.ts',
+        'rentals-api/src/hello.controller.ts',
+        'rentals-api/test/hello.test.ts',
+      ],
+      cleanup: ['rm -rf rentals-api'],
+    },
+    {
+      id: 'cli-new-mono',
+      title: 'A library monorepo beside the first',
+      intro: 'With `--mono`: the root and its base workspace.',
+      cwd: '.',
+      commands: [
+        'leyyo new fleet --mono --scope @velo --github velo-bikes --fqn velo.fleet --doc "The fleet of velo"',
         'find fleet-mono -type f -not -path "*/.git/*" | sort',
       ],
       files: ['fleet-mono/package.json', 'fleet-mono/workspaces/base/package.json'],
     },
   ],
   related: ['generate', 'doctor', 'commit'],
-  nest: '`nest new <name>` creates one application with its module, controller and service, and runs the package manager.',
+  nest: '`nest new <name>` creates one application with its module, controller and service, and runs the package manager; there is no file for coding agents.',
 };

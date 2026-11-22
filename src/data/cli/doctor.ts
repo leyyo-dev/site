@@ -23,7 +23,7 @@ export const COMMAND: CliCommand = {
       mayFail: true,
       cwd: 'xx-depot-mono',
       prepare: [
-        'cd .. && leyyo new depot --scope @velo --github velo-bikes >/dev/null && rm -rf xx-depot-mono && mv depot-mono xx-depot-mono',
+        'cd .. && leyyo new depot --mono --scope @velo --github velo-bikes >/dev/null && rm -rf xx-depot-mono && mv depot-mono xx-depot-mono',
       ],
       commands: [
         'leyyo doctor',

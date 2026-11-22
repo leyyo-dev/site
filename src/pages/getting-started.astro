@@ -1,0 +1,174 @@
+---
+/**
+ * The getting-started page: the first hour of a Leyyo service, from `npm create @leyyo` to a
+ * route with a checked input. Every output is real: the steps of `src/data/getting-started.ts`
+ * run with the published packages by `npm run cli:generate` (`src/data/cli.generated.json`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import generated from '../data/cli.generated.json';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+const shell = (command: string, output: string): string => `$ ${command}\n${output}`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Getting started',
+    description:
+      'A running Leyyo service in a few minutes: create it, install, test, run, and add a route whose input is checked from its TypeScript type.',
+  }}
+  headings={[
+    { depth: 2, slug: 'create', text: 'Create the application' },
+    { depth: 2, slug: 'install', text: 'Install and test' },
+    { depth: 2, slug: 'run', text: 'Run it' },
+    { depth: 2, slug: 'route', text: 'Add a route with an input' },
+    { depth: 2, slug: 'agents', text: 'With a coding agent' },
+    { depth: 2, slug: 'next', text: 'Next' },
+  ]}
+>
+  <p>
+    You need Node.js 26 and npm. Everything below was run as it is shown, with the published
+    packages (<code>@leyyo/cli</code> {generated.cli}); only the folder of the run is written as
+    <code>~/work</code>.
+  </p>
+
+  <h2 id="create">Create the application</h2>
+  <p>
+    <code>npm create @leyyo</code> writes one application into a new folder: a server, one route and
+    its test. Nothing is installed yet, so you decide when the registry is asked.
+  </p>
+  <Code code={shell('npm create @leyyo@latest my-api', run('gs-create', 0))} lang="bash" />
+  <Code
+    code={shell('find my-api -type f -not -path "*/.git/*" | sort', run('gs-create', 1))}
+    lang="bash"
+  />
+  <p>
+    <code>src/main.ts</code> starts the server, on port 3000 unless <code>PORT</code> says
+    otherwise:
+  </p>
+  <Code code={file('gs-create', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    <code>src/hello.controller.ts</code> answers <code>GET /hello</code>. A controller is a class, a
+    route a method; <code>@Public()</code> says the route is open to everyone, since every route
+    says who may call it (a route that says nothing is closed in production).
+  </p>
+  <Code
+    code={file('gs-create', 'src/hello.controller.ts')}
+    lang="ts"
+    title="src/hello.controller.ts"
+  />
+
+  <h2 id="install">Install and test</h2>
+  <Code code={shell('npm install && npm ls --depth=0', run('gs-install'))} lang="bash" />
+  <p>
+    The test calls the controller through the whole pipeline of the application (the checks, the
+    security, the output) without starting a server:
+  </p>
+  <Code code={file('gs-create', 'test/hello.test.ts')} lang="ts" title="test/hello.test.ts" />
+  <Code code={shell('npm test', run('gs-test'))} lang="bash" />
+
+  <h2 id="run">Run it</h2>
+  <p>
+    <code>npm run dev</code> starts the application and restarts it on every change of
+    <code>src/</code>:
+  </p>
+  <Code code={shell('npm run dev', file('gs-dev', 'dev.log'))} lang="bash" />
+  <p>
+    The warning is the platform telling you that no security provider is attached yet: fine while
+    every route is <code>@Public()</code>, and it names the line to add when you need tokens and
+    permissions (<a href="/iam/#provider">the security provider</a>). Developer errors and warnings
+    carry a hint and a fix like this one.
+  </p>
+  <p>In another terminal:</p>
+  <Code code={shell('curl -i http://localhost:3000/hello', run('gs-dev'))} lang="bash" />
+
+  <h2 id="route">Add a route with an input</h2>
+  <p>
+    A route takes one input and returns one output, both plain TypeScript types. Add a
+    <code>POST /greetings</code> to the controller while <code>npm run dev</code> runs:
+  </p>
+  <Code
+    code={file('gs-route', 'src/hello.controller.ts')}
+    lang="ts"
+    title="src/hello.controller.ts"
+  />
+  <p>
+    The interfaces are all it takes. They are exported, so <code>leyyo gen</code> names them from
+    the namespace of the application (<code>myapi.GreetingRequest</code>); <code>leyyo gen</code>,
+    which <code>npm run dev</code>,<code>npm test</code> and <code>npm run build</code> run for you,
+    records the types of every route in <code>src/assets/leyyo/types.json</code>, and the input is
+    checked against them before the method runs. There is no DTO class and no validation library to
+    set up, and the answer is cut to its type, so a field the type does not declare is never sent.
+  </p>
+  <Code
+    code={shell(
+      `curl -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"name":"Ada","times":2}'`,
+      run('gs-route', 0),
+    )}
+    lang="bash"
+  />
+  <p>
+    An input that does not fit is refused with 422 and every problem at once, each with its path,
+    and the method never runs:
+  </p>
+  <Code
+    code={shell(
+      `curl -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"times":"twice"}'`,
+      run('gs-route', 1),
+    )}
+    lang="bash"
+  />
+  <p>
+    A handler whose input or output has no type is refused when the application starts, never at the
+    first call that sends a field it should not.
+  </p>
+
+  <h2 id="agents">With a coding agent</h2>
+  <p>
+    The application carries <code>AGENTS.md</code>: how it is run and tested, the few rules of a
+    first service, and how Leyyo differs from NestJS, so an agent does not write NestJS code here.
+    <code>CLAUDE.md</code> and <code>.cursor/rules/leyyo.mdc</code> point to it, and every Leyyo
+    package ships its own reference for agents in{' '}
+    <code>node_modules/@leyyo/&lt;package&gt;/dist/llms.md</code>.
+  </p>
+
+  <h2 id="next">Next</h2>
+  <ul>
+    <li>
+      <a href="/http-server/">HTTP server</a>: routes, inputs from the path, the query and the body,
+      answers and errors.
+    </li>
+    <li>
+      <a href="/dtos/">DTOs</a> and <a href="/validators/">validators</a>: when a class with rules
+      says more than an interface.
+    </li>
+    <li>
+      <a href="/iam/">Security</a>: tokens, permissions, record and field rules instead of{' '}
+      <code>@Public()</code>.
+    </li>
+    <li>
+      <a href="/config/">Config</a>: settings from the environment, checked at start.
+    </li>
+    <li>
+      <a href="/test-kit/">Testing</a>: the test kit the first test uses.
+    </li>
+    <li>
+      <a href="/cli-new/">leyyo new</a> and the <a href="/cli/">CLI</a>: generating code, checking a
+      project, a library monorepo with <code>--mono</code>.
+    </li>
+    <li>
+      <a href="/vs-nestjs/">Side by side with NestJS</a>, if you come from there.
+    </li>
+  </ul>
+</StarlightPage>

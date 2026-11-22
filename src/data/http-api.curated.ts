@@ -376,7 +376,7 @@ await app.stop();`,
         intro: 'Both routes return what they made; the decorator turns it into the answer.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output, RawOutput } from '@leyyo/core';
+        code: `import { Field, Output } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, Download, HttpServerHost, Redirect } from '@leyyo/server';
@@ -401,7 +401,6 @@ class ReturnController {
   }
   @Get('/rt-88/receipt')
   @Download({ fileName: (r: Receipt) => \`iade-fişi-\${r.no}.pdf\`, content: (r: Receipt) => r.pdf, contentType: 'application/pdf' })
-  @RawOutput() // the file is the answer, not a JSON body
   receipt(): Receipt {
     return { no: 'rt-88', pdf: new TextEncoder().encode('%PDF-1.7 ...') };
   }

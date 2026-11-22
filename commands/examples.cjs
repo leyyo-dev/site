@@ -39,7 +39,10 @@ const PAGES = {
   override: { curated: 'override.curated.ts', sections: 'OVERRIDE_SECTIONS', noun: 'override' },
   config: { curated: 'config.curated.ts', sections: 'CONFIG_SECTIONS', noun: 'config' },
   settings: { curated: 'settings.curated.ts', sections: 'SETTINGS_SECTIONS', noun: 'settings' },
-  security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security' },
+  // Each example attaches its own security provider, as an application does once at startup, and
+  // the start checks every security decorator of the process: each example runs in a process of
+  // its own (`isolate`), as each application does.
+  security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
   literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
   logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },
@@ -176,7 +179,7 @@ function lineOf(value) {
 }
 
 /** Runs the examples of one page and writes (or checks) its generated file. */
-async function runPage(id, isCheck) {
+async function runPage(id, isCheck, raw = {}) {
   const page = PAGES[id];
   const generated = path.join(SITE, 'src', 'data', `${id}.generated.json`);
   const curated = await import(pathToFileURL(path.join(SITE, 'src', 'data', page.curated)).href);
@@ -191,9 +194,29 @@ async function runPage(id, isCheck) {
   }
   if (problems.length > 0) return fail(problems);
 
-  globalThis.__exampleResults = undefined;
-  await runTs(runModule(examples), `leyyo-examples-${id}`);
-  const results = globalThis.__exampleResults;
+  if (raw.example !== undefined) {
+    // A child of an isolated page: one example, its raw results to the parent's file.
+    globalThis.__exampleResults = undefined;
+    await runTs(runModule(examples.filter((e) => e.id === raw.example)), `leyyo-examples-${id}-${raw.example}`);
+    fs.writeFileSync(raw.out, JSON.stringify(globalThis.__exampleResults ?? {}));
+    return;
+  }
+  let results;
+  if (page.isolate === true) {
+    results = {};
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `leyyo-examples-${id}-`));
+    for (const e of examples) {
+      const file = path.join(dir, `${e.id}.json`);
+      childProcess.spawnSync(process.execPath, [__filename, id, `--raw-example=${e.id}`, `--raw-out=${file}`], {
+        stdio: 'inherit',
+      });
+      Object.assign(results, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
+    }
+  } else {
+    globalThis.__exampleResults = undefined;
+    await runTs(runModule(examples), `leyyo-examples-${id}`);
+    results = globalThis.__exampleResults;
+  }
   const out = {};
   for (const e of examples) {
     const r = results[e.id];
@@ -254,7 +277,8 @@ async function main(args) {
   // `npm run` sets npm_package_* of the site, which systemInfo falls back to for what the service's
   // package.json leaves out (version, description): the output must not depend on how it was run.
   for (const key of Object.keys(process.env)) if (key.startsWith('npm_package_')) delete process.env[key];
-  await runPage(pages[0], isCheck);
+  const rawOf = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+  await runPage(pages[0], isCheck, { example: rawOf('raw-example'), out: rawOf('raw-out') });
 }
 
 main(process.argv.slice(2)).catch((e) => {

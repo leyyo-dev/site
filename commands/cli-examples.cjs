@@ -34,7 +34,7 @@ const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
 const SETUP = [
   `printf "name: velo\\nfolders: ['.']\\nprefixes: [xx-]\\nregistry:\\n  default: verdaccio\\n  available: { verdaccio: 'http://localhost:4873' }\\n" > cluster.yaml`,
   'git init -q --bare origin.git',
-  'leyyo new velo --scope @velo --github velo-bikes --fqn velo.rental',
+  'leyyo new velo --mono --scope @velo --github velo-bikes --fqn velo.rental',
   'cd velo-mono && git config user.email dev@velo.test && git config user.name "Velo Dev"',
   'cd velo-mono && git remote add origin ../origin.git',
   'cd velo-mono && npm install --no-audit --no-fund',
@@ -43,6 +43,13 @@ const SETUP = [
 
 /** The bin folder of the CLI installed for the run, put first on the PATH. */
 let toolsBin = '';
+
+/**
+ * A git config of Velo for every command: `leyyo new` writes the author from git's `user.name`,
+ * and the outputs go onto a public site, so they never carry the name of the machine's user.
+ */
+const GIT_CONFIG = path.join(os.tmpdir(), 'leyyo-cli-examples.gitconfig');
+fs.writeFileSync(GIT_CONFIG, '[user]\n\tname = Velo Dev\n\temail = dev@velo.test\n[init]\n\tdefaultBranch = main\n');
 
 function sh(command, cwd, env) {
   const r = childProcess.spawnSync('bash', ['-c', `exec 2>&1\n${command}`], {
@@ -54,6 +61,8 @@ function sh(command, cwd, env) {
       ...(toolsBin === '' ? {} : { PATH: `${toolsBin}${path.delimiter}${process.env.PATH ?? ''}` }),
       // Projects the examples start from (a NestJS project to convert), copied by a `prepare`.
       FIXTURES: path.join(__dirname, 'cli-fixtures'),
+      GIT_CONFIG_GLOBAL: GIT_CONFIG,
+      GIT_CONFIG_NOSYSTEM: '1',
       ...env,
     },
     encoding: 'utf8',
@@ -100,6 +109,35 @@ async function commandsOf() {
   return list.sort((a, b) => a.order - b.order);
 }
 
+/** Runs one example in the work folder: its preparation, commands, files and cleanup. */
+function runExample(e, work, problems) {
+  const cwd = path.join(work, e.cwd ?? 'velo-mono');
+  fs.mkdirSync(cwd, { recursive: true });
+  for (const step of e.prepare ?? []) {
+    const r = sh(step, cwd);
+    if (r.code !== 0) problems.push(`${e.id}: prepare failed: ${step}\n${r.text}`);
+  }
+  const list = [];
+  for (const command of e.commands) {
+    const r = sh(command, cwd);
+    if (r.code !== 0 && e.mayFail !== true) problems.push(`${e.id}: exit ${r.code}: ${command}\n${clean(r.text, work)}`);
+    list.push({ label: `$ ${command}`, code: clean(r.text, work, e.maxLines) || '(no output)' });
+  }
+  for (const file of e.files ?? []) {
+    const full = path.join(cwd, file);
+    if (!fs.existsSync(full)) {
+      problems.push(`${e.id}: no file ${file}`);
+      continue;
+    }
+    list.push({ label: file, code: clean(fs.readFileSync(full, 'utf8'), work, e.maxLines), isFile: true });
+  }
+  for (const step of e.cleanup ?? []) {
+    const r = sh(step, cwd);
+    if (r.code !== 0) problems.push(`${e.id}: cleanup failed: ${step}\n${r.text}`);
+  }
+  return list;
+}
+
 async function main() {
   const isKeep = process.argv.includes('--keep');
   const commands = await commandsOf();
@@ -125,33 +163,17 @@ async function main() {
   const outputs = {};
   for (const c of commands) {
     for (const e of c.examples) {
-      const cwd = path.join(work, e.cwd ?? 'velo-mono');
-      fs.mkdirSync(cwd, { recursive: true });
-      for (const step of e.prepare ?? []) {
-        const r = sh(step, cwd);
-        if (r.code !== 0) problems.push(`${e.id}: prepare failed: ${step}\n${r.text}`);
-      }
-      const list = [];
-      for (const command of e.commands) {
-        const r = sh(command, cwd);
-        if (r.code !== 0 && e.mayFail !== true) problems.push(`${e.id}: exit ${r.code}: ${command}\n${clean(r.text, work)}`);
-        list.push({ label: `$ ${command}`, code: clean(r.text, work, e.maxLines) || '(no output)' });
-      }
-      for (const file of e.files ?? []) {
-        const full = path.join(cwd, file);
-        if (!fs.existsSync(full)) {
-          problems.push(`${e.id}: no file ${file}`);
-          continue;
-        }
-        list.push({ label: file, code: clean(fs.readFileSync(full, 'utf8'), work, e.maxLines), isFile: true });
-      }
-      for (const step of e.cleanup ?? []) {
-        const r = sh(step, cwd);
-        if (r.code !== 0) problems.push(`${e.id}: cleanup failed: ${step}\n${r.text}`);
-      }
-      outputs[e.id] = list;
+      outputs[e.id] = runExample(e, work, problems);
       console.log(`ran ${e.id}`);
     }
+  }
+  // The steps of the getting-started page, after the command pages, in the same work folder.
+  const guide = (await import(pathToFileURL(path.join(SITE, 'src', 'data', 'getting-started.ts')).href)).GUIDE_EXAMPLES;
+  for (const e of guide) {
+    if (ids.has(e.id)) throw new Error(`${e.id}: two examples with this id`);
+    ids.add(e.id);
+    outputs[e.id] = runExample(e, work, problems);
+    console.log(`ran ${e.id}`);
   }
   const runner = /@leyyo\/cli-runner@([\w.-]+)/.exec(version)?.[1];
   const cli = /@leyyo\/cli@([\w.-]+)/.exec(version)?.[1];
