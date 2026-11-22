@@ -1,0 +1,244 @@
+---
+/**
+ * The common mistakes page: every mistake not to make that a project's `docs/use-cases.md` names
+ * on a `d` line (`**server-d45** server-t1295 — text`, the org rule `tdo.3`), by repository and
+ * use case, each with the tests that prove what the platform does about it. The data comes from
+ * `npm run tests:generate` (`src/data/mistakes.generated.json`, made with the test catalog).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { partsOf } from '../components/inline';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/mistakes.generated.json';
+import packages from '../data/packages.generated.json';
+
+interface MistakeTest {
+  readonly id: string;
+  readonly name: string;
+  readonly package: string;
+  readonly file: string;
+  readonly line: number;
+}
+interface Mistake {
+  readonly repo: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly id: string | null;
+  readonly text: string | null;
+  readonly tests: readonly MistakeTest[];
+}
+
+const mistakes = generated.mistakes as readonly Mistake[];
+const inline = (text: string) => partsOf(text);
+const repos = [...new Set(mistakes.map((m) => m.repo))].map((repo) => ({
+  repo,
+  label: repo.replace(/-mono$/, ''),
+  description: packages.repos.find((r) => r.repo === repo)?.description ?? '',
+  mistakes: mistakes.filter((m) => m.repo === repo),
+}));
+const testCount = mistakes.reduce((sum, m) => sum + m.tests.length, 0);
+const useCaseCount = new Set(mistakes.map((m) => `${m.repo} ${m.slug}`)).size;
+const sourceOf = (repo: string, t: MistakeTest): string =>
+  `https://github.com/leyyonet/${repo}/blob/main/${t.file}#L${t.line}`;
+const searchOf = (m: Mistake): string =>
+  [
+    m.repo,
+    m.title,
+    m.id ?? '',
+    m.text ?? '',
+    ...m.tests.flatMap((t) => [t.id, t.name, t.package, ...errorKeyTool.keysOfTest(t.id)]),
+  ]
+    .join(' ')
+    .toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Common mistakes',
+    description: `${testCount} mistakes a service can make with the platform, in ${useCaseCount} use cases of ${repos.length} repositories: what the code refuses or warns of, each proven by a test.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'how', text: 'How to read this page' },
+    ...repos.map((r) => ({ depth: 2, slug: r.repo, text: r.label })),
+  ]}
+>
+  <p>
+    The mistakes a developer can make with the platform and what it does about them: a setup that
+    cannot work stops the start with a developer error, a call that cannot be served is refused, a
+    choice that works but costs something later is warned of once. None of them waits for production
+    to show up. {testCount} of them are written down so far, in {useCaseCount} use cases of{' '}
+    {repos.length} repositories.
+  </p>
+
+  <h2 id="how">How to read this page</h2>
+  <p>
+    Each block is a mistake not to make in one use case of a repository: the use case it belongs to,
+    its id (<code>server-d45</code>) and, below it, the tests that prove it, each named after what
+    the platform does (<em>refuses a route without a server</em>). The id of a test (
+    <code>server-t289</code>) never changes and links to the test in its repository, so the
+    behaviour and its proof are one click apart. The refusals are developer errors and warnings; how
+    to read one is on <a href="/developer-errors/#reading">Developer errors and warnings</a>. The
+    tests are written as the <a href="/test-kit/#vitest">test files of the platform</a> are: the id
+    first, then what happens. A test that checks a developer error or warning names its key, which
+    links its page (<a href="/developer-error-keys/">Developer error keys</a>): the message, why and
+    how to fix it.
+  </p>
+  <p>
+    The list comes from the <code>d</code> lines of every repository’s
+    <code>docs/use-cases.md</code> (<code>**server-d45** server-t1295 — what not to do</code>), so a
+    new mistake reaches this page with the change that proves it.
+  </p>
+
+  <div class="ly-mfilter">
+    <label>
+      <span>Search</span>
+      <input
+        type="search"
+        data-mistakes-search
+        placeholder="route, retry, credential, broker-kafka …"
+      />
+    </label>
+    <span class="ly-small" data-mistakes-count>
+      {testCount} mistakes
+    </span>
+  </div>
+
+  {repos.map((r) => (
+    <section data-mistakes-repo>
+      <h2 id={r.repo}>{r.label}</h2>
+      <p class="ly-small">
+        {r.description}{' '}
+        <a href={`/packages/#${r.repo}`}>
+          The packages of <code>{r.repo}</code>
+        </a>
+      </p>
+      {r.mistakes.map((m) => (
+        <div class="ly-mistake" id={m.id ?? undefined} data-mistakes-item data-search={searchOf(m)}>
+          <p class="ly-mtitle">
+            <strong>
+              {inline(m.title).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+            </strong>
+            {m.id !== null && <code class="ly-mid">{m.id}</code>}
+          </p>
+          {m.text !== null && (
+            <p>{inline(m.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
+          )}
+          <ul>
+            {m.tests.map((t) => (
+              <li data-mistakes-test>
+                {inline(t.name).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}{' '}
+                <a class="ly-tid" href={sourceOf(r.repo, t)} title={`${t.file}:${t.line}`}>
+                  <code>{t.id}</code>
+                </a>{' '}
+                <span class="ly-small">{t.package.replace('@leyyo/', '')}</span>
+                {errorKeyTool.keysOfTest(t.id).map((key) => (
+                  <>
+                    {' '}
+                    <a class="ly-mkey" href={errorKeyTool.hrefOf(key)}>
+                      <code>{key}</code>
+                    </a>
+                  </>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  ))}
+
+  <p class="ly-note">
+    From the <code>d</code> lines of every leyyo repository’s <code>docs/use-cases.md</code> and the
+    tests they name, read without running anything (<code>npm run tests:generate</code>). Package
+    names are shown without the <code>@leyyo/</code> scope.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-mistakes-search]');
+  const count = document.querySelector<HTMLElement>('[data-mistakes-count]');
+  const apply = (): void => {
+    const words = (input?.value ?? '')
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w !== '');
+    let shown = 0;
+    for (const repo of document.querySelectorAll<HTMLElement>('[data-mistakes-repo]')) {
+      let inRepo = 0;
+      for (const item of repo.querySelectorAll<HTMLElement>('[data-mistakes-item]')) {
+        const text = item.dataset.search ?? '';
+        const isShown = words.every((w) => text.includes(w));
+        item.hidden = !isShown;
+        if (isShown) inRepo += item.querySelectorAll('[data-mistakes-test]').length;
+      }
+      repo.hidden = inRepo === 0;
+      shown += inRepo;
+    }
+    if (count !== null) count.textContent = `${shown} mistake${shown === 1 ? '' : 's'}`;
+  };
+  input?.addEventListener('input', apply);
+</script>
+
+<style>
+  .ly-mfilter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .ly-mfilter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-mfilter input {
+    min-width: min(20rem, 100%);
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .ly-mistake {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  .ly-mistake ul {
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-mtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .ly-mid,
+  .ly-tid code {
+    font-size: var(--sl-text-xs);
+  }
+  .ly-tid {
+    text-decoration: none;
+  }
+  .ly-mkey code {
+    font-size: var(--sl-text-xs);
+    overflow-wrap: anywhere;
+  }
+  /* A block or repository the search hides. */
+  .ly-mistake[hidden],
+  section[hidden] {
+    display: none;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

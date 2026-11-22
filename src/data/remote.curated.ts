@@ -1,5 +1,5 @@
 /**
- * The remote client page (`/api/remote-client/`), in four parts: `HttpClient` and `@Remote` of
+ * The remote client page (`/remote-client/`), in four parts: `HttpClient` and `@Remote` of
  * `@leyyo/http` (leyyo/http-mono) seen from the requests they send and the errors they give back,
  * retries and the circuit, what a client refuses, a third party, and a provider of your own. The network is
  * `FakeHttpClientProvider` of `@leyyo/http/testing`, which keeps every request and answers what
@@ -72,7 +72,7 @@ class BikeTakenError extends ConflictError {}
 const fake = provider.get(FakeHttpClientProvider);
 fake.sent.length = 0;
 fake.replies = [
-  FakeHttpClientProvider.reply(404, { name: 'NotFoundError', message: 'No rental r-9', params: {} }),
+  FakeHttpClientProvider.reply(404, { name: 'leyyo.core.NotFoundError', message: 'No rental r-9', params: {} }),
   FakeHttpClientProvider.reply(409, { name: 'velo.shop.BikeTakenError', message: 'Bike b-17 is taken', params: { bikeId: 'b-17' } }),
   FakeHttpClientProvider.reply(503, ''),
   FakeHttpClientProvider.reply(200, { id: 'r-1' }),

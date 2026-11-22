@@ -1,5 +1,5 @@
 /**
- * The message broker page (`/events/brokers/`), in four parts: a broker, a message and its
+ * The message broker page (`/brokers/`), in four parts: a broker, a message and its
  * headers, listeners and producers, groups; retries and dead letters, replaying them, a handler
  * that takes too long, data versions, topic names and policies, the errors and an optional broker,
  * the drivers, hooks over a broker, health and metrics; a driver of your own. The examples run on
@@ -69,7 +69,7 @@ await app.stop();`,
         intro: 'The second rental has no bike: the producer refuses it, and nothing is sent.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, type HandlerContext } from '@leyyo/core';
+        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, published, type ProduceOptions } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { MinLength } from '@leyyo/rule-validator';
@@ -86,6 +86,7 @@ const invoices: unknown[] = [];
 class BillingListener {
   @OnEvent('rentals.rental-created')
   @Input(RentalCreatedDto)
+  @Output('undefined')
   async created(data: RentalCreatedDto, ctx: HandlerContext): Promise<void> {
     invoices.push({ key: ctx.get(EVENT_MESSAGE).key, bikeId: data.bikeId, eur: data.hours * 9 });
   }

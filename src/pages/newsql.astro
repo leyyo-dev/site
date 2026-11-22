@@ -1,0 +1,213 @@
+---
+/**
+ * The NewSQL page, in four parts: what it is (the drivers, the protocol each speaks and its port,
+ * what each database asks to retry, the server keys, the errors), getting started (a NewSQL
+ * connection is a SQL connection, parameters), in production (retries, the errors of each
+ * database, statements stopped on the server, Spanner, Knex and the rest of SQL, the drivers) and
+ * extending (a NewSQL driver of your own). The examples are in `src/data/newsql.curated.ts`;
+ * their outputs are in `src/data/newsql.generated.json`; the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/newsql.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { NEWSQL_DRIVERS, NEWSQL_RETRIES, NEWSQL_SECTIONS } from '../data/newsql.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const missing = NEWSQL_DRIVERS.filter((d) => !catalogs.configs.some((c) => c.package === d.pkg));
+if (missing.length > 0)
+  throw new TypeError(`NewSQL drivers not in the catalog: ${missing.map((d) => d.pkg).join(', ')}`);
+const errors = catalogs.errors.filter(
+  (e) => e.package === '@leyyo/sql' || e.package === '@leyyo/newsql',
+);
+
+/** The server keys every driver on a host reads under its prefix. */
+const SERVER_KEYS = [
+  {
+    key: '_HOST, _PORT, _DATABASE, _USER',
+    does: 'the server; the port is the database’s own when missing',
+  },
+  { key: '_PASSWORD', does: 'secret, optional' },
+  {
+    key: '_POOL_MIN, _POOL_MAX, _POOL_IDLE_TIMEOUT_MS',
+    does: 'the pool of the protocol’s library',
+  },
+  { key: '_CONNECT_TIMEOUT_MS', does: '10 s when missing, `0` for none' },
+  { key: '_STATEMENT_TIMEOUT_MS', does: '5 minutes when missing; stopped on the server' },
+  {
+    key: '_STREAM_IDLE_TIMEOUT_MS',
+    does: '60 s when missing; a stream nobody reads gives back its connection',
+  },
+  { key: '_SSL', does: 'TLS to the server' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'NewSQL databases',
+    description: `How a ${line.label} service uses distributed SQL (CockroachDB, YugabyteDB, TiDB, Google Cloud Spanner): connections of the SQL pool with their own drivers, parameters in each dialect, transactions the database asks to run again, the codes of each database mapped to the classes of SQL, statements stopped on the server, and a driver of your own.`,
+  }}
+  headings={partHeadings(NEWSQL_SECTIONS)}
+>
+  <p>
+    The drivers need their servers, so the examples that run build the connections without opening
+    them (their setup, their place in the pool, their error mapping) and run transactions on SQLite
+    in memory; the rest is code. What NewSQL shares with every SQL database (transactions,
+    <code>@Transactional</code>, streams, batches, migrations) is on the <a href="/sql/">SQL</a>{' '}
+    page. The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={NEWSQL_SECTIONS} outputs={outputs} page="newsql">
+    <p>
+      The NewSQL drivers are drivers of <code>@leyyo/sql</code>: their connections are SQL
+      connections, in the pool of <code>sqls</code>, injected with <code>@InjectSql</code>, opened
+      and closed by <code>SqlHost</code>, with the same calls and the same errors. What each adds is
+      what its database is: its own config and port, the codes it raises mapped to the classes of
+      SQL (above all the transactions it asks to run again), and its way of stopping a statement on
+      the server. <code>@leyyo/newsql</code> holds what they share (<code>NewsqlBase</code>,{' '}
+      <code>NewsqlServerConfig</code>, <code>newsqlPorts</code>, <code>NewsqlQuotaError</code>);
+      there is no pool of its own.
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Database</th>
+            <th>Extends</th>
+            <th>Port</th>
+            <th>Parameters</th>
+          </tr>
+        </thead>
+        <tbody>
+          {NEWSQL_DRIVERS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{d.database}</td>
+              <td>{inline(d.extends).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{d.port}</td>
+              <td>{inline(d.params).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-retries">What each database asks to run again</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Database</th>
+            <th>
+              Codes mapped to <code>SqlDeadlockError</code>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {NEWSQL_RETRIES.map((r) => (
+            <tr>
+              <td>{r.database}</td>
+              <td>{inline(r.codes).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-keys">The server keys</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SERVER_KEYS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.key}</code>
+              </td>
+              <td>{inline(k.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Under each driver’s prefix (<code>NEWSQL_COCKROACHDB</code>, <code>NEWSQL_YUGABYTEDB</code>,{' '}
+      <code>NEWSQL_TIDB</code>, with <code>_KILL_TIMEOUT_MS</code> too), with the connection’s name
+      after it for one other than <code>main</code>. Spanner reads{' '}
+      <code>NEWSQL_SPANNER_PROJECT_ID</code> (or <code>GOOGLE_CLOUD_PROJECT</code>),{' '}
+      <code>_INSTANCE</code>, <code>_DATABASE</code>, <code>_CREDENTIALS_JSON</code> (secret),{' '}
+      <code>_IMPERSONATE_SERVICE_ACCOUNT</code> and its timeouts instead.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The classes of <code>@leyyo/sql</code>, and <code>NewsqlQuotaError</code> of{' '}
+      <code>@leyyo/newsql</code>, a <code>SqlQuotaError</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, CockroachDB, YugabyteDB, TiDB, Google Cloud Spanner, PostgreSQL, MySQL and Knex are
+    projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

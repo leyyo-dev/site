@@ -1,5 +1,5 @@
 /**
- * The providers and connections page (`/platform/providers/`), in four parts: attaching a provider
+ * The providers and connections page (`/providers/`), in four parts: attaching a provider
  * and reaching its library; required and optional connections (the Redis driver of
  * leyyo/cache-mono against an address where nothing listens), the waits and network errors every
  * driver shares, and what is refused at once; an area and a connection of your own. Each example's code is shown as it is written here and run as it is by

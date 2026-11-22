@@ -1,0 +1,102 @@
+{
+  "outputs": {
+    "email-send": [
+      {
+        "label": "send answered",
+        "code": "{\n  \"messageId\": \"memory-1\",\n  \"accepted\": [\n    \"Zofia.Wojcik@mail.example\",\n    \"kadikoy@velo.example\"\n  ]\n}"
+      },
+      {
+        "label": "what a driver gets",
+        "code": "{\n  \"from\": \"\\\"Velo\\\" <noreply@velo.example>\",\n  \"to\": [\n    \"\\\"Zofia Wójcik\\\" <Zofia.Wojcik@mail.example>\"\n  ],\n  \"cc\": [\n    \"\\\"Branch Kadıköy\\\" <kadikoy@velo.example>\"\n  ],\n  \"recipients\": [\n    \"Zofia.Wojcik@mail.example\",\n    \"kadikoy@velo.example\"\n  ],\n  \"subject\": \"Your rental is ready\",\n  \"tags\": [\n    \"rental\",\n    \"kind=ready\"\n  ]\n}"
+      }
+    ],
+    "email-checks": [
+      {
+        "label": "refused",
+        "code": "{\n  \"no recipient\": {\n    \"error\": \"EmailInvalidError\",\n    \"field\": \"to\"\n  },\n  \"a subject of two lines\": {\n    \"error\": \"EmailInvalidError\",\n    \"field\": \"subject\"\n  },\n  \"a name with a line break\": {\n    \"error\": \"EmailInvalidError\",\n    \"field\": \"to\"\n  },\n  \"a header the message sets\": {\n    \"error\": \"EmailInvalidError\",\n    \"field\": \"headers\"\n  },\n  \"no address\": {\n    \"error\": \"EmailInvalidError\",\n    \"field\": \"to\"\n  }\n}"
+      },
+      {
+        "label": "messages the connection got",
+        "code": "0"
+      }
+    ],
+    "email-templates": [
+      {
+        "label": "a template message, as a driver gets it",
+        "code": "{\n  \"template\": {\n    \"id\": \"rental-ready\",\n    \"data\": {\n      \"name\": \"Zofia\",\n      \"rental\": \"R-1001\"\n    }\n  }\n}"
+      },
+      {
+        "label": "a template with a body of its own",
+        "code": "{\n  \"error\": \"EmailInvalidError\",\n  \"field\": \"body\"\n}"
+      },
+      {
+        "label": "Brevo, an id that is not a number",
+        "code": "{\n  \"error\": \"EmailInvalidError\",\n  \"field\": \"template\"\n}"
+      },
+      {
+        "label": "calls to Brevo for it",
+        "code": "0"
+      }
+    ],
+    "email-drivers": [
+      {
+        "label": "connect calls",
+        "code": "[\n  \"GET /server\",\n  \"GET /v3/account\",\n  \"GET /v3/scopes\"\n]"
+      },
+      {
+        "label": "resend",
+        "code": "{\n  \"request\": \"POST /emails\",\n  \"body\": {\n    \"from\": \"\\\"Velo\\\" <noreply@velo.example>\",\n    \"to\": [\n      \"\\\"Zofia Wójcik\\\" <zofia@mail.example>\"\n    ],\n    \"subject\": \"Your rental is ready\",\n    \"text\": \"Rental R-1001 waits at the branch.\",\n    \"tags\": [\n      {\n        \"name\": \"rental\",\n        \"value\": \"true\"\n      }\n    ]\n  },\n  \"messageId\": \"re_8f2c\"\n}"
+      },
+      {
+        "label": "sendgrid",
+        "code": "{\n  \"request\": \"POST /v3/mail/send\",\n  \"body\": {\n    \"personalizations\": [\n      {\n        \"to\": [\n          {\n            \"email\": \"zofia@mail.example\",\n            \"name\": \"Zofia Wójcik\"\n          }\n        ]\n      }\n    ],\n    \"from\": {\n      \"email\": \"noreply@velo.example\",\n      \"name\": \"Velo\"\n    },\n    \"subject\": \"Your rental is ready\",\n    \"content\": [\n      {\n        \"type\": \"text/plain\",\n        \"value\": \"Rental R-1001 waits at the branch.\"\n      }\n    ],\n    \"categories\": [\n      \"rental\"\n    ]\n  },\n  \"messageId\": \"sg_41aa\"\n}"
+      },
+      {
+        "label": "postmark",
+        "code": "{\n  \"request\": \"POST /email\",\n  \"body\": {\n    \"From\": \"\\\"Velo\\\" <noreply@velo.example>\",\n    \"To\": \"\\\"Zofia Wójcik\\\" <zofia@mail.example>\",\n    \"Subject\": \"Your rental is ready\",\n    \"TextBody\": \"Rental R-1001 waits at the branch.\",\n    \"Tag\": \"rental\"\n  },\n  \"messageId\": \"pm-77\"\n}"
+      },
+      {
+        "label": "brevo",
+        "code": "{\n  \"request\": \"POST /v3/smtp/email\",\n  \"body\": {\n    \"sender\": {\n      \"email\": \"noreply@velo.example\",\n      \"name\": \"Velo\"\n    },\n    \"to\": [\n      {\n        \"email\": \"zofia@mail.example\",\n        \"name\": \"Zofia Wójcik\"\n      }\n    ],\n    \"subject\": \"Your rental is ready\",\n    \"textContent\": \"Rental R-1001 waits at the branch.\",\n    \"tags\": [\n      \"rental\"\n    ]\n  },\n  \"messageId\": \"<201@smtp-relay.mailin.fr>\"\n}"
+      }
+    ],
+    "email-limits": [
+      {
+        "label": "the default connection",
+        "code": "\"main\""
+      },
+      {
+        "label": "addresses",
+        "code": "{\n  \"resend\": \"https://api.resend.com\",\n  \"sendgrid\": \"https://api.sendgrid.com\",\n  \"postmark\": \"https://api.postmarkapp.com\",\n  \"brevo\": \"https://api.brevo.com\",\n  \"mailjet\": \"https://api.mailjet.com\",\n  \"mailgun\": [\n    \"https://api.mailgun.net\",\n    \"https://api.eu.mailgun.net\"\n  ],\n  \"sparkpost\": [\n    \"https://api.sparkpost.com\",\n    \"https://api.eu.sparkpost.com\"\n  ],\n  \"mailtrap\": [\n    \"https://send.api.mailtrap.io\",\n    \"https://sandbox.api.mailtrap.io\"\n  ],\n  \"alibaba\": [\n    \"https://dm.aliyuncs.com/\",\n    \"https://dm.ap-southeast-1.aliyuncs.com/\",\n    \"https://dm.eu-central-1.aliyuncs.com/\"\n  ],\n  \"tencent\": [\n    \"https://ses.tencentcloudapi.com\",\n    \"https://ses.intl.tencentcloudapi.com\"\n  ],\n  \"yandex\": {\n    \"endpoint\": \"https://postbox.cloud.yandex.net\",\n    \"region\": \"ru-central1\"\n  },\n  \"azure\": \"https://graph.microsoft.com/v1.0/\",\n  \"gmail\": \"https://gmail.googleapis.com/gmail/v1/\",\n  \"acs\": {\n    \"apiVersion\": \"2025-09-01\"\n  },\n  \"scaleway\": {\n    \"base\": \"https://api.scaleway.com\",\n    \"region\": \"fr-par\"\n  },\n  \"cloudflare\": \"https://api.cloudflare.com/client/v4/\"\n}"
+      },
+      {
+        "label": "scopes of the clouds",
+        "code": "{\n  \"azure\": \"https://graph.microsoft.com/.default\",\n  \"acs\": \"https://communication.azure.com/.default\",\n  \"gmail\": \"https://www.googleapis.com/auth/gmail.send\"\n}"
+      },
+      {
+        "label": "limits checked before the call",
+        "code": "{\n  \"azure\": {\n    \"attachments\": \"3 MB\"\n  },\n  \"acs\": {\n    \"attachments\": \"7.5 MB\",\n    \"recipients\": 50\n  },\n  \"tencent\": {\n    \"attachments\": \"4 MB\"\n  },\n  \"scaleway\": {\n    \"attachments\": \"1.5 MB\"\n  },\n  \"cloudflare\": {\n    \"attachments\": \"18 MB\",\n    \"recipients\": 50\n  }\n}"
+      }
+    ],
+    "email-errors": [
+      {
+        "label": "errors",
+        "code": "[\n  \"EmailAuthenticationError: a caller of the service gets 500 InternalError\",\n  \"EmailQuotaError: a caller of the service gets 429 leyyo.email.EmailQuotaError\",\n  \"EmailRejectedError: a caller of the service gets 422 leyyo.email.EmailRejectedError\",\n  \"EmailProviderError: a caller of the service gets 502 InternalError\",\n  \"EmailTimeoutError: a caller of the service gets 504 InternalError\"\n]"
+      }
+    ],
+    "email-operations": [
+      {
+        "label": "the application started",
+        "code": "true"
+      },
+      {
+        "label": "alerts",
+        "code": "\"EmailUnavailableError\""
+      },
+      {
+        "label": "main",
+        "code": "\"memory-1\""
+      }
+    ]
+  }
+}

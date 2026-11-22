@@ -1,0 +1,68 @@
+---
+/**
+ * The security page: what leyyo/security-mono has today (authentication schemes, claim and token
+ * checks, permissions, record policies, field rules), before the IAM of the user's own design. The
+ * examples are in `src/data/security.curated.ts`; their outputs are in
+ * `src/data/security.generated.json`, written by `npm run examples:generate security`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/security.generated.json';
+import { SECURITY_SECTIONS } from '../data/security.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Security',
+    description: `Authentication, permissions, record policies and field rules of ${line.label} services, with the output of running each example.`,
+  }}
+  headings={SECURITY_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <aside class="ly-wait">
+    <strong>Authorization grows with IAM.</strong> This page shows what the security packages do
+    today. The authorization of the Impala products (relationships, the stereotypes of security, the
+    permissions an identity provider puts into its tokens) comes with their IAM, and this page grows
+    with it.
+  </aside>
+
+  <p>
+    Security is a chain of middleware on a call, in a fixed order: who calls (
+    <code>@Authenticate</code>), what the token itself must say, the caller's permissions, then the
+    record and its fields. Each is a decorator on a route or a controller, the same on HTTP,
+    GraphQL, WebSocket, gRPC and broker messages, and each failure is its own error with its status,
+    so a front end knows what to do. A rule that needs a caller but has no
+    <code>@Authenticate</code> before it fails the start. The outputs below come from running each
+    example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  {SECURITY_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="security" />
+  ))}
+
+  <p class="ly-note">
+    NestJS, Passport and CASL are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-wait {
+    border-inline-start: 4px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    padding: 0.75rem 1rem;
+    margin-block-end: 1.5rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

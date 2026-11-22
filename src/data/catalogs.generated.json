@@ -112,6 +112,19 @@
       ]
     },
     {
+      "name": "BrokerDataVersionInvalidError",
+      "fqn": "leyyo.broker.BrokerDataVersionInvalidError",
+      "package": "@leyyo/broker",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "A message of {{topic}} on broker {{broker}} has an invalid data-version",
+      "params": [
+        "topic",
+        "broker"
+      ]
+    },
+    {
       "name": "BrokerMessageTooLargeError",
       "fqn": "leyyo.broker.BrokerMessageTooLargeError",
       "package": "@leyyo/broker",
@@ -3293,6 +3306,16 @@
       ]
     },
     {
+      "name": "ClientGoneError",
+      "fqn": "leyyo.http.ClientGoneError",
+      "package": "@leyyo/server",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The client closed the connection before the answer",
+      "params": []
+    },
+    {
       "name": "FileRangeError",
       "fqn": "leyyo.http.FileRangeError",
       "package": "@leyyo/server",
@@ -3995,6 +4018,14 @@
           "env": "BULK_CONCURRENCY",
           "type": "leyyo.core.Integer",
           "initial": "10",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "entryDeniedHeaders",
+          "env": "BULK_ENTRY_DENIED_HEADERS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[\n    'forwarded',\n    'x-forwarded-for',\n    'x-forwarded-host',\n    'x-forwarded-proto',\n    'x-real-ip',\n    'caller',\n  ]",
           "isOptional": false,
           "isSecret": false
         }
@@ -18273,9 +18304,13 @@
       "package": "@leyyo/cli",
       "values": [
         "input-dto",
+        "token-file",
+        "config-class",
+        "graphql-schema",
         "enum-registration",
         "module-file",
         "exception-file",
+        "types-file",
         "empty-module",
         "config-module",
         "validation-pipe",
@@ -18290,6 +18325,7 @@
         "middleware",
         "exception-filter",
         "graphql",
+        "pubsub",
         "data-layer",
         "custom-provider",
         "dynamic-module",
@@ -18336,11 +18372,14 @@
         "route-path",
         "serializer-options",
         "api-property-options",
+        "log-message",
+        "listener-topic",
         "error-body",
         "empty-status",
         "exception-body",
         "packages",
-        "env-keys"
+        "env-keys",
+        "pubsub-connection"
       ]
     },
     {
@@ -19215,7 +19254,6 @@
     },
     {
       "name": "Delivery",
-      "fqn": "leyyo.scheduler.Delivery",
       "package": "@leyyo/scheduler",
       "values": [
         "at-most-once",
@@ -19224,7 +19262,6 @@
     },
     {
       "name": "ErrorMode",
-      "fqn": "leyyo.scheduler.ErrorMode",
       "package": "@leyyo/scheduler",
       "values": [
         "stop",
@@ -19233,7 +19270,6 @@
     },
     {
       "name": "JobControlAction",
-      "fqn": "leyyo.scheduler.JobControlAction",
       "package": "@leyyo/scheduler",
       "values": [
         "paused",
@@ -19249,7 +19285,6 @@
     },
     {
       "name": "MisfirePolicy",
-      "fqn": "leyyo.scheduler.MisfirePolicy",
       "package": "@leyyo/scheduler",
       "values": [
         "skip",
@@ -19258,7 +19293,6 @@
     },
     {
       "name": "RunStatus",
-      "fqn": "leyyo.scheduler.RunStatus",
       "package": "@leyyo/scheduler",
       "values": [
         "running",
@@ -19275,7 +19309,6 @@
     },
     {
       "name": "RunTrigger",
-      "fqn": "leyyo.scheduler.RunTrigger",
       "package": "@leyyo/scheduler",
       "values": [
         "schedule",
@@ -19287,7 +19320,6 @@
     },
     {
       "name": "ScheduledAction",
-      "fqn": "leyyo.scheduler.ScheduledAction",
       "package": "@leyyo/scheduler",
       "values": [
         "activate",
@@ -19296,7 +19328,6 @@
     },
     {
       "name": "SkipReason",
-      "fqn": "leyyo.scheduler.SkipReason",
       "package": "@leyyo/scheduler",
       "values": [
         "overlap",
@@ -19308,7 +19339,6 @@
     },
     {
       "name": "SchedulerRunEventType",
-      "fqn": "leyyo.scheduler.http.SchedulerRunEventType",
       "package": "@leyyo/scheduler-http",
       "values": [
         "state",
@@ -19800,6 +19830,23 @@
           "name": "NodeCronProvider",
           "package": "@leyyo/scheduler-node-cron",
           "native": "NodeCron"
+        }
+      ]
+    },
+    {
+      "area": "security",
+      "base": "SecurityProvider",
+      "package": "@leyyo/security",
+      "providers": [
+        {
+          "name": "PlainSecurityProvider",
+          "package": "@leyyo/security",
+          "native": "undefined"
+        },
+        {
+          "name": "JwtSecurityProvider",
+          "package": "@leyyo/security-jwt",
+          "native": "typeof jose"
         }
       ]
     },

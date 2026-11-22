@@ -1,5 +1,5 @@
 /**
- * The ORM adapters page (`/data/orm/`), in four parts: keep the ORM a project has, columns from
+ * The ORM adapters page (`/orm/`), in four parts: keep the ORM a project has, columns from
  * `@Field`, Drizzle's typed schema on a shared connection; Sequelize, pairs and search, errors as
  * the classes of SQL, Prisma, MikroORM and Mongoose, the lifecycle, health and metrics, moving to
  * Leyyo's own data layer; what an adapter is made of. The examples run TypeORM, Sequelize and

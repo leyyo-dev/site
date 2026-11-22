@@ -1,5 +1,5 @@
 /**
- * The lazy loading page (`/platform/lazy-loading/`): units of code loaded on demand, known by the
+ * The lazy loading page (`/lazy-loading/`): units of code loaded on demand, known by the
  * FQNs of what they hold before anything is loaded, with their dependencies, their providers and
  * the hooks of their classes. Each example's code is shown as it is written here and run as it is
  * by `npm run examples:generate lazy` (`commands/examples.cjs`); its outputs go into

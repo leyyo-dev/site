@@ -21,11 +21,11 @@
   },
   "cli#5": {
     "source": "cli-mono/workspaces/base/test/convert.test.ts",
-    "code": "leyyo convert nest (dry run, nothing written): 36 new item(s), 19 open; 13 file(s) change\nFQN prefix: velo.rentals\nmoved: src/rentals/bike-taken.exception.ts -> src/rentals/bike-taken.error.ts\ndeleted: src/app.module.ts (its content moved to the entry point)\nNext: grep -rn \"leyyo-convert\" . ; leyyo doctor checks the markers; leyyo convert clear removes the notes once the work is done."
+    "code": "leyyo convert nest (dry run, nothing written): 37 new item(s), 17 open; 17 file(s) change\nFQN prefix: velo.rentals\nmoved: src/rentals/bike-taken.exception.ts -> src/rentals/bike-taken.error.ts\ndeleted: src/app.module.ts (its content moved to the entry point)\nNext: grep -rn \"leyyo-convert\" . ; leyyo doctor checks the markers; leyyo convert clear removes the notes once the work is done."
   },
   "cli#6": {
     "source": "cli-mono/workspaces/base/test/convert.test.ts",
-    "code": "- Open: 19 (manual 10, review 3, contract 2, config 2, unsupported 1, unknown 1)\n- Notes: 17 (replaced 7, new 4, moved 2, redundant 4)\n- Closed: 0"
+    "code": "- Open: 17 (manual 8, review 3, contract 2, config 2, unsupported 1, unknown 1)\n- Notes: 20 (replaced 7, new 7, moved 2, redundant 4)\n- Closed: 0"
   },
   "common#1": {
     "source": "common-mono/workspaces/core/test/di.test.ts",
@@ -97,7 +97,7 @@
   },
   "entity#10": {
     "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
-    "code": "@Get('/repair-tickets')\n@AuthorizeQuery('see')\nlist() {\n  return this.tickets.list();\n}"
+    "code": "@Get('/repair-tickets')\n@AuthorizeQuery('see')\n@Output(HttpList.type(RepairTicket))\nlist() {\n  return this.tickets.list();\n}"
   },
   "entity#11": {
     "source": "entity-mono/workspaces/base/test/encrypted.test.ts",
@@ -133,7 +133,7 @@
   },
   "entity#9": {
     "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
-    "code": "securityEntity.install();\nrecordAccess.useSubject(() => iam.subject()); // the caller's branches, from your IAM"
+    "code": "securityEntity.install();\nWorkshopSecurityProvider.create().security({ schemes: { jwt } }).attach();"
   },
   "graphql#1": {
     "source": "graphql-mono/workspaces/base/test/schema-builder.test.ts",
@@ -185,7 +185,7 @@
   },
   "server#3": {
     "source": "server-mono/workspaces/base/test/http.test.ts",
-    "code": "@Controller({ path: '/reports' })\nexport class ReportController {\n  @Get()\n  @Timeout(3_000)\n  report(): Promise<{ rides: number }> {\n    return reportService.build();\n  }\n}"
+    "code": "@Controller({ path: '/reports' })\nexport class ReportController {\n  @Get()\n  @Timeout(3_000)\n  @Output('unknown')\n  report(): Promise<{ rides: number }> {\n    return reportService.build();\n  }\n}"
   },
   "test#1": {
     "source": "test-mono/workspaces/velo/test/velo.test.ts",

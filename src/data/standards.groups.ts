@@ -1,0 +1,182 @@
+/**
+ * The groups of the standards page (`/standards/`): every row of
+ * leyyo/common-mono's `docs/standards.md` belongs to exactly one group, by its rule as the
+ * catalog writes it. `commands/standards.cjs` fails when a row has no group or a group names a
+ * rule the catalog lacks.
+ *
+ * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
+ */
+
+export interface StandardsGroup {
+  readonly id: string;
+  readonly label: string;
+  /** One sentence above the table; `code` in backticks. */
+  readonly about: string;
+  readonly rules: readonly string[];
+}
+
+export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
+  {
+    id: 'http',
+    label: 'HTTP and the web',
+    about:
+      'How calls are read and answered: semantics, URIs, headers, cookies, origins, streams and sockets.',
+    rules: [
+      'RFC 9110',
+      'RFC 9113',
+      'RFC 3986',
+      'RFC 3987',
+      'RFC 8259',
+      'RFC 6648',
+      'RFC 6265',
+      'RFC 6266',
+      'RFC 6454',
+      'RFC 7239',
+      'RFC 8941',
+      'RFC 9457',
+      'RFC 6455',
+      'Fetch Standard (CORS)',
+      'HTML Living Standard (Server-Sent Events)',
+      'W3C Content Security Policy',
+    ],
+  },
+  {
+    id: 'api',
+    label: 'APIs and their documents',
+    about:
+      'The contracts a service offers and the documents made of them: OpenAPI, AsyncAPI, GraphQL, gRPC.',
+    rules: [
+      'OpenAPI 3.1',
+      'AsyncAPI 3.0',
+      'JSON Schema 2020-12',
+      'GraphQL (October 2021)',
+      'GraphQL over HTTP',
+      'GraphQL over WebSocket',
+      'Apollo Federation 2',
+      'gRPC over HTTP/2',
+      'gRPC Status Codes',
+      'gRPC-Web',
+      'Protocol Buffers (proto3)',
+      'RFC 2606',
+      'RFC 5737',
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Identity, tokens and signatures',
+    about:
+      'Who calls and what they may do: OAuth 2.0 and OpenID Connect, JWTs and their bindings, signed requests and links.',
+    rules: [
+      'OpenID Connect Core',
+      'OpenID Connect Discovery',
+      'RFC 6749',
+      'RFC 6750',
+      'RFC 7515',
+      'RFC 7517',
+      'RFC 7518',
+      'RFC 7519',
+      'RFC 7617',
+      'RFC 8176',
+      'RFC 8414',
+      'RFC 8693',
+      'RFC 8705',
+      'RFC 9068',
+      'RFC 9396',
+      'RFC 9449',
+      'RFC 9470',
+      'RFC 2104',
+      'RFC 8032',
+      'RFC 8017',
+      'AWS Signature Version 4',
+    ],
+  },
+  {
+    id: 'crypto',
+    label: 'Cryptography, encodings and text',
+    about: 'Hashes, encryption and key derivation, the encodings of bytes, ids, numbers and text.',
+    rules: [
+      'FIPS 180-4',
+      'NIST SP 800-38D',
+      'RFC 5869',
+      'RFC 4648',
+      "Crockford's Base32",
+      'RFC 9562',
+      'RFC 2397',
+      'IEEE 754',
+      'Unicode',
+      'PCRE',
+      'XML 1.0 (Fifth Edition)',
+    ],
+  },
+  {
+    id: 'locale',
+    label: 'Dates, languages, places and money',
+    about: 'Times in UTC, time zones, language tags and their lookup, countries and currencies.',
+    rules: [
+      'ISO 8601',
+      'IANA Time Zone Database',
+      'BCP 47',
+      'RFC 4647',
+      'Unicode TR35 (CLDR)',
+      'ISO 639-1',
+      'ISO 3166-1',
+      'ISO 4217',
+    ],
+  },
+  {
+    id: 'identifiers',
+    label: 'Identifiers the rules check',
+    about:
+      'The forms the validators and formats know: phone numbers, e-mail addresses, IBANs, codes, versions.',
+    rules: [
+      'ITU-T E.164',
+      'RFC 5321',
+      'ISO 13616',
+      'ISO 9362',
+      'ISO 3901',
+      'RFC 1123',
+      'RFC 2045',
+      'Semantic Versioning 2.0',
+    ],
+  },
+  {
+    id: 'messaging',
+    label: 'Messaging, mail, SMS and remote systems',
+    about:
+      'The protocols of brokers, mail and SMS, and of the legacy systems the platform reaches.',
+    rules: [
+      'AMQP 0-9-1',
+      'MQTT 3.1.1 / 5.0',
+      'RFC 5322',
+      'RFC 2047',
+      'RFC 6532',
+      '3GPP TS 23.038',
+      '3GPP TS 23.040',
+      'RFC 5530',
+      'RFC 9051',
+      'RFC 4511',
+      'POSIX (IEEE 1003.1)',
+    ],
+  },
+  {
+    id: 'observability',
+    label: 'Observability',
+    about: 'Traces, metrics and log lines in the forms the tools of the field read.',
+    rules: [
+      'OpenTelemetry Specification',
+      'OpenTelemetry Semantic Conventions',
+      'OTLP',
+      'W3C Trace Context',
+      'W3C Baggage',
+      'Prometheus exposition format',
+      'Elastic Common Schema 8.11',
+    ],
+  },
+  {
+    id: 'compliance',
+    label: 'Privacy, payments and compliance',
+    about:
+      'The regulations and industry rules the platform keeps out of the way of: personal data and card payments.',
+    rules: ['GDPR', 'PCI DSS 4.0.1', 'PSD2 SCA', 'EMV 3-D Secure'],
+  },
+];

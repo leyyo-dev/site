@@ -1,0 +1,173 @@
+---
+/**
+ * The server and remote together page, in four parts: what it is (the packages of one contract,
+ * what crosses and how it arrives), getting started (one contract at both ends), in production
+ * (versions, time limits, where the contract lives) and extending (a stream of events). The
+ * examples are in `src/data/together.curated.ts`; their outputs are in
+ * `src/data/together.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/together.generated.json';
+import { TOGETHER_SECTIONS } from '../data/together.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The three places of one contract. */
+const PLACES = [
+  {
+    title: 'The types package',
+    name: '`@velo/rentals-types`',
+    text: 'the contract (`@HttpApi`), its DTOs, errors and literals; no code that runs',
+  },
+  {
+    title: 'The service',
+    name: '`self.controller`',
+    text: '`@Controller() class RentalController extends RentalApi`: writes the bodies',
+  },
+  {
+    title: 'A caller',
+    name: '`remote.client`',
+    text: '`@Remote(...) class RentalsRemote extends RentalApi {}`: writes nothing',
+  },
+];
+
+/** What crosses between the two ends, and how it arrives. */
+const CROSSES = [
+  {
+    sent: 'The `@Output` of the route',
+    arrives: 'an instance of the same class, every field cast (a `Date` is a `Date` again)',
+  },
+  {
+    sent: 'An error of the contract (`BikeTakenError`)',
+    arrives: 'the same class with its params, known through the types package',
+  },
+  { sent: 'An error of the platform (`NotFoundError`)', arrives: 'the same class' },
+  {
+    sent: 'An input the service refuses (422)',
+    arrives: '`ValidationError` with the path of each item',
+  },
+  {
+    sent: 'An error class the caller does not know',
+    arrives: 'the class of its status (`ConflictError` for a 409)',
+  },
+  {
+    sent: 'No answer in time, no server',
+    arrives: '`HttpClientTimeoutError` (504), `HttpClientNetworkError` (502) of the caller',
+  },
+  {
+    sent: 'A version (`@Version(2)`)',
+    arrives:
+      'named in `Accept` and `Content-Type` by the remote; served by the method of that version',
+  },
+  {
+    sent: 'The call itself',
+    arrives: 'its correlation id, its token and the propagated context fields, added by the remote',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Server and remote together',
+    description: `One ${line.label} contract served by a controller and called by a remote: the same DTOs and errors at both ends, versions, time limits, where the contract lives, and a stream of events.`,
+  }}
+  headings={partHeadings(TOGETHER_SECTIONS)}
+>
+  <p>
+    The <a href="/http-server/">server</a> and the <a href="/remote-client/">remote client</a> are
+    two ends of one contract. The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>; the test kit sends the remote to the application's own
+    in-memory server.
+  </p>
+
+  <PartedSections sections={TOGETHER_SECTIONS} outputs={outputs} page="together">
+    <p>
+      A route is written once, as a method of a contract class: its path, its input, its output and
+      its errors. The service extends the contract and writes the bodies; a caller extends the same
+      contract and writes nothing, and its calls are requests. There is no client to generate and no
+      second description to keep in step: <code>self.controller</code> and
+      <code>remote.client</code> are the same class seen from both ends.
+    </p>
+
+    <h3 id="three-places">Three places, one contract</h3>
+    <ol class="ly-places">
+      {PLACES.map((p) => (
+        <li>
+          <strong>{p.title}</strong>
+          <span class="ly-place-name">
+            {inline(p.name).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+          </span>
+          <span>{inline(p.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="what-crosses">What crosses, and how it arrives</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>The service sends</th>
+            <th>The caller gets</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CROSSES.map((c) => (
+            <tr>
+              <td>{inline(c.sent).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(c.arrives).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-places li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+  }
+  .ly-places strong {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

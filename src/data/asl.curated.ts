@@ -1,5 +1,5 @@
 /**
- * The call context page (`/platform/call-context/`): how a context starts, its typed fields and
+ * The call context page (`/call-context/`): how a context starts, its typed fields and
  * their rules, how it follows the call through `await` and timers, and how it crosses to another
  * service. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate asl` (`commands/examples.cjs`); its outputs (the `out(...)` calls and

@@ -1,5 +1,5 @@
 /**
- * The health, metrics and traces page (`/observability/health-metrics-traces/`), in four parts: the probes and the readiness
+ * The health, metrics and traces page (`/health-metrics-traces/`), in four parts: the probes and the readiness
  * report of `@leyyo/app-infra`, a metric of your own on its Prometheus endpoint, and the spans of
  * `@leyyo/app-otel` (in memory here, instead of the OTLP exporter). Each example's code is shown
  * as it is written here and run as it is by `npm run examples:generate observability`

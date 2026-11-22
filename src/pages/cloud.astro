@@ -1,0 +1,89 @@
+---
+/**
+ * The cloud credentials page, in four parts: what it is (one set of fields per cloud), getting
+ * started (the fields, AWS providers and signatures, Azure credentials and tokens, Google auth and
+ * tokens), in production (the mistakes caught at start, the drivers that use them) and the guru
+ * part (why a repository of its own). The examples are in `src/data/cloud.curated.ts`; their
+ * outputs are in `src/data/cloud.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/cloud.generated.json';
+import { CLOUD_SECTIONS, CLOUD_TYPES } from '../data/cloud.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Cloud credentials',
+    description: `How every ${line.label} driver of AWS, Azure and Google Cloud takes its credentials the same way: one set of config fields per cloud, the cloud's default chain without them, roles and impersonation, SigV4 signing of plain HTTP calls, tokens kept and shared, and setups that cannot work refused at start.`,
+  }}
+  headings={partHeadings(CLOUD_SECTIONS)}
+>
+  <p>
+    The examples run the three packages offline: static keys, stub credentials, no call to a cloud
+    (nothing to install). The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={CLOUD_SECTIONS} outputs={outputs} page="cloud">
+    <p>
+      <code>@leyyo/cloud-aws</code>, <code>@leyyo/cloud-azure</code> and{' '}
+      <code>@leyyo/cloud-gcp</code>
+      hold where the credentials of a cloud come from, once for every driver of it: the config
+      fields a driver extends, the resolver that turns them into what the cloud’s SDK takes, and the
+      tokens and signatures of plain HTTP calls. They are not providers: they hold no connection.
+    </p>
+    <h3 id="the-types">The types</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CLOUD_TYPES.map((t) => (
+            <tr>
+              <td>
+                <code>{t.name}</code>
+              </td>
+              <td>{inline(t.is).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    AWS, Azure, Entra ID and Google Cloud are trademarks of their owners; leyyo is not affiliated
+    with them. NestJS is a project of its own authors.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

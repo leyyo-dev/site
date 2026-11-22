@@ -1,0 +1,138 @@
+---
+/**
+ * The types page, in four parts: what it is (the syntax of a type expression and where its names
+ * come from), getting started (a type as TypeScript writes it), in production (generic DTOs,
+ * unions of DTOs, the names a type may use) and extending (a type of your own). The examples are
+ * in `src/data/types.curated.ts`; their outputs are in `src/data/types.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/types.generated.json';
+import { TYPES_SECTIONS } from '../data/types.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The syntax of a type expression. */
+const SYNTAX = [
+  { form: '`leyyo.core.Integer`, `date`, `boolean`', means: 'a named type: built in, or an FQN' },
+  { form: "`'city' | 'cargo'`", means: 'a union; literals are types too' },
+  { form: '`string | undefined`', means: 'an optional field; `| null` takes `null`' },
+  {
+    form: '`List<T>`, `T[]`, `Set<T>`',
+    means: 'a collection; every item checked at its path (`$.lines[2]`)',
+  },
+  { form: '`Map<K, V>`, `Record<K, V>`', means: 'keys and values; an object becomes a `Map`' },
+  { form: '`[leyyo.core.Integer, leyyo.core.Integer]`', means: 'a tuple of fixed places' },
+  {
+    form: '`velo.shop.CityBike | velo.shop.CargoBike`',
+    means: 'a union of DTOs, told apart by their fields',
+  },
+  { form: '`T`, `PageDto<BikeDto>`', means: 'a type parameter of a generic DTO, and its use' },
+];
+
+/** Where the names come from. */
+const NAMES = [
+  {
+    from: 'The core',
+    names:
+      'the built-in names (`string`, `number`, `date`, `List`, `Map`, ...) and `leyyo.core.*` (`PlainText`, `Integer`, `Email`, ...)',
+  },
+  {
+    from: 'Packages',
+    names: 'their types by FQN: `leyyo.http.HttpFile`, the formats of `@leyyo/rule-types`',
+  },
+  { from: 'Literals and enums', names: 'every `defineLiteral` and `defineEnum` by its FQN' },
+  { from: 'DTOs', names: 'a class by its FQN (`@Fqn`), or the class itself in `@Field(Cls)`' },
+  { from: 'Your own', names: '`defineType({ name, apply, mask, properties })`' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Types',
+    description: `The types of ${line.label} at run time: type expressions as TypeScript writes them, generic DTOs, unions of DTOs, the names a type may use, and a type of your own with its mask and schema.`,
+  }}
+  headings={partHeadings(TYPES_SECTIONS)}
+>
+  <p>
+    TypeScript's types are gone when the code runs; leyyo keeps the ones a field says. The outputs
+    come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={TYPES_SECTIONS} outputs={outputs} page="types">
+    <p>
+      A field says its type once, in TypeScript's own syntax, and leyyo checks and casts input
+      against it while the code runs: JSON has no integers, dates, maps or tuples, so a value is
+      turned into what the type says or refused at its path. The same type gives the OpenAPI
+      document, the GraphQL schema, the masking of a log line and the client of another service, so
+      it is written once and never drifts.
+    </p>
+
+    <h3 id="the-syntax">The syntax</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Written</th>
+            <th>Means</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SYNTAX.map((x) => (
+            <tr>
+              <td>{inline(x.form).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+              <td>{inline(x.means).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-names">Where the names come from</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {NAMES.map((n) => (
+            <tr>
+              <td>
+                <strong>{n.from}</strong>
+              </td>
+              <td>{inline(n.names).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, class-validator, class-transformer and zod are projects of their own authors; leyyo is
+    not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

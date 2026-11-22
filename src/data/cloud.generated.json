@@ -1,0 +1,62 @@
+{
+  "outputs": {
+    "cloud-fields": [
+      {
+        "label": "read",
+        "code": "{\n  \"region\": \"eu-central-1\",\n  \"profile\": \"velo-dev\",\n  \"roleArn\": \"arn:aws:iam::123456789012:role/jobs\"\n}"
+      },
+      {
+        "label": "has a source of its own",
+        "code": "true"
+      }
+    ],
+    "cloud-aws": [
+      {
+        "label": "the keys answered",
+        "code": "{\n  \"accessKeyId\": \"AKIAEXAMPLEVELO00001\",\n  \"hasSecret\": true\n}"
+      },
+      {
+        "label": "for an SDK client without a source",
+        "code": "null"
+      },
+      {
+        "label": "signed",
+        "code": "{\n  \"authorization\": \"AWS4-HMAC-SHA256 Credential=AKIAEXAMPLEVELO00001/<date>/eu-central-1/neptune-db/aws4_request, SignedHeaders=host;x-amz-date, Signature=…\",\n  \"headers\": [\n    \"Authorization\",\n    \"X-Amz-Date\"\n  ]\n}"
+      }
+    ],
+    "cloud-azure": [
+      {
+        "label": "a TokenCredential, its library loaded on the first token",
+        "code": "\"function\""
+      },
+      {
+        "label": "the sources",
+        "code": "{\n  \"secret\": true,\n  \"none\": false\n}"
+      },
+      {
+        "label": "tokens",
+        "code": "{\n  \"distinct\": [\n    \"eyJ.token-1\"\n  ],\n  \"askedEntraId\": 1\n}"
+      }
+    ],
+    "cloud-gcp": [
+      {
+        "label": "two calls",
+        "code": "[\n  \"ya29.token-1\",\n  \"ya29.token-2\"\n]"
+      },
+      {
+        "label": "no token",
+        "code": "\"leyyo.cloud.gcp.no-token\""
+      },
+      {
+        "label": "a JSON of its own counts as a source",
+        "code": "{\n  \"withJson\": true,\n  \"adc\": false\n}"
+      }
+    ],
+    "cloud-mistakes": [
+      {
+        "label": "refused",
+        "code": "{\n  \"AWS: half a key pair\": \"leyyo.cloud.aws.partial-credentials\",\n  \"AWS: keys and a profile\": \"leyyo.cloud.aws.conflicting-credentials\",\n  \"AWS: an external id without a role\": \"leyyo.cloud.aws.missing-role\",\n  \"Azure: a secret and a managed identity\": \"leyyo.cloud.azure.conflicting-credentials\",\n  \"Azure: a secret without a tenant\": \"leyyo.cloud.azure.partial-credentials\",\n  \"Google: a JSON that is no object\": \"leyyo.cloud.gcp.invalid-credentials\",\n  \"Google: a subject with impersonation\": \"leyyo.cloud.gcp.subject-with-impersonation\"\n}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "outputs": {
+    "texts-files": [
+      {
+        "label": "en",
+        "code": "\"Cargo bike\""
+      },
+      {
+        "label": "tr-TR",
+        "code": "\"Yük bisikleti\""
+      },
+      {
+        "label": "tr, not translated yet",
+        "code": "null"
+      },
+      {
+        "label": "de, no file",
+        "code": "null"
+      }
+    ],
+    "texts-stereotypes": [
+      {
+        "label": "a value of a literal",
+        "code": "\"Parked\""
+      },
+      {
+        "label": "its hint",
+        "code": "\"Locked at a station, free to rent\""
+      },
+      {
+        "label": "a hint nobody wrote",
+        "code": "\"(none: no fallback to the label)\""
+      },
+      {
+        "label": "a field and the meta of an entity",
+        "code": "[\n  \"Station\",\n  \"Bikes\"\n]"
+      },
+      {
+        "label": "an error with its params",
+        "code": "\"Bike b-17 is locked by r-41\""
+      }
+    ],
+    "texts-errors": [
+      {
+        "label": "answers",
+        "code": "{\n  \"tr-TR\": \"b-17 başka bir kiralamada\",\n  \"en-GB\": \"Bike b-17 is in another rental\"\n}"
+      }
+    ],
+    "texts-layers": [
+      {
+        "label": "the package",
+        "code": "[\n  \"Full\",\n  \"Closed\",\n  \"Open\"\n]"
+      },
+      {
+        "label": "the application over it",
+        "code": "[\n  \"No free dock\",\n  \"Closed\",\n  \"Open\"\n]"
+      },
+      {
+        "label": "a text server over both",
+        "code": "[\n  \"No free dock\",\n  \"Closed for the night\",\n  \"Open\"\n]"
+      },
+      {
+        "label": "a change while running",
+        "code": "[\n  \"No free dock\",\n  \"Closed for the night\",\n  \"Open, docks free\"\n]"
+      }
+    ],
+    "texts-entries": [
+      {
+        "label": "languages with files",
+        "code": "[\n  \"en\",\n  \"tr\"\n]"
+      },
+      {
+        "label": "entries in Turkish",
+        "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\"\n}"
+      },
+      {
+        "label": "with a chain ending in English",
+        "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\",\n  \"large\": \"Large\"\n}"
+      }
+    ],
+    "texts-checks": [
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"<package>/assets/i18n/en.json: velo.sizes.Size.large is not a text\"\n}"
+      },
+      {
+        "label": "after the fix",
+        "code": "\"Large\""
+      }
+    ],
+    "texts-fallback": [
+      {
+        "label": "without a chain",
+        "code": "[\n  \"Depósito\",\n  \"Taxa\",\n  \"Avaria\"\n]"
+      },
+      {
+        "label": "with the chain",
+        "code": "[\n  \"Caução\",\n  \"Taxa\",\n  \"Avaria\"\n]"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * The columnar database page (`/data/columnar/`), in four parts: a connection, statements and
+ * The columnar database page (`/columnar/`), in four parts: a connection, statements and
  * bulk loads, files queried in place, parameters and wide integers; the checks of a load, a
  * connection injected into a report service, time limits, records for leases, the errors, the
  * dialects and the drivers, migrations, health and hooks; a driver of your own. The examples run

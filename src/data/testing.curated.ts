@@ -1,5 +1,5 @@
 /**
- * The testing page (`/testing/test-kit/`), in four parts: the test kit of leyyo/test-mono (an application for a
+ * The testing page (`/test-kit/`), in four parts: the test kit of leyyo/test-mono (an application for a
  * test, a provider replaced, endpoints called through the whole pipeline with or without HTTP,
  * failures checked by their class), model factories, and the Velo dictionary every sample draws
  * from. Each example's code is shown as it is written here and run as it is by
@@ -145,7 +145,7 @@ out('saved through persist', saved.map((r) => \`\${r.id} \${r.status}\`));`,
           'The fee comes from settings, the tenant from the context; the service logs every fee it charges, with a card number that must never be written.',
         kind: 'run',
         logs: false,
-        code: `import { defineAslRules, Field, Input, logger, Settings, settings } from '@leyyo/core';
+        code: `import { defineAslRules, Field, Input, logger, Output, Settings, settings } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -160,12 +160,16 @@ const shopCtx = defineAslRules<{ tenantId: string }>('velo.shop.FeeCtx', { tenan
 class LateDto {
   @Field('leyyo.core.Integer') minutes!: number;
 }
+class FeeView {
+  @Field('leyyo.core.Integer') fee!: number;
+}
 @Controller({ path: '/fees' })
 @Public()
 class FeeController {
   @Post('/late')
   @Input(LateDto)
-  charge(input: LateDto) {
+  @Output(FeeView)
+  charge(input: LateDto): FeeView {
     const fee = input.minutes > 15 ? settings.get(FeeSettings).lateFeeEur : 0;
     logger.named('velo.shop.FeeService').info('late fee', { tenant: shopCtx.tenantId, fee, card: '4111 1111 1111 1111' });
     return { fee };
@@ -265,7 +269,7 @@ out('some of the resets of this process', { count: testResets.names.length, firs
     level: 'expert',
     label: 'A test file, as the platform writes them',
     summary:
-      "Tests run on Vitest, but the kit is not tied to it: `testKit` and its assertions throw the `AssertionError` of `node:assert`, so they work under any runner. `@leyyo/test/vitest` adds what Vitest makes easy: `useTestApp` starts the application before the file (or before every test with `per: 'test'`) and stops it after, `mockOf(Class)` makes every method a `vi.fn()`. The tests of the platform are numbered (`[1.1.1]`), use `test` and `node:assert`, never `it` or `expect`, and assert errors by their class.",
+      "Tests run on Vitest, but the kit is not tied to it: `testKit` and its assertions throw the `AssertionError` of `node:assert`, so they work under any runner. `@leyyo/test/vitest` adds what Vitest makes easy: `useTestApp` starts the application before the file (or before every test with `per: 'test'`) and stops it after, `mockOf(Class)` makes every method a `vi.fn()`. The tests of the platform start with their id (`[orders-t12]`: the project and a number that never changes; a `describe` carries none), use `test` and `node:assert`, never `it` or `expect`, and assert errors by their class.",
     examples: [
       {
         id: 'testing-vitest',
@@ -274,20 +278,20 @@ out('some of the resets of this process', { count: testResets.names.length, firs
         kind: 'code',
         source: 'test-mono/workspaces/base/README.md',
         result:
-          '[1.1] orders › [1.1.1] a missing order is a 404 › passed; the application started once for the file and stopped after it, every state reset',
+          'orders › [orders-t12] a missing order is a 404 › passed; the application started once for the file and stopped after it, every state reset',
         code: `import { describe, test } from 'vitest';
 import { NotFoundError } from '@leyyo/core';
 import { testKit } from '@leyyo/test';
 import { vitestKit } from '@leyyo/test/vitest';
 
-describe('[1.1] orders', () => {
+describe('orders', () => {
   const repo = vitestKit.mockOf(OrderRepo);
   const app = vitestKit.useTestApp({
     config: { ORDERS_CURRENCY: 'TRY' },
     overrides: [{ key: OrderRepo, provider: { useValue: repo } }],
   });
 
-  test('[1.1.1] a missing order is a 404', async () => {
+  test('[orders-t12] a missing order is a 404', async () => {
     repo.find.mockReturnValue(undefined);
     const result = await app().call(OrderController, 'get', { id: 'x' });
     testKit.assertFailure(result, NotFoundError, { entity: 'order' });

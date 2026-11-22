@@ -1,5 +1,5 @@
 /**
- * The wide-column page (`/data/widecolumn/`), in four parts: a connection, tables, rows and cells,
+ * The wide-column page (`/widecolumn/`), in four parts: a connection, tables, rows and cells,
  * row keys that make the reads, families and columns; conditional writes, the checks of a call,
  * scans and their limit, a connection injected into a service, the errors, Cassandra and its own
  * tables, the drivers and migrations, health and hooks; a driver of your own. The examples run on

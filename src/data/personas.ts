@@ -29,7 +29,7 @@ export const PERSONAS: readonly Persona[] = [
     pitch: 'Start with one service and the CLI; the cards show what you will not have to write.',
     tags: ['short-code', 'modernity'],
     links: [
-      { label: 'Getting started', href: '/guides/getting-started/' },
+      { label: 'Getting started', href: '/getting-started/' },
       { label: 'Side by side with NestJS', href: '/vs-nestjs/' },
     ],
   },
@@ -59,6 +59,6 @@ export const PERSONAS: readonly Persona[] = [
     hint: 'Providers, rules, decorators',
     pitch: 'Standard decorators, a registry you can query, and types found by name.',
     tags: ['modernity'],
-    links: [{ label: 'Getting started', href: '/guides/getting-started/' }],
+    links: [{ label: 'Getting started', href: '/getting-started/' }],
   },
 ];

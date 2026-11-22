@@ -1,5 +1,5 @@
 /**
- * The cache page (`/data/cache/`), in four parts: a connection and its keys, cache-aside with its
+ * The cache page (`/cache/`), in four parts: a connection and its keys, cache-aside with its
  * entries of "not found", `@Cacheable` on service methods; revisions that keep an old value out,
  * secondary keys, one load per key, the errors and an optional cache, named connections and the
  * topology of Redis; sets, references and links for an index of your own, and a driver of your

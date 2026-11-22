@@ -1,0 +1,29 @@
+{
+  "comment": "Names commands/coverage.cjs does not count as missing: each pattern with the reason it needs no words of its own. Keep them narrow: a pattern per area, never one that hides a feature.",
+  "patterns": [
+    {
+      "pattern": "^Email[A-Z][A-Za-z]*(Setup|Options|Native)$",
+      "reason": "the setup, options and native client type of each e-mail driver, named by the pattern the e-mail page's types table gives (EmailSmtpSetup, ...); their options are in each driver's README"
+    },
+    {
+      "pattern": "^Email(BaseLeyyo|SetupLeyyo|BaseClass|Factory|Metrics)$",
+      "reason": "internal types of the e-mail base: the $leyyo face of a connection and a setup, the class and factory types of the pool, the interface of emailMetrics"
+    },
+    {
+      "pattern": "^Sms[A-Z][A-Za-z]*(Setup|Options|Native)$",
+      "reason": "the setup, options and native client type of each SMS driver, named by the pattern of the SMS page's types table; their options are in each driver's README"
+    },
+    {
+      "pattern": "^Sms(BaseLeyyo|SetupLeyyo|BaseClass|Factory|Metrics)$",
+      "reason": "internal types of the SMS base, as for e-mail"
+    },
+    {
+      "pattern": "^Payment[A-Z][A-Za-z]*(Setup|Options|Native)$",
+      "reason": "the setup, options and native client type of each payment driver, named by the pattern of the payments page's types table; their options are in each driver's README"
+    },
+    {
+      "pattern": "^Payment(BaseLeyyo|SetupLeyyo|BaseClass|Factory)$",
+      "reason": "internal types of the payment base, as for e-mail"
+    }
+  ]
+}

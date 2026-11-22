@@ -1,0 +1,52 @@
+---
+/**
+ * The dependency injection page: classes and their dependencies without modules, typed keys,
+ * the lifetimes of an instance, cycles and the mistakes the start finds. The examples are in
+ * `src/data/di.curated.ts`; their outputs are in `src/data/di.generated.json`, written by
+ * `npm run examples:generate di` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/di.generated.json';
+import { DI_SECTIONS } from '../data/di.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Dependency injection',
+    description: `How ${line.label} injects dependencies: no modules, typed keys, instances per process or per call, cycles, and a start that refuses a missing provider, with the output of running each example.`,
+  }}
+  headings={DI_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    The container of <code>@leyyo/core</code> builds the classes of a service and gives each what it
+    needs. It runs on the decorators of the language (TC39), so it needs no compiler flag and no
+    <code>reflect-metadata</code>; a class is found by being imported, never by being listed in a
+    module. The same container serves HTTP, messages, jobs and the command line, and a test replaces
+    any of its keys. The outputs below come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  {DI_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="di" />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

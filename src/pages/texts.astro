@@ -1,0 +1,61 @@
+---
+/**
+ * The texts page, in four parts: what it is (texts keyed by FQN), getting started (the text files
+ * of a package, what has texts, errors in the language of the call), in production (layers, every
+ * text of a root, checks) and the guru part (the fallback chain). The examples are in
+ * `src/data/texts.curated.ts`; their outputs are in `src/data/texts.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { lineTool } from '../data/versions';
+import generated from '../data/texts.generated.json';
+import { TEXTS_SECTIONS } from '../data/texts.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Texts by FQN',
+    description: `How ${line.label} keeps every text a person reads out of the code: texts in files per language, named by the FQN of the error, literal or entity they belong to, layered over by the application, a text server and changes while running, and checked before they are missed.`,
+  }}
+  headings={partHeadings(TEXTS_SECTIONS)}
+>
+  <p>
+    The examples write the text files of a small package into a temporary folder and read them with
+    <code>@leyyo/common-i18n</code> (nothing to install). The outputs come from running each example
+    against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={TEXTS_SECTIONS} outputs={outputs} page="texts">
+    <p>
+      A text belongs to something: an error, a value of a literal, a field of an entity. So it is
+      found by the FQN of that thing and a key, in the language of the call, from files every
+      package ships and every application can override. <code>@leyyo/common-i18n</code> reads them;
+      the editor and{' '}
+      <a href="/cli-doctor/">
+        <code>leyyo doctor</code>
+      </a>{' '}
+      tell when one is missing, and the text server of leyyo/i18n-mono changes them while services
+      run.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and nestjs-i18n are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -21,5 +21,5 @@ export const COMMAND: CliCommand = {
       commands: ['leyyo caches'],
     },
   ],
-  related: ['status'],
+  related: ['clear-dist'],
 };

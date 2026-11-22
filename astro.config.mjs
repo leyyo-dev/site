@@ -6,9 +6,9 @@ import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 
 export default defineConfig({
   site: 'https://leyyo.net',
-  // Pages that moved keep their old addresses as redirects: the lifecycle stages joined the
-  // lifecycle page, and the pages of the groups moved under them (src/data/groups.ts).
-  redirects: { '/platform/lifecycle-stages/': '/platform/lifecycle/', ...MOVED },
+  // Pages that moved keep their old addresses as redirects (src/data/groups.ts): every page has a
+  // one-segment address, so the sidebar can regroup pages without changing them.
+  redirects: { '/platform/lifecycle-stages/': '/lifecycle/', ...MOVED },
   integrations: [
     starlight({
       title: 'leyyo',
@@ -39,7 +39,7 @@ export default defineConfig({
         {
           label: 'Start here',
           items: [
-            { label: 'Getting started', slug: 'guides/getting-started' },
+            { label: 'Getting started', slug: 'getting-started' },
             { label: 'Packages', link: '/packages/' },
           ],
         },
@@ -60,14 +60,14 @@ export default defineConfig({
           label: 'Platform',
           collapsed: true,
           items: [
-            { label: 'Call context', link: '/platform/call-context/' },
-            { label: 'Carrying values', link: '/platform/carrying-values/' },
-            { label: 'Dependency injection', link: '/platform/dependency-injection/' },
-            { label: 'Decorator utilities', link: '/platform/decorator-utilities/' },
-            { label: 'Lazy loading', link: '/platform/lazy-loading/' },
-            { label: 'Handlers and middleware', link: '/platform/handlers/' },
-            { label: 'Lifecycle and shutdown', link: '/platform/lifecycle/' },
-            { label: 'Providers and connections', link: '/platform/providers/' },
+            { label: 'Call context', link: '/call-context/' },
+            { label: 'Carrying values', link: '/carrying-values/' },
+            { label: 'Dependency injection', link: '/dependency-injection/' },
+            { label: 'Decorator utilities', link: '/decorator-utilities/' },
+            { label: 'Lazy loading', link: '/lazy-loading/' },
+            { label: 'Handlers and middleware', link: '/handlers/' },
+            { label: 'Lifecycle and shutdown', link: '/lifecycle/' },
+            { label: 'Providers and connections', link: '/providers/' },
           ],
         },
         // The CLI section: one page per command (src/data/cli/), by category.
@@ -83,28 +83,38 @@ export default defineConfig({
                 label: x.title.replace(/^leyyo(-all)? /, (m) =>
                   m === 'leyyo ' ? '' : 'leyyo-all ',
                 ),
-                link: `/cli/${x.name}/`,
+                link: `/cli-${x.name}/`,
               })),
             })).filter((c) => c.items.length > 0),
+          ],
+        },
+        {
+          label: 'Integrations',
+          collapsed: true,
+          items: [
+            { label: 'E-mail', link: '/email/' },
+            { label: 'SMS', link: '/sms/' },
+            { label: 'Payments', link: '/payments/' },
+            { label: 'Cloud credentials', link: '/cloud/' },
           ],
         },
         {
           label: 'Data sources',
           collapsed: true,
           items: [
-            { label: 'SQL', link: '/data/sql/' },
-            { label: 'NewSQL databases', link: '/data/newsql/' },
-            { label: 'ORM adapters', link: '/data/orm/' },
-            { label: 'Document stores', link: '/data/document/' },
-            { label: 'Caches', link: '/data/cache/' },
-            { label: 'Object storage', link: '/data/bucket/' },
-            { label: 'Search engines', link: '/data/search/' },
-            { label: 'Vector stores', link: '/data/vector/' },
-            { label: 'Columnar databases', link: '/data/columnar/' },
-            { label: 'Wide-column databases', link: '/data/widecolumn/' },
-            { label: 'Time series databases', link: '/data/timeseries/' },
-            { label: 'Graph databases', link: '/data/graphdb/' },
-            { label: 'Migrations and seeds', link: '/data/migrate/' },
+            { label: 'SQL', link: '/sql/' },
+            { label: 'NewSQL databases', link: '/newsql/' },
+            { label: 'ORM adapters', link: '/orm/' },
+            { label: 'Document stores', link: '/document/' },
+            { label: 'Caches', link: '/cache/' },
+            { label: 'Object storage', link: '/bucket/' },
+            { label: 'Search engines', link: '/search/' },
+            { label: 'Vector stores', link: '/vector/' },
+            { label: 'Columnar databases', link: '/columnar/' },
+            { label: 'Wide-column databases', link: '/widecolumn/' },
+            { label: 'Time series databases', link: '/timeseries/' },
+            { label: 'Graph databases', link: '/graphdb/' },
+            { label: 'Migrations and seeds', link: '/migrate/' },
           ],
         },
       ],

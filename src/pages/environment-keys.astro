@@ -1,0 +1,186 @@
+---
+/**
+ * The environment keys catalog: every config section of the current line with its keys, their
+ * types and defaults, by package; and the settings classes, which no key sets. The data is
+ * `src/data/catalogs.generated.json`, written by `npm run catalogs:generate` from the manifests.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
+import { lineTool } from '../data/versions';
+import catalogs from '../data/catalogs.generated.json';
+
+type Section = (typeof catalogs.configs)[number];
+type Field = Section['fields'][number];
+
+const line = lineTool.current;
+const configs = catalogs.configs as readonly Section[];
+const settings = catalogs.settings;
+const packages = [...new Set(configs.map((c) => c.package))];
+const keys = configs.reduce((n, c) => n + c.fields.length, 0);
+const secrets = configs.reduce((n, c) => n + c.fields.filter((f) => f.isSecret).length, 0);
+const groups = packages.map((p) => ({
+  id: p.replace(/[@/]/g, '-').replace(/^-/, ''),
+  name: p,
+  sections: configs.filter((c) => c.package === p),
+}));
+
+const searchOf = (c: Section, f: Field): string =>
+  [f.env, f.name, f.type, c.name, c.package, c.prefix, f.isSecret ? 'secret' : undefined]
+    .filter((s) => s !== undefined)
+    .join(' ')
+    .toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Environment keys',
+    description: `Every environment key ${line.label} reads: its section, type, default and whether it is a secret, by package.`,
+  }}
+  headings={[
+    ...groups.map((g) => ({ depth: 2, slug: g.id, text: g.name })),
+    { depth: 2, slug: 'settings', text: 'Settings' },
+  ]}
+>
+  <p>
+    The <strong>{keys}</strong> keys of the <strong>{configs.length}</strong> config sections of
+    {line.label}. A section is a class with <code>@Config</code>; its keys are
+    <code>&lt;PREFIX&gt;_&lt;FIELD&gt;</code> (a section without a prefix reads the field's own key,
+    such as <code>NODE_ENV</code>). The start checks every key against its type and stops on a wrong
+    value, naming the key. {secrets} keys are secrets: masked in logs, never shown in reports and
+    removed from the environment after the load.
+    <a href="/config/">How to define a section</a> shows one of your own, with the outputs of
+    running it.
+  </p>
+
+  <CatalogFilter
+    packages={packages}
+    noun="keys"
+    total={keys}
+    placeholder="KAFKA, timeout, secret, Integer..."
+  />
+
+  {groups.map((g) => (
+    <section data-group>
+      <h2 id={g.id}>
+        <code>{g.name}</code>
+      </h2>
+      {g.sections.map((c) => (
+        <section data-group>
+          <h3>
+            <code>{c.name}</code>
+            {c.prefix !== '' && <span class="ly-csub"> {c.prefix}_*</span>}
+          </h3>
+          <div class="ly-cscroll">
+            <table class="ly-ctable">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.fields.map((f) => (
+                  <tr data-row data-package={c.package} data-search={searchOf(c, f)}>
+                    <td>
+                      <code>{f.env}</code>
+                      {f.isSecret && <span class="ly-cbadge">secret</span>}
+                    </td>
+                    <td>
+                      <code>{f.type}</code>
+                    </td>
+                    <td>
+                      {'initial' in f && f.initial !== undefined ? (
+                        <code>{f.initial}</code>
+                      ) : f.isOptional ? (
+                        <span class="ly-csub">optional</span>
+                      ) : (
+                        <span class="ly-csub">required</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </section>
+  ))}
+
+  <section data-group>
+    <h2 id="settings">Settings</h2>
+    <p>
+      Tuning values with their defaults in code. No environment key sets them: they change while
+      running, through the hub, on every pod at once.
+    </p>
+    {settings.map((s) => (
+      <div class="ly-cscroll">
+        <table class="ly-ctable">
+          <thead>
+            <tr>
+              <th>
+                <code>{s.name}</code> <span class="ly-csub">{s.package}</span>
+              </th>
+              <th>Type</th>
+              <th>Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.fields.map((f) => (
+              <tr
+                data-row
+                data-package={s.package}
+                data-search={[f.name, f.type, s.name, s.package].join(' ').toLowerCase()}
+              >
+                <td>
+                  <code>{f.name}</code>
+                </td>
+                <td>
+                  <code>{f.type}</code>
+                </td>
+                <td>{'initial' in f && f.initial !== undefined && <code>{f.initial}</code>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </section>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-cscroll {
+    overflow-x: auto;
+  }
+  .ly-ctable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ctable td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .ly-csub {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .ly-cbadge {
+    display: inline-block;
+    margin-inline-start: 0.35rem;
+    padding: 0 0.4rem;
+    border-radius: 6px;
+    font-size: var(--sl-text-xs);
+    background: var(--ly-bad-bg);
+    color: var(--ly-bad-text);
+  }
+</style>

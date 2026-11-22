@@ -35,6 +35,6 @@ export const COMMAND: CliCommand = {
       when: 'no `cluster.yaml` in the folder or a parent; the error prints a small one to start from',
     },
   ],
-  related: ['stage', 'version'],
+  related: ['stage', 'version', 'all'],
   nest: 'No counterpart: `nest info` prints the versions of the system and of the Nest packages of one project.',
 };

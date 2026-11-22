@@ -1,5 +1,5 @@
 /**
- * The DTOs page (`/domain/dtos/`), in four parts: a DTO and DTOs made from others; views and
+ * The DTOs page (`/dtos/`), in four parts: a DTO and DTOs made from others; views and
  * undeclared fields; reading the fields of a DTO. Views of one DTO for different callers, DTOs made from
  * others (mapped types), and what happens to fields a DTO does not declare or the server sets.
  * Each example's code is shown as it is written here and run as it is by

@@ -618,7 +618,7 @@
         },
         {
           "name": "@leyyo/create",
-          "description": "npm create @leyyo <name>: a new Leyyo monorepo from the templates of the leyyo command line",
+          "description": "npm create @leyyo <name>: a new Leyyo application (or monorepo) from the templates of the leyyo command line",
           "type": "x-be-component",
           "tags": [
             "create",
@@ -2872,7 +2872,7 @@
       "packages": [
         {
           "name": "@leyyo/security",
-          "description": "Security of the Leyyo platform for Node.js: the security area and its providers, authentication schemes and the JWT scheme",
+          "description": "The security of a Leyyo service: the security decorators, record policies and field rules",
           "type": "x-be-component",
           "tags": []
         },

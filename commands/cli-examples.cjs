@@ -2,8 +2,9 @@
 
 /**
  * Writes the outputs of the command pages of the CLI section (`src/data/cli.generated.json`), by
- * running their examples with the `leyyo` and `leyyo-all` commands installed on this machine
- * (`npm i -g @leyyo/cli-runner`). Run by hand on a developer machine, from the site's folder,
+ * running their examples with the latest `@leyyo/cli-runner` of the registry, installed into a
+ * temporary folder of its own (the machine's global copy may be older and is never touched).
+ * Run by hand on a developer machine, from the site's folder,
  * with Verdaccio running (the new monorepo installs its packages from it); the Cloudflare build
  * only reads the generated file.
  *
@@ -31,7 +32,7 @@ const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
 
 /** What the pages never show: the folder of the work, its remote and the first commit. */
 const SETUP = [
-  `printf "name: velo\\nfolders: ['.']\\nregistry:\\n  default: verdaccio\\n  available: { verdaccio: 'http://localhost:4873' }\\n" > cluster.yaml`,
+  `printf "name: velo\\nfolders: ['.']\\nprefixes: [xx-]\\nregistry:\\n  default: verdaccio\\n  available: { verdaccio: 'http://localhost:4873' }\\n" > cluster.yaml`,
   'git init -q --bare origin.git',
   'leyyo new velo --scope @velo --github velo-bikes --fqn velo.rental',
   'cd velo-mono && git config user.email dev@velo.test && git config user.name "Velo Dev"',
@@ -40,10 +41,21 @@ const SETUP = [
   'cd velo-mono && git add -A && git commit -q -m "velo-mono: the first commit" && git push -q -u origin HEAD',
 ];
 
+/** The bin folder of the CLI installed for the run, put first on the PATH. */
+let toolsBin = '';
+
 function sh(command, cwd, env) {
-  const r = childProcess.spawnSync('bash', ['-c', `${command} 2>&1`], {
+  const r = childProcess.spawnSync('bash', ['-c', `exec 2>&1\n${command}`], {
     cwd,
-    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', ...env },
+    env: {
+      ...process.env,
+      NO_COLOR: '1',
+      FORCE_COLOR: '0',
+      ...(toolsBin === '' ? {} : { PATH: `${toolsBin}${path.delimiter}${process.env.PATH ?? ''}` }),
+      // Projects the examples start from (a NestJS project to convert), copied by a `prepare`.
+      FIXTURES: path.join(__dirname, 'cli-fixtures'),
+      ...env,
+    },
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -61,6 +73,8 @@ function clean(text, work, maxLines) {
     .map((l) => l.split(real).join('~/work').split(work).join('~/work'))
     .map((l) => l.split(fs.realpathSync(os.tmpdir())).join('$TMPDIR').split(os.tmpdir()).join('$TMPDIR'))
     .map((l) => l.split(os.homedir()).join('~'))
+    // The JSON log lines of an application: no time, no random correlation id.
+    .map((l) => l.replace(/"time":"[^"]*",/, '').replace(/"correlationId":"[0-9a-f-]{36}"/, '"correlationId":"…"'))
     .map((l) => l.replace(/\s+$/, ''));
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   if (maxLines !== undefined && lines.length > maxLines) {
@@ -96,17 +110,23 @@ async function main() {
       ids.add(e.id);
     }
   }
+  // The latest published CLI, in a folder of its own (the machine's global one may be older).
+  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-site-cli-tools-'));
+  const installed = sh('npm init -y >/dev/null && npm install --no-audit --no-fund @leyyo/cli-runner@latest', tools);
+  if (installed.code !== 0) throw new Error(`installing @leyyo/cli-runner failed\n${installed.text}`);
+  toolsBin = path.join(tools, 'node_modules', '.bin');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-site-cli-'));
   const problems = [];
   for (const step of SETUP) {
     const r = sh(step, work);
     if (r.code !== 0) throw new Error(`setup failed: ${step}\n${r.text}`);
   }
-  const version = sh('npm ls -g @leyyo/cli-runner --depth 0', work).text;
+  const version = sh('npm ls @leyyo/cli-runner @leyyo/cli --depth 1', tools).text;
   const outputs = {};
   for (const c of commands) {
     for (const e of c.examples) {
       const cwd = path.join(work, e.cwd ?? 'velo-mono');
+      fs.mkdirSync(cwd, { recursive: true });
       for (const step of e.prepare ?? []) {
         const r = sh(step, cwd);
         if (r.code !== 0) problems.push(`${e.id}: prepare failed: ${step}\n${r.text}`);
@@ -125,14 +145,20 @@ async function main() {
         }
         list.push({ label: file, code: clean(fs.readFileSync(full, 'utf8'), work, e.maxLines), isFile: true });
       }
+      for (const step of e.cleanup ?? []) {
+        const r = sh(step, cwd);
+        if (r.code !== 0) problems.push(`${e.id}: cleanup failed: ${step}\n${r.text}`);
+      }
       outputs[e.id] = list;
       console.log(`ran ${e.id}`);
     }
   }
   const runner = /@leyyo\/cli-runner@([\w.-]+)/.exec(version)?.[1];
-  fs.writeFileSync(OUT, `${JSON.stringify({ runner: runner ?? null, outputs }, null, 2)}\n`);
+  const cli = /@leyyo\/cli@([\w.-]+)/.exec(version)?.[1];
+  fs.writeFileSync(OUT, `${JSON.stringify({ runner: runner ?? null, cli: cli ?? null, outputs }, null, 2)}\n`);
   if (isKeep) console.log(`work folder: ${work}`);
   else fs.rmSync(work, { recursive: true, force: true });
+  fs.rmSync(tools, { recursive: true, force: true });
   if (problems.length > 0) {
     for (const p of problems) console.error(p);
     console.error(`${problems.length} problem(s)`);

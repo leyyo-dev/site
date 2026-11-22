@@ -1,5 +1,5 @@
 /**
- * The errors page (`/errors/error-classes/`), in four parts: how an error class is defined (`@ErrorDef`), its text in
+ * The errors page (`/error-classes/`), in four parts: how an error class is defined (`@ErrorDef`), its text in
  * the caller's language, wrapping an error of another library without leaking it, developer
  * errors with their fix, and an error that crosses services. Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate errors` (`commands/examples.cjs`);
@@ -297,5 +297,265 @@ out('in the JSON of a log line', new InvoiceLockedError({ no: 'INV-7' }).toJSON(
       },
     ],
     nest: 'No groups: a filter or an alert lists the exception classes it cares about.',
+  },
+  {
+    id: 'everywhere',
+    principles: ['single-source'],
+    level: 'beginner',
+    label: 'One error, the same on every transport',
+    summary:
+      'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (`$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them. HTTP sends that body (and the name as its status text); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the class name only.',
+    examples: [
+      {
+        id: 'errors-everywhere',
+        title: 'A taken bike, over HTTP, GraphQL and gRPC',
+        intro:
+          'One error class; the body `toErrorResult` makes, then what each transport answers with it. Times and correlation ids are left out.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, ErrorDef, toErrorResult } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { graphqlErrors } from '@leyyo/graphql';
+import { grpcStatus } from '@leyyo/grpc';
+import { testKit } from '@leyyo/test';
+
+@ErrorDef({ fqn: 'velo.rentals.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+class BikeTakenError extends ConflictError {}
+
+@Controller({ path: '/bikes' })
+@Public()
+class BikeController {
+  @Post('/b-17/rent') rent() {
+    throw new BikeTakenError({ bikeId: 'b-17' });
+  }
+}
+
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const error = new BikeTakenError({ bikeId: 'b-17' });
+const result = toErrorResult(error);
+if (!result.ok) {
+  const { time, ...body } = result.body;
+  out('the body every transport takes (toErrorResult)', { status: result.status, body });
+}
+
+const http = await app.inject({ method: 'POST', path: '/bikes/b-17/rent' });
+const { time, correlation, ...httpBody } = http.body as Record<string, unknown>;
+out('HTTP', { status: http.status, statusText: http.statusText, body: httpBody });
+
+const gql = graphqlErrors.from(error);
+out('GraphQL error', { message: gql.message, extensions: gql.extensions });
+
+if (!result.ok) {
+  const failure = grpcStatus.failureOf(result.body, result.status, 'en');
+  out('gRPC failure', { code: failure.code, codeName: grpcStatus.nameOf(failure.code), message: failure.message, details: failure.details.map((d) => d.type) });
+  out('read back by a gRPC client', grpcStatus.errorOf(failure));
+}
+await app.stop();`,
+      },
+    ],
+    nest: 'Each transport has its own exception layer: `HttpException` and filters for HTTP, `WsException` for gateways, `RpcException` for microservices, and GraphQL formats errors its own way; the same error answers in three shapes unless you write the mapping.',
+  },
+  {
+    id: 'changing-answer',
+    level: 'expert',
+    label: 'Changing the answer, and what cannot be changed',
+    summary:
+      'The standard answer needs no code. An HTTP application that must answer otherwise (a client that wants RFC 9457, a status of its own for one error) adds error filters: `httpErrorFilters.add(filter)` for the whole application, also for the errors outside a route (a route not found, a body too large), and `@ErrorFilter(...)` on a controller or a route, asked first. A filter gets the error itself, the standard answer and its body, and answers another one or `undefined` to leave it to the next; `problemJsonFilter` is the ready RFC 9457 one. The error answer page of the HTTP server shows them running. WebSocket, GraphQL and gRPC have no filter: they always answer the standard body, so every client of those transports reads the same fields.',
+    examples: [],
+    nest: '`@Catch` exception filters, global or per controller, for HTTP; each transport has its own.',
+  },
+  {
+    id: 'hidden',
+    principles: ['secure-by-default'],
+    level: 'expert',
+    label: 'What a caller never sees',
+    summary:
+      'An error without a status, a developer error and every 5xx answer `InternalError` with the message `Internal error` and no params: a database error, a timeout of a driver or a mistake in the code never tells a caller how the service is built. The details go to the log, with the correlation id the caller got, so support finds them from the answer. A 5xx whose message is meant for the caller (a maintenance window, a dependency that is down by plan) says so with `@ErrorDef({ isShown: true })`. Sensitive values never leave either way: the fields of a wrapped error and `$sensitive` live in `sensitive`, which no answer and no log line writes.',
+    examples: [
+      {
+        id: 'errors-hidden',
+        title: 'Two 503s: one hidden, one shown',
+        intro: 'The answers a caller gets; the token given as `$sensitive` is in neither.',
+        kind: 'run',
+        code: `import { ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+
+@ErrorDef({ fqn: 'velo.payments.BankDownError', message: 'The bank {{bank}} did not answer' })
+class BankDownError extends ServiceUnavailableError {}
+@ErrorDef({ fqn: 'velo.payments.PaymentsPausedError', message: 'Payments are paused until {{until}}', isShown: true })
+class PaymentsPausedError extends ServiceUnavailableError {}
+
+for (const error of [new BankDownError({ bank: 'ziraat', $sensitive: { token: 'tk_live_91' } }), new PaymentsPausedError({ until: '03:00' })]) {
+  const result = toErrorResult(error);
+  if (!result.ok) {
+    const { time, ...body } = result.body;
+    out(\`answer of \${error.name}\`, { status: result.status, body });
+  }
+}`,
+      },
+      {
+        id: 'errors-masked-params',
+        title: 'Personal data in the params of a shown error',
+        intro:
+          'The params of an answer pass the masking of a log line: a token is masked by its key at once; an e-mail and a phone number once the application names their keys (`LOG_PII_KEYS`, `logger.addPiiKeys`), or the field is `@Pii`.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, ErrorDef, logger, toErrorResult } from '@leyyo/core';
+
+@ErrorDef({ fqn: 'velo.accounts.EmailTakenError', message: 'The address is taken' })
+class EmailTakenError extends ConflictError {}
+
+const paramsOf = () => {
+  const result = toErrorResult(new EmailTakenError({ email: 'ayse.kaya@example.com', phone: '+90 532 111 22 33', token: 'tk_live_91', plan: 'weekly' }));
+  return result.ok ? undefined : result.body.params;
+};
+out('params of the answer', paramsOf());
+logger.addPiiKeys(['email', 'phone']); // or LOG_PII_KEYS=email,phone
+out('after the application names its keys', paramsOf());`,
+      },
+    ],
+    nest: 'Exceptions that are not `HttpException` answer 500 `Internal server error`; an `HttpException` answers what it carries, so leaking is a matter of discipline.',
+  },
+  {
+    id: 'logged',
+    principles: ['separation-of-concerns'],
+    level: 'expert',
+    label: 'How an error is logged',
+    summary:
+      'An error is written once, where it is handled, in one shape: its name, the key of a developer error, `where`, its group, its message and its params without the `$` ones, the stack shortened, its causes and its items; `sensitive` never. An error logged a second time (by a caller that catches and logs again) is written short, with `alreadyLogged` saying who logged it and how often, so one failure is one full line. The handlers of every transport log only what the service did wrong, the 5xx; a 4xx is the caller’s, answered and counted, not an error line. Params pass the same masking as any value (`@Pii`, `@Secret`, personal-looking keys and values), the text format adds the `where`, `why` and `fix` of a developer error, and `@leyyo/log-ecs` writes `error.type`, `error.message`, `error.stack_trace` and maps the group to `event.category`. An error nothing caught is written as a fatal line, the log flushed, and the process ends (`handleUncaught`). A trace gets the error too: `@leyyo/app-otel` records it on the span of the call and marks the span as failed only for a 5xx, the same line between the caller’s mistakes and the service’s that the logs draw.',
+    examples: [
+      {
+        id: 'errors-logged',
+        title: 'Logged, then logged again by a caller',
+        intro: 'The same error twice: the full line, then the short one.',
+        kind: 'run',
+        code: `import { ConflictError, ErrorDef, logger } from '@leyyo/core';
+
+@ErrorDef({ fqn: 'velo.rentals.RentalOverdueError', message: 'Rental {{rentalId}} is {{hours}} hours overdue' })
+class RentalOverdueError extends ConflictError {}
+
+const log = logger.named('velo.rentals.Returns');
+const error = new RentalOverdueError({ rentalId: 'r-41', hours: 30 });
+log.error('the return was refused', error);
+logger.named('velo.rentals.Api').error('the call failed', error); // a caller that logs it again`,
+      },
+      {
+        id: 'errors-uncaught',
+        title: 'An error nothing caught',
+        intro:
+          'Once, in the entry point; the options are the exit code, how long the writer may flush, and the exit itself.',
+        kind: 'code',
+        source: 'src/main.ts of a service',
+        code: `import { handleUncaught, lifecycle } from '@leyyo/core';
+
+handleUncaught({ exitCode: 1, flushTimeoutMs: 2000 }); // a second call does nothing
+await lifecycle.start();`,
+        result: `// An uncaught exception or an unhandled rejection:
+// 1. a fatal line, 'uncaught exception' or 'unhandled rejection', with the error
+// 2. the log writer flushed, two seconds at most
+// 3. process.exit(1): Kubernetes starts the pod again`,
+      },
+    ],
+    nest: 'The default logger writes the stack of every exception it is given, as often as it is given; the shape depends on who logs.',
+  },
+  {
+    id: 'watching',
+    level: 'guru',
+    label: 'Hearing every error as it is created',
+    summary:
+      'Some tools want every error, not only the ones that reach an answer: a debugger, a counter of a class, the error watch of the central application. `setErrorWatcher(fn)` of `@leyyo/core` hears every error created with `new`, `from`, `cast` or `MultipleError.of` (not those revived from another service, which their own service heard), inside the constructor, so it sees errors that are caught and handled too; a watcher that throws is warned about once and never replaces the error being made. `errorHub` of `@leyyo/app-hub` is the platform’s watcher: the central application turns on a watch by name (`velo.rentals.BikeTakenError`, `velo.rentals.*` or `*`, over `errors.watch-changed`), and every pod sends each matching error on `errors.raised` with its service, pod, correlation id and time, several of one kind folded into one with a count. It is off unless `HUB_ERRORS_CAN_WATCH` is on, signed with `HUB_ERRORS_SIGNING_KEY`, and limited by `HUB_ERRORS_MAX_WATCHED` (1000), `_WINDOW_MS` (10 000) and `_MAX_PER_SECOND` (20).',
+    examples: [
+      {
+        id: 'errors-watching',
+        title: 'A watcher that counts errors by name',
+        intro: 'It hears an error that is caught and handled, and one wrapped from a library.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, ErrorDef, ServiceUnavailableError, setErrorWatcher } from '@leyyo/core';
+
+@ErrorDef({ fqn: 'velo.rentals.DockFullError', message: 'Dock {{dock}} is full' })
+class DockFullError extends ConflictError {}
+
+const heard = new Map<string, number>();
+setErrorWatcher((error) => void heard.set(error.name, (heard.get(error.name) ?? 0) + 1));
+
+try {
+  throw new DockFullError({ dock: 'd-3' });
+} catch {
+  // handled: the caller tries the next dock
+}
+new DockFullError({ dock: 'd-4' });
+ServiceUnavailableError.from(new Error('connect ECONNREFUSED 10.0.0.7:6379'), 'The cache did not answer');
+setErrorWatcher(undefined);
+out('heard', Object.fromEntries(heard));`,
+      },
+    ],
+    nest: 'No counterpart: an exception filter sees only what reaches it, and only on the transport it is bound to.',
+  },
+  {
+    id: 'classes',
+    level: 'expert',
+    label: 'A class for every status, and the pool of classes',
+    summary:
+      '`@leyyo/core` has a class for every 4xx and 5xx status, from `BadRequestError` to `NetworkAuthenticationRequiredError`, each with its FQN and its group (`UnauthorizedError` and `ForbiddenError` are `security`, `ServiceUnavailableError` and `GatewayTimeoutError` are `connection`); `HttpError` itself has no status and answers 500. An application error extends the class of its status and never sets `status` itself. `httpErrorRegistry.find(status)` gives the class of a status (a client mapping an answer), and `errorPool` holds every class `@ErrorDef` registered, by FQN and by status: it is how an error answered by another service becomes its own class again, or, when the class is not known here, the class of its status. `ERRORS_SERVICES_MAX` (20) keeps the last services an error went through (`1` only this one, `0` none), and `checkRevivable(error)` is the test helper that tells whether a class survives the trip: no own fields outside `params`, the same class and public JSON after a revive.',
+    examples: [
+      {
+        id: 'errors-classes',
+        title: 'The class of a status, and a class revived',
+        intro:
+          'A status a client got, and an error whose class this service knows and one it does not.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, ErrorDef, checkRevivable, httpErrorRegistry, reviveError } from '@leyyo/core';
+
+out('statuses', Object.fromEntries([404, 409, 422, 429, 503].map((s) => [s, httpErrorRegistry.find(s)?.name])));
+
+@ErrorDef({ fqn: 'velo.rentals.HelmetMissingError', message: 'Bike {{bikeId}} has no helmet' })
+class HelmetMissingError extends ConflictError {}
+out('checkRevivable', checkRevivable(new HelmetMissingError({ bikeId: 'b-17' })));
+
+const known = reviveError({ name: 'velo.rentals.HelmetMissingError', message: 'Bike b-17 has no helmet', params: { bikeId: 'b-17', $status: 409 } });
+const unknown = reviveError({ name: 'velo.billing.CardExpiredError', message: 'The card expired', params: { $status: 409 } });
+out('revived', {
+  known: { class: known.constructor.name, isHelmetMissing: known instanceof HelmetMissingError, params: known.params },
+  unknown: { class: unknown.constructor.name, name: unknown.name, isConflict: unknown instanceof ConflictError },
+});`,
+      },
+    ],
+    nest: '`HttpException` subclasses for common statuses (`NotFoundException`, `ConflictException`, ...); none carry an FQN, and a client never gets the class back.',
+  },
+  {
+    id: 'inside',
+    level: 'guru',
+    label: 'Params, causes, and why errors have no field initializers',
+    summary:
+      'Params merge in a fixed order: the ones given, then the class’s `defParams`, then those of a wrapped error, nested `params` flattened, a conflict kept as both values, `$` keys reserved for the platform. `X.from(e)` wraps a value in the class `X`, moving the fields of the wrapped error to `sensitive` and keeping the nearest inner error’s `$status`; given an error that is an `X` already, it gives it back as it is, the new message and params left aside. `BaseError.cast(e)` keeps any BaseError as it is. Causes are kept in a chain (the nearest ten and the root, at most a hundred looked at), written as “Caused by” parts of the lazy stack. Errors are often made without running their constructor (`from`, `cast`, a revive), so a class of an error holds no field initializers: what it carries is in `params`, read through getters, which is what makes it survive the trip to another service. `networkErrors.isNetwork(e)` and `codeOf(e)` tell a network failure (`ECONNREFUSED`, `ETIMEDOUT`, the codes of undici) in what a library threw, following its `cause` and the `errors` of an `AggregateError` five levels deep, so a driver wraps it in its own 503: `networkErrors.isNetwork(e) ? SqlUnavailableError.from(e) : e`.',
+    examples: [
+      {
+        id: 'errors-inside',
+        title: 'A driver failure, checked, wrapped, and wrapped again',
+        intro:
+          'The network check on what the driver threw, the fields moved to `sensitive`, and `from` on an error that is of the class already.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, ErrorDef, ServiceUnavailableError, networkErrors } from '@leyyo/core';
+
+@ErrorDef({ fqn: 'velo.fleet.FleetDownError', message: 'The fleet service did not answer' })
+class FleetDownError extends ServiceUnavailableError {}
+
+// What a driver throws: Node's error of a refused socket, or fetch failing with it as its cause.
+const socket = Object.assign(new Error('connect ECONNREFUSED 10.0.0.7:7120'), { code: 'ECONNREFUSED', address: '10.0.0.7' });
+const fetchFailed = new TypeError('fetch failed', { cause: socket });
+out('network failures', { socket: networkErrors.isNetwork(socket), fetchFailed: networkErrors.codeOf(fetchFailed), plain: networkErrors.isNetwork(new Error('no rows')) });
+
+const down = networkErrors.isNetwork(socket) ? FleetDownError.from(socket, undefined, { service: 'fleet' }) : socket;
+out('wrapped', { class: down.constructor.name, params: (down as FleetDownError).params, sensitiveKeys: Object.keys((down as FleetDownError).sensitive) });
+out('the stack names the causes', (down as FleetDownError).stack?.split('\\n').filter((l) => l.startsWith('Caused by')));
+const again = BaseError.from(down, 'Starting the rental failed', { rentalId: 'r-41' });
+out('from on an error of the class already gives it back', { same: again === down, params: (again as FleetDownError).params });`,
+      },
+    ],
+    nest: 'An exception is a class like any other: fields, initializers, a `cause` if you pass one; nothing carries it across a service.',
   },
 ];

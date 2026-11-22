@@ -61,3 +61,14 @@ src/data/mqtt.generated.json
 src/data/local-events.generated.json
 src/data/outbox.generated.json
 src/data/cli.generated.json
+src/data/manifest.generated.json
+src/data/standards.generated.json
+src/data/api-docs.generated.json
+src/data/texts.generated.json
+src/data/email.generated.json
+src/data/sms.generated.json
+src/data/payments.generated.json
+src/data/cloud.generated.json
+src/data/tests.generated.json
+src/data/mistakes.generated.json
+src/data/error-keys.generated.json

@@ -1,5 +1,5 @@
 /**
- * The cookies, sessions and limits page (`/security/cookies-sessions-limits/`): the middleware of
+ * The cookies, sessions and limits page (`/cookies-sessions-limits/`): the middleware of
  * leyyo/caller-mono that work on the call rather than read who calls: cookies (`@CallerCookie`),
  * sessions (`@CallerSession`), CSRF tokens (`@CallerCsrf`) and rate limits (`@RateLimit`). Each
  * example's code is shown as it is written here and run as it is by
@@ -26,7 +26,7 @@ export const SESSIONS_SECTIONS: readonly PiiSink[] = [
           'The first call sets the cookies; the next ones send them back as a browser would, the last one changed by hand.',
         kind: 'run',
         logs: false,
-        code: `import type { HandlerContext } from '@leyyo/core';
+        code: `import { NoInput, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCookie, cookieJar } from '@leyyo/caller-cookie';
@@ -40,12 +40,14 @@ const seen: unknown[] = [];
 @CallerCookie()
 class PrefsController {
   @Post()
-  save(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  save(_input: undefined, ctx: HandlerContext): void {
     cookieJar.set(ctx, 'theme', 'dark', { maxAge: 86_400 });
     cookieJar.setSigned(ctx, 'cart', 'b-17');
   }
   @Get()
-  read(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  read(_input: undefined, ctx: HandlerContext): void {
     seen.push(cookieJar.read(ctx));
   }
 }
@@ -81,7 +83,7 @@ await app.stop();`,
         intro: 'Each call sends the cookie the one before it got, as a browser does.',
         kind: 'run',
         logs: false,
-        code: `import type { HandlerContext } from '@leyyo/core';
+        code: `import { NoInput, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { CallerSession, sessions } from '@leyyo/caller-session';
@@ -95,17 +97,20 @@ const seen: unknown[] = [];
 @CallerSession()
 class CartController {
   @Get()
-  read(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  read(_input: undefined, ctx: HandlerContext): void {
     seen.push(sessions.of(ctx).get('cart') ?? []);
   }
   @Post('/:bikeId')
-  add(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  add(_input: undefined, ctx: HandlerContext): void {
     const session = sessions.of(ctx);
     const bikeId = ctx.get(HTTP_REQUEST).params['bikeId'];
     session.set('cart', [...((session.get('cart') as string[] | undefined) ?? []), bikeId]);
   }
   @Post('/sign-out')
-  signOut(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  signOut(_input: undefined, ctx: HandlerContext): void {
     sessions.of(ctx).destroy();
   }
 }
@@ -147,7 +152,7 @@ await app.stop();`,
         intro: 'The page asks for a token first; each line is a `POST` with what it carries.',
         kind: 'run',
         logs: false,
-        code: `import type { HandlerContext } from '@leyyo/core';
+        code: `import { NoInput, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCsrf, csrfGuard } from '@leyyo/caller-csrf';
@@ -161,7 +166,8 @@ const tokens: string[] = [];
 @CallerCsrf()
 class OrdersController {
   @Get('/csrf')
-  token(_input: unknown, ctx: HandlerContext): void {
+  @NoInput()
+  token(_input: undefined, ctx: HandlerContext): void {
     tokens.push(csrfGuard.token(ctx));
   }
   @Post()

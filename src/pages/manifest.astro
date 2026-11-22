@@ -1,0 +1,76 @@
+---
+/**
+ * The manifest page, in four parts: what it is (the file every package ships and its readers),
+ * getting started (what a package defines, written by its build, who reads it), in production
+ * (routes and config keys, checks over a package and across packages, empty field types filled)
+ * and the guru part (why static, the format). The examples are in `src/data/manifest.curated.ts`;
+ * their outputs are in `src/data/manifest.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { lineTool } from '../data/versions';
+import generated from '../data/manifest.generated.json';
+import { MANIFEST_SECTIONS } from '../data/manifest.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'The manifest of a package',
+    description: `What every ${line.label} package defines, read from its sources and shipped with its build: errors, literals, DTOs, routes, config keys and the decorators used, and the CLI, the catalogs and the checks that read it without running the code.`,
+  }}
+  headings={partHeadings(MANIFEST_SECTIONS)}
+>
+  <p>
+    The examples write a small package into a temporary folder and read it with
+    <code>@leyyo/cli-manifest</code> and <code>@leyyo/build</code> (nothing to install). The outputs
+    come from running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={MANIFEST_SECTIONS} outputs={outputs} page="manifest">
+    <p>
+      Every package carries <code>dist/leyyo.manifest.json</code>: what it defines, each with its
+      FQN, the file and the line, read from the sources by the TypeScript compiler when the package
+      is built. It is the one source the tooling reads instead of running the code: the listings and
+      checks of the <a href="/cli/">CLI</a> (
+      <a href="/cli-list/">
+        <code>leyyo list</code>
+      </a>
+      ,
+      <a href="/cli-doctor/">
+        <code>leyyo doctor</code>
+      </a>
+      ,{' '}
+      <a href="/cli-fill/">
+        <code>leyyo fill</code>
+      </a>
+      ), the commands packages bring (<code>leyyo openapi</code>), and the catalogs of this site.
+    </p>
+    <p class="ly-small">
+      <code>@leyyo/cli-manifest</code> reads and checks (it depends only on <code>@leyyo/core</code>
+      and ts-morph); <code>@leyyo/build</code> writes the file at the end of every build, so a
+      project builds without the engine of the CLI.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and TypeScript are projects of their own owners; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

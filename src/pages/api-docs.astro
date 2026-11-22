@@ -1,0 +1,71 @@
+---
+/**
+ * The API documents page, in four parts: what it is (OpenAPI and AsyncAPI from the code), getting
+ * started (the routes, the events, serving), in production (doc decorators, what the validators
+ * say, generic DTOs, samples, errors) and the guru part (without starting the service, upstream).
+ * The examples are in `src/data/api-docs.curated.ts`; their outputs are in
+ * `src/data/api-docs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { lineTool } from '../data/versions';
+import generated from '../data/api-docs.generated.json';
+import { API_DOCS_SECTIONS } from '../data/api-docs.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'OpenAPI and AsyncAPI documents',
+    description: `How ${line.label} writes the OpenAPI 3.1 document of its routes and the AsyncAPI 3.0 document of its events from the code: parameters, bodies and answers, the rules of the validators, generic DTOs, errors by status, samples that never change, served under /infra or written by the CLI.`,
+  }}
+  headings={partHeadings(API_DOCS_SECTIONS)}
+>
+  <p>
+    The examples build the documents in the process from the classes they declare (nothing to
+    install). The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={API_DOCS_SECTIONS} outputs={outputs} page="api-docs">
+    <p>
+      The contracts, controllers, listeners and producers of a service already say what it offers:
+      the routes with their inputs and answers, the events with their payloads, the rules on every
+      field, the errors it throws. <code>@leyyo/doc-openapi</code> and
+      <code>@leyyo/doc-asyncapi</code> write the documents from that, so a document is never written
+      by hand and never drifts from what runs. <code>@leyyo/doc</code> holds what both share: the
+      doc decorators, the JSON Schema of types and DTOs, and the samples.
+    </p>
+    <p class="ly-small">
+      <code>@leyyo/doc-swagger-ui</code> and <code>@leyyo/doc-asyncapi-ui</code> show the documents
+      as pages;{' '}
+      <a href="/cli-package-commands/">
+        <code>leyyo openapi</code> and
+        <code>leyyo asyncapi</code>
+      </a>{' '}
+      write them without starting the service.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    OpenAPI is a specification of the OpenAPI Initiative, AsyncAPI of the AsyncAPI Initiative (Linux
+    Foundation projects); Swagger is a trademark of SmartBear Software; NestJS is a project of its
+    own authors. leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -1,5 +1,5 @@
 /**
- * The rule-driven page (`/rules/class-rules/`), in four parts: presets (many decorators as one)
+ * The rule-driven page (`/class-rules/`), in four parts: presets (many decorators as one)
  * and a rule (a parametric base class); a child controller mounted under many controllers, rules
  * stacked and one method changed, what a class is made of; a package of rules for an enterprise.
  * Each example's code is shown as it is written here and run as it is by
@@ -74,7 +74,7 @@ for (const [dto, body] of [[ShopDto, { name: 'Iz', manager: 'A' }], [ReviewDto, 
         intro: 'The rule keeps the records in memory here; a real one takes a repository.',
         kind: 'run',
         logs: false,
-        code: `import { defineRule, Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `import { arrayType, defineRule, Field, Input, NotFoundError, Output, toNode } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -87,10 +87,10 @@ class IdDto {
 const Crud = defineRule('velo.shop.Crud', (o: { entity: string; dto: new () => object }, Base) => {
   const store = new Map<string, object>();
   class CrudApi extends Base {
-    @Get() list(): object[] {
+    @Get() @Output(arrayType(toNode(o.dto))) list(): object[] {
       return [...store.values()];
     }
-    @Get('/:id') @Input(IdDto) one(input: IdDto): object {
+    @Get('/:id') @Input(IdDto) @Output(o.dto) one(input: IdDto): object {
       const found = store.get(input.id);
       if (found === undefined) throw new NotFoundError({ entity: o.entity, id: input.id });
       return found;
@@ -145,7 +145,7 @@ await app.stop();`,
         intro: 'One rule, three parents; each keeps its own comments.',
         kind: 'run',
         logs: false,
-        code: `import { defineRule, Field, Input } from '@leyyo/core';
+        code: `import { defineRule, Field, Input, Output } from '@leyyo/core';
 import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { MinLength } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
@@ -159,20 +159,27 @@ class NewCommentDto {
   @Path() @Field('leyyo.core.PlainText') id!: string;
   @Body() @Field('leyyo.core.PlainText') @MinLength(3) text!: string;
 }
+class CommentsView {
+  @Field('leyyo.core.PlainText') on!: string;
+  @Field('string[]') comments!: string[];
+}
+class CommentCountView {
+  @Field('leyyo.core.Integer') count!: number;
+}
 
 // src/rules/comments.ts: written once for the whole company
 const comments = new Map<string, string[]>();
 const Comments = defineRule('velo.shop.Comments', (o: { entity: string }, Base) => {
   class CommentsApi extends Base {
-    @Get('/:id/comments') @Input(ParentDto)
-    listComments(input: ParentDto) {
+    @Get('/:id/comments') @Input(ParentDto) @Output(CommentsView)
+    listComments(input: ParentDto): CommentsView {
       return { on: \`\${o.entity} \${input.id}\`, comments: comments.get(\`\${o.entity}:\${input.id}\`) ?? [] };
     }
-    @Post('/:id/comments') @Input(NewCommentDto)
-    addComment(input: NewCommentDto) {
+    @Post('/:id/comments') @Input(NewCommentDto) @Output(CommentCountView)
+    addComment(input: NewCommentDto): CommentCountView {
       const key = \`\${o.entity}:\${input.id}\`;
       comments.set(key, [...(comments.get(key) ?? []), input.text]);
-      return { count: comments.get(key)?.length };
+      return { count: comments.get(key)?.length ?? 0 };
     }
   }
   return CommentsApi;
@@ -217,27 +224,31 @@ await app.stop();`,
         intro: 'The list hides the bikes that are out of service; everything else is the rules’.',
         kind: 'run',
         logs: false,
-        code: `import { defineRule, Field, Input, rules, rulesOf } from '@leyyo/core';
+        code: `import { arrayType, defineRule, Field, Input, Output, rules, rulesOf, toNode } from '@leyyo/core';
 import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-const List = defineRule('velo.shop.List', (o: { items: () => { id: string; inService: boolean }[] }, Base) => {
+const List = defineRule('velo.shop.List', (o: { items: () => object[]; item: new () => object }, Base) => {
   class ListApi extends Base {
-    @Get() list(): unknown[] {
+    @Get() @Output(arrayType(toNode(o.item))) list(): unknown[] {
       return o.items();
     }
   }
   return ListApi;
 });
+class FleetBikeView {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('boolean') inService!: boolean;
+}
 class ParentDto {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
 const notes = new Map<string, string[]>();
 const Notes = defineRule('velo.shop.Notes', (o: { entity: string }, Base) => {
   class NotesApi extends Base {
-    @Get('/:id/notes') @Input(ParentDto) notes(input: ParentDto) {
+    @Get('/:id/notes') @Input(ParentDto) @Output('string[]') notes(input: ParentDto): string[] {
       return notes.get(\`\${o.entity}:\${input.id}\`) ?? [];
     }
   }
@@ -252,7 +263,7 @@ notes.set('bike:b-17', ['Brakes checked']);
 
 @Controller({ path: '/fleet' })
 @Public()
-class FleetController extends rules(List({ items: () => bikes }), Notes({ entity: 'bike' })) {
+class FleetController extends rules(List({ items: () => bikes, item: FleetBikeView }), Notes({ entity: 'bike' })) {
   override list(): unknown[] {
     return super.list().filter((b) => (b as { inService: boolean }).inService); // only this changes
   }

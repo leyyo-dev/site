@@ -1,0 +1,193 @@
+---
+/**
+ * The settings page, in four parts: what it is (config or settings, the layers, the settings of
+ * the platform), getting started (a section, read where it is used), in production (changes while
+ * running, the schema and the record, what a load refuses) and extending (a settings server of
+ * your own). The examples are in `src/data/settings.curated.ts`; their outputs are in
+ * `src/data/settings.generated.json`; the sections of the platform come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/settings.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { SETTINGS_SECTIONS } from '../data/settings.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const sections = catalogs.settings;
+
+/** Config against settings. */
+const KINDS = [
+  {
+    what: 'Differs',
+    config: 'per environment and deployment',
+    settings: 'never: the same everywhere',
+  },
+  {
+    what: 'Comes from',
+    config: 'the environment (`DB_HOST`), files, a config server',
+    settings: 'its default in code, the settings files, a settings server',
+  },
+  { what: 'Holds secrets', config: 'yes (`@Secret`, masked everywhere)', settings: 'never' },
+  {
+    what: 'Examples',
+    config: 'hosts, ports, keys, the URL of another service',
+    settings: 'grace periods, fees, batch sizes, retries',
+  },
+  {
+    what: 'While running',
+    config: 'changes with `@leyyo/app-config`, open fields only',
+    settings: 'the same',
+  },
+];
+
+/** The layers, later wins. */
+const LAYERS = [
+  { title: 'Code', text: 'the default of every field; required' },
+  { title: 'Packages', text: '`assets/settings/default.json` of each package' },
+  { title: 'Application', text: 'its own `assets/settings/default.json`' },
+  { title: 'Settings server', text: '`useRemote`, at the bootstrap stage' },
+  { title: 'While running', text: '`apply`, the hub, a watched file: open fields only' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Settings',
+    description: `How a ${line.label} service is tuned with settings that are the same in every environment: sections and their layers, reading them where they are used, changes while running with their record, and a settings server of your own.`,
+  }}
+  headings={partHeadings(SETTINGS_SECTIONS)}
+>
+  <p>
+    <a href="/config/">Config</a> differs per environment; settings tune how the service works and
+    are the same everywhere. The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={SETTINGS_SECTIONS} outputs={outputs} page="settings">
+    <p>
+      A setting is a value someone may want to tune without a deploy, and that is right for every
+      environment once it is right: how long a late bike is forgiven, how many rows a job writes at
+      once. It has its default in code, so a service always runs; files and a settings server
+      override it, and it changes while the service runs where someone listens to it.
+    </p>
+
+    <h3 id="config-or-settings">Config or settings</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Config</th>
+            <th>Settings</th>
+          </tr>
+        </thead>
+        <tbody>
+          {KINDS.map((k) => (
+            <tr>
+              <td>
+                <strong>{k.what}</strong>
+              </td>
+              <td>{inline(k.config).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(k.settings).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-layers">The layers, later wins</h3>
+    <ol class="ly-flow">
+      {LAYERS.map((l) => (
+        <li>
+          <strong>{l.title}</strong>
+          <span>{inline(l.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="ly-small">
+      Objects merge key by key; lists replace. The sections are checked as a whole, frozen and
+      swapped at once: a read never sees half of a change.
+    </p>
+
+    <h3 id="the-settings-of-the-platform">The settings of the platform</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Package</th>
+            <th>Fields</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sections.map((s) => (
+            <tr>
+              <td>
+                <code>{s.fqn ?? s.name}</code>
+              </td>
+              <td>
+                <code>{s.package}</code>
+              </td>
+              <td>{s.fields.map((f) => f.name).join(', ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and Joi are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

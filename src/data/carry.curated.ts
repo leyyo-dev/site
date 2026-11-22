@@ -1,5 +1,5 @@
 /**
- * The page on carrying values across calls (`/platform/carrying-values/`): the correlation id of a
+ * The page on carrying values across calls (`/carrying-values/`): the correlation id of a
  * flow and the values of the caller, from the call that starts it through outgoing HTTP calls and
  * messages, and back in log lines and error answers. Each example's code is shown as it is written
  * here and run as it is by `npm run examples:generate carry` (`commands/examples.cjs`); its outputs

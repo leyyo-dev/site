@@ -1,5 +1,5 @@
 /**
- * The object storage page (`/data/bucket/`), in four parts: a bucket and its objects, lists,
+ * The object storage page (`/bucket/`), in four parts: a bucket and its objects, lists,
  * signed links; a bucket injected into a service, streams and ranges, writes that never replace,
  * the file system driver and its links, the errors, connections that share a bucket, the vendors,
  * health and hooks; a driver of your own. The examples run on `BucketMemory` of

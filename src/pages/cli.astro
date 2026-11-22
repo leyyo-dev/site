@@ -1,0 +1,121 @@
+---
+/**
+ * The overview of the CLI section (`/cli/`): installing the `leyyo` and `leyyo-all` commands,
+ * the cluster file they read, the commands packages bring, and every command page by category
+ * (`src/data/cli/index.ts`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { partsOf } from '../components/inline';
+import { CLI_CATEGORIES, CLI_COMMANDS, cliHref } from '../data/cli/index';
+import { lineTool } from '../data/versions';
+
+const line = lineTool.current;
+const inline = (text: string) => partsOf(text);
+const categories = CLI_CATEGORIES.map((c) => ({
+  ...c,
+  commands: CLI_COMMANDS.filter((x) => x.category === c.id),
+})).filter((c) => c.commands.length > 0);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'The leyyo CLI',
+    description: `The leyyo and leyyo-all commands of ${line.label}: new monorepos and files of every kind, versions per package, commits and publishing, the service with its servers, listings read from the sources, and the rules checked and fixed.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'install', text: 'Install' },
+    { depth: 2, slug: 'the-cluster', text: 'The cluster' },
+    { depth: 2, slug: 'package-commands', text: 'Commands of the packages' },
+    { depth: 2, slug: 'the-commands', text: 'The commands' },
+    ...categories.map((c) => ({ depth: 3, slug: c.id, text: c.label })),
+  ]}
+>
+  <p>
+    The CLI is for the developer’s desk: it creates and grows a project, raises versions, commits
+    and publishes, starts a service with its servers, and reads the sources to list what they
+    define. Nothing a CI runs needs it: <code>npm ci</code>, <code>npm run build</code>,
+    <code>npm test</code> and <code>npm run check</code> work without it.
+  </p>
+
+  <h2 id="install">Install</h2>
+  <Code code={'npm i -g @leyyo/cli-runner\nleyyo help'} lang="bash" />
+  <p>
+    It brings two commands. <code>leyyo</code> works on the project of the current folder (the
+    nearest package.json, usually a monorepo root); <code>leyyo-all</code> runs one command over
+    every project of the cluster, in the order of the graph. <code>leyyo help</code> lists the
+    commands, <code>leyyo &lt;command&gt; --help</code> shows one, and{' '}
+    <code>leyyo generate help</code>
+    lists the kinds of files it writes.
+  </p>
+
+  <h2 id="the-cluster">The cluster</h2>
+  <p>
+    The commands that know about other projects (status, stage, the cascade of
+    <code>leyyo-all</code>) read a <code>cluster.yaml</code> in the folder or a parent: the folders
+    that hold the projects and the registries a publish may go to.
+  </p>
+  <Code
+    code={`# ~/projects/cluster.yaml
+name: velo
+folders: [velo]
+prefixes: [xx-] # folders to skip
+registry:
+  default: verdaccio
+  available:
+    verdaccio: http://localhost:4873
+    npm: https://registry.npmjs.org`}
+    lang="yaml"
+  />
+  <p>
+    Every command the CLI starts (npm, tsc, ESLint, Prettier, git, an application) gets one Node
+    compile cache folder, so the caches of the tools grow in one place (
+    <a href="/cli-caches/">
+      <code>leyyo caches</code>
+    </a>
+    ).
+  </p>
+
+  <h2 id="package-commands">Commands of the packages</h2>
+  <p>
+    Thin core, growing edges: a command that loads the code of the project comes with the package of
+    its capability, never with the CLI. A package names its commands in its package.json; the CLI
+    finds them among the dependencies of the project and runs them in a process of its own in the
+    project’s folder.
+  </p>
+  <Code
+    code={`"leyyo": { "cli": { "entry": "./dist/cli.js",
+  "commands": { "openapi": { "description": "...", "covers": ["@leyyo/common-http"] } } } }`}
+    lang="json"
+  />
+
+  <h2 id="the-commands">The commands</h2>
+  {categories.map((c) => (
+    <>
+      <h3 id={c.id}>{c.label}</h3>
+      <p class="ly-small">
+        {inline(c.about).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+      </p>
+      <ul class="ly-cmds">
+        {c.commands.map((x) => (
+          <li>
+            <a href={cliHref(x.name)}>
+              <code>{x.title}</code>
+            </a>{' '}
+            {inline(x.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-small {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-cmds li {
+    margin-top: 0.4rem;
+  }
+</style>

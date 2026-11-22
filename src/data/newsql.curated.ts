@@ -1,5 +1,5 @@
 /**
- * The NewSQL page (`/data/newsql/`), in four parts: a NewSQL connection is a SQL connection,
+ * The NewSQL page (`/newsql/`), in four parts: a NewSQL connection is a SQL connection,
  * parameters in each dialect; transactions the database asks to run again, the errors of each
  * database mapped to the classes of `@leyyo/sql`, statements stopped on the server, Spanner's
  * parameter types and schema changes, Knex, the drivers; a NewSQL driver of your own. The drivers

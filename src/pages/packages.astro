@@ -95,17 +95,17 @@ const mentions = (name: string) => new RegExp(`${escape(name)}(?![\\w-])`);
 /** The catalogs a package has entries in, linked filtered by it. */
 const CATALOGS = [
   {
-    href: '/errors/catalog/',
+    href: '/error-catalog/',
     label: 'errors',
     has: new Set(catalogs.errors.map((e) => e.package)),
   },
   {
-    href: '/configuration/environment-keys/',
+    href: '/environment-keys/',
     label: 'environment keys',
     has: new Set(catalogs.configs.map((c) => c.package)),
   },
   {
-    href: '/domain/literal-catalog/',
+    href: '/literal-catalog/',
     label: 'literals',
     has: new Set(catalogs.literals.map((l) => l.package)),
   },

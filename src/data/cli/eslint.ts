@@ -1,0 +1,109 @@
+import type { CliCommand } from './types.ts';
+
+export const COMMAND: CliCommand = {
+  name: 'eslint',
+  title: '@leyyo/cli-eslint',
+  category: 'health',
+  order: 167,
+  summary:
+    'The ESLint plugin of the Leyyo rules: file names per stereotype, the config folder, topics, the keys of developer errors, FQNs by hand and the size of classes, the same in the editor, in leyyo doctor and in CI.',
+  usage: ['npm install --save-dev @leyyo/cli-eslint', 'npx eslint .', 'leyyo doctor'],
+  details: [
+    'The rules a code review keeps repeating, checked as the code is written. The plugin recognizes classes by the roles the manifest uses (`@leyyo/cli-manifest/roles`), so a service is a service whatever its file is called, and its naming checks are the same functions `leyyo doctor` reports through: one source, three places (the editor, `npx eslint` in CI, `leyyo doctor`). `leyyo new` writes it into a new project’s `eslint.config.ts`; a limit is changed after `leyyo.configs.recommended`, in that file.',
+    'A fix changes only what cannot change the meaning (`--fix`); where a name others compare (a topic, a key) or the behaviour (an awaited import) would change, it offers a suggestion, the editor’s quick fix, never applied by `--fix`. Decorators and classes count only when they are the area’s own: a `DeveloperError` or a `@Listener` of another library is not checked. A disable comment above the decorators of a class silences a finding on it, with its reason after `--`.',
+    '`leyyo doctor` runs the `leyyo/*` rules with the project’s own ESLint and config over the `src` of every workspace: a finding at `error` fails it, one at `warn` is a recommendation, and `leyyo doctor --fix` writes the fixes. With the plugin installed but missing from the config it still runs them at the recommended levels and warns; without the plugin it says to install it.',
+  ],
+  options: [],
+  tables: [
+    {
+      id: 'rules',
+      title: 'Rules',
+      head: ['Rule', 'Recommended', 'What it checks'],
+      rows: [
+        [
+          '`leyyo/file-name`',
+          '`error`',
+          'a file whose one class has a stereotype with a suffix is `<name>.<suffix>.ts` (`*.service.ts`, `*.dto.ts`, `*.controller.ts`, `*.api.ts`, ...), context fields `*.ctx.ts`; a class next to the main class, several classes of one kind and `src/testing/` are left alone',
+        ],
+        ['`leyyo/config-folder`', '`error`', 'a config section (`@Config`) lives in `src/config/`'],
+        [
+          '`leyyo/hook-import`',
+          '`error`',
+          'an `import()` in `@OnBootstrap`, `@OnReady`, `@OnDrain` or `@OnShutdown` is awaited, returned or in `lifecycle.defer(...)`',
+        ],
+        [
+          '`leyyo/topic-name`',
+          '`error`',
+          'topics, channels and queues are `<domain>.<name>` in kebab-case, never `.dlq`; MQTT topics `<domain>/<segment>/...`; a name in a variable is left alone',
+        ],
+        [
+          '`leyyo/developer-error-key`',
+          '`error`',
+          'the key of `new DeveloperError(key, ...)` and `$code` of `DeveloperError.from(...)` is a string literal of dotted kebab-case segments',
+        ],
+        [
+          '`leyyo/developer-warning-key`',
+          '`error`',
+          'the key of `developerWarnings.warn`, `new DeveloperWarning` and `@Suppress` is a string literal in dot case',
+        ],
+        [
+          '`leyyo/prefer-fqn-of`',
+          '`warn`',
+          'an FQN of the package’s own prefix typed by hand where `FQN.of(...)` of `src/namespace.ts` fits (`@Fqn`, `@Config`, `@Entity`, `defineLiteral`, `token`, `fqn:` ...)',
+        ],
+        ['`leyyo/max-methods`', '`warn`, 10', 'the public methods of a service (`@Injectable`)'],
+        [
+          '`leyyo/max-endpoints`',
+          '`warn`, 10',
+          'the endpoints of a controller, listener, worker, resolver, ... (a method with several routes is one)',
+        ],
+        ['`max-params`', '`warn`, 4', 'of ESLint'],
+        [
+          '`max-lines-per-function`',
+          '`warn`, 60',
+          'of ESLint, without blank lines and comments; off in tests',
+        ],
+        ['`complexity`', '`warn`, 15', 'of ESLint'],
+        ['`max-depth`', '`warn`, 4', 'of ESLint'],
+        [
+          '`max-lines`',
+          '`warn`, 400',
+          'of ESLint, per file, without blank lines and comments; off in tests',
+        ],
+        ['`max-nested-callbacks`', '`warn`, 3', 'of ESLint; off in tests'],
+      ],
+    },
+  ],
+  examples: [
+    {
+      id: 'cli-eslint',
+      title: 'A file with three kinds of mistakes',
+      intro:
+        'A config section outside `src/config`, a developer error whose key is built at run time, and two FQNs typed by hand; the `jsdoc` findings come from the project’s own config, which `leyyo new` writes. A file of two classes of different kinds is not held to one file name.',
+      prepare: [
+        `cat > workspaces/base/src/rental-tools.ts <<'TS'
+import { Config, DeveloperError, Field, Fqn, Injectable } from '@leyyo/core';
+
+@Config('velo.rental.ToolsConfig', { prefix: 'TOOLS' })
+export class ToolsConfig {
+  @Field('leyyo.core.Integer') limit = 3;
+}
+
+@Fqn('velo.rental.RentalTools')
+@Injectable()
+export class RentalTools {
+  check(kind: string): void {
+    if (kind === '') throw new DeveloperError(\`velo.rental.\${kind}-missing\`, 'A kind is needed');
+  }
+}
+TS`,
+      ],
+      mayFail: true,
+      commands: ['npx eslint workspaces/base/src/rental-tools.ts'],
+      cleanup: ['rm workspaces/base/src/rental-tools.ts'],
+    },
+  ],
+  related: ['doctor', 'editor', 'generate'],
+  see: [{ href: '/developer-errors/', label: 'Developer errors' }],
+  nest: 'No plugin of its own: the Nest CLI writes an ESLint config with typescript-eslint; naming and folder conventions stay in reviews.',
+};

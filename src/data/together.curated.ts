@@ -1,5 +1,5 @@
 /**
- * The server and remote together page (`/api/server-and-remote/`), in four parts (one contract at both
+ * The server and remote together page (`/server-and-remote/`), in four parts (one contract at both
  * ends; versions, time limits and where the contract lives; a stream of events): one contract of `@leyyo/common-http`,
  * served by a controller that extends it (`@leyyo/server`) and called by a remote that extends it
  * (`@leyyo/http`), so `self.controller` and `remote.client` are the same class seen from both ends.

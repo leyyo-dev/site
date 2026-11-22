@@ -1,0 +1,159 @@
+---
+/**
+ * The config page, in four parts: what it is (how a key is named, the decorators, the keys every
+ * service has), getting started (a section, where its values come from), in production (a load
+ * that fails, copies and sections turned off, secrets) and extending (secrets mounted as files).
+ * The examples are in `src/data/config.curated.ts`; their outputs are in
+ * `src/data/config.generated.json`; the common keys come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/config.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { CONFIG_SECTIONS } from '../data/config.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const common = catalogs.configs.find((c) => c.name === 'CommonConfig');
+if (common === undefined) throw new TypeError('CommonConfig is not in the catalog');
+const sectionCount = catalogs.configs.length;
+const keyCount = catalogs.configs.reduce((n, c) => n + c.fields.length, 0);
+
+/** The decorators of a config section. */
+const DECORATORS = [
+  {
+    name: '@Config(fqn, { prefix, path, keyCase, onDemand, validate })',
+    does: 'a section: `<PREFIX>_<FIELD>` keys, a path for files and servers, read only when first used',
+  },
+  { name: '@Field(type)', does: 'the type of a key, cast and checked like a DTO field' },
+  { name: '@Alias(key)', does: 'another key the field is read from (`PGDATABASE`)' },
+  {
+    name: '@ConfigKey(name?, { validate })',
+    does: 'also read under the section’s path (files, a config server)',
+  },
+  { name: '@Secret()', does: 'masked everywhere, removed from the environment after the load' },
+  { name: '@Sealed()', does: 'never changes while the service runs' },
+];
+
+const COMMON_NOTES: Readonly<Record<string, string>> = {
+  NODE_ENV: 'what Node.js and libraries read',
+  DEPLOY_ENV:
+    'where the service runs: `development`, `test`, `staging`, `production`; wins over `NODE_ENV`',
+  REGION: 'the region of the deploy, on log lines',
+  TZ: 'the time zone of the process; UTC',
+  IS_LOCAL: 'a developer machine: `.TODO.md`, open metrics, text logs',
+  GIT_COMMIT: 'the commit of the build, in `/infra/info`',
+  BUILD_TIME: 'the time of the build, in `/infra/info`',
+  TITLE: 'the title of the process',
+  NODE_NAME: 'the Kubernetes node (Downward API)',
+  POD_NAMESPACE: 'the Kubernetes namespace (Downward API)',
+  POD_IP: 'the address of the pod (Downward API)',
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Config',
+    description: `How a ${line.label} service defines and reads its config: sections and their keys, sources, a load that fails at once, copies, secrets, and a source of your own for secrets mounted as files.`,
+  }}
+  headings={partHeadings(CONFIG_SECTIONS)}
+>
+  <p>
+    Config is what differs per environment and is set by the deployment; values people change while
+    the service runs are <a href="/settings/">settings</a>. The outputs come from running each
+    example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={CONFIG_SECTIONS} outputs={outputs} page="config">
+    <p>
+      A service reads its config once, at the start, from the environment, files and a config
+      server, into typed sections that every part of the code reads the same way. Every key is cast
+      and checked, every problem of a load is reported at once, a secret never reaches a log, and
+      the report says where each value came from. The packages of the platform define
+      {sectionCount} sections with {keyCount} keys, all listed among the
+      <a href="/environment-keys/">environment keys</a>.
+    </p>
+
+    <h3 id="the-decorators">The decorators of a section</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Decorator</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DECORATORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.name}</code>
+              </td>
+              <td>{inline(d.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-common-keys">The keys every service has</h3>
+    <p class="ly-small">
+      <code>CommonConfig</code> of <code>@leyyo/core</code>, without a prefix.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Default</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {common.fields.map((f) => (
+            <tr>
+              <td>
+                <code>{f.env}</code>
+              </td>
+              <td>{(f.initial ?? 'none').replace(/^'(.*)'$/, '$1')}</td>
+              <td>
+                {inline(COMMON_NOTES[f.env] ?? '').map((x) =>
+                  x.isCode ? <code>{x.text}</code> : x.text,
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and Joi are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -26,5 +26,5 @@ export const COMMAND: CliCommand = {
       commands: ['leyyo version'],
     },
   ],
-  related: ['status'],
+  related: ['bump', 'publish', 'info'],
 };

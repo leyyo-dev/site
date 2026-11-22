@@ -1,5 +1,5 @@
 /**
- * The security page (`/security/iam/`): what leyyo/security-mono has today, before the IAM of
+ * The security page (`/iam/`): what leyyo/security-mono has today, before the IAM of
  * the user's own design: authentication schemes (`@Authenticate` with JWT, API keys), the checks of
  * a token's claims, permissions and roles, record policies and field rules. Each example's code is
  * shown as it is written here and run as it is by `npm run examples:generate security`

@@ -1,5 +1,5 @@
 /**
- * The HTTP server page (`/api/http-server/`), in four parts: lists with paging, filters and sorting
+ * The HTTP server page (`/http-server/`), in four parts: lists with paging, filters and sorting
  * (`limit` and `offset`, `POST .../filter`) and file uploads; versions of a route by media type,
  * the checks of the route table, the error answer and its filters, redirects and downloads; a
  * route a package adds, from
@@ -174,7 +174,7 @@ await app.stop();`,
         intro: 'At most 1 KB, PNG or JPEG.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input } from '@leyyo/core';
+        code: `import { Field, Input, Output } from '@leyyo/core';
 import { Body, type HttpFile, Post, Upload } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -194,6 +194,7 @@ class ReturnPhotoDto {
 class ReturnsController {
   @Post('/r-1042/photo')
   @Input(ReturnPhotoDto)
+  @Output('undefined')
   attach(input: ReturnPhotoDto): void {
     seen.push({ note: input.note, name: input.photo.name, type: input.photo.type, size: input.photo.size });
   }
@@ -231,7 +232,7 @@ await app.stop();`,
         intro: 'The warnings the start wrote, then what each route answers.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input } from '@leyyo/core';
+        code: `import { Field, Input, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -246,26 +247,38 @@ class SlugDto {
 class BrandDto {
   @Path() @Field('leyyo.core.PlainText') id!: string; // the path says :brandId
 }
+class CategoryView {
+  @Field('leyyo.core.PlainText') category!: string;
+}
+class SlugView {
+  @Field('leyyo.core.PlainText') slug!: string;
+}
+class BrandView {
+  @Field('leyyo.core.PlainText') brand!: string;
+}
+class StockView {
+  @Field('leyyo.core.Integer') inStock!: number;
+}
 
 @Controller({ path: '/catalog' })
 @Public()
 class CatalogController {
-  @Get('/categories/:category') @Input(CategoryDto) one(input: CategoryDto) {
+  @Get('/categories/:category') @Input(CategoryDto) @Output(CategoryView) one(input: CategoryDto): CategoryView {
     return { category: input.category };
   }
-  @Get('/categories/all') all() {
+  @Get('/categories/all') @Output(CategoryView) all(): CategoryView {
     return { category: 'every one' };
   }
-  @Get('/categories/:slug') @Input(SlugDto) bySlug(input: SlugDto) {
+  @Get('/categories/:slug') @Input(SlugDto) @Output(SlugView) bySlug(input: SlugDto): SlugView {
     return { slug: input.slug };
   }
-  @Get('/brands/:brandId') @Input(BrandDto) brand(input: BrandDto) {
+  @Get('/brands/:brandId') @Input(BrandDto) @Output(BrandView) brand(input: BrandDto): BrandView {
     return { brand: input.id };
   }
 }
 @Controller({ path: '/stock' })
 class StockController {
-  @Get('/:bikeId') count() {
+  @Get('/:bikeId') @Output(StockView) count(): StockView {
     return { inStock: 4 };
   }
 }
@@ -363,7 +376,7 @@ await app.stop();`,
         intro: 'Both routes return what they made; the decorator turns it into the answer.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `import { Field, Output, RawOutput } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, Download, HttpServerHost, Redirect } from '@leyyo/server';
@@ -388,6 +401,7 @@ class ReturnController {
   }
   @Get('/rt-88/receipt')
   @Download({ fileName: (r: Receipt) => \`iade-fişi-\${r.no}.pdf\`, content: (r: Receipt) => r.pdf, contentType: 'application/pdf' })
+  @RawOutput() // the file is the answer, not a JSON body
   receipt(): Receipt {
     return { no: 'rt-88', pdf: new TextEncoder().encode('%PDF-1.7 ...') };
   }

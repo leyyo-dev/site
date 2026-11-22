@@ -1,5 +1,5 @@
 /**
- * The graph database page (`/data/graphdb/`), in four parts: a connection, nodes and edges,
+ * The graph database page (`/graphdb/`), in four parts: a connection, nodes and edges,
  * traversals and shortest paths, queries in the database's own language; constraints,
  * transactions, records for leases, a service injected, time limits and the HTTP drivers, the
  * errors, the drivers and migrations, health and hooks; a driver of your own. The examples run on

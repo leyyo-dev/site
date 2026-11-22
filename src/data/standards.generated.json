@@ -1,0 +1,2501 @@
+{
+  "collected": "2026-11-15",
+  "rows": [
+    {
+      "rule": "3GPP TS 23.038",
+      "description": "The GSM 7-bit default alphabet and its extension table, UCS-2 and the national language shift tables: the encoding of an SMS text and the characters it may hold.",
+      "packages": [
+        {
+          "name": "sms",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-iletimerkezi",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-mobildev",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-mutlucell",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-netgsm",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-verimor",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-vonage",
+          "repo": "sms-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 2
+    },
+    {
+      "rule": "3GPP TS 23.040",
+      "description": "Concatenated SMS: the user data header of a part, so 153 GSM-7 or 67 UCS-2 characters a part.",
+      "packages": [
+        {
+          "name": "sms",
+          "repo": "sms-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "AMQP 0-9-1",
+      "description": "The protocol and the `amqp://` address of the RabbitMQ connection.",
+      "packages": [
+        {
+          "name": "broker-rabbitmq",
+          "repo": "broker-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 0
+    },
+    {
+      "rule": "Apollo Federation 2",
+      "description": "Subgraphs of a federated graph: `_service { sdl }`, `_entities` and the federation directives (`@key`, `@shareable`, `@external`, `@requires`, `@provides`, `@inaccessible`, `@tag`) under `@link` to the federation spec v2.5.",
+      "packages": [
+        {
+          "name": "graphql-federation",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "graphql-federation-compose",
+          "repo": null
+        }
+      ],
+      "group": "api",
+      "sees": 3
+    },
+    {
+      "rule": "AsyncAPI 3.0",
+      "description": "The documents of the event channels and their viewer.",
+      "packages": [
+        {
+          "name": "cli-runner",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-asyncapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-asyncapi-ui",
+          "repo": "doc-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 1
+    },
+    {
+      "rule": "AWS Signature Version 4",
+      "description": "Signs the calls to Neptune, OpenSearch and IoT Core, and the presigned S3 URLs.",
+      "packages": [
+        {
+          "name": "bucket-s3",
+          "repo": "bucket-mono"
+        },
+        {
+          "name": "cloud-aws",
+          "repo": "cloud-mono"
+        },
+        {
+          "name": "graphdb-neptune",
+          "repo": "graphdb-mono"
+        },
+        {
+          "name": "http-signers",
+          "repo": "http-mono"
+        },
+        {
+          "name": "mqtt-aws",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "search-open",
+          "repo": "search-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "BCP 47",
+      "description": "Language tags (`pt-BR`, `zh-Hant-TW`), their canonical form and private-use locales; extension subtags are dropped and private-use parts kept when an `Accept-Language` tag is negotiated.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "i18n-locale",
+          "repo": "i18n-mono"
+        },
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-pipe",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 10
+    },
+    {
+      "rule": "Crockford's Base32",
+      "description": "The Base32 alphabet without `I`, `L`, `O`, `U`, where a rule asks for it.",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 0
+    },
+    {
+      "rule": "Elastic Common Schema 8.11",
+      "description": "The field names and types of a JSON log line for Elasticsearch and Kibana (`log.level`, `error.type`, `event.duration` in nanoseconds, `labels.*` as keywords) and the index template built from them.",
+      "packages": [
+        {
+          "name": "log-ecs",
+          "repo": "log-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 1
+    },
+    {
+      "rule": "EMV 3-D Secure",
+      "description": "EMVCo 3-D Secure 2: the cardholder authentication of a card payment runs on the provider's page or component, never in the platform; a payment waiting for it is `requires-action`.",
+      "packages": [
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-adyen",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-checkoutcom",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-craftgate",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-iyzico",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-mercadopago",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-stripe",
+          "repo": "payment-mono"
+        }
+      ],
+      "group": "compliance",
+      "sees": 0
+    },
+    {
+      "rule": "FIPS 180-4",
+      "description": "SHA-256: the checksums of migration and seed files, the hash of personal data in the keys of `@Cacheable`.",
+      "packages": [
+        {
+          "name": "cache-aside",
+          "repo": "cache-mono"
+        },
+        {
+          "name": "http-signers",
+          "repo": "http-mono"
+        },
+        {
+          "name": "payment-amazonpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-craftgate",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-iyzico",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-wechatpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "sql-migrate",
+          "repo": "sql-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 8
+    },
+    {
+      "rule": "Fetch Standard (CORS)",
+      "description": "Preflights and the `Access-Control-*` headers of the HTTP answers.",
+      "packages": [
+        {
+          "name": "graphql-http",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "grpc-web",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "GDPR",
+      "description": "Regulation (EU) 2016/679: personal data (IP addresses, user ids, device ids, keys) is marked `@Pii` and masked wherever it leaves (logs, error params, documents).",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-gateway",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "document",
+          "repo": "document-mono"
+        },
+        {
+          "name": "llm",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "log-levels",
+          "repo": "log-mono"
+        },
+        {
+          "name": "mqtt",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-aedes",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "rule-assert",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "compliance",
+      "sees": 14
+    },
+    {
+      "rule": "GraphQL (October 2021)",
+      "description": "The scalars of the schema: `Int` is 32-bit, so an integer is `Int` only when its limits fit (3.5.1); a format's own scalar names its specification with `@specifiedBy` (3.13.4).",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "graphql",
+          "repo": "graphql-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 3
+    },
+    {
+      "rule": "GraphQL over HTTP",
+      "description": "The GraphQL transport: `POST` and `GET` with JSON, no text bodies without a preflight; refusals (400, 405, 415) answer the public error envelope, told apart by `extensions.name`.",
+      "packages": [
+        {
+          "name": "graphql-http",
+          "repo": "graphql-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "GraphQL over WebSocket",
+      "description": "Subscriptions, queries and mutations over the graphql-transport-ws protocol.",
+      "packages": [
+        {
+          "name": "graphql-ws",
+          "repo": "graphql-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 1
+    },
+    {
+      "rule": "gRPC over HTTP/2",
+      "description": "The gRPC server and client, their status codes and metadata; a `content-language` response header when the call set a language; failures carry `google.rpc.LocalizedMessage`.",
+      "packages": [
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-connect",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-grpcjs",
+          "repo": "grpc-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "gRPC Status Codes",
+      "description": "The status codes of gRPC by name and number.",
+      "packages": [
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 1
+    },
+    {
+      "rule": "gRPC-Web",
+      "description": "gRPC calls from browsers, served on the HTTP server.",
+      "packages": [
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-connect",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-web",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "server-fastify",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "HTML Living Standard (Server-Sent Events)",
+      "description": "The `text/event-stream` answers the server streams and the client reads.",
+      "packages": [
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "IANA Time Zone Database",
+      "description": "Time zone names (`Europe/Istanbul`) and their aliases: validators, the zone of an IP, cron patterns.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-geo",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-ip",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "scheduler",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 9
+    },
+    {
+      "rule": "IEEE 754",
+      "description": "Numbers are doubles: integers beyond 2^53 come as text, Lua revisions are compared as numbers but kept as text.",
+      "packages": [
+        {
+          "name": "cache",
+          "repo": "cache-mono"
+        },
+        {
+          "name": "columnar",
+          "repo": "columnar-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 0
+    },
+    {
+      "rule": "ISO 639-1",
+      "description": "The two-letter language codes texts and calls are kept in.",
+      "packages": [
+        {
+          "name": "caller-language",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "i18n",
+          "repo": "i18n-mono"
+        },
+        {
+          "name": "i18n-locale",
+          "repo": "i18n-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 10
+    },
+    {
+      "rule": "ISO 3166-1",
+      "description": "Country codes, alpha-2 in upper case (`TR`) and alpha-3 where asked.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-geo",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-ip",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "playbook-orders",
+          "repo": null
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 9
+    },
+    {
+      "rule": "ISO 3901",
+      "description": "International Standard Recording Codes (ISRC).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
+    },
+    {
+      "rule": "ISO 4217",
+      "description": "Currency codes in use and how amounts in them are formatted.",
+      "packages": [
+        {
+          "name": "caller-geo",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-adyen",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-amazonpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-iyzico",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-paypal",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-stripe",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-wechatpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "template",
+          "repo": "template-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 10
+    },
+    {
+      "rule": "ISO 8601",
+      "description": "Dates and times on the wire and in stores, in UTC; ISO weeks.",
+      "packages": [
+        {
+          "name": "app-hub",
+          "repo": "app-mono"
+        },
+        {
+          "name": "app-infra",
+          "repo": "app-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "entity",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-types",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "graphql",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "http-signers",
+          "repo": "http-mono"
+        },
+        {
+          "name": "orm",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "playbook-hook",
+          "repo": null
+        },
+        {
+          "name": "playbook-orders",
+          "repo": null
+        },
+        {
+          "name": "protect",
+          "repo": "protect-mono"
+        },
+        {
+          "name": "protect-entity",
+          "repo": "protect-mono"
+        },
+        {
+          "name": "queue",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "saga",
+          "repo": "saga-mono"
+        },
+        {
+          "name": "scheduler",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "scheduler-document",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "scheduler-http",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "scheduler-k8s",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "search",
+          "repo": "search-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "util-date",
+          "repo": "util-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 76
+    },
+    {
+      "rule": "ISO 9362",
+      "description": "Bank identifier codes (BIC, SWIFT).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
+    },
+    {
+      "rule": "ISO 13616",
+      "description": "IBANs and their mod-97 check digits.",
+      "packages": [
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 3
+    },
+    {
+      "rule": "ITU-T E.164",
+      "description": "Phone numbers: `+`, the country code and 7 to 15 digits; the recipients and phone-number senders of an SMS; a log value or an error param of this form is masked.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "sms",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-acs",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-alibaba",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-aws",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-clicksend",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-huawei",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-iletimerkezi",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-infobip",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-mobildev",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-mutlucell",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-netgsm",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-plivo",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-sinch",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-telnyx",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-tencent",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-twilio",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-verimor",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "sms-vonage",
+          "repo": "sms-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 5
+    },
+    {
+      "rule": "JSON Schema 2020-12",
+      "description": "The schemas of DTOs and rules in the API documents, LLM tool parameters and structured answers; the schemas of the leyyo files (texts, settings, `cluster.yaml`) for the editors.",
+      "packages": [
+        {
+          "name": "cli",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "cli-schemas",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-asyncapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "graphql",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "llm",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "llm-langchain",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "llm-qwen",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "orm",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "rule",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-zod",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "text-slug",
+          "repo": "text-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 3
+    },
+    {
+      "rule": "MQTT 3.1.1 / 5.0",
+      "description": "Topics, QoS, user properties and the broker connection.",
+      "packages": [
+        {
+          "name": "mqtt",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-aedes",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-aws",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-js",
+          "repo": "mqtt-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 0
+    },
+    {
+      "rule": "NIST SP 800-38D",
+      "description": "AES-GCM: the encryption and authentication of protected payloads and of the wrapped data keys, a random 96-bit nonce and a key per message so no key nears the limit of 2^32 messages; the AES-256-GCM resources of WeChat Pay's notifications.",
+      "packages": [
+        {
+          "name": "payment-wechatpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "protect",
+          "repo": "protect-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 2
+    },
+    {
+      "rule": "OpenAPI 3.1",
+      "description": "The documents of the HTTP APIs and their Swagger UI.",
+      "packages": [
+        {
+          "name": "cli-runner",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "doc-swagger-ui",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "playbook-orders",
+          "repo": null
+        }
+      ],
+      "group": "api",
+      "sees": 5
+    },
+    {
+      "rule": "OpenID Connect Core",
+      "description": "Its claims: `azp` (the client), `acr` (the sign-in level) and the claims that hold the caller's name.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "security",
+          "repo": "security-mono"
+        },
+        {
+          "name": "template",
+          "repo": "template-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 3
+    },
+    {
+      "rule": "OpenID Connect Discovery",
+      "description": "Finds the token endpoint of the identity provider for the client-credentials grant.",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 0
+    },
+    {
+      "rule": "OpenTelemetry Semantic Conventions",
+      "description": "The attribute names of the call fields (`http.request.method`, `graphql.operation.type`, `rpc.*`), shared by logs and traces.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "graphql",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 8
+    },
+    {
+      "rule": "OpenTelemetry Specification",
+      "description": "Spans of the calls, the `OTEL_*` settings and samplers, logs joined to the active span.",
+      "packages": [
+        {
+          "name": "app-otel",
+          "repo": "app-mono"
+        },
+        {
+          "name": "cli",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "log-ecs",
+          "repo": "log-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 6
+    },
+    {
+      "rule": "OTLP",
+      "description": "Traces exported to the Collector over OTLP.",
+      "packages": [
+        {
+          "name": "app-otel",
+          "repo": "app-mono"
+        },
+        {
+          "name": "cli",
+          "repo": "cli-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 2
+    },
+    {
+      "rule": "PCI DSS 4.0.1",
+      "description": "Card data security: no card number (PAN) or CVC is taken, kept or sent by the platform, only provider tokens and hosted pages, so a merchant stays in the scope of SAQ A; drivers refuse raw card data.",
+      "packages": [
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-adyen",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-amazonpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-checkoutcom",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-craftgate",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-iyzico",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-mercadopago",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-square",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-wechatpay",
+          "repo": "payment-mono"
+        }
+      ],
+      "group": "compliance",
+      "sees": 0
+    },
+    {
+      "rule": "PCRE",
+      "description": "The backtracking regular expressions of MongoDB and Cosmos DB filters.",
+      "packages": [
+        {
+          "name": "document",
+          "repo": "document-mono"
+        },
+        {
+          "name": "search-mongo",
+          "repo": "search-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 0
+    },
+    {
+      "rule": "POSIX (IEEE 1003.1)",
+      "description": "Remote file paths and the shell that runs remote commands; the errno names of the network error codes (`networkErrors`).",
+      "packages": [
+        {
+          "name": "bucket-sftp",
+          "repo": "bucket-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "legacy",
+          "repo": "legacy-mono"
+        },
+        {
+          "name": "legacy-ftp",
+          "repo": "legacy-mono"
+        },
+        {
+          "name": "legacy-sftp",
+          "repo": "legacy-mono"
+        },
+        {
+          "name": "legacy-ssh",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "Prometheus exposition format",
+      "description": "Metric names, units and labels, the text format of the metrics endpoint, the Prometheus query API.",
+      "packages": [
+        {
+          "name": "app-infra",
+          "repo": "app-mono"
+        },
+        {
+          "name": "app-otel",
+          "repo": "app-mono"
+        },
+        {
+          "name": "broker",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "bucket",
+          "repo": "bucket-mono"
+        },
+        {
+          "name": "cache",
+          "repo": "cache-mono"
+        },
+        {
+          "name": "columnar",
+          "repo": "columnar-mono"
+        },
+        {
+          "name": "cqrs",
+          "repo": "cqrs-mono"
+        },
+        {
+          "name": "document",
+          "repo": "document-mono"
+        },
+        {
+          "name": "graphdb",
+          "repo": "graphdb-mono"
+        },
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "legacy",
+          "repo": "legacy-mono"
+        },
+        {
+          "name": "llm",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "mqtt",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "orm",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "orm-mikroorm",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "orm-mongoose",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "orm-prisma",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "orm-sequelize",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "orm-typeorm",
+          "repo": "orm-mono"
+        },
+        {
+          "name": "pubsub",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "queue",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "scheduler",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "search",
+          "repo": "search-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "sql",
+          "repo": "sql-mono"
+        },
+        {
+          "name": "timeseries",
+          "repo": "timeseries-mono"
+        },
+        {
+          "name": "timeseries-victoria",
+          "repo": "timeseries-mono"
+        },
+        {
+          "name": "vector",
+          "repo": "vector-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        },
+        {
+          "name": "widecolumn",
+          "repo": "widecolumn-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 0
+    },
+    {
+      "rule": "Protocol Buffers (proto3)",
+      "description": "Code-first `.proto` contracts, their field numbers, `optional` and the well-known types (`Empty`, `Timestamp`); `.proto` import in the CLI.",
+      "packages": [
+        {
+          "name": "cli",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-connect",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-grpcjs",
+          "repo": "grpc-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 5
+    },
+    {
+      "rule": "PSD2 SCA",
+      "description": "Strong customer authentication of Directive (EU) 2015/2366 and its RTS (EU) 2018/389: left to the provider's 3-D Secure and hosted pages, surfaced as `requires-action`.",
+      "packages": [
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        }
+      ],
+      "group": "compliance",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 1123",
+      "description": "The form of a host name.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 2045",
+      "description": "The form of a media type.",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 2047",
+      "description": "Encoded words: display names outside ASCII in the addresses sent to Amazon SES.",
+      "packages": [
+        {
+          "name": "email-ses",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 2104",
+      "description": "HMAC-SHA256: hub and relay signatures, signed cookies, CSRF tokens, file links, signed links of routes (`Protector.sign`), digests of secrets in data source events.",
+      "packages": [
+        {
+          "name": "broker",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "bucket",
+          "repo": "bucket-mono"
+        },
+        {
+          "name": "bucket-fs",
+          "repo": "bucket-mono"
+        },
+        {
+          "name": "cache",
+          "repo": "cache-mono"
+        },
+        {
+          "name": "caller-cookie",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-csrf",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "columnar",
+          "repo": "columnar-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "document",
+          "repo": "document-mono"
+        },
+        {
+          "name": "graphdb",
+          "repo": "graphdb-mono"
+        },
+        {
+          "name": "http-signers",
+          "repo": "http-mono"
+        },
+        {
+          "name": "legacy",
+          "repo": "legacy-mono"
+        },
+        {
+          "name": "llm",
+          "repo": "llm-mono"
+        },
+        {
+          "name": "mqtt",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-iyzico",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "protect",
+          "repo": "protect-mono"
+        },
+        {
+          "name": "pubsub",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "queue",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "scheduler",
+          "repo": "scheduler-mono"
+        },
+        {
+          "name": "search",
+          "repo": "search-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "sql",
+          "repo": "sql-mono"
+        },
+        {
+          "name": "timeseries",
+          "repo": "timeseries-mono"
+        },
+        {
+          "name": "vector",
+          "repo": "vector-mono"
+        },
+        {
+          "name": "websocket-pubsub",
+          "repo": "websocket-mono"
+        },
+        {
+          "name": "widecolumn",
+          "repo": "widecolumn-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 11
+    },
+    {
+      "rule": "RFC 2397",
+      "description": "The form of a `data:` URI.",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 2606",
+      "description": "Reserved domain names (`example.com`) in generated samples.",
+      "packages": [
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "test-velo",
+          "repo": "test-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 3986",
+      "description": "URI syntax: request targets with empty or dot segments (also percent-encoded) are refused; path parameters are percent-encoded and decoded; the canonical path and query of a signed link; the percent-encoding of Alibaba Cloud's form bodies; the canonical query of Amazon Pay's signature.",
+      "packages": [
+        {
+          "name": "email-alibaba",
+          "repo": "email-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "http-signers",
+          "repo": "http-mono"
+        },
+        {
+          "name": "payment-amazonpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "server-express",
+          "repo": "server-mono"
+        },
+        {
+          "name": "server-fastify",
+          "repo": "server-mono"
+        },
+        {
+          "name": "server-gcp",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 9
+    },
+    {
+      "rule": "RFC 3987",
+      "description": "IRIs: a redirect `Location` with characters above U+007E is percent-encoded as UTF-8 (3.1), so every client reads it.",
+      "packages": [
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 4511",
+      "description": "LDAP result codes, mapped to error classes.",
+      "packages": [
+        {
+          "name": "legacy-ldap",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 4647",
+      "description": "The lookup chain of a locale (`zh-Hant-TW` → `zh-Hant` → `zh`); Lookup (section 3.4) never crosses to another likely script (`zh-TW` matches `zh-Hant`, not `zh`).",
+      "packages": [
+        {
+          "name": "i18n-locale",
+          "repo": "i18n-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 4648",
+      "description": "Base16, Base32 and Base64 encodings, with the URL-safe alphabet.",
+      "packages": [
+        {
+          "name": "protect",
+          "repo": "protect-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 5
+    },
+    {
+      "rule": "RFC 5321",
+      "description": "The mailbox of an e-mail address: the check and the canonical form of `Email` (the domain in lower case), and the `@specifiedBy` URL of its GraphQL scalar.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "email",
+          "repo": "email-mono"
+        },
+        {
+          "name": "email-smtp",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 5322",
+      "description": "Raw mail messages added to a mailbox; the address form (3.4.1) by which a log value or an error param is masked as an e-mail address.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "email",
+          "repo": "email-mono"
+        },
+        {
+          "name": "legacy-imap",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 6
+    },
+    {
+      "rule": "RFC 5530",
+      "description": "IMAP response codes, mapped to error classes.",
+      "packages": [
+        {
+          "name": "legacy-imap",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 5737",
+      "description": "Reserved IP addresses (`192.0.2.0/24`) in generated samples.",
+      "packages": [
+        {
+          "name": "doc",
+          "repo": "doc-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 5869",
+      "description": "HKDF-SHA256: the key of every protected payload from its data key, its purposes and a random key modifier; the MAC key of a signature; the id of a master key.",
+      "packages": [
+        {
+          "name": "protect",
+          "repo": "protect-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 6265",
+      "description": "A cookie name is a token.",
+      "packages": [
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 6266",
+      "description": "`Content-Disposition` of an answer that is a file: `attachment` or `inline`, the name, and a non-ASCII name as `filename*` (RFC 8187).",
+      "packages": [
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 6454",
+      "description": "The `Origin` of a call (and of a WebSocket upgrade) checked against the allowed hosts.",
+      "packages": [
+        {
+          "name": "caller-origin",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "graphql-ws",
+          "repo": "graphql-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 6455",
+      "description": "WebSocket: the upgrade handed on from the HTTP server, and the close codes (1001 going away, 1008 policy violation, 1009 too big); 1013 (try again later) when a client lets too much pile up unsent.",
+      "packages": [
+        {
+          "name": "graphql-ws",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 6532",
+      "description": "Addresses and header values outside ASCII, encoded by the SMTP driver.",
+      "packages": [
+        {
+          "name": "email",
+          "repo": "email-mono"
+        },
+        {
+          "name": "email-smtp",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 6648",
+      "description": "Custom headers carry no `X-` prefix: `Correlation-Id`, `Caller`, `Api-Key`, `Csrf-Token`, `App-Expected-Version`.",
+      "packages": [
+        {
+          "name": "caller-app",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-csrf",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-gateway",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "i18n",
+          "repo": "i18n-mono"
+        },
+        {
+          "name": "i18n-webhook",
+          "repo": "i18n-mono"
+        },
+        {
+          "name": "security-api-key",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 6749",
+      "description": "OAuth 2.0: the client-credentials grant and its form-encoded client authentication; scopes.",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "payment-paypal",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 6750",
+      "description": "Bearer tokens in the `Authorization` header, read and sent.",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 7239",
+      "description": "The client address from the `Forwarded` header behind trusted proxies.",
+      "packages": [
+        {
+          "name": "caller-ip",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 5
+    },
+    {
+      "rule": "RFC 7515",
+      "description": "JWS: tokens signed by a key of the key set chosen by `kid`, never `alg: none`, unknown `crit` refused.",
+      "packages": [
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 7517",
+      "description": "The JSON Web Key Set the token keys are fetched from.",
+      "packages": [
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 7518",
+      "description": "The shortest HS256 secret (a key at least as long as the hash).",
+      "packages": [
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 7519",
+      "description": "JWTs: their claims (`exp`, `sub`, `scope`) as access tokens and for credential expiry.",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        },
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 7617",
+      "description": "HTTP Basic authentication of outgoing calls.",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "payment-braintree",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-razorpay",
+          "repo": "payment-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 8017",
+      "description": "PKCS #1: RSASSA-PSS (SHA-256, MGF1, salt 32) of Amazon Pay's `AMZN-PAY-RSASSA-PSS-V2` and RSASSA-PKCS1-v1_5 SHA256withRSA of WeChat Pay API v3 requests, answers and notifications.",
+      "packages": [
+        {
+          "name": "payment-amazonpay",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "payment-wechatpay",
+          "repo": "payment-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 8032",
+      "description": "Ed25519: the hub commands signed by the central application and checked with its public key.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 8176",
+      "description": "Sign-in method values (`amr`: `mfa`, `hwk`, `otp`) a rule may require.",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 8259",
+      "description": "Bodies, NDJSON lines, event payloads and context values are JSON in UTF-8.",
+      "packages": [
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 8414",
+      "description": "Discovery metadata: the issuer must match, the token endpoint on its origin.",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 8693",
+      "description": "The `act` claim: the party acting for the user; the token exchange grant (`oidcTokenExchange`).",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "security",
+          "repo": "security-mono"
+        },
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 4
+    },
+    {
+      "rule": "RFC 8705",
+      "description": "Tokens bound to the client certificate of mTLS (`cnf.x5t#S256`).",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 8941",
+      "description": "The dictionary format of the gateway's caller header.",
+      "packages": [
+        {
+          "name": "caller-gateway",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "RFC 9051",
+      "description": "IMAP4rev2 response codes, mapped to error classes.",
+      "packages": [
+        {
+          "name": "legacy-imap",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9068",
+      "description": "JWT access tokens: only `typ: at+jwt` is taken; `client_id` names the client.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "security",
+          "repo": "security-mono"
+        },
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 9110",
+      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6).",
+      "packages": [
+        {
+          "name": "caller-gateway",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
+        },
+        {
+          "name": "graphql-http",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "i18n-locale",
+          "repo": "i18n-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 15
+    },
+    {
+      "rule": "RFC 9113",
+      "description": "HTTP/2, the transport of gRPC and of the Bedrock event streams.",
+      "packages": [
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-connect",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "llm-bedrock",
+          "repo": "llm-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 9396",
+      "description": "Rich authorization requests: checks on `authorization_details`.",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9449",
+      "description": "DPoP: tokens bound to a key of the client (`cnf.jkt`).",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9457",
+      "description": "The optional `application/problem+json` error answer.",
+      "packages": [
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9470",
+      "description": "Step-up authentication: how old the sign-in (`auth_time`) may be.",
+      "packages": [
+        {
+          "name": "security",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9562",
+      "description": "UUID versions 1 to 8; name-based v5 ids (formerly RFC 4122).",
+      "packages": [
+        {
+          "name": "payment",
+          "repo": "payment-mono"
+        },
+        {
+          "name": "rule-validator",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "util-uuid",
+          "repo": "util-mono"
+        },
+        {
+          "name": "vector-qdrant",
+          "repo": "vector-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 5
+    },
+    {
+      "rule": "Semantic Versioning 2.0",
+      "description": "Versions of packages and of calling apps, and their ranges.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-app",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "cli",
+          "repo": "cli-mono"
+        },
+        {
+          "name": "rule-assert",
+          "repo": "rule-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 0
+    },
+    {
+      "rule": "Unicode",
+      "description": "Texts compare and sort by code point (binary collations, `*`/`?` patterns per code point).",
+      "packages": [
+        {
+          "name": "document-firestore",
+          "repo": "document-mono"
+        },
+        {
+          "name": "entity-mssql",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-mysql",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-postgres",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-sql",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "search",
+          "repo": "search-mono"
+        },
+        {
+          "name": "search-manticore",
+          "repo": "search-mono"
+        },
+        {
+          "name": "util-collection",
+          "repo": "util-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 0
+    },
+    {
+      "rule": "Unicode TR35 (CLDR)",
+      "description": "Likely subtags and parent locales: the script of a language tag in the locale lookup.",
+      "packages": [
+        {
+          "name": "i18n-locale",
+          "repo": "i18n-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 0
+    },
+    {
+      "rule": "W3C Baggage",
+      "description": "Context fields carried by calls and messages in the `baggage` header, read only when trusted.",
+      "packages": [
+        {
+          "name": "app-otel",
+          "repo": "app-mono"
+        },
+        {
+          "name": "broker",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-aws",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-azure",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-gcp",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-kafka",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-nats",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "broker-rabbitmq",
+          "repo": "broker-mono"
+        },
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-gateway",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "cqrs-http",
+          "repo": "cqrs-mono"
+        },
+        {
+          "name": "graphql-http",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "graphql-ws",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-connect",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "grpc-web",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "mqtt",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-aws",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "mqtt-js",
+          "repo": "mqtt-mono"
+        },
+        {
+          "name": "pubsub",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "pubsub-nats",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "pubsub-postgres",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "pubsub-redis",
+          "repo": "pubsub-mono"
+        },
+        {
+          "name": "queue",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "queue-aws",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "queue-bullmq",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "queue-pgboss",
+          "repo": "queue-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 0
+    },
+    {
+      "rule": "W3C Content Security Policy",
+      "description": "The `Content-Security-Policy` the Swagger UI runs under.",
+      "packages": [
+        {
+          "name": "doc-swagger-ui",
+          "repo": "doc-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "W3C Trace Context",
+      "description": "The `traceparent` header that joins the spans of a call across services.",
+      "packages": [
+        {
+          "name": "app-otel",
+          "repo": "app-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "graphql-http",
+          "repo": "graphql-mono"
+        },
+        {
+          "name": "grpc",
+          "repo": "grpc-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "server-gcp",
+          "repo": "server-mono"
+        },
+        {
+          "name": "websocket",
+          "repo": "websocket-mono"
+        }
+      ],
+      "group": "observability",
+      "sees": 1
+    },
+    {
+      "rule": "XML 1.0 (Fifth Edition)",
+      "description": "The characters an XML document may hold (2.2) and the escaping of `&`, `<`, `>`, `\"`, `'`: the request of the Mutlucell gateway, built without a library.",
+      "packages": [
+        {
+          "name": "sms-mutlucell",
+          "repo": "sms-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 2
+    }
+  ]
+}

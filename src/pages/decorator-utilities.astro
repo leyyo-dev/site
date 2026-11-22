@@ -1,0 +1,144 @@
+---
+/**
+ * The decorator utilities page, in four parts: what it is (a definition and what the registry
+ * answers), getting started (a decorator of your own), in production (what a class inherits, how
+ * a class may be created, where a decorator may be written) and extending (a decorator that does
+ * work, the registry as a source). The examples are in `src/data/decorators.curated.ts`; their
+ * outputs are in `src/data/decorators.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/decorators.generated.json';
+import { DECORATOR_SECTIONS } from '../data/decorators.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The parts of a definition. */
+const SPEC = [
+  { part: 'fqn', what: 'its name everywhere: `velo.shop.Audited`' },
+  { part: 'targets', what: '`class`, `method`, `field`, `accessor`, ... where it may be written' },
+  { part: 'repeat', what: '`once` or `multiple` on one target' },
+  { part: 'inherit', what: '`override` (default), `inherit`, `none`: what a subclass gets' },
+  { part: 'category', what: 'what it is for: `validator`, `pipe`, `middleware`, `lifecycle`, ...' },
+  { part: 'tags', what: 'free labels for queries: `security`, `audit`, `metrics`' },
+  { part: 'stereotype', what: 'the role it gives the class it is written on' },
+  { part: 'contexts', what: 'the transports whose handlers it takes part in: `http`, `cron`, ...' },
+  { part: 'requiresClass', what: 'only in a class that carries another decorator' },
+  { part: 'validate', what: 'the check of its options, as the class is defined' },
+  {
+    part: 'onDecorate, replace',
+    what: 'work when it is applied; what stands in place of the member',
+  },
+];
+
+/** What the registry answers. */
+const QUERIES = [
+  { call: 'registry.classesBy(Audited)', answer: 'the classes that carry it' },
+  {
+    call: 'registry.decoratorsOf(cls, filter?)',
+    answer: 'what a class carries, inherited ones included, with options',
+  },
+  {
+    call: 'registry.has(cls, Audited, member?)',
+    answer: 'whether a class (or a member) carries it',
+  },
+  { call: 'registry.definitions({ category, tags, context })', answer: 'the decorators of a kind' },
+  { call: 'registry.onApply(def, listener)', answer: 'every use, as it happens' },
+  { call: 'registry.conflictsOf(def)', answer: 'what may not share a target with it' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Decorator utilities',
+    description: `How ${line.label} defines decorators with rules of their own, finds what carries them, clears what a class inherits, rules how a class is created, and how a decorator does work and a tool reads the registry.`,
+  }}
+  headings={partHeadings(DECORATOR_SECTIONS)}
+>
+  <p>
+    Every decorator of leyyo lives in one registry under the same rules. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={DECORATOR_SECTIONS} outputs={outputs} page="decorators">
+    <p>
+      A decorator of TypeScript is a function: it knows nothing of where it may go, says nothing
+      when it is misused, and leaves no trace another part of the code can read. In leyyo every
+      decorator, the core’s, a package’s or yours, is a definition in the registry: it has an FQN,
+      rules of use that fail at the start, and every use is recorded, so the code asks the registry
+      instead of scanning classes. The validators, the pipes and the stereotypes of this site are
+      found that way.
+    </p>
+
+    <h3 id="a-definition">A definition</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>What it says</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SPEC.map((s) => (
+            <tr>
+              <td>
+                <code>{s.part}</code>
+              </td>
+              <td>{inline(s.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="what-the-registry-answers">What the registry answers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Call</th>
+            <th>Answers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {QUERIES.map((q) => (
+            <tr>
+              <td>
+                <code>{q.call}</code>
+              </td>
+              <td>{q.answer}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

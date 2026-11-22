@@ -1,0 +1,126 @@
+---
+/**
+ * The e-mail page, in four parts: what it is (one area, nineteen drivers), getting started (a
+ * message and its sender, the checks, templates), in production (the drivers and what each
+ * provider gets, errors, optional connections, health and metrics) and the guru part (the clouds
+ * and their credentials, a driver of your own). The examples are in `src/data/email.curated.ts`;
+ * their outputs are in `src/data/email.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/email.generated.json';
+import { EMAIL_DRIVERS, EMAIL_SECTIONS, EMAIL_TYPES } from '../data/email.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'E-mail',
+    description: `How a ${line.label} service sends e-mail through one area and nineteen drivers (SMTP, Resend, SendGrid, Postmark, Amazon SES, Microsoft Graph, Gmail and more): messages checked before they leave, templates of the provider, errors by what they mean, optional connections, health and metrics.`,
+  }}
+  headings={partHeadings(EMAIL_SECTIONS)}
+>
+  <p>
+    The examples send through the memory connection of <code>@leyyo/email/testing</code>, and
+    through real drivers pointed at a fake provider in the process, so the requests are the ones a
+    provider gets (nothing to install). The outputs come from running each example against the
+    packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={EMAIL_SECTIONS} outputs={outputs} page="email">
+    <p>
+      <code>@leyyo/email</code> is the base every e-mail driver shares: the setup, the lifecycle,
+      the pool of named connections, the checks of a message, the call limit, the health check, the
+      metrics and the errors. A driver only delivers, so an application changes its provider by
+      changing one line of <code>main.ts</code>.
+    </p>
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Class and config</th>
+            <th>Speaks</th>
+            <th>A template goes as</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EMAIL_DRIVERS.map((d) => (
+            <tr>
+              <td>
+                <a href={`/packages/#email-mono`}>
+                  <code>{d.pkg}</code>
+                </a>
+              </td>
+              <td>
+                <code>{d.cls}</code>
+                <br />
+                <code>{d.config}</code>
+              </td>
+              <td>{inline(d.speaks).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(d.templates).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3 id="the-types">The types</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EMAIL_TYPES.map((t) => (
+            <tr>
+              <td>
+                <code>{t.name}</code>
+              </td>
+              <td>{inline(t.is).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Every driver has run against a fake of its provider; the live runs against real accounts (
+      <code>EMAIL_&#123;DRIVER&#125;_*</code> and a test recipient) are still to do. Clouds reached
+      only by SMTP are in the README of <code>@leyyo/email-smtp</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    The names of the providers and clouds are trademarks of their owners; leyyo is not affiliated
+    with them. NestJS and nodemailer are projects of their own authors.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

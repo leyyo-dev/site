@@ -1,0 +1,72 @@
+{
+  "outputs": {
+    "manifest-read": [
+      {
+        "label": "package",
+        "code": "{\n  \"package\": {\n    \"name\": \"@velo/rentals\",\n    \"version\": \"1.4.0\"\n  },\n  \"fqnPrefix\": \"velo.rentals\"\n}"
+      },
+      {
+        "label": "entries",
+        "code": "[\n  {\n    \"kind\": \"dto\",\n    \"name\": \"RentalDto\",\n    \"fqn\": \"velo.rentals.RentalDto\",\n    \"at\": \"src/rental.dto.ts:3\",\n    \"fields\": [\n      \"id: leyyo.core.PlainText\",\n      \"kind: velo.rentals.BikeKind\",\n      \"minutes: leyyo.core.Integer\"\n    ]\n  },\n  {\n    \"kind\": \"error\",\n    \"name\": \"BikeLockedError\",\n    \"fqn\": \"velo.rentals.BikeLockedError\",\n    \"at\": \"src/errors/bike-locked.error.ts:3\",\n    \"parent\": \"ConflictError\",\n    \"message\": \"Bike {{bikeId}} is locked\",\n    \"params\": [\n      \"bikeId\"\n    ]\n  },\n  {\n    \"kind\": \"literal\",\n    \"name\": \"BikeKind\",\n    \"fqn\": \"velo.rentals.BikeKind\",\n    \"at\": \"src/literals.ts:4\",\n    \"values\": [\n      \"city\",\n      \"cargo\",\n      \"e-bike\"\n    ]\n  }\n]"
+      }
+    ],
+    "manifest-build": [
+      {
+        "label": "written",
+        "code": "\"dist/leyyo.manifest.json\""
+      },
+      {
+        "label": "top-level keys",
+        "code": "[\n  \"version\",\n  \"package\",\n  \"fqnPrefix\",\n  \"namespace\",\n  \"entries\",\n  \"classes\",\n  \"usages\",\n  \"ruleRelations\"\n]"
+      },
+      {
+        "label": "classes per file",
+        "code": "{\n  \"src/errors/bike-locked.error.ts\": 1,\n  \"src/rental.dto.ts\": 1\n}"
+      }
+    ],
+    "manifest-listing": [
+      {
+        "label": "leyyo list all",
+        "code": "[\n  \"package        kind     name             fqn                           file\",\n  \"-------------  -------  ---------------  ----------------------------  ---------------------------------\",\n  \"@velo/rentals  dto      RentalDto        velo.rentals.RentalDto        src/rental.dto.ts:3\",\n  \"@velo/rentals  error    BikeLockedError  velo.rentals.BikeLockedError  src/errors/bike-locked.error.ts:3\",\n  \"@velo/rentals  literal  BikeKind         velo.rentals.BikeKind         src/literals.ts:4\"\n]"
+      },
+      {
+        "label": "leyyo list literals --md",
+        "code": "[\n  \"| package | literal | values | fqn |\",\n  \"| --- | --- | --- | --- |\",\n  \"| @velo/rentals | BikeKind | city, cargo, e-bike | velo.rentals.BikeKind |\"\n]"
+      }
+    ],
+    "manifest-routes-config": [
+      {
+        "label": "leyyo routes",
+        "code": "[\n  \"package         method  path                  handler            input         output\",\n  \"--------------  ------  --------------------  -----------------  ------------  ----------\",\n  \"@velo/payments  GET     /payments/:paymentId  PaymentApi.one     PaymentIdDto  PaymentDto\",\n  \"@velo/payments  POST    /payments             PaymentApi.create  PaymentDto    PaymentDto\"\n]"
+      },
+      {
+        "label": "leyyo config",
+        "code": "[\n  \"package         key                  type                  default     secret  section\",\n  \"--------------  -------------------  --------------------  ----------  ------  --------------\",\n  \"@velo/payments  PAYMENTS_URL         leyyo.core.PlainText  (required)          PaymentsConfig\",\n  \"@velo/payments  PAYMENTS_TIMEOUT_MS  leyyo.core.Integer    3000                PaymentsConfig\",\n  \"@velo/payments  PAYMENTS_API_KEY     leyyo.core.PlainText  (required)  secret  PaymentsConfig\"\n]"
+      }
+    ],
+    "manifest-checks": [
+      {
+        "label": "texts",
+        "code": "[\n  {\n    \"rule\": \"txt.1.5\",\n    \"message\": \"no text for error BikeLockedError under \\\"velo.rentals.error\\\"\"\n  },\n  {\n    \"rule\": \"txt.1.5\",\n    \"message\": \"no text for BikeKind values city, cargo, e-bike under \\\"velo.rentals.BikeKind\\\"\"\n  }\n]"
+      },
+      {
+        "label": "across packages",
+        "code": "[\n  {\n    \"rule\": \"leyyo.core.fqn.duplicated\",\n    \"message\": \"BikeKind has the FQN velo.rentals.BikeKind, which @velo/fleet defines too\"\n  }\n]"
+      }
+    ],
+    "manifest-fill": [
+      {
+        "label": "empty",
+        "code": "[\n  \"src/bike.dto.ts:7 id\",\n  \"src/bike.dto.ts:8 kind\",\n  \"src/bike.dto.ts:9 tags\"\n]"
+      },
+      {
+        "label": "filled",
+        "code": "[\n  \"id: string\",\n  \"kind: velo.rentals.BikeKind\",\n  \"tags: string[] | undefined\"\n]"
+      },
+      {
+        "label": "the file after",
+        "code": "[\n  \"  @Field('string') id!: string;\",\n  \"  @Field('velo.rentals.BikeKind') kind!: BikeKind;\",\n  \"  @Field('string[] | undefined') tags?: string[];\"\n]"
+      }
+    ]
+  }
+}

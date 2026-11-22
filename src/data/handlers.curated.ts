@@ -1,5 +1,5 @@
 /**
- * The handlers page (`/platform/handlers/`), in four parts: a route with its input and output, the three kinds of
+ * The handlers page (`/handlers/`), in four parts: a route with its input and output, the three kinds of
  * middleware of your own and their order, time limits, and answers streamed item by item. Each
  * example's code is shown as it is written here and run as it is by
  * `npm run examples:generate handlers` (`commands/examples.cjs`); its outputs go into
@@ -85,7 +85,7 @@ await app.stop();`,
         kind: 'run',
         logs: false,
         code: `import type { HandlerContext } from '@leyyo/core';
-import { defineCheck, defineEnricher, defineInterceptor, Field, ForbiddenError, Input, token } from '@leyyo/core';
+import { defineCheck, defineEnricher, defineInterceptor, Field, ForbiddenError, Input, Output, token } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -148,6 +148,7 @@ class BookController {
   @Input(BookDto)
   @ShopLength()
   @Trace()
+  @Output('undefined')
   book(_input: BookDto, ctx: HandlerContext): void {
     steps.push(\`handler: \${ctx.get(SHOP)}\`);
   }

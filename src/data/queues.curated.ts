@@ -1,5 +1,5 @@
 /**
- * The job queue page (`/events/queues/`), in four parts: a connection, jobs and workers, workers
+ * The job queue page (`/queues/`), in four parts: a connection, jobs and workers, workers
  * and dispatchers, delays, priorities and keys; retries and failed jobs, a job that takes too long,
  * what a driver can do (throttles, debounces, groups, rate limits, flows), names and versions, the
  * errors and an optional connection, the drivers, health and hooks; a driver of your own. The
@@ -72,7 +72,7 @@ await app.stop();`,
         intro: 'The month 13 is refused by the dispatcher; nothing is queued for it.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, type HandlerContext } from '@leyyo/core';
+        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, type DispatchOptions } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing';
 import { Max, Min } from '@leyyo/rule-validator';
@@ -88,6 +88,7 @@ const built: unknown[] = [];
 class ReportWorker {
   @OnJob('reports.build-monthly', { concurrency: 2 })
   @Input(BuildReportDto)
+  @Output('undefined')
   async build(data: BuildReportDto, ctx: HandlerContext): Promise<void> {
     built.push({ id: ctx.get(QUEUE_JOB).id.length > 0, shop: data.shop, month: data.month });
   }

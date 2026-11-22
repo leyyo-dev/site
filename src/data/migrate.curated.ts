@@ -1,5 +1,5 @@
 /**
- * The migrations page (`/data/migrate/`), in four parts: migrations in code, the history, SQL
+ * The migrations page (`/migrate/`), in four parts: migrations in code, the history, SQL
  * files and their statements; files that changed after they ran, seeds of an environment, one pod
  * at a time (locks and leases), how a run is started, the areas and their stores; an area of your
  * own. The examples run the SQL area (`@leyyo/sql-migrate`) on SQLite in memory and the engine of

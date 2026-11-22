@@ -1,5 +1,5 @@
 /**
- * The vector store page (`/data/vector/`), in four parts: a store, a collection and the closest
+ * The vector store page (`/vector/`), in four parts: a store, a collection and the closest
  * records, distances and metrics, filters on metadata; the checks of a call, SQLite in the
  * process, a store injected into a service that embeds text, LangChain over any store, markers
  * for leases, the errors, the drivers and migrations, health and hooks; a driver of your own. The

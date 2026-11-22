@@ -1,5 +1,5 @@
 /**
- * The shape of a command page of the CLI section (`/cli/<name>/`): one file per command
+ * The shape of a command page of the CLI section (`/cli-<name>/`): one file per command
  * in this folder, `src/data/cli/<name>.ts`, exporting `COMMAND`. The examples are run by
  * `npm run cli:generate` (`commands/cli-examples.cjs`) in a fresh monorepo made with `leyyo new`,
  * and their outputs go into `src/data/cli.generated.json`.
@@ -13,6 +13,17 @@ export interface CliOption {
   readonly name: string;
   /** What it does; `code` in backticks. */
   readonly does: string;
+}
+
+/** A table of a command page; cells may hold `code` in backticks. */
+export interface CliTable {
+  /** The heading's id on the page. */
+  readonly id: string;
+  readonly title: string;
+  /** A sentence above the table. */
+  readonly intro?: string;
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
 }
 
 /** An example: commands typed in a terminal, run as they are, with their output. */
@@ -29,6 +40,8 @@ export interface CliExample {
   readonly cwd?: string;
   /** Run before the commands and not shown: a change to a file, a state to start from. */
   readonly prepare?: readonly string[];
+  /** Run after the commands and not shown: what the example leaves that later pages must not see. */
+  readonly cleanup?: readonly string[];
   /** The commands shown and run, one after the other; each gets its own output box. */
   readonly commands: readonly string[];
   /** Files shown after the commands ran, relative to `cwd`: what a command wrote. */
@@ -45,7 +58,7 @@ export type CliCategory =
 
 /** A command page. */
 export interface CliCommand {
-  /** The page's address: `/cli/<name>/`. */
+  /** The page's address: `/cli-<name>/`. */
   readonly name: string;
   /** The title of the page: `leyyo generate`. */
   readonly title: string;
@@ -62,12 +75,14 @@ export interface CliCommand {
   /** What it does, in paragraphs; `code` in backticks. */
   readonly details: readonly string[];
   readonly options: readonly CliOption[];
+  /** More tables after the options: the kinds of `generate`, the checks of `doctor`, ... */
+  readonly tables?: readonly CliTable[];
   readonly examples: readonly CliExample[];
   /** The developer errors it throws, by key. */
   readonly errors?: readonly { readonly key: string; readonly when: string }[];
   /** Other command pages by name. */
   readonly related?: readonly string[];
-  /** Pages of the site that go deeper: `{ href: '/data/migrate/', label: 'Migrations and seeds' }`. */
+  /** Pages of the site that go deeper: `{ href: '/migrate/', label: 'Migrations and seeds' }`. */
   readonly see?: readonly { readonly href: string; readonly label: string }[];
   /** The NestJS CLI's counterpart, if any. */
   readonly nest?: string;

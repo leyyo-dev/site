@@ -76,6 +76,13 @@ const PAGES = {
   mqtt: { curated: 'mqtt.curated.ts', sections: 'MQTT_SECTIONS', noun: 'MQTT' },
   'local-events': { curated: 'local-events.curated.ts', sections: 'LOCAL_EVENTS_SECTIONS', noun: 'local events' },
   outbox: { curated: 'outbox.curated.ts', sections: 'OUTBOX_SECTIONS', noun: 'outbox and sagas' },
+  manifest: { curated: 'manifest.curated.ts', sections: 'MANIFEST_SECTIONS', noun: 'manifest' },
+  'api-docs': { curated: 'api-docs.curated.ts', sections: 'API_DOCS_SECTIONS', noun: 'API documents' },
+  texts: { curated: 'texts.curated.ts', sections: 'TEXTS_SECTIONS', noun: 'texts' },
+  email: { curated: 'email.curated.ts', sections: 'EMAIL_SECTIONS', noun: 'e-mail' },
+  sms: { curated: 'sms.curated.ts', sections: 'SMS_SECTIONS', noun: 'SMS' },
+  payments: { curated: 'payments.curated.ts', sections: 'PAYMENTS_SECTIONS', noun: 'payments' },
+  cloud: { curated: 'cloud.curated.ts', sections: 'CLOUD_SECTIONS', noun: 'cloud credentials' },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
@@ -244,6 +251,9 @@ async function main(args) {
   const service = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-examples-service-'));
   fs.writeFileSync(path.join(service, 'package.json'), JSON.stringify({ name: '@velo/rentals' }));
   process.argv[1] = path.join(service, 'main.js');
+  // `npm run` sets npm_package_* of the site, which systemInfo falls back to for what the service's
+  // package.json leaves out (version, description): the output must not depend on how it was run.
+  for (const key of Object.keys(process.env)) if (key.startsWith('npm_package_')) delete process.env[key];
   await runPage(pages[0], isCheck);
 }
 

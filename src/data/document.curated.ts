@@ -1,5 +1,5 @@
 /**
- * The document store page (`/data/document/`), in four parts: a store and its collections, the
+ * The document store page (`/document/`), in four parts: a store and its collections, the
  * query AST that every driver answers; writes guarded by their CAS, transactions, groups, the
  * errors of a store, indexes made by migrations; a driver of your own and the scan path of the
  * base. The examples run on `DocumentMemory` of `@leyyo/document/testing` (nothing to install);

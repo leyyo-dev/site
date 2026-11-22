@@ -1,5 +1,5 @@
 /**
- * The stereotypes and FQNs page (`/domain/stereotypes/`), in four parts: the namespace of a project and the
+ * The stereotypes and FQNs page (`/stereotypes/`), in four parts: the namespace of a project and the
  * FQNs it gives, the role (stereotype) every class and definition gets from what defines it, and
  * the manifest the build writes from both, which the catalogs of this site read. Each example's
  * code is shown as it is written here and run as it is by

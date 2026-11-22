@@ -19,7 +19,7 @@
     "observability-traces": [
       {
         "label": "the spans",
-        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true,\n    \"status\": \"ok\",\n    \"route\": \"/rentals\"\n  },\n  {\n    \"name\": \"POST /rentals/close\",\n    \"isOnTheCallersTrace\": false,\n    \"status\": \"ok\",\n    \"route\": \"/rentals/close\",\n    \"errorType\": \"NotFoundError\"\n  }\n]"
+        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true,\n    \"status\": \"ok\",\n    \"route\": \"/rentals\"\n  },\n  {\n    \"name\": \"POST /rentals/close\",\n    \"isOnTheCallersTrace\": false,\n    \"status\": \"ok\",\n    \"route\": \"/rentals/close\",\n    \"errorType\": \"leyyo.core.NotFoundError\"\n  }\n]"
       }
     ],
     "observability-access": [

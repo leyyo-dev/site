@@ -1,0 +1,213 @@
+---
+/**
+ * The page of one developer error or warning key (`/e-<key>/`), the address the errors print: what
+ * happened, why, how to fix it, a test that shows it, the mistakes it belongs to and where the
+ * sources raise it. Made from `src/data/error-keys.generated.json` (`npm run error-keys:generate`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { errorKeyTool, type ErrorKey } from '../data/error-keys';
+
+export function getStaticPaths() {
+  return errorKeyTool.keys.map((entry) => ({ params: { key: entry.key }, props: { entry } }));
+}
+
+interface Props {
+  readonly entry: ErrorKey;
+}
+
+const { entry } = Astro.props;
+const parts = (text: string) => errorKeyTool.partsOf(text);
+const kindLabel = entry.kind === 'error' ? 'Developer error' : 'Developer warning';
+const firstTest = entry.tests[0];
+const headings = [
+  ...(entry.message === null ? [] : [{ depth: 2, slug: 'what', text: 'What happened' }]),
+  ...(entry.hint === null ? [] : [{ depth: 2, slug: 'why', text: 'Why' }]),
+  ...(entry.fix === null ? [] : [{ depth: 2, slug: 'fix', text: 'How to fix it' }]),
+  ...(entry.example === null ? [] : [{ depth: 2, slug: 'example', text: 'Example' }]),
+  ...(entry.tests.length === 0 ? [] : [{ depth: 2, slug: 'tests', text: 'Tests that show it' }]),
+  ...(entry.mistakes.length === 0
+    ? []
+    : [{ depth: 2, slug: 'mistakes', text: 'Mistakes not to make' }]),
+  { depth: 2, slug: 'raised', text: 'Raised at' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: entry.key,
+    description: `${kindLabel}${entry.message === null ? '' : `: ${entry.message}`}`,
+  }}
+  headings={headings}
+>
+  <p class="ly-kmeta">
+    <span class={`ly-kkind ly-kkind-${entry.kind}`}>{kindLabel}</span>
+    {entry.packages.map((p) => (
+      <a href={`/packages/#${entry.sites[0]?.repo ?? ''}`}>
+        <code>{p}</code>
+      </a>
+    ))}
+    <a class="ly-small" href={`${errorKeyTool.hrefOf(entry.key).slice(0, -1)}.md`}>
+      Markdown
+    </a>
+  </p>
+  <p>
+    {entry.kind === 'error'
+      ? 'A mistake in the code or its setup, found when the application starts or when the code runs: retrying never helps, the code or the configuration is fixed. The log prints the message, the line of the application’s code (where), the hint and the fix as one block on a developer machine.'
+      : 'A choice that works but is discouraged: logged once at warn, with the line of the application’s code it points at. @Suppress(key, reason) on the class silences it with a reason.'}{' '}
+    How to read one: <a href="/developer-errors/#reading">Developer errors and warnings</a>.
+  </p>
+
+  {entry.message !== null && (
+    <>
+      <h2 id="what">What happened</h2>
+      <p class="ly-kmessage">
+        {parts(entry.message).map((x) =>
+          x.kind === 'text' ? (
+            x.text
+          ) : x.kind === 'code' ? (
+            <code>{x.text}</code>
+          ) : (
+            <code class="ly-kvalue">{`<${x.text}>`}</code>
+          ),
+        )}
+      </p>
+      <p class="ly-small">
+        Values in angle brackets are filled in when it is raised: the class, route or option of the
+        application.
+      </p>
+    </>
+  )}
+  {entry.hint !== null && (
+    <>
+      <h2 id="why">Why</h2>
+      <p>
+        {parts(entry.hint).map((x) =>
+          x.kind === 'text' ? (
+            x.text
+          ) : x.kind === 'code' ? (
+            <code>{x.text}</code>
+          ) : (
+            <code class="ly-kvalue">{`<${x.text}>`}</code>
+          ),
+        )}
+      </p>
+    </>
+  )}
+  {entry.fix !== null && (
+    <>
+      <h2 id="fix">How to fix it</h2>
+      <p>
+        {parts(entry.fix).map((x) =>
+          x.kind === 'text' ? (
+            x.text
+          ) : x.kind === 'code' ? (
+            <code>{x.text}</code>
+          ) : (
+            <code class="ly-kvalue">{`<${x.text}>`}</code>
+          ),
+        )}
+      </p>
+    </>
+  )}
+  {entry.example !== null && firstTest !== undefined && (
+    <>
+      <h2 id="example">Example</h2>
+      <p>
+        The test that shows it, from the tests of <code>{firstTest.package}</code>:
+      </p>
+      <Code code={entry.example} lang="ts" title={`${firstTest.repo}/${firstTest.file}`} />
+    </>
+  )}
+  {entry.tests.length > 0 && (
+    <>
+      <h2 id="tests">Tests that show it</h2>
+      <ul>
+        {entry.tests.map((t) => (
+          <li>
+            {t.name}{' '}
+            <a href={errorKeyTool.sourceOf(t)}>
+              <code>{t.id}</code>
+            </a>{' '}
+            <span class="ly-small">{t.package.replace('@leyyo/', '')}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {entry.mistakes.length > 0 && (
+    <>
+      <h2 id="mistakes">Mistakes not to make</h2>
+      <ul>
+        {entry.mistakes.map((m) => (
+          <li>
+            <a href={`/common-mistakes/#${m.id ?? m.repo}`}>{m.title}</a>
+            {m.id !== null && (
+              <>
+                {' '}
+                <code class="ly-small">{m.id}</code>
+              </>
+            )}
+            {m.text !== null && <>: {m.text}</>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <h2 id="raised">Raised at</h2>
+  <ul>
+    {entry.sites.map((s) => (
+      <li>
+        <a href={errorKeyTool.sourceOf(s)}>
+          <code>{`${s.repo}/${s.file}:${s.line}`}</code>
+        </a>
+        {s.message !== null && s.message !== entry.message && (
+          <>
+            {' '}
+            <span class="ly-small">{s.message}</span>
+          </>
+        )}
+      </li>
+    ))}
+  </ul>
+  <p class="ly-note">
+    Read from the sources and tests of every leyyo repository (
+    <code>npm run error-keys:generate</code>). Every key:{' '}
+    <a href="/developer-error-keys/">Developer error keys</a>.
+  </p>
+</StarlightPage>
+
+<style>
+  .ly-kmeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ly-kkind {
+    padding: 0.1rem 0.5rem;
+    border-radius: 0.4rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+  }
+  .ly-kkind-error {
+    background: var(--sl-color-red-low);
+    color: var(--sl-color-red-high);
+  }
+  .ly-kkind-warning {
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+  }
+  .ly-kmessage {
+    font-size: var(--sl-text-lg);
+  }
+  .ly-kvalue {
+    font-style: italic;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

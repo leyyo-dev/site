@@ -1,5 +1,5 @@
 /**
- * The developer errors and warnings page (`/errors/developer-errors/`), in four parts: reading
+ * The developer errors and warnings page (`/developer-errors/`), in four parts: reading
  * one, and what a caller sees of it; warnings and how they are silenced, `.TODO.md` of a developer
  * machine, a mistake found after the start; developer errors and warnings of your own package.
  * Each example's code is shown as it is written here and run as it is by
@@ -272,6 +272,16 @@ await lifecycle.stop();`,
       },
     ],
     nest: 'A mistake in a lazily loaded module is an exception like any other, whenever it is found.',
+  },
+  {
+    id: 'lint',
+    principles: ['fail-fast'],
+    level: 'expert',
+    label: 'Keys checked while they are written',
+    summary:
+      "The key of a developer error is what a developer searches for, so it is checked before the code runs. `leyyo/developer-error-key` of `@leyyo/cli-eslint` (on at `error` in its recommended config, which `leyyo new` writes) wants the key of `new DeveloperError(key, ...)` and the `$code` of `DeveloperError.from(...)` as a plain string literal of dotted kebab-case segments (`velo.catalog.unknown-unit`), each branch of `a ? 'x.y' : 'x.z'` counted as one; a key built at run time cannot be searched for, so it is refused. `leyyo/developer-warning-key` does the same for the dot-case keys of `developerWarnings.warn`, `new DeveloperWarning` and `@Suppress`. Both run in the editor, in `leyyo doctor` and in CI, and they check only the classes of the platform: a `DeveloperError` of another library is left alone. The rules against native errors (no `new Error(...)`, no `extends Error`, no throwing or rejecting a plain value) are part of each repository’s own ESLint config, not of the plugin.",
+    examples: [],
+    nest: 'No counterpart; an exception’s message is free text.',
   },
 ];
 

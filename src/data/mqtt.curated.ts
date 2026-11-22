@@ -1,5 +1,5 @@
 /**
- * The MQTT page (`/events/mqtt/`), in four parts: a connection, topics and filters, subscribers
+ * The MQTT page (`/mqtt/`), in four parts: a connection, topics and filters, subscribers
  * and publishers, retained messages, shared subscriptions; payload formats and MQTT 3.1.1, a broker
  * inside the process, a handler that takes too long, a flood of devices, topic checks, the errors
  * and an optional connection, the drivers, health and hooks; a driver of your own. The examples run
@@ -71,7 +71,7 @@ await app.stop();`,
           'The subscriber hears the telemetry; the publisher sends a command to the bike named in the topic.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Inject, Input, type HandlerContext } from '@leyyo/core';
+        code: `import { Field, Inject, Input, Output, type HandlerContext } from '@leyyo/core';
 import { MQTT_MESSAGE, MqttHost, MqttPublisher, MqttSubscriber, OnTopic, PublishTopic, mqtts, publishedTopic, type PublishTopicOptions } from '@leyyo/mqtt';
 import { MqttMemory } from '@leyyo/mqtt/testing';
 import { testKit } from '@leyyo/test';
@@ -99,6 +99,7 @@ class TelemetrySubscriber {
 
   @OnTopic('devices/+/telemetry')
   @Input(TelemetryDto)
+  @Output('undefined')
   async received(data: TelemetryDto, ctx: HandlerContext): Promise<void> {
     const deviceId = ctx.get(MQTT_MESSAGE).topic.split('/')[1] ?? '';
     if (data.battery < 15) await this.publisher.send({ action: 'lock' }, { params: { deviceId } });

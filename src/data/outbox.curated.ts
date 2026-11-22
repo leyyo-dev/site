@@ -1,5 +1,5 @@
 /**
- * The outbox and sagas page (`/events/outbox-sagas/`), in four parts: a record and its event in
+ * The outbox and sagas page (`/outbox-sagas/`), in four parts: a record and its event in
  * one write, the relay, a saga of commands; a send that fails, compensation, retries and timeouts,
  * keys and idempotent starts, mistakes; a run taken over after a crash, order and claims, why not
  * Temporal. The examples run the outbox of `@leyyo/entity` on its memory store and `@leyyo/saga`

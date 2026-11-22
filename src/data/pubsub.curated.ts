@@ -1,5 +1,5 @@
 /**
- * The pub/sub page (`/events/pubsub/`), in four parts: a connection, channels and patterns,
+ * The pub/sub page (`/pubsub/`), in four parts: a connection, channels and patterns,
  * subscribers and publishers, pub/sub or a broker; at most once and nothing kept, a slow
  * subscriber, a handler that takes too long, channel names and versions, the errors and an
  * optional connection, the drivers and environments, health and hooks; a driver of your own. The
@@ -66,7 +66,7 @@ await app.stop();`,
         intro: 'The publisher of the pod that saved the bike; the subscriber of every pod.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input } from '@leyyo/core';
+        code: `import { Field, Input, Output } from '@leyyo/core';
 import { Emit, OnChannel, Publisher, PubsubHost, Subscriber, emitted, type EmitOptions } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
@@ -80,6 +80,7 @@ const localCache = new Map<string, unknown>([['bike:b-17', { model: 'Trail Blaze
 class LocalCacheSubscriber {
   @OnChannel('caches.entry-changed')
   @Input(EntryChangedDto)
+  @Output('undefined')
   async changed(data: EntryChangedDto): Promise<void> {
     localCache.delete(data.key);
   }

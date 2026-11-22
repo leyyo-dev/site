@@ -1,0 +1,142 @@
+---
+/**
+ * Every key of a developer error or warning, by area, each linking its page at `/e-<key>/` (the
+ * address the errors print). Made from `src/data/error-keys.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { errorKeyTool, type ErrorKey } from '../data/error-keys';
+
+const keys = errorKeyTool.keys;
+const areas = [...new Set(keys.map((k) => errorKeyTool.areaOf(k.key)))].sort().map((area) => ({
+  area,
+  keys: keys.filter((k) => errorKeyTool.areaOf(k.key) === area),
+}));
+const warnings = keys.filter((k) => k.kind === 'warning').length;
+const shown = keys.filter((k) => k.tests.length > 0).length;
+const plain = (text: string | null): string =>
+  text === null
+    ? ''
+    : errorKeyTool
+        .partsOf(text)
+        .map((p) => (p.kind === 'value' ? `<${p.text}>` : p.text))
+        .join('');
+const searchOf = (k: ErrorKey): string =>
+  [k.key, plain(k.message), ...k.packages].join(' ').toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Developer error keys',
+    description: `The ${keys.length} keys of the developer errors and warnings of leyyo, each with its page: what happened, why, how to fix it and a test that shows it.`,
+  }}
+  headings={areas.map((a) => ({ depth: 2, slug: `area-${a.area}`, text: a.area }))}
+>
+  <p>
+    Every mistake of the code or its setup has a key (<code>leyyo.core.handler.untyped-output</code>
+    ), and every key a page at <code>leyyo.net/e-&lt;key&gt;/</code>: the address the error prints,
+    so a person clicks it and an agent reads its Markdown twin (<code>/e-&lt;key&gt;.md</code>).
+    {keys.length} keys, {keys.length - warnings} errors and {warnings} warnings; {shown} of them are
+    shown by a test. How to read one is on
+    <a href="/developer-errors/#reading">Developer errors and warnings</a>.
+  </p>
+
+  <div class="ly-kfilter">
+    <label>
+      <span>Search</span>
+      <input type="search" data-keys-search placeholder="untyped-output, route, broker-kafka …" />
+    </label>
+    <span class="ly-small" data-keys-count>
+      {keys.length} keys
+    </span>
+  </div>
+
+  {areas.map((a) => (
+    <section data-keys-area>
+      <h2 id={`area-${a.area}`}>{a.area}</h2>
+      <ul class="ly-klist">
+        {a.keys.map((k) => (
+          <li data-keys-item data-search={searchOf(k)}>
+            <a href={errorKeyTool.hrefOf(k.key)}>
+              <code>{k.key}</code>
+            </a>
+            {k.kind === 'warning' && <span class="ly-kwarn">warning</span>}
+            {k.message !== null && <span class="ly-small"> {plain(k.message)}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <p class="ly-note">
+    Read from the sources and tests of every leyyo repository (
+    <code>npm run error-keys:generate</code>).
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-keys-search]');
+  const count = document.querySelector<HTMLElement>('[data-keys-count]');
+  const apply = (): void => {
+    const words = (input?.value ?? '')
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w !== '');
+    let shown = 0;
+    for (const area of document.querySelectorAll<HTMLElement>('[data-keys-area]')) {
+      let inArea = 0;
+      for (const item of area.querySelectorAll<HTMLElement>('[data-keys-item]')) {
+        const isShown = words.every((w) => (item.dataset.search ?? '').includes(w));
+        item.hidden = !isShown;
+        if (isShown) inArea += 1;
+      }
+      area.hidden = inArea === 0;
+      shown += inArea;
+    }
+    if (count !== null) count.textContent = `${shown} key${shown === 1 ? '' : 's'}`;
+  };
+  input?.addEventListener('input', apply);
+</script>
+
+<style>
+  .ly-kfilter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .ly-kfilter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-kfilter input {
+    min-width: min(20rem, 100%);
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .ly-klist {
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .ly-kwarn {
+    margin-left: 0.4rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-orange-high);
+  }
+  .ly-klist li[hidden],
+  section[hidden] {
+    display: none;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

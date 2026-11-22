@@ -7,14 +7,83 @@
  */
 import type { CliCategory, CliCommand } from './types.ts';
 import { COMMAND as caches } from './caches.ts';
+import { COMMAND as eslint } from './eslint.ts';
+import { COMMAND as dev } from './dev.ts';
+import { COMMAND as migrate } from './migrate.ts';
+import { COMMAND as run } from './run.ts';
+import { COMMAND as seed } from './seed.ts';
+import { COMMAND as start } from './start.ts';
+import { COMMAND as all } from './all.ts';
+import { COMMAND as allPublish } from './all-publish.ts';
+import { COMMAND as doctor } from './doctor.ts';
+import { COMMAND as editor } from './editor.ts';
+import { COMMAND as list } from './list.ts';
+import { COMMAND as packageCommands } from './package-commands.ts';
+import { COMMAND as texts } from './texts.ts';
+import { COMMAND as assets } from './assets.ts';
+import { COMMAND as banner } from './banner.ts';
+import { COMMAND as bump } from './bump.ts';
+import { COMMAND as cleanCheck } from './clean-check.ts';
+import { COMMAND as clearDist } from './clear-dist.ts';
+import { COMMAND as commit } from './commit.ts';
+import { COMMAND as guard } from './guard.ts';
+import { COMMAND as minify } from './minify.ts';
+import { COMMAND as publish } from './publish.ts';
+import { COMMAND as reset } from './reset.ts';
+import { COMMAND as add } from './add.ts';
+import { COMMAND as codemod } from './codemod.ts';
+import { COMMAND as convert } from './convert.ts';
+import { COMMAND as fill } from './fill.ts';
+import { COMMAND as gen } from './gen.ts';
+import { COMMAND as info } from './info.ts';
+import { COMMAND as proto } from './proto.ts';
+import { COMMAND as update } from './update.ts';
+import { COMMAND as generate } from './generate.ts';
+import { COMMAND as newProject } from './new.ts';
 import { COMMAND as stage } from './stage.ts';
 import { COMMAND as status } from './status.ts';
 import { COMMAND as version } from './version.ts';
 
 /** The command pages, sorted by title. */
-export const CLI_COMMANDS: readonly CliCommand[] = [caches, stage, status, version].sort((a, b) =>
-  a.title.localeCompare(b.title),
-);
+export const CLI_COMMANDS: readonly CliCommand[] = [
+  add,
+  all,
+  allPublish,
+  assets,
+  banner,
+  bump,
+  caches,
+  cleanCheck,
+  clearDist,
+  codemod,
+  commit,
+  convert,
+  dev,
+  doctor,
+  editor,
+  eslint,
+  fill,
+  gen,
+  generate,
+  guard,
+  info,
+  list,
+  migrate,
+  minify,
+  newProject,
+  packageCommands,
+  proto,
+  publish,
+  reset,
+  run,
+  seed,
+  stage,
+  start,
+  status,
+  texts,
+  update,
+  version,
+].sort((a, b) => a.title.localeCompare(b.title));
 
 /** The categories of the sidebar and of the overview, in their order. */
 export const CLI_CATEGORIES: readonly { id: CliCategory; label: string; about: string }[] = [
@@ -67,4 +136,4 @@ export const CLI_CATEGORIES: readonly { id: CliCategory; label: string; about: s
 ];
 
 /** The address of a command page. */
-export const cliHref = (name: string): string => `/cli/${name}/`;
+export const cliHref = (name: string): string => `/cli-${name}/`;

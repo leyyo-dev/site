@@ -1,5 +1,5 @@
 /**
- * The time series page (`/data/timeseries/`), in four parts: a connection, points written and read
+ * The time series page (`/timeseries/`), in four parts: a connection, points written and read
  * back, buckets and series, tags and fields; large results, batches, the checks of a read, a
  * service injected, records for leases, queries in the database’s language, the errors, the
  * drivers and migrations, health and hooks; a driver of your own. The examples run on

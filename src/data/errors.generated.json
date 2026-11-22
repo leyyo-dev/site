@@ -73,6 +73,96 @@
         "label": "in the JSON of a log line",
         "code": "\"billing\""
       }
+    ],
+    "errors-everywhere": [
+      {
+        "label": "the body every transport takes (toErrorResult)",
+        "code": "{\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "HTTP",
+        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.rentals.BikeTakenError\",\n  \"body\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "GraphQL error",
+        "code": "{\n  \"message\": \"Bike b-17 is taken\",\n  \"extensions\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"status\": 409,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  }\n}"
+      },
+      {
+        "label": "gRPC failure",
+        "code": "{\n  \"code\": 6,\n  \"codeName\": \"ALREADY_EXISTS\",\n  \"message\": \"Bike b-17 is taken\",\n  \"details\": [\n    \"google.rpc.ErrorInfo\",\n    \"google.rpc.LocalizedMessage\"\n  ]\n}"
+      },
+      {
+        "label": "read back by a gRPC client",
+        "code": "{\n  \"name\": \"velo.rentals.BikeTakenError\",\n  \"message\": \"Bike b-17 is taken\",\n  \"params\": {\n    \"bikeId\": \"b-17\",\n    \"$status\": 409\n  }\n}"
+      }
+    ],
+    "errors-hidden": [
+      {
+        "label": "answer of BankDownError",
+        "code": "{\n  \"status\": 503,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {},\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "answer of PaymentsPausedError",
+        "code": "{\n  \"status\": 503,\n  \"body\": {\n    \"name\": \"velo.payments.PaymentsPausedError\",\n    \"message\": \"Payments are paused until 03:00\",\n    \"params\": {\n      \"until\": \"03:00\",\n      \"$status\": 503\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      }
+    ],
+    "errors-masked-params": [
+      {
+        "label": "params of the answer",
+        "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"plan\": \"weekly\",\n  \"$status\": 409\n}"
+      },
+      {
+        "label": "after the application names its keys",
+        "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"plan\": \"weekly\",\n  \"$status\": 409\n}"
+      }
+    ],
+    "errors-logged": [
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.rentals.Returns\",\n  \"message\": \"the return was refused\",\n  \"error\": {\n    \"name\": \"velo.rentals.RentalOverdueError\",\n    \"message\": \"Rental r-41 is 30 hours overdue\",\n    \"params\": {\n      \"rentalId\": \"r-41\",\n      \"hours\": 30\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.rentals.Api\",\n  \"message\": \"the call failed\",\n  \"error\": {\n    \"name\": \"velo.rentals.RentalOverdueError\",\n    \"message\": \"Rental r-41 is 30 hours overdue\",\n    \"alreadyLogged\": {\n      \"logger\": \"velo.rentals.Returns\",\n      \"count\": 2\n    }\n  }\n}"
+      }
+    ],
+    "errors-watching": [
+      {
+        "label": "heard",
+        "code": "{\n  \"DockFullError\": 2,\n  \"ServiceUnavailableError\": 1\n}"
+      }
+    ],
+    "errors-classes": [
+      {
+        "label": "statuses",
+        "code": "{\n  \"404\": \"NotFoundError\",\n  \"409\": \"ConflictError\",\n  \"422\": \"UnprocessableContentError\",\n  \"429\": \"TooManyRequestsError\",\n  \"503\": \"ServiceUnavailableError\"\n}"
+      },
+      {
+        "label": "checkRevivable",
+        "code": "[]"
+      },
+      {
+        "label": "revived",
+        "code": "{\n  \"known\": {\n    \"class\": \"HelmetMissingError\",\n    \"isHelmetMissing\": true,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  },\n  \"unknown\": {\n    \"class\": \"ConflictError\",\n    \"name\": \"velo.billing.CardExpiredError\",\n    \"isConflict\": true\n  }\n}"
+      }
+    ],
+    "errors-inside": [
+      {
+        "label": "network failures",
+        "code": "{\n  \"socket\": true,\n  \"fetchFailed\": \"ECONNREFUSED\",\n  \"plain\": false\n}"
+      },
+      {
+        "label": "wrapped",
+        "code": "{\n  \"class\": \"FleetDownError\",\n  \"params\": {\n    \"service\": \"fleet\",\n    \"$status\": 503\n  },\n  \"sensitiveKeys\": [\n    \"code\",\n    \"address\"\n  ]\n}"
+      },
+      {
+        "label": "the stack names the causes",
+        "code": "[\n  \"Caused by: Error: connect ECONNREFUSED 10.0.0.7:7120\"\n]"
+      },
+      {
+        "label": "from on an error of the class already gives it back",
+        "code": "{\n  \"same\": true,\n  \"params\": {\n    \"service\": \"fleet\",\n    \"$status\": 503\n  }\n}"
+      }
     ]
   }
 }

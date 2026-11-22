@@ -1,5 +1,5 @@
 /**
- * The decorator utilities page (`/platform/decorator-utilities/`), in four parts: defining a
+ * The decorator utilities page (`/decorator-utilities/`), in four parts: defining a
  * decorator of your own, tagging and finding what carries it, clearing what a class inherits, and the instance rules
  * of a class. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate decorators` (`commands/examples.cjs`); its outputs go into

@@ -1,0 +1,51 @@
+import type { CliCommand } from './types.ts';
+
+export const COMMAND: CliCommand = {
+  name: 'list',
+  title: 'leyyo list / routes / config',
+  category: 'read',
+  order: 150,
+  summary:
+    'Lists what the packages define (errors, literals, DTOs, routes, config keys and 25 more), read from their sources, as a table, JSON or Markdown.',
+  usage: [
+    'leyyo list <what> [--deps] [--json | --md] [-w <workspace>]',
+    'leyyo routes [--json | --md] [-w <workspace>]',
+    'leyyo config [--json | --md] [-w <workspace>]',
+  ],
+  details: [
+    'The listings come from the static manifest of each package (`@leyyo/cli-manifest` reads the sources with the TypeScript compiler), never from importing the application: nothing runs, so a lazy unit, a provider that needs a server or an import with side effects cannot hide or break anything. `leyyo routes` is `leyyo list routes`, `leyyo config` is `leyyo list config`.',
+    'A listing of an area the project does not have (`list events` without a messaging package) is empty, with a note of why on stderr, and succeeds. `--deps` adds what the dependencies define, from the manifests they ship (`dist/leyyo.manifest.json`). `--md` writes a Markdown table for a document; `--json` an array for a script.',
+  ],
+  options: [
+    {
+      name: '<what>',
+      does: '`errors`, `literals`, `enums`, `types`, `dtos`, `entities`, `models`, `config`, `settings`, `contracts`, `routes`, `controllers`, `resolvers`, `events`, `jobs`, `schedulers`, `sockets`, `grpc`, `remotes`, `services`, `providers`, `decorators`, `validators`, `pipes`, `middleware`, `rules`, `units`, `asl`, `views` or `all`',
+    },
+    { name: '--deps', does: 'also what the dependencies define' },
+    { name: '--json', does: 'a JSON array' },
+    { name: '--md', does: 'a Markdown table' },
+    { name: '-w <workspace>', does: 'one workspace' },
+  ],
+  examples: [
+    {
+      id: 'cli-list',
+      title: 'What the generate examples wrote',
+      intro: 'Everything, then the errors as a table and the literals as Markdown.',
+      commands: ['leyyo list all', 'leyyo list errors', 'leyyo list literals --md'],
+    },
+    {
+      id: 'cli-list-routes',
+      title: 'Routes and config keys',
+      intro:
+        'A contract and a config section, written by `generate`, listed without building or starting anything.',
+      prepare: [
+        'leyyo g contract Rental --routes list,one,create -w base',
+        'leyyo g config Payments --fields url:text,timeoutMs:integer=3000 --secret apiKey -w base',
+      ],
+      commands: ['leyyo routes', 'leyyo config', 'leyyo list contracts --json'],
+      cleanup: ['git checkout -- . && git clean -qfd workspaces/base'],
+    },
+  ],
+  related: ['texts', 'package-commands', 'generate', 'doctor'],
+  see: [{ href: '/environment-keys/', label: 'Environment keys' }],
+};

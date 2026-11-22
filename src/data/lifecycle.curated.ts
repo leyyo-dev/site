@@ -1,5 +1,5 @@
 /**
- * The lifecycle page (`/platform/lifecycle/`), in four parts: the stages (the table is in the page
+ * The lifecycle page (`/lifecycle/`), in four parts: the stages (the table is in the page
  * itself); the hooks of a class in dependency order; a hook that fails or hangs, a start that
  * fails, the order of hooks of one stage, the shutdown on `SIGTERM` and tasks run with the
  * application's connections and nothing serving (`leyyo run`); an extension of the lifecycle. Each example's code is shown as it

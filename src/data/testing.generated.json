@@ -63,7 +63,7 @@
       },
       {
         "label": "some of the resets of this process",
-        "code": "{\n  \"count\": 44,\n  \"first\": [\n    \"leyyo.core.messaging-hook-tool\",\n    \"leyyo.core.hub\",\n    \"leyyo.core.messaging-command-tool\",\n    \"leyyo.core.call-endpoint-tool\",\n    \"leyyo.core.setup\"\n  ]\n}"
+        "code": "{\n  \"count\": 43,\n  \"first\": [\n    \"leyyo.core.messaging-hook-tool\",\n    \"leyyo.core.hub\",\n    \"leyyo.core.messaging-command-tool\",\n    \"leyyo.core.call-endpoint-tool\",\n    \"leyyo.core.setup\"\n  ]\n}"
       }
     ],
     "testing-velo": [

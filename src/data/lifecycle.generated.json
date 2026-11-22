@@ -13,7 +13,7 @@
       },
       {
         "label": "a stop with a failing hook",
-        "code": "{\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ],\n  \"logged\": [\n    {\n      \"message\": \"lifecycle hook failed\",\n      \"error\": \"LifecycleHookError\"\n    }\n  ]\n}"
+        "code": "{\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ],\n  \"logged\": [\n    {\n      \"message\": \"lifecycle hook failed\",\n      \"error\": \"leyyo.core.LifecycleHookError\"\n    }\n  ]\n}"
       }
     ],
     "stages-run": [

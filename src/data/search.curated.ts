@@ -1,5 +1,5 @@
 /**
- * The search page (`/data/search/`), in four parts: an engine, its indexes and documents, the
+ * The search page (`/search/`), in four parts: an engine, its indexes and documents, the
  * filters of the list endpoints, a request that comes from a user; facets and highlights, how an
  * engine reads text, nested fields, writes in bulk, records for leases, the errors, engines by
  * name, the drivers and migrations, health and hooks; a driver of your own. The examples run on

@@ -1,5 +1,5 @@
 /**
- * The logging page (`/observability/logging/`): a named logger and its lines, what a line never
+ * The logging page (`/logging/`): a named logger and its lines, what a line never
  * carries, levels per logger while running (`@leyyo/log-levels`), the text form of a line and
  * developer warnings silenced with a reason. Each example's code is shown as it is written here and
  * run as it is by `npm run examples:generate logging` (`commands/examples.cjs`); its log lines
@@ -197,7 +197,7 @@ logLevels.resetLevels('ota').resetLevels('code');`,
           'One request to a service with the ECS schema; the lines its handler wrote, as the writer writes them. The time, the host, the process and the ids of the run are left out.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineAslRules, Field, Input, logger } from '@leyyo/core';
+        code: `import { ConflictError, defineAslRules, Field, Input, logger, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { EcsSchemaProvider } from '@leyyo/log-ecs';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -229,6 +229,7 @@ class BookDto {
 class RentalsController {
   @Post()
   @Input(BookDto)
+  @Output('undefined')
   book(input: BookDto): void {
     shopCtx.set('userId', 'u-42');
     shopCtx.set('shopId', 'izmir');

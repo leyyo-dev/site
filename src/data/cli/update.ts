@@ -1,0 +1,31 @@
+import type { CliCommand } from './types.ts';
+
+export const COMMAND: CliCommand = {
+  name: 'update',
+  title: 'leyyo update',
+  category: 'dependencies',
+  order: 75,
+  summary:
+    'Raises every @leyyo range the registry’s version is outside of to ^<version>, then installs.',
+  usage: ['leyyo update [--dry-run] [--no-install] [--scope @x] [--registry <name>]'],
+  details: [
+    'It changes only ranges that no longer cover the registry’s latest version, each to `^<latest>`, in every package.json of the project; a range that still covers it stays, so a project is not churned by every build-number release. Links (`*`) and the project’s own packages stay as they are. Then it runs `npm install`, so the lock file follows.',
+    'Use it after a release of the platform, or when `leyyo info` warns. `--dry-run` lists the changes and writes nothing; `--no-install` writes the ranges and leaves the install to you.',
+  ],
+  options: [
+    { name: '--dry-run', does: 'lists the ranges it would raise' },
+    { name: '--no-install', does: 'writes the ranges without `npm install`' },
+    { name: '--scope @x', does: 'another scope' },
+    { name: '--registry <name>', does: 'a registry of `cluster.yaml`' },
+  ],
+  examples: [
+    {
+      id: 'cli-update',
+      title: 'Nothing to raise',
+      intro: 'A project made today names the latest versions already.',
+      commands: ['leyyo update --dry-run'],
+    },
+  ],
+  related: ['info', 'add'],
+  nest: 'No counterpart; `nest update` was removed, and `npm update` stays inside the ranges.',
+};

@@ -1,5 +1,5 @@
 /**
- * The dependency injection page (`/platform/dependency-injection/`): classes and their
+ * The dependency injection page (`/dependency-injection/`): classes and their
  * dependencies without modules, typed keys and providers, the lifetimes of an instance, cycles and
  * the mistakes the start finds. Each example's code is shown as it is written here and run as it
  * is by `npm run examples:generate di` (`commands/examples.cjs`); its outputs go into

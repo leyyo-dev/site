@@ -1,0 +1,266 @@
+---
+/**
+ * A command page of the CLI section (`/cli-<name>/`), one per file of `src/data/cli/`: how it is
+ * written, what it does, its flags, examples run in a fresh monorepo with their real output
+ * (`src/data/cli.generated.json`, written by `npm run cli:generate`), its developer errors and the
+ * commands and pages around it.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { partsOf } from '../components/inline';
+import { CLI_CATEGORIES, CLI_COMMANDS, cliHref } from '../data/cli/index';
+import type { CliCommand } from '../data/cli/types';
+import generated from '../data/cli.generated.json';
+
+export function getStaticPaths() {
+  return CLI_COMMANDS.map((command) => ({ params: { command: command.name }, props: { command } }));
+}
+
+interface Props {
+  readonly command: CliCommand;
+}
+
+const { command } = Astro.props;
+const outputs = generated.outputs as Record<
+  string,
+  readonly { label: string; code: string; isFile?: boolean }[]
+>;
+const inline = (text: string) => partsOf(text);
+const category = CLI_CATEGORIES.find((c) => c.id === command.category);
+const byName = new Map(CLI_COMMANDS.map((c) => [c.name, c]));
+const related = command.related ?? [];
+const unknown = related.filter((n) => !byName.has(n));
+if (unknown.length > 0) {
+  throw new TypeError(
+    `src/data/cli/${command.name}.ts: related commands without a page: ${unknown.join(', ')}`,
+  );
+}
+for (const e of command.examples) {
+  if (outputs[e.id] === undefined) {
+    throw new TypeError(
+      `src/data/cli/${command.name}.ts: no output for ${e.id} (npm run cli:generate)`,
+    );
+  }
+}
+const langOf = (file: string): string =>
+  /\.(ts|js|mjs|cjs)$/.test(file)
+    ? 'ts'
+    : /\.json$/.test(file)
+      ? 'json'
+      : /\.ya?ml$/.test(file)
+        ? 'yaml'
+        : /\.md$/.test(file)
+          ? 'md'
+          : 'text';
+const headings = [
+  { depth: 2, slug: 'usage', text: 'Usage' },
+  ...(command.options.length > 0 ? [{ depth: 2, slug: 'options', text: 'Options' }] : []),
+  ...(command.tables ?? []).map((t) => ({ depth: 2, slug: t.id, text: t.title })),
+  { depth: 2, slug: 'examples', text: 'Examples' },
+  ...command.examples.map((e) => ({ depth: 3, slug: e.id, text: e.title })),
+  ...((command.errors ?? []).length > 0
+    ? [{ depth: 2, slug: 'errors', text: 'Developer errors' }]
+    : []),
+];
+---
+
+<StarlightPage
+  frontmatter={{ title: command.title, description: command.summary }}
+  headings={headings}
+>
+  <p class="ly-cat">
+    <a href="/cli/">CLI</a> › {category?.label}
+  </p>
+  <p class="ly-lead">
+    {inline(command.summary).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+  </p>
+
+  <h2 id="usage">Usage</h2>
+  <Code code={command.usage.join('\n')} lang="bash" />
+  {command.details.map((d) => (
+    <p>{inline(d).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
+  ))}
+
+  {command.options.length > 0 && (
+    <>
+      <h2 id="options">Options</h2>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {command.options.map((o) => (
+              <tr>
+                <td>
+                  <code>{o.name}</code>
+                </td>
+                <td>{inline(o.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {(command.tables ?? []).map((t) => (
+    <>
+      <h2 id={t.id}>{t.title}</h2>
+      {t.intro !== undefined && (
+        <p>{inline(t.intro).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
+      )}
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              {t.head.map((h) => (
+                <th>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {t.rows.map((r) => (
+              <tr>
+                {r.map((cell) => (
+                  <td>{inline(cell).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ))}
+
+  <h2 id="examples">Examples</h2>
+  {command.examples.map((e) => (
+    <article class="ly-xcard">
+      <h3 id={e.id}>{e.title}</h3>
+      <p class="ly-xintro">
+        {inline(e.intro).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+      </p>
+      {(outputs[e.id] ?? []).map((o) =>
+        o.isFile === true ? (
+          <>
+            <p class="ly-xbox-title">
+              Written: <code>{o.label}</code>
+            </p>
+            <Code code={o.code} lang={langOf(o.label)} />
+          </>
+        ) : (
+          <>
+            <Code code={o.label.replace(/^\$ /, '')} lang="bash" />
+            <Code code={o.code} lang="text" title="Output" />
+          </>
+        ),
+      )}
+    </article>
+  ))}
+
+  {(command.errors ?? []).length > 0 && (
+    <>
+      <h2 id="errors">Developer errors</h2>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(command.errors ?? []).map((x) => (
+              <tr>
+                <td>
+                  <code>{x.key}</code>
+                </td>
+                <td>{inline(x.when).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {(related.length > 0 || (command.see ?? []).length > 0) && (
+    <aside class="ly-see" aria-label="See also">
+      <p class="ly-see-head">See also</p>
+      <ul>
+        {related.map((n) => (
+          <li>
+            <a href={cliHref(n)}>
+              <code>{byName.get(n)?.title}</code>
+            </a>{' '}
+            <span class="ly-see-about">{byName.get(n)?.summary}</span>
+          </li>
+        ))}
+        {(command.see ?? []).map((s) => (
+          <li>
+            <a href={s.href}>{s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )}
+
+  {command.nest !== undefined && (
+    <p class="ly-xnest">
+      <span>NestJS CLI:</span>{' '}
+      {inline(command.nest).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+    </p>
+  )}
+  <p class="ly-note">
+    The outputs come from running each example with <code>@leyyo/cli-runner</code>
+    {generated.runner !== null && ` ${generated.runner}`} in a monorepo made with{' '}
+    <code>leyyo new velo</code>(<code>npm run cli:generate</code>); the times at the start of the
+    log lines and the stack lines of errors are left out.
+  </p>
+</StarlightPage>
+
+<style>
+  .ly-cat {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-lead {
+    font-size: var(--sl-text-lg);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-xcard {
+    margin-top: 1.5rem;
+  }
+  .ly-xintro {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-xbox-title {
+    margin-bottom: 0.25rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-see {
+    margin-top: 2rem;
+  }
+  .ly-see-head {
+    font-weight: 500;
+  }
+  .ly-see-about {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-xnest,
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

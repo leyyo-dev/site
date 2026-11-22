@@ -1,0 +1,6 @@
+CREATE TABLE rentals (
+  id TEXT PRIMARY KEY,
+  bike TEXT NOT NULL,
+  hours INTEGER NOT NULL,
+  closed INTEGER NOT NULL DEFAULT 0
+);

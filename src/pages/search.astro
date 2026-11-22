@@ -1,0 +1,292 @@
+---
+/**
+ * The search page, in four parts: what it is (the drivers and their keys, the field types and
+ * operators, the setup, the members, the errors), getting started (an engine, its indexes and
+ * documents, filters, a request from a user), in production (facets and highlights, how text is
+ * read, nested fields, bulk writes, records, errors and optional engines, engines by name, the
+ * drivers and migrations, health and hooks) and extending (a driver of your own). The examples are
+ * in `src/data/search.curated.ts`; their outputs are in `src/data/search.generated.json`; the
+ * drivers' keys, the errors and the literals come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/search.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { SEARCH_MEMBERS, SEARCH_SECTIONS, SEARCH_SETUP } from '../data/search.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** What each driver runs on and where it runs, by package. */
+const DRIVER_NOTES: Readonly<Record<string, { engine: string; kind: string }>> = {
+  '@leyyo/search-elastic': { engine: 'Elasticsearch, on `@elastic/elasticsearch`', kind: 'server' },
+  '@leyyo/search-open': {
+    engine: 'OpenSearch, on `@opensearch-project/opensearch`',
+    kind: 'server',
+  },
+  '@leyyo/search-solr': { engine: 'Apache Solr, on `HttpClient` of `@leyyo/http`', kind: 'server' },
+  '@leyyo/search-meili': { engine: 'Meilisearch, on `meilisearch`', kind: 'server; no records' },
+  '@leyyo/search-typesense': { engine: 'Typesense, on `typesense`', kind: 'server; no records' },
+  '@leyyo/search-manticore': {
+    engine: 'Manticore Search, on `manticoresearch`',
+    kind: 'server; no records',
+  },
+  '@leyyo/search-postgres': {
+    engine: 'PostgreSQL full-text search, through `@leyyo/sql-postgres`',
+    kind: 'a database; shares its pool',
+  },
+  '@leyyo/search-mongo': {
+    engine: 'MongoDB Atlas Search, through `@leyyo/document-mongodb`',
+    kind: 'a database; shares its client',
+  },
+  '@leyyo/search-couchbase': {
+    engine: 'the Couchbase Search service, through `@leyyo/document-couchbase`',
+    kind: 'a database; shares its cluster',
+  },
+  '@leyyo/search-redis': {
+    engine: 'the Redis Query Engine, through `@leyyo/cache-redis`',
+    kind: 'a database; one server',
+  },
+  '@leyyo/search-algolia': { engine: 'Algolia, on `algoliasearch`', kind: 'cloud; no records' },
+  '@leyyo/search-azure': {
+    engine: 'Azure AI Search, on `@azure/search-documents`',
+    kind: 'cloud; no records',
+  },
+  '@leyyo/search-flex': { engine: 'FlexSearch, on `flexsearch`', kind: 'in the process' },
+  '@leyyo/search-fuse': { engine: 'Fuse.js, on `fuse.js`', kind: 'in the process' },
+  '@leyyo/search-minisearch': { engine: 'MiniSearch, on `minisearch`', kind: 'in the process' },
+  '@leyyo/search-orama': { engine: 'Orama, on `@orama/orama`', kind: 'in the process' },
+};
+const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
+  const config = catalogs.configs.find((c) => c.package === pkg);
+  if (config === undefined) throw new TypeError(`search driver not in the catalog: ${pkg}`);
+  const keys = config.fields.map(
+    (f) => `${f.env.slice(config.prefix.length + 1)}${f.isSecret ? ' (secret)' : ''}`,
+  );
+  return { pkg, prefix: config.prefix, keys, ...note };
+});
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/search');
+const literals = catalogs.literals.filter(
+  (l) => l.package === '@leyyo/search' && ['SearchFieldType', 'SearchFilterOp'].includes(l.name),
+);
+
+/** The packages of the area besides the drivers. */
+const MORE = [
+  {
+    pkg: '@leyyo/search',
+    what: 'the base: the pool (`searches`), `@InjectSearch`, `SearchHost`, `SearchMemory`, the errors, `searchMatcher`, `searchQueryDsl`, `searchMetrics`',
+  },
+  { pkg: '@leyyo/search/testing', what: '`searchSuite`, the shared suite of every driver' },
+  {
+    pkg: '@leyyo/search-migrate',
+    what: 'migrations and seeds of the engines, under a lease record (`SEARCH_MIGRATE_ON_START`, `SEARCH_SEED_ON_START`)',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Search engines',
+    description: `How a ${line.label} service searches (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, PostgreSQL, MongoDB, Redis, Algolia, Azure AI Search, engines in the process): typed indexes, the filters of the list endpoints checked as a user sends them, facets and highlights, typos and synonyms, records for leases, errors by class, migrations, and a driver of your own.`,
+  }}
+  headings={partHeadings(SEARCH_SECTIONS)}
+>
+  <p>
+    The examples run on the memory engine of <code>@leyyo/search</code> and on the MiniSearch
+    driver, both in the process (nothing to install); every driver takes the same calls. The outputs
+    come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={SEARCH_SECTIONS} outputs={outputs} page="search">
+    <p>
+      <code>@leyyo/search</code> gives every search engine one shape: an engine set up the same way
+      and injected into services, indexes with typed fields, documents written and read by id, and
+      one search with a free-text query and the filters, sorts and pages of the list endpoints,
+      checked against the fields before the engine sees them. Facets and highlights are the same on
+      every engine; what an engine cannot do is refused, never ignored. Everything else goes through
+      the library’s own client (<code>native</code>). So a list page moves from the memory engine of
+      its tests to Elasticsearch, or from Meilisearch to the full-text search of the PostgreSQL it
+      already has, by changing its setup line.
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Engine</th>
+            <th>Runs as</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drivers.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{inline(d.engine).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{d.kind}</td>
+              <td>
+                <code>{d.prefix}_</code> {d.keys.join(', ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      {MORE.map((m) => (
+        <li>
+          <code>{m.pkg}</code>:{' '}
+          {inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      An engine named other than <code>main</code> reads the same keys with its name after the
+      prefix (<code>SEARCH_ELASTIC_CATALOG_NODES</code>). The drivers on a database take that
+      database’s keys under their own prefix (<code>SEARCH_POSTGRES_HOST</code>), falling back to
+      its driver’s (<code>SQL_POSTGRES_*</code>, ...) except for secrets, and share an attached
+      connection with the same parameters.
+    </p>
+
+    <h3 id="the-types">Field types and operators</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Literal</th>
+            <th>Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          {literals.map((l) => (
+            <tr>
+              <td>
+                <code>{l.name}</code>
+              </td>
+              <td>
+                {l.values.map((v, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <code>{v}</code>
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Every type takes <code>eq</code>, <code>not-eq</code>, <code>in</code>, <code>not-in</code>,
+      <code>null</code> and <code>not-null</code>; numbers and dates the ranges; a keyword also{' '}
+      <code>starts</code>, <code>contains</code> and <code>matches</code> (<code>*</code> and{' '}
+      <code>?</code>, never a regular expression); an array <code>includes</code>,{' '}
+      <code>intersects</code> and <code>not-intersects</code>. A <code>text</code> field is searched
+      by the query and never filtered or sorted.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SEARCH_SETUP.map((s) => (
+            <tr>
+              <td>
+                <code>{s.method}</code>
+              </td>
+              <td>{s.takes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What an engine does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SEARCH_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Elasticsearch, OpenSearch, Apache Solr, Meilisearch, Typesense, Manticore Search,
+    PostgreSQL, MongoDB, Couchbase, Redis, Algolia, Azure AI Search, FlexSearch, Fuse.js, MiniSearch
+    and Orama are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

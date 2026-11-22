@@ -1,0 +1,202 @@
+---
+/**
+ * The handlers and middleware page, in four parts: what it is (the pipeline of a call, the kinds
+ * of middleware, the transports), getting started (a route, its input and output), in production
+ * (middleware of your own, time limits, streams) and extending (a transport of your own). The
+ * examples are in `src/data/handlers.curated.ts`; their outputs are in
+ * `src/data/handlers.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/handlers.generated.json';
+import { HANDLERS_SECTIONS } from '../data/handlers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The pipeline of a call, left to right. */
+const FLOW = [
+  { title: 'Enrichers', text: 'write into the context: the caller, the language, the tenant' },
+  { title: 'Request checks', text: 'yes or no before the input is read: security, limits' },
+  { title: 'Input', text: 'cast and checked; 422 with a path per item' },
+  { title: 'Input checks', text: 'yes or no on the checked input' },
+  { title: 'Interceptors', text: 'around the handler: time limits, retries, downloads' },
+  { title: 'Handler', text: 'your method' },
+  { title: 'Output', text: 'cast to `@Output`, its view, the response pipes' },
+];
+
+/** The kinds of middleware. */
+const KINDS = [
+  {
+    kind: 'enricher',
+    define: '`defineEnricher`',
+    does: 'adds to the context of the call; never refuses',
+  },
+  {
+    kind: 'check',
+    define: '`defineCheck`',
+    does: 'answers yes or no; a no is an error of its own class',
+  },
+  {
+    kind: 'interceptor',
+    define: '`defineInterceptor`',
+    does: 'runs around the handler; may change the result',
+  },
+];
+
+/** The transports and their context. */
+const TRANSPORTS = [
+  {
+    context: 'http',
+    host: '`@Controller`',
+    endpoint: '`@Get`, `@Post`, ...',
+    from: '@leyyo/server',
+  },
+  {
+    context: 'graphql',
+    host: '`@GraphqlResolver`',
+    endpoint: '`@GraphqlQuery`, `@GraphqlMutation`, ...',
+    from: '@leyyo/graphql',
+  },
+  { context: 'grpc', host: '`@GrpcController`', endpoint: '`@GrpcMethod`', from: '@leyyo/grpc' },
+  { context: 'ws', host: '`@WsController`', endpoint: '`@OnMessage`', from: '@leyyo/websocket' },
+  { context: 'event', host: '`@Listener`', endpoint: '`@OnEvent`', from: '@leyyo/broker' },
+  { context: 'cron', host: '`@Scheduler`', endpoint: '`@Run`', from: '@leyyo/scheduler' },
+  { context: 'mqtt', host: '`@MqttSubscriber`', endpoint: '`@OnTopic`', from: '@leyyo/mqtt' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Handlers and middleware',
+    description: `How a ${line.label} handler runs: its input and output, middleware of your own in a fixed order, time limits, answers item by item, and a transport of your own on the same pipeline.`,
+  }}
+  headings={partHeadings(HANDLERS_SECTIONS)}
+>
+  <p>
+    A handler is a method that a transport calls. The outputs come from running each example against
+    the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={HANDLERS_SECTIONS} outputs={outputs} page="handlers">
+    <p>
+      Every transport, HTTP or a broker or a schedule, runs its handlers through one pipeline,
+      worked out once at the start: the middleware of the application, the class and the method in a
+      fixed order, the input checked before the method runs, the output cast after. A handler only
+      says what it does; what surrounds it is the same everywhere, so a rule written once (security,
+      a limit, a context field) holds for every route, message and job.
+    </p>
+
+    <h3 id="the-pipeline">The pipeline of a call</h3>
+    <ol class="ly-flow">
+      {FLOW.map((f) => (
+        <li>
+          <strong>{f.title}</strong>
+          <span>{inline(f.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</span>
+        </li>
+      ))}
+    </ol>
+
+    <h3 id="the-kinds">The kinds of middleware</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th>Defined with</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {KINDS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.kind}</code>
+              </td>
+              <td>{inline(k.define).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{k.does}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-transports">The transports</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Context</th>
+            <th>Host</th>
+            <th>Endpoint</th>
+            <th>Package</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TRANSPORTS.map((t) => (
+            <tr>
+              <td>
+                <code>{t.context}</code>
+              </td>
+              <td>{inline(t.host).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(t.endpoint).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>
+                <code>{t.from}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ly-flow li {
+    margin: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    font-size: var(--sl-text-xs);
+    counter-increment: step;
+  }
+  .ly-flow strong {
+    display: block;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-flow strong::before {
+    content: counter(step) '. ';
+    color: var(--sl-color-accent-high);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

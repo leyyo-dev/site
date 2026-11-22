@@ -1,0 +1,31 @@
+{
+  "name": "@velo/rentals-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The rentals service of velo",
+  "keywords": [
+    "leyyo",
+    "typescript",
+    "x-bare-app"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('src/assets','dist/assets',{recursive:true})\"",
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "start": "node --env-file-if-exists=.env dist/main.js"
+  },
+  "dependencies": {
+    "@leyyo/core": "^2.0.0",
+    "@leyyo/sql": "^2.0.0",
+    "@leyyo/sql-migrate": "^2.0.0",
+    "@leyyo/sql-sqlite": "^2.0.0"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.0",
+    "typescript": "~6.0.0",
+    "@types/node": "^24.0.0"
+  }
+}

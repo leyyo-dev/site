@@ -2569,7 +2569,7 @@ export class OrderController {
   },
   {
     // Card 39 of common-mono docs/site-home.md; drawn 2026-11-21 from the dry run of the Velo
-    // rentals fixture of leyyo/cli-mono (convert.test.ts [18.1.11]). NestJS has no counterpart: its
+    // rentals fixture of leyyo/cli-mono (convert.test.ts, cli-t98). NestJS has no counterpart: its
     // side is the service the tool reads.
     id: 'convert-nest',
     title: 'Leave NestJS with a tool',

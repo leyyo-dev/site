@@ -1,5 +1,5 @@
 /**
- * The local events page (`/events/local-events/`), in four parts: an event, its listeners and an
+ * The local events page (`/local-events/`), in four parts: an event, its listeners and an
  * emit, listeners on injectables; a listener that fails, the context of the caller, names and
  * mistakes, local events, pub/sub or a broker; a package that emits its own events. The examples
  * run `@leyyo/app-events` in the process (nothing to install). Each example's code is shown as it

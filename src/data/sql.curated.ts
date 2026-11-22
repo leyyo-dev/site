@@ -1,5 +1,5 @@
 /**
- * The SQL page (`/data/sql/`), in four parts: a connection and its statements, named connections
+ * The SQL page (`/sql/`), in four parts: a connection and its statements, named connections
  * from the environment; transactions, the errors of a database, streams and batches, health,
  * metrics and hooks; a driver of your own. The examples run on `@leyyo/sql-sqlite` with a database
  * in memory (`node:sqlite`, nothing to install); every driver behaves the same. Each example's code

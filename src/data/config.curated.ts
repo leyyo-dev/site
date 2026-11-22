@@ -1,5 +1,5 @@
 /**
- * The config page (`/configuration/config/`), in four parts: how to define a config section (`@Config`, `@Field`,
+ * The config page (`/config/`), in four parts: how to define a config section (`@Config`, `@Field`,
  * `@Alias`, `@ConfigKey`, `@Secret`), where its values come from, the mistakes a load finds, a
  * second copy of a section, a section turned off, and secrets. Each example's code is shown as it
  * is written here and run as it is by `npm run examples:generate config` (`commands/examples.cjs`);

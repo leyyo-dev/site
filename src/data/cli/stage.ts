@@ -32,5 +32,5 @@ export const COMMAND: CliCommand = {
       ],
     },
   ],
-  related: ['status'],
+  related: ['status', 'commit', 'publish', 'all-publish'],
 };
