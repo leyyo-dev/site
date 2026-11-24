@@ -8,4 +8,7 @@
     "directory": "./dist",
     "not_found_handling": "404-page",
   },
+  // The domain of the site: a custom domain of the Worker, attached by every deploy (Cloudflare
+  // makes its DNS record and certificate). docs.leyyo.dev joins here when it is set up.
+  "routes": [{ "pattern": "leyyo.dev", "custom_domain": true }],
 }
