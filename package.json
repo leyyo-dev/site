@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.55",
+  "version": "0.1.56",
   "description": "The website of Leyyo: leyyo.dev and docs.leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -9,13 +9,13 @@
     "typescript",
     "x-site"
   ],
-  "homepage": "https://github.com/leyyonet/site#readme",
+  "homepage": "https://github.com/leyyo-dev/site#readme",
   "bugs": {
-    "url": "https://github.com/leyyonet/site/issues"
+    "url": "https://github.com/leyyo-dev/site/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leyyonet/site.git"
+    "url": "git+https://github.com/leyyo-dev/site.git"
   },
   "license": "ISC",
   "author": {

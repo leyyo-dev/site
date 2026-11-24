@@ -1,0 +1,76 @@
+{
+  "outputs": {
+    "from-nestjs-routes": [
+      {
+        "label": "GET /bikes/b-17",
+        "code": "{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer\"\n}"
+      },
+      {
+        "label": "GET /bikes/b-99",
+        "code": "{\n  \"status\": 404,\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"Not Found\",\n  \"params\": {\n    \"entity\": \"bike\",\n    \"id\": \"b-99\",\n    \"$status\": 404\n  }\n}"
+      }
+    ],
+    "from-nestjs-validation": [
+      {
+        "label": "a good one",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"hours\": 3\n}"
+      },
+      {
+        "label": "a bad one",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"problems\": [\n    {\n      \"name\": \"TypeMismatchError\",\n      \"at\": \"$.bikeId\"\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"at\": \"$.hours\"\n    }\n  ]\n}"
+      }
+    ],
+    "from-nestjs-output": [
+      {
+        "label": "GET /users/u-1",
+        "code": "{\n  \"id\": \"u-1\",\n  \"name\": \"Ada\"\n}"
+      }
+    ],
+    "from-nestjs-di": [
+      {
+        "label": "a cargo bike for 3 hours",
+        "code": "36"
+      },
+      {
+        "label": "with a fake price list",
+        "code": "15"
+      }
+    ],
+    "from-nestjs-pipeline": [
+      {
+        "label": "the answers",
+        "code": "{\n  \"izmir\": \"booked\",\n  \"berlin\": \"403 ShopClosedError\"\n}"
+      },
+      {
+        "label": "the interceptor saw",
+        "code": "[\n  \"RentalsController.create\"\n]"
+      }
+    ],
+    "from-nestjs-errors": [
+      {
+        "label": "book b-17",
+        "code": "{\n  \"status\": 409,\n  \"name\": \"velo.shop.BikeTakenError\",\n  \"message\": \"Bike b-17 is taken until 18:00\",\n  \"params\": {\n    \"bikeId\": \"b-17\",\n    \"until\": \"18:00\",\n    \"$status\": 409\n  }\n}"
+      },
+      {
+        "label": "book b-21",
+        "code": "{\n  \"status\": 500,\n  \"name\": \"InternalError\",\n  \"message\": \"Internal error\",\n  \"params\": {}\n}"
+      }
+    ],
+    "from-nestjs-config": [
+      {
+        "label": "a good deploy",
+        "code": "{\n  \"maxHours\": 72,\n  \"currency\": \"TRY\"\n}"
+      },
+      {
+        "label": "a wrong deploy",
+        "code": "{\n  \"error\": \"ConfigLoadError\",\n  \"problems\": [\n    \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n    \"RENTALS_MAX_HOURS: Must be at most 168\"\n  ]\n}"
+      }
+    ],
+    "from-nestjs-testing": [
+      {
+        "label": "app.call",
+        "code": "{\n  \"ok\": true,\n  \"body\": 15\n}"
+      }
+    ]
+  }
+}

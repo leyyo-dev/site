@@ -39,7 +39,7 @@ const repos = [...new Set(mistakes.map((m) => m.repo))].map((repo) => ({
 const testCount = mistakes.reduce((sum, m) => sum + m.tests.length, 0);
 const useCaseCount = new Set(mistakes.map((m) => `${m.repo} ${m.slug}`)).size;
 const sourceOf = (repo: string, t: MistakeTest): string =>
-  `https://github.com/leyyonet/${repo}/blob/main/${t.file}#L${t.line}`;
+  `https://github.com/leyyo-dev/${repo}/blob/main/${t.file}#L${t.line}`;
 const searchOf = (m: Mistake): string =>
   [
     m.repo,

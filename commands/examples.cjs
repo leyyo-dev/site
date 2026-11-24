@@ -43,6 +43,7 @@ const PAGES = {
   // the start checks every security decorator of the process: each example runs in a process of
   // its own (`isolate`), as each application does.
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
+  'from-nestjs': { curated: 'from-nestjs.curated.ts', sections: 'FROM_NESTJS_SECTIONS', noun: 'coming from NestJS', isolate: true },
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
   literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
   logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },

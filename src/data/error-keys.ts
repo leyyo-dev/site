@@ -92,7 +92,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
   }
 
   sourceOf(at: { readonly repo: string; readonly file: string; readonly line: number }): string {
-    return `https://github.com/leyyonet/${at.repo}/blob/main/${at.file}#L${at.line}`;
+    return `https://github.com/leyyo-dev/${at.repo}/blob/main/${at.file}#L${at.line}`;
   }
 
   partsOf(text: string): readonly MessagePart[] {

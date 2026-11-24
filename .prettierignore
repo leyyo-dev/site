@@ -72,3 +72,4 @@ src/data/cloud.generated.json
 src/data/tests.generated.json
 src/data/mistakes.generated.json
 src/data/error-keys.generated.json
+src/data/from-nestjs.generated.json

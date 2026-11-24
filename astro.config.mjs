@@ -25,8 +25,8 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
       ],
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyonet' }],
-      editLink: { baseUrl: 'https://github.com/leyyonet/site/edit/main/' },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
+      editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
       customCss: [
         '@fontsource/jost/400.css',
         '@fontsource/jost/500.css',
@@ -47,6 +47,7 @@ export default defineConfig({
           label: 'Compare',
           items: [
             { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
+            { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Principles', link: '/principles/' },
           ],
         },

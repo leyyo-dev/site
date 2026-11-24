@@ -1,0 +1,175 @@
+---
+/**
+ * The page for readers coming from NestJS (site-4): the concepts in the order a Nest developer
+ * meets them, the Nest way next to the Leyyo way, the Leyyo side run with the published packages
+ * (`src/data/from-nestjs.curated.ts`, `npm run examples:generate from-nestjs`), and the pitfalls
+ * that go away.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { partsOf } from '../components/inline';
+import { FROM_NESTJS_SECTIONS, NEST_PITFALLS } from '../data/from-nestjs.curated';
+import generated from '../data/from-nestjs.generated.json';
+
+const outputs = generated.outputs as Record<
+  string,
+  readonly { label: string; code: string }[] | undefined
+>;
+const inline = (text: string) => partsOf(text);
+const outputsOf = (id: string, kind: string, result: string | undefined) => {
+  if (kind === 'code')
+    return result === undefined ? [] : [{ label: 'What happens', code: result, lang: 'text' }];
+  const list = outputs[id];
+  // The build stops here: an example the generated file lacks would show no output.
+  if (list === undefined) throw new TypeError(`${id}: run npm run examples:generate from-nestjs`);
+  return list.map((o) => ({ ...o, lang: 'json' }));
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Coming from NestJS',
+    description:
+      'Leyyo for a NestJS developer: the concepts in the order you meet them, the Nest way next to the Leyyo way, and the pitfalls that go away.',
+  }}
+  headings={[
+    ...FROM_NESTJS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label })),
+    { depth: 2, slug: 'pitfalls', text: 'Pitfalls that go away' },
+  ]}
+>
+  <p>
+    Leyyo looks like NestJS at first sight: classes, decorators, controllers, injection. Most of
+    what you know carries over; what differs is where Nest leaves a choice to you and Leyyo makes it
+    once, for every service. The concepts below come in the order you meet them in a Nest project.
+    The NestJS code is written as the NestJS 12 docs write it; every Leyyo example runs with the
+    published packages, and its output is shown as it came.
+  </p>
+  <p>
+    Leyyo is built on the standard TC39 decorators, so a Nest code base (experimental decorators)
+    does not switch to it piecemeal; it is for new services. To start one, see
+    <a href="/getting-started/">Getting started</a>; to see the same service in both, see
+    <a href="/vs-nestjs/">Side by side with NestJS</a>.
+  </p>
+
+  {FROM_NESTJS_SECTIONS.map((s) => (
+    <section>
+      <h2 id={s.id}>{s.label}</h2>
+      <p>{inline(s.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+      {s.examples.map((e) => (
+        <article class="ly-fn-card" id={e.id}>
+          <div class="ly-fn-grid">
+            <div class="ly-fn-box">
+              <p class="ly-fn-title">NestJS</p>
+              <Code code={s.nestCode} lang="ts" />
+            </div>
+            <div class="ly-fn-box">
+              <p class="ly-fn-title">
+                Leyyo: {inline(e.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+              </p>
+              <p class="ly-fn-intro">
+                {inline(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+              </p>
+              <Code code={e.code} lang="ts" />
+            </div>
+          </div>
+          {outputsOf(e.id, e.kind, e.result).map((o) => (
+            <div class="ly-fn-out">
+              <p class="ly-fn-title">{o.label}</p>
+              <Code code={o.code} lang={o.lang} />
+            </div>
+          ))}
+        </article>
+      ))}
+      {s.pitfall !== undefined && (
+        <p class="ly-fn-pitfall">
+          <strong>The Nest pitfall that goes away:</strong>{' '}
+          {inline(s.pitfall).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+        </p>
+      )}
+      <p class="ly-small">
+        More:{' '}
+        {s.more.map((m, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={m.href}>{m.label}</a>
+          </>
+        ))}
+      </p>
+    </section>
+  ))}
+
+  <h2 id="pitfalls">Pitfalls that go away</h2>
+  <p>
+    What every Nest team meets and works around, and what Leyyo does instead. The mistakes Leyyo
+    refuses or warns of, each proven by a test, are on{' '}
+    <a href="/common-mistakes/">Common mistakes</a>.
+  </p>
+  <div class="ly-fn-table">
+    <table>
+      <thead>
+        <tr>
+          <th>In NestJS</th>
+          <th>In Leyyo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {NEST_PITFALLS.map((p) => (
+          <tr>
+            <td>{inline(p.nest).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            <td>{inline(p.leyyo).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  .ly-fn-card {
+    margin-top: 1rem;
+  }
+  .ly-fn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .ly-fn-box,
+  .ly-fn-out {
+    min-width: 0;
+  }
+  .ly-fn-title {
+    margin: 0 0 0.25rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .ly-fn-intro {
+    margin: 0 0 0.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-fn-out {
+    margin-top: 0.75rem;
+  }
+  .ly-fn-pitfall {
+    margin-top: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--sl-color-orange);
+    background: var(--sl-color-orange-low);
+    font-size: var(--sl-text-sm);
+  }
+  .ly-fn-table {
+    overflow-x: auto;
+  }
+  .ly-fn-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
