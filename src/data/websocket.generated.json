@@ -1,0 +1,150 @@
+{
+  "outputs": {
+    "websocket-first-socket": [
+      {
+        "label": "the frames that came back",
+        "code": "[\n  {\n    \"type\": \"bikes.one\",\n    \"replyTo\": \"1\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"batteryPercent\": 82\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"2\",\n    \"data\": {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"Not Found\",\n      \"params\": {\n        \"entity\": \"bike\",\n        \"id\": \"b-99\",\n        \"$status\": 404\n      }\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"3\",\n    \"data\": {\n      \"name\": \"leyyo.core.ValidationError\",\n      \"message\": \"Input is not valid\",\n      \"params\": {\n        \"type\": \"BikeId\",\n        \"$status\": 422\n      }\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"4\",\n    \"data\": {\n      \"name\": \"leyyo.websocket.MessageNotFoundError\",\n      \"message\": \"No handler for the message bikes.nothing\",\n      \"params\": {\n        \"type\": \"bikes.nothing\",\n        \"$status\": 404\n      }\n    }\n  },\n  {\n    \"type\": \"ping\",\n    \"replyTo\": \"5\",\n    \"data\": \"are you there?\"\n  },\n  {\n    \"type\": \"error\",\n    \"data\": {\n      \"name\": \"leyyo.websocket.InvalidMessageError\",\n      \"message\": \"The message cannot be read\",\n      \"params\": {\n        \"$status\": 400\n      }\n    }\n  }\n]"
+      },
+      {
+        "label": "the message types of the server",
+        "code": "[\n  \"bikes.one\"\n]"
+      }
+    ],
+    "websocket-connections": [
+      {
+        "label": "open connections",
+        "code": "2"
+      },
+      {
+        "label": "what each rider got",
+        "code": "{\n  \"u-42\": [\n    \"rentals.rental-ended {\\\"rentalId\\\":\\\"r-1\\\",\\\"costCents\\\":800}\",\n    \"prices.price-changed {\\\"perHourCents\\\":450}\"\n  ],\n  \"u-7\": [\n    \"prices.price-changed {\\\"perHourCents\\\":450}\"\n  ]\n}"
+      },
+      {
+        "label": "left",
+        "code": "[\n  \"u-42\",\n  \"u-7\"\n]"
+      }
+    ],
+    "websocket-authentication": [
+      {
+        "label": "before auth",
+        "code": "{\n  \"error\": \"leyyo.websocket.UnauthenticatedConnectionError\",\n  \"status\": 401\n}"
+      },
+      {
+        "label": "a wrong token",
+        "code": "{\n  \"error\": \"leyyo.core.UnauthorizedError\",\n  \"status\": 401\n}"
+      },
+      {
+        "label": "the right token",
+        "code": "true"
+      },
+      {
+        "label": "after auth",
+        "code": "[\n  \"r-1\",\n  \"r-4\"\n]"
+      },
+      {
+        "label": "a cookie is not taken",
+        "code": "{\n  \"error\": \"leyyo.websocket.InvalidCredentialsMessageError\",\n  \"status\": 400\n}"
+      },
+      {
+        "label": "a client that never signs in",
+        "code": "\"1008 authentication timeout\""
+      },
+      {
+        "label": "the rider is still connected",
+        "code": "true"
+      }
+    ],
+    "websocket-relay": [
+      {
+        "label": "the channel",
+        "code": "\"rentals.ws-message-sent\""
+      },
+      {
+        "label": "what the browser got",
+        "code": "[\n  \"{\\\"type\\\":\\\"prices.price-changed\\\",\\\"data\\\":{\\\"perHourCents\\\":450}}\"\n]"
+      },
+      {
+        "label": "a type the pods would drop",
+        "code": "\"leyyo.websocket.invalid-type\""
+      }
+    ],
+    "websocket-limits": [
+      {
+        "label": "Origin https://evil.example",
+        "code": "\"refused with 403\""
+      },
+      {
+        "label": "Origin https://app.velo.example",
+        "code": "\"open\""
+      },
+      {
+        "label": "a frame over 256 bytes",
+        "code": "1009"
+      },
+      {
+        "label": "three messages, two may run",
+        "code": "1008"
+      },
+      {
+        "label": "a path that is not kebab-case",
+        "code": "\"leyyo.websocket.invalid-path\""
+      }
+    ],
+    "websocket-contexts": [
+      {
+        "label": "the first message",
+        "code": "{\n  \"correlationId\": \"c-7f3a91\",\n  \"rider\": \"u-42\",\n  \"path\": \"/rentals/ws\",\n  \"event\": \"debug.context\",\n  \"isConnectionId\": true,\n  \"userAgent\": \"velo-app/3.2\",\n  \"isConnectionInAsl\": false\n}"
+      },
+      {
+        "label": "the second sees the same",
+        "code": "true"
+      }
+    ],
+    "websocket-shutdown": [
+      {
+        "label": "in order",
+        "code": "[\n  \"handler started\",\n  \"drain\",\n  \"handler finished\",\n  \"client got report ready\",\n  \"@OnDisconnect\",\n  \"client closed with 1001\"\n]"
+      }
+    ],
+    "websocket-operations": [
+      {
+        "label": "websocket-ws-lib before the mount",
+        "code": "\"WsServerUnavailableError\""
+      },
+      {
+        "label": "websocket-ws-lib after the mount",
+        "code": "\"up\""
+      },
+      {
+        "label": "websocket_messages_total",
+        "code": "[\n  {\n    \"type\": \"fleet.count\",\n    \"result\": \"ok\"\n  },\n  {\n    \"type\": \"unknown\",\n    \"result\": \"error\"\n  }\n]"
+      },
+      {
+        "label": "websocket_connections",
+        "code": "[\n  {\n    \"op\": \"inc\",\n    \"labels\": {\n      \"connection\": \"ws-lib\"\n    }\n  },\n  {\n    \"op\": \"dec\",\n    \"labels\": {\n      \"connection\": \"ws-lib\"\n    }\n  }\n]"
+      },
+      {
+        "label": "while closed",
+        "code": "\"WsServerUnavailableError\""
+      }
+    ],
+    "websocket-own-provider": [
+      {
+        "label": "started on",
+        "code": "\"/rentals/live\""
+      },
+      {
+        "label": "bikes.lock b-17",
+        "code": "{\n  \"data\": \"locked b-17\"\n}"
+      },
+      {
+        "label": "bikes.lock b-99",
+        "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"params\": {\n    \"entity\": \"bike\",\n    \"id\": \"b-99\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "pushed to the connection",
+        "code": "[\n  {\n    \"type\": \"fleet.changed\",\n    \"data\": {\n      \"bikes\": 120\n    }\n  }\n]"
+      }
+    ]
+  }
+}

@@ -57,6 +57,13 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/validators/': 'Validators',
   '/pipes/': 'Pipes',
   '/entity/': 'Entities',
+  '/resilience/': 'Retries and circuit breakers',
+  '/utilities/': 'Utilities',
+  '/llm/': 'LLMs',
+  '/scheduler/': 'Scheduled jobs',
+  '/legacy-systems/': 'Legacy systems',
+  '/templates/': 'Templates',
+  '/text-tools/': 'Text tools',
   '/portions-and-pairs/': 'Portions and pairs',
   '/sql/': 'SQL',
   '/document/': 'Document stores',
@@ -78,6 +85,14 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/local-events/': 'Local events',
   '/outbox-sagas/': 'Outbox and sagas',
   '/class-rules/': 'Class rules and presets',
+  '/grpc/': 'gRPC',
+  '/graphql/': 'GraphQL',
+  '/websocket/': 'WebSocket',
+  '/cqrs/': 'Commands and queries',
+  '/locales/': 'Languages and locales',
+  '/translations/': 'The text client',
+  '/data-protection/': 'Data protection',
+  '/history/': 'Record history',
 };
 
 /** Two related pages and what joins them, in words that read from either side. */
@@ -88,6 +103,96 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/resilience/#retry',
+    b: '/remote-client/#retry',
+    about: 'the retries of a remote call, and the retry tool they are built on',
+  },
+  {
+    a: '/resilience/#retry',
+    b: '/utilities/#remote',
+    about: 'a remote service defined once, its calls tried again',
+  },
+  {
+    a: '/resilience/#errors',
+    b: '/error-classes/#developer',
+    about: 'which error classes are tried again, and the developer errors that never are',
+  },
+  {
+    a: '/llm/#connect',
+    b: '/vector/#connect',
+    about: 'the embeddings of a model, kept and searched in a vector store',
+  },
+  {
+    a: '/scheduler/#jobs',
+    b: '/lifecycle/#hooks',
+    about: 'jobs started when the application is ready and drained at shutdown',
+  },
+  {
+    a: '/scheduler/#jobs',
+    b: '/sql/#connect',
+    about: 'one run per scheduled time across pods, kept in SQL',
+  },
+  {
+    a: '/scheduler/#jobs',
+    b: '/document/#connect',
+    about: 'one run per scheduled time across pods, kept in a document store',
+  },
+  {
+    a: '/scheduler/#jobs',
+    b: '/brokers/#connect',
+    about: 'the commands of the remote control, taken from a broker',
+  },
+  {
+    a: '/legacy-systems/#connect',
+    b: '/providers/#providers',
+    about: 'a legacy connection set up like every connection: named, optional, opened at bootstrap',
+  },
+  {
+    a: '/legacy-systems/#connect',
+    b: '/email/#send',
+    about: 'mail sent with an e-mail provider, a mailbox read over IMAP',
+  },
+  {
+    a: '/legacy-systems/#connect',
+    b: '/health-metrics-traces/#health',
+    about: 'the health check and metrics of a legacy connection',
+  },
+  {
+    a: '/legacy-systems/#connect',
+    b: '/test-kit/#app',
+    about: 'legacy connections in tests, on their memory doubles',
+  },
+  {
+    a: '/templates/#engine',
+    b: '/providers/#providers',
+    about: 'a template engine attached as a provider',
+  },
+  {
+    a: '/templates/#engine',
+    b: '/texts/#files',
+    about: "the texts a template shows, by FQN, in the caller's language",
+  },
+  {
+    a: '/templates/#engine',
+    b: '/call-context/#fields',
+    about: 'the language of the call a template renders in',
+  },
+  {
+    a: '/text-tools/#slugs',
+    b: '/pipes/',
+    about: 'the slug and case pipes of DTO fields',
+  },
+  {
+    a: '/text-tools/#slugs',
+    b: '/validators/',
+    about: 'the slug and case validators of DTO fields',
+  },
+  {
+    a: '/text-tools/#slugs',
+    b: '/literal-catalog/',
+    about: 'the cases a text can take, as a literal',
+  },
   {
     a: '/portions-and-pairs/#portion',
     b: '/entity/#relations',
@@ -1592,6 +1697,308 @@ export const RELATIONS: readonly Relation[] = [
     a: '/class-rules/#package',
     b: '/developer-errors/#own',
     about: 'a wrong use, refused with its fix',
+  },
+  {
+    a: '/grpc/#first-service',
+    b: '/http-server/#add-route',
+    about: 'the same handlers, middleware and output views on gRPC and on HTTP',
+  },
+  {
+    a: '/grpc/#baggage',
+    b: '/call-context/#across',
+    about: 'the correlation id and the propagated context fields of a gRPC call',
+  },
+  {
+    a: '/grpc/#cross-library',
+    b: '/providers/#providers',
+    about: 'the grpc-server and grpc-client areas and their providers',
+  },
+  {
+    a: '/grpc/#bound-contract',
+    b: '/developer-errors/#reading',
+    about: 'the developer errors of a gRPC setup, read at start',
+  },
+  {
+    a: '/grpc/#clients',
+    b: '/remote-client/#client',
+    about: 'a client of another service, over gRPC or HTTP',
+  },
+  {
+    a: '/grpc/#errors',
+    b: '/remote-client/#errors',
+    about: 'errors revived by their class on the calling side',
+  },
+  {
+    a: '/grpc/#code-first',
+    b: '/api-docs/#openapi',
+    about: 'a contract written from DTOs: the .proto, or the OpenAPI document',
+  },
+  {
+    a: '/grpc/#operations',
+    b: '/lifecycle/#shutdown',
+    about: 'mounting on ready and draining the running calls',
+  },
+  {
+    a: '/grpc/#health',
+    b: '/health-metrics-traces/#health',
+    about: 'gRPC health probes and metrics from the readiness report',
+  },
+  {
+    a: '/graphql/#resolvers',
+    b: '/handlers/#route',
+    about: 'resolvers run the same handler pipeline as routes',
+  },
+  {
+    a: '/graphql/#http',
+    b: '/http-server/#add-route',
+    about: 'the /graphql endpoint on the HTTP server providers',
+  },
+  {
+    a: '/graphql/#errors',
+    b: '/error-classes/#classes',
+    about: 'errors by class in the GraphQL extensions',
+  },
+  {
+    a: '/graphql/#middleware',
+    b: '/iam/#gates',
+    about: '@Public and the security middleware once per operation',
+  },
+  {
+    a: '/graphql/#field-rules',
+    b: '/dtos/#views',
+    about: 'hidden fields and views answer null',
+  },
+  {
+    a: '/graphql/#enums',
+    b: '/literals/#enum',
+    about: 'kebab-case literal values as GraphQL enum names',
+  },
+  {
+    a: '/graphql/#federation',
+    b: '/entity/#relations',
+    about: 'entity pair types as shareable value types of a subgraph',
+  },
+  {
+    a: '/graphql/#limits',
+    b: '/config/#define',
+    about: 'the GRAPHQL_* limits read for every operation',
+  },
+  {
+    a: '/websocket/#first-socket',
+    b: '/http-server/#add-route',
+    about:
+      'the WebSocket server shares the port and context path of the HTTP server, through the upgrade',
+  },
+  {
+    a: '/websocket/#socket-io',
+    b: '/providers/#providers',
+    about: 'ws and Socket.IO as providers of the ws area',
+  },
+  {
+    a: '/websocket/#relay',
+    b: '/pubsub/#connect',
+    about: 'the relay that carries broadcasts and room messages to every pod over pub/sub',
+  },
+  {
+    a: '/websocket/#shutdown',
+    b: '/lifecycle/#shutdown',
+    about: 'mounted on ready, the sockets drained on shutdown',
+  },
+  {
+    a: '/websocket/#authentication',
+    b: '/iam/#jwt',
+    about: 'signing in with the first message, verified by the security middleware',
+  },
+  {
+    a: '/websocket/#operations',
+    b: '/health-metrics-traces/#metrics',
+    about: 'the health check, the websocket_* metrics and the call endpoints',
+  },
+  {
+    a: '/websocket/#contexts',
+    b: '/call-context/#fields',
+    about: 'a context per connection, a fork per message',
+  },
+  {
+    a: '/cqrs/#over-http',
+    b: '/remote-client/#contract',
+    about: 'commands and queries sent through an HttpClient, errors coming back as their classes',
+  },
+  {
+    a: '/cqrs/#through-a-queue',
+    b: '/queues/#workers',
+    about: 'commands carried as jobs of a queue',
+  },
+  {
+    a: '/cqrs/#start-and-stop',
+    b: '/lifecycle/#hooks',
+    about: 'handlers mounted after bootstrap, held past the drain for the queue workers',
+  },
+  {
+    a: '/cqrs/#transactions',
+    b: '/outbox-sagas/#outbox',
+    about:
+      'a command handler writes its events to the outbox in its transaction; a saga sends one command per step',
+  },
+  {
+    a: '/cqrs/#commands',
+    b: '/brokers/#connect',
+    about: 'a command handler publishes what happened through a broker producer',
+  },
+  {
+    a: '/cqrs/#commands',
+    b: '/local-events/#emit',
+    about: 'events of a command handler for the parts of the same process',
+  },
+  {
+    a: '/cqrs/#observability',
+    b: '/health-metrics-traces/#metrics',
+    about: 'the cqrs_* metrics and a span per call',
+  },
+  {
+    a: '/cqrs/#queries',
+    b: '/dtos/#basics',
+    about: 'commands and queries are DTOs with field rules, validated before the handler',
+  },
+  {
+    a: '/locales/#attach',
+    b: '/reading-headers/#language',
+    about: 'the language policy @CallerLanguage asks',
+  },
+  {
+    a: '/locales/#chain',
+    b: '/texts/#fallback',
+    about: 'the fallback chain locales.attach() sets',
+  },
+  {
+    a: '/locales/#call',
+    b: '/texts/#errors',
+    about: 'texts and error texts read in the locale of the call',
+  },
+  {
+    a: '/locales/#content-language',
+    b: '/error-classes/#texts',
+    about: 'the Content-Language of an error written in the language of the caller',
+  },
+  {
+    a: '/locales/#format',
+    b: '/templates/#helpers',
+    about: 'dates, numbers and money in the locale of the call',
+  },
+  {
+    a: '/locales/#tags',
+    b: '/translations/#languages',
+    about: 'locales over the ISO 639-1 languages of a text server',
+  },
+  {
+    a: '/locales/#startup',
+    b: '/test-kit/#resets',
+    about: 'testResets brings the locales back',
+  },
+  {
+    a: '/translations/#source',
+    b: '/texts/#layers',
+    about: 'the text server as a remote layer of texts',
+  },
+  {
+    a: '/translations/#model',
+    b: '/error-classes/#texts',
+    about: 'error texts from the text server',
+  },
+  {
+    a: '/translations/#cache',
+    b: '/cache/#aside',
+    about: 'cache-aside with negative caching',
+  },
+  {
+    a: '/translations/#cache',
+    b: '/cache/#single-flight',
+    about: 'one read per key at a time',
+  },
+  {
+    a: '/translations/#shared-cache',
+    b: '/cache/#connect',
+    about: 'the shared text cache over a cache connection',
+  },
+  {
+    a: '/translations/#broker',
+    b: '/hub/#transports',
+    about: 'text changes heard by every pod through the hub',
+  },
+  {
+    a: '/translations/#http',
+    b: '/remote-client/#client',
+    about: 'the HttpClient the text reader runs on',
+  },
+  {
+    a: '/translations/#testing',
+    b: '/test-kit/#resets',
+    about: 'testResets forgets the text client and the webhook',
+  },
+  {
+    a: '/data-protection/#users',
+    b: '/cookies-sessions-limits/#cookie',
+    about: 'signed cookies encrypted by a protector of their own purpose',
+  },
+  {
+    a: '/data-protection/#sign',
+    b: '/cookies-sessions-limits/#csrf',
+    about: 'CSRF tokens bound to the session through data protection',
+  },
+  {
+    a: '/data-protection/#users',
+    b: '/entity/#security',
+    about: 'encrypted fields stored as payloads, bound to their field and tenant',
+  },
+  {
+    a: '/data-protection/#entity-store',
+    b: '/entity/#stores',
+    about: 'the key ring kept as records in the entity store of the service',
+  },
+  {
+    a: '/data-protection/#users',
+    b: '/history/#protected-values',
+    about: 'personal and encrypted values kept in the history as payloads, never in clear',
+  },
+  {
+    a: '/data-protection/#protect',
+    b: '/personal-data/#stores',
+    about: 'personal data masked where it is shown, encrypted where it rests',
+  },
+  {
+    a: '/data-protection/#production',
+    b: '/iam/#permissions',
+    about: 'protecting values, and deciding who may read them',
+  },
+  {
+    a: '/history/#record-history',
+    b: '/entity/#events',
+    about: 'the lifecycle event of every write, kept as the history of the record',
+  },
+  {
+    a: '/history/#record-history',
+    b: '/outbox-sagas/#relay',
+    about: 'the relay that publishes the record events the history service keeps',
+  },
+  {
+    a: '/history/#delivery',
+    b: '/outbox-sagas/#outbox',
+    about: 'at least once delivery, and a second copy of an event dropped',
+  },
+  {
+    a: '/history/#running',
+    b: '/sql/#connect',
+    about: 'the history kept in a SQL table, made by migrations',
+  },
+  {
+    a: '/history/#remote',
+    b: '/remote-client/#contract',
+    about: 'the remote of the history API',
+  },
+  {
+    a: '/history/#filter',
+    b: '/entity/#lists',
+    about: 'the same filter operators, each name and operator checked before the query',
   },
 ];
 

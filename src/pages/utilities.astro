@@ -1,0 +1,153 @@
+---
+/**
+ * The utilities page (`/utilities/`): the small packages of leyyo/util-mono, one section each, in
+ * four parts: what it is (the packages, installing them, the developer error keys), getting
+ * started (UUIDs, dates, collections, the builder, `Either`, HTML, utility types), in production
+ * (item keys and deep comparison, masked ids, error envelopes, remote services) and extending
+ * (the errors of node-redis). The retry and the circuit have a page of their own
+ * (`/resilience/`). The examples are in `src/data/utilities.curated.ts`; their outputs are in
+ * `src/data/utilities.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/utilities.generated.json';
+import {
+  UTILITIES_SECTIONS,
+  UTILITY_ERRORS,
+  UTILITY_PACKAGES,
+  UTILITY_TYPES,
+} from '../data/utilities.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Utilities',
+    description: `The small packages of ${line.label}: UUIDs, date arithmetic in UTC, collections with item keys and deep equality, builders, Either, HTML stripping, utility types, masked ids, error envelopes, remote services defined once and the kinds of node-redis errors.`,
+  }}
+  headings={partHeadings(UTILITIES_SECTIONS)}
+>
+  <p>
+    The examples run as they are shown, against the published packages. The outputs come from
+    running each example with <code>npm run examples:generate</code>; random values (UUIDs, shuffled
+    patterns) are shown only by what is always true of them.
+  </p>
+
+  <PartedSections sections={UTILITIES_SECTIONS} outputs={outputs} page="utilities">
+    <p>
+      Each utility is a package of its own, <code>@leyyo/util-&lt;role&gt;</code>, so a service
+      installs only what it uses; a package that wraps a library (<code>uuid</code>,
+      <code>date-fns</code>, <code>es-toolkit</code>, <code>sanitize-html</code>) brings it as its
+      own dependency. Each exports one instance of its tool (<code>uuidTool</code>,
+      <code>dateTool</code>, <code>collection</code>, ...) with its interface as a type. Mistakes of
+      the calling code are <code>DeveloperError</code>s of <code>@leyyo/core</code> with a key under
+      the package. The two utilities that help calls survive failures, the retry and the circuit
+      breaker, are on <a href="/resilience/">Retries and circuit breakers</a>.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>What it gives</th>
+            <th>Built on</th>
+          </tr>
+        </thead>
+        <tbody>
+          {UTILITY_PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <a href={`#${p.section}`}>
+                  <code>{p.pkg}</code>
+                </a>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.on).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-types">The types</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {UTILITY_TYPES.map((t) => (
+            <tr>
+              <td>
+                <code>{t.pkg}</code>
+              </td>
+              <td>{inline(t.types).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="install">Install</h3>
+    <pre><code>npm install @leyyo/core @leyyo/util-date @leyyo/util-collection</code></pre>
+    <p class="ly-small">
+      <code>@leyyo/core</code> is a peer dependency of every package but
+      <code>@leyyo/util-types</code>, so the process holds one copy of it; the packages that build
+      on another one (<code>@leyyo/util-enveloper</code> on <code>@leyyo/util-either</code>,
+      <code>@leyyo/util-remote</code> on the retry and the circuit) take it as a peer too. Each
+      package registers itself with <code>packageGuard</code>, so a second copy in the process fails
+      at its import. The literals (<code>CloakKind</code>, <code>TimeUnit</code>,
+      <code>DatePart</code>, <code>TimeEdge</code>) ship their English texts in
+      <code>dist/assets/i18n/en.json</code>, under <code>leyyo.util.&lt;Type&gt;</code>.
+    </p>
+
+    <h3 id="the-errors">The developer error keys</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {UTILITY_ERRORS.map((e) => (
+            <tr>
+              <td>
+                <code>{e.key}</code>
+              </td>
+              <td>{inline(e.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    uuid, date-fns, es-toolkit, sanitize-html, node-redis and the other libraries named here are
+    projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

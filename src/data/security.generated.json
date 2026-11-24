@@ -119,7 +119,7 @@
     "security-schemes": [
       {
         "label": "the answers",
-        "code": "{\n  \"a known key\": {\n    \"status\": 204,\n    \"clientId\": \"bikemap\"\n  },\n  \"an unknown key\": \"401 leyyo.security.CredentialsInvalidError\",\n  \"the reporting tool\": {\n    \"status\": 204,\n    \"userId\": \"reports\"\n  },\n  \"a key and a token\": \"400 leyyo.security.MultipleCredentialsError\",\n  \"nothing\": \"401 leyyo.core.UnauthorizedError\"\n}"
+        "code": "{\n  \"a known key\": {\n    \"status\": 204,\n    \"clientId\": \"bikemap\"\n  },\n  \"an unknown key\": \"401 leyyo.security.CredentialsInvalidError\",\n  \"the reporting tool\": {\n    \"status\": 204,\n    \"userId\": \"reports\"\n  },\n  \"a key and a token\": \"400 leyyo.security.MultipleCredentialsError\",\n  \"nothing\": \"401 leyyo.core.UnauthorizedError\",\n  \"WWW-Authenticate of the 401\": \"Bearer, Basic realm=\\\"api\\\", charset=\\\"UTF-8\\\"\"\n}"
       }
     ]
   }

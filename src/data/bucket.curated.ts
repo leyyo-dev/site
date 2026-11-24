@@ -420,7 +420,7 @@ const app = await testKit.app({
   classes: [BucketHost],
   setup: () => {
     buckets.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, driver: e.driver, given: e.given, fields: e.fields }),,
+      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, driver: e.driver, given: e.given, fields: e.fields }),
       closed: (e) => void heard.push({ event: 'closed', name: e.name }),
     });
     BucketMemory.configure({ name: 'contracts', prefix: 'velo' }).attach();

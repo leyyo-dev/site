@@ -1,0 +1,88 @@
+{
+  "outputs": {
+    "history-record": [
+      {
+        "label": "the history",
+        "code": "{\n  \"status\": 200,\n  \"events\": [\n    \"5 record-removed\",\n    \"4 record-recovered\",\n    \"3 record-trashed\",\n    \"2 record-updated\",\n    \"1 record-created\"\n  ],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 5\n  }\n}"
+      },
+      {
+        "label": "the sale",
+        "code": "{\n  \"entity\": \"velo.catalog.Bike\",\n  \"recordId\": \"bike-1\",\n  \"event\": \"record-updated\",\n  \"revision\": 2,\n  \"at\": \"2026-11-20T09:02:00.000Z\",\n  \"by\": [\n    \"velo-backoffice\",\n    \"defne-yildirim\"\n  ],\n  \"isSystem\": false,\n  \"fields\": [\n    \"status\"\n  ],\n  \"values\": {\n    \"status\": {\n      \"before\": \"in-stock\",\n      \"after\": \"sold\"\n    }\n  },\n  \"id\": \"string\"\n}"
+      },
+      {
+        "label": "the removal",
+        "code": "{\n  \"by\": [\n    null\n  ],\n  \"isSystem\": true\n}"
+      }
+    ],
+    "history-paging": [
+      {
+        "label": "limit=2&offset=1",
+        "code": "{\n  \"events\": [\n    \"record-recovered\",\n    \"record-trashed\"\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 5\n  }\n}"
+      },
+      {
+        "label": "limit=500&offset=-5",
+        "code": "{\n  \"events\": [\n    \"record-removed\",\n    \"record-recovered\",\n    \"record-trashed\",\n    \"record-updated\",\n    \"record-created\"\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 5\n  }\n}"
+      },
+      {
+        "label": "a record without events",
+        "code": "{\n  \"events\": [],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 0\n  }\n}"
+      }
+    ],
+    "history-filter": [
+      {
+        "label": "the trash, oldest first",
+        "code": "[\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
+      },
+      {
+        "label": "written by the system",
+        "code": "[\n  \"record-removed\"\n]"
+      },
+      {
+        "label": "searched for \"yildirim\"",
+        "code": "[\n  \"record-recovered\",\n  \"record-trashed\",\n  \"record-updated\",\n  \"record-created\"\n]"
+      },
+      {
+        "label": "refused: correlationId eq",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"params\": {\n    \"field\": \"where.0.name\",\n    \"value\": \"correlationId\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "refused: event gt",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"params\": {\n    \"field\": \"where.0.op\",\n    \"value\": \"gt\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "refused: at gte",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"params\": {\n    \"field\": \"where.0.values\",\n    \"op\": \"gte\",\n    \"$status\": 400\n  }\n}"
+      }
+    ],
+    "history-delivery": [
+      {
+        "label": "bike-2",
+        "code": "{\n  \"entries\": [\n    \"2 record-updated\",\n    \"1 record-created\"\n  ],\n  \"total\": 2\n}"
+      },
+      {
+        "label": "bike-3",
+        "code": "{\n  \"entries\": [],\n  \"total\": 0\n}"
+      }
+    ],
+    "history-protected": [
+      {
+        "label": "the entry",
+        "code": "{\n  \"by\": [\n    \"velo-web-shop\",\n    null,\n    \"checkout\"\n  ],\n  \"isolation\": {\n    \"branch\": \"velo-istanbul\"\n  },\n  \"values\": {\n    \"email\": {\n      \"after\": \"AQAAAAIx…\",\n      \"isProtected\": true\n    },\n    \"total\": {\n      \"after\": 1499\n    }\n  }\n}"
+      }
+    ],
+    "history-types": [
+      {
+        "label": "HistoryEventItems",
+        "code": "[\n  \"record-created: Created\",\n  \"record-updated: Updated\",\n  \"record-trashed: Moved to the trash\",\n  \"record-recovered: Recovered from the trash\",\n  \"record-removed: Deleted for good\"\n]"
+      },
+      {
+        "label": "an entry",
+        "code": "{\n  \"id\": \"h-1\",\n  \"entity\": \"velo.catalog.Bike\",\n  \"recordId\": \"bike-1\",\n  \"event\": \"record-updated\",\n  \"revision\": 2,\n  \"at\": \"2026-11-20T09:02:00.000Z\",\n  \"by\": [\n    \"velo-backoffice\",\n    \"defne-yildirim\"\n  ],\n  \"isSystem\": false,\n  \"fields\": [\n    \"status\"\n  ],\n  \"values\": {\n    \"status\": {\n      \"before\": \"in-stock\",\n      \"after\": \"sold\"\n    }\n  }\n}"
+      },
+      {
+        "label": "the contract",
+        "code": "[\n  \"record\",\n  \"filter\"\n]"
+      }
+    ]
+  }
+}

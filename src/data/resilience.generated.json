@@ -1,0 +1,182 @@
+{
+  "outputs": {
+    "resilience-retry": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"price\": {\n    \"bikeId\": \"b-17\",\n    \"perHourEur\": 4\n  },\n  \"tries\": 3\n}"
+      },
+      {
+        "label": "tried again",
+        "code": "[\n  {\n    \"attempt\": 1,\n    \"error\": \"ServiceUnavailableError\",\n    \"delayMs\": 5\n  },\n  {\n    \"attempt\": 2,\n    \"error\": \"ServiceUnavailableError\",\n    \"delayMs\": 10\n  }\n]"
+      },
+      {
+        "label": "a 400",
+        "code": "{\n  \"error\": \"BadRequestError\",\n  \"tries\": 1\n}"
+      }
+    ],
+    "resilience-retryable": [
+      {
+        "label": "after a 503",
+        "code": "{\n  \"answer\": \"reserved b-17\",\n  \"calls\": 2\n}"
+      },
+      {
+        "label": "after a 409",
+        "code": "{\n  \"error\": \"ConflictError\",\n  \"calls\": 1\n}"
+      },
+      {
+        "label": "three 503s",
+        "code": "{\n  \"error\": \"ServiceUnavailableError\",\n  \"calls\": 3\n}"
+      }
+    ],
+    "resilience-circuit": [
+      {
+        "label": "six calls",
+        "code": "{\n  \"errors\": [\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\"\n  ],\n  \"reachedTheService\": 4,\n  \"state\": \"open\"\n}"
+      },
+      {
+        "label": "the open circuit says",
+        "code": "{\n  \"name\": \"velo.pricing.PricingService\",\n  \"status\": 503,\n  \"isServiceUnavailable\": true,\n  \"hasRetryAfterMs\": true\n}"
+      }
+    ],
+    "resilience-delays": [
+      {
+        "label": "jitter 'none'",
+        "code": "[\n  200,\n  400,\n  800,\n  1600,\n  3200,\n  5000\n]"
+      },
+      {
+        "label": "jitter 'full', random 0.5",
+        "code": "[\n  100,\n  200,\n  400,\n  800,\n  1600,\n  2500\n]"
+      },
+      {
+        "label": "jitter 0.2, random 0.9",
+        "code": "[\n  232,\n  464,\n  928,\n  1856,\n  3712,\n  5800\n]"
+      },
+      {
+        "label": "isBackoff false",
+        "code": "[\n  200,\n  200,\n  200,\n  200,\n  200,\n  200\n]"
+      },
+      {
+        "label": "the defaults",
+        "code": "{\n  \"delayMs\": 100,\n  \"maxDelayMs\": 30000\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"code\": \"leyyo.util.retry.invalid-options\",\n  \"option\": \"jitter\"\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"code\": \"leyyo.util.retry.invalid-options\",\n  \"option\": \"times\"\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"code\": \"leyyo.util.retry.invalid-options\",\n  \"option\": \"maxDelayMs\"\n}"
+      }
+    ],
+    "resilience-server-wait": [
+      {
+        "label": "afterOf",
+        "code": "{\n  \"seconds\": 120000,\n  \"fraction\": 1500,\n  \"pastDate\": 0,\n  \"negative\": \"undefined\",\n  \"text\": \"undefined\",\n  \"none\": \"undefined\"\n}"
+      },
+      {
+        "label": "Retry-After: 0.003",
+        "code": "{\n  \"answer\": \"booked\",\n  \"tries\": 2,\n  \"waits\": [\n    3\n  ]\n}"
+      },
+      {
+        "label": "Retry-After: 60",
+        "code": "{\n  \"error\": \"PartnerBusyError\",\n  \"tries\": 1,\n  \"waits\": []\n}"
+      }
+    ],
+    "resilience-abort": [
+      {
+        "label": "canceled in a wait",
+        "code": "{\n  \"error\": \"BookingCanceledError\",\n  \"last\": \"ServiceUnavailableError\",\n  \"tries\": 1\n}"
+      },
+      {
+        "label": "aborted before the first try",
+        "code": "{\n  \"error\": \"AbortError\",\n  \"tries\": 0\n}"
+      },
+      {
+        "label": "an isRetryable that throws",
+        "code": "{\n  \"error\": \"ServiceUnavailableError\",\n  \"tries\": 1\n}"
+      }
+    ],
+    "resilience-circuit-states": [
+      {
+        "label": "closed, three 404s, two 503s, the wait, two trials",
+        "code": "[\n  \"closed\",\n  \"closed\",\n  \"open\",\n  \"half-open\",\n  \"closed\"\n]"
+      },
+      {
+        "label": "the same name, the same circuit",
+        "code": "true"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"code\": \"leyyo.util.circuit.invalid-options\",\n  \"options\": [\n    \"failureRate\",\n    \"minimumCalls\"\n  ]\n}"
+      }
+    ],
+    "resilience-together": [
+      {
+        "label": "first call",
+        "code": "{\n  \"error\": \"CircuitOpenError\",\n  \"reachedTheService\": 2\n}"
+      },
+      {
+        "label": "second call",
+        "code": "{\n  \"error\": \"CircuitOpenError\",\n  \"reachedTheService\": 2\n}"
+      }
+    ],
+    "resilience-errors": [
+      {
+        "label": "times: -1",
+        "code": "\"leyyo.util.retry.invalid-options\""
+      },
+      {
+        "label": "openMs: 1.5",
+        "code": "\"leyyo.util.circuit.invalid-options\""
+      },
+      {
+        "label": "a method that is not async",
+        "code": "\"leyyo.util.retry.not-async\""
+      },
+      {
+        "label": "a method that is not async",
+        "code": "\"leyyo.util.circuit.not-async\""
+      },
+      {
+        "label": "a DeveloperError of the work",
+        "code": "{\n  \"code\": \"velo.fleet.no-region\",\n  \"calls\": 1\n}"
+      }
+    ],
+    "resilience-own-area": [
+      {
+        "label": "a busy gateway, then a slow one",
+        "code": "{\n  \"charged\": \"charged\",\n  \"tries\": 3\n}"
+      },
+      {
+        "label": "a declined card",
+        "code": "{\n  \"error\": \"BadRequestError\",\n  \"tries\": 1\n}"
+      },
+      {
+        "label": "its own limit",
+        "code": "\"velo.payment.invalid-retry\""
+      },
+      {
+        "label": "reconnect waits, random 0.5",
+        "code": "[\n  1000,\n  2000,\n  4000,\n  8000,\n  16000,\n  30000,\n  30000\n]"
+      }
+    ],
+    "resilience-testing": [
+      {
+        "label": "before the reset",
+        "code": "\"open\""
+      },
+      {
+        "label": "after the reset",
+        "code": "{\n  \"isSame\": false,\n  \"state\": \"closed\"\n}"
+      },
+      {
+        "label": "delayMs 0: five tries, no wait",
+        "code": "{\n  \"tries\": 5,\n  \"wait\": 0\n}"
+      }
+    ]
+  }
+}

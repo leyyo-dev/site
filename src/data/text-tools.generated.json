@@ -1,0 +1,92 @@
+{
+  "outputs": {
+    "text-slugs": [
+      {
+        "label": "created",
+        "code": "{\n  \"Trail Blazer Pro\": \"trail-blazer-pro\",\n  \"Şehir Bisikleti Ölçü 28\\\"\": \"sehir-bisikleti-olcu-28\",\n  \"Velo İstanbul — Kadıköy\": \"velo-istanbul-kadikoy\",\n  \"Cargo 2 + Kids Seat\": \"cargo-2-plus-kids-seat\",\n  \"5 € & 3%\": \"5-euro-and-3-percent\",\n  \"Rent @ 9₺/hour\": \"rent-at-9-lira-hour\",\n  \"¿?!\": \"\"\n}"
+      },
+      {
+        "label": "is",
+        "code": "{\n  \"42\": false,\n  \"trail-blazer-pro\": true,\n  \"Trail-Blazer\": false,\n  \"trail--blazer\": false,\n  \"-trail\": false,\n  \"trail_blazer\": false\n}"
+      }
+    ],
+    "text-cases": [
+      {
+        "label": "to",
+        "code": "{\n  \"camel\": \"rentalEndedLate\",\n  \"pascal\": \"RentalEndedLate\",\n  \"snake\": \"rental_ended_late\",\n  \"const\": \"RENTAL_ENDED_LATE\",\n  \"kebab\": \"rental-ended-late\",\n  \"cobol\": \"RENTAL-ENDED-LATE\",\n  \"train\": \"Rental-Ended-Late\",\n  \"ada\": \"Rental_Ended_Late\",\n  \"title\": \"Rental Ended Late\",\n  \"sentence\": \"Rental ended late\",\n  \"regular\": \"rental ended late\",\n  \"dot\": \"rental.ended.late\",\n  \"colon\": \"rental:ended:late\",\n  \"path\": \"rental/ended/late\"\n}"
+      },
+      {
+        "label": "aliases",
+        "code": "{\n  \"header\": \"Content-Type\",\n  \"dash\": \"rental-ended\",\n  \"screaming\": \"MAX_RETRY_COUNT\"\n}"
+      },
+      {
+        "label": "is",
+        "code": "{\n  \"rental-ended in kebab\": true,\n  \"rentalEnded in kebab\": false,\n  \"empty text\": false,\n  \"a number\": false\n}"
+      },
+      {
+        "label": "detect",
+        "code": "{\n  \"rental-ended\": [\n    \"kebab\"\n  ],\n  \"RENTAL_ENDED\": [\n    \"const\"\n  ],\n  \"rental\": [\n    \"camel\",\n    \"snake\",\n    \"kebab\",\n    \"regular\",\n    \"dot\",\n    \"colon\",\n    \"path\"\n  ],\n  \"Rental ended!\": []\n}"
+      }
+    ],
+    "text-dto-fields": [
+      {
+        "label": "turned",
+        "code": "{\n  \"slug\": \"trail-blazer-pro\",\n  \"code\": \"trail-blazer-pro\",\n  \"family\": \"mountain-bikes\"\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"items\": [\n    {\n      \"path\": \"$.family\",\n      \"message\": \"Must be in kebab case\"\n    }\n  ]\n}"
+      }
+    ],
+    "text-unknown-case": [
+      {
+        "label": "textCase.to",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"\\\"dotted\\\" is not a CaseType\",\n  \"params\": {\n    \"caseType\": \"dotted\",\n    \"$code\": \"leyyo.text.case.unknown-type\"\n  },\n  \"fix\": \"Pass a case by its name or an alias, e.g. textCase.to(text, 'kebab'): camel, pascal, snake, const, kebab, cobol, train, ada, title, sentence, regular, dot, colon, path.\"\n}"
+      },
+      {
+        "label": "@ToCase",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"\\\"dotted\\\" is not a CaseType\",\n  \"params\": {\n    \"caseType\": \"dotted\",\n    \"$code\": \"leyyo.text.case.unknown-type\"\n  },\n  \"fix\": \"Pass a case by its name or an alias, e.g. @ToCase('kebab') or @ToCase('dash'): camel, pascal, snake, const, kebab, cobol, train, ada, title, sentence, regular, dot, colon, path.\"\n}"
+      }
+    ],
+    "text-options": [
+      {
+        "label": "German",
+        "code": "\"gruene-strasse-fahrraeder\""
+      },
+      {
+        "label": "the default",
+        "code": "\"grune-strasse-fahrraeder\""
+      },
+      {
+        "label": "another separator",
+        "code": "{\n  \"slug\": \"trail_blazer_pro\",\n  \"is\": false\n}"
+      },
+      {
+        "label": "kept capitals",
+        "code": "\"Trail-Blazer-PRO\""
+      },
+      {
+        "label": "kept characters",
+        "code": "\"size-#28-m\""
+      },
+      {
+        "label": "numbers apart",
+        "code": "\"bike-28-inch\""
+      }
+    ],
+    "text-libraries": [
+      {
+        "label": "slugify",
+        "code": "{\n  \"Ölçü 5 €\": \"oelcue-5-e\",\n  \"with slug.create\": \"olcu-5-euro\"\n}"
+      },
+      {
+        "label": "slugifyWithCounter",
+        "code": "[\n  \"city-bike\",\n  \"city-bike-2\",\n  \"city-bike-3\",\n  \"cargo\"\n]"
+      },
+      {
+        "label": "changeCase",
+        "code": "{\n  \"dotCase\": \"rental.ended\",\n  \"split\": [\n    \"rental\",\n    \"Ended2026\"\n  ]\n}"
+      }
+    ]
+  }
+}

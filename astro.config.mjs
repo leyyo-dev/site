@@ -70,6 +70,7 @@ export default defineConfig({
             { label: 'Handlers and middleware', link: '/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/lifecycle/' },
             { label: 'Providers and connections', link: '/providers/' },
+            { label: 'Utilities', link: '/utilities/' },
           ],
         },
         // The CLI section: one page per command (src/data/cli/), by category.
@@ -98,6 +99,8 @@ export default defineConfig({
             { label: 'SMS', link: '/sms/' },
             { label: 'Payments', link: '/payments/' },
             { label: 'Cloud credentials', link: '/cloud/' },
+            { label: 'Templates', link: '/templates/' },
+            { label: 'Legacy systems', link: '/legacy-systems/' },
           ],
         },
         {
@@ -105,6 +108,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Entities', link: '/entity/' },
+            { label: 'Record history', link: '/history/' },
             { label: 'Portions and pairs', link: '/portions-and-pairs/' },
             { label: 'SQL', link: '/sql/' },
             { label: 'NewSQL databases', link: '/newsql/' },
@@ -114,6 +118,7 @@ export default defineConfig({
             { label: 'Object storage', link: '/bucket/' },
             { label: 'Search engines', link: '/search/' },
             { label: 'Vector stores', link: '/vector/' },
+            { label: 'LLMs', link: '/llm/' },
             { label: 'Columnar databases', link: '/columnar/' },
             { label: 'Wide-column databases', link: '/widecolumn/' },
             { label: 'Time series databases', link: '/timeseries/' },

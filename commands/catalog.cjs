@@ -90,7 +90,7 @@ function publicRules(map, kind) {
 }
 
 /** Repositories whose packages are examples, not part of the platform; their entries are left out. */
-const EXAMPLE_REPOS = new Set(['playbook-mono', 'samples-mono', 'legacy-mono']);
+const EXAMPLE_REPOS = new Set(['playbook-mono', 'samples-mono']);
 
 /**
  * Every exported entry of the built manifests, with its package and repository:

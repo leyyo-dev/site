@@ -1,0 +1,334 @@
+---
+/**
+ * The commands and queries page (`/cqrs/`): `@leyyo/cqrs` and its transports of leyyo/cqrs-mono,
+ * in four parts: what it is (the packages, the members, the metrics, the errors), getting started
+ * (a command, a query, the start checks), in production (transactions, logs and metrics, routes,
+ * HTTP and its protection, a job queue, the start and the stop) and extending (a transport of your
+ * own, tests). The examples are in `src/data/cqrs.curated.ts`; their outputs are in
+ * `src/data/cqrs.generated.json`; the errors come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/cqrs.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { CQRS_DEV_ERRORS, CQRS_MEMBERS, CQRS_SECTIONS } from '../data/cqrs.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of cqrs-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/cqrs',
+    what: '`@Command`, `@Query`, `CommandDto`, `QueryDto`, `@CommandHandler`, `@QueryHandler`, the buses `commands` and `queries`, the start checks, routes to transports, `cqrsLifecycle`',
+    peers: '`@leyyo/core`',
+  },
+  {
+    pkg: '@leyyo/cqrs-http',
+    what: '`cqrsHttp` (send, through an `HttpClient` of `@leyyo/http`), `cqrsHttpReceiver` (serve, on `@leyyo/server`), `CqrsMessageNotFoundError`, `CQRS_HTTP_PATH`',
+    peers: '`@leyyo/core`, `@leyyo/common-http`, `@leyyo/cqrs`, `@leyyo/http`, `@leyyo/server`',
+  },
+  {
+    pkg: '@leyyo/cqrs-queue',
+    what: '`cqrsQueue` (send as a job), `cqrsQueueWorker` (run the jobs of a queue), `CqrsQueueHost`',
+    peers: '`@leyyo/core`, `@leyyo/cqrs`, `@leyyo/queue`',
+  },
+];
+
+/** The metrics of the buses. */
+const METRICS = [
+  { name: 'cqrs_commands_total', kind: 'counter', labels: '`name`, `result`' },
+  { name: 'cqrs_command_duration_seconds', kind: 'histogram', labels: '`name`' },
+  { name: 'cqrs_queries_total', kind: 'counter', labels: '`name`, `result`' },
+  { name: 'cqrs_query_duration_seconds', kind: 'histogram', labels: '`name`' },
+];
+
+/** How the two transports differ. */
+const TRANSPORTS = [
+  {
+    what: 'carries',
+    http: 'commands and queries',
+    queue: 'commands only (`leyyo.cqrs.transport-kind` for a query)',
+  },
+  {
+    what: '`send` answers',
+    http: 'what the handler of the other side returned, as JSON',
+    queue: 'the id of the job, once it is added',
+  },
+  {
+    what: 'the caller',
+    http: 'the client’s token and headers; `authorize` is required',
+    queue: 'none; `authorize` is optional and sees what the job carries',
+  },
+  {
+    what: 'errors',
+    http: 'come back as their classes (`ConflictError`, `ValidationError` 422, `CqrsMessageNotFoundError` 404)',
+    queue: 'fail the try; the queue tries again, then keeps the job `failed`',
+  },
+  {
+    what: 'survives a restart of the handling service',
+    http: 'no: the call fails (the client’s `retry` may try again)',
+    queue: 'yes: the job waits in the queue',
+  },
+];
+
+const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/cqrs'));
+if (errors.length === 0) throw new TypeError('cqrs errors: none in the catalog');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Commands and queries',
+    description: `Commands and queries in ${line.label}: one handler each, sent with one call that validates, logs, counts and traces it, runs in the application's transaction when asked, and reaches another service over HTTP or through a job queue without changing the caller; start checks for missing or duplicate handlers.`,
+  }}
+  headings={partHeadings(CQRS_SECTIONS)}
+>
+  <p>
+    The examples run as they are shown, against the published packages, in memory:{' '}
+    <code>testKit.app</code> of <code>@leyyo/test</code> starts the application, its in-memory HTTP
+    server plays the other service, and <code>QueueMemory</code> of{' '}
+    <code>@leyyo/queue/testing</code> the job queue. The outputs come from running each example with{' '}
+    <code>npm run examples:generate</code>; job ids and durations are left out of them.
+  </p>
+
+  <PartedSections sections={CQRS_SECTIONS} outputs={outputs} page="cqrs">
+    <p>
+      Commands and queries keep writing and reading apart (CQRS, without event sourcing). A command
+      is something to do: it may change state and returns at most one value. A query only reads and
+      returns its answer. Each class is a DTO with its field rules and has exactly one handler, a
+      class the container creates like a service. <code>commands.send</code> and{' '}
+      <code>queries.ask</code> are the one call: they validate the message, run its handler (in a
+      transaction when the handler asks), write a log line, count the call and open a span, and the
+      same call reaches a handler in another service once the class is routed to a transport, over{' '}
+      <a href="/remote-client/">HTTP</a> or through a <a href="/queues/">job queue</a>. Mistakes in
+      the setup (a missing handler, two of them, a transaction nobody configured) fail the{' '}
+      <a href="/lifecycle/">start</a>, never the first call. There is no event bus here: a handler
+      publishes what happened through the outbox of an entity (
+      <a href="/outbox-sagas/">Outbox and sagas</a>), a <a href="/brokers/">broker</a> producer or{' '}
+      <a href="/local-events/">local events</a>; a saga sends one command per step with{' '}
+      <code>commands.send</code>.
+    </p>
+
+    <h3 id="install">Install</h3>
+    <pre><code>npm install @leyyo/core @leyyo/cqrs
+npm install @leyyo/common-http @leyyo/http @leyyo/server @leyyo/cqrs-http   # over HTTP
+npm install @leyyo/queue @leyyo/cqrs-queue                                   # through a job queue</code></pre>
+    <p class="ly-small">
+      The packages register themselves with <code>packageGuard</code>, so a second copy in the
+      process fails at its import. <code>@leyyo/cqrs-queue</code> needs a driver of{' '}
+      <code>@leyyo/queue</code> (pg-boss, BullMQ, SQS); so far the queue transport ran on the memory
+      queue and on pg-boss.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>What it adds</th>
+            <th>Peers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.peers).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-transports">HTTP or a queue</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>
+              <code>cqrsHttp</code>
+            </th>
+            <th>
+              <code>cqrsQueue</code>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {TRANSPORTS.map((t) => (
+            <tr>
+              <td>{inline(t.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(t.http).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(t.queue).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {CQRS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      <li>
+        <code>@leyyo/cqrs</code>: <code>CommandPool</code> and <code>QueryPool</code> (the types of
+        <code>commands</code> and <code>queries</code>), <code>CommandExecutor</code>,{' '}
+        <code>QueryExecutor</code>, <code>CommandResultOf</code> and <code>QueryResultOf</code> (the{' '}
+        <code>R</code> of a class),
+        <code>CommandHandlerOptions</code> (<code>transaction</code>), <code>CommandOptions</code>{' '}
+        and
+        <code>CommandTransaction</code> of <code>commands.configure</code>,{' '}
+        <code>CqrsTransport</code>,<code>CqrsCall</code>, <code>CqrsReceived</code> (
+        <code>dataVersion</code>), <code>CqrsLifecycle</code>.
+      </li>
+      <li>
+        <code>@leyyo/cqrs-http</code>: <code>cqrsHttp(client, path?)</code> with{' '}
+        <code>CqrsHttpClient</code> (a name of <code>httpClients</code> or an{' '}
+        <code>HttpClient</code>) and <code>CQRS_HTTP_PATH</code> (<code>/leyyo/cqrs</code>);{' '}
+        <code>cqrsHttpReceiver</code> (<code>CqrsHttpReceiver</code>: <code>serve</code>,{' '}
+        <code>controller</code>, <code>checkHandlers</code>, <code>$testReset</code>) with{' '}
+        <code>CqrsHttpServed</code> (<code>commands</code>, <code>queries</code>),{' '}
+        <code>CqrsHttpServedClass</code> (a class or
+        <code>&#123; type, permission &#125;</code>), <code>CqrsHttpServeOptions</code>,{' '}
+        <code>CqrsHttpAuthorize</code> and <code>CqrsHttpCall</code>.
+      </li>
+      <li>
+        <code>@leyyo/cqrs-queue</code>: <code>cqrsQueue(target)</code> with{' '}
+        <code>CqrsQueueTarget</code> (a queue name, a <code>MessagingPolicy</code>, or{' '}
+        <code>CqrsQueueOptions</code>: <code>queue</code>, <code>connection</code>, <code>job</code>
+        ) and <code>CqrsJobOptions</code>; <code>cqrsQueueWorker(Class, target, options?)</code>{' '}
+        with <code>CqrsQueueWorkerOptions</code> (<code>concurrency</code>, 1 by default;{' '}
+        <code>authorize</code>), <code>CqrsQueueAuthorize</code> and <code>CqrsQueueCall</code>;{' '}
+        <code>CqrsQueueHost</code>.
+      </li>
+    </ul>
+
+    <h3 id="the-metrics">The metrics</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Kind</th>
+            <th>Labels</th>
+          </tr>
+        </thead>
+        <tbody>
+          {METRICS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{m.kind}</td>
+              <td>{inline(m.labels).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>name</code> is the class name, <code>result</code> one of <code>ok</code>,{' '}
+      <code>invalid</code>, <code>failed</code>. They reach <code>/infra/metrics</code> once{' '}
+      <code>@leyyo/app-infra</code> is imported (
+      <a href="/health-metrics-traces/">Health, metrics and traces</a>).
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+                <br />
+                <span class="ly-small">{e.package}</span>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The rest are the errors of the core and of the transports’ clients:{' '}
+      <code>ValidationError</code>
+      (422) when the field rules refuse a message, on either side; <code>ForbiddenError</code> (403)
+      from <code>authorize</code> or a missing permission; <code>RouteMaintenanceError</code> (503)
+      while the HTTP routes are off; and whatever the handler throws, revived by its class over
+      HTTP.
+    </p>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {CQRS_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code>, a mistake of the code or its setup, with a{' '}
+      <code>hint</code>
+      and a <code>fix</code> in its params. Those marked “at start” stop the start of the
+      application; the others fail where the route, the <code>serve</code> or the call is written.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, BullMQ, pg-boss and Amazon SQS are projects and services of their own authors; leyyo is
+    not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

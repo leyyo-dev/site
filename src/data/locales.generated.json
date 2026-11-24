@@ -1,0 +1,166 @@
+{
+  "outputs": {
+    "locales-tags": [
+      {
+        "label": "locales.find",
+        "code": "{\n  \"pt-br\": \"pt-BR\",\n  \"ZH-hant-tw\": \"zh-Hant-TW\",\n  \"sr_latn_rs\": \"sr-Latn-RS\",\n  \"EN-us\": \"en-US\",\n  \"iw\": \"he\",\n  \"in\": \"id\",\n  \"en-x-foo-bar\": \"en\",\n  \"not a tag\": \"(undefined)\"\n}"
+      },
+      {
+        "label": "no allowed list: the first choice",
+        "code": "{\n  \"locale\": \"zh-Hant-TW\",\n  \"language\": \"zh\"\n}"
+      },
+      {
+        "label": "nothing sent",
+        "code": "\"(undefined)\""
+      }
+    ],
+    "locales-custom": [
+      {
+        "label": "registered",
+        "code": "{\n  \"tag\": \"en-x-velo-partner\",\n  \"registered\": [\n    \"en-x-velo-partner\"\n  ]\n}"
+      },
+      {
+        "label": "found by its alias, in any case",
+        "code": "\"en-x-velo-partner\""
+      },
+      {
+        "label": "not in the -x- form",
+        "code": "{\n  \"key\": \"leyyo.i18n.invalid-locale\",\n  \"message\": \"The locale en-Foo-Bar is not a BCP 47 tag\",\n  \"fix\": \"Register it as 'en-x-foo-bar' and keep 'en-Foo-Bar' as an alias: locales.register('en-x-foo-bar', { aliases: ['en-Foo-Bar'] }).\"\n}"
+      },
+      {
+        "label": "a standard tag",
+        "code": "{\n  \"key\": \"leyyo.i18n.invalid-locale\",\n  \"message\": \"The locale pt-BR is standard and needs no registration\",\n  \"fix\": \"Use 'pt-BR' without registering it, or register a custom locale: locales.register('pt-BR-x-name').\"\n}"
+      },
+      {
+        "label": "twice, in another spelling",
+        "code": "{\n  \"key\": \"leyyo.i18n.duplicate-locale\",\n  \"message\": \"The locale en-x-velo-partner is registered already\",\n  \"fix\": \"Register en-x-velo-partner once, with all its aliases: locales.register('en-x-velo-partner', { aliases: [...] }).\"\n}"
+      },
+      {
+        "label": "an unknown parent",
+        "code": "{\n  \"key\": \"leyyo.i18n.unknown-locale\",\n  \"message\": \"The locale tr-x-shop is not known\",\n  \"fix\": \"Register tr-x-shop first: locales.register('tr-x-shop', { parent: '...' }).\"\n}"
+      }
+    ],
+    "locales-attach": [
+      {
+        "label": "Accept-Language → the call",
+        "code": "{\n  \"tr-TR,en;q=0.8\": {\n    \"language\": \"tr\",\n    \"locale\": \"tr\",\n    \"given\": \"tr\",\n    \"contentLanguage\": \"tr\"\n  },\n  \"zh-TW\": {\n    \"language\": \"zh\",\n    \"locale\": \"zh-Hant\",\n    \"given\": \"zh\",\n    \"contentLanguage\": \"zh-Hant\"\n  },\n  \"en-Velo-Partner\": {\n    \"language\": \"en\",\n    \"locale\": \"en-x-velo-partner\",\n    \"given\": \"en\",\n    \"contentLanguage\": \"en-x-velo-partner\"\n  },\n  \"pt-PT\": {\n    \"language\": \"pt\",\n    \"locale\": \"pt-BR\",\n    \"given\": \"pt\",\n    \"contentLanguage\": \"pt-BR\"\n  },\n  \"de-CH, fr;q=0.5\": {\n    \"language\": \"en\",\n    \"locale\": \"en\",\n    \"given\": \"(none)\",\n    \"contentLanguage\": \"(none)\"\n  }\n}"
+      }
+    ],
+    "locales-negotiate": [
+      {
+        "label": "negotiate",
+        "code": "{\n  \"tr-TR,en;q=0.8\": \"tr\",\n  \"en;q=0.5, tr\": \"tr\",\n  \"pt-PT\": \"pt-BR\",\n  \"zh-TW\": \"zh-Hant\",\n  \"zh-CN, en;q=0.1\": \"en\",\n  \"sr, sr-Latn-RS;q=0.3\": \"sr-Latn\",\n  \"en-US-u-ca-buddhist\": \"en\",\n  \"tr;q=0, en;q=0.2\": \"en\",\n  \"tr;q=2, en;q=0.2\": \"en\",\n  \"TR;Q=0.9\": \"tr\",\n  \"*\": \"(undefined)\",\n  \"de-CH, fr;q=0.5\": \"(undefined)\"\n}"
+      }
+    ],
+    "locales-aliases": [
+      {
+        "label": "alias",
+        "code": "\"zh-Hant-TW\""
+      },
+      {
+        "label": "to a custom locale nobody registered",
+        "code": "{\n  \"key\": \"leyyo.i18n.unknown-locale\",\n  \"message\": \"The locale en-x-shop is not known\",\n  \"fix\": \"Register en-x-shop first: locales.register('en-x-shop', { parent: '...' }).\"\n}"
+      },
+      {
+        "label": "taken already",
+        "code": "{\n  \"key\": \"leyyo.i18n.duplicate-locale-alias\",\n  \"message\": \"The alias ZH-tw of zh-Hant is taken\",\n  \"fix\": \"Give ZH-tw once, to one locale other than itself, and never register it as a tag.\"\n}"
+      },
+      {
+        "label": "its own target",
+        "code": "{\n  \"key\": \"leyyo.i18n.duplicate-locale-alias\",\n  \"message\": \"The alias pt-BR of pt-BR is taken\",\n  \"fix\": \"Give pt-BR once, to one locale other than itself, and never register it as a tag.\"\n}"
+      },
+      {
+        "label": "not a tag",
+        "code": "{\n  \"key\": \"leyyo.i18n.invalid-locale-alias\",\n  \"message\": \"The alias zh TW! of zh-Hant-TW is not a tag\",\n  \"fix\": \"Write it as callers send it, e.g. 'zh-Hant-TW'.\"\n}"
+      },
+      {
+        "label": "accept",
+        "code": "{\n  \"zh-tw\": \"zh-Hant\",\n  \"Velo-Partner\": \"en-x-velo-partner\",\n  \"zh-Hant-HK\": \"zh-Hant\",\n  \"en-AU\": \"en\",\n  \"de\": \"(undefined)\"\n}"
+      }
+    ],
+    "locales-chain": [
+      {
+        "label": "refused",
+        "code": "{\n  \"key\": \"leyyo.i18n.locale-file\",\n  \"fix\": \"Rename assets/i18n/pt-br.json to pt-BR.json.\"\n}"
+      },
+      {
+        "label": "chains",
+        "code": "{\n  \"pt-BR-x-legal\": [\n    \"pt-BR-x-legal\",\n    \"pt-BR\",\n    \"pt\",\n    \"en\"\n  ],\n  \"pt-BR\": [\n    \"pt-BR\",\n    \"pt\",\n    \"en\"\n  ],\n  \"zh-Hant-TW\": [\n    \"zh-Hant-TW\",\n    \"zh-Hant\",\n    \"zh\",\n    \"en\"\n  ]\n}"
+      },
+      {
+        "label": "the texts of the call",
+        "code": "[\n  \"Caução\",\n  \"Taxa\",\n  \"Avaria\"\n]"
+      }
+    ],
+    "locales-parent": [
+      {
+        "label": "the default",
+        "code": "{\n  \"default\": \"en\",\n  \"defaultLocale\": \"en-GB\"\n}"
+      },
+      {
+        "label": "chains",
+        "code": "{\n  \"tr-x-kiosk\": [\n    \"tr-x-kiosk\",\n    \"tr\",\n    \"en-GB\",\n    \"en\"\n  ],\n  \"en-x-velo-partner\": [\n    \"en-x-velo-partner\",\n    \"en-GB\",\n    \"en\"\n  ],\n  \"en-x-velo-partner-legal\": [\n    \"en-x-velo-partner-legal\",\n    \"en-x-velo-partner\",\n    \"en-GB\",\n    \"en\"\n  ],\n  \"de-AT\": [\n    \"de-AT\",\n    \"de\",\n    \"en-GB\",\n    \"en\"\n  ]\n}"
+      }
+    ],
+    "locales-call": [
+      {
+        "label": "the default policy: languages only",
+        "code": "{\n  \"value\": \"pt\",\n  \"locale\": \"pt\",\n  \"given\": \"pt\"\n}"
+      },
+      {
+        "label": "nothing set",
+        "code": "{\n  \"value\": \"en\",\n  \"locale\": \"en\",\n  \"given\": \"(none)\"\n}"
+      },
+      {
+        "label": "pt-BR",
+        "code": "{\n  \"value\": \"pt\",\n  \"locale\": \"pt-BR\",\n  \"given\": \"pt\"\n}"
+      },
+      {
+        "label": "zh-TW, an alias",
+        "code": "{\n  \"value\": \"zh\",\n  \"locale\": \"zh-Hant-TW\",\n  \"given\": \"zh\"\n}"
+      },
+      {
+        "label": "de-CH, not allowed",
+        "code": "\"leyyo.core.language.invalid\""
+      }
+    ],
+    "locales-content-language": [
+      {
+        "label": "a success, tr",
+        "code": "{\n  \"status\": 204,\n  \"contentLanguage\": \"tr-TR\",\n  \"message\": \"(no body)\"\n}"
+      },
+      {
+        "label": "a success, no header",
+        "code": "{\n  \"status\": 204,\n  \"contentLanguage\": \"(none)\",\n  \"message\": \"(no body)\"\n}"
+      },
+      {
+        "label": "an error, tr",
+        "code": "{\n  \"status\": 409,\n  \"contentLanguage\": \"tr-TR\",\n  \"message\": \"b-17 tamirde\"\n}"
+      },
+      {
+        "label": "an error, de (not spoken)",
+        "code": "{\n  \"status\": 409,\n  \"contentLanguage\": \"en\",\n  \"message\": \"Bike b-17 is in repair\"\n}"
+      }
+    ],
+    "locales-format": [
+      {
+        "label": "locales.format",
+        "code": "{\n  \"pt-BR-x-legal\": {\n    \"formatsAs\": \"pt-BR\",\n    \"price\": \"€ 1.234,50\",\n    \"date\": \"25 de nov. de 2026\"\n  },\n  \"en-x-velo-partner\": {\n    \"formatsAs\": \"de-CH\",\n    \"price\": \"EUR 1'234.50\",\n    \"date\": \"25.11.2026\"\n  },\n  \"tr\": {\n    \"formatsAs\": \"tr\",\n    \"price\": \"€1.234,50\",\n    \"date\": \"25 Kas 2026\"\n  }\n}"
+      }
+    ],
+    "locales-startup": [
+      {
+        "label": "an allowed locale nobody registered",
+        "code": "{\n  \"key\": \"leyyo.i18n.unknown-locale\",\n  \"message\": \"The locale tr-x-kiosk is not known\",\n  \"fix\": \"Register tr-x-kiosk first: locales.register('tr-x-kiosk', { parent: '...' }).\"\n}"
+      },
+      {
+        "label": "the first call",
+        "code": "{\n  \"locale\": \"tr\",\n  \"language\": \"tr\"\n}"
+      },
+      {
+        "label": "too late",
+        "code": "{\n  \"key\": \"leyyo.i18n.locale-late\",\n  \"message\": \"locales.register('tr-x-kiosk') came after the first call\",\n  \"fix\": \"Run locales.register('tr-x-kiosk') at startup, before the server listens and before the first text is looked up.\"\n}"
+      }
+    ]
+  }
+}

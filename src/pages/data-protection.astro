@@ -1,0 +1,326 @@
+---
+/**
+ * The data protection page (`/data-protection/`): leyyo/protect-mono, `@leyyo/protect` and
+ * `@leyyo/protect-entity`, in four parts: what it is (the packages, the key, the settings, the
+ * members, the errors), getting started (protecting by purpose, nested purposes, ends,
+ * signatures, the setup), in production (the ring and its rotation, revocation, master keys, the
+ * entity key store, the packages that use it, settings and operations) and extending (a key store
+ * of your own, the format). The examples are in `src/data/data-protection.curated.ts`; their
+ * outputs are in `src/data/data-protection.generated.json`; the key, the settings and the errors
+ * come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/data-protection.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  DATA_PROTECTION_DEV_ERRORS,
+  DATA_PROTECTION_MEMBERS,
+  DATA_PROTECTION_SECTIONS,
+} from '../data/data-protection.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of protect-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/protect',
+    what: '`dataProtection`, protectors and signatures, `keyRing` and its rotation, the store contract `ProtectionKeyStore`, `ProtectConfig`, `ProtectSettings`, `ProtectionHost`, the four errors',
+  },
+  {
+    pkg: '@leyyo/protect/testing',
+    what: '`MemoryKeyStore`, a key store in memory for tests and samples',
+  },
+  {
+    pkg: '@leyyo/protect-entity',
+    what: '`EntityKeyStore`: the keys as records of `leyyo.protect.ProtectionKey` in an entity store of `@leyyo/entity`; `EntityKeyStoreHost` orders the bootstrap',
+  },
+];
+
+/** The words of the page. */
+const TERMS = [
+  {
+    term: 'Purpose',
+    means:
+      'what a payload is for (`velo.account.reset-link`); only a protector of the same purposes reads it',
+  },
+  {
+    term: 'Payload',
+    means:
+      'the encrypted and authenticated form of a value, base64url, with the id of its key inside',
+  },
+  {
+    term: 'Data key',
+    means: 'a key of the ring, 256 random bits; the key of each message is derived from it',
+  },
+  {
+    term: 'Default key',
+    means: 'the key that protects new payloads now; every other key only unprotects',
+  },
+  {
+    term: 'Master key',
+    means: 'a key of `PROTECT_MASTER_KEYS` that wraps the data keys where they are stored',
+  },
+];
+
+const config = catalogs.configs.find((c) => c.package === '@leyyo/protect');
+if (config === undefined)
+  throw new TypeError('data protection: ProtectConfig is not in the catalog');
+const settings = catalogs.settings.find((s) => s.package === '@leyyo/protect');
+if (settings === undefined)
+  throw new TypeError('data protection: ProtectSettings is not in the catalog');
+const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/protect'));
+/** What each setting means; the defaults come from the catalog. */
+const SETTING_MEANS: Record<string, string> = {
+  keyLifetimeMs: 'how long a key protects new payloads, from its activation (90 days)',
+  renewBeforeMs: 'a new key is made when the newest key expires within this time (2 days)',
+  activationDelayMs: 'a new key waits this long before it becomes the default (2 days)',
+  refreshMs: 'every pod reloads the ring this often (1 hour)',
+  unknownKeyRefreshMs: 'the shortest wait between reloads asked for by an unknown key (10 s)',
+  maxKeys: 'the newest keys the ring holds; older ones are left out with a warning',
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Data protection',
+    description: `Data protection in ${line.label}, like the ASP.NET Core Data Protection API: protectors by purpose (AES-256-GCM with a key per message from HKDF-SHA256) and signatures over a key ring that rotates every 90 days, kept in a store shared by the pods and wrapped by master keys from the secrets; for cookies, CSRF tokens, links with a token and encrypted fields of records.`,
+  }}
+  headings={partHeadings(DATA_PROTECTION_SECTIONS)}
+>
+  <p>
+    The examples run in memory: <code>MemoryKeyStore</code> of <code>@leyyo/protect/testing</code>{' '}
+    and the memory entity store of <code>@leyyo/entity/testing</code> stand for the database, and a
+    master key is made for each run. The outputs come from running each example against the packages
+    with <code>npm run examples:generate</code>; payloads, keys and times are left out of them, so
+    they show lengths, ids and what reads back.
+  </p>
+
+  <PartedSections sections={DATA_PROTECTION_SECTIONS} outputs={outputs} page="data-protection">
+    <p>
+      <code>@leyyo/protect</code> protects values that leave the process and come back, or rest in a
+      store: cookies, CSRF tokens, links with a token, sensitive fields of records. A protected
+      value is encrypted and authenticated, readable only by the same application for the same
+      purpose, and keeps reading after the keys rotate. The application never handles a key: it asks
+      for a protector of a purpose. The keys form a ring kept in a store every pod shares, wrapped
+      by master keys from the secrets of the deployment, so a copy of the database reads nothing.
+      Other packages use it when it is set up and never import it: the encrypted cookies and CSRF
+      tokens of <a href="/cookies-sessions-limits/">Cookies, sessions and limits</a>, the{' '}
+      <code>@Encrypted</code> fields of <a href="/entity/">Entities</a>, the signed links of the
+      server, and the protected values the <a href="/history/">record history</a> keeps. For masking
+      personal data in logs and answers, see <a href="/personal-data/">Personal data</a>.
+    </p>
+
+    <h3 id="the-words">The words</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {TERMS.map((t) => (
+            <tr>
+              <td>
+                <strong>{t.term}</strong>
+              </td>
+              <td>{inline(t.means).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>@leyyo/core</code> is a peer of both; <code>@leyyo/protect</code> and{' '}
+      <code>@leyyo/entity</code> are peers of <code>@leyyo/protect-entity</code>. The packages that
+      use protection (<code>@leyyo/caller-cookie</code>, <code>@leyyo/caller-csrf</code>,{' '}
+      <code>@leyyo/entity</code>, <code>@leyyo/server</code>) have it as an optional peer and find{' '}
+      <code>dataProtection</code> on <code>globalThis</code> under{' '}
+      <code>Symbol.for(DATA_PROTECTION_KEY)</code>.
+    </p>
+
+    <h3 id="the-keys">The environment variable</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Option</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          {config.fields.map((f) => (
+            <tr>
+              <td>
+                <code>{f.env}</code>
+              </td>
+              <td>
+                <code>{f.name}</code>
+                {f.isSecret ? ' (secret)' : ''}
+              </td>
+              <td>{f.isOptional ? '-' : 'required'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>ProtectConfig</code> (<code>leyyo.protect.ProtectConfig</code>) is read on its first
+      use, so only an application that protects something is asked for it. Master keys are 32 random
+      bytes in base64 (<code>openssl rand -base64 32</code>), newest first, separated by{' '}
+      <code>;</code>: the first wraps new keys, every one unwraps. They come from the secret store
+      of the deployment and are masked in every log.
+    </p>
+
+    <h3 id="the-settings">The settings</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Default</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {settings.fields.map((f) => (
+            <tr>
+              <td>
+                <code>{f.name}</code>
+              </td>
+              <td>
+                <code>{'initial' in f ? String(f.initial).replace(/_/g, '') : '-'}</code>
+              </td>
+              <td>{SETTING_MEANS[f.name] ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>ProtectSettings</code> (<code>leyyo.protect.ProtectSettings</code> in the settings
+      files), times in milliseconds. They must hold{' '}
+      <code>refreshMs &lt; activationDelayMs &lt;= renewBeforeMs &lt; keyLifetimeMs</code>, checked
+      when the ring loads.
+    </p>
+
+    <h3 id="the-members">What it does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATA_PROTECTION_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>dataProtection</code> is a <code>DataProtection</code>, <code>keyRing</code> a{' '}
+      <code>KeyRing</code>; the options of <code>protect</code> and <code>sign</code> are a{' '}
+      <code>ProtectOptions</code>. <code>new EntityKeyStore(options)</code> takes an{' '}
+      <code>EntityKeyStoreOptions</code> (<code>store</code>, <code>collection</code>). Both{' '}
+      <code>dataProtection.$testReset()</code> and <code>keyRing.$testReset()</code> forget the
+      store and the keys, for tests only; <code>testResets.$testRun()</code> of{' '}
+      <code>@leyyo/core</code> calls them.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>none</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      None has an HTTP status: a payload comes from a client or from the service's own database, so
+      the caller decides what a failure means; uncaught, it is a 500. A cookie that fails is absent,
+      a link that fails is a page that says so.
+    </p>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {DATA_PROTECTION_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>leyyo.protect.{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code>, a mistake of the code or its setup, with a hint and a
+      fix; none carries the value of a master key.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    ASP.NET Core and NestJS are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

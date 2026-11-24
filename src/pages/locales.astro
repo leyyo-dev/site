@@ -1,0 +1,244 @@
+---
+/**
+ * The locales page (`/locales/`): `@leyyo/i18n-locale` of leyyo/i18n-mono, in four parts: what it
+ * is (what the core knows and what the package adds, the setup, the members, the developer errors),
+ * getting started (standard tags, custom locales, attaching), in production (negotiation, aliases,
+ * texts per locale and the chain, parents, the language of a call, `Content-Language`) and
+ * extending (formatting, startup and tests). The examples are in `src/data/locales.curated.ts`;
+ * their outputs are in `src/data/locales.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/locales.generated.json';
+import { LOCALE_DEV_ERRORS, LOCALE_MEMBERS, LOCALES_SECTIONS } from '../data/locales.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** What a service has without the package, and with it. */
+const LAYERS = [
+  {
+    what: 'A tag of a call',
+    core: 'a language of ISO 639-1 (`tr`); `tr-TR` is taken as `tr`',
+    locale: 'a standard BCP 47 tag (`pt-BR`, `zh-Hant-TW`) or a registered custom locale',
+  },
+  {
+    what: '`Accept-Language`',
+    core: 'the first language it accepts, by `q`',
+    locale: 'the closest allowed locale: lookup, same language, never across scripts',
+  },
+  {
+    what: '`callLanguage`',
+    core: '`value` and `locale` are the language',
+    locale: '`value` is the language (`zh`), `locale` the locale (`zh-Hant-TW`)',
+  },
+  {
+    what: 'Text files',
+    core: 'one per language; a language falls back to its base',
+    locale: 'one per locale holding what differs, found through the chain of the locale',
+  },
+  {
+    what: '`Content-Language`',
+    core: 'the language',
+    locale: 'the locale of the texts the answer carries',
+  },
+];
+
+/** The steps a tag of a caller goes through, in order. */
+const MATCHING = [
+  {
+    step: 'Read',
+    what: 'split by commas, weights read (`q` 0 to 1, at most three decimals); `q=0`, `*`, malformed tags and weights out',
+  },
+  { step: 'Order', what: 'by `q`, then by the order the caller wrote them' },
+  {
+    step: 'Canonical',
+    what: 'extensions dropped, an alias to its target, a standard tag canonical, an unregistered custom tag to its standard part',
+  },
+  {
+    step: 'Lookup',
+    what: 'the tag, then its shorter forms (or its parent’s chain), the first allowed one',
+  },
+  { step: 'Same language', what: 'an allowed locale of the same language and script' },
+  {
+    step: 'Next choice',
+    what: 'none found: the next choice of the caller; none at all: `undefined`, the call keeps the default',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Languages and locales',
+    description: `Locales in ${line.label}: regions, scripts and custom locales (en-x-foo-bar) over the ISO 639-1 languages of the core, aliases, the language policy every transport asks, Accept-Language negotiated by RFC 9110 and RFC 4647, the fallback chain of texts per locale, the language and the locale of a call, Content-Language and formatting.`,
+  }}
+  headings={partHeadings(LOCALES_SECTIONS)}
+>
+  <p>
+    The examples run in memory, each in a process of its own, as each application sets its locales
+    once at startup; the HTTP ones go through the in-process server of <code>@leyyo/test</code>. The
+    outputs come from running each example with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={LOCALES_SECTIONS} outputs={outputs} page="locales">
+    <p>
+      leyyo/core stays on languages: the two-letter codes of ISO 639-1, enough for most services and
+      cheap to carry in every call. <code>@leyyo/i18n-locale</code> adds what some services need on
+      top: regions (<code>pt-BR</code>), scripts (<code>zh-Hant</code>) and locales of their own (
+      <code>en-x-velo-partner</code>), with texts per locale that hold only what differs from their
+      language. It plugs in through the one seam of the core, the language policy (
+      <code>languagePolicy.use</code>), and the one seam of the texts, the fallback chain (
+      <code>texts.useFallback</code>), so every transport, the error texts and the template helpers
+      take the locales without knowing the package (thin core, growing edges). Where the texts live
+      and how they are found by FQN is on <a href="/texts/">Texts by FQN</a>; the texts that come
+      from a text server are on <a href="/translations/">The text client</a>.
+    </p>
+
+    <h3 id="install">Install</h3>
+    <pre><code>npm install @leyyo/i18n-locale @leyyo/common-i18n @leyyo/core</code></pre>
+    <p class="ly-small">
+      <code>@leyyo/core</code> and <code>@leyyo/common-i18n</code> are peer dependencies, so the
+      process holds one copy of each; the package registers itself with <code>packageGuard</code>.
+      It has no config keys: the locales are code of the application, set in <code>main.ts</code>
+      before the server listens.
+    </p>
+    <pre><code
+      >{`import { locales } from '@leyyo/i18n-locale';
+
+// main.ts, before the application starts
+locales.register('en-x-velo-partner', { parent: 'en-GB', aliases: ['en-Velo-Partner'] });
+locales.alias('zh-TW', 'zh-Hant-TW');
+locales.configure({ allowed: ['en', 'tr', 'pt-BR', 'zh-Hant', 'en-x-velo-partner'] }); // optional
+locales.attach(); // the language policy of the core and the fallback chain of texts`}</code
+    ></pre>
+
+    <h3 id="what-it-adds">What the core knows, and what the package adds</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>leyyo/core alone</th>
+            <th>With the locales attached</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LAYERS.map((l) => (
+            <tr>
+              <td>{inline(l.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(l.core).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(l.locale).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The languages of a text server (<code>textLanguages</code> of <code>@leyyo/i18n</code>:
+      editable, publishable, the default, aliases such as <code>az</code> → <code>tr</code>) stay on
+      ISO 639-1; a text there holds locales as further keys of its languages (
+      <code>&#123; "pt": "Código", "pt-BR": "Cód." &#125;</code>). See
+      <a href="/translations/#languages">the languages of a text server</a>.
+    </p>
+
+    <h3 id="the-members">The members of locales</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {LOCALE_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>locales.{m.member}</code>
+              </td>
+              <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The types: <code>Locales</code> (the type of <code>locales</code>), <code>LocaleOptions</code>{' '}
+      (<code>parent</code>, <code>aliases</code> of <code>register</code>),{' '}
+      <code>LocaleSettings</code> (<code>allowed</code> of <code>configure</code>) and{' '}
+      <code>LocaleMatch</code> (<code>&#123; locale, language &#125;</code> of{' '}
+      <code>negotiate</code>). The contract the package fills is <code>LanguagePolicy</code> of
+      leyyo/core: <code>accept(tag)</code>, <code>negotiate(header)</code>,{' '}
+      <code>languageOf(tag)</code>.
+    </p>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {LOCALE_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code> with a <code>hint</code> and a <code>fix</code>: a
+      mistake of the startup code, found before the first call. The package has no runtime errors: a
+      caller’s tag that matches nothing is never an error, the call runs in the default language.
+    </p>
+
+    <Fragment slot="after-negotiate">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>What happens to the caller’s choices</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MATCHING.map((m) => (
+              <tr>
+                <td>{m.step}</td>
+                <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ly-small">
+        Without <code>allowed</code> the first readable choice is taken as it is. The caller
+        middleware sets what <code>negotiate</code> answered; <code>undefined</code> sets nothing.
+        In the releases after 2.0.1 <code>negotiate</code> no longer falls back to the default
+        language itself; code that needs a locale writes{' '}
+        <code>locales.negotiate(h)?.locale ?? callLanguage.defaultLocale</code>.
+      </p>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and nestjs-i18n are projects of their own authors; leyyo is not affiliated with them. BCP
+    47, RFC 4647 and RFC 9110 are documents of the IETF, CLDR of the Unicode Consortium.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

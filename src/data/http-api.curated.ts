@@ -219,6 +219,51 @@ await app.stop();`,
     nest: "`@UseInterceptors(FileInterceptor('photo'))` with `@UploadedFile(new ParseFilePipe({ validators: [...] }))`, on Express with multer.",
   },
   {
+    id: 'input-shapes',
+    level: 'expert',
+    label: 'Where the fields of an input come from',
+    summary:
+      'A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field.',
+    examples: [
+      {
+        id: 'http-api-input-shapes',
+        title: 'An interface as the input of two routes',
+        kind: 'code',
+        result:
+          "GET fields [ 'bikeId: path', 'station: query' ]\nPATCH fields [ 'bikeId: path', 'station: body', 'note: body' ]",
+        intro:
+          'Code only: the records of the interfaces come from `leyyo gen`, which the examples of this page do not run. The comments say where each field is read from.',
+        code: `import { Fqn } from '@leyyo/core';
+import { Get, Patch } from '@leyyo/common-http';
+import { Controller } from '@leyyo/server';
+
+export interface BikeQuery {
+  bikeId: string; // GET /bikes/:bikeId -> the path
+  station?: string; // GET -> the query: ?station=kadikoy
+}
+
+export interface BikeChange extends BikeQuery {
+  note: string; // PATCH -> the body; bikeId still the path, station the body
+}
+
+@Fqn('velo.fleet.BikeController')
+@Controller('bikes')
+export class BikeController {
+  @Get(':bikeId') get(input: BikeQuery) { return input; }
+  @Patch(':bikeId') change(input: BikeChange) { return input; }
+}
+
+// In a package: the same answer the server and the remote client use.
+import { inputShapes, routesOf } from '@leyyo/common-http';
+for (const route of routesOf(BikeController)) {
+  const shape = inputShapes.of(route);
+  console.log(route.method, shape.kind, shape.sources.map((s) => \`\${s.field}: \${s.source}\`));
+}`,
+      },
+    ],
+    nest: 'Each parameter is decorated by hand (`@Param`, `@Query`, `@Body`), and the client side repeats the mapping.',
+  },
+  {
     id: 'route-checks',
     principles: ['secure-by-default'],
     level: 'expert',
@@ -322,7 +367,7 @@ await app.stop();`,
     level: 'expert',
     label: 'The error answer, and changing it',
     summary:
-      'Every error answers one body (`ErrorResponse`): `name` (the FQN of the error’s class), `message` in the caller’s language, `params`, `items` of a `MultipleError`, `time`, `correlation`, and `services` (who threw it first, who answered last). A 5xx answers `InternalError` with no details, so nothing of the inside leaks. The name is also the status text (`HTTP/1.1 409 velo.shop.BikeTakenError`), so a log of a proxy tells the error without the body. An application changes the answer with error filters: on a route, its controller or the whole application (`httpErrorFilters.add`), asked in that order, the standard answer last (a filter that changes only the status leaves the body as it is, its params keeping the error’s own `$status`); `problemJsonFilter` answers RFC 9457 `application/problem+json` for clients that want it.',
+      'Every error answers one body (`ErrorResponse`): `name` (the FQN of the error’s class), `message` in the caller’s language, `params`, `items` of a `MultipleError`, `time`, `correlation`, and `services` (who threw it first, who answered last). A 5xx answers `InternalError` with no details, so nothing of the inside leaks. The name is also the status text (`HTTP/1.1 409 velo.shop.BikeTakenError`), so a log of a proxy tells the error without the body. The answer also carries the headers its error asked for (`errorHeaders`): a 401 of `@Authenticate` its `WWW-Authenticate`. An application changes the answer with error filters: on a route, its controller or the whole application (`httpErrorFilters.add`), asked in that order, the standard answer last (a filter that changes only the status leaves the body as it is, its params keeping the error’s own `$status`); `problemJsonFilter` answers RFC 9457 `application/problem+json` for clients that want it.',
     examples: [
       {
         id: 'http-api-error-answers',

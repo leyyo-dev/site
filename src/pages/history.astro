@@ -1,0 +1,253 @@
+---
+/**
+ * The record history page (`/history/`): leyyo/history-mono, in four parts: what it is (the
+ * packages, the keys, the endpoints, the types, the literals), getting started (the history of a
+ * record, reading it from another service, the filter), in production (at least once, protected
+ * values, running the service) and extending (the shapes for front ends). The examples are in
+ * `src/data/history.curated.ts`; their outputs are in `src/data/history.generated.json`; the keys
+ * come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/history.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import { HISTORY_ENDPOINTS, HISTORY_SECTIONS } from '../data/history.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The workspaces of history-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/history-types',
+    what: 'the shapes of the API for Node.js and front ends: `HistoryEntry`, `HistoryValue`, `HistoryList`, the literal `HistoryEvent` and `HistoryEventItems`; no runtime dependency (`x-js-component`)',
+  },
+  {
+    pkg: '@leyyo/history-contracts',
+    what: 'the contract `HistoryApi`, its remote `HistoryRemote`, the DTOs `HistoryEntryDto`, `HistoryValueDto`, `HistoryRecordQuery`, `HistoryFilter` and `HistoryRemoteConfig`',
+  },
+  {
+    pkg: '@leyyo/history-service',
+    what: 'the application (never published): `HistoryConsumer`, `HistoryStore`, `HistoryController`, `HistoryAppSetup`, `HistoryConfig`; on port 7252',
+  },
+];
+
+/** The literal of the events; the catalog cannot read its values (they come from the types package). */
+const EVENTS = [
+  { value: 'record-created', text: 'Created' },
+  { value: 'record-updated', text: 'Updated' },
+  { value: 'record-trashed', text: 'Moved to the trash' },
+  { value: 'record-recovered', text: 'Recovered from the trash' },
+  { value: 'record-removed', text: 'Deleted for good' },
+];
+
+/** What each key of the service does. */
+const KEY_MEANS: Record<string, string> = {
+  HISTORY_REMOTE_BASE_URL:
+    'the history service with its context path, for `HistoryRemote` (`http://history-service:7252/history-service`)',
+  HISTORY_ENTITIES: 'the entity FQNs whose history is kept, separated by `;`',
+  HISTORY_FROM_BEGINNING: 'a new consumer group starts at the oldest message the broker keeps',
+  HISTORY_BROKER_DRIVER: '`kafka`, `nats` or `rabbitmq`; the driver reads its own `BROKER_*` keys',
+  PRJ_CONTEXT_PATH: 'the prefix of every route',
+  PRJ_SUB_DOMAIN: 'the subdomain, when it has one',
+  PRJ_HOST: 'the address the server listens on',
+  PRJ_PORT: 'the port',
+};
+
+const keys = catalogs.configs
+  .filter((c) => c.package.startsWith('@leyyo/history'))
+  .flatMap((c) =>
+    c.fields.map((f) => ({
+      env: f.env,
+      pkg: c.package,
+      initial:
+        'initial' in f && typeof f.initial === 'string' ? f.initial.replace(/'/g, '') : undefined,
+      isOptional: f.isOptional,
+    })),
+  );
+if (keys.length === 0) throw new TypeError('history keys: HistoryConfig is not in the catalog');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Record history',
+    description: `The history of records in ${line.label}: a service that listens to the lifecycle events of the entities, keeps them append-only in SQL and answers what happened to a record, when, by whom and which fields changed from what to what; read through a contract and its remote, filtered by the list rules, with personal values kept protected.`,
+  }}
+  headings={partHeadings(HISTORY_SECTIONS)}
+>
+  <p>
+    The examples run the service in memory, as its own tests do: the test kit of{' '}
+    <code>@leyyo/test</code>, SQLite in memory with the service's migrations and the memory broker
+    stand for PostgreSQL and Kafka, and each event is published as the outbox relay of the entities
+    publishes it. The service is an application, not a published package, so the examples load its
+    build. The outputs come from running each example with <code>npm run examples:generate</code>;
+    the ids of the entries are left out of them.
+  </p>
+
+  <PartedSections sections={HISTORY_SECTIONS} outputs={outputs} page="history">
+    <p>
+      Every write of a record of <a href="/entity/">an entity</a> leaves an event in the outbox, in
+      the transaction of the write (<a href="/outbox-sagas/">Outbox and sagas</a>), and the relay
+      publishes it. The history service listens to these events for the entities it is given and
+      keeps them, append-only, in <a href="/sql/">SQL</a>, so anyone allowed can ask what happened
+      to a record, when, by whom, and which <code>@InHistory</code> fields changed from what to
+      what. Keeping the history is not the repository's job: a service of its own keeps the writes
+      fast and lets the history grow apart from the records. Any service reads it through one
+      contract (<a href="/remote-client/">a remote</a>), a front end with the shapes of the types
+      package.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The service runs on <code>@leyyo/server</code> with <code>@leyyo/sql-postgres</code>,{' '}
+      <code>@leyyo/sql-migrate</code>, <code>@leyyo/broker</code> and one of{' '}
+      <code>@leyyo/broker-kafka</code>, <code>-nats</code>, <code>-rabbitmq</code>; the contracts
+      need <code>@leyyo/common-http</code> and <code>@leyyo/http</code>, the types{' '}
+      <code>@leyyo/entity-types</code>.
+    </p>
+
+    <h3 id="the-keys">The environment variables</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Default</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+                <br />
+                <span class="ly-small">{k.pkg}</span>
+              </td>
+              <td>
+                {k.initial !== undefined ? (
+                  <code>{k.initial}</code>
+                ) : k.isOptional ? (
+                  '-'
+                ) : (
+                  'required'
+                )}
+              </td>
+              <td>
+                {inline(KEY_MEANS[k.env] ?? '').map((x) =>
+                  x.isCode ? <code>{x.text}</code> : x.text,
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>HistoryRemoteConfig</code> is an on-demand section: only a service that calls the
+      history through the remote sets its key. The service also reads <code>SQL_POSTGRES_*</code>{' '}
+      (the database), <code>SQL_MIGRATE_ON_START</code> (runs the migrations at start) and the{' '}
+      <code>BROKER_*</code> keys of its driver.
+    </p>
+
+    <h3 id="the-endpoints">The endpoints</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th>Takes</th>
+            <th>Answers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {HISTORY_ENDPOINTS.map((e) => (
+            <tr>
+              <td>
+                <code>{e.route}</code>
+              </td>
+              <td>{inline(e.input).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(e.answer).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Under the context path of the service (<code>/history-service</code>). Both answer an{' '}
+      <code>HttpList</code> of <code>HistoryEntryDto</code>; <code>limit</code> is 20 by default, 1
+      to 100, <code>offset</code> 0 or more, corrected when out of range. The routes have no
+      permissions yet: the service runs behind the gateway.
+    </p>
+
+    <h3 id="the-events">The events</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <code>HistoryEvent</code>
+            </th>
+            <th>Text (en)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {EVENTS.map((e) => (
+            <tr>
+              <td>
+                <code>{e.value}</code>
+              </td>
+              <td>{e.text}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>HistoryEventItems</code> lists them; the literal is{' '}
+      <code>leyyo.history.HistoryEvent</code>. The service's own literal{' '}
+      <code>HistoryBrokerDriver</code> (<code>HistoryBrokerDriverItems</code>) is <code>kafka</code>
+      , <code>nats</code>, <code>rabbitmq</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, TypeORM, PostgreSQL, SQLite, Kafka, NATS and RabbitMQ are projects of their own authors;
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

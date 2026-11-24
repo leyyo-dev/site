@@ -1,0 +1,210 @@
+{
+  "outputs": {
+    "cqrs-commands": [
+      {
+        "label": "the new rental",
+        "code": "{\n  \"id\": \"r-1\",\n  \"stored\": {\n    \"bikeId\": \"b-17\",\n    \"riderId\": \"u-42\"\n  }\n}"
+      },
+      {
+        "label": "without a rider",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"fields\": [\n    \"$.riderId\"\n  ],\n  \"rentals\": 1\n}"
+      },
+      {
+        "label": "a handler while it runs",
+        "code": "true"
+      },
+      {
+        "label": "a handler after the stop",
+        "code": "false"
+      }
+    ],
+    "cqrs-queries": [
+      {
+        "label": "u-42, at most 1",
+        "code": "[\n  {\n    \"id\": \"r-1\",\n    \"bikeId\": \"b-17\"\n  }\n]"
+      },
+      {
+        "label": "u-7",
+        "code": "[]"
+      },
+      {
+        "label": "limit: \"all\"",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"fields\": [\n    \"$.limit\"\n  ]\n}"
+      }
+    ],
+    "cqrs-start-checks": [
+      {
+        "label": "no handler",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"key\": \"leyyo.cqrs.no-handler\",\n  \"params\": {\n    \"kind\": \"command\",\n    \"messages\": [\n      \"EndRental\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "two handlers",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"key\": \"leyyo.cqrs.duplicate-handler\",\n  \"params\": {\n    \"kind\": \"command\",\n    \"message\": \"EndRental\",\n    \"handlers\": [\n      \"EndRentalHandler\",\n      \"CloseRentalHandler\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "sent while no application runs",
+        "code": "{\n  \"key\": \"leyyo.cqrs.unknown-message\"\n}"
+      }
+    ],
+    "cqrs-transactions": [
+      {
+        "label": "paid",
+        "code": "\"p-r-1\""
+      },
+      {
+        "label": "the steps",
+        "code": "[\n  \"begin\",\n  \"insert payment of 800\",\n  \"update rental\",\n  \"commit\"\n]"
+      },
+      {
+        "label": "refused",
+        "code": "\"ConflictError\""
+      },
+      {
+        "label": "the steps",
+        "code": "[\n  \"begin\",\n  \"insert payment of 20000\",\n  \"rollback\"\n]"
+      },
+      {
+        "label": "invalid",
+        "code": "\"ValidationError\""
+      },
+      {
+        "label": "the steps",
+        "code": "[]"
+      }
+    ],
+    "cqrs-observability": [
+      {
+        "label": "cqrs_commands_total",
+        "code": "[\n  {\n    \"name\": \"LockBike\",\n    \"result\": \"ok\"\n  },\n  {\n    \"name\": \"LockBike\",\n    \"result\": \"failed\"\n  },\n  {\n    \"name\": \"LockBike\",\n    \"result\": \"invalid\"\n  }\n]"
+      },
+      {
+        "label": "cqrs_command_duration_seconds",
+        "code": "[\n  {\n    \"name\": \"LockBike\"\n  },\n  {\n    \"name\": \"LockBike\"\n  },\n  {\n    \"name\": \"LockBike\"\n  }\n]"
+      }
+    ],
+    "cqrs-routes": [
+      {
+        "label": "send",
+        "code": "\"locked\""
+      },
+      {
+        "label": "ask",
+        "code": "{\n  \"id\": \"b-17\",\n  \"isLocked\": true\n}"
+      },
+      {
+        "label": "invalid, never carried",
+        "code": "\"ValidationError\""
+      },
+      {
+        "label": "what the transport carried",
+        "code": "[\n  {\n    \"call\": {\n      \"name\": \"LockBike\",\n      \"isQuery\": false\n    },\n    \"message\": {\n      \"bikeId\": \"b-17\"\n    }\n  },\n  {\n    \"call\": {\n      \"name\": \"FindBike\",\n      \"isQuery\": true\n    },\n    \"message\": {\n      \"bikeId\": \"b-17\"\n    }\n  }\n]"
+      },
+      {
+        "label": "routed",
+        "code": "{\n  \"LockBike\": true,\n  \"handledHere\": false\n}"
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.cqrs.duplicate-route\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.cqrs.transport-kind\""
+      }
+    ],
+    "cqrs-over-http": [
+      {
+        "label": "send LockBike",
+        "code": "\"lock-b-17\""
+      },
+      {
+        "label": "ask FindBike",
+        "code": "{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer\"\n}"
+      },
+      {
+        "label": "a rented bike",
+        "code": "{\n  \"isConflictError\": true,\n  \"message\": \"the bike is rented\"\n}"
+      },
+      {
+        "label": "not served there",
+        "code": "{\n  \"isNotFound\": true,\n  \"message\": \"No command RetireBike is served here\"\n}"
+      },
+      {
+        "label": "authorize saw",
+        "code": "[\n  {\n    \"kind\": \"command\",\n    \"name\": \"LockBike\"\n  },\n  {\n    \"kind\": \"query\",\n    \"name\": \"FindBike\"\n  },\n  {\n    \"kind\": \"command\",\n    \"name\": \"LockBike\"\n  }\n]"
+      },
+      {
+        "label": "a body the field rules refuse",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\"\n}"
+      }
+    ],
+    "cqrs-http-protection": [
+      {
+        "label": "serve without authorize",
+        "code": "\"leyyo.cqrs.http.no-authorize\""
+      },
+      {
+        "label": "authorize says no",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.core.ForbiddenError\"\n}"
+      },
+      {
+        "label": "trusted, no security package",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.core.ForbiddenError\"\n}"
+      },
+      {
+        "label": "trusted, with the permission",
+        "code": "{\n  \"status\": 200\n}"
+      }
+    ],
+    "cqrs-through-a-queue": [
+      {
+        "label": "the worker class",
+        "code": "\"ServiceBikeQueueWorker\""
+      },
+      {
+        "label": "send answers the job id",
+        "code": "\"string\""
+      },
+      {
+        "label": "the handler saw",
+        "code": "[\n  {\n    \"bikeId\": \"b-17\",\n    \"correlationId\": \"c-7f3a91\",\n    \"dataVersion\": 2\n  }\n]"
+      },
+      {
+        "label": "authorize was asked",
+        "code": "[\n  {\n    \"name\": \"ServiceBike\",\n    \"attempt\": 1,\n    \"dataVersion\": 2,\n    \"headers\": [\n      \"content-type\",\n      \"correlation-id\",\n      \"data-version\"\n    ]\n  },\n  {\n    \"name\": \"ServiceBike\",\n    \"attempt\": 1,\n    \"dataVersion\": 1,\n    \"headers\": [\n      \"content-type\",\n      \"data-version\"\n    ]\n  }\n]"
+      },
+      {
+        "label": "the job of version 1",
+        "code": "\"failed\""
+      }
+    ],
+    "cqrs-start-and-stop": [
+      {
+        "label": "stopped, held",
+        "code": "true"
+      },
+      {
+        "label": "a late job",
+        "code": "\"handled\""
+      },
+      {
+        "label": "released",
+        "code": "false"
+      }
+    ],
+    "cqrs-own-transport": [
+      {
+        "label": "the answer",
+        "code": "\"charged 800 to u-42\""
+      },
+      {
+        "label": "on the wire",
+        "code": "[\n  \"{\\\"name\\\":\\\"ChargeRider\\\",\\\"data\\\":{\\\"riderId\\\":\\\"u-42\\\",\\\"amountCents\\\":800}}\"\n]"
+      },
+      {
+        "label": "received data the rules refuse",
+        "code": "\"ValidationError\""
+      }
+    ]
+  }
+}

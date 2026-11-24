@@ -1,0 +1,214 @@
+{
+  "outputs": {
+    "protect-roundtrip": [
+      {
+        "label": "the token",
+        "code": "{\n  \"length\": 86,\n  \"isUrlSafe\": true,\n  \"showsTheValue\": false\n}"
+      },
+      {
+        "label": "read back",
+        "code": "\"u-emma\""
+      },
+      {
+        "label": "another purpose",
+        "code": "{\n  \"name\": \"ProtectedPayloadInvalidError\",\n  \"isInvalid\": true,\n  \"message\": \"A protected payload of the purpose velo.account.invite cannot be read\"\n}"
+      },
+      {
+        "label": "a changed token",
+        "code": "{\n  \"name\": \"ProtectedPayloadInvalidError\",\n  \"isInvalid\": true,\n  \"message\": \"A protected payload of the purpose velo.account.reset-link cannot be read\"\n}"
+      },
+      {
+        "label": "not a token",
+        "code": "{\n  \"name\": \"ProtectedPayloadInvalidError\",\n  \"isInvalid\": true,\n  \"message\": \"A protected payload of the purpose velo.account.reset-link cannot be read\"\n}"
+      }
+    ],
+    "protect-purposes": [
+      {
+        "label": "the export",
+        "code": "{\n  \"purposes\": [\n    \"velo.export\",\n    \"tenant=velo-istanbul\"\n  ],\n  \"bytes\": 84\n}"
+      },
+      {
+        "label": "read through the same chain",
+        "code": "\"frameNo;batteryPercent\\nVX-1042;80\\n\""
+      },
+      {
+        "label": "velo.export alone",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "another branch",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "the branch alone",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "'ab' > 'c' read as 'a' > 'bc'",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "an empty purpose",
+        "code": "\"leyyo.protect.invalid-purpose\""
+      }
+    ],
+    "protect-expiry": [
+      {
+        "label": "read after its end",
+        "code": "{\n  \"name\": \"ProtectedPayloadExpiredError\",\n  \"isExpired\": true,\n  \"params\": {\n    \"purpose\": \"velo.staff.invite\",\n    \"expiredAt\": \"2026-01-31T23:59:59.000Z\"\n  }\n}"
+      },
+      {
+        "label": "a week to go",
+        "code": "{\n  \"value\": \"defne-yildirim\",\n  \"extraLength\": 10\n}"
+      },
+      {
+        "label": "both ends",
+        "code": "{\n  \"code\": \"leyyo.protect.invalid-expiry\",\n  \"field\": \"both\"\n}"
+      }
+    ],
+    "protect-sign": [
+      {
+        "label": "the signature",
+        "code": "{\n  \"length\": 51,\n  \"withAnEnd\": 62,\n  \"isTheSameAgain\": true\n}"
+      },
+      {
+        "label": "verified",
+        "code": "\"/newsletters/unsubscribe?email=emma%40velo.example\""
+      },
+      {
+        "label": "another address",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "another purpose",
+        "code": "\"ProtectedPayloadInvalidError\""
+      },
+      {
+        "label": "read as a payload",
+        "code": "\"ProtectedPayloadInvalidError\""
+      }
+    ],
+    "protect-setup": [
+      {
+        "label": "no store",
+        "code": "\"leyyo.protect.no-store\""
+      },
+      {
+        "label": "before the bootstrap",
+        "code": "{\n  \"isConfigured\": true,\n  \"isReady\": false,\n  \"protect\": \"leyyo.protect.not-ready\"\n}"
+      },
+      {
+        "label": "after the bootstrap",
+        "code": "{\n  \"isReady\": true,\n  \"keys\": 1,\n  \"defaultKey\": 1\n}"
+      },
+      {
+        "label": "a master key of 16 bytes",
+        "code": "\"leyyo.protect.invalid-master-key\""
+      }
+    ],
+    "protect-rotation": [
+      {
+        "label": "the first key",
+        "code": "{\n  \"keys\": 1,\n  \"defaultKey\": 1\n}"
+      },
+      {
+        "label": "the next key",
+        "code": "{\n  \"id\": 2,\n  \"activatesAfterDays\": 2,\n  \"protectsForDays\": 90,\n  \"defaultKey\": 1\n}"
+      },
+      {
+        "label": "a key active at once",
+        "code": "{\n  \"id\": 3,\n  \"defaultKey\": 3\n}"
+      },
+      {
+        "label": "the old cookie",
+        "code": "\"session-7\""
+      },
+      {
+        "label": "the ring",
+        "code": "[\n  {\n    \"id\": 1,\n    \"isDefault\": false,\n    \"isRevoked\": false\n  },\n  {\n    \"id\": 2,\n    \"isDefault\": false,\n    \"isRevoked\": false\n  },\n  {\n    \"id\": 3,\n    \"isDefault\": true,\n    \"isRevoked\": false\n  }\n]"
+      }
+    ],
+    "protect-revoke": [
+      {
+        "label": "the old cookie",
+        "code": "{\n  \"name\": \"ProtectionKeyRevokedError\",\n  \"isRevoked\": true,\n  \"params\": {\n    \"purpose\": \"caller.cookie > sid\",\n    \"keyId\": 1\n  }\n}"
+      },
+      {
+        "label": "the ring",
+        "code": "{\n  \"defaultKey\": 2,\n  \"keys\": [\n    {\n      \"id\": 1,\n      \"revokeReason\": \"printed in a log\"\n    },\n    {\n      \"id\": 2\n    }\n  ]\n}"
+      },
+      {
+        "label": "a new cookie",
+        "code": "\"session-8\""
+      },
+      {
+        "label": "the listener heard",
+        "code": "[\n  [\n    \"1 revoked\"\n  ],\n  [\n    \"1 revoked\",\n    \"2\"\n  ]\n]"
+      },
+      {
+        "label": "an unknown key",
+        "code": "\"leyyo.protect.unknown-key\""
+      }
+    ],
+    "protect-master-keys": [
+      {
+        "label": "the stored key",
+        "code": "{\n  \"fields\": [\n    \"activatesAt\",\n    \"createdAt\",\n    \"expiresAt\",\n    \"id\",\n    \"masterId\",\n    \"wrapped\"\n  ],\n  \"showsTheKey\": false\n}"
+      },
+      {
+        "label": "keys wrapped again",
+        "code": "1"
+      },
+      {
+        "label": "after the rotation",
+        "code": "{\n  \"isWrappedByA\": false,\n  \"iban\": \"TR33 0006 1005 1978 6457 8413 26\"\n}"
+      },
+      {
+        "label": "without its master key",
+        "code": "{\n  \"keys\": 0,\n  \"name\": \"ProtectionKeyNotFoundError\"\n}"
+      }
+    ],
+    "protect-entity-store": [
+      {
+        "label": "a key as a record",
+        "code": "[\n  \"activatesAt\",\n  \"createdAt\",\n  \"createdBy\",\n  \"expiresAt\",\n  \"id\",\n  \"madeAt\",\n  \"masterId\",\n  \"updatedAt\",\n  \"updatedBy\",\n  \"wrapped\"\n]"
+      },
+      {
+        "label": "pod A inserts key 2",
+        "code": "true"
+      },
+      {
+        "label": "pod B inserts key 2",
+        "code": "false"
+      },
+      {
+        "label": "the stored ids",
+        "code": "[\n  1,\n  2\n]"
+      }
+    ],
+    "protect-encrypted-field": [
+      {
+        "label": "stored",
+        "code": "{\n  \"name\": \"Emma Lind\",\n  \"iban\": {\n    \"type\": \"string\",\n    \"showsTheIban\": false\n  }\n}"
+      },
+      {
+        "label": "read",
+        "code": "\"TR33 0006 1005 1978 6457 8413 26\""
+      }
+    ],
+    "protect-own-store": [
+      {
+        "label": "the first load",
+        "code": "[\n  \"list\",\n  \"list\",\n  \"insert 1: true\",\n  \"list\"\n]"
+      },
+      {
+        "label": "a revocation",
+        "code": "[\n  \"list\",\n  \"update 1: revokedAt, revokeReason\",\n  \"list\",\n  \"list\",\n  \"insert 2: true\",\n  \"list\"\n]"
+      },
+      {
+        "label": "the ring",
+        "code": "[\n  {\n    \"id\": 1,\n    \"isRevoked\": true\n  },\n  {\n    \"id\": 2,\n    \"isRevoked\": false\n  }\n]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+---
+/**
+ * The text tools page (`/text-tools/`), in four parts: what it is (the packages, their members,
+ * the cases), getting started (slugs, text cases, DTO fields), in production (an unknown case,
+ * the options of the libraries) and extending (the libraries underneath). The examples are in
+ * `src/data/text-tools.curated.ts`; their outputs are in `src/data/text-tools.generated.json`.
+ * The pipes and validators themselves are in the catalogs of `/pipes/` and `/validators/`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/text-tools.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  TEXT_TOOLS_CASES,
+  TEXT_TOOLS_MEMBERS,
+  TEXT_TOOLS_SECTIONS,
+} from '../data/text-tools.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const caseType = catalogs.literals.find((l) => l.fqn === 'leyyo.text.CaseType');
+const missing = TEXT_TOOLS_CASES.filter((c) => !caseType?.values.includes(c.type));
+// The manifest of @leyyo/text-case lists no values for the literal today (its list is built from
+// change-case); the check runs once it does.
+if (
+  caseType === undefined ||
+  (caseType.values.length > 0 &&
+    (missing.length > 0 || caseType.values.length !== TEXT_TOOLS_CASES.length))
+)
+  throw new TypeError('text tools: the cases differ from leyyo.text.CaseType of the catalog');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Text tools',
+    description: `Slugs and text cases in ${line.label}: URL slugs that read right in Turkish and with currency signs, fourteen named text cases with aliases, and the pipes and validators that turn and check DTO fields.`,
+  }}
+  headings={partHeadings(TEXT_TOOLS_SECTIONS)}
+>
+  <p>
+    The examples need no server. The outputs come from running each example against the packages
+    with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={TEXT_TOOLS_SECTIONS} outputs={outputs} page="text-tools">
+    <p>
+      Two small packages, each around a well-known library: <code>@leyyo/text-slug</code> makes and
+      checks URL slugs on <code>@sindresorhus/slugify</code>, <code>@leyyo/text-case</code>{' '}
+      converts, checks and detects text cases on <code>change-case</code>. Each adds what a service
+      needs around the library: the same output on every service, a pipe and a validator for DTO
+      fields, and texts for their names and messages. The pipes and the validators are listed with
+      every other one in the <a href="/pipes/">pipe catalog</a> and the{' '}
+      <a href="/validators/">validator catalog</a>, with the form of each on a type.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Package</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TEXT_TOOLS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>
+                <code>{m.pkg}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>npm install @leyyo/core @leyyo/text-slug @leyyo/text-case</code>; the libraries come
+      with them. The types <code>Slug</code>, <code>SlugOptions</code>, <code>TextCase</code>,{' '}
+      <code>CaseOptions</code>, <code>CaseType</code>, <code>CaseName</code>, <code>CaseAlias</code>{' '}
+      and <code>CaseAliases</code> are exported too. Neither package reads an environment variable
+      or defines an error class.
+    </p>
+
+    <h3 id="the-cases">The cases</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <code>CaseType</code>
+            </th>
+            <th>Example</th>
+            <th>Aliases</th>
+            <th>
+              <code>change-case</code>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {TEXT_TOOLS_CASES.map((c) => (
+            <tr>
+              <td>
+                <code>{c.type}</code>
+              </td>
+              <td>
+                <code>{c.example}</code>
+              </td>
+              <td>{c.aliases === '' ? '' : <code>{c.aliases}</code>}</td>
+              <td>{c.library}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The literal <code>leyyo.text.CaseType</code>; its values are checked against the{' '}
+      <a href="/literal-catalog/">literal catalog</a> when the site is built.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, slugify, @sindresorhus/slugify and change-case are projects of their own authors; leyyo
+    is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

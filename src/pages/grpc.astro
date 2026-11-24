@@ -1,0 +1,491 @@
+---
+/**
+ * The gRPC page (`/grpc/`): `@leyyo/grpc` and the workspaces of leyyo/grpc-mono, in four parts:
+ * what it is (the packages, the providers, the setup, the options of the server and the clients,
+ * the environment keys, the members, the errors, the developer errors), getting started (a first
+ * service, code first and proto first, clients, streams, errors), in production (deadlines, both
+ * libraries, the options, health, reflection, baggage, TLS, request rules, field numbers,
+ * gRPC-Web, draining and metrics, the hub) and extending (bound contracts, the wire, a provider of
+ * your own, the editor). The examples are in `src/data/grpc.curated.ts`; their outputs are in
+ * `src/data/grpc.generated.json`; the keys, the providers and the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/grpc.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  GRPC_CLIENT_OPTIONS,
+  GRPC_DEV_ERRORS,
+  GRPC_SECTIONS,
+  GRPC_SERVER_OPTIONS,
+  GRPC_STATUS_MAP,
+} from '../data/grpc.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of grpc-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/grpc',
+    what: 'both areas (`GrpcServerProvider`, `GrpcClientProvider` and their setups), `@GrpcController`, `@GrpcMethod`, `GRPC_CALL`, `grpcCall`, `grpcServer`, `GrpcServerHost`, `GrpcClient`, `grpcClients`, `GrpcClientHost`, code first (`@GrpcApi`, `@Rpc`, `grpcContract`), health, reflection, request rules, metrics, `grpcStatus`, the errors, `GrpcServerConfig`',
+  },
+  {
+    pkg: '@leyyo/grpc/testing',
+    what: '`grpcSuite` (Vitest), the suite’s `SuiteService` and `CheckedService`, `grpcTestTls()` (throwaway certificates, with `openssl`)',
+  },
+  {
+    pkg: '@leyyo/grpc/editor',
+    what: 'the editor features of `@leyyo/cli-ts`: contracts compared with their `.proto` while they are typed',
+  },
+  {
+    pkg: '@leyyo/grpc-grpcjs',
+    what: '`GrpcJsServerProvider` and `GrpcJsClientProvider` on `@grpc/grpc-js` (`.grpcJs(...)`); re-exports it as `grpcJs`',
+  },
+  {
+    pkg: '@leyyo/grpc-connect',
+    what: '`ConnectServerProvider` and `ConnectClientProvider` on Connect-ES over `node:http2` (`.connect(...)`), `connectServices`; re-exports `connect` and `connectNode`',
+  },
+  {
+    pkg: '@leyyo/grpc-web',
+    what: '`grpcWeb` and `GrpcWebHost`: gRPC-Web for browsers on the port of the HTTP server of `@leyyo/server`; `GrpcWebConfig`',
+  },
+];
+
+/** The members of `grpcServer`, `GrpcClient` and `grpcClients`. */
+const MEMBERS = [
+  {
+    member: 'grpcServer.mount(options?)',
+    does: 'compiles the handlers of every controller (or of `controllers`) and hands their services to the provider; `GrpcServerHost` calls it',
+  },
+  {
+    member: 'grpcServer.listen()',
+    does: 'starts listening once and gives the `GrpcAddress`; `undefined` without a provider',
+  },
+  {
+    member: 'grpcServer.close()',
+    does: 'stops taking calls, waits for the running ones, forgets the handlers',
+  },
+  {
+    member: 'grpcServer.paths, .routes, .address',
+    does: 'the served paths, the mounted routes (for another transport), where it listens',
+  },
+  {
+    member: 'GrpcClient.create(name?)',
+    does: 'the setup: `.service(S)` or `.contract(C)`, `.target(host:port)`, `.options(...)`, `.attach()`',
+  },
+  {
+    member: 'client.call(method, input, options?)',
+    does: 'a unary call; the answer, or the error the service answered',
+  },
+  {
+    member: 'client.callServerStream / callClientStream / callBidiStream',
+    does: 'the streaming calls, with `AsyncIterable`s in and out',
+  },
+  {
+    member: 'client.asContract(C)',
+    does: 'the methods of the code-first contract, taking and giving DTO data',
+  },
+  {
+    member: 'client.close()',
+    does: 'closes the channel; the next call opens a new one',
+  },
+  {
+    member: 'client.name, .service, .target, .remote',
+    does: 'what it calls; `remote` is the service’s name for the hub',
+  },
+  {
+    member: 'grpcClients.get(name?), .find(name?), .list()',
+    does: 'the clients of the process by name (`main` without one)',
+  },
+  {
+    member: 'grpcServer.$testReset(), grpcClients.$testReset()',
+    does: 'only for tests: forget the handlers, the clients',
+  },
+];
+
+const providersOf = (area: string) => catalogs.areas.find((a) => a.area === area)?.providers ?? [];
+const serverProviders = providersOf('grpc-server');
+const clientProviders = providersOf('grpc-client');
+if (serverProviders.length === 0 || clientProviders.length === 0) {
+  throw new TypeError('grpc providers: the grpc areas are not in the catalog');
+}
+const keys = catalogs.configs
+  .filter((c) => c.package === '@leyyo/grpc' || c.package === '@leyyo/grpc-web')
+  .flatMap((c) =>
+    c.fields.map((f) => ({
+      env: f.env,
+      config: c.name,
+      initial: 'initial' in f && typeof f.initial === 'string' ? f.initial : undefined,
+    })),
+  );
+if (keys.length === 0) throw new TypeError('grpc keys: GrpcServerConfig is not in the catalog');
+const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/grpc'));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'gRPC',
+    description: `gRPC in ${line.label}: services as controllers on the same handlers, middleware and errors as HTTP, code first from DTOs or proto first with protobuf-es, grpc-js or Connect behind one API, typed clients with deadlines that reach the calls below, streams with back pressure, errors revived by class, health, reflection, TLS, protovalidate, gRPC-Web on the HTTP port, metrics and a provider of your own.`,
+  }}
+  headings={partHeadings(GRPC_SECTIONS)}
+>
+  <p>
+    The examples run as they are shown, against the packages: a server listens on a free port of
+    127.0.0.1 and a client of the same process calls it, so every call crosses a real HTTP/2
+    connection. The outputs come from running each example with
+    <code>npm run examples:generate</code>; ports, times and durations are left out of them. What
+    needs code generated by <code>buf generate</code>, a cluster or a browser is shown as code.
+  </p>
+
+  <PartedSections sections={GRPC_SECTIONS} outputs={outputs} page="grpc">
+    <p>
+      <code>@leyyo/grpc</code> serves and calls gRPC services on the same model as the
+      <a href="/http-server/">HTTP server</a>: a controller’s methods are handlers compiled once, so
+      the middleware of the <code>grpc</code> context (security too), the output views, the time
+      limits and the <a href="/call-context/">call context</a> work as on HTTP, and errors travel by
+      their class. It has two areas, like HTTP: <code>grpc-server</code> takes calls in on a port of
+      its own (gRPC needs HTTP/2, the HTTP server runs on HTTP/1.1), <code>grpc-client</code> sends
+      them; both live in one repository, so the server and the client share one wire contract and
+      test each other. The wire is always a <code>.proto</code>, as services are called from other
+      languages too: written from DTOs (code first) or generated into TypeScript with protobuf-es
+      (proto first). Two libraries stand behind one API, the official <code>@grpc/grpc-js</code> and
+      Connect-ES; <a href="/providers/">providers</a> explains the areas.
+    </p>
+
+    <h3 id="install">Install</h3>
+    <pre><code>{`npm install @leyyo/core @leyyo/grpc @leyyo/grpc-connect @bufbuild/protobuf
+# or @leyyo/grpc-grpcjs; @leyyo/grpc-web for browsers`}</code></pre>
+    <p class="ly-small">
+      <code>@leyyo/core</code> and <code>@bufbuild/protobuf</code> (the runtime of generated code)
+      are peers of every package, <code>@leyyo/grpc</code> a peer of the providers, and{' '}
+      <code>@leyyo/server</code> a peer of <code>@leyyo/grpc-web</code>. Each package registers
+      itself with <code>packageGuard</code>, so a second copy in the process fails at its import.
+      The libraries are dependencies of their provider and re-exported by it; an application never
+      installs <code>@grpc/grpc-js</code> or Connect itself.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The providers of the <code>grpc-server</code> area:
+      {serverProviders.map((p, i) => (
+        <>
+          {i > 0 && ', '}
+          <code>{p.name}</code> of <code>{p.package}</code> (<code>native</code>:{' '}
+          <code>{p.native}</code>)
+        </>
+      ))}
+      ; of the <code>grpc-client</code> area:
+      {clientProviders.map((p, i) => (
+        <>
+          {i > 0 && ', '}
+          <code>{p.name}</code> of <code>{p.package}</code>
+        </>
+      ))}{' '}
+      (a channel per target, no <code>native</code>). One provider of each area per process.
+    </p>
+
+    <h3 id="setup">Attaching it</h3>
+    <pre><code>{`// main.ts
+GrpcJsServerProvider.create()
+  .grpcJs({ 'grpc.max_concurrent_streams': 100 }) // the library's own options
+  .grpc({ port: 50052 })                          // Leyyo's, the same on every provider
+  .attach();
+GrpcJsClientProvider.create().grpcJs({}).client({ timeoutMs: 5_000 }).attach();
+// or
+ConnectServerProvider.create().connect({ grpcWeb: false }).grpc({ port: 50052 }).attach();
+ConnectClientProvider.create().connect({}).client({ timeoutMs: 5_000 }).attach();
+
+GrpcClient.create('pricing').service(PricingService).target(config.pricingTarget).attach();
+await app.start(); // GrpcServerHost mounts the controllers and listens`}</code></pre>
+    <p class="ly-small">
+      <code>GrpcServerHost</code> and <code>GrpcClientHost</code> join the application when{' '}
+      <code>@leyyo/grpc</code> is imported; an application that lists its own <code>classes</code>{' '}
+      lists both, with its controllers. A service may run the HTTP server and the gRPC server side
+      by side, on 8040 and 50052 by default.
+    </p>
+
+    <h3 id="the-server-options">
+      The options of <code>.grpc(...)</code>
+    </h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRPC_SERVER_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.name}</code>
+              </td>
+              <td>{inline(o.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(o.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>GrpcServerOptions</code>, collected as <code>GrpcServerSetupOptions</code> by{' '}
+      <code>GrpcServerSetup</code>; the provider keeps them as read-only properties (
+      <code>port</code>, <code>host</code>, <code>maxReceiveMessageBytes</code>, ...). The 50052
+      default replaced 50051 on 2026-11-16 (50051 is taken by the local Weaviate container): a
+      server and the clients that relied on the default move together, Kubernetes probes too.
+    </p>
+
+    <h3 id="the-client-options">The options of a client and a call</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Where</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {GRPC_CLIENT_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.name}</code>
+              </td>
+              <td>{o.where}</td>
+              <td>{inline(o.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The provider takes <code>GrpcClientOptions</code> (<code>.client(...)</code>, collected as{' '}
+      <code>GrpcClientSetupOptions</code> by <code>GrpcClientSetup</code>), a client{' '}
+      <code>GrpcClientConfig</code> (<code>.options(...)</code> of its <code>GrpcTargetSetup</code>
+      ), a call <code>GrpcCallOptions</code>; a threshold is a <code>DurationThreshold</code>.
+    </p>
+
+    <h3 id="the-keys">The environment variables</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Config</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+              </td>
+              <td>
+                <code>{k.config}</code>
+              </td>
+              <td>{k.initial !== undefined ? <code>{k.initial}</code> : 'unset'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      What the setup gives in code wins over the key. Ports, limits, the deadline and the targets
+      are the application’s own config, given to the setups: a target always comes from the config
+      of the environment, never from the code. <code>PROPAGATION_TRUSTED_KINDS</code> of{' '}
+      <code>@leyyo/core</code> decides for the <code>grpc</code> kind when neither{' '}
+      <code>isBaggageTrusted</code> nor its key is set.
+    </p>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-types">The types</h3>
+    <ul class="ly-small">
+      <li>
+        Handlers: <code>GrpcCall</code> (what <code>GRPC_CALL</code> holds),{' '}
+        <code>GrpcCallFields</code> (of <code>grpcCall</code>), <code>GrpcMethodOptions</code>,{' '}
+        <code>GrpcServer</code> (the type of <code>grpcServer</code>).
+      </li>
+      <li>
+        Clients: <code>GrpcClientPool</code> (the type of <code>grpcClients</code>),{' '}
+        <code>GrpcClientConfig</code>, <code>GrpcCallOptions</code>, <code>GrpcClientOptions</code>,{' '}
+        <code>DurationThreshold</code>, <code>GrpcTls</code>, <code>GrpcTlsTool</code>.
+      </li>
+      <li>
+        Code first: <code>GrpcApiOptions</code>, <code>GrpcApiSpec</code> (what{' '}
+        <code>grpcApiOf(cls)</code> gives), <code>RpcOptions</code>, <code>RpcStream</code>,{' '}
+        <code>GrpcRpc</code> (what <code>rpcsOf(cls)</code> lists), <code>GrpcContract</code>,{' '}
+        <code>GrpcContractView</code>, <code>GrpcProtoFiles</code>, <code>ProtoNumbers</code>,{' '}
+        <code>ProtoNumberSet</code>.
+      </li>
+      <li>
+        Health, reflection, rules, metrics: <code>GrpcHealth</code>, <code>GrpcHealthTarget</code>,{' '}
+        <code>HealthCheckRequest</code>, <code>HealthCheckResponse</code>,{' '}
+        <code>GrpcReflection</code>, <code>GrpcReflectionTarget</code>,{' '}
+        <code>ServerReflectionRequest</code>, <code>ServerReflectionResponse</code>,{' '}
+        <code>GrpcValidation</code>, <code>MessageViolation</code>, <code>GrpcMetrics</code>.
+      </li>
+      <li>
+        Providers and the wire: <code>GrpcServerOptions</code>, <code>GrpcServerSetupOptions</code>,{' '}
+        <code>GrpcAddress</code>, <code>GrpcInbound</code>, <code>GrpcOutcome</code>,{' '}
+        <code>GrpcServiceRoute</code>, <code>GrpcClientSetupOptions</code>, <code>GrpcChannel</code>
+        , <code>GrpcCallRequest</code>, <code>GrpcReply</code>, <code>GrpcStream</code>,{' '}
+        <code>GrpcFailure</code>, <code>GrpcDetail</code>, <code>GrpcStatusTool</code>,{' '}
+        <code>MessageTool</code>; of the libraries <code>GrpcJsServerOptions</code>,{' '}
+        <code>GrpcJsServerSetupOptions</code>, <code>GrpcJsServerSetup</code>,{' '}
+        <code>GrpcJsClientOptions</code>, <code>GrpcJsClientSetupOptions</code>,{' '}
+        <code>GrpcJsClientSetup</code>, <code>ConnectServerOptions</code>,{' '}
+        <code>ConnectServerSetupOptions</code>, <code>ConnectServerSetup</code>,{' '}
+        <code>ConnectClientOptions</code>, <code>ConnectClientSetupOptions</code>,{' '}
+        <code>ConnectClientSetup</code>, <code>ConnectServices</code>; <code>GrpcWeb</code> (the
+        type of <code>grpcWeb</code>).
+      </li>
+    </ul>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+                <br />
+                <span class="ly-small">{e.parent}</span>
+              </td>
+              <td>{'status' in e ? e.status : '-'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>GrpcClientCanceledError</code> is not a failure of the service: the caller’s own{' '}
+      <code>signal</code> stopped the call, so it has no HTTP status of its own. The errors of the
+      client also carry <code>durationMs</code> and <code>durationKind</code>; an error the service
+      answered is revived with its own class and params. The status of each error on the wire is in{' '}
+      <a href="#errors">Errors across the wire</a>.
+    </p>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {GRPC_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>leyyo.grpc.{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code>, a mistake of the code or its setup, with a{' '}
+      <code>hint</code> and a <code>fix</code> in its params: the decorators fail when the class is
+      defined, the setups when they are attached, the mount at the start; see{' '}
+      <a href="/developer-errors/">developer errors</a>.
+    </p>
+
+    <Fragment slot="after-errors">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>HTTP status of the error</th>
+              <th>gRPC status</th>
+              <th>Back, without a Leyyo error</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GRPC_STATUS_MAP.map((s) => (
+              <tr>
+                <td>{s.http}</td>
+                <td>
+                  <code>{s.grpc}</code>
+                </td>
+                <td>{inline(s.back).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    gRPC, grpc-js, Protocol Buffers, Connect-ES, protobuf-es, protovalidate, buf, grpcurl, Postman,
+    Envoy, Kubernetes and NestJS are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

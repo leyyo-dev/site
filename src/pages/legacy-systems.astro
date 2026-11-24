@@ -1,0 +1,297 @@
+---
+/**
+ * The legacy systems page (`/legacy-systems/`), in four parts: what it is (the packages, the
+ * timeouts, the environment keys, the errors), getting started (a connection and the pool, files
+ * over SFTP and FTP, SSH, LDAP, SOAP, IMAP), in production (timeouts, errors, optional
+ * connections with health, metrics and hooks, TLS and credentials, tests) and extending (the
+ * library underneath, a driver of your own). The examples are in `src/data/legacy.curated.ts`;
+ * their outputs are in `src/data/legacy-systems.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/legacy-systems.generated.json';
+import {
+  LEGACY_DEV_ERRORS,
+  LEGACY_ERRORS,
+  LEGACY_KEYS,
+  LEGACY_NAMES,
+  LEGACY_PACKAGES,
+  LEGACY_SECTIONS,
+  LEGACY_TIMEOUTS,
+} from '../data/legacy.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Legacy systems',
+    description: `How a ${line.label} service talks to the systems an enterprise still runs: files over SFTP and FTP, commands over SSH, an LDAP directory, SOAP services and IMAP mailboxes, each a named connection with the same setup, lifecycle, health check, metrics, timeouts and errors by class, and a memory double for tests.`,
+  }}
+  headings={partHeadings(LEGACY_SECTIONS)}
+>
+  <p>
+    The examples run on the memory doubles of the drivers (<code>@leyyo/legacy-sftp/testing</code>,
+    ...), which open no socket; what only a real server shows is quoted. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={LEGACY_SECTIONS} outputs={outputs} page="legacy-systems">
+    <p>
+      <code>@leyyo/legacy</code> gives every legacy system one shape: a named connection set up with{' '}
+      <code>.configure(...)</code>, its keys read from the environment, opened at bootstrap and
+      closed at shutdown, in a pool and in DI, with a health check, metrics, hooks and the same
+      error classes. The systems share nothing else, so each driver has its own operations; the two
+      file transfer drivers share one interface, <code>LegacyFiles</code>. The connections follow
+      the pattern of every data source of the platform (
+      <a href="/providers/">Providers and connections</a>); a message that goes out by e-mail is the{' '}
+      <a href="/email/">e-mail area</a>, reading a mailbox is IMAP here.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Library</th>
+            <th>What it adds</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LEGACY_PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.library).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each driver package also has a <code>/testing</code> entry with its memory double, and
+      re-exports its library (<code>ssh2</code>, <code>basicFtp</code>, <code>ldapts</code>,{' '}
+      <code>soap</code>, <code>imapflow</code>), so an application never installs it. There is no
+      SMB driver: a Windows share is mounted by the platform and used as a folder.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>.configure(value)</code>
+            </td>
+            <td>
+              the options (<code>{'{ host, user, password }'}</code>), or the config to read at
+              bootstrap: its token (<code>LEGACY_SFTP_CONFIG</code>), its class, or an arrow
+              returning it; required
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>.native(options)</code>
+            </td>
+            <td>the library’s own options; the driver’s options win over them, with a warning</td>
+          </tr>
+          <tr>
+            <td>
+              <code>.optional()</code>
+            </td>
+            <td>the application starts without the connection</td>
+          </tr>
+          <tr>
+            <td>
+              <code>.hook(hook)</code>
+            </td>
+            <td>a hook of this connection only; the one method that may be called several times</td>
+          </tr>
+          <tr>
+            <td>
+              <code>.attach()</code>
+            </td>
+            <td>
+              builds the connection and returns it; without it the setup is attached at the start
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>LegacySftp.configure(...)</code> sets up <code>main</code>;{' '}
+      <code>LegacySftp.named('partner').configure(...)</code> or{' '}
+      <code>LegacySftp.create('partner')</code> a connection with a name. Every method but{' '}
+      <code>.hook(...)</code> is called at most once, and none after the setup is attached. A
+      connection has <code>name</code>, <code>tech</code>, <code>isConnected</code>,{' '}
+      <code>connect()</code>, <code>close()</code>, <code>ping()</code>, <code>native</code> and{' '}
+      <code>mapError(e, op)</code>; <code>legacies.get(name?)</code>,{' '}
+      <code>legacies.get(Class, name?)</code>, <code>legacies.find(name?)</code> and{' '}
+      <code>legacies.list()</code> read the pool.
+    </p>
+
+    <h3 id="the-timeouts">The timeouts</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>When the options give none</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LEGACY_TIMEOUTS.map((t) => (
+            <tr>
+              <td>{t.driver}</td>
+              <td>{inline(t.defaults).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-keys">The environment variables</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Prefix</th>
+            <th>Package</th>
+            <th>Keys (default)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LEGACY_KEYS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.prefix}_*</code>
+              </td>
+              <td>
+                <code>{k.pkg}</code>
+              </td>
+              <td>{k.keys}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Read only when a connection is configured with the driver’s config; a connection named other
+      than <code>main</code> reads the same keys with its name after the prefix (
+      <code>LEGACY_SFTP_PARTNER_HOST</code>). A key marked * is a secret: masked in logs, a digest
+      in hooks. A timeout of <code>0</code> sets no limit. The libraries read no environment
+      variable of their own, so there are no aliases.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Means</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LEGACY_ERRORS.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status}</td>
+              <td>{e.means}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The message names the connection and the operation:{' '}
+      <code>Legacy system partner has no such item (read)</code>. The library’s error is the cause.
+    </p>
+
+    <h3 id="the-names">The names of each package</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {LEGACY_NAMES.map((n) => (
+            <tr>
+              <td>
+                <code>{n.pkg}</code>
+              </td>
+              <td>{inline(n.names).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      A config class is the token’s class (<code>.configure(LegacySftpConfig)</code> works as well
+      as the token); a setup class is what <code>create</code> and <code>named</code> return. The
+      memory doubles have setups of their own (<code>LegacySftpMemorySetup</code>, ...), and the SSH
+      and SOAP doubles export the types of their answers (<code>LegacySshMemoryAnswer</code>,{' '}
+      <code>LegacySshMemoryCommand</code>, <code>LegacySoapMemoryHandler</code>,{' '}
+      <code>LegacySoapMemoryFault</code>, <code>LegacySoapMemoryCall</code>,{' '}
+      <code>LegacyImapMemoryMessage</code>).
+    </p>
+
+    <h3 id="the-developer-errors">Developer error keys</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {LEGACY_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The memory doubles add their own keys for what they do not cover; see{' '}
+      <a href="#testing">Tests without a server</a>. Health and metrics reach the endpoints as on{' '}
+      <a href="/health-metrics-traces/">Health, metrics and traces</a>; the doubles fit the
+      application of a test as on <a href="/test-kit/">Testing</a>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, OpenSSH, ssh2, basic-ftp, ldapts, soap, imapflow, Active Directory, Exchange and the
+    other systems named here are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

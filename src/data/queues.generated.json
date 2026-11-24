@@ -57,7 +57,7 @@
       },
       {
         "label": "a debounce",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no debounce\"\n}"
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no debounce of a key\"\n}"
       },
       {
         "label": "a flow",

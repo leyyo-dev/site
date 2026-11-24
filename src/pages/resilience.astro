@@ -1,0 +1,278 @@
+---
+/**
+ * The resilience page (`/resilience/`): trying a work again (`@leyyo/util-retry`) and circuit
+ * breakers (`@leyyo/util-circuit`), in four parts: what it is (the packages, the options of both,
+ * the members of `retryTool`), getting started (`retryTool.run`, `@Retryable`, a circuit), in
+ * production (delays and jitter, the server's wait, signals, half-open circuits, both together
+ * with time limits, the errors) and extending (an area's own retry, tests). The examples are in
+ * `src/data/resilience.curated.ts`; their outputs are in `src/data/resilience.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/resilience.generated.json';
+import {
+  CIRCUIT_OPTIONS,
+  RESILIENCE_SECTIONS,
+  RETRY_AREAS,
+  RETRY_OPTIONS,
+} from '../data/resilience.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of the page, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/util-retry',
+    what: '`retryTool` (tries, delays that double, jitter, `Retry-After`, waits a signal ends) and `@Retryable` for service methods',
+    peers: '`@leyyo/core`',
+  },
+  {
+    pkg: '@leyyo/util-circuit',
+    what: '`circuits` (one circuit per name in the process), `@CircuitBreaker` for service methods and `CircuitOpenError` (503)',
+    peers: '`@leyyo/core`',
+  },
+];
+
+/** The members of `retryTool`. */
+const RETRY_MEMBERS = [
+  {
+    member: 'run(work, options)',
+    what: 'runs `work(attempt)`, and again while it fails with a retryable error; throws the last error',
+  },
+  {
+    member: 'check(options)',
+    what: 'refuses `times`, `delayMs`, `maxDelayMs` that are not whole numbers of 0 or more, and a bad `jitter`',
+  },
+  {
+    member: 'delayOf(options, n, random?)',
+    what: 'the wait after try `n` failed: doubled, capped, jittered',
+  },
+  {
+    member: 'afterOf(value)',
+    what: 'the milliseconds of a `Retry-After`: seconds or an HTTP date; `undefined` when unreadable',
+  },
+  { member: 'wait(ms, signal?)', what: 'waits `ms`; an abort ends it early, without an error' },
+  { member: 'defaultDelayMs, defaultMaxDelayMs', what: '100 and 30 000 ms' },
+];
+
+/** The members of `circuits` and of one circuit. */
+const CIRCUIT_MEMBERS = [
+  {
+    member: 'circuits.of(name, options?)',
+    what: 'the circuit of `name`, made with `options` at its first use; later calls share it',
+  },
+  { member: 'circuits.check(options)', what: 'refuses options out of range' },
+  { member: 'circuits.$testReset()', what: 'only for tests: forgets every circuit' },
+  {
+    member: 'circuit.run(work)',
+    what: 'runs `work` when the circuit lets it through and counts how it ended',
+  },
+  { member: 'circuit.state', what: '`closed`, `open` or `half-open`' },
+  { member: 'circuit.name', what: 'its name' },
+];
+
+/** Both tables of members, as one. */
+const members = [
+  ...RETRY_MEMBERS.map((m) => ({ left: `retryTool.${m.member}`, right: m.what })),
+  ...CIRCUIT_MEMBERS.map((m) => ({ left: m.member, right: m.what })),
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Retries and circuit breakers',
+    description: `Resilience in ${line.label}: one retry for the whole platform (delays that double up to a limit, jitter, the server's Retry-After, waits a signal ends), @Retryable and @CircuitBreaker on service methods, circuits that open and close by the share of failures, and which errors each of them tries again or counts.`,
+  }}
+  headings={partHeadings(RESILIENCE_SECTIONS)}
+>
+  <p>
+    The examples run as they are shown, against the published packages; nothing to install but the
+    two packages. The outputs come from running each example with
+    <code>npm run examples:generate</code>; they show the tries, the errors and the computed waits,
+    never a measured time.
+  </p>
+
+  <PartedSections sections={RESILIENCE_SECTIONS} outputs={outputs} page="resilience">
+    <p>
+      A call to another service fails now and then: the service restarts, the network drops a
+      packet, a partner is busy. <code>@leyyo/util-retry</code> tries such a call again, with waits
+      that grow and are spread at random, and <code>@leyyo/util-circuit</code> stops calling a
+      service that keeps failing, so callers fail at once instead of waiting on it. Both work in
+      code (<code>retryTool.run</code>, <code>circuits.of</code>) and as decorators on any async
+      method (<code>@Retryable</code>, <code>@CircuitBreaker</code>). They are the one retry and the
+      one circuit of the platform: the HTTP clients run on them (
+      <a href="/remote-client/#retry">trying again, and a circuit that opens</a>), and a called
+      service writes its time limit, retry and circuit once with
+      <a href="/utilities/#remote">
+        <code>@RemoteService</code>
+      </a>
+      . Errors are told apart by their class; a mistake in the options is a{' '}
+      <a href="/error-classes/#developer">developer error</a>
+      with a key.
+    </p>
+
+    <h3 id="install">Install</h3>
+    <pre><code>npm install @leyyo/core @leyyo/util-retry @leyyo/util-circuit</code></pre>
+    <p class="ly-small">
+      <code>@leyyo/core</code> is a peer dependency of both, so the process holds one copy of it.
+      Each package registers itself with <code>packageGuard</code>, so a second copy in the process
+      fails at its import.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>What it adds</th>
+            <th>Peers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.peers).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="retry-options">The options of a retry</h3>
+    <p>
+      <code>RetryOptions</code> (<code>times</code> to <code>jitter</code>) is what an area and
+      <code>@RemoteService</code> take; <code>RetryRunOptions</code> adds the rest for
+      <code>retryTool.run</code>; <code>RetryableOptions</code> adds <code>retryOn</code> (error
+      classes) and <code>isRetryable</code> for <code>@Retryable</code>.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {RETRY_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.name}</code>
+              </td>
+              <td>{inline(o.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(o.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="circuit-options">The options of a circuit</h3>
+    <p>
+      <code>CircuitOptions</code> is what <code>circuits.of</code> and <code>@RemoteService</code>
+      take; <code>CircuitBreakerOptions</code> adds <code>name</code> for
+      <code>@CircuitBreaker</code>.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CIRCUIT_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.name}</code>
+              </td>
+              <td>{inline(o.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(o.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {members.map((m) => (
+            <tr>
+              <td>
+                <code>{m.left}</code>
+              </td>
+              <td>{inline(m.right).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The types: <code>RetryTool</code>, <code>RetryOptions</code>, <code>RetryRunOptions</code>,
+      <code>RetryableOptions</code>, <code>RetryJitter</code>, <code>RetryAttempt</code> (what
+      <code>onRetry</code> hears) of <code>@leyyo/util-retry</code>; <code>Circuits</code>,
+      <code>Circuit</code>, <code>CircuitOptions</code>, <code>CircuitBreakerOptions</code>,
+      <code>CircuitState</code> of <code>@leyyo/util-circuit</code>.
+    </p>
+
+    <Fragment slot="after-errors">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Where</th>
+              <th>Tried again</th>
+              <th>Counted by the circuit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RETRY_AREAS.map((a) => (
+              <tr>
+                <td>{inline(a.area).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(a.retried).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(a.counted).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    Resilience4j, opossum, p-retry and axios-retry are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -1,0 +1,462 @@
+---
+/**
+ * The LLM page (`/llm/`), in three parts: what it is (the drivers, the adapters, the setup, the
+ * options and their keys, what a connection does, what a chat takes, the errors), getting
+ * started (a model and its first chat, streaming, tools and the tool loop, structured output,
+ * embeddings), in production (the setup of every provider, what a driver takes, reasoning and
+ * cost, the errors, timeouts and retries, health and metrics, testing, LangChain and the AI SDK,
+ * OpenAI's Responses API and computer use) and extending (a driver of your own). The examples are
+ * in `src/data/llm.curated.ts`; their outputs are in `src/data/llm.generated.json`; the keys of
+ * the drivers and the errors come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/llm.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  LLM_MEMBERS,
+  LLM_OPTIONS,
+  LLM_REQUEST,
+  LLM_SECTIONS,
+  LLM_SETUP,
+} from '../data/llm.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** What each driver is for, by package. */
+const DRIVER_NOTES: Readonly<Record<string, { provider: string; notes: string; exports: string }>> =
+  {
+    '@leyyo/llm-openai': {
+      provider:
+        'OpenAI, and every server with its chat API through `baseUrl` (DeepSeek, Groq, xAI, Together, vLLM, LM Studio), on `openai`',
+      notes:
+        "Chat Completions, or the Responses API with `api: 'responses'` (web search, file search, computer use)",
+      exports:
+        '`LlmOpenai`, `LlmOpenaiSetup`, `LlmOpenaiOptions`, `LlmOpenaiConfig`, `LLM_OPENAI_CONFIG`, `openai`; `OpenaiApi` (`OpenaiApiItems`), `openaiComputer` (`OpenaiComputer`), `OpenaiComputerUse`, `OpenaiComputerEnvironment` (`OpenaiComputerEnvironmentItems`), `OpenaiComputerCall`, `OpenaiComputerAction`, `OpenaiComputerPoint`, `OpenaiComputerOutput`, `OpenaiSafetyCheck`',
+    },
+    '@leyyo/llm-azure-openai': {
+      provider:
+        'the OpenAI models of an Azure OpenAI resource, on the client of `@leyyo/llm-openai`',
+      notes:
+        'the deployment in the path, the API version in every request; Entra ID through `.native({ azureADTokenProvider })`',
+      exports:
+        '`LlmAzureOpenai`, `LlmAzureOpenaiSetup`, `LlmAzureOpenaiOptions`, `LlmAzureOpenaiConfig`, `LLM_AZURE_OPENAI_CONFIG`',
+    },
+    '@leyyo/llm-qwen': {
+      provider: 'Alibaba Cloud Model Studio (DashScope), its OpenAI-compatible API',
+      notes:
+        '`region` `international` or `china`; Chat Completions only, no files; thinking with a budget',
+      exports:
+        '`LlmQwen`, `LlmQwenSetup`, `LlmQwenOptions`, `LlmQwenConfig`, `LLM_QWEN_CONFIG`, `QwenRegion` (`QwenRegionItems`)',
+    },
+    '@leyyo/llm-anthropic': {
+      provider: 'Anthropic’s Messages API, on `@anthropic-ai/sdk`',
+      notes:
+        'no embeddings; `maxTokens` 4096 when none is given; signed thinking; `cache_control` markers',
+      exports:
+        '`LlmAnthropic`, `LlmAnthropicSetup`, `LlmAnthropicOptions`, `LlmAnthropicConfig`, `LLM_ANTHROPIC_CONFIG`, `anthropic`',
+    },
+    '@leyyo/llm-google': {
+      provider: 'the Gemini API and Vertex AI (`isVertex`), on `@google/genai`',
+      notes: 'files by `https:` or `gs:` address; Vertex AI credentials of `@leyyo/cloud-gcp`',
+      exports:
+        '`LlmGoogle`, `LlmGoogleSetup`, `LlmGoogleOptions`, `LlmGoogleConfig`, `LLM_GOOGLE_CONFIG`, `genai`',
+    },
+    '@leyyo/llm-mistral': {
+      provider: 'Mistral’s Chat Completion API, on `@mistralai/mistralai`',
+      notes:
+        'no prompt cache; recordings for the Voxtral models; `maxRetries` as a backoff by time',
+      exports:
+        '`LlmMistral`, `LlmMistralSetup`, `LlmMistralOptions`, `LlmMistralConfig`, `LLM_MISTRAL_CONFIG`, `mistral`',
+    },
+    '@leyyo/llm-bedrock': {
+      provider: 'Amazon Bedrock’s Converse API, on `@aws-sdk/client-bedrock-runtime`',
+      notes:
+        'region and credentials of `@leyyo/cloud-aws`; documents and recordings inline; reasoning on Anthropic models; `cachePoint` markers',
+      exports:
+        '`LlmBedrock`, `LlmBedrockSetup`, `LlmBedrockOptions`, `LlmBedrockConfig`, `LLM_BEDROCK_CONFIG`, `bedrock`',
+    },
+    '@leyyo/llm-ollama': {
+      provider: 'Ollama: local and self-hosted models, on `ollama`',
+      notes:
+        '`http://127.0.0.1:11434` by default; no tool choice (asked in the system prompt); no retries',
+      exports:
+        '`LlmOllama`, `LlmOllamaSetup`, `LlmOllamaOptions`, `LlmOllamaConfig`, `LLM_OLLAMA_CONFIG`, `ollama`',
+    },
+  };
+const configs = catalogs.configs.filter((c) => DRIVER_NOTES[c.package] !== undefined);
+const drivers = configs.map((c) => {
+  const note = DRIVER_NOTES[c.package] ?? { provider: '', notes: '', exports: '' };
+  return { pkg: c.package, prefix: c.prefix, ...note };
+});
+const missing = Object.keys(DRIVER_NOTES).filter((p) => !drivers.some((d) => d.pkg === p));
+if (missing.length > 0)
+  throw new TypeError(`llm drivers not in the catalog: ${missing.join(', ')}`);
+
+/** The options every driver shares; their keys are in the table of the shared options. */
+const SHARED = new Set(LLM_OPTIONS.map((o) => o.option));
+/** What the keys of one driver are, by their option. */
+const FIELD_NOTES: Readonly<Record<string, string>> = {
+  apiKey:
+    'the API key (Bedrock: a Bedrock API key, Ollama: a bearer token for its cloud or a proxy)',
+  baseUrl: 'another address of the API: a compatible server, a proxy',
+  organization: 'the organization of the calls',
+  project: 'OpenAI: the project of the calls; Google: the Google Cloud project of Vertex AI',
+  api: '`chat-completions` (the default) or `responses`',
+  webSearch: 'the built-in web search, on every call (Responses API)',
+  fileSearchStores: 'file search over these vector stores, on every call (Responses API)',
+  endpoint:
+    'Azure: the address of the resource; Bedrock: another endpoint of the runtime (a VPC endpoint)',
+  apiVersion: 'the version of the Azure OpenAI API; required',
+  deployment: 'the deployment of every call; the model of the call when missing',
+  region: 'Qwen: `international` (the default) or `china`; Bedrock: the AWS region',
+  accessKeyId: 'an AWS key, with the secret',
+  secretAccessKey: 'the secret of the AWS key',
+  sessionToken: 'the session token of temporary AWS keys',
+  profile: 'an AWS profile',
+  roleArn: 'a role to assume',
+  roleSessionName: 'the session name of the role',
+  externalId: 'the external id of the role',
+  webIdentityTokenFile: 'a web identity token file',
+  projectId: 'the project of the Google credentials (else `GOOGLE_CLOUD_PROJECT`)',
+  credentialsJson: 'a service account key or a Workload Identity Federation configuration',
+  impersonateServiceAccount: 'a service account to impersonate',
+  isVertex: 'Vertex AI instead of the Gemini API',
+  location: 'the location of Vertex AI; `global` when missing',
+};
+const own = configs.flatMap((c) =>
+  c.fields
+    .filter((f) => !SHARED.has(f.name))
+    .map((f) => ({ env: f.env, isSecret: f.isSecret, notes: FIELD_NOTES[f.name] ?? '' })),
+);
+const unknownFields = own.filter((f) => f.notes === '').map((f) => f.env);
+if (unknownFields.length > 0)
+  throw new TypeError(`llm keys without a note: ${unknownFields.join(', ')}`);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/llm');
+
+/** The packages of the area besides the drivers. */
+const MORE = [
+  {
+    pkg: '@leyyo/llm',
+    what: 'the base: `LlmBase`, `LlmSetup`, the pool (`llms`), `LlmHost`, `@InjectLlm`, the errors, `llmMetrics`, the request and answer types',
+  },
+  {
+    pkg: '@leyyo/llm/testing',
+    what: '`LlmMemory`, a model in the process for tests, and `llmSuite`, the shared suite of every driver',
+  },
+  {
+    pkg: '@leyyo/llm-langchain',
+    what: '`LeyyoChatModel` and `LeyyoEmbeddings`: a connection as a LangChain chat model and embeddings, set up with `LeyyoChatModelFields` and `LeyyoEmbeddingsFields`; a call takes `LeyyoChatModelCallOptions` (`tools`, `output`, `reasoning`)',
+  },
+  {
+    pkg: '@leyyo/llm-ai-sdk',
+    what: '`LeyyoLanguageModel`, `LeyyoEmbeddingModel` and `LeyyoProvider`: a connection as a Vercel AI SDK model and provider, set up with `LeyyoLanguageModelOptions`, `LeyyoEmbeddingModelOptions` and `LeyyoProviderOptions` (`llm`, `model`)',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'LLMs',
+    description: `How a ${line.label} service talks to large language models (OpenAI, Azure OpenAI, Qwen, Anthropic, Gemini, Mistral, Bedrock, Ollama): one API on every driver for chats, streams, tools and the tool loop, structured output and embeddings, the same errors by class, timeouts that always end, costs, health and metrics, a memory model for tests, LangChain and the AI SDK on top, and a driver of your own.`,
+  }}
+  headings={partHeadings(LLM_SECTIONS)}
+>
+  <p>
+    The examples run on the memory model of <code>@leyyo/llm/testing</code> (nothing to install, no
+    key, no network), which gives the replies an example pushes and answers on its own otherwise.
+    The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={LLM_SECTIONS} outputs={outputs} page="llm">
+    <p>
+      <code>@leyyo/llm</code> gives every model provider one shape: a named connection set up the
+      same way from options or from the environment, opened at the start and closed at shutdown,
+      injected into services; chats, streams, tools with a tool loop, structured output and
+      embeddings with the same request and the same answer; the same errors by class; a ceiling on
+      every call; usage and cost, a health check, metrics and hooks. What the base does not cover
+      stays reachable through the driver’s own client, <code>native</code>. So a service moves from
+      OpenAI to Bedrock, or to a local model on Ollama, by changing its setup line. Agent
+      frameworks, prompt templates, the memory of conversations and retrieval are not part of it;
+      vectors are stored by a <a href="/vector/">vector store</a>.
+    </p>
+
+    <h3 id="the-drivers">The drivers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Provider</th>
+            <th>Notes</th>
+            <th>Exports</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drivers.map((d) => (
+            <tr>
+              <td>
+                <code>{d.pkg}</code>
+              </td>
+              <td>{inline(d.provider).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(d.notes).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(d.exports).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>
+                <code>{d.prefix}_*</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      {MORE.map((m) => (
+        <li>
+          <code>{m.pkg}</code>:{' '}
+          {inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      Every driver <code>@leyyo/llm-{'{driver}'}</code> exports <code>Llm{'{Driver}'}</code>, its
+      setup <code>Llm{'{Driver}'}Setup</code>, its options <code>Llm{'{Driver}'}Options</code>, its
+      config <code>Llm{'{Driver}'}Config</code> and the config’s token{' '}
+      <code>LLM_{'{DRIVER}'}_CONFIG</code>, and the library it is built on, for code that needs it:{' '}
+      <code>openai</code>, <code>anthropic</code>, <code>genai</code>, <code>mistral</code>,{' '}
+      <code>bedrock</code>, <code>ollama</code>. <code>LlmQwen</code> and{' '}
+      <code>LlmAzureOpenai</code> extend <code>LlmOpenai</code>, each with a config of its own.
+    </p>
+
+    <h3 id="the-setup">The setup, the same for every driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Takes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LLM_SETUP.map((s) => (
+            <tr>
+              <td>
+                <code>{s.method}</code>
+              </td>
+              <td>{inline(s.takes).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-options">The options every driver shares</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Key</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LLM_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.option}</code>
+              </td>
+              <td>
+                {o.key === '' ? (
+                  'none'
+                ) : (
+                  <code>
+                    LLM_{'{DRIVER}'}_{o.key}
+                  </code>
+                )}
+              </td>
+              <td>{inline(o.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The defaults of the timeouts are <code>LLM_DEFAULT_TIMEOUT_MS</code>,{' '}
+      <code>LLM_DEFAULT_STREAM_IDLE_TIMEOUT_MS</code> and <code>LLM_DEFAULT_PING_TIMEOUT_MS</code>;
+      a connection created without a name is <code>LLM_DEFAULT_NAME</code> (<code>main</code>).
+      Every driver’s config extends <code>LlmConfig</code>, which holds these keys.
+    </p>
+
+    <h3 id="the-keys">The keys of each driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {own.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+                {k.isSecret && ' (secret)'}
+              </td>
+              <td>{inline(k.notes).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      All optional, read only when a connection is configured with the driver’s config; a connection
+      named other than <code>main</code> reads the same keys with its name after the prefix (
+      <code>LLM_OPENAI_SUMMARY_API_KEY</code>). A secret goes to the hooks only as a digest. A few
+      take the library’s own non-secret variable as an alias (<code>OPENAI_BASE_URL</code>,{' '}
+      <code>AZURE_OPENAI_ENDPOINT</code>, <code>OPENAI_API_VERSION</code>,{' '}
+      <code>ANTHROPIC_BASE_URL</code>); no driver reads an API key of the library’s own.
+    </p>
+
+    <h3 id="the-members">What a connection does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LLM_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The pool, <code>llms</code> (an <code>LlmPool</code>): <code>llms.get(name?)</code> and{' '}
+      <code>llms.get(LlmOpenai, name?)</code> (any <code>LlmBaseClass</code>; a missing connection
+      or one of another class throws), <code>llms.find(name?)</code>, <code>llms.list()</code>,{' '}
+      <code>
+        llms.hook(hook, {'{'} override? {'}'})
+      </code>
+      . <code>@InjectLlm()</code>, <code>@InjectLlm('summary')</code> and{' '}
+      <code>@InjectLlm(LlmOpenai, 'summary')</code> read the pool on every access.
+    </p>
+
+    <h3 id="the-request">What a chat takes</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LLM_REQUEST.map((r) => (
+            <tr>
+              <td>
+                <code>{r.field}</code>
+              </td>
+              <td>{inline(r.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The types: <code>LlmChatRequest</code>, <code>LlmRunRequest</code>,{' '}
+      <code>LlmEmbedRequest</code>; <code>LlmChatResponse</code>, <code>LlmRunResult</code>,{' '}
+      <code>LlmEmbedResponse</code>, <code>LlmChunk</code>, <code>LlmUsage</code>,{' '}
+      <code>LlmToolCall</code>; the messages <code>LlmMessage</code> (<code>LlmUserMessage</code>,{' '}
+      <code>LlmAssistantMessage</code>, <code>LlmToolMessage</code>) and their parts{' '}
+      <code>LlmPart</code> (<code>LlmTextPart</code>, <code>LlmImagePart</code>,{' '}
+      <code>LlmFilePart</code>, <code>LlmAudioPart</code>, <code>LlmReasoningPart</code>,{' '}
+      <code>LlmToolCallPart</code>, <code>LlmToolResultPart</code>; <code>LlmUserPart</code>,{' '}
+      <code>LlmAssistantPart</code>); <code>LlmTool</code>, <code>LlmToolHandler</code>,{' '}
+      <code>LlmToolChoice</code>, <code>LlmOutputSpec</code>, <code>LlmSchema</code>,{' '}
+      <code>LlmJsonSchema</code>, <code>LlmReasoning</code>, <code>LlmPrice</code>; the literals{' '}
+      <code>LlmRole</code>, <code>LlmToolMode</code>, <code>LlmFinish</code>,{' '}
+      <code>LlmReasoningEffort</code> with their <code>…Items</code>.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Developer errors: <code>leyyo.llm.invalid-request</code>, <code>no-model</code>,{' '}
+      <code>not-supported</code>, <code>no-embeddings</code>, <code>not-open</code>,{' '}
+      <code>invalid-options</code>, <code>invalid-name</code>, <code>missing-options</code>,{' '}
+      <code>duplicate-name</code>, <code>not-found</code>, <code>wrong-class</code> (the setup’s own
+      checks are <code>leyyo.core.setup.*</code>); of the drivers{' '}
+      <code>leyyo.llm.openai.responses-only</code>, <code>openai.no-stop</code>,{' '}
+      <code>openai.invalid-computer-use</code>, <code>openai.computer-tool-name</code>,{' '}
+      <code>openai.computer-output</code>, <code>qwen.no-responses</code>,{' '}
+      <code>google.no-media-type</code>, <code>google.repeated-credential</code>,{' '}
+      <code>google.credentials-without-vertex</code>, <code>ollama.no-retries</code>; of the
+      adapters <code>leyyo.llm.langchain.unsupported</code> and{' '}
+      <code>leyyo.llm.ai-sdk.unsupported</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, OpenAI, Azure, Alibaba Cloud, Qwen, Anthropic, Claude, Google, Gemini, Mistral, Amazon
+    Bedrock, Ollama, LangChain and the Vercel AI SDK are projects and products of their own authors;
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

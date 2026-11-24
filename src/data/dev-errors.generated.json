@@ -3,11 +3,15 @@
     "dev-errors-reading": [
       {
         "label": "the error",
-        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"leyyo.core.provider.invalid-name\",\n  \"group\": \"developer\",\n  \"hasHint\": true,\n  \"hasFix\": true\n}"
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"leyyo.core.provider.invalid-name\",\n  \"group\": \"developer\",\n  \"hasHint\": true,\n  \"hasFix\": true,\n  \"address\": \"https://leyyo.dev/e-leyyo.core.provider.invalid-name/\"\n}"
+      },
+      {
+        "label": "an application key",
+        "code": "{\n  \"address\": null\n}"
       },
       {
         "label": "in the text log",
-        "code": "[\n  \" ERROR  velo.shop.Main  the start failed\",\n  \"  DeveloperError [leyyo.core.provider.invalid-name, developer]: Provider technology and name must be kebab-case: stdout, Shop_Log\",\n  \"    why:   Provider names are part of labels and lookups (provider.get(Class, name)); kebab-case keeps them one form everywhere.\",\n  \"    fix:   Give the setup a kebab-case name, e.g. XProvider.named('orders-admin'); a provider class passes a kebab-case technology to super(tech, name).\"\n]"
+        "code": "[\n  \" ERROR  velo.shop.Main  the start failed\",\n  \"  DeveloperError [leyyo.core.provider.invalid-name, developer]: Provider technology and name must be kebab-case: stdout, Shop_Log\",\n  \"    why:   Provider names are part of labels and lookups (provider.get(Class, name)); kebab-case keeps them one form everywhere.\",\n  \"    fix:   Give the setup a kebab-case name, e.g. XProvider.named('orders-admin'); a provider class passes a kebab-case technology to super(tech, name).\",\n  \"    docs:  https://leyyo.dev/e-leyyo.core.provider.invalid-name/\"\n]"
       }
     ],
     "dev-errors-answered": [

@@ -87,6 +87,14 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
     commands: ['npm test 2>&1 | grep -v -E "Start at|Duration"'],
   },
   {
+    id: 'gs-doctor',
+    title: 'Check the project',
+    intro: '',
+    cwd: 'my-api',
+    mayFail: true,
+    commands: ['npx leyyo doctor'],
+  },
+  {
     id: 'gs-dev',
     title: 'Run',
     intro: '',

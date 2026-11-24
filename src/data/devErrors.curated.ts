@@ -18,7 +18,7 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Reading a developer error',
     summary:
-      'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call.',
+      'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call. Every key of leyyo has its own page on this site, `https://leyyo.dev/e-<key>/`, with what happened, why, the fix and the tests that show it (`error.address`, or `DeveloperError.addressOf(key)`; a `DeveloperWarning` has it too). The text log prints it as a `docs:` line after `fix:`, the JSON log as the `address` field and `.TODO.md` as `See <address>`; it is never in the message or the params, so neither changes. A key of the application’s own (`velo.shop.unknown-unit`) has no page, and its `address` is `undefined`.',
     examples: [
       {
         id: 'dev-errors-reading',
@@ -35,13 +35,14 @@ try {
   StdoutWriterProvider.create('Shop_Log').attach();
 } catch (e) {
   const error = e as DeveloperError;
-  out('the error', { name: error.name, code: error.code, group: error.group, hasHint: 'hint' in error.params, hasFix: 'fix' in error.params });
+  out('the error', { name: error.name, code: error.code, group: error.group, hasHint: 'hint' in error.params, hasFix: 'fix' in error.params, address: error.address });
+  out('an application key', { address: DeveloperError.addressOf('velo.shop.unknown-unit') ?? null });
   logger.named('velo.shop.Main').error('the start failed', error);
 }
 const [record] = lines;
 out(
   'in the text log',
-  record === undefined ? [] : renderText(record).slice(13).split('\\n').filter((l) => !l.trimStart().startsWith('where:')).slice(0, 4),
+  record === undefined ? [] : renderText(record).slice(13).split('\\n').filter((l) => !l.trimStart().startsWith('where:')).slice(0, 5),
 );`,
       },
     ],
@@ -148,7 +149,7 @@ try {
     level: 'expert',
     label: 'The to-do file of a developer machine',
     summary:
-      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled.',
+      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled.',
     examples: [
       {
         id: 'dev-errors-todo',
@@ -337,7 +338,10 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
     key: 'leyyo.core.config.alias.differs',
     when: 'a config key and its alias both have a value, and they differ',
   },
-  { key: 'leyyo.core.security.none', when: 'nothing fills `permissionCheck` and `fieldGuard`' },
+  {
+    key: 'leyyo.core.security.none',
+    when: 'nothing fills `permissionCheck` and `fieldGuard`, once the first handler that is not `@Public` is compiled (also one compiled while running); an application whose handlers are all `@Public`, or that has none, gets no warning. A scheduler job or a queue worker counts as not open. Its fix offers a security provider, `@Public()` on the handler, or the key in `suppress` of `WarningSettings` with a reason',
+  },
   { key: 'leyyo.core.override.empty', when: 'an `@Overrider` writes no member of its target' },
   {
     key: 'leyyo.core.hub.signature.none',

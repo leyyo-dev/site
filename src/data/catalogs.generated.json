@@ -2213,6 +2213,106 @@
       ]
     },
     {
+      "name": "LegacyAuthenticationError",
+      "fqn": "leyyo.legacy.LegacyAuthenticationError",
+      "package": "@leyyo/legacy",
+      "parent": "BaseError",
+      "message": "Legacy system {{connection}} refused the credentials or the rights ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyConflictError",
+      "fqn": "leyyo.legacy.LegacyConflictError",
+      "package": "@leyyo/legacy",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} refused the operation: the item exists or is in use ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyNotFoundError",
+      "fqn": "leyyo.legacy.LegacyNotFoundError",
+      "package": "@leyyo/legacy",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} has no such item ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyQuotaError",
+      "fqn": "leyyo.legacy.LegacyQuotaError",
+      "package": "@leyyo/legacy",
+      "parent": "TooManyRequestsError",
+      "status": 429,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} refused the operation: a limit was reached ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyRequestError",
+      "fqn": "leyyo.legacy.LegacyRequestError",
+      "package": "@leyyo/legacy",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} refused the request ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacySystemError",
+      "fqn": "leyyo.legacy.LegacySystemError",
+      "package": "@leyyo/legacy",
+      "parent": "BaseError",
+      "message": "Legacy system {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyTimeoutError",
+      "fqn": "leyyo.legacy.LegacyTimeoutError",
+      "package": "@leyyo/legacy",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} did not finish the operation in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "LegacyUnavailableError",
+      "fqn": "leyyo.legacy.LegacyUnavailableError",
+      "package": "@leyyo/legacy",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "Legacy system {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
       "name": "LlmAuthenticationError",
       "fqn": "leyyo.llm.LlmAuthenticationError",
       "package": "@leyyo/llm",
@@ -10157,6 +10257,479 @@
       ]
     },
     {
+      "name": "LegacyFtpConfig",
+      "package": "@leyyo/legacy-ftp",
+      "prefix": "LEGACY_FTP",
+      "fields": [
+        {
+          "name": "host",
+          "env": "LEGACY_FTP_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "LEGACY_FTP_PORT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "LEGACY_FTP_USER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_FTP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "security",
+          "env": "LEGACY_FTP_SECURITY",
+          "type": "leyyo.legacy.ftp.LegacyFtpSecurity | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "root",
+          "env": "LEGACY_FTP_ROOT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_FTP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_FTP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "downloadIdleTimeoutMs",
+          "env": "LEGACY_FTP_DOWNLOAD_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LegacyImapConfig",
+      "package": "@leyyo/legacy-imap",
+      "prefix": "LEGACY_IMAP",
+      "fields": [
+        {
+          "name": "host",
+          "env": "LEGACY_IMAP_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "LEGACY_IMAP_PORT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "secure",
+          "env": "LEGACY_IMAP_SECURE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "LEGACY_IMAP_USER",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_IMAP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "accessToken",
+          "env": "LEGACY_IMAP_ACCESS_TOKEN",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_IMAP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_IMAP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "lockTimeoutMs",
+          "env": "LEGACY_IMAP_LOCK_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "downloadIdleTimeoutMs",
+          "env": "LEGACY_IMAP_DOWNLOAD_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LegacyLdapConfig",
+      "package": "@leyyo/legacy-ldap",
+      "prefix": "LEGACY_LDAP",
+      "fields": [
+        {
+          "name": "url",
+          "env": "LEGACY_LDAP_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "bindDn",
+          "env": "LEGACY_LDAP_BIND_DN",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_LDAP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseDn",
+          "env": "LEGACY_LDAP_BASE_DN",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "startTls",
+          "env": "LEGACY_LDAP_START_TLS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_LDAP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_LDAP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LegacySftpConfig",
+      "package": "@leyyo/legacy-sftp",
+      "prefix": "LEGACY_SFTP",
+      "fields": [
+        {
+          "name": "host",
+          "env": "LEGACY_SFTP_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "LEGACY_SFTP_PORT",
+          "type": "leyyo.core.Integer",
+          "initial": "22",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "LEGACY_SFTP_USER",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_SFTP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "privateKey",
+          "env": "LEGACY_SFTP_PRIVATE_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "passphrase",
+          "env": "LEGACY_SFTP_PASSPHRASE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "hostFingerprint",
+          "env": "LEGACY_SFTP_HOST_FINGERPRINT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isHostKeyUnchecked",
+          "env": "LEGACY_SFTP_IS_HOST_KEY_UNCHECKED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_SFTP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_SFTP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "keepaliveIntervalMs",
+          "env": "LEGACY_SFTP_KEEPALIVE_INTERVAL_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "keepaliveCountMax",
+          "env": "LEGACY_SFTP_KEEPALIVE_COUNT_MAX",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "root",
+          "env": "LEGACY_SFTP_ROOT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "downloadIdleTimeoutMs",
+          "env": "LEGACY_SFTP_DOWNLOAD_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LegacySoapConfig",
+      "package": "@leyyo/legacy-soap",
+      "prefix": "LEGACY_SOAP",
+      "fields": [
+        {
+          "name": "wsdlUrl",
+          "env": "LEGACY_SOAP_WSDL_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "endpoint",
+          "env": "LEGACY_SOAP_ENDPOINT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "security",
+          "env": "LEGACY_SOAP_SECURITY",
+          "type": "leyyo.legacy.soap.LegacySoapSecurity",
+          "initial": "'none'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "LEGACY_SOAP_USER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_SOAP_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "passwordType",
+          "env": "LEGACY_SOAP_PASSWORD_TYPE",
+          "type": "leyyo.legacy.soap.LegacySoapPasswordType",
+          "initial": "'text'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_SOAP_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_SOAP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "maxResponseBytes",
+          "env": "LEGACY_SOAP_MAX_RESPONSE_BYTES",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LegacySshConfig",
+      "package": "@leyyo/legacy-ssh",
+      "prefix": "LEGACY_SSH",
+      "fields": [
+        {
+          "name": "host",
+          "env": "LEGACY_SSH_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "LEGACY_SSH_PORT",
+          "type": "leyyo.core.Integer",
+          "initial": "22",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "LEGACY_SSH_USER",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "LEGACY_SSH_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "privateKey",
+          "env": "LEGACY_SSH_PRIVATE_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "passphrase",
+          "env": "LEGACY_SSH_PASSPHRASE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "hostFingerprint",
+          "env": "LEGACY_SSH_HOST_FINGERPRINT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isHostKeyUnchecked",
+          "env": "LEGACY_SSH_IS_HOST_KEY_UNCHECKED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "LEGACY_SSH_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LEGACY_SSH_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "keepaliveIntervalMs",
+          "env": "LEGACY_SSH_KEEPALIVE_INTERVAL_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "keepaliveCountMax",
+          "env": "LEGACY_SSH_KEEPALIVE_COUNT_MAX",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "LlmAnthropicConfig",
       "package": "@leyyo/llm-anthropic",
       "prefix": "LLM_ANTHROPIC",
@@ -14243,6 +14816,14 @@
           "env": "SECURITY_BASIC_HEADER",
           "type": "leyyo.core.PlainText",
           "initial": "'Authorization'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "realm",
+          "env": "SECURITY_BASIC_REALM",
+          "type": "leyyo.core.PlainText",
+          "initial": "'api'",
           "isOptional": false,
           "isSecret": false
         }
@@ -19011,6 +19592,56 @@
       "values": [
         "server",
         "app"
+      ]
+    },
+    {
+      "name": "LegacyFileType",
+      "fqn": "leyyo.legacy.LegacyFileType",
+      "package": "@leyyo/legacy",
+      "values": [
+        "file",
+        "directory",
+        "symlink",
+        "other"
+      ]
+    },
+    {
+      "name": "LegacyFtpSecurity",
+      "fqn": "leyyo.legacy.ftp.LegacyFtpSecurity",
+      "package": "@leyyo/legacy-ftp",
+      "values": [
+        "none",
+        "explicit",
+        "implicit"
+      ]
+    },
+    {
+      "name": "LegacyLdapScope",
+      "fqn": "leyyo.legacy.ldap.LegacyLdapScope",
+      "package": "@leyyo/legacy-ldap",
+      "values": [
+        "base",
+        "one",
+        "sub"
+      ]
+    },
+    {
+      "name": "LegacySoapPasswordType",
+      "fqn": "leyyo.legacy.soap.LegacySoapPasswordType",
+      "package": "@leyyo/legacy-soap",
+      "values": [
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "name": "LegacySoapSecurity",
+      "fqn": "leyyo.legacy.soap.LegacySoapSecurity",
+      "package": "@leyyo/legacy-soap",
+      "values": [
+        "none",
+        "basic",
+        "ws-security"
       ]
     },
     {

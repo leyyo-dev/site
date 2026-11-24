@@ -1,0 +1,148 @@
+{
+  "outputs": {
+    "templates-engine": [
+      {
+        "label": "render",
+        "code": "\"<h1>Rental r-1001</h1>\\n<p>b-17, 3 hours</p><p>Helmet &lt;size M&gt; &amp; lock</p>\""
+      },
+      {
+        "label": "renderSync gives the same",
+        "code": "true"
+      },
+      {
+        "label": "an e-mail body, escaped as HTML",
+        "code": "\"Hi Zofia &amp; Ali, bike b-21 is ready.\""
+      },
+      {
+        "label": "the same, with escape: none",
+        "code": "\"Hi Zofia & Ali, bike b-21 is ready.\""
+      },
+      {
+        "label": "renderText",
+        "code": "\"Hi &lt;Emma&gt;: <b>gold</b>\""
+      },
+      {
+        "label": "the engines",
+        "code": "[\n  {\n    \"name\": \"mustache\",\n    \"tech\": \"mustache\",\n    \"escape\": \"html\",\n    \"extension\": \".mustache\",\n    \"isCached\": true,\n    \"maxCached\": 1000\n  },\n  {\n    \"name\": \"plain\",\n    \"tech\": \"mustache\",\n    \"escape\": \"none\",\n    \"extension\": \".mustache\",\n    \"isCached\": true,\n    \"maxCached\": 1000\n  }\n]"
+      }
+    ],
+    "templates-helpers": [
+      {
+        "label": "en",
+        "code": "\"<h1>Receipt of r-1001</h1>\\n<p>Nov 24, 2026</p>\\n<p>Distance: 12,345.6 km</p>\\n<p>TRY 1,240.50</p>\\n<p>not-written</p>\\n<small>en · staging</small>\""
+      },
+      {
+        "label": "tr",
+        "code": "\"<h1>r-1001 fişi</h1>\\n<p>24 Kas 2026</p>\\n<p>Mesafe: 12.345,6 km</p>\\n<p>₺1.240,50</p>\\n<p>not-written</p>\\n<small>tr · staging</small>\""
+      }
+    ],
+    "templates-safety": [
+      {
+        "label": "the machinery of objects is empty",
+        "code": "\"[o-1001] [] [] []\""
+      },
+      {
+        "label": "a partial outside the folder",
+        "code": "{\n  \"error\": \"TemplateRenderError\",\n  \"message\": \"Template (leyyo.core.PlainText) of mustache could not be rendered\",\n  \"params\": {\n    \"engine\": \"mustache\",\n    \"template\": \"(leyyo.core.PlainText)\",\n    \"partial\": \"../../etc/passwd\",\n    \"$status\": 500\n  }\n}"
+      },
+      {
+        "label": "a partial nobody wrote",
+        "code": "{\n  \"error\": \"TemplateRenderError\",\n  \"message\": \"Template (leyyo.core.PlainText) of mustache could not be rendered\",\n  \"params\": {\n    \"engine\": \"mustache\",\n    \"template\": \"(leyyo.core.PlainText)\",\n    \"partial\": \"shop-footer\",\n    \"$status\": 500\n  }\n}"
+      },
+      {
+        "label": "a template name that is no name",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A template is named in kebab-case: ../secrets\",\n  \"params\": {\n    \"template\": \"../secrets\",\n    \"$code\": \"leyyo.template.invalid-name\"\n  }\n}"
+      }
+    ],
+    "templates-caches": [
+      {
+        "label": "the default limit",
+        "code": "1000"
+      },
+      {
+        "label": "rendered",
+        "code": "4"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.template.TemplateCacheStore\",\n  \"message\": \"the template cache is full; the oldest is evicted\",\n  \"fields\": {\n    \"engine\": \"messages\",\n    \"cache\": \"parsed\",\n    \"maxCached\": 2\n  }\n}"
+      }
+    ],
+    "templates-errors": [
+      {
+        "label": "a name in capitals",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A template is named in kebab-case: RentalReceipt\",\n  \"params\": {\n    \"template\": \"RentalReceipt\",\n    \"$code\": \"leyyo.template.invalid-name\"\n  }\n}"
+      },
+      {
+        "label": "a template nobody wrote",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"No template rental-receipt.mustache\",\n  \"params\": {\n    \"template\": \"rental-receipt\",\n    \"engine\": \"mustache\",\n    \"$code\": \"leyyo.template.not-found\"\n  }\n}"
+      },
+      {
+        "label": "an unclosed section",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Template (leyyo.core.PlainText) is not valid Mustache\",\n  \"params\": {\n    \"$code\": \"leyyo.template.invalid-template\",\n    \"template\": \"(leyyo.core.PlainText)\",\n    \"engine\": \"mustache\"\n  }\n}"
+      },
+      {
+        "label": "money without a currency",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"An amount is written with its currency code, such as TRY or USD, not ''\",\n  \"params\": {\n    \"currency\": \"\",\n    \"$code\": \"leyyo.template.invalid-currency\"\n  }\n}"
+      }
+    ],
+    "templates-sources": [
+      {
+        "label": "rendered",
+        "code": "\"<h1>Velo İstanbul</h1> Velo Kadıköy, +90 216 555 0100 [] {&quot;color&quot;:&quot;#0a7f5a&quot;}\""
+      },
+      {
+        "label": "keys",
+        "code": "[\n  \"shop\",\n  \"tenant\"\n]"
+      },
+      {
+        "label": "a key nobody registered",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"No template source brand\",\n  \"params\": {\n    \"key\": \"brand\",\n    \"known\": [\n      \"shop\",\n      \"tenant\"\n    ],\n    \"$code\": \"leyyo.template.unknown-source\"\n  }\n}"
+      },
+      {
+        "label": "a source after the first render",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The template source brand comes after a template has rendered\",\n  \"params\": {\n    \"key\": \"brand\",\n    \"$code\": \"leyyo.template.late-source\"\n  }\n}"
+      }
+    ],
+    "templates-testing": [
+      {
+        "label": "rendered",
+        "code": "[\n  {\n    \"template\": \"emails/rental-ready\",\n    \"data\": {\n      \"name\": \"Zofia\",\n      \"bike\": \"b-21\",\n      \"shop\": {\n        \"name\": \"Kadıköy\"\n      }\n    },\n    \"text\": \"Hi Zofia, bike b-21 waits at Kadıköy & co.\"\n  }\n]"
+      },
+      {
+        "label": "a section",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory engine has no sections or partials: (leyyo.core.PlainText)\",\n  \"params\": {\n    \"template\": \"(leyyo.core.PlainText)\",\n    \"$code\": \"leyyo.template.invalid-template\"\n  }\n}"
+      }
+    ],
+    "templates-extend": [
+      {
+        "label": "the built-in names",
+        "code": "[\n  \"t\",\n  \"text\",\n  \"date\",\n  \"ago\",\n  \"number\",\n  \"money\",\n  \"config\",\n  \"context\",\n  \"app\",\n  \"user\"\n]"
+      },
+      {
+        "label": "in a Mustache view",
+        "code": "[\n  \"t\",\n  \"date\",\n  \"ago\",\n  \"number\",\n  \"money\",\n  \"config\",\n  \"context\",\n  \"app\",\n  \"user\"\n]"
+      },
+      {
+        "label": "written alike",
+        "code": "[\n  \"b-17\",\n  \"3\",\n  \"{\\\"id\\\":\\\"b-17\\\"}\",\n  \"\"\n]"
+      },
+      {
+        "label": "rendered",
+        "code": "\"<span title=\\\"zofia nowak\\\">ZN</span>\""
+      },
+      {
+        "label": "hasRendered",
+        "code": "true"
+      },
+      {
+        "label": "a built-in name",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The template helper date exists; a helper is never replaced\",\n  \"params\": {\n    \"name\": \"date\",\n    \"known\": [\n      \"t\",\n      \"text\",\n      \"date\",\n      \"ago\",\n      \"number\",\n      \"money\",\n      \"config\",\n      \"context\",\n      \"app\",\n      \"user\",\n      \"initials\"\n    ],\n    \"$code\": \"leyyo.template.duplicate-helper\"\n  }\n}"
+      },
+      {
+        "label": "after the first render",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The template helper stars comes after a template has rendered\",\n  \"params\": {\n    \"name\": \"stars\",\n    \"$code\": \"leyyo.template.late-helper\"\n  }\n}"
+      }
+    ]
+  }
+}

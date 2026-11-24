@@ -1,0 +1,346 @@
+{
+  "outputs": {
+    "utilities-uuid": [
+      {
+        "label": "v7",
+        "code": "{\n  \"versions\": [\n    7,\n    7,\n    7\n  ],\n  \"sortedAsCreated\": true,\n  \"length\": 36\n}"
+      },
+      {
+        "label": "v4",
+        "code": "4"
+      },
+      {
+        "label": "isValid",
+        "code": "{\n  \"upperCase\": true,\n  \"nil\": true,\n  \"max\": true,\n  \"text\": false,\n  \"number\": false\n}"
+      },
+      {
+        "label": "versionOf a text",
+        "code": "\"undefined\""
+      },
+      {
+        "label": "nil and max",
+        "code": "{\n  \"nil\": \"00000000-0000-0000-0000-000000000000\",\n  \"max\": \"ffffffff-ffff-ffff-ffff-ffffffffffff\"\n}"
+      }
+    ],
+    "utilities-dates": [
+      {
+        "label": "a month after Jan 31",
+        "code": "\"2026-02-28T10:00:00.000Z\""
+      },
+      {
+        "label": "without an offset it is UTC",
+        "code": "\"2026-01-31T12:00:00.000Z\""
+      },
+      {
+        "label": "two days back",
+        "code": "\"2026-02-27T00:00:00.000Z\""
+      },
+      {
+        "label": "the week and the month of a Thursday",
+        "code": "{\n  \"weekStarts\": \"2026-05-11T00:00:00.000Z\",\n  \"monthEnds\": \"2026-05-31T23:59:59.999Z\"\n}"
+      },
+      {
+        "label": "its parts",
+        "code": "{\n  \"dayOfWeek\": 4,\n  \"week\": 20,\n  \"weekOfMonth\": 2,\n  \"monthOfQuarter\": 2,\n  \"dayOfYear\": 134\n}"
+      },
+      {
+        "label": "tomorrow at 00:00, from that Thursday",
+        "code": "\"2026-05-15T00:00:00.000Z\""
+      },
+      {
+        "label": "a pass bought on Apr 1, older than 30 days?",
+        "code": "true"
+      },
+      {
+        "label": "the lists",
+        "code": "{\n  \"units\": [\n    \"year\",\n    \"quarter\",\n    \"month\",\n    \"week\",\n    \"day\",\n    \"hour\",\n    \"minute\",\n    \"second\",\n    \"millisecond\"\n  ],\n  \"parts\": 13,\n  \"edges\": [\n    \"start\",\n    \"end\"\n  ]\n}"
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.date.invalid-amount\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.date.invalid-date\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.date.out-of-range\""
+      }
+    ],
+    "utilities-collections": [
+      {
+        "label": "unique",
+        "code": "[\n  {\n    \"id\": \"b-17\"\n  },\n  {\n    \"id\": \"b-03\"\n  },\n  {\n    \"id\": \"b-42\"\n  }\n]"
+      },
+      {
+        "label": "isDuplicated",
+        "code": "true"
+      },
+      {
+        "label": "free",
+        "code": "[\n  {\n    \"id\": \"b-17\"\n  },\n  {\n    \"id\": \"b-03\"\n  }\n]"
+      },
+      {
+        "label": "union",
+        "code": "[\n  1,\n  2,\n  3,\n  4\n]"
+      },
+      {
+        "label": "includesAny / includesEvery",
+        "code": "{\n  \"any\": true,\n  \"every\": false\n}"
+      },
+      {
+        "label": "orderByKeys",
+        "code": "[\n  \"b-17\",\n  \"b-03\",\n  \"b-42\"\n]"
+      },
+      {
+        "label": "toMap",
+        "code": "[\n  \"b-42\",\n  \"b-03\",\n  \"b-17\"\n]"
+      },
+      {
+        "label": "sort, naturally",
+        "code": "[\n  \"1\",\n  \"2\",\n  \"10\",\n  \"B\",\n  \"a\",\n  \"b\",\n  \"NaN\",\n  \"undefined\"\n]"
+      },
+      {
+        "label": "sort, Turkish",
+        "code": "[\n  \"Can\",\n  \"Çağla\",\n  \"Oya\",\n  \"Ömer\",\n  \"Zeynep\"\n]"
+      },
+      {
+        "label": "get",
+        "code": "{\n  \"chain\": \"chain\",\n  \"missing\": \"undefined\"\n}"
+      },
+      {
+        "label": "sortKeys",
+        "code": "{\n  \"bike\": {\n    \"battery\": 80,\n    \"id\": \"b-17\"\n  },\n  \"station\": \"kadikoy\"\n}"
+      },
+      {
+        "label": "shuffle keeps the items",
+        "code": "[\n  1,\n  2,\n  3\n]"
+      },
+      {
+        "label": "the input stays",
+        "code": "4"
+      }
+    ],
+    "utilities-item-keys": [
+      {
+        "label": "unique",
+        "code": "[\n  \"VX-1\",\n  \"VX-2\"\n]"
+      },
+      {
+        "label": "sort",
+        "code": "[\n  \"City\",\n  \"Trail\",\n  \"Trail\"\n]"
+      },
+      {
+        "label": "isEqual by the key",
+        "code": "true"
+      },
+      {
+        "label": "a subclass inherits the key",
+        "code": "1"
+      },
+      {
+        "label": "isEqual",
+        "code": "{\n  \"fieldByField\": true,\n  \"byReference\": false,\n  \"bigint\": true,\n  \"compare\": true\n}"
+      },
+      {
+        "label": "deepKey",
+        "code": "[\n  {\n    \"a\": 1,\n    \"b\": [\n      1\n    ]\n  },\n  {\n    \"a\": 2\n  }\n]"
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.collection.invalid-item-key\""
+      }
+    ],
+    "utilities-builder": [
+      {
+        "label": "an interface",
+        "code": "{\n  \"city\": \"Istanbul\",\n  \"name\": \"Emma\"\n}"
+      },
+      {
+        "label": "a class",
+        "code": "{\n  \"isRental\": true,\n  \"bikeId\": \"b-17\",\n  \"hours\": 3,\n  \"status\": \"paid\",\n  \"set\": [\n    \"bikeId\",\n    \"hours\"\n  ],\n  \"isCallbackCalled\": true\n}"
+      },
+      {
+        "label": "retrieve",
+        "code": "{\n  \"name\": \"Kerem\",\n  \"city\": \"Izmir\"\n}"
+      },
+      {
+        "label": "from pairs",
+        "code": "{\n  \"name\": \"Lena\"\n}"
+      },
+      {
+        "label": "JSON.stringify of a chain calls no setter",
+        "code": "\"{}\""
+      },
+      {
+        "label": "after $finalize",
+        "code": "\"leyyo.util.builder.finalized\""
+      }
+    ],
+    "utilities-either": [
+      {
+        "label": "found",
+        "code": "{\n  \"status\": \"first\",\n  \"isFirst\": true,\n  \"first\": {\n    \"id\": \"b-17\"\n  },\n  \"second\": \"undefined\"\n}"
+      },
+      {
+        "label": "missing",
+        "code": "{\n  \"status\": \"second\",\n  \"isSecond\": true,\n  \"error\": \"NotFoundError\"\n}"
+      },
+      {
+        "label": "fold",
+        "code": "{\n  \"found\": {\n    \"status\": \"first\",\n    \"first\": {\n      \"id\": \"b-17\"\n    }\n  },\n  \"missing\": [\n    \"status\",\n    \"second\"\n  ]\n}"
+      }
+    ],
+    "utilities-html": [
+      {
+        "label": "hasTags",
+        "code": "{\n  \"review\": true,\n  \"comparison\": false,\n  \"comment\": false\n}"
+      },
+      {
+        "label": "strip",
+        "code": "\"Great bike &amp; route\""
+      },
+      {
+        "label": "strip, b allowed",
+        "code": "\"Great <b>bike</b> &amp; route\""
+      },
+      {
+        "label": "strip, a with href",
+        "code": "\"<a href=\\\"https://velo.example\\\">map</a>\""
+      },
+      {
+        "label": "escaped",
+        "code": "\"Tom &amp; Jerry &lt;3 \\\"fast\\\" bikes\""
+      }
+    ],
+    "utilities-cloak": [
+      {
+        "label": "encode and decode",
+        "code": "{\n  \"masked\": \"9CfSe8PdAr\",\n  \"decoded\": 567,\n  \"big\": \"567\"\n}"
+      },
+      {
+        "label": "a text it did not write",
+        "code": "{\n  \"typo\": \"undefined\",\n  \"padded\": \"undefined\"\n}"
+      },
+      {
+        "label": "answered like a missing record",
+        "code": "\"NotFoundError\""
+      },
+      {
+        "label": "uuid kind",
+        "code": "{\n  \"zero\": \"00000000-0000-0000-0000-000000000000\",\n  \"roundTrip\": 99\n}"
+      },
+      {
+        "label": "random base62",
+        "code": "{\n  \"length\": 62,\n  \"distinct\": 62\n}"
+      },
+      {
+        "label": "a codec shows",
+        "code": "\"{\\\"kind\\\":\\\"base62\\\",\\\"base\\\":62,\\\"minLength\\\":10}\""
+      },
+      {
+        "label": "the kinds",
+        "code": "[\n  \"integer\",\n  \"hex\",\n  \"letter\",\n  \"lower\",\n  \"upper\",\n  \"base36\",\n  \"base62\",\n  \"uuid\",\n  \"custom\"\n]"
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.cloak.pattern-length\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.cloak.duplicate-chars\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.cloak.invalid-id\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.cloak.custom-length\""
+      }
+    ],
+    "utilities-enveloper": [
+      {
+        "label": "swallow",
+        "code": "1"
+      },
+      {
+        "label": "handle",
+        "code": "4"
+      },
+      {
+        "label": "ignore",
+        "code": "\"undefined\""
+      },
+      {
+        "label": "swallowAsync",
+        "code": "\"later\""
+      },
+      {
+        "label": "propagate NotFoundError",
+        "code": "\"none\""
+      },
+      {
+        "label": "propagate ConflictError",
+        "code": "{\n  \"thrown\": \"ConflictError\"\n}"
+      },
+      {
+        "label": "propagate TypeError",
+        "code": "{\n  \"thrown\": \"ServiceUnavailableError\"\n}"
+      },
+      {
+        "label": "either",
+        "code": "{\n  \"parsed\": {\n    \"bikeId\": \"b-17\"\n  },\n  \"broken\": \"second\",\n  \"isBaseError\": true\n}"
+      },
+      {
+        "label": "the shared one keeps its settings",
+        "code": "{\n  \"log\": true,\n  \"ignored\": 0\n}"
+      },
+      {
+        "label": "either with a promise",
+        "code": "\"leyyo.util.enveloper.async-callback\""
+      }
+    ],
+    "utilities-remote": [
+      {
+        "label": "the definition",
+        "code": "{\n  \"fqn\": \"velo.stock.StockService\",\n  \"isClass\": true,\n  \"remote\": \"stock-service\",\n  \"timeoutMs\": 3000,\n  \"retry\": {\n    \"times\": 2,\n    \"delayMs\": 200\n  },\n  \"circuit\": {\n    \"failureRate\": 0.5,\n    \"openMs\": 10000\n  },\n  \"reads\": 0\n}"
+      },
+      {
+        "label": "baseUrlOf",
+        "code": "{\n  \"url\": \"http://stock-service:8040/stock-service\",\n  \"reads\": 1\n}"
+      },
+      {
+        "label": "find",
+        "code": "\"undefined\""
+      },
+      {
+        "label": "get",
+        "code": "\"leyyo.util.remote.not-a-service\""
+      },
+      {
+        "label": "remote: Stock_Service",
+        "code": "\"leyyo.util.remote.invalid-options\""
+      },
+      {
+        "label": "timeoutMs: 0",
+        "code": "\"leyyo.util.remote.invalid-options\""
+      },
+      {
+        "label": "retry: { times: -1 }",
+        "code": "\"leyyo.util.retry.invalid-options\""
+      },
+      {
+        "label": "circuit: { failureRate: 2 }",
+        "code": "\"leyyo.util.circuit.invalid-options\""
+      }
+    ],
+    "utilities-redis": [
+      {
+        "label": "classOf",
+        "code": "{\n  \"WRONGPASS\": \"StoreAuthenticationError\",\n  \"OOM, no quota class\": \"undefined\",\n  \"WRONGTYPE\": \"StoreQueryError\",\n  \"a transaction\": \"StoreAuthenticationError\",\n  \"a command timeout\": \"StoreTimeoutError\",\n  \"a closed client\": \"StoreUnavailableError\",\n  \"ECONNREFUSED\": \"StoreUnavailableError\",\n  \"a plain error\": \"undefined\",\n  \"not an error\": \"undefined\"\n}"
+      }
+    ]
+  }
+}

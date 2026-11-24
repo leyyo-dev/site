@@ -1,0 +1,246 @@
+---
+/**
+ * The templates page (`/templates/`), in four parts: what it is (the packages, the helpers, the
+ * setup, the errors), getting started (an engine and its templates, the helpers in the caller's
+ * language, data checked when the code compiles), in production (what a template cannot reach,
+ * caches, errors, custom sources, tests, the preview command) and extending (a helper, an engine).
+ * The examples are in `src/data/templates.curated.ts`; their outputs are in
+ * `src/data/templates.generated.json`; the error class comes from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/templates.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  TEMPLATES_DEV_ERRORS,
+  TEMPLATES_HELPERS,
+  TEMPLATES_PACKAGES,
+  TEMPLATES_SECTIONS,
+} from '../data/templates.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/template');
+if (errors.length === 0)
+  throw new TypeError('templates: no error of @leyyo/template in the catalog');
+const escapes = catalogs.literals.find((l) => l.fqn === 'leyyo.template.TemplateEscape');
+if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not in the catalog');
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Templates',
+    description: `How a ${line.label} service renders pages, e-mail bodies, messages and generated files from templates: engines as providers, templates as files of the assets, texts, dates and money in the caller's language, data checked when the code compiles, templates that cannot run code, caches with a limit, custom sources, a memory engine for tests and a preview command.`,
+  }}
+  headings={partHeadings(TEMPLATES_SECTIONS)}
+>
+  <p>
+    The examples write their templates and texts into a folder and make it the application’s assets,
+    as <code>dist/assets</code> is in a service. The outputs come from running each example against
+    the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={TEMPLATES_SECTIONS} outputs={outputs} page="templates">
+    <p>
+      <code>@leyyo/template</code> is the template area: a thin core with the engines as{' '}
+      <a href="/providers/">providers</a>. Every engine finds its templates the same way, escapes
+      HTML by default, and gives the same helpers in its own syntax: texts of the{' '}
+      <a href="/texts/">language files</a> in the caller’s language, dates, numbers and money in the
+      caller’s locale, values of the config, the <a href="/call-context/">call context</a> and the
+      application. A template reads only its data and these helpers, never globals of the engine or
+      of the process. The engine today is Mustache: logic-less, the format of the texts themselves.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {TEMPLATES_PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-setup">The setup</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              Option of <code>.template(...)</code>
+            </th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>escape</code>
+            </td>
+            <td>
+              how values are written:{' '}
+              {escapes.values.map((v, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <code>{v}</code>
+                </>
+              ))}
+              ; <code>html</code> by default
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>extension</code>
+            </td>
+            <td>
+              the extension of the template files, with its dot; the engine’s own (
+              <code>.mustache</code>) by default
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>isCached</code>
+            </td>
+            <td>
+              whether compiled templates and partials are kept until <code>clear()</code>; true by
+              default
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>maxCached</code>
+            </td>
+            <td>
+              the entries each cache keeps at most; <code>TEMPLATE_MAX_CACHED</code> (1000) by
+              default
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>TemplateMustache.create().template({'{ ... }'}).attach()</code> in <code>main.ts</code>;{' '}
+      <code>TemplateMustache.named('plain')</code> for a second engine. An engine has{' '}
+      <code>render(name, data)</code>, <code>renderSync(name, data)</code>,{' '}
+      <code>renderText(source, data)</code>, <code>clear()</code>, <code>name</code>,{' '}
+      <code>tech</code>, <code>escape</code>, <code>extension</code>, <code>isCached</code>,{' '}
+      <code>maxCached</code> and <code>native</code> (the <code>mustache</code> library). The
+      template area reads no environment variable.
+    </p>
+
+    <p class="ly-small">
+      The names a library or a test uses: <code>TemplateOptions</code> (what{' '}
+      <code>.template(...)</code> takes), <code>TemplateSetupOptions</code>,{' '}
+      <code>TemplateEscape</code> and <code>TemplateEscapeItems</code>, <code>TemplateData</code>,{' '}
+      <code>TemplateDataMap</code>, <code>CompiledTemplate</code>, <code>TemplateCacheStore</code>,{' '}
+      <code>TemplateHelpers</code> (the type of <code>templateHelpers</code>) and{' '}
+      <code>TemplateHelper</code> (an added helper); <code>TemplateMustacheSetup</code>,{' '}
+      <code>TemplateMustacheOptions</code> and <code>Mustache</code> of{' '}
+      <code>@leyyo/template-mustache</code>; <code>TemplateSources</code> and{' '}
+      <code>TemplateSource</code> (an object or a function of the field) of{' '}
+      <code>@leyyo/template-sources</code>; <code>TemplateCli</code>,{' '}
+      <code>TemplateCliRequest</code>, <code>TemplateCliLoader</code> and{' '}
+      <code>TemplateEngineClass</code> of the CLI entry; <code>TemplateMemorySetup</code>,{' '}
+      <code>TemplateMemoryOptions</code> and <code>RenderedTemplate</code> of the tests.
+    </p>
+
+    <h3 id="the-helpers">The helpers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>In Mustache</th>
+            <th>Writes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TEMPLATES_HELPERS.map((h) => (
+            <tr>
+              <td>
+                <code>{h.helper}</code>
+              </td>
+              <td>{inline(h.writes).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The values inside a helper section reach the helper as they are; its answer is escaped once,
+      like a value.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-developer-errors">Developer error keys</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {TEMPLATES_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Mustache, Handlebars, EJS and Eta are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -77,6 +77,13 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
   <Code code={file('gs-create', 'test/hello.test.ts')} lang="ts" title="test/hello.test.ts" />
   <Code code={shell('npm test', run('gs-test'))} lang="bash" />
+  <p>
+    <code>leyyo doctor</code> checks what a project needs and is easy to forget: the
+    <code>.gitignore</code> (<code>node_modules/</code>, <code>dist/</code>, <code>.env</code>), the
+    lock file, <code>.nvmrc</code> and an up-to-date <code>types.json</code>; <code>--fix</code>
+    mends what it can (<a href="/cli-doctor/">leyyo doctor</a>):
+  </p>
+  <Code code={shell('npx leyyo doctor', run('gs-doctor'))} lang="bash" />
 
   <h2 id="run">Run it</h2>
   <p>
@@ -85,10 +92,11 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
   <Code code={shell('npm run dev', file('gs-dev', 'dev.log'))} lang="bash" />
   <p>
-    The warning is the platform telling you that no security provider is attached yet: fine while
-    every route is <code>@Public()</code>, and it names the line to add when you need tokens and
-    permissions (<a href="/iam/#provider">the security provider</a>). Developer errors and warnings
-    carry a hint and a fix like this one.
+    The start is quiet: every route is <code>@Public()</code>, so nothing needs a security layer
+    yet. The first route that is not <code>@Public()</code> makes the platform warn that no security
+    provider is attached, naming the line to add (<a href="/iam/#provider">the security provider</a>
+    ). Developer errors and warnings carry a hint, a fix and the address of their page on this site
+    (<a href="/developer-errors/#reading">reading a developer error</a>).
   </p>
   <p>In another terminal:</p>
   <Code code={shell('curl -i http://localhost:3000/hello', run('gs-dev'))} lang="bash" />

@@ -1,0 +1,429 @@
+---
+/**
+ * The WebSocket page (`/websocket/`): `@leyyo/websocket` and the workspaces of leyyo/websocket-mono,
+ * in four parts: what it is (the packages, the setup, the options, the environment keys, the wire,
+ * the close codes, the members, the errors), getting started (handlers, connections and rooms,
+ * Socket.IO), in production (authentication, the relay across pods, limits, contexts, shutdown,
+ * health and metrics) and extending (a provider of your own, tests). The examples are in
+ * `src/data/websocket.curated.ts`; their outputs are in `src/data/websocket.generated.json`; the
+ * keys and the errors come from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/websocket.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  WEBSOCKET_SECTIONS,
+  WS_DEV_ERRORS,
+  WS_MEMBERS,
+  WS_OPTIONS,
+} from '../data/websocket.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of websocket-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/websocket',
+    what: 'the `ws` area (`WsProvider`, `WsSetup`), `@WsController`, `@OnMessage`, `@OnConnect`, `@OnAuthenticate`, `@OnDisconnect`, `WS_CONNECTION`, `wsServer`, `WsServerHost`, `wsCall`, `wsMetrics`, `WsConfig`',
+  },
+  {
+    pkg: '@leyyo/websocket/testing',
+    what: 'the shared suites of the providers, `wsSuite` and `wsAuthSuite` (Vitest)',
+  },
+  {
+    pkg: '@leyyo/websocket-ws',
+    what: '`WsLibProvider` and `WsLibSetup` (`.wsLib(...)`) on the ws library: JSON text frames; re-exports `WebSocket` and `WebSocketServer`',
+  },
+  {
+    pkg: '@leyyo/websocket-socketio',
+    what: '`SocketIoProvider` and `SocketIoSetup` (`.socketIo(...)`) on Socket.IO, websocket transport only; re-exports `Server` and `Socket`',
+  },
+  {
+    pkg: '@leyyo/websocket-pubsub',
+    what: '`pubsubRelay()` (`PubsubRelay`): broadcasts and room messages to every pod over `@leyyo/pubsub`, signed; `WsRelayConfig`',
+  },
+];
+
+/** How a message looks on each provider. */
+const WIRE = [
+  {
+    what: 'a message',
+    ws: '`{ "type": "bikes.one", "id": "7", "data": { ... } }`',
+    io: 'an event: the name is the type, the first argument the data',
+  },
+  {
+    what: 'its answer',
+    ws: '`{ "type": "bikes.one", "replyTo": "7", "data": ..., "language"? }`, only when `id` was given',
+    io: 'the acknowledgement: `{ data, language? }`',
+  },
+  {
+    what: 'an error',
+    ws: '`{ "type": "error", "replyTo"?: "7", "data": { name, message, params } }`',
+    io: 'the acknowledgement `{ error: { name, message, params }, language? }`; an `error` event without one',
+  },
+  {
+    what: 'sent unasked',
+    ws: '`{ "type": "prices.price-changed", "data": { ... } }`',
+    io: 'an event of that name',
+  },
+  {
+    what: 'sign-in',
+    ws: '`{ "type": "auth", "id": "1", "data": { "authorization": "Bearer ..." } }`, answered `true`',
+    io: 'an `auth` event with an acknowledgement',
+  },
+  {
+    what: 'close codes',
+    ws: 'yes',
+    io: 'no: the client only sees that the connection closed',
+  },
+];
+
+/** The close codes the server uses. */
+const CLOSE_CODES = [
+  { code: '1001', when: 'the server drains (a deploy, a scale-down)' },
+  {
+    code: '1008',
+    when: 'a failing `@OnConnect`, more than `maxMessagesInFlight` messages, `authentication timeout`, `credentials expired`',
+  },
+  { code: '1009', when: 'a message over `maxPayloadBytes`' },
+  { code: '1011', when: 'the library reported an error on the socket' },
+  { code: '1013', when: 'more than `maxBufferedBytes` waiting to go out' },
+];
+
+const keys = catalogs.configs
+  .filter((c) => c.package.startsWith('@leyyo/websocket'))
+  .flatMap((c) =>
+    c.fields.map((f) => ({
+      env: f.env,
+      initial:
+        'initial' in f && typeof f.initial === 'string' ? f.initial.replace(/_/g, '') : undefined,
+      isSecret: f.isSecret,
+      section: c.name,
+    })),
+  );
+if (keys.length === 0) throw new TypeError('websocket keys: WsConfig is not in the catalog');
+const KEY_TEXT: Record<string, string> = {
+  WS_AUTH_TIMEOUT_MS:
+    'a connection that has not authenticated within it is closed (1008); `0` waits without end; `authTimeoutMs` of `.ws(...)` wins',
+  WS_IS_AUTH_REQUIRED:
+    'refuses every message but `auth` and `ping` until the connection authenticated; `isAuthRequired` of `.ws(...)` wins',
+  WS_RELAY_KEY:
+    'the signing key of the pods of the service, at least 32 bytes; without it a relay does not start',
+  WS_RELAY_PREVIOUS_KEY: 'the key before it, still accepted while a rotation runs',
+  WS_RELAY_IS_UNSIGNED_ALLOWED:
+    '`true` lets a relay start without a key, unsigned, with a developer warning; `isUnsignedAllowed` of `pubsubRelay` wins',
+};
+const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/websocket'));
+const providers = catalogs.areas.find((a) => a.area === 'ws')?.providers ?? [];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'WebSocket',
+    description: `The WebSocket server of ${line.label}: message handlers compiled like HTTP routes, on the port of the HTTP server, on ws or Socket.IO with the same code; connections and rooms, sign-in with the first message, a signed relay that carries broadcasts across pods, limits a client cannot break, contexts and correlation, a drain on shutdown, health, metrics and a provider of your own.`,
+  }}
+  headings={partHeadings(WEBSOCKET_SECTIONS)}
+>
+  <p>
+    The examples run as they are shown, against the published packages: a real server of{' '}
+    <code>@leyyo/server-node</code> on a port the system picks, the ws provider and the ws library’s
+    own client, the memory pub/sub of <code>@leyyo/pubsub/testing</code> for the relay. The outputs
+    come from running each example with <code>npm run examples:generate</code>; ports and the ids
+    the server made are left out of them. The Socket.IO examples are code only, since its client is
+    not a dependency of the packages.
+  </p>
+
+  <PartedSections sections={WEBSOCKET_SECTIONS} outputs={outputs} page="websocket">
+    <p>
+      <code>@leyyo/websocket</code> serves WebSocket messages with the same machinery as HTTP
+      routes: a controller class, one handler per message type, <code>@Input</code> and{' '}
+      <code>@Output</code>, the middleware of the application, errors named by their class.
+      Connections come in on the port of the <a href="/http-server/">HTTP server</a>, through the
+      upgrade, so a service keeps one port, one ingress rule and one TLS setup, and changing the
+      HTTP provider does not touch the socket code. The library is a{' '}
+      <a href="/providers/">provider</a> of the <code>ws</code> area: plain WebSocket frames with
+      the ws library, or Socket.IO; the handlers, rooms, limits and errors are Leyyo’s and the same
+      on both. A relay over <a href="/pubsub/">pub/sub</a> carries broadcasts and room messages to
+      every pod, signed. The server joins the <a href="/lifecycle/">lifecycle</a>: it mounts when
+      the application is ready and drains its sockets when it stops.
+    </p>
+
+    <h3 id="install">Install</h3>
+    <pre><code>npm install @leyyo/core @leyyo/server @leyyo/server-node @leyyo/websocket @leyyo/websocket-ws
+npm install @leyyo/websocket-socketio                                  # Socket.IO instead of ws
+npm install @leyyo/pubsub @leyyo/pubsub-redis @leyyo/websocket-pubsub  # rooms across pods</code></pre>
+    <p class="ly-small">
+      Any HTTP provider that can upgrade works: node, express or fastify. The providers re-export
+      their library, so an application never installs ws or Socket.IO itself. Each package registers
+      itself with <code>packageGuard</code>, so a second copy in the process fails at its import.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>What it adds</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The providers of the area:
+      {providers.map((p, i) => (
+        <>
+          {i > 0 && ', '}
+          <code>{p.name}</code> of <code>{p.package}</code> (<code>native</code>:{' '}
+          <code>{p.native}</code>)
+        </>
+      ))}
+      .
+    </p>
+
+    <h3 id="setup">Attaching it</h3>
+    <pre><code>{`// main.ts
+NodeHttpProvider.create().http({ port: 8040, contextPath: 'rentals' }).attach();
+WsLibProvider.create().wsLib({ perMessageDeflate: false }).ws({ path: '/ws' }).attach();
+// or: SocketIoProvider.create().socketIo({ pingTimeout: 20_000 }).ws({ path: '/ws' }).attach();
+await lifecycle.start(); // the socket is at /rentals/ws`}</code></pre>
+    <p class="ly-small">
+      <code>WsServerHost</code> and <code>HttpServerHost</code> join the application when their
+      packages are imported; an application that lists its own <code>classes</code> lists both, with
+      its controllers.
+    </p>
+
+    <h3 id="the-options">
+      The options of <code>.ws(...)</code>
+    </h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WS_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.name}</code>
+              </td>
+              <td>{inline(o.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(o.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="environment-keys">The environment keys</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+                <br />
+                <span class="ly-small">
+                  {k.section}
+                  {k.isSecret && ', secret'}
+                </span>
+              </td>
+              <td>{k.initial === undefined ? 'none' : <code>{k.initial}</code>}</td>
+              <td>
+                {inline(KEY_TEXT[k.env] ?? '').map((x) =>
+                  x.isCode ? <code>{x.text}</code> : x.text,
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-wire">On the wire</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>
+              <code>WsLibProvider</code>
+            </th>
+            <th>
+              <code>SocketIoProvider</code>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {WIRE.map((w) => (
+            <tr>
+              <td>{w.what}</td>
+              <td>{inline(w.ws).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(w.io).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="close-codes">Close codes</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {CLOSE_CODES.map((c) => (
+            <tr>
+              <td>
+                <code>{c.code}</code>
+              </td>
+              <td>{inline(c.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">
+      The members of <code>wsServer</code>
+    </h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {WS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="ly-small">
+      <li>
+        Handlers: <code>WsConnection</code> (the type of <code>WS_CONNECTION</code>),{' '}
+        <code>WsHandshake</code>, <code>wsCall</code> with <code>WsCallFields</code> (
+        <code>path</code>, <code>connectionId</code>, <code>event</code>).
+      </li>
+      <li>
+        The setup: <code>WsOptions</code>, <code>WsSetupOptions</code>, <code>WsLibOptions</code>{' '}
+        and
+        <code>WsLibSetupOptions</code>, <code>SocketIoOptions</code> and{' '}
+        <code>SocketIoSetupOptions</code>, <code>PubsubRelayOptions</code>; <code>WsServer</code>{' '}
+        (the type of <code>wsServer</code>).
+      </li>
+      <li>
+        Extending: <code>WsProvider</code>, <code>WsSetup</code>, <code>WsSessions</code>,{' '}
+        <code>WsSession</code>, <code>WsSocket</code>, <code>WsInbound</code>, <code>WsAnswer</code>
+        , <code>handshakeOf</code>, <code>WsRelay</code>, <code>WsRelayMessage</code>;{' '}
+        <code>wsMetrics</code> (<code>WsMetrics</code>: <code>opened</code>, <code>closed</code>,{' '}
+        <code>handled</code>, with <code>WsMessageResult</code> <code>ok</code> or{' '}
+        <code>error</code>); the suites’ <code>SuiteClient</code> and <code>SuiteConnect</code>.
+      </li>
+    </ul>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+                <br />
+                <span class="ly-small">{e.package}</span>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      An error goes to the client by the FQN of its class (
+      <code>leyyo.websocket.MessageNotFoundError</code>), with its message and params, never a code;
+      the errors of the handlers (<code>NotFoundError</code>, <code>ValidationError</code>, your
+      own) go the same way. None of these closes the connection.
+    </p>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {WS_DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code>, a mistake of the code or its setup: those marked “at
+      mount” fail when the application gets ready, the relay’s key at its start, the rest where the
+      code is written. An unsigned relay starts with the developer warning{' '}
+      <code>leyyo.websocket.pubsub.relay.unsigned</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, ws, Socket.IO and Redis are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

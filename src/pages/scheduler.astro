@@ -1,0 +1,609 @@
+---
+/**
+ * The scheduler page (`/scheduler/`): `@leyyo/scheduler` and the workspaces of leyyo/scheduler-mono,
+ * in four parts: what it is (the packages, the environment keys, the options of a job and of the
+ * setup, the members of `scheduler`, the statuses, the errors), getting started (a job and its
+ * run, the timing providers, errors and progress, the remote control in code), in production (the
+ * stores, limits, at least once and missed times, commands from outside, hooks, Kubernetes
+ * CronJobs, settings and metrics) and extending (a timing provider, a store and an extension of
+ * your own). The examples are in `src/data/scheduler.curated.ts`; their outputs are in
+ * `src/data/scheduler.generated.json`; the keys, the literals and the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/scheduler.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  SCHEDULER_JOB_OPTIONS,
+  SCHEDULER_MEMBERS,
+  SCHEDULER_SECTIONS,
+  SCHEDULER_SETUP_OPTIONS,
+} from '../data/scheduler.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of scheduler-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/scheduler',
+    what: '`@Scheduler`, `BaseScheduler`, the engine `scheduler`, `SchedulerHost`, the store, hook, extension and command contracts, the memory store, `SchedulerConfig`, `schedulerMetrics`, `cronCall`',
+  },
+  {
+    pkg: '@leyyo/scheduler/testing',
+    what: '`schedulerTesting.run(Job)` and `reset()`, `ManualSchedulerProvider` (a provider a test drives with `tick`), the shared suites `schedulerSuite` and `schedulerStoreSuite`',
+  },
+  {
+    pkg: '@leyyo/scheduler-croner',
+    what: '`CronerProvider`: timing in the process by croner (re-exported with `Cron`, `CronOptions`); 5 or 6 fields',
+  },
+  {
+    pkg: '@leyyo/scheduler-node-cron',
+    what: '`NodeCronProvider`: timing in the process by node-cron (re-exported as `nodeCron`); 5 or 6 fields, `lastDue` up to 31 days back',
+  },
+  {
+    pkg: '@leyyo/scheduler-k8s',
+    what: '`K8sCronJobProvider`: Kubernetes times the jobs; the one job mode `runJobTask` (`scheduler.run-job`), `RunFailedError`',
+  },
+  {
+    pkg: '@leyyo/scheduler-sql',
+    what: '`sqlSchedulerStore(ref, options)`: the store on a connection of `@leyyo/sql`, PostgreSQL and SQLite',
+  },
+  {
+    pkg: '@leyyo/scheduler-document',
+    what: '`documentSchedulerStore(ref, options)`: the store on a store of `@leyyo/document` (Couchbase, MongoDB, ...)',
+  },
+  {
+    pkg: '@leyyo/scheduler-broker',
+    what: '`brokerSchedulerCommands(ref)`: the command topics (`SCHEDULER_TOPICS`) on a broker of `@leyyo/broker`',
+  },
+  {
+    pkg: '@leyyo/scheduler-http',
+    what: '`httpSchedulerApi({ authorize })`: the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` and their event stream',
+  },
+];
+
+/** What each plug adds, and what is missing without it. */
+const PLUGS = [
+  {
+    plugged: 'nothing',
+    adds: 'the jobs run on their patterns in the process; the history and the controls are in memory',
+    without: '',
+  },
+  {
+    plugged: 'a store',
+    adds: 'one run per scheduled time across pods, a shared and durable history, durable controls, at least once and missed times',
+    without: 'every pod runs every job; history and controls in the pod only, lost on restart',
+  },
+  {
+    plugged: 'a broker or a hook transport',
+    adds: 'commands to every pod; the events of every run to a central server',
+    without: 'control only in code or over HTTP',
+  },
+  {
+    plugged: 'HTTP',
+    adds: 'the endpoints of the remote control and a live stream of the runs',
+    without: 'control only in code or from a broker',
+  },
+];
+
+/** The developer errors of the setup, by key. */
+const DEV_ERRORS = [
+  {
+    key: 'invalid-job',
+    when: '`@Scheduler` with a bad `timeoutMs`, `onError`, `delivery` or `misfirePolicy`, when declared',
+  },
+  {
+    key: 'invalid-options',
+    when: 'a number of `.scheduler({ ... })` that is not a positive integer',
+  },
+  { key: 'invalid-pattern', when: 'a pattern the provider refuses, at start' },
+  { key: 'invalid-timezone', when: 'an unknown IANA time zone, at start' },
+  { key: 'no-provider', when: 'a job with a pattern and no timing provider attached' },
+  { key: 'not-a-job', when: 'a `@Scheduler` class that does not extend `BaseScheduler`' },
+  { key: 'duplicate-job', when: 'two jobs with one FQN' },
+  { key: 'run-not-written', when: 'a job without `run(ctx)`; its run ends `failed`' },
+  {
+    key: 'at-least-once-without-store',
+    when: "`delivery: 'at-least-once'` without a shared store",
+  },
+  {
+    key: 'run-once-without-store',
+    when: "`misfirePolicy: 'run-once'` without a shared store with `lastScheduled`",
+  },
+  {
+    key: 'run-once-not-supported',
+    when: "`misfirePolicy: 'run-once'` with a provider without `lastDue` (the CronJob provider)",
+  },
+  { key: 'plug-not-found', when: 'a plug named by a name with nothing behind it' },
+  { key: 'plug-wrong-kind', when: 'a plug given as a token or an object of another kind' },
+  {
+    key: 'sql.unsupported-database',
+    when: 'the SQL store on a database other than PostgreSQL or SQLite',
+  },
+  {
+    key: 'sql.missing-tables',
+    when: 'the SQL store without its tables or columns and without `shouldCreateTables`',
+  },
+  { key: 'http.no-authorize', when: '`httpSchedulerApi()` without `authorize`' },
+  {
+    key: 'k8s.invalid-argument',
+    when: '`scheduler.run-job` without a job or with an argument it does not take',
+  },
+];
+
+/** The endpoints of `SchedulerApi` (`@leyyo/scheduler-http`), under the context path. */
+const ENDPOINTS = [
+  {
+    route: 'GET /leyyo/scheduler/jobs',
+    input: '-',
+    answer: 'every job with its state, `{ items, pagination }`',
+  },
+  {
+    route: 'GET /leyyo/scheduler/jobs/:job',
+    input: '`JobPath`',
+    answer: 'the declaration, the control, the newest run',
+  },
+  {
+    route: 'GET /leyyo/scheduler/jobs/:job/runs',
+    input: '`JobRunsQuery` (`limit`, `offset`)',
+    answer: 'its runs, newest first',
+  },
+  {
+    route: 'POST /leyyo/scheduler/jobs/:job/trigger',
+    input: '`TriggerJobInput` (`payload`, `isDryRun`)',
+    answer: '202 `TriggeredJob` `{ runId }`',
+  },
+  {
+    route: 'POST /leyyo/scheduler/jobs/:job/pause',
+    input: '`PauseJobInput` (`reason`, `from?`, `until?`)',
+    answer: '204',
+  },
+  { route: 'POST /leyyo/scheduler/jobs/:job/resume', input: '`ResumeJobInput`', answer: '204' },
+  {
+    route: 'POST /leyyo/scheduler/jobs/:job/enable, .../disable',
+    input: '`SwitchJobInput` (`reason?`)',
+    answer: '204',
+  },
+  {
+    route: 'POST /leyyo/scheduler/jobs/:job/changes',
+    input: '`ScheduleChangeInput` (`id`, `action`, `at`, `reason?`)',
+    answer: '204',
+  },
+  {
+    route: 'DELETE /leyyo/scheduler/jobs/:job/changes/:changeId',
+    input: '`ChangePath`',
+    answer: '204',
+  },
+  {
+    route: 'POST /leyyo/scheduler/runs/:runId/cancel',
+    input: '`CancelRunInput` (`reason?`)',
+    answer: '204; 409 when it does not run on this pod',
+  },
+  {
+    route: 'POST /leyyo/scheduler/runs/:runId/clear',
+    input: '`RunPath`',
+    answer: 'the run, now `abandoned`',
+  },
+  {
+    route: 'POST /leyyo/scheduler/stop-all, .../start-all',
+    input: '`AllJobsInput` (`reason?`)',
+    answer: '204',
+  },
+  {
+    route: 'GET /leyyo/scheduler/events',
+    input: '`SchedulerEventsQuery` (`job?`, the `Last-Event-ID` header)',
+    answer: 'server-sent `SchedulerRunEvent`s; 503 `EventStreamLimitError` over `maxEventStreams`',
+  },
+];
+
+const keys = catalogs.configs
+  .filter((c) => c.package === '@leyyo/scheduler')
+  .flatMap((c) =>
+    c.fields.map((f) => ({
+      env: f.env,
+      name: f.name,
+      initial:
+        'initial' in f && typeof f.initial === 'string' ? f.initial.replace(/_/g, '') : undefined,
+      isOptional: f.isOptional,
+    })),
+  );
+if (keys.length === 0) throw new TypeError('scheduler keys: SchedulerConfig is not in the catalog');
+const literals = catalogs.literals.filter((l) => l.package.startsWith('@leyyo/scheduler'));
+const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/scheduler'));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Scheduled jobs',
+    description: `Scheduled jobs of a ${line.label} service: a job as a class, timed by croner, node-cron or Kubernetes CronJobs, one run per time across pods with a SQL or document store, a record of every run with its progress and errors, timeouts and cancels, at least once, resuming and missed times, a remote control over a broker or HTTP, hooks for a central panel, metrics, and a provider or store of your own.`,
+  }}
+  headings={partHeadings(SCHEDULER_SECTIONS)}
+>
+  <p>
+    The examples run in memory: <code>ManualSchedulerProvider</code> of
+    <code>@leyyo/scheduler/testing</code> stands for croner, the memory store and SQLite in memory
+    for the stores of the pods. The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>; ids, times and durations are left out of them.
+  </p>
+
+  <PartedSections sections={SCHEDULER_SECTIONS} outputs={outputs} page="scheduler">
+    <p>
+      <code>@leyyo/scheduler</code> runs the jobs of a service: a job is a class, its schedule a
+      decorator, and each run is a call of its own in a <code>cron</code> context with a record of
+      what it did. The base stands on its own and never knows a database, a broker or an HTTP
+      library; each plug adds a capability, and a timing provider only says when a job is due. So a
+      service starts with jobs in memory and adds one run per time across its pods, a remote control
+      and a central panel by adding a line to its setup, never by changing its jobs. The scheduler
+      joins the lifecycle of the application (<a href="/lifecycle/">Lifecycle and shutdown</a>): it
+      starts when the application is ready and its drain is part of the shutdown.
+    </p>
+
+    <h3 id="the-plugs">What each plug adds</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Plugged in</th>
+            <th>Adds</th>
+            <th>Without it</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PLUGS.map((p) => (
+            <tr>
+              <td>{p.plugged}</td>
+              <td>{p.adds}</td>
+              <td>{p.without === '' ? '-' : p.without}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>@leyyo/core</code> is a peer of every package, <code>@leyyo/scheduler</code> a peer of
+      the others, and the base package of each plug (<code>@leyyo/sql</code>,
+      <code>@leyyo/document</code>, <code>@leyyo/broker</code>, <code>@leyyo/http</code>) a peer of
+      its package; the stores and the broker plug never depend on a driver. A store goes on a
+      connection of <a href="/sql/">SQL</a> or of the <a href="/document/">document stores</a>, the
+      broker plug on a <a href="/brokers/">message broker</a>.
+    </p>
+
+    <h3 id="the-keys">The environment variables</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Option</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+              </td>
+              <td>
+                <code>{k.name}</code>
+              </td>
+              <td>
+                {k.initial !== undefined ? (
+                  <code>{k.initial}</code>
+                ) : k.isOptional ? (
+                  'no limit'
+                ) : (
+                  'required'
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>SchedulerConfig</code> (<code>leyyo.scheduler.SchedulerConfig</code>) reads them when
+      the scheduler starts; what <code>.scheduler(&#123; ... &#125;)</code> gives in code wins.
+      Times are in milliseconds, at most 2 147 483 647; <code>SCHEDULER_OPEN_TIMEOUT_MS=0</code>{' '}
+      waits without a limit. A job’s time zone is its <code>timezone</code>, else <code>TZ</code> of{' '}
+      <code>@leyyo/core</code>, else UTC. The hub keys <code>HUB_VERIFY_KEY</code> and{' '}
+      <code>HUB_SIGNING_KEY</code> of <code>@leyyo/core</code> decide whether commands must be
+      signed.
+    </p>
+
+    <h3 id="the-job-options">
+      What <code>@Scheduler</code> takes
+    </h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default and meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCHEDULER_JOB_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.option}</code>
+              </td>
+              <td>{inline(o.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-setup">
+      What <code>.scheduler(&#123; ... &#125;)</code> takes
+    </h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCHEDULER_SETUP_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.option}</code>
+              </td>
+              <td>{inline(o.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The same on every provider: <code>CronerProvider.create(name?)</code>,{' '}
+      <code>NodeCronProvider.create(name?)</code>, <code>K8sCronJobProvider.create(name?)</code>,
+      then the library’s own method (<code>.croner(...)</code>, <code>.nodeCron(...)</code>), then{' '}
+      <code>.attach()</code>. One provider per process.
+    </p>
+
+    <h3 id="the-members">
+      What <code>scheduler</code> does
+    </h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCHEDULER_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>Job</code> is the class or its FQN. <code>scheduler.commands</code> has the same members
+      with jobs by FQN and ISO times, plus <code>jobs()</code>, the state of every job.
+    </p>
+
+    <h3 id="the-endpoints">The HTTP endpoints</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th>Takes</th>
+            <th>Answers</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ENDPOINTS.map((e) => (
+            <tr>
+              <td>
+                <code>{e.route}</code>
+              </td>
+              <td>{inline(e.input).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(e.answer).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>:job</code> is the job’s FQN. <code>httpSchedulerApi(options)</code> takes{' '}
+      <code>HttpSchedulerApiOptions</code>: <code>authorize</code> (a{' '}
+      <code>SchedulerHttpAuthorize</code>, called with a <code>SchedulerHttpCall</code>{' '}
+      <code>&#123; action, job, runId &#125;</code> and the handler context),{' '}
+      <code>eventPollMs</code> (2 000), <code>maxQueuedEvents</code> (1 000) and{' '}
+      <code>maxEventStreams</code> (100) of <code>SchedulerRunFeedOptions</code>. A{' '}
+      <code>SchedulerRunEvent</code> is <code>&#123; id, type, run &#125;</code>, <code>type</code>{' '}
+      a <code>SchedulerRunEventType</code>; a client that connects again gets what it missed on the
+      same pod (the last 200 events), the state again otherwise.
+    </p>
+
+    <h3 id="the-types">The types</h3>
+    <ul class="ly-small">
+      <li>
+        A run: <code>RunRecord</code>, <code>RunError</code>, <code>SchedulerProgress</code>,{' '}
+        <code>SchedulerResult</code>, <code>PreviousRun</code>, <code>RunList</code>,{' '}
+        <code>TriggeredRun</code>, <code>TriggerOptions</code>, <code>JobState</code>; the call
+        fields <code>CronCallFields</code> of <code>cronCall</code>.
+      </li>
+      <li>
+        A job: <code>JobOptions</code>, <code>SchedulerContext</code>, and its control{' '}
+        <code>JobControl</code>, <code>JobPause</code>, <code>JobSwitch</code>,{' '}
+        <code>JobChange</code>, <code>PauseOptions</code>.
+      </li>
+      <li>
+        Commands (<code>SchedulerCommands</code>): <code>TriggerJobCommand</code>,{' '}
+        <code>PauseJobCommand</code>, <code>ResumeJobCommand</code>, <code>SwitchJobCommand</code>,{' '}
+        <code>ScheduleChangeCommand</code> with its <code>ScheduledChange</code>,{' '}
+        <code>UnscheduleChangeCommand</code>, <code>CancelRunCommand</code>,{' '}
+        <code>ClearRunCommand</code>, <code>AllJobsCommand</code>, each a{' '}
+        <code>SchedulerCommandTarget</code> (<code>service?</code>).
+      </li>
+      <li>
+        Events (<code>SchedulerHook</code>, <code>SchedulerHookOptions</code>):{' '}
+        <code>SchedulerAnnounced</code> with its <code>JobDeclaration</code>s,{' '}
+        <code>SchedulerBeat</code>, <code>JobControlChanged</code>, <code>SchedulerDrained</code>.
+      </li>
+      <li>
+        The setup: <code>SchedulerOptions</code>, <code>SchedulerSetupOptions</code> and the setups{' '}
+        <code>CronerSetup</code> (<code>CronerSetupOptions</code>), <code>NodeCronSetup</code> (
+        <code>NodeCronSetupOptions</code>, node-cron’s <code>TaskOptions</code>,{' '}
+        <code>ScheduledTask</code>, <code>NodeCron</code>), <code>K8sCronJobSetup</code>; the
+        stores’ <code>SqlSchedulerStoreOptions</code> and <code>DocumentSchedulerStoreOptions</code>
+        ; the plugs’ <code>PlugRef</code>, <code>PlugFactory</code>, <code>PlugKind</code>.
+      </li>
+      <li>
+        Extending: <code>SchedulerEngine</code> (the type of <code>scheduler</code>),{' '}
+        <code>SchedulerProviderJob</code>, <code>SchedulerStore</code>, <code>ClaimOptions</code>,{' '}
+        <code>ClaimOutcome</code>, <code>ChangeClaim</code>, <code>RunPage</code>,{' '}
+        <code>StoredControlCodec</code>, <code>StoredControlParts</code>, <code>StoredValue</code>,{' '}
+        <code>SchedulerExtension</code>, <code>SchedulerMetrics</code>, <code>RunJobTask</code>.
+      </li>
+    </ul>
+
+    <h3 id="the-literals">Statuses, triggers and reasons</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Literal</th>
+            <th>Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          {literals.map((l) => (
+            <tr>
+              <td>
+                <code>{l.name}</code>
+              </td>
+              <td>
+                {l.values.map((v, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <code>{v}</code>
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The types are <code>RunStatus</code>, <code>RunTrigger</code>, <code>SkipReason</code>,{' '}
+      <code>JobControlAction</code>, <code>ScheduledAction</code>, <code>ErrorMode</code>,{' '}
+      <code>MisfirePolicy</code>, <code>Delivery</code> and <code>SchedulerRunEventType</code>. Each
+      comes with its list (<code>RunStatusItems</code>, <code>RunTriggerItems</code>,{' '}
+      <code>SkipReasonItems</code>, <code>JobControlActionItems</code>,{' '}
+      <code>ScheduledActionItems</code>, <code>ErrorModeItems</code>,{' '}
+      <code>MisfirePolicyItems</code>, <code>DeliveryItems</code>,{' '}
+      <code>SchedulerRunEventTypeItems</code>). <code>running</code> is the only status that is not
+      final.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+                <br />
+                <span class="ly-small">{e.package}</span>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-developer-errors">The developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {DEV_ERRORS.map((d) => (
+            <tr>
+              <td>
+                <code>leyyo.scheduler.{d.key}</code>
+              </td>
+              <td>{inline(d.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Each is a <code>DeveloperError</code>, a mistake of the code or its setup: the options of a
+      job fail when it is declared, <code>run-not-written</code> fails the run of a job without{' '}
+      <code>run</code>, and the rest fail at start or when the task starts.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, croner, node-cron, Kubernetes, PostgreSQL, SQLite and Couchbase are projects of their
+    own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -45,7 +45,7 @@
       },
       {
         "label": "a limit of 5000",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Invalid query: the limit is an integer from 1 to 1000\",\n  \"reason\": null\n}"
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Invalid query: the limit is an integer from 1 to 1000. Ask for 1 to 1000 nearest records: query('articles', { vector, limit: 10 }).\",\n  \"reason\": null\n}"
       },
       {
         "label": "a field never declared",
