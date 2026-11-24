@@ -646,6 +646,7 @@
     },
     {
       "name": "ChoiceMismatchError",
+      "fqn": "leyyo.core.ChoiceMismatchError",
       "package": "@leyyo/core",
       "parent": "TypeMismatchError",
       "status": 422,
@@ -1071,6 +1072,7 @@
     },
     {
       "name": "TypeCheckError",
+      "fqn": "leyyo.core.TypeCheckError",
       "package": "@leyyo/core",
       "parent": "MultipleError",
       "status": 422,
@@ -1082,6 +1084,7 @@
     },
     {
       "name": "TypeMismatchError",
+      "fqn": "leyyo.core.TypeMismatchError",
       "package": "@leyyo/core",
       "parent": "BaseError",
       "status": 422,
@@ -1095,6 +1098,7 @@
     },
     {
       "name": "TypeSyntaxError",
+      "fqn": "leyyo.core.TypeSyntaxError",
       "package": "@leyyo/core",
       "parent": "BaseError",
       "status": 400,
@@ -2801,6 +2805,19 @@
       ]
     },
     {
+      "name": "QueueWorkerStoppedError",
+      "fqn": "leyyo.queue.QueueWorkerStoppedError",
+      "package": "@leyyo/queue",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "The worker of queue {{name}} on connection {{queue}} stopped",
+      "params": [
+        "name",
+        "queue"
+      ]
+    },
+    {
       "name": "UnsafeKeyError",
       "fqn": "leyyo.rule.UnsafeKeyError",
       "package": "@leyyo/rule-sanitize",
@@ -2945,6 +2962,19 @@
         "runId",
         "job",
         "timeoutMs"
+      ]
+    },
+    {
+      "name": "EventStreamLimitError",
+      "fqn": "leyyo.scheduler.http.EventStreamLimitError",
+      "package": "@leyyo/scheduler-http",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "Too many event streams are open ({{maxEventStreams}}); retry after {{retryAfterSeconds}} s",
+      "params": [
+        "maxEventStreams",
+        "retryAfterSeconds"
       ]
     },
     {
@@ -4266,7 +4296,15 @@
           "name": "infoDependencies",
           "env": "INFRA_INFO_DEPENDENCIES",
           "type": "leyyo.infra.InfoDependencies",
-          "initial": "'declared'",
+          "initial": "'none'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "publicReadyDetails",
+          "env": "INFRA_PUBLIC_READY_DETAILS",
+          "type": "boolean",
+          "initial": "false",
           "isOptional": false,
           "isSecret": false
         },
@@ -6701,6 +6739,14 @@
           "isSecret": false
         },
         {
+          "name": "redisTimeoutMs",
+          "env": "CALLER_LIMIT_REDIS_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "1_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "hasHeaders",
           "env": "CALLER_LIMIT_HAS_HEADERS",
           "type": "boolean",
@@ -6789,10 +6835,26 @@
           "isSecret": false
         },
         {
+          "name": "maxLifetimeMs",
+          "env": "CALLER_SESSION_MAX_LIFETIME_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "604_800_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "sweepIntervalMs",
           "env": "CALLER_SESSION_SWEEP_INTERVAL_MS",
           "type": "leyyo.core.Integer",
           "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "sweepTimeoutMs",
+          "env": "CALLER_SESSION_SWEEP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "30_000",
           "isOptional": false,
           "isSecret": false
         },
@@ -8071,6 +8133,14 @@
           "env": "DOCUMENT_FIRESTORE_PING_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "requestTimeoutMs",
+          "env": "DOCUMENT_FIRESTORE_REQUEST_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DOCUMENT_FIRESTORE_DEFAULT_REQUEST_TIMEOUT_MS",
+          "isOptional": false,
           "isSecret": false
         },
         {
@@ -12350,6 +12420,7 @@
     },
     {
       "name": "PlaygroundConfig",
+      "fqn": "leyyo.playground.PlaygroundConfig",
       "package": "@leyyo/playground",
       "prefix": "PLAYGROUND",
       "fields": [
@@ -19254,6 +19325,7 @@
     },
     {
       "name": "Delivery",
+      "fqn": "leyyo.scheduler.Delivery",
       "package": "@leyyo/scheduler",
       "values": [
         "at-most-once",
@@ -19262,6 +19334,7 @@
     },
     {
       "name": "ErrorMode",
+      "fqn": "leyyo.scheduler.ErrorMode",
       "package": "@leyyo/scheduler",
       "values": [
         "stop",
@@ -19270,6 +19343,7 @@
     },
     {
       "name": "JobControlAction",
+      "fqn": "leyyo.scheduler.JobControlAction",
       "package": "@leyyo/scheduler",
       "values": [
         "paused",
@@ -19285,6 +19359,7 @@
     },
     {
       "name": "MisfirePolicy",
+      "fqn": "leyyo.scheduler.MisfirePolicy",
       "package": "@leyyo/scheduler",
       "values": [
         "skip",
@@ -19293,6 +19368,7 @@
     },
     {
       "name": "RunStatus",
+      "fqn": "leyyo.scheduler.RunStatus",
       "package": "@leyyo/scheduler",
       "values": [
         "running",
@@ -19309,6 +19385,7 @@
     },
     {
       "name": "RunTrigger",
+      "fqn": "leyyo.scheduler.RunTrigger",
       "package": "@leyyo/scheduler",
       "values": [
         "schedule",
@@ -19320,6 +19397,7 @@
     },
     {
       "name": "ScheduledAction",
+      "fqn": "leyyo.scheduler.ScheduledAction",
       "package": "@leyyo/scheduler",
       "values": [
         "activate",
@@ -19328,6 +19406,7 @@
     },
     {
       "name": "SkipReason",
+      "fqn": "leyyo.scheduler.SkipReason",
       "package": "@leyyo/scheduler",
       "values": [
         "overlap",
@@ -19339,6 +19418,7 @@
     },
     {
       "name": "SchedulerRunEventType",
+      "fqn": "leyyo.scheduler.http.SchedulerRunEventType",
       "package": "@leyyo/scheduler-http",
       "values": [
         "state",

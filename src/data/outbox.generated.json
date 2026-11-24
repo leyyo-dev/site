@@ -87,7 +87,7 @@
       },
       {
         "label": "error",
-        "code": "{\n  \"step\": \"unlock-bike\",\n  \"name\": \"ConflictError\",\n  \"message\": \"The bike is out of order\"\n}"
+        "code": "{\n  \"step\": \"unlock-bike\",\n  \"name\": \"leyyo.core.ConflictError\",\n  \"message\": \"The bike is out of order\"\n}"
       },
       {
         "label": "commands",
@@ -99,7 +99,7 @@
       },
       {
         "label": "compensation error",
-        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
+        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.core.ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
       },
       {
         "label": "commands of the second",
@@ -121,7 +121,7 @@
       },
       {
         "label": "error",
-        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
+        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.core.ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
       },
       {
         "label": "commands when it stays down",

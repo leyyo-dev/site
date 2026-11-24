@@ -56,6 +56,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/literal-catalog/': 'Literal catalog',
   '/validators/': 'Validators',
   '/pipes/': 'Pipes',
+  '/entity/': 'Entities',
+  '/portions-and-pairs/': 'Portions and pairs',
   '/sql/': 'SQL',
   '/document/': 'Document stores',
   '/cache/': 'Caches',
@@ -86,6 +88,32 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/portions-and-pairs/#portion',
+    b: '/entity/#relations',
+    about: 'how a relation is stored and shown, in detail',
+  },
+  {
+    a: '/entity/#define',
+    b: '/sql/#connect',
+    about: 'records a service owns as entities, relational data and reports in SQL of your own',
+  },
+  {
+    a: '/entity/#define',
+    b: '/orm/#moving',
+    about: 'a project on an ORM moving to the entities, one entity at a time',
+  },
+  {
+    a: '/entity/#events',
+    b: '/outbox-sagas/#outbox',
+    about: 'the event of every write in the outbox, and its relay to a broker',
+  },
+  {
+    a: '/entity/#stores',
+    b: '/document/#connect',
+    about:
+      'the document stores the entity stores of MongoDB, Couchbase, Firestore, DynamoDB and Cosmos DB build on',
+  },
   {
     a: '/developer-error-keys/',
     b: '/developer-errors/#reading',

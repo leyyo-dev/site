@@ -1,0 +1,58 @@
+{
+  "outputs": {
+    "portions-stored": [
+      {
+        "label": "sent",
+        "code": "{\n  \"brand\": {\n    \"id\": \"corvelli\"\n  }\n}"
+      },
+      {
+        "label": "stored",
+        "code": "{\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
+      }
+    ],
+    "portions-filter": [
+      {
+        "label": "brand.country.id = IT",
+        "code": "[\n  \"VX-1042\",\n  \"VX-1043\"\n]"
+      }
+    ],
+    "portions-pairs": [
+      {
+        "label": "shown in English",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
+      },
+      {
+        "label": "shown in Turkish",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"İtalya\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
+      },
+      {
+        "label": "after the brand is renamed",
+        "code": "\"Corvelli Bici\""
+      },
+      {
+        "label": "the pairs of a picker",
+        "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli Bici\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
+      }
+    ],
+    "portions-current": [
+      {
+        "label": "the bike (current)",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"DK\"\n  }\n}"
+      },
+      {
+        "label": "the sale (historical)",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
+      }
+    ],
+    "portions-gone": [
+      {
+        "label": "shown after the brand is removed",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"?corvelli\"\n}"
+      },
+      {
+        "label": "a bike of a brand nobody made",
+        "code": "{\n  \"name\": \"RelationNotFoundError\"\n}"
+      }
+    ]
+  }
+}

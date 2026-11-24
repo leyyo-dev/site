@@ -54,4 +54,9 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
     <p class="ly-result ly-bad ly-nest">{card.nest.result}</p>
     <p class="ly-result ly-good ly-leyyo">{card.leyyo.result}</p>
   </div>
+  {card.more !== undefined && (
+    <p class="ly-more">
+      <a href={card.more.href}>{card.more.label} →</a>
+    </p>
+  )}
 </article>

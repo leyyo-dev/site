@@ -74,6 +74,13 @@ export const handler = AwsLambdaProvider.handler();
   limits; Fastify's `bodyLimit` is overridden by `bodyLimitBytes`.
 - An error the framework raises itself (Express on a bad percent-encoding) gets Leyyo's error
   answer, never the framework's HTML page with a stack.
+- A body a framework parses before Leyyo sees it still gets Leyyo's answers. The Functions
+  Framework of Cloud Run functions refuses broken JSON, a top-level JSON value (`42`) and an
+  unknown charset or content encoding with Express's HTML error page, which carries a stack trace
+  with the server's paths; on `GoogleFunctionsProvider` every such body reaches Leyyo: broken
+  JSON is 400 `InvalidBodyError`, a top-level value is accepted, an unknown charset or encoding is
+  read by Leyyo, and a body the framework read but could not keep (a broken gzip body) is 400
+  `InvalidBodyError`.
 - The framework is installed by its provider only and re-exported from it
   (`import { express } from '@leyyo/server-express'`), so its version is never a second decision.
 
@@ -81,4 +88,6 @@ export const handler = AwsLambdaProvider.handler();
 Keeping the model in one package is what makes moving between Express, Fastify and the clouds a
 change of one line.
 
-**server-u43** server-t160, server-t164
+**server-u43** server-t160, server-t164, server-t335
+
+**server-e339** server-t336, server-t337

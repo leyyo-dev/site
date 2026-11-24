@@ -44,6 +44,8 @@ const PAGES = {
   // its own (`isolate`), as each application does.
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
   'from-nestjs': { curated: 'from-nestjs.curated.ts', sections: 'FROM_NESTJS_SECTIONS', noun: 'coming from NestJS', isolate: true },
+  entity: { curated: 'entity.curated.ts', sections: 'ENTITY_SECTIONS', noun: 'entity', isolate: true },
+  portions: { curated: 'portions.curated.ts', sections: 'PORTIONS_SECTIONS', noun: 'portions and pairs', isolate: true },
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
   literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals', isolate: true },
   logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },
@@ -87,7 +89,7 @@ const PAGES = {
   sms: { curated: 'sms.curated.ts', sections: 'SMS_SECTIONS', noun: 'SMS' },
   payments: { curated: 'payments.curated.ts', sections: 'PAYMENTS_SECTIONS', noun: 'payments' },
   cloud: { curated: 'cloud.curated.ts', sections: 'CLOUD_SECTIONS', noun: 'cloud credentials' },
-  sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' },
+  sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 

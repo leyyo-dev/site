@@ -35,7 +35,7 @@ const TABLES: readonly Table[] = [
       {
         when: 'Records a service owns and serves: products, orders, users, with lists, pickers and edits',
         use: '`@leyyo/entity`',
-        href: '/outbox-sagas/',
+        href: '/entity/',
         why: 'One declaration gives what every such record needs: the shapes that leave the service (view, pair, portion), reads without joins, cache-aside, isolation per tenant, soft delete, system fields, schema versions and an event for every change in the outbox. Records are JSON documents, on a document store or as a `(key, value, cas)` table of PostgreSQL, MySQL, SQL Server or Oracle.',
       },
       {
@@ -168,7 +168,7 @@ const TABLES: readonly Table[] = [
       {
         when: 'Records of `@leyyo/entity`',
         use: 'nothing of your own',
-        href: '/cache/',
+        href: '/entity/',
         why: 'The repository reads through the cache already, with its revisions, links and the invalidation of every write.',
       },
       {

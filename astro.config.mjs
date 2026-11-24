@@ -104,6 +104,8 @@ export default defineConfig({
           label: 'Data sources',
           collapsed: true,
           items: [
+            { label: 'Entities', link: '/entity/' },
+            { label: 'Portions and pairs', link: '/portions-and-pairs/' },
             { label: 'SQL', link: '/sql/' },
             { label: 'NewSQL databases', link: '/newsql/' },
             { label: 'ORM adapters', link: '/orm/' },

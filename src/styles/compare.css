@@ -178,3 +178,10 @@
 .ly-sample a {
   color: inherit;
 }
+
+/* The link under a card to the page that explains it. */
+.ly-more {
+  margin: 0.5rem 0 0;
+  font-size: var(--sl-text-sm);
+  text-align: end;
+}

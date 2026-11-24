@@ -280,11 +280,13 @@ class AvatarService {
   rules everywhere.
 - Each S3 vendor has its own package with the presets it needs (path-style addresses, region,
   checksums only where required), so SDK defaults that break MinIO or Garage are handled once.
+- `get` gives a Node `Readable` on every driver, also when the S3 SDK answers with a web
+  `ReadableStream` or a `Blob`.
 - The drivers have run on local MinIO, Garage, SeaweedFS, Ceph RGW, fake-gcs-server and Azurite;
   the suites on real AWS, R2, B2, Wasabi, Spaces, GCS and Azure accounts are still to run
   (todo [1]).
 
-**bucket-u9**
+**bucket-u9** bucket-t228, bucket-t229
 
 ### A folder that behaves like object storage (2026-11-08, 2026-11-15)
 

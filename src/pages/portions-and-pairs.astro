@@ -1,0 +1,146 @@
+---
+/**
+ * The portions and pairs page: how `@leyyo/entity` stores a relation (a portion) and shows it (a
+ * pair), and why that needs no join, no N+1 and no stale copy. The examples are in
+ * `src/data/portions.curated.ts`; their outputs are in `src/data/portions.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import generated from '../data/portions.generated.json';
+import { PORTIONS_SECTIONS } from '../data/portions.curated';
+
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** One record, three moments. */
+const SENT = `{ "frameNo": "VX-1042", "brand": { "id": "corvelli" } }`;
+const STORED = `{ "frameNo": "VX-1042",
+  "brand": { "id": "corvelli", "country": { "id": "IT" } } }`;
+const SHOWN = `{ "frameNo": "VX-1042",
+  "brand": { "id": "corvelli", "name": "Corvelli",
+             "country": { "id": "IT", "name": "Italy", "icon": "it.svg" } } }`;
+
+/** What each choice costs, side by side. */
+const WAYS = [
+  {
+    way: 'A foreign key and a join',
+    stored: '`brandId`',
+    list: 'a join per relation, per level; none across services',
+    names: 'always current',
+  },
+  {
+    way: 'A copy of the names',
+    stored: '`brandName`, `countryName`',
+    list: 'no join',
+    names: 'stale when a brand is renamed; one language',
+  },
+  {
+    way: 'A portion and a pair (Leyyo)',
+    stored: '`brand: { id, country: { id } }`',
+    list: 'no join: filter, sort and group by the stored ids',
+    names: 'always current, in the caller’s language, one read per target for a whole list',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Portions and pairs',
+    description:
+      'How a Leyyo entity stores a relation (a portion: ids only) and shows it (a pair: the display shape, filled at the read): no join, no N+1, no stale names, current or historical, and relations to another service.',
+  }}
+  headings={partHeadings(PORTIONS_SECTIONS)}
+>
+  <p>
+    The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
+    The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={PORTIONS_SECTIONS} outputs={outputs} page="portions">
+    <p>
+      A record points to others: a bike to its brand, the brand to its country. A list of bikes
+      needs two things from them: to <strong>filter</strong> by them ("the bikes of Italian brands")
+      and to <strong>show</strong> them ("Corvelli, Italy"). The two need different things, so{' '}
+      <a href="/entity/#relations">an entity</a> keeps them apart: what is stored is only ids, and
+      what is shown is filled in at the read.
+    </p>
+
+    <h3 id="one-record">One record, three moments</h3>
+    <div class="ly-moments">
+      <div>
+        <p class="ly-mtitle">1. Sent by the caller: an id</p>
+        <Code code={SENT} lang="json" />
+      </div>
+      <div>
+        <p class="ly-mtitle">2. Stored: the portion, ids only</p>
+        <Code code={STORED} lang="json" />
+      </div>
+      <div>
+        <p class="ly-mtitle">3. Shown: every level filled with its pair</p>
+        <Code code={SHOWN} lang="json" />
+      </div>
+    </div>
+    <p>
+      The repository reads the brand at the write and stores its chain of ids (the
+      <strong>portion</strong>); at the read it fills every id with the
+      <strong>pair</strong> of its record (its name, icon, colour, in the caller’s language). Ids
+      never change, so what is stored is never stale and serves every filter; names change, so they
+      are never stored.
+    </p>
+
+    <h3 id="the-ways">Three ways to keep a relation</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Way</th>
+            <th>Stored in the bike</th>
+            <th>A filtered list</th>
+            <th>Names</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WAYS.map((w) => (
+            <tr>
+              <td>{w.way}</td>
+              <td>{inline(w.stored).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(w.list).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{w.names}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-moments {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .ly-moments > div {
+    min-width: 0;
+  }
+  .ly-mtitle {
+    margin: 0 0 0.25rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

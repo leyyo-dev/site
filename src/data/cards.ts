@@ -60,6 +60,8 @@ export interface Card extends LineRange {
   readonly nestVersion: string;
   readonly nest: CardSide;
   readonly leyyo: CardSide;
+  /** A page that explains what the card only shows, linked under it. */
+  readonly more?: { readonly href: string; readonly label: string };
 }
 
 // Every card was rechecked against NestJS 12.6.0 on 2026-11-21: its release notes change no NestJS
@@ -255,9 +257,9 @@ mail     cid=7f3a`,
     // Card 44 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-19. Nest has
     // no relation layer: its best form is the ORM's join with select and a batched call by hand.
     id: 'relations',
-    title: 'Relations without joins, N+1 or stale names',
+    title: 'Related records: stored as ids, shown with their names',
     situation:
-      '100 order lines with their bike model and branch; the models live in another service.',
+      'A list of 100 order lines shows the bike model and the branch of each by name; the models live in another service.',
     tags: ['standardization', 'short-code'],
     isOnLanding: true,
     nestVersion: '12.6',
@@ -309,8 +311,9 @@ pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
         },
       ],
       result:
-        'Only ids are stored; one read per target for the whole list. Names are never stale, the pair routes are made.',
+        'A line stores only the ids of its model and branch. The list fills in their names with one read per kind of record (one call to the catalog for all 100 models), so no join, no call per line, and a renamed model shows its new name at once.',
     },
+    more: { href: '/portions-and-pairs/', label: 'How portions and pairs work' },
   },
   {
     id: 'serverless',

@@ -1,0 +1,151 @@
+---
+/**
+ * The entity page (`/entity/`, site-7): `@leyyo/entity`, Leyyo's own data layer, in two parts:
+ * getting started (an entity and its repository, relations, lists) and in production (isolation,
+ * the trash, unique fields, the lifecycle events, the stores). The examples are in
+ * `src/data/entity.curated.ts`; their outputs are in `src/data/entity.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/entity.generated.json';
+import { ENTITY_SECTIONS } from '../data/entity.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The packages of entity-mono, by what they add. */
+const PACKAGES = [
+  {
+    pkg: '@leyyo/entity',
+    what: 'entities, repositories, portions and pairs, isolation, the trash, the outbox and its relay, the workers',
+  },
+  {
+    pkg: '@leyyo/entity/testing',
+    what: '`MemoryEntityStore`, a store in memory for tests, and `drainOutbox`',
+  },
+  { pkg: '@leyyo/entity-types', what: 'the types and literal lists a front end shares' },
+  {
+    pkg: '@leyyo/entity-http',
+    what: 'the standard routes of an entity (list, filter, pairs, view, add, edit, trash, ...) from one declaration',
+  },
+  { pkg: '@leyyo/entity-graphql', what: 'the standard GraphQL fields of an entity' },
+  {
+    pkg: '@leyyo/security-entity',
+    what: 'the record rules of `@leyyo/security` on the repositories',
+  },
+  {
+    pkg: '@leyyo/entity-mongodb, -couchbase, -firestore, -dynamodb, -cosmos',
+    what: 'entity stores on the document stores of `@leyyo/document`',
+  },
+  {
+    pkg: '@leyyo/entity-postgres, -mysql, -mssql, -oracle',
+    what: 'entity stores on `@leyyo/sql`, a `(key, value, cas)` table per collection',
+  },
+  {
+    pkg: '@leyyo/entity-clickhouse',
+    what: 'a replica on ClickHouse for reports, fed from the outbox',
+  },
+];
+
+/** The words of the page. */
+const TERMS = [
+  { term: 'Entity', means: 'the record as it is stored' },
+  {
+    term: 'View',
+    means: 'the shape a client gets: no `_` fields, every relation filled with its pair',
+  },
+  {
+    term: 'Pair',
+    means:
+      '`{ id, name, icon?, color?, bgColor?, url? }` for pickers and suggestions, the same keys for every entity',
+  },
+  {
+    term: 'Portion',
+    means: 'a related record stored inside its owner: its id and the ids it marks `inPortion`',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Entities',
+    description: `Leyyo's own data layer in ${line.label}: entities and their repositories, relations stored as portions and shown as pairs, lists with the filters of a caller checked by type, isolation per tenant, the trash, unique fields, an event for every write in the outbox, and the stores the records live in.`,
+  }}
+  headings={partHeadings(ENTITY_SECTIONS)}
+>
+  <p>
+    The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
+    The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>; ids and times are left out of them.
+  </p>
+
+  <PartedSections sections={ENTITY_SECTIONS} outputs={outputs} page="entity">
+    <p>
+      <code>@leyyo/entity</code> is what every record of a service needs, declared once: the shapes
+      that leave the service (view, pair, portion), reads without joins, cache-aside, isolation per
+      tenant, soft delete, system fields, schema versions and an event for every change, in the
+      transaction of the write. It keeps records a service owns and serves; for relational data and
+      reports, see <a href="/sql/">SQL</a>, and for a project that still runs on an ORM,
+      <a href="/orm/#moving">moving to the entities</a> one at a time. Which one fits is on
+      <a href="/which-one/#data-layer">Which one to use</a>.
+    </p>
+
+    <h3 id="the-words">The words</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {TERMS.map((t) => (
+            <tr>
+              <td>
+                <strong>{t.term}</strong>
+              </td>
+              <td>{inline(t.means).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-packages">The packages</h3>
+    <div class="ly-table">
+      <table>
+        <tbody>
+          {PACKAGES.map((p) => (
+            <tr>
+              <td>
+                <code>{p.pkg}</code>
+              </td>
+              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    TypeORM, Prisma, MongoDB, PostgreSQL and the other databases are projects of their own authors;
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

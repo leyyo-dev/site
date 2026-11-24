@@ -269,12 +269,16 @@ await bikes.forget(['42']); // after any write of the source, an insert too
 - Negative caching, single flight per process, and loads that never overwrite a newer `forget`.
 - `Date` and `bigint` values come back as they went in (`cacheAsideCodec`).
 - A failing loader keeps nothing; the next read tries the source again.
+- A missing secondary key is cached too, and still a record inserted a moment ago, on another pod
+  too, is found by its code at once.
 
-**Why it is shaped this way.** A link has no entry of "not found", so a record added a moment ago,
-on another pod too, is found by its code at once. The cost is that a missing code reaches the
-loader on every read today; caching it for 5 minutes, cleared by an insert, is planned (todo [4]).
+**Why it is shaped this way.** A secondary key cannot tell which id it would lead to, so no
+`forget` by id can find its entry of "not found". Instead every `forget` of a cache-aside with
+links moves one mark (`<name>:!`) to its time, and an entry of "not found" of a link older than
+the mark is a miss: one extra key read per `readBy`, and after a write every missing code is asked
+again once.
 
-**cache-u11**
+**cache-u11** cache-t145, cache-t146
 
 ### Caching a service method: `@Cacheable` (2026-11-18)
 

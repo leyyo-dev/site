@@ -1,0 +1,96 @@
+{
+  "outputs": {
+    "entity-define": [
+      {
+        "label": "inserted",
+        "code": "{\n  \"id\": \"string\",\n  \"createdAt\": \"string\",\n  \"frameNo\": \"VX-1042\",\n  \"batteryPercent\": 80,\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": [\n    null,\n    \"u-emma\"\n  ],\n  \"updatedBy\": [\n    null,\n    \"u-emma\"\n  ],\n  \"_revision\": 1\n}"
+      },
+      {
+        "label": "the second update",
+        "code": "{\n  \"name\": \"RevisionConflictError\",\n  \"isConflict\": true\n}"
+      },
+      {
+        "label": "stored",
+        "code": "{\n  \"batteryPercent\": 64,\n  \"_revision\": 2\n}"
+      }
+    ],
+    "entity-relations": [
+      {
+        "label": "stored",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
+      },
+      {
+        "label": "shown",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\"\n  },\n  \"name\": \"Corvelli\",\n  \"icon\": \"corvelli.svg\"\n}"
+      },
+      {
+        "label": "shown after the brand is gone",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\"\n  },\n  \"name\": \"?corvelli\"\n}"
+      }
+    ],
+    "entity-lists": [
+      {
+        "label": "battery under 20",
+        "code": "{\n  \"items\": [\n    [\n      \"VX-1042\",\n      12\n    ],\n    [\n      \"VX-1044\",\n      18\n    ]\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
+      },
+      {
+        "label": "a text operator on a number",
+        "code": "{\n  \"name\": \"InvalidFilterError\",\n  \"message\": \"velo.fleet.Bike cannot use the filter: batteryPercent is a field of type number: it takes no starts\"\n}"
+      }
+    ],
+    "entity-fields": [
+      {
+        "label": "stored",
+        "code": "{\n  \"slug\": \"vx-1042-2026-11-06\",\n  \"startsAtParts\": {\n    \"dateKey\": 20261106,\n    \"year\": 2026,\n    \"quarter\": 4,\n    \"month\": 11,\n    \"week\": 45,\n    \"weekYear\": 2026,\n    \"day\": 6,\n    \"dayOfWeek\": 5,\n    \"hour\": 9\n  }\n}"
+      },
+      {
+        "label": "after a new start",
+        "code": "{\n  \"slug\": \"vx-1042-2026-11-06\"\n}"
+      },
+      {
+        "label": "another bike",
+        "code": "{\n  \"name\": \"FieldNotWritableError\",\n  \"fields\": [\n    \"bikeNo\"\n  ]\n}"
+      }
+    ],
+    "entity-isolation": [
+      {
+        "label": "the list of velo-kobenhavn",
+        "code": "[\n  \"KB-7\"\n]"
+      },
+      {
+        "label": "the bike of velo-istanbul, read from velo-kobenhavn",
+        "code": "\"not found\""
+      }
+    ],
+    "entity-trash": [
+      {
+        "label": "in the trash",
+        "code": "{\n  \"found\": false,\n  \"listed\": 0\n}"
+      },
+      {
+        "label": "recovered",
+        "code": "{\n  \"records\": 1,\n  \"found\": \"VX-1042\"\n}"
+      },
+      {
+        "label": "removed",
+        "code": "{\n  \"found\": false\n}"
+      }
+    ],
+    "entity-unique": [
+      {
+        "label": "the second bike",
+        "code": "{\n  \"name\": \"UniqueConflictError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"frameNo\",\n    \"$status\": 409\n  }\n}"
+      },
+      {
+        "label": "read by its code",
+        "code": "\"VX-1042\""
+      }
+    ],
+    "entity-events": [
+      {
+        "label": "the events",
+        "code": "[\n  {\n    \"topic\": \"velo.fleet.bike.record-created\",\n    \"values\": {\n      \"status\": {\n        \"after\": \"ready\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-updated\",\n    \"fields\": [\n      \"status\"\n    ],\n    \"values\": {\n      \"status\": {\n        \"before\": \"ready\",\n        \"after\": \"rented\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-trashed\"\n  }\n]"
+      }
+    ]
+  }
+}
