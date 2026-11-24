@@ -16,12 +16,13 @@ export const OBSERVABILITY_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Probes and the readiness report',
     summary:
-      '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it.',
+      '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it. The report is for the holder of the metrics credentials (`INFRA_METRICS_TOKEN`); an anonymous call gets `{ status }` only, so a probe tells no one what the service runs on (`INFRA_PUBLIC_READY_DETAILS=true` opens it). On a developer machine, as in the examples here, every call sees it.',
     examples: [
       {
         id: 'observability-health',
         title: 'A database that answers and a mail service that does not',
-        intro: 'The mail check is not critical: the shop rents bikes without it.',
+        intro:
+          'The mail check is not critical: the shop rents bikes without it. The example runs as a developer machine, which sees the whole report.',
         kind: 'run',
         logs: false,
         code: `import { healthChecks, ServiceUnavailableError } from '@leyyo/core';

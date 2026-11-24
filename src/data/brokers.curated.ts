@@ -156,7 +156,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Retries and dead letters',
     summary:
-      'A handler that fails is tried again (`retries`, 3 by default), with a wait that doubles from `retryDelayMs` (1 s) up to `retryMaxDelayMs` (30 s), spread by ±20 %, and then moved to `<topic>.dlq` with `dlq-error`, `dlq-attempts` and `dlq-topic` headers, so one bad message never blocks the ones behind it and is never lost. A dead letter keeps no credentials: the headers the logger masks (`authorization`, `cookie`, `x-api-key`, ...) are dropped. Data that fails its `@Input` goes to the dead letters at once, since a retry cannot fix it. A stop (of the subscription, a pause, a close) ends a wait at once: the message comes again, never to the dead letters.',
+      'A handler that fails is tried again (`retries`, 3 by default), with a wait that doubles from `retryDelayMs` (1 s) up to `retryMaxDelayMs` (30 s), spread by ±20 %, and then moved to `<topic>.dlq` with `dlq-error` (the FQN of the error’s class), `dlq-attempts` and `dlq-topic` headers, so one bad message never blocks the ones behind it and is never lost. A dead letter keeps no credentials: the headers the logger masks (`authorization`, `cookie`, `x-api-key`, ...) are dropped. Data that fails its `@Input` goes to the dead letters at once, since a retry cannot fix it. A stop (of the subscription, a pause, a close) ends a wait at once and aborts the running try’s signal with `BrokerUnavailableError`: the message comes again, never retried or sent to the dead letters.',
     examples: [
       {
         id: 'brokers-retries',

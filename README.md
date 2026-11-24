@@ -21,7 +21,7 @@
 
 # @leyyo/site
 
-The website of Leyyo: `leyyo.dev` and `docs.leyyo.dev`. A static site built with
+The website of Leyyo: `leyyo.dev`, guides and reference on one host (`www.` redirects to it). A static site built with
 [Astro](https://astro.build/) and [Starlight](https://starlight.astro.build/): every page is HTML
 made at build time, with no server code at runtime. It is published on Cloudflare Workers as the static assets of the
 Worker `leyyo-site` (`wrangler.jsonc`).

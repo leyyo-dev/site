@@ -17,7 +17,7 @@
       },
       {
         "label": "a bad one",
-        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"problems\": [\n    {\n      \"name\": \"TypeMismatchError\",\n      \"at\": \"$.bikeId\"\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"at\": \"$.hours\"\n    }\n  ]\n}"
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"problems\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"at\": \"$.bikeId\"\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"at\": \"$.hours\"\n    }\n  ]\n}"
       }
     ],
     "from-nestjs-output": [

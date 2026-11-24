@@ -40,6 +40,7 @@ export default defineConfig({
           label: 'Start here',
           items: [
             { label: 'Getting started', link: '/getting-started/' },
+            { label: 'Which one to use', link: '/which-one/' },
             { label: 'Packages', link: '/packages/' },
           ],
         },

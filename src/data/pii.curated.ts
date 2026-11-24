@@ -106,7 +106,7 @@ export const PII_SINKS: readonly PiiSink[] = [
     principles: ['privacy-by-design'],
     label: 'Log lines',
     summary:
-      'A log line masks the fields marked as personal data, the values under known keys at any depth, credentials written as text, and personal data it has seen recently even when it shows up bare.',
+      'A log line masks the fields marked as personal data, the values under known keys at any depth, credentials written as text, and personal data it has seen even when it shows up bare: a value of a call in that call’s lines, a value seen outside a call for ten minutes in every line.',
     examples: [
       {
         id: 'log-dto',
@@ -157,9 +157,9 @@ logger.info('Calling the supplier', {
       },
       {
         id: 'log-known',
-        title: 'Seen once, masked everywhere',
+        title: 'Seen once, masked where it shows up bare',
         intro:
-          'A value that came in through a `@Pii` or `@Secret` field is remembered for ten minutes, so a line that writes it bare, without the DTO, masks it too.',
+          'A value that came in through a `@Pii` or `@Secret` field is remembered, so a line that writes it bare, without the DTO, masks it too: a value of a call for the lines of that call and its forks, gone with the call; a value seen outside a call (here, at the start) for ten minutes in the whole process.',
         kind: 'run',
         code: `import { Field, Pii, logger, parseInput } from '@leyyo/core';
 

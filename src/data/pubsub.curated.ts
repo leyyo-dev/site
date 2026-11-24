@@ -174,7 +174,7 @@ await app.stop();`,
     level: 'expert',
     label: 'A slow subscriber never fills the memory',
     summary:
-      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow, so a slow handler never fills the memory of the pod while a publisher keeps sending. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, waits for the ones it holds at most `stopTimeoutMs` (10 s), and drops the rest. For pub/sub that is the right trade: the news is lost, the pod stays up.',
+      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow, so a slow handler never fills the memory of the pod while a publisher keeps sending. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause aborts nothing. For pub/sub that is the right trade: the news is lost, the pod stays up.',
     examples: [
       {
         id: 'pubsub-slow',
@@ -490,5 +490,8 @@ export const PUBSUB_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'drain()', does: 'waits for the messages received so far' },
   { member: 'declare(channel)', does: 'declares a publisher of a channel, for the endpoints' },
   { member: 'ping()', does: 'asks the server for an answer; the health check' },
-  { member: 'close()', does: 'stops the subscribers, waits for them, closes the connection' },
+  {
+    member: 'close()',
+    does: 'stops the subscribers (their handlers’ signals aborted), waits for them, closes the connection',
+  },
 ];

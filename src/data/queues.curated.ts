@@ -199,7 +199,7 @@ await app.stop();`,
         intro: 'On pg-boss or BullMQ, where `hasFailedJobs` is true.',
         kind: 'code',
         code: `const page = await queue.listFailed('mails.send-receipt', { limit: 20, offset: 0 });
-// { items: [{ id, attempts, reason: 'MailboxRejectedError', failedAt }], pagination: { limit, offset, total } }
+// { items: [{ id, attempts, reason: 'velo.mails.MailboxRejectedError', failedAt }], pagination: { limit, offset, total } }
 await queue.retryFailed('mails.send-receipt', page.items.map((i) => i.id)); // all their tries again
 await queue.removeFailed('mails.send-receipt', ['job-77']); // gone for good`,
       },
@@ -212,7 +212,7 @@ await queue.removeFailed('mails.send-receipt', ['job-77']); // gone for good`,
     level: 'expert',
     label: 'A job that takes too long',
     summary:
-      'One try may run `jobTimeoutMs` (15 minutes). When it passes, the try’s `job.signal` is aborted with `HandlerTimeoutError`, and the worker keeps the job (its lock, its visibility) up to `jobGraceMs` for the handler to end; then the try fails and the job is tried again. A handler that has not ended keeps its slot of the worker’s `concurrency` until it does, so a pod never runs more jobs than its concurrency, and every driver keeps such a job hidden until the handler ended, so it never runs twice at once. A handler honours its signal and stays idempotent. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
+      'One try may run `jobTimeoutMs` (15 minutes). When it passes, the try’s `job.signal` is aborted with `HandlerTimeoutError`, and the worker keeps the job (its lock, its visibility) up to `jobGraceMs` for the handler to end; then the try fails and the job is tried again. A handler that has not ended keeps its slot of the worker’s `concurrency` until it does, so a pod never runs more jobs than its concurrency, and every driver keeps such a job hidden until the handler ended, so it never runs twice at once while the worker runs. A stop or close of the worker aborts the running tries’ signals with `QueueWorkerStoppedError` and waits at most `jobGraceMs`: a handler that ends by then keeps its result, one that does not fails its try and the job is tried again, so a handler that ignores its signal may run next to that try. A pause aborts nothing. A handler honours its signal and stays idempotent. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
     examples: [
       {
         id: 'queues-timeouts',

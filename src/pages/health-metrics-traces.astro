@@ -44,7 +44,7 @@ const ENDPOINTS = [
   {
     path: '/infra/ready',
     who: 'readinessProbe',
-    what: 'the report of the checks; 503 when `DOWN`',
+    what: '`{ status }`, 503 when `DOWN`; the report of the checks with the metrics credentials',
   },
   { path: '/infra/info', who: 'people and tools', what: 'who the service is, its pod, its stage' },
   { path: '/infra/metrics', who: 'Prometheus', what: 'text, behind `INFRA_METRICS_TOKEN`' },
@@ -58,7 +58,10 @@ const ENV_NOTES: Readonly<Record<string, string>> = {
   INFRA_METRICS_TOKEN: 'The bearer token of the metrics endpoint (a secret).',
   INFRA_HEALTH_PATH: 'Where the probes are, below the context path.',
   INFRA_METRICS_PATH: 'Where the metrics are, below the context path.',
-  INFRA_INFO_DEPENDENCIES: '`declared`, `resolved` or `none`: the dependencies of `/infra/info`.',
+  INFRA_INFO_DEPENDENCIES:
+    '`none` (the default), `declared` or `resolved`: the dependencies `/infra/info` shows; none, so the probes tell no one what the service runs on.',
+  INFRA_PUBLIC_READY_DETAILS:
+    'The report of the checks on `/infra/ready` for everyone; by default only the metrics credentials get it.',
   INFRA_CRITICAL_REQUIRED: 'The checks of required connections are critical.',
   INFRA_COLLECT_DEFAULT_METRICS: 'The metrics of the Node.js process.',
   OTEL_SDK_DISABLED: 'No span is made or sent.',

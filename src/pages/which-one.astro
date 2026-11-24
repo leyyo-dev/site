@@ -1,0 +1,268 @@
+---
+/**
+ * The decision guide (site-5): the "which one" choices of a service, one table each: the data
+ * layer (`@leyyo/entity`, `@leyyo/sql`, an ORM adapter), the kind of data store, the way a message
+ * travels (local events, pub/sub, a broker, a job queue, MQTT, the outbox) and the way a value is
+ * cached. Each row says when, and links the page that shows it running.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { partsOf } from '../components/inline';
+
+interface Choice {
+  /** The situation, in the words of the one who has it. */
+  readonly when: string;
+  readonly use: string;
+  readonly href: string;
+  /** Why this one, and what the others would cost here. */
+  readonly why: string;
+}
+
+interface Table {
+  readonly id: string;
+  readonly label: string;
+  readonly intro: string;
+  readonly choices: readonly Choice[];
+  readonly note?: string;
+}
+
+const TABLES: readonly Table[] = [
+  {
+    id: 'data-layer',
+    label: 'Entity, SQL or an ORM',
+    intro:
+      'Three ways to keep the records of a service. They are not levels of one stack: each fits a kind of data, and one service may use two of them.',
+    choices: [
+      {
+        when: 'Records a service owns and serves: products, orders, users, with lists, pickers and edits',
+        use: '`@leyyo/entity`',
+        href: '/outbox-sagas/',
+        why: 'One declaration gives what every such record needs: the shapes that leave the service (view, pair, portion), reads without joins, cache-aside, isolation per tenant, soft delete, system fields, schema versions and an event for every change in the outbox. Records are JSON documents, on a document store or as a `(key, value, cas)` table of PostgreSQL, MySQL, SQL Server or Oracle.',
+      },
+      {
+        when: 'Relational data: joins, reports, constraints across tables, a schema another team owns',
+        use: '`@leyyo/sql`',
+        href: '/sql/',
+        why: 'Your own SQL on drivers that behave the same, with transactions, `@Transactional`, streams and errors by class. The entity keeps documents, not flat typed tables; when the shape of the tables is the point, write the SQL.',
+      },
+      {
+        when: 'An existing project on Prisma, TypeORM, MikroORM, Drizzle, Sequelize or Mongoose',
+        use: 'an ORM adapter',
+        href: '/orm/',
+        why: 'Keeps the project running while it moves: the DTO’s `@Field`s become the ORM’s entity, the connections are Leyyo’s. Not a goal of its own: what the adapters lack belongs to the entity, and a project moves one entity at a time.',
+      },
+      {
+        when: 'SQL that must scale out across regions: CockroachDB, YugabyteDB, TiDB, Spanner',
+        use: '`@leyyo/newsql`',
+        href: '/newsql/',
+        why: 'The pool and the API of SQL, with the transactions these databases ask to run again and their codes mapped to the error classes of SQL.',
+      },
+    ],
+  },
+  {
+    id: 'data-sources',
+    label: 'Which kind of store',
+    intro:
+      'Each kind of store has an area of its own, with one API on every database of that kind. The question is the shape of the reads, not the brand.',
+    choices: [
+      {
+        when: 'Records read by their key, or by a few fields, with their parts together',
+        use: 'a document store',
+        href: '/document/',
+        why: 'MongoDB, Couchbase, DynamoDB, Firestore, Cosmos DB: one query language on all, writes guarded by their CAS. The entity runs on it.',
+      },
+      {
+        when: 'Billions of rows read by a designed key, written all the time',
+        use: 'a wide-column database',
+        href: '/widecolumn/',
+        why: 'Bigtable, HBase, Cassandra and its family, Azure Tables: rows by key at scale, scans with a limit. No queries over other fields: the row key is designed for the reads.',
+      },
+      {
+        when: 'Reports and analytics over many rows: sums, groups, files queried in place',
+        use: 'a columnar database',
+        href: '/columnar/',
+        why: 'DuckDB, ClickHouse, BigQuery, Snowflake and others: bulk loads and statements with a time limit. Not for the records a request reads and changes one by one.',
+      },
+      {
+        when: 'Measurements over time: metrics, sensors, prices',
+        use: 'a time series database',
+        href: '/timeseries/',
+        why: 'InfluxDB, TimescaleDB, QuestDB and others: points, and the same range read with buckets on every database.',
+      },
+      {
+        when: 'A search box: words, typos, facets, the filters of a list',
+        use: 'a search engine',
+        href: '/search/',
+        why: 'Elasticsearch, OpenSearch, Meilisearch, Typesense and others, or PostgreSQL and MongoDB: typed indexes fed from the records, never the place they are kept.',
+      },
+      {
+        when: 'What is alike: a question and the passages that answer it, similar products',
+        use: 'a vector store',
+        href: '/vector/',
+        why: 'Qdrant, Milvus, pgvector and others: the closest embeddings with filters, one form of distance on every store.',
+      },
+      {
+        when: 'Links are the data: who follows whom, the parts of a part, a path between two nodes',
+        use: 'a graph database',
+        href: '/graphdb/',
+        why: 'Neo4j, Memgraph, ArangoDB, Neptune and others: queries in each database’s own language, with named parameters.',
+      },
+      {
+        when: 'Files: uploads, exports, images, documents',
+        use: 'object storage',
+        href: '/bucket/',
+        why: 'S3 and its compatibles, GCS, Azure Blob, a folder: signed links the browser uses directly, streams and ranges. A database keeps the file’s record, never its bytes.',
+      },
+    ],
+    note: 'A value read often and changed rarely is not a store of its own: it is cached in front of one (the last table).',
+  },
+  {
+    id: 'messages',
+    label: 'Local events, pub/sub, a broker or a job queue',
+    intro:
+      'Ways a message travels, by who must get it and whether it may be lost. The wrong one fails quietly: a lost event, a job done twice, a listener that never heard.',
+    choices: [
+      {
+        when: 'Parts of one process tell each other what happened',
+        use: 'local events',
+        href: '/local-events/',
+        why: 'Typed events and listeners on injectables, no broker; an emit waits for its listeners and never fails because one did. Nothing leaves the process.',
+      },
+      {
+        when: 'Every pod must hear it now, and a missed message does no harm: clear a cache, reload a setting',
+        use: 'pub/sub',
+        href: '/pubsub/',
+        why: 'Redis, NATS, PostgreSQL LISTEN/NOTIFY: every subscriber gets it, at most once, and nothing is kept. A pod that was down does not get it later.',
+      },
+      {
+        when: 'Other services must learn what happened, each once, even after a restart: an order was placed',
+        use: 'a broker',
+        href: '/brokers/',
+        why: 'Kafka, RabbitMQ, NATS JetStream, SNS and SQS, Pub/Sub, Service Bus: kept messages, one delivery per group, retries, dead letters and replay.',
+      },
+      {
+        when: 'Work to do in the background, by one worker of any pod: send the invoice, resize the image',
+        use: 'a job queue',
+        href: '/queues/',
+        why: 'pg-boss, BullMQ, SQS: one worker per job, delays, priorities, retries and failed jobs, throttles and rate limits. A broker tells what happened; a queue says what to do.',
+      },
+      {
+        when: 'Devices: sensors, vehicles, machines',
+        use: 'MQTT',
+        href: '/mqtt/',
+        why: 'Topics with filters, QoS, retained messages and shared subscriptions, bounds for floods of devices.',
+      },
+      {
+        when: 'A record and its event must never part: saved without its event, or an event of a write that was rolled back',
+        use: 'the outbox',
+        href: '/outbox-sagas/',
+        why: 'The event is written in the transaction of the record and a relay publishes it to the broker; a process over several services runs as a saga with compensation.',
+      },
+    ],
+  },
+  {
+    id: 'cache',
+    label: '@Cacheable or CacheAside',
+    intro:
+      'Every read of a service’s own records goes through a cache, with "not found" kept too. Who writes the cache code decides which tool.',
+    choices: [
+      {
+        when: 'Records of `@leyyo/entity`',
+        use: 'nothing of your own',
+        href: '/cache/',
+        why: 'The repository reads through the cache already, with its revisions, links and the invalidation of every write.',
+      },
+      {
+        when: 'A repository of your own, read by id, and also by a code, an email or a slug',
+        use: '`CacheAside`',
+        href: '/cache/',
+        why: 'Loaders per kind of value, "not found" kept, `forget` on every write, links for the other keys, and a revision that keeps an old value from coming back after a write.',
+      },
+      {
+        when: 'The answer of a service method, by its argument: an exchange rate, a price list, a remote call',
+        use: '`@Cacheable` and `@CacheEvict`',
+        href: '/cache/',
+        why: 'The same cache-aside on any async method, Spring’s way; fields of the call’s context (tenant, language) join the key. Simple to add, but it caches answers, not records: reads by another key and the revision guard are `CacheAside`’s.',
+      },
+      {
+        when: 'Anything else with a lifetime: a token, a counter, a lock',
+        use: 'the cache API',
+        href: '/cache/',
+        why: '`cache.get()` and its keys with the service’s prefix and a TTL, on Redis, Valkey or Memcached. Data that must survive a restart of the cache belongs in a database.',
+      },
+    ],
+  },
+];
+
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Which one to use',
+    description:
+      'The choices of a Leyyo service, one table each: entity, SQL or an ORM; which kind of store; local events, pub/sub, a broker or a job queue; @Cacheable or CacheAside.',
+  }}
+  headings={TABLES.map((t) => ({ depth: 2, slug: t.id, text: t.label }))}
+>
+  <p>
+    Leyyo has several answers where a service has one question: where to keep its records, how to
+    tell others what happened, how to cache a read. Each answer has a page of its own, with examples
+    that run; this page is the way to the right one. Find your situation in the first column of a
+    table, and the row says what to use and why the others would cost more there.
+  </p>
+
+  {TABLES.map((t) => (
+    <section>
+      <h2 id={t.id}>{t.label}</h2>
+      <p>{t.intro}</p>
+      <div class="ly-wtable">
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Use</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.choices.map((c) => (
+              <tr>
+                <td>{inline(c.when).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+                <td>
+                  <a href={c.href}>
+                    {inline(c.use).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                  </a>
+                </td>
+                <td>{inline(c.why).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {t.note !== undefined && <p class="ly-small">{t.note}</p>}
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  .ly-wtable {
+    overflow-x: auto;
+  }
+  .ly-wtable td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-wtable td:first-child {
+    min-width: 14rem;
+  }
+  .ly-wtable td:nth-child(2) {
+    white-space: nowrap;
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
