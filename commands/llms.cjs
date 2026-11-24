@@ -10,7 +10,9 @@
  * The twins are made from the built pages, so they say what the page says and never drift into a
  * second source. The page of a developer error key has its own twin (`/e-<key>.md`, an endpoint
  * of the site); the index names the list of keys instead of each key. Redirects and the 404 page
- * have no twin.
+ * have no twin. The docs of every published package are served at `/p-<name>.md`
+ * (`commands/package-docs.cjs`); the index lists them by repository, `llms-full.txt` leaves them out
+ * (2.9 MB together), so an agent reads the package it needs.
  *
  *   node commands/llms.cjs   (run by `npm run build`)
  */
@@ -146,6 +148,19 @@ function sidebarOf() {
   return sections;
 }
 
+/** The packages whose docs `dist` holds (`/p-<name>.md`), by repository, as the packages page lists them. */
+function packagesOf() {
+  const listed = JSON.parse(fs.readFileSync(path.join(SITE, 'src/data/packages.generated.json'), 'utf8'));
+  return listed.repos
+    .map((r) => ({
+      repo: r.repo,
+      packages: r.packages
+        .map((p) => ({ ...p, file: `p-${p.name.replace(/^@leyyo\//, '')}.md` }))
+        .filter((p) => fs.existsSync(path.join(DIST, p.file))),
+    }))
+    .filter((r) => r.packages.length > 0);
+}
+
 function main() {
   const turndown = turndownOf();
   const pages = pagesOf();
@@ -188,10 +203,23 @@ function main() {
     }
     index.push('');
   }
+  const packages = packagesOf();
+  index.push(
+    '## Packages',
+    '',
+    'The docs of every published package, as the package ships them (its `dist/llms.md`), for the version named in their first line: `https://leyyo.dev/p-<name>.md` for `@leyyo/<name>`.',
+    '',
+  );
+  for (const repo of packages) {
+    index.push(`### ${repo.repo}`, '');
+    for (const p of repo.packages) index.push(`- [${p.name}](${ORIGIN}/${p.file})${p.description === '' ? '' : `: ${p.description}`}`);
+    index.push('');
+  }
   fs.writeFileSync(path.join(DIST, 'llms.txt'), `${index.join('\n')}\n`);
   fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
   const size = fs.statSync(path.join(DIST, 'llms-full.txt')).size;
-  console.log(`llms: ${byHref.size} page twins, ${listed.size} in the sidebar, llms-full.txt ${Math.round(size / 1024)} KB`);
+  const count = packages.reduce((n, r) => n + r.packages.length, 0);
+  console.log(`llms: ${byHref.size} page twins, ${listed.size} in the sidebar, ${count} package docs, llms-full.txt ${Math.round(size / 1024)} KB`);
 }
 
 main();

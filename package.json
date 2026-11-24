@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.57",
+  "version": "0.1.58",
   "description": "The website of Leyyo: leyyo.dev and docs.leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -47,6 +47,8 @@
     "catalogs:check": "node commands/manifest-catalogs.cjs --check",
     "packages:generate": "node commands/packages.cjs",
     "packages:check": "node commands/packages.cjs --check",
+    "package-docs:generate": "node commands/package-docs.cjs",
+    "package-docs:check": "node commands/package-docs.cjs --check",
     "docs:coverage": "node commands/coverage.cjs",
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "cli:generate": "node commands/cli-examples.cjs",

@@ -183,7 +183,10 @@ const TYPES: Readonly<Record<string, string>> = {
               <tr data-row data-package={r.repo} data-search={searchOf(p, r.repo)}>
                 <td>
                   <code>{p.name}</code>
-                  <div class="ly-csub">{TYPES[p.type] ?? p.type}</div>
+                  <div class="ly-csub">
+                    {TYPES[p.type] ?? p.type} ·{' '}
+                    <a href={`/p-${p.name.replace(/^@leyyo\//, '')}.md`}>its docs</a>
+                  </div>
                 </td>
                 <td>{p.description}</td>
                 <td>
