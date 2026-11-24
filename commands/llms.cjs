@@ -1,0 +1,197 @@
+'use strict';
+
+/**
+ * The docs for AI agents (site-8), written into `dist` after `astro build`:
+ *
+ *   /<name>.md      the Markdown twin of every page (`/sql/` -> `/sql.md`), its main content
+ *   /llms.txt       an index of every page, by the sections of the sidebar (llmstxt.org)
+ *   /llms-full.txt  every page in one file, in the order of the sidebar
+ *
+ * The twins are made from the built pages, so they say what the page says and never drift into a
+ * second source. The page of a developer error key has its own twin (`/e-<key>.md`, an endpoint
+ * of the site); the index names the list of keys instead of each key. Redirects and the 404 page
+ * have no twin.
+ *
+ *   node commands/llms.cjs   (run by `npm run build`)
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const TurndownService = require('turndown');
+const { gfm } = require('turndown-plugin-gfm');
+
+const SITE = path.resolve(__dirname, '..');
+const DIST = path.join(SITE, 'dist');
+const ORIGIN = 'https://leyyo.dev';
+
+/** The parts of a page that are for the eye or the mouse, never for a reader of text. */
+const DROP = [
+  'script',
+  'style',
+  'button',
+  'input',
+  'label',
+  'nav.ly-parts',
+  '.ly-part-no',
+  '.ly-sfilter',
+  '.ly-mfilter',
+  '.ly-kfilter',
+  '.copy',
+  '[aria-hidden="true"]',
+];
+
+function turndownOf() {
+  const t = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
+  t.use(gfm);
+  // `remove` takes tag names or a filter, not selectors: a filter that matches the selectors.
+  t.remove((node) => node.nodeType === 1 && DROP.some((selector) => node.matches(selector)));
+  // A code block of expressive-code: its title, its language and its lines.
+  t.addRule('expressive-code', {
+    filter: (node) => node.nodeName === 'FIGURE' && /\bframe\b/.test(node.getAttribute('class') ?? ''),
+    replacement: (_content, node) => {
+      const pre = node.querySelector('pre');
+      if (pre === null) return '';
+      const lang = pre.getAttribute('data-language') ?? '';
+      const lines = [...pre.querySelectorAll('.ec-line')].map((l) => l.textContent.replace(/ /g, ' '));
+      const code = (lines.length > 0 ? lines.join('\n') : pre.textContent).replace(/\n+$/, '');
+      const title = node.querySelector('.header .title')?.textContent.trim();
+      const fence = code.includes('```') ? '````' : '```';
+      return `\n\n${title ? `${title}:\n\n` : ''}${fence}${lang === 'plaintext' ? '' : lang}\n${code}\n${fence}\n\n`;
+    },
+  });
+  // Parts of a line that the page sets apart by style: a separator in text.
+  const SEPARATED = { 'ly-see-tag': () => '', 'ly-see-about': (c) => ` — ${c}`, 'ly-pr-family': (c) => `${c} ` };
+  t.addRule('separated', {
+    filter: (node) => node.nodeName === 'SPAN' && Object.keys(SEPARATED).some((k) => (node.getAttribute('class') ?? '').split(' ').includes(k)),
+    replacement: (content, node) => {
+      const key = Object.keys(SEPARATED).find((k) => (node.getAttribute('class') ?? '').split(' ').includes(k));
+      return SEPARATED[key](content.trim());
+    },
+  });
+  // Links of the site point to the twins, so an agent stays in Markdown.
+  t.addRule('site-links', {
+    filter: (node) => node.nodeName === 'A' && (node.getAttribute('href') ?? '').startsWith('/'),
+    replacement: (content, node) => {
+      const href = node.getAttribute('href') ?? '';
+      const text = content.trim();
+      return text === '' ? '' : `[${text}](${ORIGIN}${twinOf(href)})`;
+    },
+  });
+  return t;
+}
+
+/** The address of the twin of a page address: `/sql/#drivers` -> `/sql.md#drivers`. */
+function twinOf(href) {
+  const [pathPart, hash] = href.split('#');
+  if (pathPart === '/' || pathPart === '') return href;
+  if (!pathPart.endsWith('/') || pathPart.includes('.')) return href;
+  return `${pathPart.replace(/\/$/, '')}.md${hash === undefined ? '' : `#${hash}`}`;
+}
+
+/** Every page of `dist`: its address and file, without redirects, the 404 page and the key pages. */
+function pagesOf() {
+  const pages = [];
+  for (const entry of fs.readdirSync(DIST, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_') || entry.name.startsWith('e-')) continue;
+    const file = path.join(DIST, entry.name, 'index.html');
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, 'utf8');
+    if (/<meta http-equiv="refresh"/i.test(html)) continue;
+    pages.push({ href: `/${entry.name}/`, name: entry.name, html });
+  }
+  return pages;
+}
+
+const decode = (text) =>
+  text
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+/** The title, the description and the Markdown of a page's main content. */
+function markdownOf(page, turndown) {
+  const title = decode(/<h1 id="_top"[^>]*>([\s\S]*?)<\/h1>/.exec(page.html)?.[1]?.replace(/<[^>]+>/g, '') ?? page.name).trim();
+  const description = decode(/<meta name="description" content="([^"]*)"/.exec(page.html)?.[1] ?? '');
+  const start = page.html.indexOf('<div class="sl-markdown-content"');
+  if (start === -1) return { title, description, body: '' };
+  // The content ends where the footer of the page starts.
+  const end = page.html.indexOf('<footer', start);
+  const content = page.html.slice(start, end === -1 ? undefined : end);
+  const body = turndown
+    .turndown(content)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { title, description, body };
+}
+
+/** The sections of the sidebar and their pages, in order, from a built page (the home page has none). */
+function sidebarOf() {
+  const html = fs.readFileSync(path.join(DIST, 'getting-started', 'index.html'), 'utf8');
+  const start = html.indexOf('class="top-level"');
+  const nav = html.slice(start, html.indexOf('<main', start));
+  const sections = [];
+  let current;
+  // A top-level group's label is the "large" one; nested groups (the CLI's categories) stay in it.
+  const tokens = nav.matchAll(/<span class="large"[^>]*>([\s\S]*?)<\/span>|<a href="([^"]+)"[^>]*>\s*<span[^>]*>([\s\S]*?)<\/span>/g);
+  for (const m of tokens) {
+    if (m[1] !== undefined) {
+      current = { label: decode(m[1].replace(/<[^>]+>/g, '').trim()), links: [] };
+      sections.push(current);
+    } else if (m[2] !== undefined && current !== undefined) {
+      current.links.push({ href: m[2], label: decode(m[3].replace(/<[^>]+>/g, '').trim()) });
+    }
+  }
+  return sections;
+}
+
+function main() {
+  const turndown = turndownOf();
+  const pages = pagesOf();
+  const byHref = new Map();
+  for (const page of pages) {
+    const md = markdownOf(page, turndown);
+    const text = `# ${md.title}\n\n${md.description === '' ? '' : `> ${md.description}\n\n`}Page: ${ORIGIN}${page.href}\n\n${md.body}\n`;
+    fs.writeFileSync(path.join(DIST, `${page.name}.md`), text);
+    byHref.set(page.href, { ...md, text, href: page.href });
+  }
+
+  const sections = sidebarOf();
+  const listed = new Set();
+  const index = [
+    '# Leyyo',
+    '',
+    '> A TypeScript platform for Node.js services: decorators, providers and rules for HTTP, data, events, security and the rest of a service, documented from running code.',
+    '',
+    'Every page below has a Markdown twin at its address with `.md` (`https://leyyo.dev/sql/` -> `https://leyyo.dev/sql.md`); `https://leyyo.dev/llms-full.txt` holds them all in one file. Every developer error and warning key has a page and a twin at `https://leyyo.dev/e-<key>/` and `https://leyyo.dev/e-<key>.md`, the address the errors print.',
+    '',
+  ];
+  const full = [];
+  for (const section of sections) {
+    const lines = [];
+    for (const link of section.links) {
+      const page = byHref.get(link.href.split('#')[0]);
+      if (page === undefined || listed.has(page.href)) continue;
+      listed.add(page.href);
+      lines.push(`- [${link.label}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`);
+      full.push(page.text);
+    }
+    if (lines.length > 0) index.push(`## ${section.label}`, '', ...lines, '');
+  }
+  const rest = [...byHref.values()].filter((p) => !listed.has(p.href)).sort((a, b) => a.href.localeCompare(b.href));
+  if (rest.length > 0) {
+    index.push('## Optional', '');
+    for (const page of rest) {
+      index.push(`- [${page.title}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`);
+      full.push(page.text);
+    }
+    index.push('');
+  }
+  fs.writeFileSync(path.join(DIST, 'llms.txt'), `${index.join('\n')}\n`);
+  fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
+  const size = fs.statSync(path.join(DIST, 'llms-full.txt')).size;
+  console.log(`llms: ${byHref.size} page twins, ${listed.size} in the sidebar, llms-full.txt ${Math.round(size / 1024)} KB`);
+}
+
+main();

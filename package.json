@@ -1,7 +1,7 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.54",
-  "description": "The website of Leyyo: leyyo.net and docs.leyyo.net, a static site built with Astro and Starlight",
+  "version": "0.1.55",
+  "description": "The website of Leyyo: leyyo.dev and docs.leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
     "leyyo",
@@ -27,7 +27,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node commands/llms.cjs",
     "preview": "astro preview",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
@@ -69,6 +69,8 @@
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "rimraf": "^6.1.4",
+    "turndown": "^7.2.0",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^6.0.3",
     "wrangler": "^4.165.0"
   }

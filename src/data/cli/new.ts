@@ -10,12 +10,11 @@ export const COMMAND: CliCommand = {
   usage: [
     'leyyo new <name> [--mono] [--scope @x] [--github <org>] [--doc "<text>"] [--fqn x.y] [--no-git] [--no-banner]',
     'npm create @leyyo <name>',
-    'npm create leyyo <name>',
   ],
   details: [
-    'By default one application, `<name>`: `src/main.ts` attaches the HTTP provider on `PORT` (3000) and starts the lifecycle, `src/hello.controller.ts` answers `GET /hello`, `src/namespace.ts` holds its namespace (derived from the package name and locked in package.json), and `test/hello.test.ts` calls the controller on the test kit. `npm run dev` runs `leyyo gen --watch` and the application with tsx, `npm test` runs `leyyo gen` and Vitest, `npm start` builds first. TypeScript, ESLint, Prettier, Vitest, `.nvmrc` and `.editorconfig` are set up; `AGENTS.md` tells a coding agent how the project is built, and `CLAUDE.md` and `.cursor/rules/leyyo.mdc` point to it, so an agent reads the same rules (the packages ship their own `dist/llms.md`).',
+    'By default one application, `<name>`: `src/main.ts` attaches the HTTP provider on `PORT` (3000) and starts the lifecycle, `src/hello.controller.ts` answers `GET /hello`, `src/namespace.ts` holds its namespace (derived from the package name and locked in package.json), and `test/hello.test.ts` calls the controller on the test kit. `npm run dev` runs `leyyo gen --watch` and the application with tsx, `npm test` runs `leyyo gen` and Vitest, `npm start` builds first. TypeScript, ESLint, Prettier, Vitest, `.nvmrc` and `.editorconfig` are set up; `AGENTS.md` tells a coding agent how the project is built, and `CLAUDE.md` and `.cursor/rules/leyyo.mdc` point to it, so an agent reads the same rules.',
     '`--mono` creates the library monorepo `<name>-mono` with one workspace, `base`, which becomes the package `@scope/<name>`: the root carries TypeScript, ESLint with the rules of `@leyyo/cli-eslint`, Prettier, Vitest (with a `dist` mode that tests the build), knip, the `.githooks/pre-commit` hook that runs `leyyo guard`, `docs/todo.md`, a README with its banner and a CONTRIBUTING, with the scripts `leyyo doctor` expects.',
-    'Both write files and run `git init`; neither runs `npm install`, so you choose when the registry is asked, and the next steps are printed. There is no default scope or GitHub organization: what is left out stays out of package.json. `npm create @leyyo <name>` (the package `@leyyo/create`) and `npm create leyyo <name>` (`create-leyyo`) do the same without the CLI installed.',
+    'Both write files and run `git init`; neither runs `npm install`, so you choose when the registry is asked, and the next steps are printed. There is no default scope or GitHub organization: what is left out stays out of package.json. `npm create @leyyo <name>` (the package `@leyyo/create`) does the same without the CLI installed.',
   ],
   options: [
     {

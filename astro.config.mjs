@@ -5,7 +5,7 @@ import { GROUPS, MOVED } from './src/data/groups.ts';
 import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 
 export default defineConfig({
-  site: 'https://leyyo.net',
+  site: 'https://leyyo.dev',
   // Pages that moved keep their old addresses as redirects (src/data/groups.ts): every page has a
   // one-segment address, so the sidebar can regroup pages without changing them.
   redirects: { '/platform/lifecycle-stages/': '/lifecycle/', ...MOVED },

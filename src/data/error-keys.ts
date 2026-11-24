@@ -161,7 +161,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     out.push('## Raised at', '');
     for (const s of entry.sites)
       out.push(`- ${this.sourceOf(s)}${s.message === null ? '' : `: ${md(s.message)}`}`);
-    out.push('', `Page: https://leyyo.net${this.hrefOf(entry.key)}`, '');
+    out.push('', `Page: https://leyyo.dev${this.hrefOf(entry.key)}`, '');
     return out.join('\n');
   }
 }

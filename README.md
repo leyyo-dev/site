@@ -21,7 +21,7 @@
 
 # @leyyo/site
 
-The website of Leyyo: `leyyo.net` and `docs.leyyo.net`. A static site built with
+The website of Leyyo: `leyyo.dev` and `docs.leyyo.dev`. A static site built with
 [Astro](https://astro.build/) and [Starlight](https://starlight.astro.build/): every page is HTML
 made at build time, with no server code at runtime. It is published on Cloudflare Workers as the static assets of the
 Worker `leyyo-site` (`wrangler.jsonc`).
@@ -52,7 +52,7 @@ the logo and the colors are in its `docs/brand/`.
 | `src/styles/brand.css`         | the brand on Starlight's tokens                                        |
 | `src/assets/`, `public/`       | the logos and the favicons, copied from `docs/brand/`                  |
 
-A chosen answer goes into the address (`leyyo.net/#security`), so a link opens the page on that
+A chosen answer goes into the address (`leyyo.dev/#security`), so a link opens the page on that
 tag.
 
 ## Versions
@@ -92,6 +92,6 @@ family, the example, the NestJS line) is written by hand in `src/data/validators
 
 Workers Builds of Cloudflare builds every push of `main` with `npm run build` and publishes `dist/`
 with `npx wrangler deploy` to the Worker `leyyo-site`
-(`https://leyyo-site.mustafayelmer.workers.dev` until `leyyo.net` is connected); other branches
+(`https://leyyo-site.mustafayelmer.workers.dev` until `leyyo.dev` is connected); other branches
 get a preview version. The build runs on Node.js 24 (the build variable `NODE_VERSION`). The
 Worker's name in `wrangler.jsonc` must stay the name of the Worker in the dashboard.
