@@ -36,6 +36,16 @@ const repos = [...new Set(mistakes.map((m) => m.repo))].map((repo) => ({
   description: packages.repos.find((r) => r.repo === repo)?.description ?? '',
   mistakes: mistakes.filter((m) => m.repo === repo),
 }));
+/** The tests of a mistake, one group per name: a name proven in several packages is one item. */
+const groupsOf = (m: Mistake): { name: string; tests: MistakeTest[] }[] => {
+  const groups = new Map<string, MistakeTest[]>();
+  for (const t of m.tests) groups.set(t.name, [...(groups.get(t.name) ?? []), t]);
+  return [...groups].map(([name, tests]) => ({ name, tests }));
+};
+const short = (name: string): string => name.replace('@leyyo/', '');
+const allPackages = [
+  ...new Set(mistakes.flatMap((m) => m.tests.map((t) => short(t.package)))),
+].sort();
 const testCount = mistakes.reduce((sum, m) => sum + m.tests.length, 0);
 const useCaseCount = new Set(mistakes.map((m) => `${m.repo} ${m.slug}`)).size;
 const sourceOf = (repo: string, t: MistakeTest): string =>
@@ -98,6 +108,15 @@ const searchOf = (m: Mistake): string =>
         placeholder="route, retry, credential, broker-kafka …"
       />
     </label>
+    <label>
+      <span>Package</span>
+      <select data-mistakes-package>
+        <option value="">every package</option>
+        {allPackages.map((p) => (
+          <option value={p}>{p}</option>
+        ))}
+      </select>
+    </label>
     <span class="ly-small" data-mistakes-count>
       {testCount} mistakes
     </span>
@@ -124,20 +143,31 @@ const searchOf = (m: Mistake): string =>
             <p>{inline(m.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
           )}
           <ul>
-            {m.tests.map((t) => (
-              <li data-mistakes-test>
-                {inline(t.name).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}{' '}
-                <a class="ly-tid" href={sourceOf(r.repo, t)} title={`${t.file}:${t.line}`}>
-                  <code>{t.id}</code>
-                </a>{' '}
-                <span class="ly-small">{t.package.replace('@leyyo/', '')}</span>
-                {errorKeyTool.keysOfTest(t.id).map((key) => (
-                  <>
+            {groupsOf(m).map((g) => (
+              <li
+                data-mistakes-test
+                data-count={g.tests.length}
+                data-packages={g.tests.map((t) => short(t.package)).join(' ')}
+              >
+                {inline(g.name).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                {g.tests.map((t) => (
+                  <span class="ly-mrun" data-package={short(t.package)}>
                     {' '}
-                    <a class="ly-mkey" href={errorKeyTool.hrefOf(key)}>
-                      <code>{key}</code>
-                    </a>
-                  </>
+                    <a class="ly-tid" href={sourceOf(r.repo, t)} title={`${t.file}:${t.line}`}>
+                      <code>{t.id}</code>
+                    </a>{' '}
+                    <button type="button" class="ly-mpkg" data-mistakes-pick={short(t.package)}>
+                      {short(t.package)}
+                    </button>
+                    {errorKeyTool.keysOfTest(t.id).map((key) => (
+                      <>
+                        {' '}
+                        <a class="ly-mkey" href={errorKeyTool.hrefOf(key)}>
+                          <code>{key}</code>
+                        </a>
+                      </>
+                    ))}
+                  </span>
                 ))}
               </li>
             ))}
@@ -158,6 +188,7 @@ const searchOf = (m: Mistake): string =>
 <script>
   const input = document.querySelector<HTMLInputElement>('[data-mistakes-search]');
   const count = document.querySelector<HTMLElement>('[data-mistakes-count]');
+  const pick = document.querySelector<HTMLSelectElement>('[data-mistakes-package]');
   const apply = (): void => {
     const words = (input?.value ?? '')
       .toLowerCase()
@@ -168,9 +199,18 @@ const searchOf = (m: Mistake): string =>
       let inRepo = 0;
       for (const item of repo.querySelectorAll<HTMLElement>('[data-mistakes-item]')) {
         const text = item.dataset.search ?? '';
-        const isShown = words.every((w) => text.includes(w));
+        const pkg = pick?.value ?? '';
+        let inItem = 0;
+        for (const test of item.querySelectorAll<HTMLElement>('[data-mistakes-test]')) {
+          const hasPackage = pkg === '' || (test.dataset.packages ?? '').split(' ').includes(pkg);
+          test.hidden = !hasPackage;
+          for (const run of test.querySelectorAll<HTMLElement>('[data-package]'))
+            run.hidden = pkg !== '' && run.dataset.package !== pkg;
+          if (hasPackage) inItem += pkg === '' ? Number(test.dataset.count ?? '1') : 1;
+        }
+        const isShown = words.every((w) => text.includes(w)) && inItem > 0;
         item.hidden = !isShown;
-        if (isShown) inRepo += item.querySelectorAll('[data-mistakes-test]').length;
+        if (isShown) inRepo += inItem;
       }
       repo.hidden = inRepo === 0;
       shown += inRepo;
@@ -178,6 +218,16 @@ const searchOf = (m: Mistake): string =>
     if (count !== null) count.textContent = `${shown} mistake${shown === 1 ? '' : 's'}`;
   };
   input?.addEventListener('input', apply);
+  pick?.addEventListener('change', apply);
+  // A package badge picks its package; picking it again shows every package.
+  for (const badge of document.querySelectorAll<HTMLButtonElement>('[data-mistakes-pick]')) {
+    badge.addEventListener('click', () => {
+      if (pick === null) return;
+      const value = badge.dataset.mistakesPick ?? '';
+      pick.value = pick.value === value ? '' : value;
+      apply();
+    });
+  }
 </script>
 
 <style>
@@ -200,6 +250,25 @@ const searchOf = (m: Mistake): string =>
     border: 1px solid var(--sl-color-gray-5);
     border-radius: 0.4rem;
     background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .ly-mfilter select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .ly-mpkg {
+    padding: 0 0.35rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+  }
+  .ly-mpkg:hover {
     color: var(--sl-color-text);
   }
   .ly-mistake {
@@ -233,6 +302,8 @@ const searchOf = (m: Mistake): string =>
   }
   /* A block or repository the search hides. */
   .ly-mistake[hidden],
+  .ly-mistake li[hidden],
+  .ly-mrun[hidden],
   section[hidden] {
     display: none;
   }

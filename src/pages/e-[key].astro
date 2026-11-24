@@ -21,7 +21,7 @@ const parts = (text: string) => errorKeyTool.partsOf(text);
 const kindLabel = entry.kind === 'error' ? 'Developer error' : 'Developer warning';
 const firstTest = entry.tests[0];
 const headings = [
-  ...(entry.message === null ? [] : [{ depth: 2, slug: 'what', text: 'What happened' }]),
+  { depth: 2, slug: 'what', text: 'What happened' },
   ...(entry.hint === null ? [] : [{ depth: 2, slug: 'why', text: 'Why' }]),
   ...(entry.fix === null ? [] : [{ depth: 2, slug: 'fix', text: 'How to fix it' }]),
   ...(entry.example === null ? [] : [{ depth: 2, slug: 'example', text: 'Example' }]),
@@ -36,7 +36,7 @@ const headings = [
 <StarlightPage
   frontmatter={{
     title: entry.key,
-    description: `${kindLabel}${entry.message === null ? '' : `: ${entry.message}`}`,
+    description: `${kindLabel}: ${errorKeyTool.summaryOf(entry)}`,
   }}
   headings={headings}
 >
@@ -58,9 +58,14 @@ const headings = [
     How to read one: <a href="/developer-errors/#reading">Developer errors and warnings</a>.
   </p>
 
-  {entry.message !== null && (
+  <h2 id="what">What happened</h2>
+  {entry.message === null && (
+    <p class="ly-small">
+      The message of this key is built where it is raised, so it is not quoted here; in short:
+    </p>
+  )}
+  {entry.message !== null ? (
     <>
-      <h2 id="what">What happened</h2>
       <p class="ly-kmessage">
         {parts(entry.message).map((x) =>
           x.kind === 'text' ? (
@@ -77,6 +82,12 @@ const headings = [
         application.
       </p>
     </>
+  ) : (
+    <p class="ly-kmessage">
+      {parts(errorKeyTool.summaryOf(entry)).map((x) =>
+        x.kind === 'code' ? <code>{x.text}</code> : x.text,
+      )}
+    </p>
   )}
   {entry.hint !== null && (
     <>

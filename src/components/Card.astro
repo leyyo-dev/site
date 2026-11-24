@@ -1,4 +1,5 @@
 ---
+import { sampleTool } from '../data/samples';
 /** One comparison card: NestJS beside leyyo, one box per file, a result line under each side. */
 import { Code } from '@astrojs/starlight/components';
 import type { Card } from '../data/cards';
@@ -38,7 +39,12 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
             {l && <Code code={l.code} lang={l.lang} title={l.file} />}
             {l?.sample && (
               <p class="ly-sample" data-sample={l.sample.id}>
-                {l.sample.id}
+                <a
+                  href={sampleTool.sourceOf(l.sample.id)}
+                  title="The code of this box is kept in sync with this file of leyyo's own sources"
+                >
+                  {l.sample.id}
+                </a>
               </p>
             )}
           </div>

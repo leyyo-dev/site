@@ -294,14 +294,14 @@ out(
         kind: 'run',
         code: `import { asl, defineAslRules, logger } from '@leyyo/core';
 
-const caller = defineAslRules<{ userId: string; tenant: string }>('velo.shop.Caller', {
+const userCtx = defineAslRules<{ userId: string; tenant: string }>('velo.shop.UserCtx', {
   userId: { type: 'leyyo.core.PlainText', pii: true },
   tenant: { type: 'leyyo.core.PlainText' },
 });
 
 asl.run('http', () => {
-  caller.setAll({ userId: 'u-emma-clark-1990', tenant: 'izmir' });
-  logger.info('Order placed', { by: caller.userId, tenant: caller.tenant });
+  userCtx.setAll({ userId: 'u-emma-clark-1990', tenant: 'izmir' });
+  logger.info('Order placed', { by: userCtx.userId, tenant: userCtx.tenant });
 });`,
       },
       {

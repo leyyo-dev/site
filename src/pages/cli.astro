@@ -12,6 +12,34 @@ import { lineTool } from '../data/versions';
 
 const line = lineTool.current;
 const inline = (text: string) => partsOf(text);
+/** The commands of an application's day, in the order a developer meets them. */
+const EVERY_DAY = [
+  {
+    name: 'new',
+    command: 'leyyo new rentals-api',
+    text: 'a service with its tests, config and tooling',
+  },
+  {
+    name: 'dev',
+    command: 'leyyo dev',
+    text: 'the containers its drivers need, the keys in `.env`, the service in watch mode',
+  },
+  {
+    name: 'generate',
+    command: 'leyyo generate controller Rental',
+    text: 'a controller, a DTO, a provider, ... in the form of the rules',
+  },
+  {
+    name: 'fill',
+    command: 'leyyo fill',
+    text: 'the type of every empty `@Field()`, from its TypeScript type',
+  },
+  {
+    name: 'doctor',
+    command: 'leyyo doctor',
+    text: 'the project against the rules, fixing what it can',
+  },
+] as const;
 const categories = CLI_CATEGORIES.map((c) => ({
   ...c,
   commands: CLI_COMMANDS.filter((x) => x.category === c.id),
@@ -25,6 +53,7 @@ const categories = CLI_CATEGORIES.map((c) => ({
   }}
   headings={[
     { depth: 2, slug: 'install', text: 'Install' },
+    { depth: 2, slug: 'every-day', text: 'Every day with an application' },
     { depth: 2, slug: 'the-cluster', text: 'The cluster' },
     { depth: 2, slug: 'package-commands', text: 'Commands of the packages' },
     { depth: 2, slug: 'the-commands', text: 'The commands' },
@@ -47,6 +76,26 @@ const categories = CLI_CATEGORIES.map((c) => ({
     commands, <code>leyyo &lt;command&gt; --help</code> shows one, and{' '}
     <code>leyyo generate help</code>
     lists the kinds of files it writes.
+  </p>
+
+  <h2 id="every-day">Every day with an application</h2>
+  <p>
+    Five commands cover the day of a service; the rest of this page (versions, commits, publishing,
+    the cluster) is for monorepos of libraries.
+  </p>
+  <ol class="ly-day">
+    {EVERY_DAY.map((d) => (
+      <li>
+        <a href={cliHref(d.name)}>
+          <code>{d.command}</code>
+        </a>
+        : {inline(d.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+      </li>
+    ))}
+  </ol>
+  <p>
+    The whole way, from an empty folder to a route that answers, is on
+    <a href="/getting-started/">Getting started</a>.
   </p>
 
   <h2 id="the-cluster">The cluster</h2>

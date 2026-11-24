@@ -23,7 +23,7 @@
     "literals-texts": [
       {
         "label": "the check",
-        "code": "{\n  \"fqn\": \"velo.shop.Kind\",\n  \"missingInEn\": [\n    \"electric\"\n  ],\n  \"missingInTr\": []\n}"
+        "code": "{\n  \"fqn\": \"velo.shop.BikeKind\",\n  \"missingInEn\": [\n    \"electric\"\n  ],\n  \"missingInTr\": []\n}"
       },
       {
         "label": "what a screen shows for cargo",

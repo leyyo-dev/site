@@ -60,7 +60,8 @@ const searchOf = (r: Row): string =>
     it. A new standard, or a package that newly relies on one, gets its row in the catalog in the
     same change. The last column counts the <code>@see</code> tags that name the standard in the
     sources of every package ({named} of {rows.length} standards are named so far); a row without
-    one is followed by the code but not yet tagged.
+    one shows <code>–</code>: the code follows it, but no tag names it yet, which is not the same as
+    not supported.
   </p>
   <Code
     code={`/**
@@ -126,7 +127,13 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
                     </>
                   ))}
                 </td>
-                <td class="ly-sees">{r.sees}</td>
+                <td class="ly-sees">
+                  {r.sees > 0 ? (
+                    r.sees
+                  ) : (
+                    <span title="Followed by the code, not yet named by an @see tag">–</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

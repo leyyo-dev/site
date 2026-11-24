@@ -22,7 +22,7 @@ const plain = (text: string | null): string =>
         .map((p) => (p.kind === 'value' ? `<${p.text}>` : p.text))
         .join('');
 const searchOf = (k: ErrorKey): string =>
-  [k.key, plain(k.message), ...k.packages].join(' ').toLowerCase();
+  [k.key, plain(errorKeyTool.summaryOf(k)), ...k.packages].join(' ').toLowerCase();
 ---
 
 <StarlightPage
@@ -46,6 +46,18 @@ const searchOf = (k: ErrorKey): string =>
       <span>Search</span>
       <input type="search" data-keys-search placeholder="untyped-output, route, broker-kafka …" />
     </label>
+    <label>
+      <span>Kind</span>
+      <select data-keys-kind>
+        <option value="">errors and warnings</option>
+        <option value="error">errors</option>
+        <option value="warning">warnings</option>
+      </select>
+    </label>
+    <label class="ly-kcheck">
+      <input type="checkbox" data-keys-tested />
+      <span>only those a test shows</span>
+    </label>
     <span class="ly-small" data-keys-count>
       {keys.length} keys
     </span>
@@ -56,12 +68,22 @@ const searchOf = (k: ErrorKey): string =>
       <h2 id={`area-${a.area}`}>{a.area}</h2>
       <ul class="ly-klist">
         {a.keys.map((k) => (
-          <li data-keys-item data-search={searchOf(k)}>
+          <li
+            data-keys-item
+            data-search={searchOf(k)}
+            data-kind={k.kind}
+            data-tested={k.tests.length > 0 ? 'yes' : 'no'}
+          >
             <a href={errorKeyTool.hrefOf(k.key)}>
               <code>{k.key}</code>
             </a>
             {k.kind === 'warning' && <span class="ly-kwarn">warning</span>}
-            {k.message !== null && <span class="ly-small"> {plain(k.message)}</span>}
+            {k.tests.length > 0 && (
+              <span class="ly-ktest" title="A test shows it; its page quotes the test">
+                tested
+              </span>
+            )}
+            <span class="ly-small"> {plain(errorKeyTool.summaryOf(k))}</span>
           </li>
         ))}
       </ul>
@@ -78,6 +100,8 @@ const searchOf = (k: ErrorKey): string =>
 <script>
   const input = document.querySelector<HTMLInputElement>('[data-keys-search]');
   const count = document.querySelector<HTMLElement>('[data-keys-count]');
+  const kind = document.querySelector<HTMLSelectElement>('[data-keys-kind]');
+  const tested = document.querySelector<HTMLInputElement>('[data-keys-tested]');
   const apply = (): void => {
     const words = (input?.value ?? '')
       .toLowerCase()
@@ -87,7 +111,10 @@ const searchOf = (k: ErrorKey): string =>
     for (const area of document.querySelectorAll<HTMLElement>('[data-keys-area]')) {
       let inArea = 0;
       for (const item of area.querySelectorAll<HTMLElement>('[data-keys-item]')) {
-        const isShown = words.every((w) => (item.dataset.search ?? '').includes(w));
+        const isShown =
+          words.every((w) => (item.dataset.search ?? '').includes(w)) &&
+          (kind === null || kind.value === '' || item.dataset.kind === kind.value) &&
+          (tested === null || !tested.checked || item.dataset.tested === 'yes');
         item.hidden = !isShown;
         if (isShown) inArea += 1;
       }
@@ -97,6 +124,8 @@ const searchOf = (k: ErrorKey): string =>
     if (count !== null) count.textContent = `${shown} key${shown === 1 ? '' : 's'}`;
   };
   input?.addEventListener('input', apply);
+  kind?.addEventListener('change', apply);
+  tested?.addEventListener('change', apply);
 </script>
 
 <style>
@@ -124,6 +153,22 @@ const searchOf = (k: ErrorKey): string =>
   .ly-klist {
     font-size: var(--sl-text-sm);
     overflow-wrap: anywhere;
+  }
+  .ly-kfilter select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  .ly-kfilter .ly-kcheck {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ly-ktest {
+    margin-left: 0.4rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-green-high);
   }
   .ly-kwarn {
     margin-left: 0.4rem;

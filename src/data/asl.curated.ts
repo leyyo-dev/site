@@ -98,8 +98,8 @@ out('two calls at once', { izmir, berlin });`,
         kind: 'run',
         code: `import { asl, defineAslRules, DeveloperError } from '@leyyo/core';
 
-const caller = defineAslRules<{ userId: string; topic: string; quota: number }>(
-  'velo.shop.CallerContext',
+const userCtx = defineAslRules<{ userId: string; topic: string; quota: number }>(
+  'velo.shop.UserContext',
   {
     userId: { type: 'leyyo.core.PlainText', setOnce: true },
     topic: { type: 'leyyo.core.PlainText', kinds: ['event'] },
@@ -117,10 +117,10 @@ const keyOf = (set: () => void): string => {
 };
 
 asl.run('http', () => {
-  caller.set('userId', 'u-1042');
-  out('setOnce, a second time', keyOf(() => caller.set('userId', 'u-2001')));
-  out('kinds: [event], in an http call', keyOf(() => caller.set('topic', 'orders.order-placed')));
-  out('an Integer given a text', keyOf(() => caller.set('quota', 'many' as unknown as number)));
+  userCtx.set('userId', 'u-1042');
+  out('setOnce, a second time', keyOf(() => userCtx.set('userId', 'u-2001')));
+  out('kinds: [event], in an http call', keyOf(() => userCtx.set('topic', 'orders.order-placed')));
+  out('an Integer given a text', keyOf(() => userCtx.set('quota', 'many' as unknown as number)));
 });`,
       },
     ],

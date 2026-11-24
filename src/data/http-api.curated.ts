@@ -18,7 +18,7 @@ export const HTTP_API_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Lists: paging, search, filters and sorting',
     summary:
-      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used. A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked.',
+      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked.',
     examples: [
       {
         id: 'http-api-lists',
@@ -224,16 +224,16 @@ await app.stop();`,
     level: 'expert',
     label: 'Routes checked once, when the table is built',
     summary:
-      'The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), an `@Output` on a 204, and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed only in production and staging; elsewhere it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in.',
+      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed only in production and staging; elsewhere it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in.",
     examples: [
       {
         id: 'http-api-route-checks',
-        title: 'Three mistakes, and a fixed part that wins',
+        title: 'Four mistakes, and a fixed part that wins',
         intro: 'The warnings the start wrote, then what each route answers.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
-import { Get, Path } from '@leyyo/common-http';
+import { Delete, Get, Path, Post, Status } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -259,6 +259,9 @@ class BrandView {
 class StockView {
   @Field('leyyo.core.Integer') inStock!: number;
 }
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
 
 @Controller({ path: '/catalog' })
 @Public()
@@ -283,18 +286,30 @@ class StockController {
   }
 }
 
-const app = await testKit.app({ classes: [CatalogController, StockController, HttpServerHost] });
+@Controller({ path: '/returns' })
+@Public()
+class ReturnsController {
+  // 204 says the answer has no body: \`@Output('undefined')\` agrees with it.
+  @Post('/:bikeId') @Input(BikeIdDto) @Output('undefined') @Status(204) take(_input: BikeIdDto): void {}
+  // A 204 never sends what this handler returns.
+  @Delete('/:bikeId') @Input(BikeIdDto) @Output(StockView) @Status(204) cancel(_input: BikeIdDto): StockView {
+    return { inStock: 4 };
+  }
+}
+
+const app = await testKit.app({ classes: [CatalogController, StockController, ReturnsController, HttpServerHost] });
 out(
   'the warnings of the start',
   app.logs
     .filter((l) => l.error?.code?.startsWith('leyyo.server.route') === true)
     .map((l) => ({ code: l.error?.code, route: l.error?.params?.['route'] }))
-    .filter((w) => w.route === undefined || /^GET \\/(catalog|stock)/.test(String(w.route))),
+    .filter((w) => w.route === undefined || /^(GET|POST|DELETE) \\/(catalog|stock|returns)/.test(String(w.route))),
 );
 const answers: Record<string, unknown> = {};
-for (const path of ['/catalog/categories/all', '/catalog/categories/gravel', '/catalog/brands/velo', '/stock/b-17']) {
-  const answer = await app.inject({ method: 'GET', path });
-  answers[path] = answer.status < 400 ? answer.body : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
+for (const call of ['GET /catalog/categories/all', 'GET /catalog/categories/gravel', 'GET /catalog/brands/velo', 'GET /stock/b-17', 'POST /returns/b-17', 'DELETE /returns/b-17']) {
+  const [method, path] = call.split(' ') as ['GET' | 'POST' | 'DELETE', string];
+  const answer = await app.inject({ method, path });
+  answers[call] = answer.status < 400 ? (answer.status === 204 ? 204 : answer.body) : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
 }
 out('what each route answers', answers);
 await app.stop();`,

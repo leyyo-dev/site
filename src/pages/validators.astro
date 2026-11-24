@@ -172,7 +172,12 @@ const nestOf = (c: Card): string[] =>
             <p class="ly-vbox-title">{b.title}</p>
             <Code code={b.code} lang={b.lang} />
             <p class="ly-sample" data-sample={b.sample}>
-              {b.sample}
+              <a
+                href={sampleTool.sourceOf(b.sample)}
+                title="The code of this box is kept in sync with this file of leyyo's own sources"
+              >
+                {b.sample}
+              </a>
             </p>
           </div>
         ))}

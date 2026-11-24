@@ -50,7 +50,7 @@ const MODES = [
   {
     id: 'afterValidate',
     label: 'Request, after the validators',
-    text: 'On a value already checked.',
+    text: 'On a value already checked: none of the built-in pipes runs here; it is for pipes of your own that need a valid value, such as hashing a checked password or making a slug of a checked title.',
   },
   {
     id: 'response',
@@ -118,6 +118,7 @@ const nestOf = (c: Card): string[] =>
   }}
   headings={[
     { depth: 2, slug: 'modes', text: 'Where a pipe runs' },
+    { depth: 3, slug: 'order', text: 'Several pipes on one field' },
     { depth: 2, slug: 'catalog', text: 'All pipes' },
     ...families.map((f) => ({ depth: 3, slug: f.id, text: f.label })),
   ]}
@@ -144,6 +145,23 @@ const nestOf = (c: Card): string[] =>
       </div>
     ))}
   </div>
+  <h3 id="order">Several pipes on one field</h3>
+  <p>
+    The pipes of one field run mode by mode, in the order above, and within a mode in the order they
+    are written, top to bottom; the pipes of a record come before the decorators of the field. Each
+    one takes the value the one before it gave: <code>@Trim() @ToSlug()</code> makes the slug of the
+    trimmed text, and the validators then check the slug.
+  </p>
+  <p>
+    Every built-in pipe runs before the validators (<code>beforeValidate</code>, or
+    <code>beforeCast</code> for <code>Split</code>), because it shapes the value the validators are
+    to check: a <code>MaxLength</code> counts the trimmed text, not the one with spaces. A pipe that
+    runs after them (<code>afterValidate</code>) changes a value that is already known to be right,
+    so the validators can no longer see what it made; that is only what a pipe of your own (
+    <a href="/business-rules/#pipe">definePipe</a> with <code>mode: 'afterValidate'</code>) should
+    do, when it needs a valid value to work on: hashing a password that passed its length and
+    strength checks, or a slug from a title that passed its own.
+  </p>
   <p>
     In NestJS a <code>@Transform</code> of class-transformer runs on the way in (with the
     <code>transform</code> option of <code>ValidationPipe</code>) and again on the way out (with

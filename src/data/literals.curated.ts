@@ -165,11 +165,11 @@ out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeade
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
-defineLiteral(BikeKindItems, 'velo.shop.Kind');
+defineLiteral(BikeKindItems, 'velo.shop.BikeKind');
 
 // src/assets/i18n/en.json and tr.json
-const en: Record<string, Record<string, string>> = { 'velo.shop.Kind': { city: 'City', cargo: 'Cargo' } };
-const tr: Record<string, Record<string, string>> = { 'velo.shop.Kind': { city: 'Şehir', cargo: 'Kargo', electric: 'Elektrikli' } };
+const en: Record<string, Record<string, string>> = { 'velo.shop.BikeKind': { city: 'City', cargo: 'Cargo' } };
+const tr: Record<string, Record<string, string>> = { 'velo.shop.BikeKind': { city: 'Şehir', cargo: 'Kargo', electric: 'Elektrikli' } };
 
 const fqn = getFqn(BikeKindItems) ?? '';
 const missing = (file: typeof en) => BikeKindItems.filter((v) => file[fqn]?.[v] === undefined);

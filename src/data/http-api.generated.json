@@ -33,11 +33,11 @@
     "http-api-route-checks": [
       {
         "label": "the warnings of the start",
-        "code": "[\n  {\n    \"code\": \"leyyo.server.route.ambiguous\"\n  },\n  {\n    \"code\": \"leyyo.server.route.param.unknown\",\n    \"route\": \"GET /catalog/brands/:brandId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.unsecured\",\n    \"route\": \"GET /stock/:bikeId\"\n  }\n]"
+        "code": "[\n  {\n    \"code\": \"leyyo.server.route.ambiguous\"\n  },\n  {\n    \"code\": \"leyyo.server.route.param.unknown\",\n    \"route\": \"GET /catalog/brands/:brandId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.unsecured\",\n    \"route\": \"GET /stock/:bikeId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.output.dropped\",\n    \"route\": \"DELETE /returns/:bikeId\"\n  }\n]"
       },
       {
         "label": "what each route answers",
-        "code": "{\n  \"/catalog/categories/all\": {\n    \"category\": \"every one\"\n  },\n  \"/catalog/categories/gravel\": {\n    \"category\": \"gravel\"\n  },\n  \"/catalog/brands/velo\": \"500 InternalError\",\n  \"/stock/b-17\": {\n    \"inStock\": 4\n  }\n}"
+        "code": "{\n  \"GET /catalog/categories/all\": {\n    \"category\": \"every one\"\n  },\n  \"GET /catalog/categories/gravel\": {\n    \"category\": \"gravel\"\n  },\n  \"GET /catalog/brands/velo\": \"500 InternalError\",\n  \"GET /stock/b-17\": {\n    \"inStock\": 4\n  },\n  \"POST /returns/b-17\": 204,\n  \"DELETE /returns/b-17\": \"500 InternalError\"\n}"
       }
     ],
     "http-api-error-answers": [

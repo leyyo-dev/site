@@ -170,7 +170,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/personal-data/', label: 'Personal data' },
       { link: '/cookies-sessions-limits/', label: 'Cookies, sessions and limits' },
     ],
-    planned: ['IAM of the Impala products'],
+    planned: ['the central IAM'],
   },
   {
     slug: 'configuration',
@@ -186,7 +186,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/overrider/', label: 'Overrider' },
       { link: '/environment-keys/', label: 'Environment keys' },
     ],
-    planned: ['the config server of the Impala products'],
+    planned: ['the central config server'],
   },
 ];
 

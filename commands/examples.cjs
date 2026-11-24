@@ -45,7 +45,7 @@ const PAGES = {
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
   'from-nestjs': { curated: 'from-nestjs.curated.ts', sections: 'FROM_NESTJS_SECTIONS', noun: 'coming from NestJS', isolate: true },
   errors: { curated: 'errors.curated.ts', sections: 'ERRORS_SECTIONS', noun: 'errors' },
-  literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals' },
+  literals: { curated: 'literals.curated.ts', sections: 'LITERALS_SECTIONS', noun: 'literals', isolate: true },
   logging: { curated: 'logging.curated.ts', sections: 'LOGGING_SECTIONS', noun: 'logging' },
   handlers: { curated: 'handlers.curated.ts', sections: 'HANDLERS_SECTIONS', noun: 'handlers' },
   dtos: { curated: 'dtos.curated.ts', sections: 'DTOS_SECTIONS', noun: 'DTOs' },

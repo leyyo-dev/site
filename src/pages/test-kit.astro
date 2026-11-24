@@ -7,6 +7,7 @@
  * are in `src/data/testing.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import { partHeadings } from '../components/parts';
@@ -18,6 +19,14 @@ import { TESTING_SECTIONS } from '../data/testing.curated';
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
+
+/** The first example as a test asserts it, next to the `out(...)` of the page. */
+const AS_A_TEST = `test('[rentals-t1] a stored rental is found, a missing one is a 404', async () => {
+  const found = await app.call(RentalsController, 'get', { id: 'r-1042' });
+  assert.ok(found.ok);
+  assert.deepEqual(found.body, { id: 'r-1042', hours: 3 });
+  testKit.assertFailure(await app.call(RentalsController, 'get', { id: 'r-9' }), NotFoundError);
+});`;
 
 /** The pieces of testing, and where each lives. */
 const PIECES = [
@@ -75,6 +84,15 @@ const CONVENTIONS = [
     The test kit starts the application as production does, with what the test gives it. The outputs
     come from running each example against the packages with <code>npm run examples:generate</code>.
   </p>
+  <aside class="ly-out-note">
+    <p>
+      <code>out(label, value)</code> in the examples is not part of the kit: it prints a value for
+      this page, which shows it below the code. A test asserts instead, with
+      <code>node:assert</code> and the assertions of <code>testKit</code>; the first example below,
+      as a test:
+    </p>
+    <Code code={AS_A_TEST} lang="ts" />
+  </aside>
 
   <PartedSections sections={TESTING_SECTIONS} outputs={outputs} page="testing">
     <p>
@@ -124,6 +142,13 @@ const CONVENTIONS = [
 </StarlightPage>
 
 <style>
+  .ly-out-note {
+    margin-top: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--sl-color-accent);
+    background: var(--sl-color-gray-6);
+    font-size: var(--sl-text-sm);
+  }
   /* Room for two code boxes side by side; this page only. */
   :global(:root) {
     --sl-content-width: 60rem;

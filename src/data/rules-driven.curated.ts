@@ -85,6 +85,8 @@ class IdDto {
 }
 // src/rules/crud.ts: written once
 const Crud = defineRule('velo.shop.Crud', (o: { entity: string; dto: new () => object }, Base) => {
+  // One store per call of the rule, so bikes and shops never mix. A real rule injects a
+  // repository of the entity instead (\`inject(...)\` in the class) and keeps nothing here.
   const store = new Map<string, object>();
   class CrudApi extends Base {
     @Get() @Output(arrayType(toNode(o.dto))) list(): object[] {

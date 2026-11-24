@@ -23,6 +23,8 @@ export interface SampleCode {
 export interface SampleTool {
   /** The code of the sample `id`; the build stops when it was never extracted. */
   code(id: string): string;
+  /** The file on GitHub the sample `id` is kept in sync with, for its label. */
+  sourceOf(id: string): string;
 }
 
 const SAMPLES: Readonly<Record<string, SampleCode>> = generated;
@@ -33,6 +35,14 @@ class SampleToolImpl implements SampleTool {
     // The build stops here: a sample without extracted code would show nothing.
     if (!sample) throw new TypeError(`no code for the sample ${id}; run npm run samples:extract`);
     return sample.code;
+  }
+
+  sourceOf(id: string): string {
+    const source = SAMPLES[id]?.source;
+    if (source === undefined)
+      throw new TypeError(`no code for the sample ${id}; run npm run samples:extract`);
+    const [repo, ...rest] = source.split('/');
+    return `https://github.com/leyyo-dev/${repo}/blob/main/${rest.join('/')}`;
   }
 }
 

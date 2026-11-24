@@ -30,7 +30,7 @@ const ORIGIN = 'https://leyyo.dev';
 const DROP = [
   'script',
   'style',
-  'button',
+  'button:not(.ly-mpkg)', // a package badge of a mistake stays as text
   'input',
   'label',
   'nav.ly-parts',

@@ -113,6 +113,9 @@ const { packages, noun, total, placeholder } = Astro.props;
             (pkg === '' || row.dataset.package === pkg) && words.every((w) => text.includes(w));
           row.hidden = !isShown;
           if (isShown) shown++;
+          // A folded list opens while a search looks into it, so a value it found is seen.
+          for (const more of row.querySelectorAll<HTMLDetailsElement>('details'))
+            more.open = isShown && words.length > 0;
         }
         group.hidden = shown === 0;
         count += shown;

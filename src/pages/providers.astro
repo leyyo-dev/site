@@ -45,12 +45,12 @@ const MAIN = `// main.ts: before anything else runs
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 import { FastifyProvider } from '@leyyo/server-fastify';
 import { UndiciProvider } from '@leyyo/http-undici';
-import { CacheRedis } from '@leyyo/cache-redis';
+import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
 
 StdoutWriterProvider.create().attach();                       // log-writer
 FastifyProvider.create().http({ port: 7100 }).attach();       // http-server
 UndiciProvider.create().attach();                             // http-client
-CacheRedis.create('sessions').configure({ url: process.env.REDIS_URL }).optional().attach(); // a connection`;
+CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach(); // a connection: CACHE_REDIS_URL`;
 ---
 
 <StarlightPage

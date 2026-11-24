@@ -63,6 +63,12 @@ export interface ErrorKeyTool {
   sourceOf(at: { readonly repo: string; readonly file: string; readonly line: number }): string;
   /** The parts of a message, hint or fix: backticks as code, `{name}` as a value. */
   partsOf(text: string): readonly MessagePart[];
+  /**
+   * What a row or a description says of a key: its message, else the first sentence of its hint
+   * or its fix, else the name of its first test; a key whose message is built where it is raised
+   * says so, so no row is empty.
+   */
+  summaryOf(entry: ErrorKey): string;
   /** The area of a key, its second word: `core` for `leyyo.core.handler.untyped-output`. */
   areaOf(key: string): string;
   /** The page of a key as Markdown, for its twin. */
@@ -113,6 +119,16 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     return parts;
   }
 
+  summaryOf(entry: ErrorKey): string {
+    if (entry.message !== null) return entry.message;
+    const first = (text: string): string => /^[\s\S]*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
+    if (entry.hint !== null) return first(entry.hint);
+    if (entry.fix !== null) return first(entry.fix);
+    const test = entry.tests[0];
+    if (test !== undefined) return `Shown by the test: ${test.name}.`;
+    return 'The message is built where the key is raised; see the place below.';
+  }
+
   areaOf(key: string): string {
     return key.split('.')[1] ?? key;
   }
@@ -130,7 +146,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
       `A developer ${entry.kind} of ${entry.packages.join(', ') || 'leyyo'}: a mistake in the code or its setup${entry.kind === 'error' ? ', found when the application starts or the code runs; retrying never helps' : ' that still works; it is logged once at warn'}.`,
       '',
     ];
-    if (entry.message !== null) out.push('## What happened', '', md(entry.message), '');
+    out.push('## What happened', '', md(entry.message ?? this.summaryOf(entry)), '');
     if (entry.hint !== null) out.push('## Why', '', md(entry.hint), '');
     if (entry.fix !== null) out.push('## How to fix it', '', md(entry.fix), '');
     if (entry.example !== null) {
