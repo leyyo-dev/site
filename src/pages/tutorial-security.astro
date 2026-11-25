@@ -305,7 +305,8 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
   <p>
     The store is the service's own database: a table of the keys, from a fourth migration with the
     column of the phone, and a class of three methods. The ring is loaded at bootstrap, so a small
-    host orders it after the migrations.
+    host orders it after the migrations, as the README of <code>@leyyo/protect</code> shows for a
+    store on a pool under "A store of your own".
   </p>
   <Code
     code={file('ts-protect', 'V004__rental_phone.sql')}
@@ -345,9 +346,9 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
   <h2 id="tests">Tests</h2>
   <p>
     The tests attach the same provider, with keys of their own, and data protection with the ring in
-    memory. A call of the test kit has no HTTP request, so <code>as('ada')</code> gives the call one
-    with Ada's token, through the <code>prepare</code> of its options; the token is checked like any
-    other.
+    memory. <code>as('ada')</code> signs Ada's token and passes it as <code>as</code> of the call's
+    options: the test kit puts it into the call's request as <code>Authorization: Bearer</code>,
+    where the token is checked like any other.
   </p>
   <Code code={file('ts-test', 'test/security.ts')} lang="ts" title="test/security.ts" />
   <p>An authenticated call, a call without a token, a refused one, and the rule of the records:</p>
@@ -357,7 +358,9 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
     <code>test/rentals.test.ts</code> and <code>test/events.test.ts</code> take <code>as(...)</code>{' '}
     and the setup above. The contract's client goes through HTTP, so it needs the token in its
     header: it passes on the token of the call it runs in, <code>AUTH_TOKEN</code>, which the JWT
-    scheme keeps for that, as a service passes on its caller's.
+    scheme keeps for that, as a service passes on its caller's. <code>app().run</code> runs a
+    function, not a route, so it has no request to carry a token; the test puts it into the context
+    itself.
   </p>
   <Code code={file('ts-test', 'src/rentals.remote.ts')} lang="ts" title="src/rentals.remote.ts" />
   <Code

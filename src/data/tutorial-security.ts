@@ -223,8 +223,10 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
 };
 
 const VELO_SECURITY_PROVIDER = `import { caller } from '@leyyo/caller';
+import { Fqn } from '@leyyo/core';
 import type { CallerGrants } from '@leyyo/security';
 import { JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
+import { FQN } from './namespace.ts';
 
 /**
  * What Velo's IAM grants each person, by the \`sub\` of their token. Stands for the IAM service:
@@ -239,6 +241,7 @@ const GRANTS: Readonly<Record<string, CallerGrants>> = {
 };
 
 /** The security of Velo: the JWT scheme, and the grants of IAM for \`@LoadPermissions\`. */
+@Fqn(FQN)
 export class VeloSecurityProvider extends JwtSecurityProvider {
   static override create(name?: string): JwtSecuritySetup<VeloSecurityProvider> {
     return new JwtSecuritySetup(name, (o, n) => new VeloSecurityProvider(n, o, 'velo'));
@@ -701,7 +704,6 @@ export class RentalsRemote extends RentalsApi {}
 
 const SECURITY_HELPERS = `// What the tests share for security: the keys they sign and verify with, the setup of src/main.ts
 // with the key ring in memory, and the options of a call made as one of the people.
-import { CALL_REQUEST } from '@leyyo/core';
 import { dataProtection } from '@leyyo/protect';
 import { MemoryKeyStore } from '@leyyo/protect/testing';
 import type { TestCallOptions } from '@leyyo/test';
@@ -733,12 +735,9 @@ export function tokenOfTest(person: Person): Promise<string> {
   return tokenOf(person, KEYS);
 }
 
-/** Options of \`app().call\` that carry the person's token, as the header of an HTTP call would. */
+/** Options of \`app().call\` that call as the person: their token in \`Authorization: Bearer\`. */
 export async function as(person: Person): Promise<TestCallOptions> {
-  const authorization = \`Bearer \${await tokenOfTest(person)}\`;
-  return {
-    prepare: (ctx) => ctx.setLocal(CALL_REQUEST, { headers: { authorization }, query: {} }),
-  };
+  return { as: await tokenOfTest(person) };
 }
 `;
 
@@ -910,18 +909,18 @@ describe('rentals, called through the contract', () => {
     const bike = { id: 'b-17', model: 'Trail Blazer 29', kind: 'e-bike' };
     await app().call(BikesController, 'add', bike, await as('desk'));
     const rentals = app().get(RentalsRemote);
-    // The remote sends the token of the context it runs in: Ada's, then Grace's.
+    // app().run calls no route, so it has no request for \`as\`: the remote sends AUTH_TOKEN of
+    // the context it runs in, which the JWT scheme sets on a served call. Ada's, then Grace's.
     const asAda = { values: [[AUTH_TOKEN, await tokenOfTest('ada')]] as const };
     const asGrace = { values: [[AUTH_TOKEN, await tokenOfTest('grace')]] as const };
 
-    const input = { bikeId: 'b-17', hours: 2, phone: '+90 555 010 0321' };
+    const input = { bikeId: 'b-17', hours: 2 };
     const rental = await app().run(() => rentals.rent(input), asAda);
     assert.deepEqual(rental, {
       id: 1,
       bikeId: 'b-17',
       rider: 'ada@velo.example',
       hours: 2,
-      phone: '+90 555 010 0321',
       totalEur: 18,
     });
     // GET /rentals/b-17: the bike id travels in the path.

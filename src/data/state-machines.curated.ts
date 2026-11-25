@@ -237,7 +237,7 @@ out('the bike that was read', bike);`,
         kind: 'run',
         logs: false,
         code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, type EntityDocument } from '@leyyo/entity';
+import { Entity, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test';
@@ -256,7 +256,7 @@ class Bike {
   @Field(FQN.of('BikeState')) state!: BikeState;
   @Field('leyyo.core.Integer') batteryPercent!: number;
 }
-class BikeRepo extends Repo<Bike & EntityDocument> {
+class BikeRepo extends Repo<Bike> {
   constructor() {
     super(Bike, { collection: 'bikes' });
   }
@@ -340,7 +340,7 @@ out('the order', steps);`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, entityStores, type EntityDocument } from '@leyyo/entity';
+import { Entity, Repo, entityStores } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test';
@@ -358,7 +358,7 @@ class Ticket {
   @Field('string') state!: TicketState;
   @Field('string') bike!: string;
 }
-class TicketRepo extends Repo<Ticket & EntityDocument> {
+class TicketRepo extends Repo<Ticket> {
   constructor() {
     super(Ticket, { collection: 'tickets' });
   }
