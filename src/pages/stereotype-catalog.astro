@@ -6,6 +6,7 @@
  * address (`?kind=decorator&package=@leyyo/entity&ns=leyyo.entity`), so a filtered list can be
  * linked. The data is `src/data/catalogs.generated.json`.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { lineTool } from '../data/versions';
 import { referenceTool as ref } from '../data/reference';
@@ -90,7 +91,7 @@ const GUIDES: Readonly<Record<string, { readonly guide?: string; readonly nest?:
         {kinds.map((k) => (
           <tr>
             <td>
-              <code>{k}</code>
+              <Kind kind="stereotype" name={k} />
             </td>
             <td>{described[k]?.description}</td>
             <td>
@@ -171,7 +172,9 @@ const GUIDES: Readonly<Record<string, { readonly guide?: string; readonly nest?:
                 <code>{o.name}</code>
               </a>
             </td>
-            <td>{o.kind}</td>
+            <td>
+              <Kind kind="stereotype" name={o.kind} href={`?kind=${o.kind}`} />
+            </td>
             <td>
               <a href={ref.namespaceHref(ref.namespaceOf(o.fqn))}>
                 <code>{ref.namespaceOf(o.fqn)}</code>

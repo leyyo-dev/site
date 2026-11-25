@@ -51,6 +51,7 @@ code {
  *   = test
  *   § standard (RFC, ISO, W3C)   × mistake   Ø removed   ¬ deprecated   ~ an alternative (the NestJS way, class-validator, zod, ...): its name in the text
  *   + a tag of a comparison card (what it proves; one colour, sky)
+ *   › a link in running text: indigo to another page of leyyo.dev, grey to another site
  *   » a See also line, the pill reads "» see" (the site's accent, indigo; no SVG, no emoji, the user 2026-11-25)
  *   « stereotype   > CLI command   : HTTP route   • event, topic or channel   ° version
  *   % setting (changes while running)
@@ -83,6 +84,10 @@ code {
   --ly-k-principle-fg: #cbd5e1;
   --ly-k-tag-bg: #0c4a6e;
   --ly-k-tag-fg: #bae6fd;
+  --ly-k-link-bg: #1e1b4b;
+  --ly-k-link-fg: #c7d2fe;
+  --ly-k-external-bg: #27272a;
+  --ly-k-external-fg: #e4e4e7;
   --ly-k-see-bg: #1e1b4b;
   --ly-k-see-fg: #c7d2fe;
   --ly-k-alternative-bg: #1a2e05;
@@ -132,6 +137,10 @@ code {
   --ly-k-principle-fg: #334155;
   --ly-k-tag-bg: #e0f2fe;
   --ly-k-tag-fg: #075985;
+  --ly-k-link-bg: #e0e7ff;
+  --ly-k-link-fg: #3730a3;
+  --ly-k-external-bg: #e4e4e7;
+  --ly-k-external-fg: #27272a;
   --ly-k-see-bg: #e0e7ff;
   --ly-k-see-fg: #3730a3;
   --ly-k-alternative-bg: #ecfccb;
@@ -238,6 +247,14 @@ code {
   --k-bg: var(--ly-k-tag-bg);
   --k-fg: var(--ly-k-tag-fg);
 }
+.ly-k-link {
+  --k-bg: var(--ly-k-link-bg);
+  --k-fg: var(--ly-k-link-fg);
+}
+.ly-k-external {
+  --k-bg: var(--ly-k-external-bg);
+  --k-fg: var(--ly-k-external-fg);
+}
 .ly-k-see {
   --k-bg: var(--ly-k-see-bg);
   --k-fg: var(--ly-k-see-fg);
@@ -334,39 +351,49 @@ code {
   vertical-align: 0.1em;
   text-decoration: none;
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/o-']:not(.ly-k) {
+.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/o-']:not(.ly-k) {
   --k-bg: var(--ly-k-object-bg);
   --k-fg: var(--ly-k-object-fg);
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/o-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='/o-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '#';
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/e-']:not(.ly-k) {
+.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/e-']:not(.ly-k) {
   --k-bg: var(--ly-k-error-bg);
   --k-fg: var(--ly-k-error-fg);
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/e-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='/e-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '!';
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/n-']:not(.ly-k) {
+.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/n-']:not(.ly-k) {
   --k-bg: var(--ly-k-namespace-bg);
   --k-fg: var(--ly-k-namespace-fg);
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/n-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='/n-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '/';
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/c-']:not(.ly-k) {
+.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/c-']:not(.ly-k) {
   --k-bg: var(--ly-k-env-bg);
   --k-fg: var(--ly-k-env-fg);
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/c-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='/c-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '$';
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/p-']:not(.ly-k) {
+.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/p-']:not(.ly-k) {
   --k-bg: var(--ly-k-package-bg);
   --k-fg: var(--ly-k-package-fg);
 }
-.sl-markdown-content :is(p, li, dd) > a[href^='/p-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='/p-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '@';
 }
 
@@ -377,4 +404,41 @@ code {
 :is(h2, h3) > .ly-k :is(.ly-k-tab, .ly-k-name) {
   font-size: inherit;
   line-height: 1.5;
+}
+
+/*
+ * Every other link in running text gets the › chip: indigo when it stays on leyyo.dev, grey when it
+ * leaves it. Pills, the breadcrumb, See also and links to a place on the same page get none.
+ */
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/'], [href^='http']):not(
+    .ly-rsmall,
+    .ly-small,
+    .ly-k,
+    [href^='/o-'],
+    [href^='/e-'],
+    [href^='/n-'],
+    [href^='/c-'],
+    [href^='/p-']
+  ):not(.ly-see a)::before {
+  content: '›';
+  display: inline-block;
+  margin-inline-end: 0.2rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--ly-k-link-bg);
+  color: var(--ly-k-link-fg);
+  font-family: var(--sl-font-mono);
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+  text-decoration: none;
+}
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a[href^='http']:not(.ly-rsmall, .ly-small, .ly-k):not(.ly-see a)::before {
+  background: var(--ly-k-external-bg);
+  color: var(--ly-k-external-fg);
 }

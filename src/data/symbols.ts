@@ -132,7 +132,7 @@ export const SYMBOLS: readonly SymbolRow[] = [
     means:
       'The role of a class: a service, a DTO, an error, a controller, a provider... The platform, the CLI and this site know a class by it.',
     why: 'UML writes a stereotype in guillemets: «service».',
-    where: 'Planned: the stereotype catalog, the object pages.',
+    where: 'The stereotype catalog, Stereotypes and FQNs, the object pages.',
   },
   {
     kind: 'cli',
@@ -140,14 +140,14 @@ export const SYMBOLS: readonly SymbolRow[] = [
     href: '/cli-doctor/',
     means: 'A command of the leyyo CLI.',
     why: 'The prompt of a shell.',
-    where: 'Planned: the CLI pages, getting started, the tutorial.',
+    where: 'The CLI page and the page of each command.',
   },
   {
     kind: 'route',
     example: 'GET /bikes/:bikeId',
     means: 'An HTTP route: its method and path.',
     why: 'A path parameter starts with `:`.',
-    where: 'Planned: the HTTP pages, contracts and controllers.',
+    where: 'The routes of a controller or a contract on its object page.',
   },
   {
     kind: 'event',
@@ -169,7 +169,7 @@ export const SYMBOLS: readonly SymbolRow[] = [
     means:
       'A setting: a tuning value with its default in code, changed while the service runs, never from the environment.',
     why: 'A value to tune.',
-    where: 'Planned: settings, config, the object pages of settings classes.',
+    where: 'The settings of the environment keys catalog.',
   },
   {
     kind: 'principle',
@@ -186,6 +186,22 @@ export const SYMBOLS: readonly SymbolRow[] = [
       'What a comparison card proves: less code, safe by default, see production...; it filters the cards.',
     why: 'A gain.',
     where: 'The comparison cards (the home page, side by side with NestJS).',
+  },
+  {
+    kind: 'link',
+    example: 'Getting started',
+    href: '/getting-started/',
+    means: 'A link to another page of these docs.',
+    why: 'Go on, one step: the single angle of `»`.',
+    where: 'Before every link in running text that stays on leyyo.dev.',
+  },
+  {
+    kind: 'external',
+    example: 'RFC 9110',
+    href: 'https://www.rfc-editor.org/rfc/rfc9110',
+    means: 'A link that leaves these docs for another site.',
+    why: 'The same `›`, grey: you leave the site.',
+    where: 'Before every link in running text that goes to another site.',
   },
   {
     kind: 'see',

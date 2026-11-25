@@ -4,6 +4,7 @@
  * the cluster file they read, the commands packages bring, and every command page by category
  * (`src/data/cli/index.ts`).
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
 import { partsOf } from '../components/inline';
@@ -86,10 +87,8 @@ const categories = CLI_CATEGORIES.map((c) => ({
   <ol class="ly-day">
     {EVERY_DAY.map((d) => (
       <li>
-        <a href={cliHref(d.name)}>
-          <code>{d.command}</code>
-        </a>
-        : {inline(d.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+        <Kind kind="cli" name={d.command} href={cliHref(d.name)} />:{' '}
+        {inline(d.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
       </li>
     ))}
   </ol>
@@ -148,9 +147,7 @@ registry:
       <ul class="ly-cmds">
         {c.commands.map((x) => (
           <li>
-            <a href={cliHref(x.name)}>
-              <code>{x.title}</code>
-            </a>{' '}
+            <Kind kind="cli" name={x.title} href={cliHref(x.name)} />{' '}
             {inline(x.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
           </li>
         ))}

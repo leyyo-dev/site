@@ -5,6 +5,7 @@
  * (`src/data/cli.generated.json`, written by `npm run cli:generate`), its developer errors and the
  * commands and pages around it.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
 import { partsOf } from '../components/inline';
@@ -193,9 +194,7 @@ const headings = [
       <ul>
         {related.map((n) => (
           <li>
-            <a href={cliHref(n)}>
-              <code>{byName.get(n)?.title}</code>
-            </a>{' '}
+            <Kind kind="cli" name={byName.get(n)?.title ?? n} href={cliHref(n)} />{' '}
             <span class="ly-see-about">{byName.get(n)?.summary}</span>
           </li>
         ))}

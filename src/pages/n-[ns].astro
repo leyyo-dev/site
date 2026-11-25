@@ -4,6 +4,7 @@
  * namespaces right below it and its objects. Made from `src/data/catalogs.generated.json`. A list,
  * not a guide: `noindex, follow` and no place in the sitemap.
  */
+import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefNamespace } from '../data/reference';
 import '../styles/reference.css';
@@ -56,7 +57,12 @@ const headings = [
     ))}
   </p>
   <p class="ly-rmeta">
-    <span class="ly-rkind">namespace</span>
+    <span class="ly-k ly-k-namespace" title={KINDS.namespace.label}>
+      <span class="ly-k-tab" aria-hidden="true">
+        {KINDS.namespace.letter}
+      </span>
+      <span class="ly-k-name">namespace</span>
+    </span>
     <span>
       <strong>{ns.total}</strong> objects in it and below it
     </span>

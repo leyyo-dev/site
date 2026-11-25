@@ -5,6 +5,7 @@
  * default, section and forks; and the settings classes, which no key sets, linked to their pages. The data is
  * `src/data/catalogs.generated.json`, written by `npm run catalogs:generate` from the manifests.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
@@ -123,9 +124,7 @@ const searchOf = (c: Section, f: Field): string =>
     <ul>
       {settings.map((s) => (
         <li>
-          <a href={`/o-${s.fqn}/`}>
-            <code>{s.name}</code>
-          </a>{' '}
+          <Kind kind="setting" name={s.name} href={`/o-${s.fqn}/`} />{' '}
           <span class="ly-csub">
             {s.package}: {s.fields.map((f) => f.name).join(', ')}
           </span>

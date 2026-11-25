@@ -21,6 +21,8 @@ export const KINDS = {
   setting: { letter: '%', label: 'Setting (changes while running)' },
   principle: { letter: '^', label: 'Principle' },
   tag: { letter: '+', label: 'What the card proves' },
+  link: { letter: '›', label: 'Link to another page of leyyo.dev' },
+  external: { letter: '›', label: 'Link to another site' },
   see: { letter: '»', label: 'See also: another guide' },
   alternative: { letter: '~', label: 'Alternative' },
 } as const;

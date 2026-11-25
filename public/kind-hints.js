@@ -14,10 +14,13 @@
       const href = link.getAttribute('href') ?? '';
       if (href.startsWith(prefix)) return `${label}: ${link.textContent.trim()}`;
     }
+    const href = link.getAttribute('href') ?? '';
+    if (href.startsWith('http')) return `Link to another site: ${link.textContent.trim()}`;
+    if (href.startsWith('/')) return `Link to another page of leyyo.dev: ${link.textContent.trim()}`;
     return undefined;
   };
   const run = () => {
-    const selector = '.sl-markdown-content :is(p, li, dd) > a:not(.ly-rsmall, .ly-small, .ly-k):not([title])';
+    const selector = '.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a:not(.ly-rsmall, .ly-small, .ly-k):not([title]):not(.ly-see a)';
     for (const link of document.querySelectorAll(selector)) {
       const hint = name(link);
       if (hint !== undefined) link.title = hint;

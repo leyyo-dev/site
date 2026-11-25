@@ -5,6 +5,7 @@
  * of a DTO, the routes of a controller). Made from `src/data/catalogs.generated.json`. A list, not
  * a guide: `noindex, follow` and no place in the sitemap.
  */
+import Kind from '../components/Kind.astro';
 import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import {
@@ -99,10 +100,8 @@ const headings = [
     .<strong>{object.name}</strong>
   </p>
   <p class="ly-rmeta">
-    <span class="ly-rkind">{object.kind}</span>
-    <a href={ref.packageHref(object.package)}>
-      <code>{object.package}</code>
-    </a>
+    <Kind kind="stereotype" name={object.kind} href={`/stereotype-catalog/?kind=${object.kind}`} />
+    <Kind kind="package" name={object.package} href={ref.packageHref(object.package)} />
     <a class="ly-rsmall" href={ref.sourceHref(object)}>
       {object.source}:{object.line}
     </a>
@@ -322,9 +321,7 @@ const headings = [
             {object.routes.map((r) => (
               <tr>
                 <td>
-                  <code>
-                    {r.verb} {r.path}
-                  </code>
+                  <Kind kind="route" name={`${r.verb} ${r.path}`} />
                 </td>
                 <td>
                   <code>{r.member}</code>

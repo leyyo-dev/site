@@ -6,6 +6,7 @@
  * variables") and the other keys of the section. Made from `src/data/catalogs.generated.json`. A
  * list, not a guide: `noindex, follow` and no place in the sitemap.
  */
+import Kind from '../components/Kind.astro';
 import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefEnvKey, type Removal } from '../data/reference';
@@ -59,10 +60,13 @@ const headings = [
     </p>
   )}
   <p class="ly-rmeta">
-    <span class="ly-rkind">environment key</span>
-    <a href={ref.packageHref(section.package)}>
-      <code>{section.package}</code>
-    </a>
+    <span class="ly-k ly-k-env" title={KINDS.env.label}>
+      <span class="ly-k-tab" aria-hidden="true">
+        {KINDS.env.letter}
+      </span>
+      <span class="ly-k-name">environment key</span>
+    </span>
+    <Kind kind="package" name={section.package} href={ref.packageHref(section.package)} />
     <a class="ly-rsmall" href={`${ref.envHref(env.key).slice(0, -1)}.md`}>
       Markdown
     </a>

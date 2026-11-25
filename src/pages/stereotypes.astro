@@ -6,6 +6,7 @@
  * stereotype of your own). The examples are in `src/data/stereotypes.curated.ts`; their outputs
  * are in `src/data/stereotypes.generated.json`.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
@@ -83,7 +84,7 @@ const outputs = {
           {kinds.map(([kind, info]) => (
             <tr>
               <td>
-                <code>{kind}</code>
+                <Kind kind="stereotype" name={kind} />
               </td>
               <td>{info.description}</td>
               <td>
