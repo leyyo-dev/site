@@ -34,7 +34,7 @@ const { pathToFileURL } = require('node:url');
 
 const SITE = path.resolve(__dirname, '..');
 /** The tutorials of the site, run after the getting-started steps in this order (`src/data/`). */
-const TUTORIALS = ['tutorial-rentals.ts', 'tutorial-events.ts'];
+const TUTORIALS = ['tutorial-rentals.ts', 'tutorial-events.ts', 'tutorial-security.ts'];
 const DATA = path.join(SITE, 'src', 'data', 'cli');
 const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
 
@@ -86,12 +86,16 @@ function clean(text, work, maxLines) {
     .replace(/\x1b\[[0-9;]*m/g, '')
     .split('\n')
     .filter((l) => !/^\s+at\s/.test(l))
+    // npm's notes that come and go with its cache: not part of what the command does.
+    .filter((l) => !/^npm warn exec /.test(l))
     .map((l) => l.replace(/^\d\d:\d\d:\d\d\.\d{3}\s{2}/, ''))
     .map((l) => l.split(real).join('~/work').split(work).join('~/work'))
     .map((l) => l.split(fs.realpathSync(os.tmpdir())).join('$TMPDIR').split(os.tmpdir()).join('$TMPDIR'))
     .map((l) => l.split(os.homedir()).join('~'))
     // The JSON log lines of an application: no time, no random correlation id.
     .map((l) => l.replace(/"time":"[^"]*",/, '').replace(/"correlationId":"[0-9a-f-]{36}"/, '"correlationId":"…"'))
+    // What changes on every run: how long npm took, how long a call took.
+    .map((l) => l.replace(/^(added \d+ packages?) in [\d.]+m?s/, '$1').replace(/"durationMs":\d+(\.\d+)?/g, '"durationMs":…'))
     .map((l) => l.replace(/\s+$/, ''));
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   if (maxLines !== undefined && lines.length > maxLines) {

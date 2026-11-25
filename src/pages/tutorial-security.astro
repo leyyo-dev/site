@@ -1,0 +1,430 @@
+---
+/**
+ * The tutorial "Security": the rental service of the first two tutorials gets a JWT on its routes,
+ * permissions from a provider, the rider taken from the token, riders who see only their own
+ * rentals, personal data masked in its logs, a phone number encrypted at rest, and tests that call
+ * as a person. Every output is real: the steps of `src/data/tutorial-security.ts` run with the
+ * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project the
+ * events tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import Kind from '../components/Kind.astro';
+import generated from '../data/cli.generated.json';
+import { MASTER_KEY, TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-security.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+/** What production attaches and sets instead of the secret of `.env` (not run here). */
+const PRODUCTION = `# The key set of the identity provider instead of a shared secret: RS256 or ES256 tokens, its
+# keys fetched, kept and fetched again for a new kid (a rotation), never a secret in the service.
+SECURITY_JWT_JWKS_URL=https://id.velo.example/.well-known/jwks.json
+SECURITY_JWT_ISSUERS=https://id.velo.example
+SECURITY_JWT_AUDIENCES=velo-rentals
+# From the secrets of the deployment; a new key first, the old one after it while keys are rewrapped.
+PROTECT_MASTER_KEYS=<new key>;<old key>`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Security',
+    description:
+      'The rental service of Velo gets a JWT on its routes, permissions from IAM, the rider taken from the token, riders who see only their own rentals, personal data masked in its logs, a phone number encrypted at rest, and tests that call as a rider.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'jwt', text: 'Sign in with a token' },
+    { depth: 2, slug: 'permissions', text: 'Permissions' },
+    { depth: 2, slug: 'claims', text: 'The rider comes from the token' },
+    { depth: 2, slug: 'records', text: 'Riders see their own rentals' },
+    { depth: 2, slug: 'pii', text: 'Personal data in the logs' },
+    { depth: 2, slug: 'protect', text: 'The phone, encrypted at rest' },
+    { depth: 2, slug: 'tests', text: 'Tests' },
+    { depth: 2, slug: 'production', text: 'What changes in production' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-events/">Events and jobs</a> ends: Velo's rental
+    API in <code>my-api</code>, with its bikes and rentals in SQLite, its events, its nightly job
+    and its mail queue. Every route of it is open: each controller carries <code>@Public()</code>,
+    and anyone may add a bike, rent one in someone else's name, or read every receipt with the
+    riders' addresses. This tutorial closes it, one step at a time, and ends with tests that call as
+    a rider.
+  </p>
+  <p>
+    The tokens are signed here with a secret of <code>.env</code>, as an identity provider would
+    sign them, so you need no server to follow; the last section says what production uses instead.
+    Every command was run as it is shown, with the published packages (<code>@leyyo/cli</code>{' '}
+    {generated.cli}); run <code>npm run dev</code> in a second terminal while you follow, and send
+    the curls from the first. A token changes on every run, so the page keeps them in shell
+    variables (<code>$ADA</code>) and never shows one.
+  </p>
+
+  <h2 id="jwt">Sign in with a token</h2>
+  <p>
+    <code>@leyyo/security-jwt</code> gives <code>@Authenticate</code> its <code>jwt</code> scheme:
+    it reads <code>Authorization: Bearer</code>, checks the signature, <code>exp</code>,{' '}
+    <code>iss</code>, <code>aud</code> and <code>typ</code>, and writes who calls into{' '}
+    <code>caller</code> of <code>@leyyo/caller</code>:
+  </p>
+  <Code code={install('ts-jwt')} lang="bash" />
+  <p>
+    The keys come from the environment: <Kind kind="env" name="SECURITY_JWT_SECRET" />,{' '}
+    <Kind kind="env" name="SECURITY_JWT_ISSUERS" /> and{' '}
+    <Kind kind="env" name="SECURITY_JWT_AUDIENCES" />. A secret of at least 32 bytes signs and
+    checks HS256 tokens on a developer machine; the issuers and the audiences are required outside a
+    local run, so a token made for another service never passes:
+  </p>
+  <Code code={file('ts-jwt', '.env')} lang="bash" title=".env" />
+  <p>
+    Nothing signs tokens yet, so a small module of the tests does, for the people of the tutorial:
+    four riders and the desk of the shop. The tests import <code>tokenOf</code>; on the command line
+    it prints a token, with the keys of <code>.env</code>. A real token carries an opaque{' '}
+    <code>sub</code> and the rider's <code>email</code>, as here.
+  </p>
+  <Code code={file('ts-jwt', 'test/tokens.ts')} lang="ts" title="test/tokens.ts" />
+  <p>
+    <code>src/main.ts</code> attaches the provider of the <code>security</code> area once at
+    startup; it answers every security decorator of the service:
+  </p>
+  <Code code={file('ts-jwt', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The rentals controller trades <code>@Public()</code> for <code>@Authenticate()</code>; the rest
+    stays as it was, the rider still in the body for now:
+  </p>
+  <Code
+    code={file('ts-jwt', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>The fleet is still open, so add a bike without a token:</p>
+  <Code code={shell('ts-jwt', 0)} lang="bash" />
+  <p>
+    Renting it without a token is <code>401</code>, and the answer's <code>WWW-Authenticate</code>{' '}
+    tells the client how to sign in:
+  </p>
+  <Code code={shell('ts-jwt', 1)} lang="bash" />
+  <p>Sign a token for Ada, and look at what it says (its times left out):</p>
+  <Code code={shell('ts-jwt', 2)} lang="bash" />
+  <Code code={shell('ts-jwt', 3)} lang="bash" />
+  <p>With her token the rental goes through:</p>
+  <Code code={shell('ts-jwt', 4)} lang="bash" />
+  <p>
+    A token with another signature, an issuer or an audience the service does not take, or an{' '}
+    <code>exp</code> in the past is <code>401</code> too, with its own error,{' '}
+    <code>TokenInvalidError</code> or <code>TokenExpiredError</code>, so a front end knows whether
+    to refresh the token or to sign in again.
+  </p>
+
+  <h2 id="permissions">Permissions</h2>
+  <p>
+    A token says who calls; what they may do comes from IAM, never from the token, so a grant taken
+    back counts from the next call on. <code>@LoadPermissions</code> asks{' '}
+    <code>loadPermissions</code> of the provider for the caller's grants. The application extends
+    the JWT provider and answers it; Velo's IAM is a map by <code>sub</code> here. Mia has signed
+    up, but her ID has not been checked yet, so she may not rent:
+  </p>
+  <Code
+    code={file('ts-permissions', 'src/velo-security.provider.ts')}
+    lang="ts"
+    title="src/velo-security.provider.ts"
+  />
+  <p>
+    Under <code>@Resource('rental')</code>, <code>@HasPermission('create')</code> asks for{' '}
+    <code>rental:create</code> (or <code>glo:create</code>, for every resource):
+  </p>
+  <Code
+    code={file('ts-permissions', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>
+    The fleet and the receipts get the same: adding a bike needs <code>bike:add</code>, reading the
+    receipts <code>receipt:see</code>, both the desk's. The list of the fleet stays open with{' '}
+    <code>@Public()</code> on its method. A permission rule without <code>@Authenticate</code> in
+    its chain stops the start, so a route is never left open by mistake.
+  </p>
+  <Code
+    code={file('ts-permissions', 'src/bikes.controller.ts')}
+    lang="ts"
+    title="src/bikes.controller.ts"
+  />
+  <Code
+    code={file('ts-permissions', 'src/receipts.controller.ts')}
+    lang="ts"
+    title="src/receipts.controller.ts"
+  />
+  <Code code={file('ts-permissions', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>Sign tokens for the desk and for Mia:</p>
+  <Code code={shell('ts-permissions', 0)} lang="bash" />
+  <p>A bike without a token is refused now; the desk adds it:</p>
+  <Code code={shell('ts-permissions', 1)} lang="bash" />
+  <Code code={shell('ts-permissions', 2)} lang="bash" />
+  <p>
+    Mia is signed in, so it is not <code>401</code>, but she lacks <code>rental:create</code>:
+  </p>
+  <Code code={shell('ts-permissions', 3)} lang="bash" />
+  <p>
+    The receipts are the desk's; Ada gets <code>403</code>, the desk the list:
+  </p>
+  <Code code={shell('ts-permissions', 4)} lang="bash" />
+  <Code code={shell('ts-permissions', 5)} lang="bash" />
+  <p>The fleet stays open to everyone:</p>
+  <Code code={shell('ts-permissions', 6)} lang="bash" />
+
+  <h2 id="claims">The rider comes from the token</h2>
+  <p>
+    A signed-in rider can still rent in someone else's name: the rider is a field of the body. It
+    leaves the input; the rental keeps it, taken from the <code>email</code> claim of the token.
+  </p>
+  <Code code={file('ts-claims', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
+  <p>
+    <code>@RequireClaim('email')</code> refuses a token without the claim with <code>403</code> (
+    <code>ClaimRequiredError</code>), so the handler can count on it; <code>claimTexts</code> reads
+    a claim the way the checks do:
+  </p>
+  <Code
+    code={file('ts-claims', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>Grace rents a bike and names Ada in the body:</p>
+  <Code code={shell('ts-claims', 0)} lang="bash" />
+  <Code code={shell('ts-claims', 1)} lang="bash" />
+  <p>
+    The rental is hers. The field she sent is no field of <code>NewRental</code>, so the input check
+    dropped it and said so in the log of <code>npm run dev</code>:
+  </p>
+  <Code code={file('ts-claims', 'dev-security.log')} lang="text" />
+
+  <h2 id="records">Riders see their own rentals</h2>
+  <p>
+    The contract gets a list of the rentals, <Kind kind="route" name="GET /rentals" />: a rider sees
+    their own, and the desk, which holds <code>rental:see-all</code>, every rider's.
+  </p>
+  <Code code={file('ts-records', 'src/rentals.api.ts')} lang="ts" title="src/rentals.api.ts" />
+  <p>
+    The rule goes into the query, not after it: a list filtered after the read would page and count
+    the rentals of everyone, and its <code>total</code> would tell a rider how many rentals the shop
+    has.
+  </p>
+  <Code
+    code={file('ts-records', 'src/rental.service.ts')}
+    lang="ts"
+    title="src/rental.service.ts"
+  />
+  <p>
+    The controller asks <code>permissionCheck</code> of <code>@leyyo/core</code> whether the caller
+    sees every rental, the same answer <code>@HasPermission</code> gets. One rental of another rider
+    is <code>404</code>, as if it were not there: a <code>403</code> would tell that the bike is
+    out.
+  </p>
+  <Code
+    code={file('ts-records', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>Ada sees her three rentals; the desk sees them all (here the last two of seven):</p>
+  <Code code={shell('ts-records', 0)} lang="bash" />
+  <Code code={shell('ts-records', 1)} lang="bash" />
+  <p>Grace's rental of b-62 is not there for Ada; the desk finds it:</p>
+  <Code code={shell('ts-records', 2)} lang="bash" />
+  <Code code={shell('ts-records', 3)} lang="bash" />
+  <p>
+    The platform writes such rules once, for every list and every read: record markers on the record
+    class (<code>@Owner()</code>, <code>@Parent()</code>, <code>@Boundary()</code>) and{' '}
+    <code>@AuthorizeQuery('see')</code> on the route, applied by the store. That needs the
+    repositories of <code>@leyyo/entity</code>, which have no SQLite store, so this service writes
+    its condition by hand. <code>@Authorize('read')</code> with a <code>@Policy</code> checks after
+    the read and needs a record class, not the interfaces of these DTOs.
+  </p>
+
+  <h2 id="pii">Personal data in the logs</h2>
+  <p>
+    The rider's address is personal data. Its type, <code>Email</code>, masks it in logs already;
+    the tag <code>leyyo.Pii</code> says so in the DTO, so it stays personal data whatever its type
+    becomes:
+  </p>
+  <Code code={file('ts-pii', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
+  <p>The controller logs each rental, with the rental and who rented it:</p>
+  <Code
+    code={file('ts-pii', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <Code code={shell('ts-pii', 0)} lang="bash" />
+  <Code code={shell('ts-pii', 1)} lang="bash" />
+  <p>
+    The answer is Ada's own rental, so it carries her address; the log line does not. The{' '}
+    <code>sub</code> of the token is personal data too (<code>caller.userId</code>), and is never
+    written:
+  </p>
+  <Code code={file('ts-pii', 'dev-security.log')} lang="text" />
+  <p>
+    An answer is not masked: it is the caller's own record. A field that some callers may not see at
+    all is left out of the answer by the field rules of <code>@leyyo/security</code>,{' '}
+    <code>@CanView</code> and <code>@DenyView</code>; they sit on the fields of class DTOs, so they
+    have no place in the interfaces of this service.
+  </p>
+
+  <h2 id="protect">The phone, encrypted at rest</h2>
+  <p>
+    A rider may leave a phone number, for the shop to call when the bike is late. It is personal
+    data in the logs, with its last digits kept (<code>mask: 'partial'</code>), and it is encrypted
+    in the database, so a copy of <code>rentals.db</code>, a backup or a query by hand shows nothing
+    of it. <code>@leyyo/protect</code> does it: a protector of a purpose encrypts and authenticates
+    a value with a key of a ring, and only a protector of the same purpose reads it back.
+  </p>
+  <Code code={install('ts-protect')} lang="bash" />
+  <Code code={file('ts-protect', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
+  <p>
+    The keys of the ring are kept in a store that every pod shares, each wrapped by a master key of{' '}
+    <Kind kind="env" name="PROTECT_MASTER_KEYS" />, so the store never holds a key in clear. The
+    master key comes from the secrets of the deployment; on a developer machine, 32 random bytes in{' '}
+    <code>.env</code>:
+  </p>
+  <Code code={`$ ${MASTER_KEY}`} lang="bash" />
+  <p>
+    The store is the service's own database: a table of the keys, from a fourth migration with the
+    column of the phone, and a class of three methods. The ring is loaded at bootstrap, so a small
+    host orders it after the migrations.
+  </p>
+  <Code
+    code={file('ts-protect', 'V004__rental_phone.sql')}
+    lang="sql"
+    title="src/assets/migrations/sqlite/main/V004__rental_phone.sql"
+  />
+  <Code code={file('ts-protect', 'src/sql-key-store.ts')} lang="ts" title="src/sql-key-store.ts" />
+  <Code code={file('ts-protect', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The service protects the phone as it writes it and reads it back as it answers; the rentals
+    before have none:
+  </p>
+  <Code
+    code={file('ts-protect', 'src/rental.service.ts')}
+    lang="ts"
+    title="src/rental.service.ts"
+  />
+  <p>Ada rents a bike and leaves her phone:</p>
+  <Code code={shell('ts-protect', 0)} lang="bash" />
+  <Code code={shell('ts-protect', 1)} lang="bash" />
+  <p>
+    The database holds a payload, not the number (it is cut here, since it changes on every run: a
+    payload of the same text is new each time):
+  </p>
+  <Code code={shell('ts-protect', 2)} lang="bash" />
+  <p>The service reads it back, and the log keeps its last four digits:</p>
+  <Code code={shell('ts-protect', 3)} lang="bash" />
+  <Code code={file('ts-protect', 'dev-security.log')} lang="text" />
+  <p>
+    The ring makes a new key every 90 days; old payloads keep their key and stay readable. A changed
+    payload, or one written for another purpose, fails with{' '}
+    <code>ProtectedPayloadInvalidError</code>. Encrypting a value hides it, not its length, and an
+    encrypted column can not be searched: a phone that must be found by its number needs a keyed
+    hash beside it.
+  </p>
+
+  <h2 id="tests">Tests</h2>
+  <p>
+    The tests attach the same provider, with keys of their own, and data protection with the ring in
+    memory. A call of the test kit has no HTTP request, so <code>as('ada')</code> gives the call one
+    with Ada's token, through the <code>prepare</code> of its options; the token is checked like any
+    other.
+  </p>
+  <Code code={file('ts-test', 'test/security.ts')} lang="ts" title="test/security.ts" />
+  <p>An authenticated call, a call without a token, a refused one, and the rule of the records:</p>
+  <Code code={file('ts-test', 'test/security.test.ts')} lang="ts" title="test/security.test.ts" />
+  <p>
+    The tests of the tutorials before call as a person now too, without a rider in the body:{' '}
+    <code>test/rentals.test.ts</code> and <code>test/events.test.ts</code> take <code>as(...)</code>{' '}
+    and the setup above. The contract's client goes through HTTP, so it needs the token in its
+    header: it passes on the token of the call it runs in, <code>AUTH_TOKEN</code>, which the JWT
+    scheme keeps for that, as a service passes on its caller's.
+  </p>
+  <Code code={file('ts-test', 'src/rentals.remote.ts')} lang="ts" title="src/rentals.remote.ts" />
+  <Code
+    code={file('ts-test', 'test/rentals-client.test.ts')}
+    lang="ts"
+    title="test/rentals-client.test.ts"
+  />
+  <Code code={`$ npm test\n${run('ts-test')}`} lang="bash" />
+
+  <h2 id="production">What changes in production</h2>
+  <ul>
+    <li>
+      <strong>The tokens:</strong> an identity provider signs them with a key pair, and the service
+      checks them with its key set (<Kind kind="env" name="SECURITY_JWT_JWKS_URL" />) instead of a
+      shared secret, which could sign tokens too. A new key of the provider (a rotation) is fetched
+      when a token names an unknown <code>kid</code>; while the provider is down, the last key set
+      is used for an hour.
+    </li>
+    <li>
+      <strong>The grants:</strong> the provider asks the IAM service, cached, instead of a map; an
+      ended session or a revoked token is refused by <code>isSessionRevoked</code> and{' '}
+      <code>isTokenRevoked</code> of the provider.
+    </li>
+    <li>
+      <strong>The master keys:</strong> from the secrets of the deployment, never in the image. A
+      new one goes first in <code>PROTECT_MASTER_KEYS</code>, the old one after it, until{' '}
+      <code>keyRing.rewrap()</code> has wrapped every key with the new one.
+    </li>
+    <li>
+      <strong>The gateway:</strong> in front of the service, it may check the token once and pass
+      the caller on, and it ends TLS; see <a href="/behind-a-gateway/">Behind a gateway</a>.
+    </li>
+    <li>
+      <strong>The rest that is still open:</strong> the routes of the scheduler let everyone in,
+      with <code>authorize: () =&gt; true</code>, and should check the caller's token too, and{' '}
+      <code>test/tokens.ts</code> never leaves the tests.
+    </li>
+  </ul>
+  <Code code={PRODUCTION} lang="bash" title=".env (production, not run here)" />
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/iam/#jwt">Security and IAM</a>: <a href="/iam/#permissions">permissions</a>,{' '}
+      <a href="/iam/#claims">claims</a> and the token checks,{' '}
+      <a href="/iam/#record-rules">record rules</a>, <a href="/iam/#fields">field rules</a> and{' '}
+      <a href="/iam/#schemes">API keys and other schemes</a>.
+    </li>
+    <li>
+      <a href="/personal-data/">Personal data</a>: where a marked value may leave the service, and
+      what each place does with it.
+    </li>
+    <li>
+      <a href="/data-protection/#protect">Data protection</a>: purposes, signatures,{' '}
+      <a href="/data-protection/#rotation">rotation</a>, revocation and{' '}
+      <a href="/data-protection/#own-store">a store of your own</a>.
+    </li>
+    <li>
+      <a href="/cookies-sessions-limits/">Cookies, sessions and limits</a>: a session instead of a
+      token for a browser, CSRF, and rate limits per caller.
+    </li>
+    <li>
+      <a href="/behind-a-gateway/">Behind a gateway</a>: what the gateway checks and what it passes
+      on.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: the application in a test, overrides and fake servers.
+    </li>
+  </ul>
+</StarlightPage>

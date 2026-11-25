@@ -172,6 +172,20 @@
         "code": "\"leyyo.entity.invalid-internal-filter\""
       }
     ],
+    "entity-internal-paths": [
+      {
+        "label": "the indexes of folders",
+        "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_trash_id\",\n    \"fields\": [\n      \"_trashId\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
+      },
+      {
+        "label": "velo.acl: _auth.parent",
+        "code": "\"leyyo.entity.schema.internal-paths-set\""
+      },
+      {
+        "label": "velo.tags: name",
+        "code": "\"leyyo.entity.schema.not-internal\""
+      }
+    ],
     "entity-actions": [
       {
         "label": "_actions",

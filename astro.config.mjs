@@ -55,6 +55,7 @@ export default defineConfig({
             { label: 'Getting started', link: '/getting-started/' },
             { label: 'Tutorial: a rental service', link: '/tutorial-rentals/' },
             { label: 'Tutorial: events and jobs', link: '/tutorial-events/' },
+            { label: 'Tutorial: security', link: '/tutorial-security/' },
             { label: 'Which one to use', link: '/which-one/' },
             { label: 'Packages', link: '/packages/' },
             { label: 'Package status', link: '/package-status/' },

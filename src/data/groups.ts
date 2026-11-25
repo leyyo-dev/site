@@ -113,7 +113,6 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/http-server/', label: 'HTTP server' },
       { link: '/remote-client/', label: 'Remote client' },
-      { link: '/resilience/', label: 'Retries and circuit breakers' },
       { link: '/server-and-remote/', label: 'Server and remote together' },
       { link: '/reading-headers/', label: 'Reading headers' },
       { link: '/behind-a-gateway/', label: 'Behind a gateway' },
@@ -129,7 +128,7 @@ export const GROUPS: readonly Group[] = [
     isEstablished: true,
     idea: 'Services tell each other what happened instead of calling each other: a message is produced once and handled by whoever listens, with the same pipeline, errors and context as a call.',
     platform:
-      'Brokers, pub/sub, queues and MQTT behind one shape per area, listeners and producers with the correlation id carried, local events inside the process, outboxes and sagas.',
+      'Brokers, pub/sub, queues and MQTT behind one shape per area, listeners and producers with the correlation id carried, scheduled jobs and local events inside the process.',
     pages: [
       { link: '/brokers/', label: 'Message brokers' },
       { link: '/pubsub/', label: 'Pub/sub' },
@@ -137,9 +136,26 @@ export const GROUPS: readonly Group[] = [
       { link: '/scheduler/', label: 'Scheduled jobs' },
       { link: '/mqtt/', label: 'MQTT' },
       { link: '/local-events/', label: 'Local events' },
-      { link: '/outbox-sagas/', label: 'Outbox and sagas' },
     ],
     planned: [],
+  },
+  {
+    slug: 'flow',
+    label: 'Flow-driven',
+    isEstablished: false,
+    idea: 'Work that takes more than one step, more than one try or more than one service is described as a flow: what may come next, what is tried again, what is undone when a later step fails, and what waits for its time. The steps stay plain code; the flow is declared, so it is checked, logged and shown.',
+    platform:
+      'Retries and circuit breakers around any call, outboxes that never lose an event and sagas that undo what was done, gathered here although they live in different packages (`@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/saga`).',
+    pages: [
+      { link: '/resilience/', label: 'Retries and circuit breakers' },
+      { link: '/outbox-sagas/', label: 'Outbox and sagas' },
+    ],
+    planned: [
+      'state machines over the status of a record (@leyyo/flow-fsm)',
+      'sagas in flow-mono (@leyyo/flow-saga)',
+      'one-off jobs at a time, tied to records (@leyyo/delayed)',
+      'the flow engine and flows over entities (@leyyo/flow-entity)',
+    ],
   },
   {
     slug: 'documentation',

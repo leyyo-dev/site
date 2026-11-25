@@ -18,7 +18,7 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Reading a developer error',
     summary:
-      'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call. Every key of leyyo has its own page on this site, `https://leyyo.dev/e-<key>/`, with what happened, why, the fix and the tests that show it (`error.address`, or `DeveloperError.addressOf(key)`; a `DeveloperWarning` has it too). The text log prints it as a `docs:` line after `fix:`, the JSON log as the `address` field and `.TODO.md` as `See <address>`; it is never in the message or the params, so neither changes. A key of the application’s own (`velo.shop.unknown-unit`) has no page, and its `address` is `undefined`.',
+      'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call. A log line names it by its FQN, `leyyo.core.DeveloperError` (`leyyo.core.LateSetupError` for one after the start), as the JSON field `error.name` and at the head of the text block; `error.name` in the code and the heading of `.TODO.md` keep the class name, `DeveloperError`. Every key of leyyo has its own page on this site, `https://leyyo.dev/e-<key>/`, with what happened, why, the fix and the tests that show it (`error.address`, or `DeveloperError.addressOf(key)`; a `DeveloperWarning` has it too). The text log prints it as a `docs:` line after `fix:`, the JSON log as the `address` field and `.TODO.md` as `See <address>`; it is never in the message or the params, so neither changes. A key of the application’s own (`velo.shop.unknown-unit`) has no page, and its `address` is `undefined`.',
     examples: [
       {
         id: 'dev-errors-reading',
@@ -84,7 +84,7 @@ const app = await testKit.app({ classes: [PriceController, HttpServerHost] });
 const answer = await app.inject({ method: 'GET', path: '/prices/b-17' });
 const { time, correlation, ...body } = answer.body as Record<string, unknown>;
 out('the caller gets', { status: answer.status, body });
-const logged = app.logs.find((l) => l.error?.name === 'DeveloperError');
+const logged = app.logs.find((l) => l.error?.name === 'leyyo.core.DeveloperError');
 out('the developer gets', { code: logged?.error?.code, message: logged?.error?.message, fix: String(logged?.error?.params?.['fix'] ?? '').split('\\n') });
 await app.stop();`,
       },

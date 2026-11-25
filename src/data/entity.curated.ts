@@ -485,7 +485,7 @@ out('removed', { found: (await bikes.find(bike.id)) !== undefined });`,
     level: 'expert',
     label: 'Unique fields and codes',
     summary:
-      '`@Unique()` keeps a value unique in its isolation (`with` names more fields it is unique together with); a write that breaks it fails with `UniqueConflictError` (409) naming the field. Where the store has unique indexes (MongoDB, PostgreSQL, MySQL, Oracle, the memory store) an index keeps it, made by `leyyo run entity.schema`: run it before the service writes, since a store takes duplicates while the index is missing; elsewhere (Couchbase, Firestore, DynamoDB, Cosmos DB, SQL Server) a key document per value, in the transaction of the write. `findBy` and `getBy` read by such a field, and `@Unique({ isCode: true })` lets a caller send the code instead of the id in a relation.',
+      '`@Unique()` keeps a value unique in its isolation (`with` names more fields it is unique together with); a write that breaks it fails with `UniqueConflictError` (409) naming the field. Where the store has unique indexes (MongoDB, PostgreSQL, MySQL, Oracle, the memory store) an index keeps it, made by the schema (at start in development and test, by `leyyo run entity.schema` in a deploy step elsewhere): it must exist before the service writes, since a store takes duplicates while the index is missing; elsewhere (Couchbase, Firestore, DynamoDB, Cosmos DB, SQL Server) a key document per value, in the transaction of the write. `findBy` and `getBy` read by such a field, and `@Unique({ isCode: true })` lets a caller send the code instead of the id in a relation.',
     examples: [
       {
         id: 'entity-unique',
@@ -566,7 +566,7 @@ out('the events', seen);`,
     level: 'expert',
     label: 'Where the records live',
     summary:
-      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Collections and indexes are made by a command, never on connect: `leyyo run entity.schema` (with `--dry-run` to see the plan) creates what the repositories need, a deploy step before the new version writes. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
+      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, it is on when `DEPLOY_ENV` is `development` or `test` (`DEPLOY_ENV` falls back to `NODE_ENV`, then to `development`), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run entity.schema` (a Kubernetes Job or an init container) before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
     examples: [
       {
         id: 'entity-stores',
@@ -584,9 +584,29 @@ SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach();      // SQL_POSTGR
 PostgresEntityStore.create().database('main').attach();             // the entity store "main" on it
 CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach();        // the cache of the repositories
 
-// once per deploy, before the new version writes:
+// development and test: the schema is made at start (ENTITY_SCHEMA_ON_START unset)
+// staging and production, once per deploy, before the new version writes:
 //   leyyo run entity.schema --dry-run
 //   leyyo run entity.schema`,
+      },
+      {
+        id: 'entity-schema-on-start',
+        title: 'Who makes the schema, by environment',
+        intro:
+          'The values of `DEPLOY_ENV` and `ENTITY_SCHEMA_ON_START`, and whether `EntitySchemaHost` runs `entitySchema.apply()` at bootstrap.',
+        kind: 'code',
+        result:
+          '`development`, `test`: made at start; `staging`, `production`: not (the deploy step runs the task); `production` with `ENTITY_SCHEMA_ON_START=true`: made at start; `development` with `ENTITY_SCHEMA_ON_START=false`: not',
+        code: `# .env of a developer machine: nothing to set, the schema is made at start
+DEPLOY_ENV=development
+
+# a Helm value of production: the pods never touch the schema
+DEPLOY_ENV=production
+# the Job (or init container) of the deploy, with a user allowed to change the schema:
+#   leyyo run entity.schema
+
+# a small service that makes its schema at start everywhere
+ENTITY_SCHEMA_ON_START=true`,
       },
     ],
     nest: 'Each ORM with its own models, migrations and connection; the cache, the outbox and the tenant filter added per project.',
@@ -695,7 +715,7 @@ await all.list({ where: [{ name: 'name', op: 'starts', values: ['A'] }] });`,
     level: 'guru',
     label: 'Fields another package keeps: `setInternal`, `listInternal`, `queryFilters.without`',
     summary:
-      'A package can keep a field of its own on the records of every entity, one that starts with `_` and that no caller sets or sees: the record ACL `_auth` of a security package, with the lineage of a record and its tokens. `repo.setInternal(id, name, value, { revision })` writes it (`undefined` removes it) and leaves everything else as it is; the revision moves on and the write leaves `{entity}.record-updated` like every write. With `revision` it writes only on the revision the package read, else `RevisionConflictError`, so a check and its write are one step. `repo.listInternal(where, window)` lists the live records by conditions on paths inside such a field (`_auth.lineage includes [parent]`), with `eq`, `in`, `includes`, `intersects`, `not-intersects`, `empty-array`, `null` and `undefined`, the isolation and the query filter of `list`, and its paging; a path outside an internal field, an own one (`_revision`, `_schema`, `_trashId`) or another operator is the developer error `leyyo.entity.invalid-internal-filter`. `list` refuses every `_` path, so a caller’s filter never reaches these fields. Both take the query filter of the call, but the package that keeps the field must sometimes see what the caller may not: a deny given on a folder passes to the records under it that the caller cannot read. `queryFilters.without(reason, work)` runs the reads and writes of `work` past the query filter, as the bulk jobs of the workers do: the isolation still applies, the use is logged (`info`, with the reason; a nested call logs once), and the filter is back when `work` ends. It is for such a package only, never around a caller’s request.',
+      "A package can keep a field of its own on the records of every entity, one that starts with `_` and that no caller sets or sees: the record ACL `_auth` of a security package, with the lineage of a record and its tokens. `repo.setInternal(id, name, value, { revision })` writes it (`undefined` removes it) and leaves everything else as it is; the revision moves on and the write leaves `{entity}.record-updated` like every write. With `revision` it writes only on the revision the package read, else `RevisionConflictError`, so a check and its write are one step. `repo.listInternal(where, window)` lists the live records by conditions on paths inside such a field (`_auth.lineage includes [parent]`), with `eq`, `in`, `includes`, `intersects`, `not-intersects`, `empty-array`, `null` and `undefined`, the isolation and the query filter of `list`, and its paging; a path outside an internal field, an own one (`_revision`, `_schema`, `_trashId`) or another operator is the developer error `leyyo.entity.invalid-internal-filter`. `list` refuses every `_` path, so a caller’s filter never reaches these fields. Both take the query filter of the call, but the package that keeps the field must sometimes see what the caller may not: a deny given on a folder passes to the records under it that the caller cannot read. `queryFilters.without(reason, work)` runs the reads and writes of `work` past the query filter, as the bulk jobs of the workers do: the isolation still applies, the use is logged (`info`, with the reason; a nested call logs once), and the filter is back when `work` ends. It is for such a package only, never around a caller’s request. A value such a package looks up often gets its index with `entitySchema.useInternalPaths(owner, paths)`, once per owner at startup, before the schema is made: each path (`_auth.owner`, or an `InternalPathIndex`, `{ path: '_auth.moving', when: true }`) gives every record collection an index, the isolation fields first, partial on `when` when it is given, so only the records in the rare state looked for are indexed (the SQL stores, MongoDB and Couchbase make partial indexes; the others index every record). A second call of one owner is `leyyo.entity.schema.internal-paths-set`, and a path outside an internal field (`name`, `_auth` itself, `_revision.x`) is `leyyo.entity.schema.not-internal`; the list fields such a package queries with `includes` or `intersects` take `useListPaths` instead.",
     examples: [
       {
         id: 'entity-internal-fields',
@@ -759,6 +779,44 @@ try {
   await folders.listInternal([{ path: 'owner', op: 'eq', values: ['u-can'] }]);
 } catch (e) {
   out('a filter on a field callers set', (e as DeveloperError).code);
+}`,
+      },
+      {
+        id: 'entity-internal-paths',
+        title: 'An index on the folders being moved',
+        intro:
+          'The ACL looks up the records whose `_auth.moving` is `true`, a few among many: one partial index per record collection, next to an index on the owner token.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError, Field } from '@leyyo/core';
+import { Entity, entityContext, entitySchema, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+const FQN = defineNamespace('velo.docs');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Folder {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') name!: string;
+}
+class FolderRepo extends Repo<Folder> {
+  constructor() {
+    super(Folder, { collection: 'folders', ids: 'given' });
+  }
+}
+
+${SETUP}
+new FolderRepo();
+entitySchema.useInternalPaths('velo.acl', [{ path: '_auth.moving', when: true }, '_auth.owner']);
+const folders = entitySchema.plan().find((c) => c.collection === 'folders');
+out('the indexes of folders', folders?.indexes);
+
+for (const [owner, path] of [['velo.acl', '_auth.parent'], ['velo.tags', 'name']]) {
+  try {
+    entitySchema.useInternalPaths(owner, [path]);
+  } catch (e) {
+    out(\`\${owner}: \${path}\`, (e as DeveloperError).code);
+  }
 }`,
       },
     ],

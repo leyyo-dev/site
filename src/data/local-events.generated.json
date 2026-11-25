@@ -43,7 +43,7 @@
       },
       {
         "label": "log line (error)",
-        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.events.LocalEvents\",\n  \"message\": \"a local event listener failed\",\n  \"fields\": {\n    \"event\": \"velo.shop.settings-changed\"\n  },\n  \"error\": {\n    \"name\": \"BaseError\",\n    \"message\": \"the fee table is being rebuilt\",\n    \"causes\": [\n      {\n        \"name\": \"Error\",\n        \"message\": \"the fee table is being rebuilt\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.events.LocalEvents\",\n  \"message\": \"a local event listener failed\",\n  \"fields\": {\n    \"event\": \"velo.shop.settings-changed\"\n  },\n  \"error\": {\n    \"name\": \"leyyo.core.BaseError\",\n    \"message\": \"the fee table is being rebuilt\",\n    \"causes\": [\n      {\n        \"name\": \"Error\",\n        \"message\": \"the fee table is being rebuilt\"\n      }\n    ]\n  }\n}"
       }
     ],
     "local-events-context": [
