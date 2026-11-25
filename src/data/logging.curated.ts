@@ -216,14 +216,16 @@ logLevels.resetLevels('ota').resetLevels('code');`,
           'One request to a service with the ECS schema; the lines its handler wrote, as the writer writes them. The time, the host, the process and the ids of the run are left out.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineAslRules, Field, Input, logger, Output } from '@leyyo/core';
+        code: `import { ConflictError, defineAslRules, defineNamespace, Field, Input, logger, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { EcsSchemaProvider } from '@leyyo/log-ecs';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-const shopCtx = defineAslRules<{ userId: string; shopId: string; plan: string }>('velo.shop.ShopCtx', {
+const FQN = defineNamespace('velo.shop');
+
+const shopCtx = defineAslRules<{ userId: string; shopId: string; plan: string }>(FQN.of('ShopCtx'), {
   userId: 'leyyo.core.PlainText',
   shopId: 'leyyo.core.PlainText',
   plan: 'leyyo.core.PlainText',

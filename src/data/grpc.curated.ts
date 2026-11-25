@@ -121,7 +121,7 @@ const FQN = defineNamespace('velo.rental');
 const ITEMS = ['city', 'cargo', 'e-bike'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
-defineLiteral([...BikeKindItems], 'velo.rental.BikeKind');
+defineLiteral([...BikeKindItems], FQN.of('BikeKind'));
 
 @Fqn(FQN)
 class StopDto {

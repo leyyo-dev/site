@@ -159,7 +159,7 @@ const FQN = defineNamespace('velo.shop');
 class FeeSettings {
   @Field('leyyo.core.Integer') lateFeeEur = 5;
 }
-const shopCtx = defineAslRules<{ tenantId: string }>('velo.shop.FeeCtx', { tenantId: 'leyyo.core.PlainText' });
+const shopCtx = defineAslRules<{ tenantId: string }>(FQN.of('FeeCtx'), { tenantId: 'leyyo.core.PlainText' });
 
 class LateDto {
   @Field('leyyo.core.Integer') minutes!: number;

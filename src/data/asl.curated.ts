@@ -58,9 +58,11 @@ out('read outside a call', { tenant: shop.tenant ?? null, isActive: asl.isActive
         title: 'Through await and timers, apart from other calls',
         intro: 'Node.js carries the context (`AsyncLocalStorage`); no value is passed by hand.',
         kind: 'run',
-        code: `import { asl, defineAslRules } from '@leyyo/core';
+        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 
-const shop = defineAslRules<{ tenant: string }>('velo.shop.TenantContext', {
+const FQN = defineNamespace('velo.shop');
+
+const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantContext'), {
   tenant: 'leyyo.core.PlainText',
 });
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -137,9 +139,11 @@ asl.run('http', () => {
         title: 'Computed once, asked three times',
         intro: '`asl.memo` keeps the value, or the pending promise, in the context of the call.',
         kind: 'run',
-        code: `import { asl, token } from '@leyyo/core';
+        code: `import { asl, defineNamespace, token } from '@leyyo/core';
 
-const PERMISSIONS = token<Promise<string[]>>('velo.shop.Permissions');
+const FQN = defineNamespace('velo.shop');
+
+const PERMISSIONS = token<Promise<string[]>>(FQN.of('Permissions'));
 let loads = 0;
 const permissions = () =>
   asl.memo(PERMISSIONS, async () => {
@@ -407,11 +411,13 @@ try {
           'The language and the locale of a call get the same check from the language policy; this is how a field of your own gets one.',
         kind: 'run',
         logs: false,
-        code: `import { asl, aslInboundFilter, callScope, defineAslRules, propagation } from '@leyyo/core';
+        code: `import { asl, aslInboundFilter, callScope, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 out('the plugged-in scope is asl', callScope() === asl);
 
-const shop = defineAslRules<{ tenant: string }>('velo.shop.BranchContext', {
+const shop = defineAslRules<{ tenant: string }>(FQN.of('BranchContext'), {
   tenant: { type: 'leyyo.core.PlainText', propagate: true },
 });
 const BRANCHES = ['izmir', 'berlin'];

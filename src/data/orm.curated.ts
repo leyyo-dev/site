@@ -359,7 +359,9 @@ class Bike {
 typeorms.get().repository(Bike).find({ where: { model: 'Volt' } });
 
 // on entity-mono: the same fields, an entity of its own, the repository of the platform
-@Entity('velo.fleet.Bike')
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN)
 class Bike {
   @Field('string') id!: string;
   @Field('string') @InPair() @Search('high') model!: string;

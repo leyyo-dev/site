@@ -337,21 +337,23 @@ create(@Body() dto: CreateRentalDto) { ... }`,
           'The check refuses Berlin with `ShopClosedError`; the interceptor sees every call it lets through.',
         kind: 'run',
         logs: false,
-        code: `import { defineCheck, defineInterceptor, ForbiddenError, NoInput, Output } from '@leyyo/core';
+        code: `import { defineCheck, defineInterceptor, defineNamespace, ForbiddenError, NoInput, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
+const FQN = defineNamespace('velo.shop');
+
 class ShopClosedError extends ForbiddenError {
   static override readonly defMessage: string = 'The shop is closed';
 }
-const openDef = defineCheck({ fqn: 'velo.shop.ShopOpen', contexts: ['http'], failure: ShopClosedError });
+const openDef = defineCheck({ fqn: FQN.of('ShopOpen'), contexts: ['http'], failure: ShopClosedError });
 const ShopOpen = openDef.factory(() => openDef.decorate());
 openDef.setCallback((ctx) => ctx.get(HTTP_REQUEST).headers['shop'] !== 'berlin');
 
 const timed: string[] = [];
-const timedDef = defineInterceptor({ fqn: 'velo.shop.Timed', contexts: ['http'] });
+const timedDef = defineInterceptor({ fqn: FQN.of('Timed'), contexts: ['http'] });
 const Timed = timedDef.factory(() => timedDef.decorate());
 timedDef.setCallback(async (ctx, _options, call) => {
   const result = await call();

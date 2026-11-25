@@ -326,9 +326,11 @@ out(
         intro:
           'A value set into a `pii` field is personal data from then on: a line that writes it, under any name, masks it.',
         kind: 'run',
-        code: `import { asl, defineAslRules, logger } from '@leyyo/core';
+        code: `import { asl, defineAslRules, defineNamespace, logger } from '@leyyo/core';
 
-const userCtx = defineAslRules<{ userId: string; tenant: string }>('velo.shop.UserCtx', {
+const FQN = defineNamespace('velo.shop');
+
+const userCtx = defineAslRules<{ userId: string; tenant: string }>(FQN.of('UserCtx'), {
   userId: { type: 'leyyo.core.PlainText', pii: true },
   tenant: { type: 'leyyo.core.PlainText' },
 });

@@ -23,10 +23,12 @@ export const RULES_SECTIONS: readonly PiiSink[] = [
         intro:
           'The FQN is also the key of the message in other languages; its params fill `{{min}}` and `{{max}}`.',
         kind: 'run',
-        code: `import { DeveloperError, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const FrameSize = defineValidator<{ min: number; max: number }>({
-  fqn: 'velo.shop.FrameSize',
+  fqn: FQN.of('FrameSize'),
   message: 'Must be a frame size from {{min}} to {{max}} cm',
   validate(options) {
     if (options.min > options.max) {
@@ -107,21 +109,23 @@ out('scopeNodeOf', {
         title: 'A plate written any way, a price rounded on the way out',
         intro: '`transform(value, "response")` is what a transport runs on an answer.',
         kind: 'run',
-        code: `import { definePipe, Field, parseInput, redact, REMOVE, transform } from '@leyyo/core';
+        code: `import { defineNamespace, definePipe, Field, parseInput, redact, REMOVE, transform } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const ToPlate = definePipe({
-  fqn: 'velo.shop.ToPlate',
+  fqn: FQN.of('ToPlate'),
   mode: 'beforeValidate',
   transform: (value) =>
     typeof value === 'string' ? value.toUpperCase().replaceAll(/[\\s-]/g, '') : value,
 });
 const ToCents = definePipe({
-  fqn: 'velo.shop.ToCents',
+  fqn: FQN.of('ToCents'),
   mode: 'response',
   transform: (value) => (typeof value === 'number' ? Math.round(value * 100) / 100 : value),
 });
 
-const NotInLogs = definePipe({ fqn: 'velo.shop.NotInLogs', mode: 'log', transform: () => REMOVE });
+const NotInLogs = definePipe({ fqn: FQN.of('NotInLogs'), mode: 'log', transform: () => REMOVE });
 
 class RentalDto {
   @Field('leyyo.core.PlainText') @ToPlate() plate!: string;
@@ -150,15 +154,17 @@ out('a log line gets', redact(rental));`,
         intro:
           'The field names the format by its FQN; the pipe runs before the validator, as on every field of it.',
         kind: 'run',
-        code: `import { defineFormat, definePipe, defineValidator, Field, formatOf, formatPrimitiveOf, listFormats, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineFormat, defineNamespace, definePipe, defineValidator, Field, formatOf, formatPrimitiveOf, listFormats, parseInput, ValidationError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const ToFrameNo = definePipe({
-  fqn: 'velo.shop.ToFrameNo',
+  fqn: FQN.of('ToFrameNo'),
   mode: 'beforeValidate',
   transform: (value) => (typeof value === 'string' ? value.trim().toUpperCase() : value),
 });
 const IsFrameNo = defineValidator({
-  fqn: 'velo.shop.FrameNo',
+  fqn: FQN.of('FrameNo'),
   message: 'Must be a frame number: two letters and seven digits',
   primitive: 'string',
   canonical: 'velo.shop.ToFrameNo',
@@ -199,10 +205,12 @@ out('what a tool reads', {
         title: 'A tax number when a company signs up',
         intro: 'One DTO for both steps; the groups say which rules a step adds.',
         kind: 'run',
-        code: `import { defineGroup, Field, Groups, parseInput, RuleSet, ruleSets, ValidateIf, ValidationError } from '@leyyo/core';
+        code: `import { defineGroup, defineNamespace, Field, Groups, parseInput, RuleSet, ruleSets, ValidateIf, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
-const Step = defineGroup('velo.shop.Step', 'create', 'update');
+const FQN = defineNamespace('velo.shop');
+
+const Step = defineGroup(FQN.of('Step'), 'create', 'update');
 
 class CustomerDto {
   @Field("'person' | 'company'") kind!: 'person' | 'company';
@@ -242,11 +250,13 @@ out('the set', { isRuleSet: Step instanceof RuleSet, keys: Step.keys, create: St
         title: 'An email or a phone, and a return after the pick-up',
         intro: 'The violation of a class rule has the path of the object itself.',
         kind: 'run',
-        code: `import { classRulesOf, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { classRulesOf, defineNamespace, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
 import { RequiresAny } from '@leyyo/rule-validator';
 
+const FQN = defineNamespace('velo.shop');
+
 const ReturnAfterPickUp = defineValidator({
-  fqn: 'velo.shop.ReturnAfterPickUp',
+  fqn: FQN.of('ReturnAfterPickUp'),
   message: 'The return must be after the pick-up',
   targets: ['class'],
   check: (value) => {

@@ -101,13 +101,15 @@ await httpServer.close();`,
           'Each rider joins the room `riders.<id>` when the connection opens; the user comes from the query here, from the token in a real service (below).',
         kind: 'run',
         logs: false,
-        code: `import { asl, NoInput, token, type HandlerContext } from '@leyyo/core';
+        code: `import { asl, defineNamespace, NoInput, token, type HandlerContext } from '@leyyo/core';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { OnConnect, OnDisconnect, WS_CONNECTION, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
-const RIDER = token<string>('velo.rentals.Rider');
+const FQN = defineNamespace('velo.rentals');
+
+const RIDER = token<string>(FQN.of('Rider'));
 const joined: string[] = [];
 const left: string[] = [];
 
@@ -214,14 +216,16 @@ socket.on('prices.price-changed', (data) => render(data));`,
           '`Token` stands for `@Authenticate()` of `@leyyo/security`: it reads the credentials of the message and writes the claims. The second client never signs in.',
         kind: 'run',
         logs: false,
-        code: `import { AUTH_CLAIMS, CALL_REQUEST, defineCheck, NoInput, Output, UnauthorizedError, type HandlerContext } from '@leyyo/core';
+        code: `import { AUTH_CLAIMS, CALL_REQUEST, defineCheck, defineNamespace, NoInput, Output, UnauthorizedError, type HandlerContext } from '@leyyo/core';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { OnAuthenticate, OnMessage, WS_CONNECTION, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
+const FQN = defineNamespace('velo.rentals');
+
 const tokenDef = defineCheck({
-  fqn: 'velo.rentals.Token',
+  fqn: FQN.of('Token'),
   contexts: ['ws'],
   failure: UnauthorizedError,
   callback: (ctx: HandlerContext) => {
@@ -466,13 +470,15 @@ await httpServer.close();`,
           'The upgrade carries `correlation-id: c-7f3a91`; the ids the server made are compared, not shown.',
         kind: 'run',
         logs: false,
-        code: `import { asl, CALL_REQUEST, NoInput, Output, token, type HandlerContext } from '@leyyo/core';
+        code: `import { asl, CALL_REQUEST, defineNamespace, NoInput, Output, token, type HandlerContext } from '@leyyo/core';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { OnConnect, OnMessage, WS_CONNECTION, wsCall, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
-const RIDER = token<string>('velo.rentals.Rider');
+const FQN = defineNamespace('velo.rentals');
+
+const RIDER = token<string>(FQN.of('Rider'));
 
 @WsController()
 class TraceSocket {

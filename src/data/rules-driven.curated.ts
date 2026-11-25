@@ -74,17 +74,19 @@ for (const [dto, body] of [[ShopDto, { name: 'Iz', manager: 'A' }], [ReviewDto, 
         intro: 'The rule keeps the records in memory here; a real one takes a repository.',
         kind: 'run',
         logs: false,
-        code: `import { arrayType, defineRule, Field, Input, NotFoundError, Output, toNode } from '@leyyo/core';
+        code: `import { arrayType, defineNamespace, defineRule, Field, Input, NotFoundError, Output, toNode } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
+const FQN = defineNamespace('velo.shop');
+
 class IdDto {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
 // src/rules/crud.ts: written once
-const Crud = defineRule('velo.shop.Crud', (o: { entity: string; dto: new () => object }, Base) => {
+const Crud = defineRule(FQN.of('Crud'), (o: { entity: string; dto: new () => object }, Base) => {
   // One store per call of the rule, so bikes and shops never mix. A real rule injects a
   // repository of the entity instead (\`inject(...)\` in the class) and keeps nothing here.
   const store = new Map<string, object>();
@@ -147,12 +149,14 @@ await app.stop();`,
         intro: 'One rule, three parents; each keeps its own comments.',
         kind: 'run',
         logs: false,
-        code: `import { defineRule, Field, Input, Output } from '@leyyo/core';
+        code: `import { defineNamespace, defineRule, Field, Input, Output } from '@leyyo/core';
 import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { MinLength } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.shop');
 
 class ParentDto {
   @Path() @Field('leyyo.core.PlainText') id!: string;
@@ -171,7 +175,7 @@ class CommentCountView {
 
 // src/rules/comments.ts: written once for the whole company
 const comments = new Map<string, string[]>();
-const Comments = defineRule('velo.shop.Comments', (o: { entity: string }, Base) => {
+const Comments = defineRule(FQN.of('Comments'), (o: { entity: string }, Base) => {
   class CommentsApi extends Base {
     @Get('/:id/comments') @Input(ParentDto) @Output(CommentsView)
     listComments(input: ParentDto): CommentsView {
@@ -226,13 +230,15 @@ await app.stop();`,
         intro: 'The list hides the bikes that are out of service; everything else is the rules’.',
         kind: 'run',
         logs: false,
-        code: `import { arrayType, defineRule, Field, Input, Output, rules, rulesOf, toNode } from '@leyyo/core';
+        code: `import { arrayType, defineNamespace, defineRule, Field, Input, Output, rules, rulesOf, toNode } from '@leyyo/core';
 import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-const List = defineRule('velo.shop.List', (o: { items: () => object[]; item: new () => object }, Base) => {
+const FQN = defineNamespace('velo.shop');
+
+const List = defineRule(FQN.of('List'), (o: { items: () => object[]; item: new () => object }, Base) => {
   class ListApi extends Base {
     @Get() @Output(arrayType(toNode(o.item))) list(): unknown[] {
       return o.items();
@@ -248,7 +254,7 @@ class ParentDto {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
 const notes = new Map<string, string[]>();
-const Notes = defineRule('velo.shop.Notes', (o: { entity: string }, Base) => {
+const Notes = defineRule(FQN.of('Notes'), (o: { entity: string }, Base) => {
   class NotesApi extends Base {
     @Get('/:id/notes') @Input(ParentDto) @Output('string[]') notes(input: ParentDto): string[] {
       return notes.get(\`\${o.entity}:\${input.id}\`) ?? [];
@@ -293,8 +299,10 @@ await app.stop();`,
         intro: 'A rule of the company package; two uses, one of them wrong.',
         kind: 'run',
         logs: false,
-        code: `import { defineRule, DeveloperError } from '@leyyo/core';
+        code: `import { defineNamespace, defineRule, DeveloperError } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
+
+const FQN = defineNamespace('velo.rules');
 
 interface AttachmentOptions {
   readonly entity: string;
@@ -302,7 +310,7 @@ interface AttachmentOptions {
   readonly types: readonly string[];
 }
 // @velo/rules: src/attachments.ts
-const Attachments = defineRule('velo.rules.Attachments', (o: AttachmentOptions, Base) => {
+const Attachments = defineRule(FQN.of('Attachments'), (o: AttachmentOptions, Base) => {
   if (o.maxSizeMb <= 0 || o.maxSizeMb > 50) {
     throw new DeveloperError('velo.rules.attachments.invalid-size', \`Attachments of \${o.entity}: maxSizeMb must be 1 to 50\`, {
       entity: o.entity,
@@ -317,7 +325,7 @@ const Attachments = defineRule('velo.rules.Attachments', (o: AttachmentOptions, 
   }
   return AttachmentsApi;
 });
-const Broken = defineRule('velo.rules.Broken', () => class NotOnBase {});
+const Broken = defineRule(FQN.of('Broken'), () => class NotOnBase {});
 
 const codeOf = (use: () => unknown) => {
   try {

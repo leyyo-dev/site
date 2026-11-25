@@ -18,7 +18,7 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Namespaces and FQNs',
     summary:
-      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Other')` is only for a name other than the class’s, `FQN.sub('billing')` for a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.",
+      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.",
     examples: [
       {
         id: 'stereotypes-fqn',
@@ -211,7 +211,9 @@ out(
         intro: 'The decorator gives the role; nothing else marks the class.',
         kind: 'run',
         logs: false,
-        code: `import { registry, stereotypes } from '@leyyo/core';
+        code: `import { defineNamespace, registry, stereotypes } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 declare module '@leyyo/core' {
   interface StereotypeMap {
@@ -225,7 +227,7 @@ stereotypes.define('shop-job', {
   folder: 'jobs',
   subs: ['nightly', 'hourly'],
 });
-const jobDef = registry.define<'nightly' | 'hourly'>({ fqn: 'velo.shop.ShopJob', targets: ['class'], stereotype: 'shop-job' });
+const jobDef = registry.define<'nightly' | 'hourly'>({ fqn: FQN.of('ShopJob'), targets: ['class'], stereotype: 'shop-job' });
 const ShopJob = jobDef.factory((when: 'nightly' | 'hourly') => jobDef.decorate(when));
 
 @ShopJob('nightly')

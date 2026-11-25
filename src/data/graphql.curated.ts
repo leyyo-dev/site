@@ -135,7 +135,7 @@ const FQN = defineNamespace('velo.rental');
 const ITEMS = ['booked', 'in-progress', 'returned'] as const;
 type RentalStatus = (typeof ITEMS)[number];
 const RentalStatusItems: readonly [RentalStatus, ...RentalStatus[]] = ITEMS;
-defineLiteral(RentalStatusItems, 'velo.rental.RentalStatus');
+defineLiteral(RentalStatusItems, FQN.of('RentalStatus'));
 
 @Fqn(FQN)
 @Description('A rental of one bike by one rider')
@@ -287,8 +287,10 @@ out('an older client', shown(await memory.inject({
           'Three root fields: one answers, one throws a 404, one fails with a bug. Then the same operation in Turkish, as a caller middleware would set it from `Accept-Language`.',
         kind: 'run',
         logs: false,
-        code: `import { callLanguage, config, defineEnricher, envSource, errorTexts, MapErrorTextSource, NotFoundError, Output, PipelineSettings } from '@leyyo/core';
+        code: `import { callLanguage, config, defineEnricher, defineNamespace, envSource, errorTexts, MapErrorTextSource, NotFoundError, Output, PipelineSettings } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+
+const FQN = defineNamespace('velo.rental');
 
 config.load({ sources: [envSource({ env: {} })] });
 
@@ -328,7 +330,7 @@ out('data', english.data);
 out('errors', shown(english.errors));
 
 errorTexts.use(new MapErrorTextSource({ tr: { NotFoundError: '{{entity}} {{id}} bulunamadı' } }));
-const turkishDef = defineEnricher({ fqn: 'velo.rental.Turkish', contexts: ['graphql'] });
+const turkishDef = defineEnricher({ fqn: FQN.of('Turkish'), contexts: ['graphql'] });
 turkishDef.setCallback(() => {
   callLanguage.set('tr');
 });
@@ -429,22 +431,24 @@ out('calls', calls);`,
           'The token comes in through `prepare`, as the HTTP transport passes the request. The guard runs for the dashboard, not for a query whose resolvers are all `@Public`.',
         kind: 'run',
         logs: false,
-        code: `import { asl, config, defineCheck, defineEnricher, envSource, ForbiddenError, Output, PipelineSettings, token, type HandlerContext } from '@leyyo/core';
+        code: `import { asl, config, defineCheck, defineEnricher, defineNamespace, envSource, ForbiddenError, Output, PipelineSettings, token, type HandlerContext } from '@leyyo/core';
 import { graphqlCall, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { Public } from '@leyyo/security';
 
+const FQN = defineNamespace('velo.rental');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-const TOKEN = token<string>('velo.rental.Token');
-const RIDER = token<string>('velo.rental.Rider');
+const TOKEN = token<string>(FQN.of('Token'));
+const RIDER = token<string>(FQN.of('Rider'));
 const seen: string[] = [];
 
-const identifyDef = defineEnricher({ fqn: 'velo.rental.Identify', contexts: ['graphql'] });
+const identifyDef = defineEnricher({ fqn: FQN.of('Identify'), contexts: ['graphql'] });
 identifyDef.setCallback((ctx) => {
   seen.push(\`identify \${graphqlCall.operationType} \${graphqlCall.operationName ?? '-'}\`);
   ctx.set(RIDER, ctx.find(TOKEN) === 't-ada' ? 'ada' : 'nobody');
 });
-const guardDef = defineCheck({ fqn: 'velo.rental.Guard', contexts: ['graphql'], tags: ['security'], failure: ForbiddenError });
+const guardDef = defineCheck({ fqn: FQN.of('Guard'), contexts: ['graphql'], tags: ['security'], failure: ForbiddenError });
 guardDef.setCallback(() => {
   seen.push('guard');
   return asl.find(RIDER) !== 'nobody';
@@ -583,7 +587,7 @@ config.load({ sources: [envSource({ env: {} })] });
 const ITEMS = ['booked', 'in-progress', 'returned'] as const;
 type RentalStatus = (typeof ITEMS)[number];
 const RentalStatusItems: readonly [RentalStatus, ...RentalStatus[]] = ITEMS;
-defineLiteral(RentalStatusItems, 'velo.rental.RentalStatus');
+defineLiteral(RentalStatusItems, FQN.of('RentalStatus'));
 
 @Fqn(FQN)
 class RentalQueryDto {

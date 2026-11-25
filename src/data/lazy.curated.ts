@@ -32,7 +32,7 @@ const FQN = defineNamespace('velo.shop');
 const steps: string[] = [];
 
 // reports.unit.ts
-const reportsUnit = defineUnit('velo.shop.ReportsUnit', {
+const reportsUnit = defineUnit(FQN.of('ReportsUnit'), {
   entries: {
     'velo.shop.ReportService': async () => {
       // report.service.ts
@@ -89,9 +89,9 @@ out('what happened', steps);`,
 const FQN = defineNamespace('velo.shop');
 
 const order: string[] = [];
-const RATES = token<Record<string, number>>('velo.shop.Rates');
+const RATES = token<Record<string, number>>(FQN.of('Rates'));
 
-const currencyUnit = defineUnit('velo.shop.CurrencyUnit', {
+const currencyUnit = defineUnit(FQN.of('CurrencyUnit'), {
   entries: {
     'velo.shop.Rates': async () => {
       order.push('currency unit loaded');
@@ -103,7 +103,7 @@ const currencyUnit = defineUnit('velo.shop.CurrencyUnit', {
   },
 });
 
-defineUnit('velo.shop.PricingUnit', {
+defineUnit(FQN.of('PricingUnit'), {
   deps: [() => currencyUnit],
   entries: {
     'velo.shop.PriceService': async () => {
@@ -146,12 +146,14 @@ await lifecycle.stop();`,
         intro: 'The first load fails in its `setup`; the second, a moment later, succeeds.',
         kind: 'run',
         logs: false,
-        code: `import { catalog, Container, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
+        code: `import { catalog, Container, defineNamespace, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
 
-const TEMPLATES = token<string>('velo.shop.Templates');
+const FQN = defineNamespace('velo.shop');
+
+const TEMPLATES = token<string>(FQN.of('Templates'));
 let attempts = 0;
 
-const unit = defineUnit('velo.shop.TemplatesUnit', {
+const unit = defineUnit(FQN.of('TemplatesUnit'), {
   entries: { 'velo.shop.Templates': async () => ({ TEMPLATES }) },
   setup(scope) {
     attempts++;
@@ -188,13 +190,15 @@ await lifecycle.stop();`,
         intro: 'Both are developer errors with the fix in their params.',
         kind: 'run',
         logs: false,
-        code: `import { catalog, defineUnit, DeveloperError } from '@leyyo/core';
+        code: `import { catalog, defineNamespace, defineUnit, DeveloperError } from '@leyyo/core';
 
-defineUnit('velo.shop.InvoicesUnit', {
+const FQN = defineNamespace('velo.shop');
+
+defineUnit(FQN.of('InvoicesUnit'), {
   entries: { 'velo.shop.InvoiceService': async () => ({}) },
 });
 try {
-  defineUnit('velo.shop.BillingUnit', {
+  defineUnit(FQN.of('BillingUnit'), {
     entries: { 'velo.shop.InvoiceService': async () => ({}) },
   });
 } catch (e) {

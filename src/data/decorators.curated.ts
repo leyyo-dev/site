@@ -24,10 +24,12 @@ export const DECORATOR_SECTIONS: readonly PiiSink[] = [
         intro:
           '`registry.define` gives the definition, `factory` the decorator a class writes; nothing else is needed.',
         kind: 'run',
-        code: `import { DeveloperError, registry } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, registry } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const auditedDef = registry.define<{ retainDays: number } | undefined>({
-  fqn: 'velo.shop.Audited',
+  fqn: FQN.of('Audited'),
   targets: ['class'],
   tags: ['audit'],
   validate(options) {
@@ -79,10 +81,12 @@ void PriceService;`,
         title: 'A test double without the audit of its parent',
         intro: 'The base keeps its decorators; only the subclass is cleared.',
         kind: 'run',
-        code: `import { ClearProto, registry } from '@leyyo/core';
+        code: `import { ClearProto, defineNamespace, registry } from '@leyyo/core';
 
-const auditedDef = registry.define({ fqn: 'velo.shop.AuditedBase', targets: ['class'], tags: ['audit'] });
-const traced = registry.define({ fqn: 'velo.shop.Traced', targets: ['class'] });
+const FQN = defineNamespace('velo.shop');
+
+const auditedDef = registry.define({ fqn: FQN.of('AuditedBase'), targets: ['class'], tags: ['audit'] });
+const traced = registry.define({ fqn: FQN.of('Traced'), targets: ['class'] });
 const Audited = auditedDef.factory(() => auditedDef.decorate());
 const Traced = traced.factory(() => traced.decorate());
 
@@ -168,18 +172,20 @@ out('refused', {
         intro: 'Each mistake is a developer error before the service serves.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, registry } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, registry } from '@leyyo/core';
 
-const jobDef = registry.define({ fqn: 'velo.shop.Job', targets: ['class'], repeat: 'once' });
+const FQN = defineNamespace('velo.shop');
+
+const jobDef = registry.define({ fqn: FQN.of('Job'), targets: ['class'], repeat: 'once' });
 const Job = jobDef.factory(() => jobDef.decorate());
 const nightlyDef = registry.define<string | undefined>({
-  fqn: 'velo.shop.Nightly',
+  fqn: FQN.of('Nightly'),
   targets: ['method'],
   repeat: 'once',
   requiresClass: [jobDef], // the definition, not its factory
 });
 const Nightly = nightlyDef.factory((at?: string) => nightlyDef.decorate(at));
-const Midnight = nightlyDef.alias({ fqn: 'velo.shop.Midnight' }).factory(() => nightlyDef.decorate('00:00'));
+const Midnight = nightlyDef.alias({ fqn: FQN.of('Midnight') }).factory(() => nightlyDef.decorate('00:00'));
 
 const codeOf = (define: () => unknown) => {
   try {
@@ -245,12 +251,14 @@ out('a method of a class without @Job', codeOf(() => {
           '`@Logged` is written first but declares `after: [Retried]`, so it runs inside: it sees every try.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, defineMethodInterceptor, DeveloperError } from '@leyyo/core';
+        code: `import { BaseError, defineMethodInterceptor, defineNamespace, DeveloperError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const steps: string[] = [];
 
 const retriedDef = defineMethodInterceptor<{ times: number }>({
-  fqn: 'velo.shop.Retried',
+  fqn: FQN.of('Retried'),
   validate: (options) => {
     if (!(options.times >= 1)) {
       throw new DeveloperError('velo.shop.retried.invalid-times', 'times must be 1 or more', { times: options.times });
@@ -270,7 +278,7 @@ const retriedDef = defineMethodInterceptor<{ times: number }>({
 const Retried = retriedDef.factory((options: { times: number }) => retriedDef.decorate(options));
 
 const loggedDef = defineMethodInterceptor({
-  fqn: 'velo.shop.Logged',
+  fqn: FQN.of('Logged'),
   after: [Retried],
   around: (call, next) => {
     steps.push(\`call \${call.member}(\${call.args.join(', ')})\`);
@@ -349,11 +357,13 @@ export const Retryable = retryableDef.factory((options: RetryableOptions) =>
           '`replace` wraps the method; `onApply` keeps an index of the timed methods. To wrap a method of a service, `defineMethodInterceptor` (above) does this for you.',
         kind: 'run',
         logs: false,
-        code: `import { registry } from '@leyyo/core';
+        code: `import { defineNamespace, registry } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const timings: string[] = [];
 const timedDef = registry.define<string>({
-  fqn: 'velo.shop.Timed',
+  fqn: FQN.of('Timed'),
   targets: ['method'],
   tags: ['metrics'],
   replace(label, value) {
@@ -402,11 +412,13 @@ out('every decorator tagged metrics', registry.definitions({ tags: ['metrics'] }
         intro: 'What a package does with the registry, in one place.',
         kind: 'run',
         logs: false,
-        code: `import { BUILTIN_CATEGORIES, BUILTIN_CONTEXTS, DecoratorDef, DeveloperError, linkReplacement, registry, resolveForward, resolveOriginal, stableTopologicalSort } from '@leyyo/core';
+        code: `import { BUILTIN_CATEGORIES, BUILTIN_CONTEXTS, DecoratorDef, defineNamespace, DeveloperError, linkReplacement, registry, resolveForward, resolveOriginal, stableTopologicalSort } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 registry.defineCategory('velo-report');
-const reportDef = registry.define({ fqn: 'velo.shop.Report', targets: ['class'], category: 'velo-report' });
-const dailyDef = reportDef.alias({ fqn: 'velo.shop.DailyReport' });
+const reportDef = registry.define({ fqn: FQN.of('Report'), targets: ['class'], category: 'velo-report' });
+const dailyDef = reportDef.alias({ fqn: FQN.of('DailyReport') });
 out('a definition', {
   isDef: reportDef instanceof DecoratorDef,
   category: reportDef.category,
@@ -415,7 +427,7 @@ out('a definition', {
 });
 out('built in', { categories: BUILTIN_CATEGORIES.length, contexts: BUILTIN_CONTEXTS.length });
 try {
-  registry.define({ fqn: 'velo.shop.Wrong', targets: ['class'], category: 'velo-unknown' });
+  registry.define({ fqn: FQN.of('Wrong'), targets: ['class'], category: 'velo-unknown' });
 } catch (e) {
   out('an unknown category', (e as DeveloperError).code);
 }

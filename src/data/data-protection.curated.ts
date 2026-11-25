@@ -463,14 +463,16 @@ out('the stored ids', (await store.list()).map((k) => k.id));`,
         kind: 'run',
         logs: false,
         code: `import { randomBytes } from 'node:crypto';
-import { config, Field } from '@leyyo/core';
+import { config, defineNamespace, Field } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { Encrypted, Entity, entityContext, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { dataProtection, keyRing } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 
-@Entity('velo.billing.Customer', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.billing');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Customer {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') name!: string;

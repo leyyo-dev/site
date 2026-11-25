@@ -126,13 +126,15 @@ out('read back', { since: back.since instanceof Date, odometerM: typeof back.odo
           'The rate depends on the tenant of the call: two tenants get their own values, and a change drops only its own.',
         kind: 'run',
         logs: false,
-        code: `import { asl, defineAslRules } from '@leyyo/core';
+        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
 import { CacheMemory } from '@leyyo/cache/testing';
 import { CacheEvict, Cacheable } from '@leyyo/cache-aside';
 import { testKit } from '@leyyo/test';
 
-const shop = defineAslRules<{ tenant: string }>('velo.shop.TenantContext', { tenant: 'leyyo.core.PlainText' });
+const FQN = defineNamespace('velo.shop');
+
+const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantContext'), { tenant: 'leyyo.core.PlainText' });
 const rates: Record<string, number> = { 'izmir:city': 6, 'ankara:city': 7 };
 let calls = 0;
 

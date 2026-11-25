@@ -22,7 +22,7 @@ export const ENTITY_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'An entity and its repository',
     summary:
-      'An entity is a class with `@Entity(fqn)` and `@Field`s, like a DTO; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: \'given\'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with "not found" kept too.',
+      "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too.",
     examples: [
       {
         id: 'entity-define',
@@ -30,11 +30,13 @@ export const ENTITY_SECTIONS: readonly PiiSink[] = [
         intro: 'The second update read revision 1 too, so it is refused.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, Repo, RevisionConflictError } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
@@ -79,23 +81,26 @@ out('stored', { batteryPercent: stored.batteryPercent, _revision: stored['_revis
         intro: 'Only the brand’s id goes in; the view shows its pair, in the caller’s language.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, I18n, InPair, Relation, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.catalog.Country', { mode: 'current' })
+const CATALOG = defineNamespace('velo.catalog');
+const FLEET = defineNamespace('velo.fleet');
+
+@Entity(CATALOG, { mode: 'current' })
 class Country {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('unknown') @I18n() @InPair('name') name!: Record<string, string>;
 }
-@Entity('velo.catalog.Brand', { mode: 'current' })
+@Entity(CATALOG, { mode: 'current' })
 class Brand {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @InPair('name') title!: string;
   @Field('leyyo.core.PlainText') @InPair('icon') logo!: string;
   @Field('object') @Relation(() => Country, { inPortion: true }) country!: { id: string };
 }
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+@Entity(FLEET, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') frameNo!: string;
@@ -131,11 +136,13 @@ out('shown after the brand is gone', (await bikes.viewOf(bike))['brand']);`,
         intro: '`starts` is an operator of texts; the battery is a number.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, Repo, Sortable } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() @Sortable() frameNo!: string;
@@ -174,11 +181,13 @@ try {
         intro: 'The second update tries to move the rental to another bike.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { DateParts, Derived, Entity, entityContext, Immutable, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.rentals.Rental', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.rentals');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Rental {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Immutable() bikeNo!: string;
@@ -216,11 +225,13 @@ try {
         intro: 'The users hook knows Emma; Deniz is not known to it, and the desk app has no hook.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, Repo, users } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
@@ -268,7 +279,7 @@ try {
         logs: false,
         code: `import { sysUserUpgrade } from '@leyyo/entity';
 
-// on the entity: @Entity('velo.fleet.Bike', { schema: 2, upgrades: { 2: sysUserUpgrade({ userFirstBefore: '2026-11-08T10:00:00.000Z' }) } })
+// on the entity: @Entity(FQN, { schema: 2, upgrades: { 2: sysUserUpgrade({ userFirstBefore: '2026-11-08T10:00:00.000Z' }) } })
 const upgrade = sysUserUpgrade({ userFirstBefore: '2026-11-08T10:00:00.000Z' });
 
 const older: Record<string, unknown> = {
@@ -333,7 +344,7 @@ export class BikeRemote extends BikeApi {}`,
           'The list has its columns (`@InList`); a caller names other paths, or the whole record.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { HttpApi } from '@leyyo/common-http';
 import { Entity, entityContext, InList, Repo } from '@leyyo/entity';
 import { EntityApi, EntityController } from '@leyyo/entity-http';
@@ -342,7 +353,9 @@ import { PlainSecurityProvider } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @InList() frameNo!: string;
@@ -403,11 +416,13 @@ await app.stop();`,
         intro: 'The same id read from the other branch is not there.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
@@ -440,11 +455,13 @@ out('the bike of velo-istanbul, read from velo-kobenhavn', (await bikes.find(ist
         intro: 'While it is in the trash, no read finds it.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') frameNo!: string;
@@ -476,11 +493,13 @@ out('removed', { found: (await bikes.find(bike.id)) !== undefined });`,
         intro: 'The frame number is unique in the branch.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, entitySchema, Repo, Unique } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Unique({ isCode: true }) frameNo!: string;
@@ -513,11 +532,13 @@ out('read by its code', (await bikes.findBy('frameNo', 'VX-1042'))?.frameNo);`,
         intro: 'No broker: a handler of the relay gets them, in the order they were written.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, InHistory, OutboxRelay, Repo } from '@leyyo/entity';
 import { drainOutbox, MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') frameNo!: string;
@@ -584,7 +605,9 @@ CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach();        // the cache 
         kind: 'code',
         result:
           'a stored `{ brandId: "corvelli" }` is read as `{ brand: { id: "corvelli" }, _schema: 2 }`; EntityWorker upgrades the stored records after the deploy',
-        code: `@Entity('velo.fleet.Bike', {
+        code: `const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, {
   isolation: ['tenant'],
   schema: 2,
   upgrades: {
@@ -649,7 +672,9 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));
         kind: 'code',
         result:
           'the store and the cache hold only the payload of the IBAN; `across` fails with `AcrossDeniedError` (403) without the permission, and logs every call it serves',
-        code: `@Entity('velo.billing.Customer', { isolation: ['tenant'] })
+        code: `const FQN = defineNamespace('velo.billing');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Customer {
   @Field('leyyo.core.PlainText') @Filterable() name!: string;
   @Field('leyyo.core.PlainText') @Encrypted() iban!: string;
@@ -679,11 +704,13 @@ await all.list({ where: [{ name: 'name', op: 'starts', values: ['A'] }] });`,
           'The caller may read only its own folders; the ACL writes `_auth` on all of them, also the one the caller cannot see.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, queryFilters, Repo, RevisionConflictError } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.docs.Folder', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.docs');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Folder {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() name!: string;
@@ -742,7 +769,7 @@ try {
     level: 'expert',
     label: '`_actions`: what a caller may do with each record',
     summary:
-      "A file list like Google Drive’s shows, per row, what the user may do with that file: edit one, only see its neighbour. `?actions=true` on `GET /bikes`, `POST /bikes/filter` or `GET /bikes/:id` adds `_actions` to each record, full verbs (`['update', 'delete', 'share']`); without it nothing is computed. The candidates come from the entity: `update` when it serves `replace` or `patch`, `delete` when it serves `remove`, the action of each own route with `@AuthorizeRecord(...)`, and the verbs it declares without a route, `@Entity(fqn, { actions: ['share'] })`. Never `see` (every record sent is seen), `create` or `clone`: those come from the type permissions. An action stays when the caller holds it on the type (`permissionCheck.has(action, fqn)`), the record matches the record rules of that action (the query filter, `securityEntity` of `@leyyo/security-entity` with `@leyyo/security`, asked once per action and call and matched in memory, also on paths `fields` leaves out; the record ACL is read for it and never sent), and the repository’s `actionsOf(doc, allowed)` keeps it. `actionsOf` is the rule of the record’s state (a closed rental is not extended); it only takes away, and `update`, `replace`, `trash` and `remove` apply the same rule and refuse with `RecordActionDeniedError` (403), so the answer and the writes never disagree. `repo.actionRules(candidates)` and `repo.actionsFor(doc, rules)` are what the controller calls (`ActionRules`), for a route of your own. On the front end the buttons of a record follow its `_actions` and hide or disable what is missing; create and clone follow the type permissions. `_actions` is a hint for the interface: every write is checked again.",
+      "A file list like Google Drive’s shows, per row, what the user may do with that file: edit one, only see its neighbour. `?actions=true` on `GET /bikes`, `POST /bikes/filter` or `GET /bikes/:id` adds `_actions` to each record, full verbs (`['update', 'delete', 'share']`); without it nothing is computed. The candidates come from the entity: `update` when it serves `replace` or `patch`, `delete` when it serves `remove`, the action of each own route with `@AuthorizeRecord(...)`, and the verbs it declares without a route, `@Entity(FQN, { actions: ['share'] })`. Never `see` (every record sent is seen), `create` or `clone`: those come from the type permissions. An action stays when the caller holds it on the type (`permissionCheck.has(action, fqn)`), the record matches the record rules of that action (the query filter, `securityEntity` of `@leyyo/security-entity` with `@leyyo/security`, asked once per action and call and matched in memory, also on paths `fields` leaves out; the record ACL is read for it and never sent), and the repository’s `actionsOf(doc, allowed)` keeps it. `actionsOf` is the rule of the record’s state (a closed rental is not extended); it only takes away, and `update`, `replace`, `trash` and `remove` apply the same rule and refuse with `RecordActionDeniedError` (403), so the answer and the writes never disagree. `repo.actionRules(candidates)` and `repo.actionsFor(doc, rules)` are what the controller calls (`ActionRules`), for a route of your own. On the front end the buttons of a record follow its `_actions` and hide or disable what is missing; create and clone follow the type permissions. `_actions` is a hint for the interface: every write is checked again.",
     examples: [
       {
         id: 'entity-actions',
@@ -751,11 +778,13 @@ try {
           'By hand here what a security package answers: the caller holds every action but `share` on the type, and may delete only the rentals of Kadıköy; the repository adds the state.',
         kind: 'run',
         logs: false,
-        code: `import { Field, permissionCheck } from '@leyyo/core';
+        code: `import { defineNamespace, Field, permissionCheck } from '@leyyo/core';
 import { Entity, entityContext, queryFilters, RecordActionDeniedError, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.rentals.Rental', { isolation: ['tenant'], actions: ['extend', 'share'] })
+const FQN = defineNamespace('velo.rentals');
+
+@Entity(FQN, { isolation: ['tenant'], actions: ['extend', 'share'] })
 class Rental {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') bikeNo!: string;
@@ -813,11 +842,13 @@ try {
         intro:
           'What the route calls, on the repository: a caller without the permission, then the support desk, before and after the record goes to the trash. The log line is the one every read writes.',
         kind: 'run',
-        code: `import { Field, permissionCheck } from '@leyyo/core';
+        code: `import { defineNamespace, Field, permissionCheck } from '@leyyo/core';
 import { Entity, entityContext, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 
-@Entity('velo.rentals.Customer', { isolation: ['tenant'] })
+const FQN = defineNamespace('velo.rentals');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Customer {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') name!: string;
@@ -868,7 +899,9 @@ out('GET /customers/c-9/raw', await raw('c-9'));`,
         kind: 'code',
         result:
           '`bikes.list({ query: "corv" })` answers from the engine, the records read from the store; a pair search for a picker the same',
-        code: `@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+        code: `const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
 class Bike {
   @Field('leyyo.core.PlainText') @Search('high') name!: string;
   @Field('leyyo.core.PlainText') @Search('middle') frameNo!: string;

@@ -682,18 +682,20 @@ await app.stop();`,
         intro: 'The field is marked `propagate`, so the services this call calls get it too.',
         kind: 'run',
         logs: false,
-        code: `import { defineAslRules, DeveloperError, logger } from '@leyyo/core';
+        code: `import { defineAslRules, defineNamespace, DeveloperError, logger } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { callerHeaders, defineCallerEnricher } from '@leyyo/caller';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-const callTenant = defineAslRules<{ tenantId: string }>('velo.shop.CallTenant', {
+const FQN = defineNamespace('velo.shop');
+
+const callTenant = defineAslRules<{ tenantId: string }>(FQN.of('CallTenant'), {
   tenantId: { type: 'leyyo.core.PlainText', propagate: true },
 });
 
-const tenantDef = defineCallerEnricher('velo.shop.CallerTenant', (ctx) => {
+const tenantDef = defineCallerEnricher(FQN.of('CallerTenant'), (ctx) => {
   const value = callerHeaders.read(ctx, 'Tenant');
   if (value === undefined) {
     return;

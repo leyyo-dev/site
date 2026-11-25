@@ -68,13 +68,15 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'));
         intro: '`e-bike` is an extra spelling of `electric`.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 // leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
-defineLiteral(BikeKindItems, 'velo.shop.BikeKind', { alt: { 'e-bike': 'electric' } });
+defineLiteral(BikeKindItems, FQN.of('BikeKind'), { alt: { 'e-bike': 'electric' } });
 
 class BikeDto {
   @Field('velo.shop.BikeKind') kind!: BikeKind;
@@ -112,13 +114,15 @@ out('a value from a file', {
         intro: 'Twelve cities; the error names ten and ends with `…`.',
         kind: 'run',
         logs: false,
-        code: `import { ChoiceMismatchError, defineLiteral, Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { ChoiceMismatchError, defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 // leyyo-define:literal
 const ITEMS = ['izmir', 'istanbul', 'ankara', 'berlin', 'hamburg', 'munich', 'paris', 'lyon', 'madrid', 'lisbon', 'porto', 'rome'] as const;
 type ShopCity = (typeof ITEMS)[number];
 const ShopCityItems: readonly [ShopCity, ...ShopCity[]] = ITEMS;
-defineLiteral(ShopCityItems, 'velo.shop.ShopCity');
+defineLiteral(ShopCityItems, FQN.of('ShopCity'));
 
 class BranchDto {
   @Field('velo.shop.ShopCity') city!: ShopCity;
@@ -159,13 +163,15 @@ out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeade
           'What the generated test checks, run against a language file that missed `electric`.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, getFqn } from '@leyyo/core';
+        code: `import { defineLiteral, defineNamespace, getFqn } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 // leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'electric'] as const;
 type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
-defineLiteral(BikeKindItems, 'velo.shop.BikeKind');
+defineLiteral(BikeKindItems, FQN.of('BikeKind'));
 
 // src/assets/i18n/en.json and tr.json
 const en: Record<string, Record<string, string>> = { 'velo.shop.BikeKind': { city: 'City', cargo: 'Cargo' } };
@@ -233,7 +239,9 @@ out('rangesOf', languageTags.rangesOf('de;q=0, en-GB;q=0.8, tr-TR, *;q=0.5, fr;q
         intro: 'The enum is the provider’s; only its FQN and one extra spelling are yours.',
         kind: 'run',
         logs: false,
-        code: `import { defineEnum, Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineEnum, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 // From the provider's SDK: not yours to change.
 enum PaymentStatus {
@@ -241,7 +249,7 @@ enum PaymentStatus {
   Paid = 'paid',
   Refunded = 'refunded',
 }
-defineEnum(PaymentStatus, 'velo.shop.PaymentStatus', { alt: { settled: PaymentStatus.Paid } });
+defineEnum(PaymentStatus, FQN.of('PaymentStatus'), { alt: { settled: PaymentStatus.Paid } });
 
 class PaymentDto {
   @Field('velo.shop.PaymentStatus') status!: PaymentStatus;

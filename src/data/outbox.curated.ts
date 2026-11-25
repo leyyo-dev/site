@@ -13,7 +13,7 @@
 import type { PiiSink } from './pii.curated.ts';
 
 /** The entity and the repository of an outbox example, named per example (FQNs are process-wide). */
-const entityOf = (name: string): string => `@Entity('velo.rental.${name}')
+const entityOf = (name: string): string => `@Entity(FQN)
 class ${name} {
   @Field('string') id!: string;
   @Field('string') bike!: string;
@@ -26,7 +26,9 @@ class ${name}Repo extends Repo {
 }`;
 
 /** The commands, handlers and saga of a saga example: a rental reserves, charges and unlocks. */
-const commandsOf = (saga: string): string => `@Command()
+const commandsOf = (saga: string): string => `const FQN = defineNamespace('velo.rental');
+
+@Command()
 class ReserveBike extends CommandDto<string> {
   @Field('string') bike!: string;
   @Field('string') key!: string;
@@ -91,7 +93,7 @@ class UnlockBikeHandler implements CommandExecutor<UnlockBike> {
 const CLASSES = [EntityStoreHost, SagaHost, ReserveBikeHandler, ReleaseBikeHandler, ChargeCardHandler, RefundCardHandler, UnlockBikeHandler];
 
 const startRental = sagas.define<{ bike: string; amount: number }>({
-  fqn: 'velo.rental.${saga}',
+  fqn: FQN.of('${saga}'),
   steps: [
     {
       name: 'reserve-bike',
@@ -110,7 +112,7 @@ const startRental = sagas.define<{ bike: string; amount: number }>({
 
 const importsOf = (
   entity = 'EntityStoreHost',
-): string => `import { ConflictError, Field, ServiceUnavailableError } from '@leyyo/core';
+): string => `import { ConflictError, defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { ${entity} } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
@@ -133,10 +135,12 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
           'The record’s own event and the caller’s, in one transaction; a write that fails leaves neither.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Repo, entityStores } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
 
 ${entityOf('Rental')}
 
@@ -176,10 +180,12 @@ await app.stop();`,
           'Handlers in the process stand in for the broker here; the relay sends to either the same way.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
 
 ${entityOf('Ride')}
 
@@ -249,10 +255,12 @@ await app.stop();`,
           'The refused event waits and holds back the later event of its record; then it is parked.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, Field, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, entityStores } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
 
 ${entityOf('Trip')}
 
@@ -375,12 +383,14 @@ await app.stop();`,
         intro: 'The second start answers the first run; the key names the run and the step.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { EntityStoreHost } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { SagaHost, sagas } from '@leyyo/saga';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
 
 @Command()
 class ChargeCard extends CommandDto<string> {
@@ -396,11 +406,11 @@ class ChargeCardHandler implements CommandExecutor<ChargeCard> {
   }
 }
 const chargeRental = sagas.define<{ amount: number }>({
-  fqn: 'velo.rental.ChargeRental',
+  fqn: FQN.of('ChargeRental'),
   steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: d.amount, key: ctx.key }) }],
 });
 const refundRental = sagas.define<{ amount: number }>({
-  fqn: 'velo.rental.RefundRental',
+  fqn: FQN.of('RefundRental'),
   steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: -d.amount, key: ctx.key }) }],
 });
 
@@ -429,11 +439,13 @@ await app.stop();`,
         intro: 'Each is thrown where the mistake is written.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { sagas } from '@leyyo/saga';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
 
 ${entityOf('Booking')}
 
@@ -450,8 +462,8 @@ const app = await testKit.app({ setup: () => void MemoryEntityStore.create().att
 const bookings = new BookingRepo();
 await attempt('a relay with no target', () => new OutboxRelay({}));
 await attempt('an event topic of the platform', () => bookings.insert({ bike: 'b-17', status: 'open' }, { events: [{ topic: 'leyyo.rental.started', data: {} }] }));
-await attempt('a saga without steps', () => sagas.define({ fqn: 'velo.rental.Empty', steps: [] }));
-await attempt('a step without a kebab-case name', () => sagas.define({ fqn: 'velo.rental.Odd', steps: [{ name: 'Charge Card', run: () => ({}) as never }] }));
+await attempt('a saga without steps', () => sagas.define({ fqn: FQN.of('Empty'), steps: [] }));
+await attempt('a step without a kebab-case name', () => sagas.define({ fqn: FQN.of('Odd'), steps: [{ name: 'Charge Card', run: () => ({}) as never }] }));
 await attempt('a saga of the platform', () => sagas.define({ fqn: 'leyyo.rental.Mine', steps: [{ name: 'step', run: () => ({}) as never }] }));
 await app.stop();`,
       },

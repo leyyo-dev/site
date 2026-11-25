@@ -12,14 +12,17 @@
 import type { PiiSink } from './pii.curated.ts';
 
 /** The entities of every example: a country, a brand of it, a bike of a brand, a sale of a bike. */
-const MODEL = `@Entity('velo.catalog.Country', { mode: 'current' })
+const MODEL = `const CATALOG = defineNamespace('velo.catalog');
+const FLEET = defineNamespace('velo.fleet');
+
+@Entity(CATALOG, { mode: 'current' })
 class Country {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('unknown') @I18n() @InPair('name') name!: Record<string, string>;
   @Field('leyyo.core.PlainText') @InPair('icon') flag!: string;
 }
 
-@Entity('velo.catalog.Brand', { mode: 'current' })
+@Entity(CATALOG, { mode: 'current' })
 class Brand {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @InPair('name') title!: string;
@@ -27,7 +30,7 @@ class Brand {
   @Field('object') @Relation(() => Country, { inPortion: true }) country!: { id: string };
 }
 
-@Entity('velo.fleet.Bike', { isolation: ['tenant'], mode: 'current' })
+@Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @InPair('name') frameNo!: string;
@@ -42,7 +45,7 @@ await countries.insert({ id: 'DK', name: { en: 'Denmark', tr: 'Danimarka' }, fla
 await brands.insert({ id: 'corvelli', title: 'Corvelli', country: { id: 'IT' } });
 await brands.insert({ id: 'nordvind', title: 'Nordvind', country: { id: 'DK' } });`;
 
-const IMPORTS = `import { Field } from '@leyyo/core';
+const IMPORTS = `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, I18n, InPair, Relation, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';`;
 
@@ -158,9 +161,9 @@ out('fields=brand.country.id', deep);`,
         logs: false,
         code: `${IMPORTS.replace('Relation, Repo }', 'OutboxRelay, Relation, Repo, EntityWorker }').replace('{ MemoryEntityStore }', '{ drainOutbox, MemoryEntityStore }')}
 
-${MODEL}
+${MODEL.replace("const FLEET = defineNamespace('velo.fleet');", "const FLEET = defineNamespace('velo.fleet');\nconst SALES = defineNamespace('velo.sales');")}
 
-@Entity('velo.sales.Sale', { isolation: ['tenant'], mode: 'historical' })
+@Entity(SALES, { isolation: ['tenant'], mode: 'historical' })
 class Sale {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('object') @Relation(() => Brand) brand!: { id: string };
@@ -275,7 +278,9 @@ out('what the hook was asked, in two answers', asked);`,
         kind: 'code',
         result:
           '`lines.views(docs)` answers `model: { id: "corvelli-rondine", name: "Rondine" }` with one `POST /models/pairs` for the whole list; a model that is gone shows as `{ id, name: "?corvelli-rondine" }`',
-        code: `@Entity('velo.orders.OrderLine', { isolation: ['tenant'], mode: 'historical' })
+        code: `const FQN = defineNamespace('velo.orders');
+
+@Entity(FQN, { isolation: ['tenant'], mode: 'historical' })
 class OrderLine {
   @Field('object') @Relation(() => BikeModel) model!: { id: string };
   @Field('object') @Relation(() => Branch) branch!: { id: string };

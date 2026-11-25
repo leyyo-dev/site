@@ -89,13 +89,15 @@ await app.stop();`,
           'The enricher stands for the security of the application: a staff token picks the `staff` view.',
         kind: 'run',
         logs: false,
-        code: `import { defineEnricher, defineView, Expose, Field, Output, VIEW } from '@leyyo/core';
+        code: `import { defineEnricher, defineNamespace, defineView, Expose, Field, Output, VIEW } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-const BikeViews = defineView('velo.shop.BikeViews', 'public', 'staff');
+const FQN = defineNamespace('velo.shop');
+
+const BikeViews = defineView(FQN.of('BikeViews'), 'public', 'staff');
 
 class BikeView {
   @Field('leyyo.core.PlainText') model!: string;
@@ -104,7 +106,7 @@ class BikeView {
   @Field('leyyo.core.PlainText') @Expose(BikeViews, 'staff') lastRider!: string;
 }
 
-const roleDef = defineEnricher({ fqn: 'velo.shop.StaffView', contexts: ['http'] });
+const roleDef = defineEnricher({ fqn: FQN.of('StaffView'), contexts: ['http'] });
 const StaffView = roleDef.factory(() => roleDef.decorate());
 roleDef.setCallback((ctx) => {
   if (ctx.get(HTTP_REQUEST).headers['role'] === 'staff') {

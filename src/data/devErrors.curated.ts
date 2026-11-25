@@ -248,10 +248,12 @@ out('a warning', lines.map((l) => ({ level: l.level, message: l.error?.message, 
         intro: 'A decorator that belongs in a `@Job` class, used outside one.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Lifecycle, registry, Registry } from '@leyyo/core';
+        code: `import { Container, defineNamespace, Lifecycle, registry, Registry } from '@leyyo/core';
 
-const jobDef = registry.define({ fqn: 'velo.shop.Job', targets: ['class'] });
-const nightlyDef = registry.define({ fqn: 'velo.shop.Nightly', targets: ['method'], requiresClass: [jobDef] });
+const FQN = defineNamespace('velo.shop');
+
+const jobDef = registry.define({ fqn: FQN.of('Job'), targets: ['class'] });
+const nightlyDef = registry.define({ fqn: FQN.of('Nightly'), targets: ['method'], requiresClass: [jobDef] });
 const Nightly = nightlyDef.factory(() => nightlyDef.decorate());
 // A class that uses @Nightly without @Job, as a lazy module might.
 const loadReport = () => {

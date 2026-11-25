@@ -69,10 +69,12 @@ out('a quote', container.get(RentalService).quote('b-17', 3));`,
         title: 'A value, a factory and an abstract class',
         intro: '`provide` takes `useValue`, `useFactory` with its `deps`, or `useClass`.',
         kind: 'run',
-        code: `import { Container, Inject, Injectable, token } from '@leyyo/core';
+        code: `import { Container, defineNamespace, Inject, Injectable, token } from '@leyyo/core';
 
-const TIME_ZONE = token<string>('velo.shop.TimeZone');
-const OPENING = token<string>('velo.shop.Opening');
+const FQN = defineNamespace('velo.shop');
+
+const TIME_ZONE = token<string>(FQN.of('TimeZone'));
+const OPENING = token<string>(FQN.of('Opening'));
 
 abstract class PaymentGateway {
   abstract charge(amount: number): string;
@@ -207,9 +209,11 @@ out('returned', container.get(RentalDesk).returnBike('r-1042'));`,
         intro:
           'The start creates the instances (`init`), then locks the container (`lock`) before the application serves; the lock checks the accessors.',
         kind: 'run',
-        code: `import { Container, DeveloperError, Inject, Injectable, token } from '@leyyo/core';
+        code: `import { Container, defineNamespace, DeveloperError, Inject, Injectable, token } from '@leyyo/core';
 
-const STOCK_URL = token<string>('velo.shop.StockUrl');
+const FQN = defineNamespace('velo.shop');
+
+const STOCK_URL = token<string>(FQN.of('StockUrl'));
 
 @Injectable({ eager: true })
 class StockClient {
@@ -245,10 +249,12 @@ try {
         intro: 'Edges point from a node to what it needs.',
         kind: 'run',
         logs: false,
-        code: `import { container, containerOf, Container, cycleIn, DeveloperError, Injectable, isLazyRef, lazyRef, stronglyConnected, token } from '@leyyo/core';
+        code: `import { container, containerOf, Container, cycleIn, defineNamespace, DeveloperError, Injectable, isLazyRef, lazyRef, stronglyConnected, token } from '@leyyo/core';
 
-const PRICES = token<string>('velo.shop.Prices');
-const STOCK = token<string>('velo.shop.Stock');
+const FQN = defineNamespace('velo.shop');
+
+const PRICES = token<string>(FQN.of('Prices'));
+const STOCK = token<string>(FQN.of('Stock'));
 const local = new Container();
 local.provide(PRICES, { useFactory: async (stock: string) => \`prices for \${stock}\`, deps: [STOCK] });
 local.provide(STOCK, { useFactory: async (prices: string) => \`stock for \${prices}\`, deps: [PRICES] });

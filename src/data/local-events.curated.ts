@@ -128,10 +128,12 @@ out('the other listener', done);`,
         intro: 'Two calls of two tenants emit the same event.',
         kind: 'run',
         logs: false,
-        code: `import { asl, defineAslRules } from '@leyyo/core';
+        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 import { defineLocalEvent, localEvents } from '@leyyo/app-events';
 
-const shop = defineAslRules<{ tenant: string }>('velo.shop.TenantCtx', { tenant: 'leyyo.core.PlainText' });
+const FQN = defineNamespace('velo.shop');
+
+const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantCtx'), { tenant: 'leyyo.core.PlainText' });
 const BIKE_SAVED = defineLocalEvent<{ bikeId: string }>('velo.fleet.bike-saved');
 const seen: string[] = [];
 localEvents.on(BIKE_SAVED, (data) => void seen.push(\`\${shop.tenant}: \${data.bikeId}\`));

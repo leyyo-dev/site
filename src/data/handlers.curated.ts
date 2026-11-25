@@ -85,16 +85,18 @@ await app.stop();`,
         kind: 'run',
         logs: false,
         code: `import type { HandlerContext } from '@leyyo/core';
-import { defineCheck, defineEnricher, defineInterceptor, Field, ForbiddenError, Input, Output, token } from '@leyyo/core';
+import { defineCheck, defineEnricher, defineInterceptor, defineNamespace, Field, ForbiddenError, Input, Output, token } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-const SHOP = token<string>('velo.shop.Shop');
+const FQN = defineNamespace('velo.shop');
+
+const SHOP = token<string>(FQN.of('Shop'));
 const steps: string[] = [];
 
-const shopDef = defineEnricher({ fqn: 'velo.shop.CurrentShop', contexts: ['http'] });
+const shopDef = defineEnricher({ fqn: FQN.of('CurrentShop'), contexts: ['http'] });
 const CurrentShop = shopDef.factory(() => shopDef.decorate());
 shopDef.setCallback((ctx) => {
   steps.push('enricher: shop');
@@ -105,7 +107,7 @@ class ShopClosedError extends ForbiddenError {
   static override readonly defMessage: string = 'The shop is closed';
 }
 const openDef = defineCheck({
-  fqn: 'velo.shop.ShopOpen',
+  fqn: FQN.of('ShopOpen'),
   contexts: ['http'],
   after: [CurrentShop],
   failure: ShopClosedError,
@@ -119,14 +121,14 @@ openDef.setCallback((ctx) => {
 class TooLongError extends ForbiddenError {
   static override readonly defMessage: string = 'Rentals of this shop are at most 8 hours';
 }
-const lengthDef = defineCheck({ fqn: 'velo.shop.ShopLength', contexts: ['http'], stage: 'input', failure: TooLongError });
+const lengthDef = defineCheck({ fqn: FQN.of('ShopLength'), contexts: ['http'], stage: 'input', failure: TooLongError });
 const ShopLength = lengthDef.factory(() => lengthDef.decorate());
 lengthDef.setCallback((ctx) => {
   steps.push('check of the input: hours');
   return (ctx.input as { hours: number }).hours <= 8;
 });
 
-const traceDef = defineInterceptor({ fqn: 'velo.shop.Trace', contexts: ['http'] });
+const traceDef = defineInterceptor({ fqn: FQN.of('Trace'), contexts: ['http'] });
 const Trace = traceDef.factory(() => traceDef.decorate());
 traceDef.setCallback(async (_ctx, _options, call) => {
   steps.push('interceptor: before');
@@ -288,13 +290,15 @@ await app.stop();`,
         intro: 'A customer texts a keyword; the handler answers what the SMS gateway sends back.',
         kind: 'run',
         logs: false,
-        code: `import { compileHandler, Container, defineEndpoint, defineHost, Field, Input, Output, registry, Timeout } from '@leyyo/core';
+        code: `import { compileHandler, Container, defineEndpoint, defineHost, defineNamespace, Field, Input, Output, registry, Timeout } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
+const FQN = defineNamespace('velo.sms');
+
 registry.defineContext('sms');
-const hostDef = defineHost({ fqn: 'velo.sms.SmsHandler', context: 'sms' });
+const hostDef = defineHost({ fqn: FQN.of('SmsHandler'), context: 'sms' });
 const SmsHandler = hostDef.factory(() => hostDef.decorate());
-const keywordDef = defineEndpoint<string>({ fqn: 'velo.sms.OnKeyword', context: 'sms' });
+const keywordDef = defineEndpoint<string>({ fqn: FQN.of('OnKeyword'), context: 'sms' });
 const OnKeyword = keywordDef.factory((keyword: string) => keywordDef.decorate(keyword));
 
 class TextDto {
@@ -354,16 +358,19 @@ for (const raw of [{ from: '+90 555 010 2030', body: 'RENT b-17' }, { from: '+90
         intro: 'No server: each call as a transport makes it.',
         kind: 'run',
         logs: false,
-        code: `import { defineCheck, defineHost, DeveloperError, durationLimits, ForbiddenError, hostOf, MiddlewareDef, registry, timeLimits } from '@leyyo/core';
+        code: `import { defineCheck, defineHost, defineNamespace, DeveloperError, durationLimits, ForbiddenError, hostOf, MiddlewareDef, registry, timeLimits } from '@leyyo/core';
 
-const hostDef = defineHost({ fqn: 'velo.sms.TextHandler', context: 'http' });
+const SMS = defineNamespace('velo.sms');
+const SHOP = defineNamespace('velo.shop');
+
+const hostDef = defineHost({ fqn: SMS.of('TextHandler'), context: 'http' });
 const TextHandler = hostDef.factory(() => hostDef.decorate());
 @TextHandler()
 class RentalTexts {}
 class Helper {}
 out('hosts', { RentalTexts: hostOf(RentalTexts)?.def.fqn ?? null, Helper: hostOf(Helper)?.def.fqn ?? null });
 
-const hoursDef = defineCheck({ fqn: 'velo.shop.OpeningHours', contexts: ['http'], failure: ForbiddenError });
+const hoursDef = defineCheck({ fqn: SHOP.of('OpeningHours'), contexts: ['http'], failure: ForbiddenError });
 const OpeningHours = hoursDef.factory(() => hoursDef.decorate());
 const def = registry.get(OpeningHours);
 out('a middleware definition', {
@@ -407,17 +414,19 @@ out('outlasts', {
         intro: 'No server: the transport is the loop that calls `invoke`.',
         kind: 'run',
         logs: false,
-        code: `import { ANSWERS_RESULT_TAG, compileHandler, Container, defineEndpoint, defineHost, defineInterceptor, Field, Input, RawOutput, registry, TYPED_BY_SCHEMA_TAG } from '@leyyo/core';
+        code: `import { ANSWERS_RESULT_TAG, compileHandler, Container, defineEndpoint, defineHost, defineInterceptor, defineNamespace, Field, Input, RawOutput, registry, TYPED_BY_SCHEMA_TAG } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
+const FQN = defineNamespace('velo.rpc');
+
 registry.defineContext('velo-rpc');
-const hostDef = defineHost({ fqn: 'velo.rpc.RpcService', context: 'velo-rpc' });
+const hostDef = defineHost({ fqn: FQN.of('RpcService'), context: 'velo-rpc' });
 const RpcService = hostDef.factory(() => hostDef.decorate());
-const methodDef = defineEndpoint<string>({ fqn: 'velo.rpc.RpcMethod', context: 'velo-rpc' });
+const methodDef = defineEndpoint<string>({ fqn: FQN.of('RpcMethod'), context: 'velo-rpc' });
 const RpcMethod = methodDef.factory((name: string) => methodDef.decorate(name));
-const protoDef = defineEndpoint<string>({ fqn: 'velo.rpc.ProtoMethod', context: 'velo-rpc', typedBySchema: true });
+const protoDef = defineEndpoint<string>({ fqn: FQN.of('ProtoMethod'), context: 'velo-rpc', typedBySchema: true });
 const ProtoMethod = protoDef.factory((name: string) => protoDef.decorate(name));
-const asFileDef = defineInterceptor({ fqn: 'velo.rpc.AsFile', contexts: ['velo-rpc'], tags: [ANSWERS_RESULT_TAG] });
+const asFileDef = defineInterceptor({ fqn: FQN.of('AsFile'), contexts: ['velo-rpc'], tags: [ANSWERS_RESULT_TAG] });
 const AsFile = asFileDef.factory(() => asFileDef.decorate());
 asFileDef.setCallback(async (_ctx, _options, call) => \`file of \${JSON.stringify(await call())}\`);
 

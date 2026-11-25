@@ -83,9 +83,11 @@ asl.run(
         title: 'The headers an HttpClient adds',
         intro: 'What every client of leyyo writes into its request, through these two calls.',
         kind: 'run',
-        code: `import { asl, correlation, defineAslRules, propagation } from '@leyyo/core';
+        code: `import { asl, correlation, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 
-const shop = defineAslRules<{ tenant: string }>('velo.shop.CarryContext', {
+const FQN = defineNamespace('velo.shop');
+
+const shop = defineAslRules<{ tenant: string }>(FQN.of('CarryContext'), {
   tenant: { type: 'leyyo.core.PlainText', propagate: true },
 });
 
