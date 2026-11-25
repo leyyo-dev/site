@@ -5,8 +5,8 @@
  * of a DTO, the routes of a controller). Made from `src/data/catalogs.generated.json`. A list, not
  * a guide: `noindex, follow` and no place in the sitemap.
  */
+import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Aside } from '@astrojs/starlight/components';
 import {
   referenceTool as ref,
   type RefField,
@@ -76,7 +76,10 @@ const headings = [
   headings={headings}
 >
   {removal !== undefined && (
-    <Aside type="caution" title="Removed">
+    <p class="ly-kbox ly-k-removed">
+      <span class="ly-kbox-tab" title={KINDS.removed.label}>
+        {KINDS.removed.letter}
+      </span>
       {ref.removalText(removal)}
       {removal.movedTo !== undefined && (
         <>
@@ -84,7 +87,7 @@ const headings = [
           <a href={ref.objectHref(removal.movedTo)}>Its page</a>.
         </>
       )}
-    </Aside>
+    </p>
   )}
   <p class="ly-rcrumb">
     {ref.chainOf(ns).map((n, i) => (

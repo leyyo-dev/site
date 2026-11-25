@@ -1,10 +1,11 @@
 ---
 /**
- * The principles a section shows, as badges under its heading: the family's short name and the
- * principle, each a link to it on the principles page. A design of its own, apart from "See also":
+ * The principles a section shows, as pills of the principle kind under its heading (`^`, then the
+ * family's short name and the principle), each a link to it on the principles page. A design of its own, apart from "See also":
  * See also points to other pages, a badge names an idea the section follows.
  */
 import { PRINCIPLE_FAMILIES, PRINCIPLES } from '../data/principles';
+import { KINDS } from './kinds';
 
 interface Props {
   readonly ids: readonly string[];
@@ -32,11 +33,15 @@ const badges = ids.map((id) => {
       <li>
         <a
           href={`/principles/#${b.id}`}
-          class={`ly-pr ly-pr-${b.family}`}
-          title={`${b.label}: ${b.says}`}
+          class="ly-k ly-k-principle"
+          title={`${KINDS.principle.label}: ${b.short} ${b.label}: ${b.says}`}
         >
-          <span class="ly-pr-family">{b.short}</span>
-          <span class="ly-pr-name">{b.badge}</span>
+          <span class="ly-k-tab" aria-hidden="true">
+            {KINDS.principle.letter}
+          </span>
+          <span class="ly-k-name">
+            {b.short} {b.badge}
+          </span>
         </a>
       </li>
     ))}
@@ -54,47 +59,5 @@ const badges = ids.map((id) => {
   }
   .ly-principles li {
     margin: 0;
-  }
-  .ly-pr {
-    --pr-hue: 220;
-    display: inline-flex;
-    align-items: stretch;
-    border: 1px solid hsl(var(--pr-hue) 45% 55% / 0.6);
-    border-radius: 999px;
-    overflow: hidden;
-    font-size: var(--sl-text-xs);
-    line-height: 1.6;
-    text-decoration: none;
-    color: var(--sl-color-white);
-  }
-  .ly-pr:hover {
-    border-color: hsl(var(--pr-hue) 55% 50%);
-  }
-  .ly-pr-family {
-    padding: 0 0.45rem;
-    background: hsl(var(--pr-hue) 45% 50% / 0.22);
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .ly-pr-name {
-    padding: 0 0.55rem 0 0.4rem;
-  }
-  .ly-pr-twelve-factor {
-    --pr-hue: 265;
-  }
-  .ly-pr-solid {
-    --pr-hue: 200;
-  }
-  .ly-pr-design {
-    --pr-hue: 150;
-  }
-  .ly-pr-security {
-    --pr-hue: 0;
-  }
-  .ly-pr-resilience {
-    --pr-hue: 35;
-  }
-  .ly-pr-ddd {
-    --pr-hue: 320;
   }
 </style>

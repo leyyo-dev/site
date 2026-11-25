@@ -3,6 +3,7 @@ import { sampleTool } from '../data/samples';
 /** One comparison card: NestJS beside leyyo, one box per file, a result line under each side. */
 import { Code } from '@astrojs/starlight/components';
 import type { Card } from '../data/cards';
+import { KINDS } from './kinds';
 
 interface Props {
   card: Card;
@@ -15,8 +16,16 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
 <article class="ly-card" id={card.id} data-tags={card.tags.join(' ')}>
   <p class="ly-tags">
     {card.tags.map((t) => (
-      <button type="button" class="ly-tag" data-tag={t}>
-        {t}
+      <button
+        type="button"
+        class="ly-tag ly-k ly-k-tag"
+        data-tag={t}
+        title={`${KINDS.tag.label}: ${t} (show only these cards)`}
+      >
+        <span class="ly-k-tab" aria-hidden="true">
+          {KINDS.tag.letter}
+        </span>
+        <span class="ly-k-name">{t}</span>
       </button>
     ))}
   </p>

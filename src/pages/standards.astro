@@ -5,6 +5,7 @@
  * how many `@see` tags of the sources name it. The rows come from leyyo/common-mono's
  * `docs/standards.md` through `npm run standards:generate` (`src/data/standards.generated.json`).
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
 import SeeAlso from '../components/SeeAlso.astro';
@@ -29,6 +30,8 @@ const groups = STANDARDS_GROUPS.map((g) => ({
     .map((rule) => rows.find((r) => r.rule === rule))
     .filter((r): r is Row => r !== undefined),
 }));
+/** The npm name of a package: the data keeps leyyo's own short (`sms`), others whole. */
+const fullName = (name: string): string => (name.startsWith('@') ? name : `@leyyo/${name}`);
 const packageCount = new Set(rows.flatMap((r) => r.packages.map((p) => p.name))).size;
 const named = rows.filter((r) => r.sees > 0).length;
 const searchOf = (r: Row): string =>
@@ -109,7 +112,9 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
           <tbody>
             {g.rows.map((r) => (
               <tr data-standards-row data-search={searchOf(r)}>
-                <td class="ly-rule">{r.rule}</td>
+                <td class="ly-rule">
+                  <Kind kind="standard" name={r.rule} />
+                </td>
                 <td>
                   {inline(r.description).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
                 </td>
@@ -118,11 +123,13 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
                     <>
                       {i > 0 && ' '}
                       {p.repo === null ? (
-                        <code>{p.name}</code>
+                        <Kind kind="package" name={fullName(p.name)} />
                       ) : (
-                        <a href={`/packages/#${p.repo}`}>
-                          <code>{p.name}</code>
-                        </a>
+                        <Kind
+                          kind="package"
+                          name={fullName(p.name)}
+                          href={`/packages/#${p.repo}`}
+                        />
                       )}
                     </>
                   ))}

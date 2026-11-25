@@ -39,3 +39,342 @@ code {
 .hero h1 .accent {
   color: var(--sl-color-accent);
 }
+
+/*
+ * One style per kind of thing the docs point at (the user, 2026-11-25): a pill with a neutral border
+ * and a coloured tab holding one symbol, and the same symbol as a chip before a link in running
+ * text. Every symbol is in the loaded subsets of JetBrains Mono (ASCII, Latin-1, general
+ * punctuation), so no fallback font breaks the line; the kind's name is in the title and for screen
+ * readers. Dark first, light under data-theme.
+ *   * an organization (the root of its namespaces and npm scope; inverted: dark on light, light on dark)
+ *   # object   ! developer error   / namespace   $ env key   & monorepo   @ package   ¶ use case
+ *   = test
+ *   § standard (RFC, ISO, W3C)   × mistake   Ø removed   ¬ deprecated   ~ an alternative (the NestJS way, class-validator, zod, ...): its name in the text
+ *   + a tag of a comparison card (what it proves; one colour, sky)
+ *   » a See also line, the pill reads "» see" (the site's accent, indigo; no SVG, no emoji, the user 2026-11-25)
+ *   « stereotype   > CLI command   : HTTP route   • event, topic or channel   ° version
+ *   % setting (changes while running)
+ *   ^ a principle (one colour, slate; its family's short name starts the text: "12F IV Backing services")
+ */
+:root {
+  --ly-k-error-bg: #450a0a;
+  --ly-k-error-fg: #fecaca;
+  --ly-k-mistake-bg: #431407;
+  --ly-k-mistake-fg: #fed7aa;
+  --ly-k-env-bg: #451a03;
+  --ly-k-env-fg: #fde68a;
+  --ly-k-deprecated-bg: #422006;
+  --ly-k-deprecated-fg: #fef08a;
+  --ly-k-org-bg: #f4f4f5;
+  --ly-k-org-fg: #18181b;
+  --ly-k-stereotype-bg: #3b0764;
+  --ly-k-stereotype-fg: #e9d5ff;
+  --ly-k-cli-bg: #022c22;
+  --ly-k-cli-fg: #a7f3d0;
+  --ly-k-route-bg: #3f1410;
+  --ly-k-route-fg: #fecdc5;
+  --ly-k-event-bg: #4c0519;
+  --ly-k-event-fg: #fecdd3;
+  --ly-k-version-bg: #2a2a08;
+  --ly-k-version-fg: #ecec9a;
+  --ly-k-setting-bg: #2b1d10;
+  --ly-k-setting-fg: #e8d3bb;
+  --ly-k-principle-bg: #1e293b;
+  --ly-k-principle-fg: #cbd5e1;
+  --ly-k-tag-bg: #0c4a6e;
+  --ly-k-tag-fg: #bae6fd;
+  --ly-k-see-bg: #1e1b4b;
+  --ly-k-see-fg: #c7d2fe;
+  --ly-k-alternative-bg: #1a2e05;
+  --ly-k-alternative-fg: #d9f99d;
+  --ly-k-usecase-bg: #052e16;
+  --ly-k-usecase-fg: #bbf7d0;
+  --ly-k-namespace-bg: #042f2e;
+  --ly-k-namespace-fg: #99f6e4;
+  --ly-k-test-bg: #083344;
+  --ly-k-test-fg: #a5f3fc;
+  --ly-k-repo-bg: #500724;
+  --ly-k-repo-fg: #fbcfe8;
+  --ly-k-package-bg: #172554;
+  --ly-k-package-fg: #bfdbfe;
+  --ly-k-object-bg: #2e1065;
+  --ly-k-object-fg: #ddd6fe;
+  --ly-k-standard-bg: #4a044e;
+  --ly-k-standard-fg: #f5d0fe;
+  --ly-k-removed-bg: #292524;
+  --ly-k-removed-fg: #d6d3d1;
+}
+
+:root[data-theme='light'] {
+  --ly-k-error-bg: #fee2e2;
+  --ly-k-error-fg: #991b1b;
+  --ly-k-mistake-bg: #ffedd5;
+  --ly-k-mistake-fg: #9a3412;
+  --ly-k-env-bg: #fef3c7;
+  --ly-k-env-fg: #92400e;
+  --ly-k-deprecated-bg: #fef9c3;
+  --ly-k-deprecated-fg: #854d0e;
+  --ly-k-org-bg: #18181b;
+  --ly-k-org-fg: #fafafa;
+  --ly-k-stereotype-bg: #f3e8ff;
+  --ly-k-stereotype-fg: #6b21a8;
+  --ly-k-cli-bg: #d1fae5;
+  --ly-k-cli-fg: #065f46;
+  --ly-k-route-bg: #fde2dc;
+  --ly-k-route-fg: #9b2c1f;
+  --ly-k-event-bg: #ffe4e6;
+  --ly-k-event-fg: #9f1239;
+  --ly-k-version-bg: #f4f4d0;
+  --ly-k-version-fg: #5c5c0e;
+  --ly-k-setting-bg: #efe5da;
+  --ly-k-setting-fg: #6b4423;
+  --ly-k-principle-bg: #e2e8f0;
+  --ly-k-principle-fg: #334155;
+  --ly-k-tag-bg: #e0f2fe;
+  --ly-k-tag-fg: #075985;
+  --ly-k-see-bg: #e0e7ff;
+  --ly-k-see-fg: #3730a3;
+  --ly-k-alternative-bg: #ecfccb;
+  --ly-k-alternative-fg: #3f6212;
+  --ly-k-usecase-bg: #dcfce7;
+  --ly-k-usecase-fg: #166534;
+  --ly-k-namespace-bg: #ccfbf1;
+  --ly-k-namespace-fg: #115e59;
+  --ly-k-test-bg: #cffafe;
+  --ly-k-test-fg: #155e75;
+  --ly-k-repo-bg: #fce7f3;
+  --ly-k-repo-fg: #9d174d;
+  --ly-k-package-bg: #dbeafe;
+  --ly-k-package-fg: #1e40af;
+  --ly-k-object-bg: #ede9fe;
+  --ly-k-object-fg: #5b21b6;
+  --ly-k-standard-bg: #fae8ff;
+  --ly-k-standard-fg: #86198f;
+  --ly-k-removed-bg: #f5f5f4;
+  --ly-k-removed-fg: #44403c;
+}
+
+.ly-k-object {
+  --k-bg: var(--ly-k-object-bg);
+  --k-fg: var(--ly-k-object-fg);
+}
+.ly-k-error {
+  --k-bg: var(--ly-k-error-bg);
+  --k-fg: var(--ly-k-error-fg);
+}
+.ly-k-namespace {
+  --k-bg: var(--ly-k-namespace-bg);
+  --k-fg: var(--ly-k-namespace-fg);
+}
+.ly-k-env {
+  --k-bg: var(--ly-k-env-bg);
+  --k-fg: var(--ly-k-env-fg);
+}
+.ly-k-repo {
+  --k-bg: var(--ly-k-repo-bg);
+  --k-fg: var(--ly-k-repo-fg);
+}
+.ly-k-package {
+  --k-bg: var(--ly-k-package-bg);
+  --k-fg: var(--ly-k-package-fg);
+}
+.ly-k-usecase {
+  --k-bg: var(--ly-k-usecase-bg);
+  --k-fg: var(--ly-k-usecase-fg);
+}
+.ly-k-test {
+  --k-bg: var(--ly-k-test-bg);
+  --k-fg: var(--ly-k-test-fg);
+}
+.ly-k-standard {
+  --k-bg: var(--ly-k-standard-bg);
+  --k-fg: var(--ly-k-standard-fg);
+}
+.ly-k-mistake {
+  --k-bg: var(--ly-k-mistake-bg);
+  --k-fg: var(--ly-k-mistake-fg);
+}
+.ly-k-removed {
+  --k-bg: var(--ly-k-removed-bg);
+  --k-fg: var(--ly-k-removed-fg);
+}
+.ly-k-deprecated {
+  --k-bg: var(--ly-k-deprecated-bg);
+  --k-fg: var(--ly-k-deprecated-fg);
+}
+.ly-k-org {
+  --k-bg: var(--ly-k-org-bg);
+  --k-fg: var(--ly-k-org-fg);
+}
+.ly-k-stereotype {
+  --k-bg: var(--ly-k-stereotype-bg);
+  --k-fg: var(--ly-k-stereotype-fg);
+}
+.ly-k-cli {
+  --k-bg: var(--ly-k-cli-bg);
+  --k-fg: var(--ly-k-cli-fg);
+}
+.ly-k-route {
+  --k-bg: var(--ly-k-route-bg);
+  --k-fg: var(--ly-k-route-fg);
+}
+.ly-k-event {
+  --k-bg: var(--ly-k-event-bg);
+  --k-fg: var(--ly-k-event-fg);
+}
+.ly-k-version {
+  --k-bg: var(--ly-k-version-bg);
+  --k-fg: var(--ly-k-version-fg);
+}
+.ly-k-setting {
+  --k-bg: var(--ly-k-setting-bg);
+  --k-fg: var(--ly-k-setting-fg);
+}
+.ly-k-principle {
+  --k-bg: var(--ly-k-principle-bg);
+  --k-fg: var(--ly-k-principle-fg);
+}
+.ly-k-tag {
+  --k-bg: var(--ly-k-tag-bg);
+  --k-fg: var(--ly-k-tag-fg);
+}
+.ly-k-see {
+  --k-bg: var(--ly-k-see-bg);
+  --k-fg: var(--ly-k-see-fg);
+}
+.ly-k-alternative {
+  --k-bg: var(--ly-k-alternative-bg);
+  --k-fg: var(--ly-k-alternative-fg);
+}
+
+/* A pill: <span class="ly-k ly-k-test" title="test"><span class="ly-k-tab">t</span><span class="ly-k-name">…</span></span> */
+.ly-k {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  overflow: hidden;
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+  vertical-align: middle;
+  text-decoration: none;
+}
+/* A pill that links or filters: on hover its border and its text take the strong colour of its tab. */
+:is(a, button).ly-k {
+  transition:
+    border-color 0.12s,
+    color 0.12s;
+}
+:is(a, button).ly-k:hover,
+:is(a, button).ly-k:focus-visible {
+  border-color: var(--k-fg);
+}
+:is(a, button).ly-k:hover .ly-k-name,
+:is(a, button).ly-k:focus-visible .ly-k-name {
+  color: var(--k-fg);
+}
+.ly-k-tab,
+.ly-k-name,
+.ly-kbox-tab {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+}
+.ly-k-tab,
+.ly-kbox-tab {
+  padding: 0 0.45rem;
+  background: var(--k-bg);
+  color: var(--k-fg);
+  font-family: var(--sl-font-mono);
+  font-weight: 600;
+}
+.ly-k-name {
+  padding: 0 0.55rem 0 0.4rem;
+  color: var(--sl-color-white);
+  overflow-wrap: anywhere;
+}
+.ly-k-removed .ly-k-name {
+  text-decoration: line-through;
+}
+
+/* A block of one kind (the NestJS way, a mistake, a removal): the same tab before its first line. */
+.ly-kbox {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+}
+.ly-kbox-tab {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  border-radius: 999px;
+  font-size: var(--sl-text-xs);
+  line-height: 1.6;
+}
+
+/* A link to an object, a key, a namespace, an env key or a package in running text gets its chip. */
+.sl-markdown-content
+  :is(p, li, dd)
+  > a:is([href^='/o-'], [href^='/e-'], [href^='/n-'], [href^='/c-'], [href^='/p-']):not(
+    .ly-rsmall,
+    .ly-small
+  )::before {
+  display: inline-block;
+  margin-inline-end: 0.2rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--k-bg);
+  color: var(--k-fg);
+  font-family: var(--sl-font-mono);
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+  text-decoration: none;
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/o-']:not(.ly-k) {
+  --k-bg: var(--ly-k-object-bg);
+  --k-fg: var(--ly-k-object-fg);
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/o-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  content: '#';
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/e-']:not(.ly-k) {
+  --k-bg: var(--ly-k-error-bg);
+  --k-fg: var(--ly-k-error-fg);
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/e-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  content: '!';
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/n-']:not(.ly-k) {
+  --k-bg: var(--ly-k-namespace-bg);
+  --k-fg: var(--ly-k-namespace-fg);
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/n-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  content: '/';
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/c-']:not(.ly-k) {
+  --k-bg: var(--ly-k-env-bg);
+  --k-fg: var(--ly-k-env-fg);
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/c-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  content: '$';
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/p-']:not(.ly-k) {
+  --k-bg: var(--ly-k-package-bg);
+  --k-fg: var(--ly-k-package-fg);
+}
+.sl-markdown-content :is(p, li, dd) > a[href^='/p-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  content: '@';
+}
+
+/* A kind as a heading (a monorepo on /packages/): the pill grows with the heading. */
+:is(h2, h3) > .ly-k {
+  font-size: 0.75em;
+}
+:is(h2, h3) > .ly-k :is(.ly-k-tab, .ly-k-name) {
+  font-size: inherit;
+  line-height: 1.5;
+}

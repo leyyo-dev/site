@@ -8,6 +8,7 @@
  * when the section's own text does. The catalogs (errors, keys, literals) are linked, filtered by
  * the package, when the package has entries there.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
 import { lineTool } from '../data/versions';
@@ -166,7 +167,7 @@ const TYPES: Readonly<Record<string, string>> = {
   {repos.map((r) => (
     <section data-group>
       <h2 id={r.repo}>
-        <code>{r.repo}</code> <span class="ly-ccount">({r.packages.length})</span>
+        <Kind kind="repo" name={r.repo} /> <span class="ly-ccount">({r.packages.length})</span>
       </h2>
       {r.description !== '' && <p class="ly-rdesc">{r.description}</p>}
       <div class="ly-cscroll">

@@ -34,6 +34,9 @@ export default defineConfig({
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        // The chip before a link to an object, a key, a namespace, an env key or a package
+        // (src/styles/brand.css) says what it is on hover: "FQN object: leyyo.core.X".
+        { tag: 'script', attrs: { src: '/kind-hints.js', defer: true } },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
@@ -54,6 +57,7 @@ export default defineConfig({
             { label: 'Which one to use', link: '/which-one/' },
             { label: 'Packages', link: '/packages/' },
             { label: 'Package status', link: '/package-status/' },
+            { label: 'Symbols', link: '/symbols/' },
           ],
         },
         {

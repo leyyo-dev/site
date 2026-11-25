@@ -4,6 +4,7 @@
  * this page, when it has no sections), from `src/data/related.ts`. A relation is written once and
  * shows at both of its ends, so every link has its way back. One design wherever it is used.
  */
+import { KINDS } from './kinds';
 import { partsOf } from './inline';
 import { pageOf, seeAlsoOf } from './see-also';
 
@@ -23,7 +24,12 @@ const lines = seeAlsoOf(pageOf(Astro.url.pathname), section);
       {lines.map((l) => (
         <li>
           <a href={l.href}>
-            <span class="ly-see-tag">@see</span>
+            <span class="ly-see-tag ly-k ly-k-see" title={KINDS.see.label}>
+              <span class="ly-k-tab" aria-hidden="true">
+                {KINDS.see.letter}
+              </span>
+              <span class="ly-k-name">see</span>
+            </span>
             <span class="ly-see-title">
               {l.pageTitle}
               {l.sectionTitle !== undefined && (
@@ -80,9 +86,8 @@ const lines = seeAlsoOf(pageOf(Astro.url.pathname), section);
   }
   .ly-see-tag {
     grid-row: span 2;
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-accent-high);
+    align-self: start;
+    margin: 0.1rem 0 0;
   }
   .ly-see-title {
     font-size: var(--sl-text-sm);

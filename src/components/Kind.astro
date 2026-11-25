@@ -1,0 +1,26 @@
+---
+/**
+ * One thing the docs point at, in the style of its kind (`src/styles/brand.css`): a pill with a
+ * coloured tab holding the letter of the kind and the name beside it, a link when it has a page.
+ * `<Kind kind="test" name="entity-t549" href="…" />`.
+ */
+import { KINDS, type KindName } from './kinds';
+
+interface Props {
+  readonly kind: KindName;
+  readonly name: string;
+  readonly href?: string | undefined;
+}
+
+const { kind, name, href } = Astro.props;
+const info = KINDS[kind];
+const Tag = href === undefined ? 'span' : 'a';
+---
+
+<Tag class={`ly-k ly-k-${kind}`} href={href} title={`${info.label}: ${name}`}>
+  <span class="ly-k-tab" aria-hidden="true" title={`${info.label}: ${name}`}>
+    {info.letter}
+  </span>
+  <span class="sr-only">{info.label}:</span>
+  <span class="ly-k-name">{name}</span>
+</Tag>

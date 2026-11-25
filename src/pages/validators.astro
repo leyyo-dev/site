@@ -6,6 +6,7 @@
  * and by running each example; what the code can't say (the family, the example, the NestJS line)
  * is in `src/data/validators.curated.ts`. The worked examples are samples (leyyo rule prd.9).
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -132,12 +133,15 @@ const worked = [
   boxes: w.boxes.map((b) => ({ ...b, code: sampleTool.code(b.sample) })),
 }));
 
-const nestOf = (c: Card): string[] =>
+/** The alternatives of a validator, one pill each: class-validator, zod and NestJS's own note. */
+const altsOf = (c: Card): { name: string; text: string }[] =>
   [
-    c.curated.cv,
-    c.curated.zod === undefined ? undefined : `zod ${c.curated.zod}`,
-    c.curated.nestNote,
-  ].filter((s): s is string => s !== undefined);
+    c.curated.cv === undefined ? undefined : { name: 'class-validator', text: c.curated.cv },
+    c.curated.zod === undefined ? undefined : { name: 'zod', text: c.curated.zod },
+    c.curated.nestNote === undefined
+      ? undefined
+      : { name: 'NestJS 12.6', text: c.curated.nestNote },
+  ].filter((a): a is { name: string; text: string } => a !== undefined);
 ---
 
 <StarlightPage
@@ -268,8 +272,17 @@ const nestOf = (c: Card): string[] =>
             ))}
           </div>
           <p class="ly-vnest">
-            <span>NestJS 12.6:</span>{' '}
-            {nestOf(c).length === 0 ? <span class="ly-vnone">none</span> : nestOf(c).join('; ')}
+            {altsOf(c).length === 0 ? (
+              <>
+                <Kind kind="alternative" name="NestJS 12.6" /> <span class="ly-vnone">none</span>
+              </>
+            ) : (
+              altsOf(c).map((a) => (
+                <span class="ly-valt">
+                  <Kind kind="alternative" name={a.name} /> {a.text}
+                </span>
+              ))
+            )}
           </p>
         </article>
       ))}
@@ -415,14 +428,16 @@ const nestOf = (c: Card): string[] =>
   .ly-vbox :global(.expressive-code) {
     margin: 0;
   }
+  .ly-valt {
+    display: block;
+    margin: 0.15rem 0 0;
+  }
   .ly-vnest {
     margin: 0.75rem 0 0;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--sl-color-gray-6);
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-2);
   }
-  .ly-vnest > span:first-child {
+  .ly-vnest-label {
     font-weight: 500;
   }
   .ly-vbadge {

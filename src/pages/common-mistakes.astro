@@ -5,6 +5,8 @@
  * use case, each with the tests that prove what the platform does about it. The data comes from
  * `npm run tests:generate` (`src/data/mistakes.generated.json`, made with the test catalog).
  */
+import { KINDS } from '../components/kinds';
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import { partsOf } from '../components/inline';
@@ -126,10 +128,8 @@ const searchOf = (m: Mistake): string =>
     <section data-mistakes-repo>
       <h2 id={r.repo}>{r.label}</h2>
       <p class="ly-small">
-        {r.description}{' '}
-        <a href={`/packages/#${r.repo}`}>
-          The packages of <code>{r.repo}</code>
-        </a>
+        {r.description} The packages of{' '}
+        <Kind kind="repo" name={r.repo} href={`/packages/#${r.repo}`} />
       </p>
       {r.mistakes.map((m) => (
         <div class="ly-mistake" id={m.id ?? undefined} data-mistakes-item data-search={searchOf(m)}>
@@ -137,7 +137,12 @@ const searchOf = (m: Mistake): string =>
             <strong>
               {inline(m.title).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
             </strong>
-            {m.id !== null && <code class="ly-mid">{m.id}</code>}
+            {m.id !== null && (
+              <>
+                {' '}
+                <Kind kind="mistake" name={m.id} />
+              </>
+            )}
           </p>
           {m.text !== null && (
             <p>{inline(m.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
@@ -153,18 +158,22 @@ const searchOf = (m: Mistake): string =>
                 {g.tests.map((t) => (
                   <span class="ly-mrun" data-package={short(t.package)}>
                     {' '}
-                    <a class="ly-tid" href={sourceOf(r.repo, t)} title={`${t.file}:${t.line}`}>
-                      <code>{t.id}</code>
-                    </a>{' '}
-                    <button type="button" class="ly-mpkg" data-mistakes-pick={short(t.package)}>
-                      {short(t.package)}
+                    <Kind kind="test" name={t.id} href={sourceOf(r.repo, t)} />{' '}
+                    <button
+                      type="button"
+                      class="ly-mpkg ly-k ly-k-package"
+                      data-mistakes-pick={short(t.package)}
+                      title={`${KINDS.package.label}: ${t.package} (show only its tests)`}
+                    >
+                      <span class="ly-k-tab" aria-hidden="true">
+                        {KINDS.package.letter}
+                      </span>
+                      <span class="ly-k-name">{t.package}</span>
                     </button>
                     {errorKeyTool.keysOfTest(t.id).map((key) => (
                       <>
                         {' '}
-                        <a class="ly-mkey" href={errorKeyTool.hrefOf(key)}>
-                          <code>{key}</code>
-                        </a>
+                        <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />
                       </>
                     ))}
                   </span>
@@ -259,17 +268,11 @@ const searchOf = (m: Mistake): string =>
     background: var(--sl-color-bg);
     color: var(--sl-color-text);
   }
+  /* A package pill that filters the list to its tests (src/styles/brand.css). */
   .ly-mpkg {
-    padding: 0 0.35rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.6rem;
-    background: transparent;
-    color: var(--sl-color-gray-3);
-    font-size: var(--sl-text-xs);
+    padding: 0;
+    background: none;
     cursor: pointer;
-  }
-  .ly-mpkg:hover {
-    color: var(--sl-color-text);
   }
   .ly-mistake {
     margin-top: 1rem;

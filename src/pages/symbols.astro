@@ -1,0 +1,85 @@
+---
+/**
+ * The legend of the symbols (`/symbols/`): every kind of pill on the site with an example, what it
+ * means, why its symbol and where it shows. The data is `src/data/symbols.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Kind from '../components/Kind.astro';
+import { KINDS } from '../components/kinds';
+import { partsOf } from '../components/inline';
+import { SYMBOLS } from '../data/symbols';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Symbols',
+    description:
+      'The pills of these docs: one symbol and one colour per kind, an object, a developer error, an env key, a package, a test, a standard, an alternative and more.',
+  }}
+>
+  <p>
+    Everything these docs point at has a kind, and every kind one look: a coloured tab with one
+    symbol on the left, the name on a plain field on the right. A pill that links takes the colour
+    of its tab when the pointer rests on it, and its hint says the kind and the name. In running
+    text, a link to an object, a developer error key, a namespace, an env key or a package gets the
+    symbol as a small chip before it; a link to another guide stays a plain link.
+  </p>
+
+  <div class="ly-symgrid">
+    {SYMBOLS.map((r) => (
+      <section class="ly-symcard" id={r.kind}>
+        <p class="ly-symhead">
+          <Kind kind={r.kind} name={r.example} href={r.href} />
+          <span class="ly-symlabel">{KINDS[r.kind].label}</span>
+        </p>
+        <dl>
+          <dt>What it is</dt>
+          <dd>{partsOf(r.means).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</dd>
+          <dt>Why the symbol</dt>
+          <dd>{partsOf(r.why).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</dd>
+          <dt>Where it shows</dt>
+          <dd>{partsOf(r.where).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</dd>
+        </dl>
+      </section>
+    ))}
+  </div>
+</StarlightPage>
+
+<style>
+  .ly-symgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .ly-symcard {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+  }
+  /* The badge, and its kind under it, the same in every card. */
+  .ly-symhead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .ly-symlabel {
+    font-weight: 600;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-symcard dl {
+    margin: 0.5rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-symcard dt {
+    margin: 0.4rem 0 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-symcard dd {
+    margin: 0;
+  }
+</style>

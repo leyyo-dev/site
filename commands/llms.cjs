@@ -62,7 +62,7 @@ function turndownOf() {
     },
   });
   // Parts of a line that the page sets apart by style: a separator in text.
-  const SEPARATED = { 'ly-see-tag': () => '', 'ly-see-about': (c) => ` — ${c}`, 'ly-pr-family': (c) => `${c} ` };
+  const SEPARATED = { 'ly-see-tag': () => '', 'ly-see-about': (c) => ` — ${c}`, 'ly-pr-family': (c) => `${c} `, 'ly-k-tab': (c) => `${c} `, 'sr-only': () => '' };
   t.addRule('separated', {
     filter: (node) => node.nodeName === 'SPAN' && Object.keys(SEPARATED).some((k) => (node.getAttribute('class') ?? '').split(' ').includes(k)),
     replacement: (content, node) => {

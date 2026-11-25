@@ -1,0 +1,28 @@
+// The hint of the chip before a link in running text (src/styles/brand.css, src/components/kinds.ts):
+// a link to an object, a developer error key, a namespace, an env key or a package says what it is
+// when the pointer rests on it. Links that already have a title keep it.
+(() => {
+  const KINDS = {
+    '/o-': 'FQN object',
+    '/e-': 'Developer error',
+    '/n-': 'Namespace',
+    '/c-': 'Environment key',
+    '/p-': 'Package',
+  };
+  const name = (link) => {
+    for (const [prefix, label] of Object.entries(KINDS)) {
+      const href = link.getAttribute('href') ?? '';
+      if (href.startsWith(prefix)) return `${label}: ${link.textContent.trim()}`;
+    }
+    return undefined;
+  };
+  const run = () => {
+    const selector = '.sl-markdown-content :is(p, li, dd) > a:not(.ly-rsmall, .ly-small, .ly-k):not([title])';
+    for (const link of document.querySelectorAll(selector)) {
+      const hint = name(link);
+      if (hint !== undefined) link.title = hint;
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();

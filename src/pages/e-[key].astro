@@ -4,8 +4,10 @@
  * happened, why, how to fix it, a test that shows it, the mistakes it belongs to and where the
  * sources raise it. Made from `src/data/error-keys.generated.json` (`npm run error-keys:generate`).
  */
+import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Aside, Code } from '@astrojs/starlight/components';
+import { Code } from '@astrojs/starlight/components';
+import Kind from '../components/Kind.astro';
 import { errorKeyTool, type ErrorKey, type KeyRemoval } from '../data/error-keys';
 
 export function getStaticPaths() {
@@ -53,9 +55,12 @@ const headings = [
   headings={headings}
 >
   {removal !== undefined && (
-    <Aside type="caution" title="Removed">
+    <p class="ly-kbox ly-k-removed">
+      <span class="ly-kbox-tab" title={KINDS.removed.label}>
+        {KINDS.removed.letter}
+      </span>
       {errorKeyTool.removalText(removal)}
-    </Aside>
+    </p>
   )}
   <p class="ly-kmeta">
     <span class={`ly-kkind ly-kkind-${entry.kind}`}>{kindLabel}</span>
@@ -153,10 +158,7 @@ const headings = [
       <ul>
         {entry.tests.map((t) => (
           <li>
-            {t.name}{' '}
-            <a href={errorKeyTool.sourceOf(t)}>
-              <code>{t.id}</code>
-            </a>{' '}
+            <Kind kind="test" name={t.id} href={errorKeyTool.sourceOf(t)} /> {t.name}{' '}
             <span class="ly-small">{t.package.replace('@leyyo/', '')}</span>
           </li>
         ))}
@@ -169,13 +171,12 @@ const headings = [
       <ul>
         {entry.mistakes.map((m) => (
           <li>
-            <a href={`/common-mistakes/#${m.id ?? m.repo}`}>{m.title}</a>
-            {m.id !== null && (
-              <>
-                {' '}
-                <code class="ly-small">{m.id}</code>
-              </>
-            )}
+            <Kind
+              kind="mistake"
+              name={m.id ?? m.repo}
+              href={`/common-mistakes/#${m.id ?? m.repo}`}
+            />{' '}
+            {m.title}
             {m.text !== null && <>: {m.text}</>}
           </li>
         ))}

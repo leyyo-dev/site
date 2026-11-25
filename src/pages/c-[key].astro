@@ -6,8 +6,8 @@
  * variables") and the other keys of the section. Made from `src/data/catalogs.generated.json`. A
  * list, not a guide: `noindex, follow` and no place in the sitemap.
  */
+import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Aside } from '@astrojs/starlight/components';
 import { referenceTool as ref, type RefEnvKey, type Removal } from '../data/reference';
 import '../styles/reference.css';
 
@@ -51,9 +51,12 @@ const headings = [
   headings={headings}
 >
   {removal !== undefined && (
-    <Aside type="caution" title="Removed">
+    <p class="ly-kbox ly-k-removed">
+      <span class="ly-kbox-tab" title={KINDS.removed.label}>
+        {KINDS.removed.letter}
+      </span>
       {ref.removalText(removal)}
-    </Aside>
+    </p>
   )}
   <p class="ly-rmeta">
     <span class="ly-rkind">environment key</span>

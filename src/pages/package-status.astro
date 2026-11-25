@@ -6,6 +6,7 @@
  * those objects. Stable or experimental (common-222), the coverage and the last run against a real
  * server or account come when the packages record them.
  */
+import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
@@ -177,7 +178,7 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
   {groups.map((g) => (
     <section data-group>
       <h2 id={g.id}>
-        <code>{g.name}</code>
+        <Kind kind="repo" name={g.name} />
       </h2>
       <div class="ly-sscroll">
         <table class="ly-stable">
@@ -193,9 +194,7 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
             {g.rows.map((r) => (
               <tr data-row data-package={r.name} data-search={`${r.name} ${g.name}`.toLowerCase()}>
                 <td>
-                  <a href={ref.packageHref(r.name)}>
-                    <code>{r.name.replace(/^@leyyo\//, '')}</code>
-                  </a>
+                  <Kind kind="package" name={r.name} href={ref.packageHref(r.name)} />
                 </td>
                 {COLUMNS.map((c, index) => {
                   const n = r.counts[index] ?? 0;

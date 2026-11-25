@@ -67,18 +67,18 @@
   display: none;
 }
 .ly-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
   margin: 0;
 }
+/* A tag of a card, a pill of the tag kind (src/styles/brand.css) that filters the cards. */
 .ly-tag {
-  font: inherit;
-  font-size: var(--sl-text-xs);
-  padding: 0 0.5rem;
-  border-radius: 6px;
-  border: none;
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-accent-high);
+  padding: 0;
+  background: none;
+  margin: 0;
   cursor: pointer;
-  margin-inline-end: 0.25rem;
 }
 .ly-title {
   margin: 0.25rem 0 0;

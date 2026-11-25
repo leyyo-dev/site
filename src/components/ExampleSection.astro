@@ -5,6 +5,7 @@
  * at the end. An example of `kind: 'code'` quotes a package's code instead and shows the result
  * written next to it.
  */
+import Kind from './Kind.astro';
 import { Code } from '@astrojs/starlight/components';
 import type { PiiExample, PiiSink } from '../data/pii.curated';
 import { partsOf } from './inline';
@@ -64,7 +65,7 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
     </article>
   ))}
   <p class="ly-xnest">
-    <span>NestJS 12.6:</span>{' '}
+    <Kind kind="alternative" name="NestJS 12.6" />{' '}
     {partsOf(section.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
   </p>
   <SeeAlso section={section.id} />
@@ -127,12 +128,10 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
   }
   .ly-xnest {
     margin: 0.75rem 0 0;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--sl-color-gray-6);
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-2);
   }
-  .ly-xnest > span:first-child {
+  .ly-xnest-label {
     font-weight: 500;
   }
 </style>
