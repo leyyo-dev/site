@@ -13,6 +13,7 @@ import { partHeadings } from '../components/parts';
 import { lineTool } from '../data/versions';
 import generated from '../data/stereotypes.generated.json';
 import { STEREOTYPES_SECTIONS } from '../data/stereotypes.curated';
+import { referenceTool as ref } from '../data/reference';
 
 const line = lineTool.current;
 const all = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -28,6 +29,9 @@ const kinds = Object.entries(
     { description: string; suffix?: string; folder?: string; hasTexts?: boolean; subs?: string[] }
   >,
 );
+/** How many objects of each kind the manifests of the packages record (`/stereotype-catalog/`). */
+const defined = new Map<string, number>();
+for (const o of ref.objects) defined.set(o.kind, (defined.get(o.kind) ?? 0) + 1);
 const outputs = {
   ...all,
   'stereotypes-report': (all['stereotypes-report'] ?? []).filter((o) => o.label !== LIST_LABEL),
@@ -59,7 +63,9 @@ const outputs = {
     <p class="ly-small">
       The roles the core and the packages loaded here define, as the process reports them. A file
       suffix is the dotted stereotype of its file name (<code>order-locked.error.ts</code>); a role
-      with texts needs an English text for each of its definitions.
+      with texts needs an English text for each of its definitions. <em>Defined</em> counts the
+      exported definitions the manifests of the packages record and links to their list; the
+      manifest does not record every role yet (services, repositories, handlers).
     </p>
     <div class="ly-table">
       <table>
@@ -70,6 +76,7 @@ const outputs = {
             <th>File</th>
             <th>Texts</th>
             <th>Sub-kinds</th>
+            <th>Defined</th>
           </tr>
         </thead>
         <tbody>
@@ -85,6 +92,11 @@ const outputs = {
               </td>
               <td>{info.hasTexts === true ? 'yes' : ''}</td>
               <td>{(info.subs ?? []).join(', ')}</td>
+              <td>
+                {(defined.get(kind) ?? 0) > 0 && (
+                  <a href={`/stereotype-catalog/?kind=${kind}`}>{defined.get(kind)}</a>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

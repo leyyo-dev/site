@@ -118,6 +118,7 @@ export default defineConfig({
           label: 'Data sources',
           collapsed: true,
           items: [
+            { label: 'How data sources work', link: '/data-sources/' },
             { label: 'Entities', link: '/entity/' },
             { label: 'Record history', link: '/history/' },
             { label: 'Portions and pairs', link: '/portions-and-pairs/' },

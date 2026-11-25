@@ -174,6 +174,11 @@ out('what a service is', stereotypes.info('service').description);`,
         logs: false,
         code: `import { stereotypes } from '@leyyo/core';
 
+// The packages that add roles of their own: repositories, remotes, jobs, brokers, resolvers, ...
+for (const pkg of ['entity', 'http', 'scheduler', 'broker', 'graphql', 'grpc', 'websocket', 'cqrs']) {
+  await import(\`@leyyo/\${pkg}\`);
+}
+
 const report = stereotypes.report();
 out('a few counts', { service: report['service'], dto: report['dto'], error: report['error'], literal: report['literal'] });
 out('the services of the shop', stereotypes.list('service').map((e) => (e.target as { name?: string }).name).filter((n) => n?.startsWith('Rental')));

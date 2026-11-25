@@ -1,0 +1,153 @@
+---
+/**
+ * The data sources page: the contract every data source area of leyyo shares, written once. What
+ * it is (the areas, with their pages, and the names of a driver), getting started (the names, the
+ * setup, named instances, on-demand configs, memory implementations, choosing a driver), in
+ * production (`.native(...)`, the setup errors, the errors and limits of a connection, settings
+ * while running) and extending (drivers built on another driver and the connection they share).
+ * The examples are in `src/data/data-sources.curated.ts`; their outputs are in
+ * `src/data/data-sources.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/data-sources.generated.json';
+import {
+  DATA_SOURCE_AREAS,
+  DATA_SOURCE_NAMES,
+  DATA_SOURCES_SECTIONS,
+} from '../data/data-sources.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Data sources',
+    description: `What every data source of ${line.label} shares: the names of a driver, create, configure and attach, named instances, on-demand configs, the library's own options, the setup errors, drivers built on another driver and their shared connection, memory implementations, and the errors and limits of a connection.`,
+  }}
+  headings={partHeadings(DATA_SOURCES_SECTIONS)}
+>
+  <p>
+    The examples run on SQLite in memory (<code>@leyyo/sql-sqlite</code>), on
+    <code>@leyyo/vector-sqlite</code> and on <code>VectorMemory</code>, nothing to install; every
+    driver of every area behaves the same. The outputs come from running each example against the
+    packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={DATA_SOURCES_SECTIONS} outputs={outputs} page="data-sources">
+    <p>
+      A data source is a remote system a service talks to: a database, a cache, a file storage, a
+      search engine, a broker, a queue, a language model. Each kind is an area with a base package (
+      <code>@leyyo/sql</code>, <code>@leyyo/cache</code>) and one package per technology, a driver (
+      <code>@leyyo/sql-postgres</code>, <code>@leyyo/cache-redis</code>). The page of each area
+      tells what its calls do; this page tells what is the same in all of them: how a driver is
+      named, set up, configured from the environment and given a name, what its setup refuses, how a
+      driver built on another one shares its connection, and which errors and limits every
+      connection has. Learn it once and every area reads the same.
+    </p>
+
+    <h3 id="the-areas">The areas</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Base package</th>
+            <th>Every driver extends</th>
+            <th>In memory, for tests</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATA_SOURCE_AREAS.map((a) => (
+            <tr>
+              <td>
+                <a href={a.href}>{a.label}</a>
+              </td>
+              <td>
+                <code>{a.pkg}</code>
+              </td>
+              <td>{a.base.includes(' ') ? a.base : <code>{a.base}</code>}</td>
+              <td>{inline(a.memory).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-names">The names of a driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>What</th>
+            <th>Name</th>
+            <th>
+              For <code>@leyyo/sql-postgres</code>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATA_SOURCE_NAMES.map((n) => (
+            <tr>
+              <td>{n.what}</td>
+              <td>
+                <code>{n.form}</code>
+              </td>
+              <td>
+                <code>{n.example}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Where a connection is required or optional, how it is tried again in the background and what
+      the start refuses for every provider is on{' '}
+      <a href="/providers/#connections">Providers and connections</a>; how a config class, its keys,
+      aliases and fallbacks are read is on <a href="/config/#define">Config</a>.
+    </p>
+
+    <Fragment slot="after-choosing">
+      <p>
+        Which kind of store fits the data is in the{' '}
+        <a href="/which-one/#data-sources">decision guide</a>. Each area page lists its drivers with
+        what they can and cannot do: <a href="/sql/">SQL</a>,{' '}
+        <a href="/document/">document stores</a>, <a href="/cache/">cache</a>,{' '}
+        <a href="/search/">search</a>, <a href="/vector/">vector stores</a>, and the others in the
+        table at the top.
+      </p>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, TypeORM, PostgreSQL, SQLite, Redis, Valkey, MongoDB, Couchbase, DuckDB and sqlite-vec
+    are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

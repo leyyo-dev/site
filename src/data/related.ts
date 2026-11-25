@@ -44,6 +44,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/common-mistakes/': 'Common mistakes',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
+  '/data-sources/': 'How data sources work',
   '/business-rules/': 'Rules',
   '/overrider/': 'Overrider',
   '/config/': 'Config',
@@ -104,6 +105,132 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/entity/#select',
+    b: '/http-server/#lists',
+    about: 'the paging and filters every list takes, and the fields an entity list sends',
+  },
+  {
+    a: '/entity/#actions',
+    b: '/iam/#record-rules',
+    about: 'the record rules that decide the actions of each record',
+  },
+  {
+    a: '/entity/#actions',
+    b: '/iam/#permissions',
+    about:
+      'type permissions: an action needs it on the entity type; create and clone come from them',
+  },
+  {
+    a: '/entity/#system-fields',
+    b: '/call-context/#call-fields',
+    about: 'the kind and source of a writer, read from the call context',
+  },
+  {
+    a: '/portions-and-pairs/#writers',
+    b: '/entity/#system-fields',
+    about: 'who wrote a record, stored as ids and named when read',
+  },
+  {
+    a: '/portions-and-pairs/#pair',
+    b: '/entity/#select',
+    about: 'a cut answer still fills its pairs',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/sql/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/newsql/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/document/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/cache/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/bucket/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/search/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/vector/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/timeseries/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/graphdb/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/widecolumn/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/columnar/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/brokers/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/queues/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/pubsub/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/legacy-systems/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/llm/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/mqtt/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/providers/#connections',
+    about: 'required and optional connections, tried again in the background',
+  },
+  {
+    a: '/data-sources/#names',
+    b: '/config/#define',
+    about: 'config classes, keys, aliases and fallbacks',
+  },
   {
     a: '/package-status/',
     b: '/error-catalog/',

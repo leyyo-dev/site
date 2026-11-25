@@ -89,6 +89,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/text-tools/', label: 'Text tools' },
       { link: '/cqrs/', label: 'Commands and queries' },
       { link: '/literal-catalog/', label: 'Literal catalog' },
+      { link: '/stereotype-catalog/', label: 'Stereotype catalog' },
     ],
     planned: ['entities and their repositories'],
   },

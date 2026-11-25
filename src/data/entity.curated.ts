@@ -204,11 +204,94 @@ try {
     nest: 'Slugs, creators and dates set in a subscriber or a service method, and a field nobody may change guarded by a check in every update path.',
   },
   {
+    id: 'system-fields',
+    level: 'beginner',
+    label: 'System fields: who wrote, when, which revision',
+    summary:
+      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`; for now `source` comes from `entityContext.use({ source })`, or the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them.",
+    examples: [
+      {
+        id: 'entity-system-fields',
+        title: 'A bike written by two people, stored and shown',
+        intro: 'The users hook knows Emma; Deniz is not known to it, and the desk app has no hook.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field } from '@leyyo/core';
+import { Entity, entityContext, Filterable, Repo, users } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
+}
+
+await MemoryEntityStore.create().attach().connect();
+let user = 'u-emma';
+let source = 'POST /bikes';
+entityContext.use({
+  user: () => user,
+  client: () => 'velo-desk',
+  source: () => source,
+  language: () => 'en',
+  isolation: { tenant: () => 'velo-istanbul' },
+});
+const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes' }); } })();
+
+const bike = await bikes.insert({ frameNo: 'VX-1042' });
+[user, source] = ['u-deniz', 'PATCH /bikes/:id'];
+await bikes.update(bike.id, { frameNo: 'VX-1042B' });
+const stored = (await bikes.get(bike.id)) as Bike & Record<string, unknown>;
+out('stored', { createdBy: stored['createdBy'], updatedBy: stored['updatedBy'], _revision: stored['_revision'] });
+
+// main.ts, once: the users service names the users (a remote, a hook transport, ...)
+users.hook({
+  pairs: async (ids) => ids.filter((id) => id === 'u-emma').map((id) => ({ id, name: 'Emma Lind' })),
+});
+const shown = await bikes.viewOf(stored);
+out('shown', { createdBy: shown['createdBy'], updatedBy: shown['updatedBy'] });
+const byEmma = await bikes.list({ where: [{ name: 'createdBy.user', op: 'eq', values: ['u-emma'] }] });
+out('createdBy.user = u-emma', byEmma.items.map((b) => b.frameNo));
+try {
+  await bikes.list({ orderBy: [{ name: 'createdBy.user', direction: 'asc' }] });
+} catch (e) {
+  out('sorted by createdBy.user', { name: (e as Error).name, params: (e as { params?: unknown }).params });
+}`,
+      },
+      {
+        id: 'entity-sys-user-upgrade',
+        title: 'Records written before the named parts',
+        intro:
+          'Older versions stored a tuple, first `[user, client?, actor?]`, then `[client, user?, actor?]`. `sysUserUpgrade()` is the schema step that turns both into the object; `userFirstBefore` (`SysUserUpgradeOptions`) says when the order changed, since the values cannot tell it.',
+        kind: 'run',
+        logs: false,
+        code: `import { sysUserUpgrade } from '@leyyo/entity';
+
+// on the entity: @Entity('velo.fleet.Bike', { schema: 2, upgrades: { 2: sysUserUpgrade({ userFirstBefore: '2026-11-08T10:00:00.000Z' }) } })
+const upgrade = sysUserUpgrade({ userFirstBefore: '2026-11-08T10:00:00.000Z' });
+
+const older: Record<string, unknown> = {
+  createdAt: '2026-10-02T08:00:00.000Z',
+  createdBy: ['u-emma', 'velo-desk'], // before the moment: [user, client]
+  updatedAt: '2026-11-20T09:00:00.000Z',
+  updatedBy: ['billing-service'], // after it: [client]
+};
+upgrade(older);
+out('upgraded', { createdBy: older['createdBy'], updatedBy: older['updatedBy'] });
+
+const mixed: Record<string, unknown> = { createdBy: [null], updatedBy: { user: 'u-deniz', kind: 'http' } };
+upgrade(mixed);
+out('nothing known, and an object already', { createdBy: mixed['createdBy'], updatedBy: mixed['updatedBy'] });`,
+      },
+    ],
+    nest: 'A `createdBy` column holding one user id, filled by a subscriber; the name read with a join or a call per row, and nothing about the client, the job or the topic that wrote.',
+  },
+  {
     id: 'http',
     level: 'beginner',
     label: 'The standard routes of an entity',
     summary:
-      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, pairs, views, create, replace and patch with the revision, delete to the trash, clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it. `routes` or `except` narrows the routes; the portion routes take only a service’s machine token.',
+      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, pairs, views, create, replace and patch with the revision, delete to the trash, clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the portion routes take only a service’s machine token.',
     examples: [
       {
         id: 'entity-http',
@@ -216,7 +299,7 @@ try {
         intro: 'Three classes; the routes and their checks come from the entity.',
         kind: 'code',
         result:
-          '`GET /bikes?limit=20`, `POST /bikes/filter`, `GET /bikes/pairs`, `GET /bikes/:id`, `POST /bikes`, `PATCH /bikes/:id?revision=3`, `DELETE /bikes/:id`, `POST /bikes/:id/clone`; the shop reads `pairsOf` and `portionsOf` through the remote',
+          '`GET /bikes?limit=20&fields=frameNo&actions=true`, `POST /bikes/filter`, `GET /bikes/pairs`, `GET /bikes/:id`, `POST /bikes`, `PATCH /bikes/:id?revision=3`, `DELETE /bikes/:id`, `POST /bikes/:id/clone`; the shop reads `pairsOf` and `portionsOf` through the remote',
         code: `import { HttpApi } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller } from '@leyyo/server';
@@ -234,6 +317,77 @@ export class BikeRemote extends BikeApi {}`,
       },
     ],
     nest: 'A controller, a service and DTOs per entity, the list, filter and pair routes written again for each one.',
+  },
+  {
+    id: 'select',
+    level: 'beginner',
+    label: 'What an answer sends: `?fields=`',
+    summary:
+      "In the query of a list, a name without a dot belongs to Leyyo: `query`, `limit`, `offset`, `sort`, `fields`, `actions`, and `revision` of the writes; a dotted name is always a filter (`status.in=active`). So a field never clashes with a parameter, and a new parameter needs no prefix. An application never takes a query parameter of these names on its own routes; a check at the start that refuses such a route is planned. `fields` cuts the records of `GET /bikes`, `POST /bikes/filter` (in its query, like the paging) and `GET /bikes/:id`: the paths to send, separated by commas, dotted for nested ones (`dock.city`), `[]` for each element of an array (`tags[].name`), system fields too (`createdBy`, `createdBy.user`, `_revision`); `id` always comes, and `*` sends the whole record. Without it a list sends the fields marked `@InList()` with `id`, the columns of the entity’s list (the whole record when it marks none), and a read by id sends the whole record. A path the entity has not, an index (`dock[0]`), or a field it never shows (`_trashId`, `_schema`, `_auth`) is refused with 422 `FilterFieldError` (`use: 'select'`), never left out silently; at most 50 paths. The repository reads only those paths from the store, and the pairs of a cut record are filled as usual. On the front end, a list asks only for the fields it shows; view, edit and clone pages read the record by its id when they open, the whole record, even when the row is at hand. The routes take them as `ViewInput` of `@leyyo/entity-http` (`fields`, `actions`). For a controller of your own, `repo.selectOf(fields, 'list' | 'one')` checks the paths and `repo.pick(doc, select)` cuts a record.",
+    examples: [
+      {
+        id: 'entity-select',
+        title: 'A bike list with two columns, and a few cuts',
+        intro:
+          'The list has its columns (`@InList`); a caller names other paths, or the whole record.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field } from '@leyyo/core';
+import { HttpApi } from '@leyyo/common-http';
+import { Entity, entityContext, InList, Repo } from '@leyyo/entity';
+import { EntityApi, EntityController } from '@leyyo/entity-http';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { PlainSecurityProvider } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+@Entity('velo.fleet.Bike', { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InList() frameNo!: string;
+  @Field('leyyo.core.Integer') @InList() batteryPercent!: number;
+  @Field('leyyo.core.PlainText') notes!: string;
+  @Field('object') dock!: { city: string; slot: number };
+}
+
+@HttpApi('/bikes')
+class BikeApi extends EntityApi(Bike) {}
+
+@Controller()
+class BikeController extends EntityController(BikeApi, Bike) {}
+
+// The portion routes take a service's token, so the service has a security provider.
+PlainSecurityProvider.create()
+  .security({ defaultSchemes: ['service'], schemes: { service: { extract: () => undefined, verify: () => undefined } } })
+  .attach();
+await MemoryEntityStore.create().attach().connect();
+entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
+const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes' }); } })();
+const bike = await bikes.insert({ frameNo: 'VX-1042', batteryPercent: 64, notes: 'new brake pads', dock: { city: 'Istanbul', slot: 7 } });
+
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const get = async (path: string) => {
+  const res = await app.inject({ method: 'GET', path });
+  const body = res.body as Record<string, unknown>;
+  if (res.status !== 200) return { status: res.status, name: body['name'], params: body['params'] };
+  const records = (body['items'] as Record<string, unknown>[] | undefined) ?? [body];
+  // ids and times change on every run: their types are shown instead
+  return records.map(({ id, createdAt, updatedAt, ...rest }) => ({
+    id: typeof id,
+    ...(createdAt === undefined ? {} : { createdAt: typeof createdAt, updatedAt: typeof updatedAt }),
+    ...rest,
+  }));
+};
+out('GET /bikes', await get('/bikes'));
+out('GET /bikes?fields=dock.city,createdBy,_revision', await get('/bikes?fields=dock.city,createdBy,_revision'));
+out('GET /bikes/:id', await get(\`/bikes/\${bike.id}\`));
+out('GET /bikes/:id?fields=notes', await get(\`/bikes/\${bike.id}?fields=notes\`));
+out('GET /bikes?fields=_trashId', await get('/bikes?fields=_trashId'));
+out('GET /bikes?fields=dock[0].city', await get('/bikes?fields=dock[0].city'));
+await app.stop();`,
+      },
+    ],
+    nest: 'A DTO per shape (`BikeListItemDto`, `BikeDetailDto`), or a `select` built from a query parameter by hand and checked by nobody; asking for another column means a new DTO.',
   },
   {
     id: 'isolation',
@@ -509,6 +663,69 @@ await all.list({ where: [{ name: 'name', op: 'starts', values: ['A'] }] });`,
       },
     ],
     nest: 'A tenant filter, an ownership check and column encryption written per repository; a query that forgets one leaks.',
+  },
+  {
+    id: 'actions',
+    level: 'expert',
+    label: '`_actions`: what a caller may do with each record',
+    summary:
+      "A file list like Google Drive’s shows, per row, what the user may do with that file: edit one, only see its neighbour. `?actions=true` on `GET /bikes`, `POST /bikes/filter` or `GET /bikes/:id` adds `_actions` to each record, full verbs (`['update', 'delete', 'share']`); without it nothing is computed. The candidates come from the entity: `update` when it serves `replace` or `patch`, `delete` when it serves `remove`, the action of each own route with `@AuthorizeRecord(...)`, and the verbs it declares without a route, `@Entity(fqn, { actions: ['share'] })`. Never `see` (every record sent is seen), `create` or `clone`: those come from the type permissions. An action stays when the caller holds it on the type (`permissionCheck.has(action, fqn)`), the record matches the record rules of that action (the query filter, `securityEntity` of `@leyyo/security-entity` with `@leyyo/security`, asked once per action and call and matched in memory, also on paths `fields` leaves out; the record ACL is read for it and never sent), and the repository’s `actionsOf(doc, allowed)` keeps it. `actionsOf` is the rule of the record’s state (a closed rental is not extended); it only takes away, and `update`, `replace`, `trash` and `remove` apply the same rule and refuse with `RecordActionDeniedError` (403), so the answer and the writes never disagree. `repo.actionRules(candidates)` and `repo.actionsFor(doc, rules)` are what the controller calls (`ActionRules`), for a route of your own. On the front end the buttons of a record follow its `_actions` and hide or disable what is missing; create and clone follow the type permissions. `_actions` is a hint for the interface: every write is checked again.",
+    examples: [
+      {
+        id: 'entity-actions',
+        title: 'Two rentals, three rules',
+        intro:
+          'By hand here what a security package answers: the caller holds every action but `share` on the type, and may delete only the rentals of Kadıköy; the repository adds the state.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, permissionCheck } from '@leyyo/core';
+import { Entity, entityContext, queryFilters, RecordActionDeniedError, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+@Entity('velo.rentals.Rental', { isolation: ['tenant'], actions: ['extend', 'share'] })
+class Rental {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') bikeNo!: string;
+  @Field('leyyo.core.PlainText') branch!: string;
+  @Field('leyyo.core.PlainText') status!: string;
+}
+
+class RentalRepo extends Repo<Rental> {
+  constructor() {
+    super(Rental, { collection: 'rentals' });
+  }
+  // A closed rental is neither changed nor extended.
+  protected override actionsOf(doc: Rental, allowed: readonly string[]): readonly string[] {
+    return doc.status === 'closed' ? allowed.filter((a) => a !== 'update' && a !== 'extend') : allowed;
+  }
+}
+
+${SETUP}
+const rentals = new RentalRepo();
+await rentals.insert({ bikeNo: 'VX-1042', branch: 'besiktas', status: 'open' });
+const closed = await rentals.insert({ bikeNo: 'VX-1043', branch: 'kadikoy', status: 'closed' });
+
+// What @leyyo/security answers through these two hooks, written by hand:
+permissionCheck.use((action) => action !== 'share');
+const asked: (string | undefined)[] = [];
+queryFilters.use(({ action }) => {
+  asked.push(action);
+  return action === 'delete' ? [{ path: 'branch', op: 'eq', values: ['kadikoy'] }] : undefined;
+});
+
+// The candidates EntityController finds: update and delete (its routes), extend and share (the entity).
+const rules = await rentals.actionRules(['update', 'delete', 'extend', 'share']);
+const page = await rentals.list();
+out('_actions', page.items.map((r) => [r.bikeNo, rentals.actionsFor(r, rules)]));
+out('the rules asked, besides the list', asked.filter((a) => a !== undefined));
+try {
+  await rentals.update(closed.id, { bikeNo: 'VX-2001' });
+} catch (e) {
+  out('an update of the closed rental', { name: (e as Error).name, action: (e as { params: { action: string } }).params.action });
+}`,
+      },
+    ],
+    nest: 'A `canEdit` / `canDelete` flag per row computed in the service with a query per record, and a write path that checks something else; the buttons and the server disagree sooner or later.',
   },
   {
     id: 'search',

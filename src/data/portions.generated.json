@@ -32,6 +32,14 @@
       {
         "label": "the pairs of a picker",
         "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli Bici\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
+      },
+      {
+        "label": "fields=brand",
+        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\",\n      \"name\": \"İtalya\",\n      \"icon\": \"it.svg\"\n    },\n    \"name\": \"Corvelli Bici\"\n  }\n}"
+      },
+      {
+        "label": "fields=brand.country.id",
+        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
       }
     ],
     "portions-current": [
@@ -52,6 +60,16 @@
       {
         "label": "a bike of a brand nobody made",
         "code": "{\n  \"name\": \"RelationNotFoundError\"\n}"
+      }
+    ],
+    "portions-writers": [
+      {
+        "label": "shown",
+        "code": "[\n  {\n    \"frameNo\": \"VX-1042\",\n    \"brand\": \"Corvelli\",\n    \"createdBy\": \"Emma Lind\"\n  },\n  {\n    \"frameNo\": \"VX-1043\",\n    \"brand\": \"Corvelli\",\n    \"createdBy\": \"Deniz Kaya\"\n  },\n  {\n    \"frameNo\": \"NV-7\",\n    \"brand\": \"Nordvind\",\n    \"createdBy\": \"?u-left\"\n  }\n]"
+      },
+      {
+        "label": "what the hook was asked, in two answers",
+        "code": "[\n  [\n    \"u-emma\",\n    \"u-deniz\",\n    \"u-left\"\n  ],\n  [\n    \"u-left\"\n  ]\n]"
       }
     ]
   }

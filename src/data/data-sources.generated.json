@@ -1,0 +1,126 @@
+{
+  "outputs": {
+    "data-sources-names": [
+      {
+        "label": "the names",
+        "code": "{\n  \"diClass\": \"SqlSqlite\",\n  \"setupClass\": \"SqlSqliteSetup\",\n  \"configClass\": \"SqlSqliteConfig\",\n  \"token\": \"leyyo.sql.sqlite.SqlSqliteConfig\"\n}"
+      },
+      {
+        "label": "the keys it reads",
+        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"status\": \"filled\"\n  },\n  {\n    \"key\": \"SQL_SQLITE_IS_READ_ONLY\",\n    \"status\": \"default\"\n  },\n  {\n    \"key\": \"SQL_SQLITE_ACQUIRE_TIMEOUT_MS\",\n    \"status\": \"default\"\n  },\n  {\n    \"key\": \"SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS\",\n    \"status\": \"default\"\n  }\n]"
+      }
+    ],
+    "data-sources-setup": [
+      {
+        "label": "attached, in order",
+        "code": "[\n  {\n    \"name\": \"archive\",\n    \"isConnected\": true\n  },\n  {\n    \"name\": \"main\",\n    \"isConnected\": true\n  },\n  {\n    \"name\": \"shop\",\n    \"isConnected\": true\n  },\n  {\n    \"name\": \"reports\",\n    \"isConnected\": true\n  }\n]"
+      },
+      {
+        "label": "attach() returned it",
+        "code": "true"
+      }
+    ],
+    "data-sources-named": [
+      {
+        "label": "the file of each",
+        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteConfig\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"SQL_SQLITE_DAILY_REPORTS_FILE\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteDailyReportsConfig\",\n    \"source\": \"test\"\n  }\n]"
+      },
+      {
+        "label": "a name in PascalCase",
+        "code": "\"leyyo.sql.invalid-name\""
+      }
+    ],
+    "data-sources-on-demand": [
+      {
+        "label": "keys of the drivers read",
+        "code": "0"
+      },
+      {
+        "label": "the config named, its file missing",
+        "code": "{\n  \"error\": \"LifecycleHookError\",\n  \"cause\": \"ConfigLoadError\",\n  \"keys\": [\n    {\n      \"key\": \"SQL_SQLITE_FILE\",\n      \"problem\": \"Expected leyyo.core.PlainText at $.file, got undefined\"\n    }\n  ]\n}"
+      }
+    ],
+    "data-sources-memory": [
+      {
+        "label": "the store",
+        "code": "{\n  \"class\": \"VectorMemory\",\n  \"tech\": \"memory\",\n  \"count\": 1\n}"
+      },
+      {
+        "label": "a config token",
+        "code": "\"leyyo.vector.no-config\""
+      }
+    ],
+    "data-sources-native": [
+      {
+        "label": "written",
+        "code": "1"
+      },
+      {
+        "label": "the library’s client",
+        "code": "\"Database\""
+      },
+      {
+        "label": "the warning",
+        "code": "[\n  {\n    \"message\": \"readOnly of .native(...) is overridden by isReadOnly\",\n    \"fields\": {\n      \"database\": \"main\"\n    }\n  }\n]"
+      }
+    ],
+    "data-sources-setup-errors": [
+      {
+        "label": "refused",
+        "code": "{\n  \"a second .configure\": \"leyyo.core.setup.repeated-option\",\n  \".native after .attach\": \"leyyo.core.setup.attached\",\n  \"create('main') beside create()\": \"leyyo.sql.duplicate-name\",\n  \"native before the start\": \"leyyo.sql.not-open\",\n  \"no .configure\": \"leyyo.sql.missing-options\",\n  \"the config of another driver\": \"leyyo.sql.wrong-config\"\n}"
+      }
+    ],
+    "data-sources-errors": [
+      {
+        "label": "the connection",
+        "code": "{\n  \"isRequired\": false,\n  \"isUp\": false\n}"
+      },
+      {
+        "label": "a statement",
+        "code": "{\n  \"error\": \"SqlUnavailableError\",\n  \"status\": 503\n}"
+      },
+      {
+        "label": "the classes",
+        "code": "{\n  \"unavailable\": true,\n  \"quota\": true,\n  \"timeout\": true\n}"
+      },
+      {
+        "label": "the default limits of SQL, ms",
+        "code": "{\n  \"connectMs\": 10000,\n  \"acquireMs\": 10000,\n  \"statementMs\": 300000,\n  \"streamIdleMs\": 60000,\n  \"fileAcquireMs\": 60000,\n  \"closeMs\": 8000\n}"
+      }
+    ],
+    "data-sources-run-time": [
+      {
+        "label": "sealed",
+        "code": "{\n  \"file\": true,\n  \"isReadOnly\": true,\n  \"acquireTimeoutMs\": false,\n  \"streamIdleTimeoutMs\": false\n}"
+      },
+      {
+        "label": "listening to it while running",
+        "code": "\"leyyo.core.config.listen-no-section\""
+      }
+    ],
+    "data-sources-built-on": [
+      {
+        "label": "where its keys came from",
+        "code": "[\n  {\n    \"key\": \"VECTOR_SQLITE_FILE\",\n    \"alias\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_TIMEOUT_MS\",\n    \"source\": \"test\"\n  }\n]"
+      },
+      {
+        "label": "the store",
+        "code": "{\n  \"class\": \"VectorSqlite\",\n  \"isConnected\": true\n}"
+      }
+    ],
+    "data-sources-sharing": [
+      {
+        "label": "shared",
+        "code": "{\n  \"isOwned\": false,\n  \"sameConnection\": true,\n  \"connections\": 1\n}"
+      },
+      {
+        "label": "the start said",
+        "code": "[\n  {\n    \"message\": \"A knex shares a SQL connection\",\n    \"fields\": {\n      \"knex\": \"main\",\n      \"connection\": \"main\"\n    }\n  }\n]"
+      },
+      {
+        "label": "two with the same parameters",
+        "code": "\"leyyo.sql.ambiguous-share\""
+      }
+    ]
+  }
+}

@@ -1,0 +1,263 @@
+---
+/**
+ * The stereotype catalog (site-1, "The stereotypes menu" of common-mono `docs/site-home.md`):
+ * every object the manifests of the packages record, one row each with its kind, namespace and
+ * package, linked to its page (`/o-<fqn>/`). Filtered by kind, package and namespace, kept in the
+ * address (`?kind=decorator&package=@leyyo/entity&ns=leyyo.entity`), so a filtered list can be
+ * linked. The data is `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { lineTool } from '../data/versions';
+import { referenceTool as ref } from '../data/reference';
+import { RELATED_PAGES } from '../data/related';
+import generated from '../data/stereotypes.generated.json';
+
+const line = lineTool.current;
+const objects = ref.objects;
+const kinds = [...new Set(objects.map((o) => o.kind))].sort();
+const packages = [...new Set(objects.map((o) => o.package))].sort();
+const spaces = [...new Set(objects.map((o) => ref.namespaceOf(o.fqn)))].sort();
+const countOf = (kind: string): number => objects.filter((o) => o.kind === kind).length;
+/** What each stereotype is, as the process reports it (the report example of /stereotypes/). */
+const report = generated.outputs['stereotypes-report']?.find((o) => o.label === 'every stereotype');
+const described = JSON.parse(report?.code ?? '{}') as Record<string, { description: string }>;
+
+/** Where a stereotype is explained, and what NestJS uses for the same role (the table of every stereotype). */
+const GUIDES: Readonly<Record<string, { readonly guide?: string; readonly nest?: string }>> = {
+  service: { guide: '/dependency-injection/', nest: 'a provider (`@Injectable`)' },
+  dto: { guide: '/dtos/', nest: 'a class with class-validator decorators' },
+  config: { guide: '/config/', nest: '`registerAs` of `@nestjs/config`' },
+  settings: { guide: '/settings/' },
+  error: { guide: '/error-classes/', nest: 'a subclass of `HttpException`' },
+  enum: { guide: '/literals/', nest: 'a TypeScript enum' },
+  literal: { guide: '/literals/', nest: 'a TypeScript enum' },
+  type: { guide: '/types/' },
+  decorator: { guide: '/decorator-utilities/', nest: '`applyDecorators`, `SetMetadata`' },
+  validator: { guide: '/validators/', nest: 'a class-validator decorator' },
+  pipe: { guide: '/pipes/', nest: 'a pipe (`PipeTransform`)' },
+  enricher: { guide: '/handlers/', nest: 'a middleware' },
+  check: { guide: '/handlers/', nest: 'a guard (`CanActivate`)' },
+  interceptor: { guide: '/handlers/', nest: 'an interceptor (`NestInterceptor`)' },
+  host: { guide: '/handlers/', nest: 'a controller or a gateway' },
+  rule: { guide: '/class-rules/' },
+  asl: { guide: '/call-context/', nest: 'nestjs-cls' },
+  unit: { guide: '/lazy-loading/', nest: 'a lazy-loaded module (`LazyModuleLoader`)' },
+  overrider: { guide: '/overrider/', nest: 'a custom provider (`useClass`)' },
+  provider: { guide: '/providers/', nest: 'a dynamic module' },
+  repository: { guide: '/entity/', nest: 'a TypeORM or Mongoose repository' },
+  contract: { guide: '/server-and-remote/' },
+  remote: { guide: '/remote-client/', nest: '`HttpService` of `@nestjs/axios`' },
+  controller: { guide: '/http-server/', nest: '`@Controller`' },
+  scheduler: { guide: '/scheduler/', nest: '`@Cron` of `@nestjs/schedule`' },
+  broker: { guide: '/brokers/', nest: '`ClientsModule` with a transport' },
+  listener: { guide: '/brokers/', nest: '`@EventPattern`, `@MessagePattern`' },
+  producer: { guide: '/brokers/', nest: '`ClientProxy.emit`' },
+  resolver: { guide: '/graphql/', nest: '`@Resolver` of `@nestjs/graphql`' },
+  'grpc-controller': { guide: '/grpc/', nest: '`@GrpcMethod`' },
+  'ws-controller': { guide: '/websocket/', nest: '`@WebSocketGateway`' },
+  'command-handler': { guide: '/cqrs/', nest: '`@CommandHandler` of `@nestjs/cqrs`' },
+  'query-handler': { guide: '/cqrs/', nest: '`@QueryHandler` of `@nestjs/cqrs`' },
+  policy: { guide: '/iam/', nest: 'a CASL ability' },
+  access: { guide: '/iam/' },
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Stereotype catalog',
+    description: `Every object the packages of ${line.label} define, by stereotype: decorators, validators, pipes, checks, DTOs, errors, literals, configs and more, each linked to its page.`,
+  }}
+>
+  <p>
+    The <strong>{objects.length}</strong> exported definitions with an FQN that the manifests of the
+    packages of {line.label} record, one row each linked to its page. Pick a stereotype below or
+    filter the list; <a href="/stereotypes/">Stereotypes and FQNs</a> says how roles work. The
+    manifest does not record every role yet (services, repositories, handlers).
+  </p>
+
+  <div class="ly-sscroll">
+    <table class="ly-stable">
+      <thead>
+        <tr>
+          <th>Stereotype</th>
+          <th>What it is</th>
+          <th>Defined</th>
+          <th>Guide</th>
+          <th>In NestJS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {kinds.map((k) => (
+          <tr>
+            <td>
+              <code>{k}</code>
+            </td>
+            <td>{described[k]?.description}</td>
+            <td>
+              <a href={`?kind=${k}`}>{countOf(k)}</a>
+            </td>
+            <td>
+              {GUIDES[k]?.guide !== undefined && (
+                <a href={GUIDES[k]?.guide}>
+                  {RELATED_PAGES[GUIDES[k]?.guide ?? ''] ?? GUIDES[k]?.guide}
+                </a>
+              )}
+            </td>
+            <td>{GUIDES[k]?.nest?.replace(/`/g, '')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ly-sfilter">
+    <label>
+      <span>Stereotype</span>
+      <select data-s-kind>
+        <option value="">every stereotype</option>
+        {kinds.map((k) => (
+          <option value={k}>{k}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      <span>Package</span>
+      <select data-s-package>
+        <option value="">every package</option>
+        {packages.map((p) => (
+          <option value={p}>{p}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      <span>Namespace</span>
+      <select data-s-ns>
+        <option value="">every namespace</option>
+        {spaces.map((n) => (
+          <option value={n}>{n}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      <span>Search</span>
+      <input type="search" data-s-search placeholder="Timeout, IsEmail, cache..." />
+    </label>
+    <span class="ly-ssmall" data-s-count>
+      {objects.length} objects
+    </span>
+  </div>
+
+  <div class="ly-sscroll">
+    <table class="ly-stable">
+      <thead>
+        <tr>
+          <th>Object</th>
+          <th>Stereotype</th>
+          <th>Namespace</th>
+          <th>Package</th>
+        </tr>
+      </thead>
+      <tbody>
+        {objects.map((o) => (
+          <tr
+            data-s-row
+            data-kind={o.kind}
+            data-package={o.package}
+            data-ns={ref.namespaceOf(o.fqn)}
+            data-search={`${o.fqn} ${ref.summaryOf(o)}`.toLowerCase()}
+          >
+            <td>
+              <a href={ref.objectHref(o.fqn)}>
+                <code>{o.name}</code>
+              </a>
+            </td>
+            <td>{o.kind}</td>
+            <td>
+              <a href={ref.namespaceHref(ref.namespaceOf(o.fqn))}>
+                <code>{ref.namespaceOf(o.fqn)}</code>
+              </a>
+            </td>
+            <td>
+              <code>{o.package.replace(/^@leyyo\//, '')}</code>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</StarlightPage>
+
+<script>
+  const kind = document.querySelector<HTMLSelectElement>('[data-s-kind]');
+  const pkg = document.querySelector<HTMLSelectElement>('[data-s-package]');
+  const ns = document.querySelector<HTMLSelectElement>('[data-s-ns]');
+  const search = document.querySelector<HTMLInputElement>('[data-s-search]');
+  const count = document.querySelector<HTMLElement>('[data-s-count]');
+  const params = new URLSearchParams(location.search);
+  if (kind !== null) kind.value = params.get('kind') ?? '';
+  if (pkg !== null) pkg.value = params.get('package') ?? '';
+  if (ns !== null) ns.value = params.get('ns') ?? '';
+  if (search !== null) search.value = params.get('q') ?? '';
+  const apply = (): void => {
+    const words = (search?.value ?? '')
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w !== '');
+    let shown = 0;
+    for (const row of document.querySelectorAll<HTMLElement>('[data-s-row]')) {
+      const isShown =
+        (kind === null || kind.value === '' || row.dataset.kind === kind.value) &&
+        (pkg === null || pkg.value === '' || row.dataset.package === pkg.value) &&
+        (ns === null || ns.value === '' || row.dataset.ns === ns.value) &&
+        words.every((w) => (row.dataset.search ?? '').includes(w));
+      row.hidden = !isShown;
+      if (isShown) shown += 1;
+    }
+    if (count !== null) count.textContent = `${shown} object${shown === 1 ? '' : 's'}`;
+    const next = new URLSearchParams();
+    if (kind !== null && kind.value !== '') next.set('kind', kind.value);
+    if (pkg !== null && pkg.value !== '') next.set('package', pkg.value);
+    if (ns !== null && ns.value !== '') next.set('ns', ns.value);
+    if (search !== null && search.value !== '') next.set('q', search.value);
+    const query = next.toString();
+    history.replaceState(null, '', query === '' ? location.pathname : `?${query}`);
+  };
+  for (const el of [kind, pkg, ns]) el?.addEventListener('change', apply);
+  search?.addEventListener('input', apply);
+  apply();
+</script>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  tr[hidden] {
+    display: none;
+  }
+  .ly-sfilter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+    margin-block: 1rem;
+  }
+  .ly-sfilter label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-ssmall {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-sscroll {
+    overflow-x: auto;
+  }
+  .ly-stable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-stable td {
+    overflow-wrap: anywhere;
+  }
+</style>

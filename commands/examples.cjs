@@ -73,6 +73,7 @@ const PAGES = {
   stereotypes: { curated: 'stereotypes.curated.ts', sections: 'STEREOTYPES_SECTIONS', noun: 'stereotypes' },
   editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
   sql: { curated: 'sql.curated.ts', sections: 'SQL_SECTIONS', noun: 'SQL' },
+  'data-sources': { curated: 'data-sources.curated.ts', sections: 'DATA_SOURCES_SECTIONS', noun: 'data sources' },
   'dev-errors': { curated: 'devErrors.curated.ts', sections: 'DEV_ERRORS_SECTIONS', noun: 'developer errors' },
   'rules-driven': { curated: 'rules-driven.curated.ts', sections: 'RULES_DRIVEN_SECTIONS', noun: 'rule-driven' },
   testing: { curated: 'testing.curated.ts', sections: 'TESTING_SECTIONS', noun: 'testing' },

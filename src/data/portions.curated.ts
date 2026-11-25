@@ -112,7 +112,7 @@ out('brand.country.id = IT', italian.items.map((b) => b.frameNo));`,
     level: 'beginner',
     label: 'A pair: what is shown',
     summary:
-      'A pair is how a record is shown inside another: `{ id, name, icon?, color?, bgColor?, url? }`, the same keys for every entity, so a front end draws every relation, picker and suggestion the same way. `@InPair(key)` says which field fills a key (an `@I18n` field gives `name` in the caller’s language). Pairs are never stored: `views` fills every portion of a list with its pair at the read, nested levels too, with one read per target entity for the whole list, never one per record (no N+1). So a renamed brand shows its new name at once, in every record that stores it.',
+      'A pair is how a record is shown inside another: `{ id, name, icon?, color?, bgColor?, url? }`, the same keys for every entity, so a front end draws every relation, picker and suggestion the same way. `@InPair(key)` says which field fills a key (an `@I18n` field gives `name` in the caller’s language). Pairs are never stored: `views` fills every portion of a list with its pair at the read, nested levels too, with one read per target entity for the whole list, never one per record (no N+1). So a renamed brand shows its new name at once, in every record that stores it. A list that asks for `?fields=brand` gets the portion filled with its pair as usual; a path below it (`fields=brand.country.id`) sends the stored ids as they are, without pairs, since the cut portion has no id of its own to name.',
     examples: [
       {
         id: 'portions-pairs',
@@ -133,7 +133,12 @@ language = 'tr';
 out('shown in Turkish', (await bikes.viewOf(bike))['brand']);
 await brands.update('corvelli', { title: 'Corvelli Bici' });
 out('after the brand is renamed', ((await bikes.viewOf(bike))['brand'] as { name: string }).name);
-out('the pairs of a picker', await brands.pairs(['corvelli', 'nordvind']));`,
+out('the pairs of a picker', await brands.pairs(['corvelli', 'nordvind']));
+// ?fields=brand on a list: the record is cut to the portion, and the view still fills its pair
+const [cut] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand', 'list'))]);
+out('fields=brand', cut);
+const [deep] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand.country.id', 'list'))]);
+out('fields=brand.country.id', deep);`,
       },
     ],
     nest: 'A select of the name per relation, a DTO per shape, and a name copied into the record or read again per row.',
@@ -207,6 +212,53 @@ try {
       },
     ],
     nest: 'A relation that comes back `null` or `undefined`, and a front end that breaks on it.',
+  },
+  {
+    id: 'writers',
+    level: 'expert',
+    label: 'Who wrote: pairs without a portion',
+    summary:
+      "`createdBy` and `updatedBy` are relations too, to users and clients of other services, but they break the portion rule on purpose: a portion is kept current by a worker when its source changes, and these ids sit in every record of every entity, so they are stored as plain ids (`{ user, client, actor, kind, source }`) and named only when read. `views` turns `user`, `actor` and `client` into pairs: the users through `users.hook(...)` (the users service), the clients through `clients.hook(...)` (the OIDC service), one ask per hook for all the records of an answer, like the pairs of a portion. A pair the hook gave is kept 10 minutes in the process; an id it did not know is asked again next time. Without a hook a part is `{ id, name: id }`; an unknown id or a failing hook is `{ id, name: '?id' }`, the same mark as a source that is gone. Events and history keep the ids.",
+    examples: [
+      {
+        id: 'portions-writers',
+        title: 'Three bikes by three users, shown twice',
+        intro: 'The hook knows two of the users; the brand is a portion, the writer is not.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS.replace('Relation, Repo }', 'Relation, Repo, users }')}
+
+${MODEL}
+
+await MemoryEntityStore.create().attach().connect();
+let user = 'u-emma';
+entityContext.use({ user: () => user, language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
+${REPOS}
+for (const [id, by] of [['VX-1042', 'u-emma'], ['VX-1043', 'u-deniz'], ['NV-7', 'u-left']] as const) {
+  user = by;
+  await bikes.insert({ id, frameNo: id, brand: { id: id.startsWith('NV') ? 'nordvind' : 'corvelli' } });
+}
+
+const NAMES: Record<string, string> = { 'u-emma': 'Emma Lind', 'u-deniz': 'Deniz Kaya' };
+const asked: string[][] = [];
+users.hook({
+  pairs: async (ids) => {
+    asked.push([...ids]);
+    return ids.flatMap((id) => (NAMES[id] === undefined ? [] : [{ id, name: NAMES[id] }]));
+  },
+});
+const show = async () =>
+  (await bikes.views((await bikes.list()).items)).map((v) => ({
+    frameNo: v['frameNo'],
+    brand: (v['brand'] as { name: string }).name,
+    createdBy: (v['createdBy'] as { user: { name: string } }).user.name,
+  }));
+out('shown', await show());
+await show();
+out('what the hook was asked, in two answers', asked);`,
+      },
+    ],
+    nest: 'A `createdById` per table and a join to the users table, or a call to the users service per row; a user of another service has no table to join.',
   },
   {
     id: 'remote',
