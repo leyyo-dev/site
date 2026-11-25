@@ -74,3 +74,4 @@ src/data/mistakes.generated.json
 src/data/error-keys.generated.json
 src/data/from-nestjs.generated.json
 src/data/removed.json
+src/data/test-coverage.generated.json

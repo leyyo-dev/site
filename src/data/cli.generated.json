@@ -1,6 +1,6 @@
 {
-  "runner": "2.0.46",
-  "cli": "2.0.61",
+  "runner": "2.0.47",
+  "cli": "2.0.62",
   "outputs": {
     "cli-status": [
       {
@@ -568,7 +568,7 @@
     "gs-create": [
       {
         "label": "$ npm create @leyyo@latest my-api",
-        "code": "\n> npx\n> 'leyyo-create' my-api\n\nInitialized empty Git repository in ~/work/my-api/.git/\nINFO   leyyo.cli.Cli  created  dir=~/work/my-api files=20\nINFO   leyyo.cli.Cli  next  step=\"cd my-api\"\nINFO   leyyo.cli.Cli  next  step=\"npm install\"\nINFO   leyyo.cli.Cli  next  step=\"npm run dev\"\nINFO   leyyo.cli.Cli  next  step=\"curl http://localhost:3000/hello\""
+        "code": "npm warn exec The following package was not found and will be installed: @leyyo/create@2.0.31\n\n> npx\n> 'leyyo-create' my-api\n\nInitialized empty Git repository in ~/work/my-api/.git/\nINFO   leyyo.cli.Cli  created  dir=~/work/my-api files=20\nINFO   leyyo.cli.Cli  next  step=\"cd my-api\"\nINFO   leyyo.cli.Cli  next  step=\"npm install\"\nINFO   leyyo.cli.Cli  next  step=\"npm run dev\"\nINFO   leyyo.cli.Cli  next  step=\"curl http://localhost:3000/hello\""
       },
       {
         "label": "$ find my-api -type f -not -path \"*/.git/*\" | sort",
@@ -581,7 +581,7 @@
       },
       {
         "label": "my-api/src/hello.controller.ts",
-        "code": "import { Fqn } from '@leyyo/core';\nimport { Get } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { FQN } from './namespace.ts';\n\n/** Answers `GET /hello`, open to everyone (`@Public`). */\n@Controller()\n@Fqn(FQN.of('HelloController'))\nexport class HelloController {\n  /** A greeting. */\n  @Get('/hello')\n  @Public()\n  hello(): string {\n    return 'Hello from Leyyo!';\n  }\n}",
+        "code": "import { Fqn } from '@leyyo/core';\nimport { Get } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { FQN } from './namespace.ts';\n\n/** Answers `GET /hello`, open to everyone (`@Public`). */\n@Controller()\n@Fqn(FQN)\nexport class HelloController {\n  /** A greeting. */\n  @Get('/hello')\n  @Public()\n  hello(): string {\n    return 'Hello from Leyyo!';\n  }\n}",
         "isFile": true
       },
       {
@@ -593,7 +593,7 @@
     "gs-install": [
       {
         "label": "$ npm install --no-audit --no-fund --loglevel=error && npm ls --depth=0",
-        "code": "\nadded 197 packages in 7s\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.33\n+-- @leyyo/cli-eslint@2.0.38\n+-- @leyyo/cli-runner@2.0.46\n+-- @leyyo/common-http@2.0.52\n+-- @leyyo/core@2.0.88\n+-- @leyyo/security@2.0.15\n+-- @leyyo/server-node@2.0.5\n+-- @leyyo/server@2.0.28\n+-- @leyyo/test@2.0.21\n+-- @types/node@26.6.10\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.2"
+        "code": "\nadded 197 packages in 15s\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.34\n+-- @leyyo/cli-eslint@2.0.39\n+-- @leyyo/cli-runner@2.0.47\n+-- @leyyo/common-http@2.0.53\n+-- @leyyo/core@2.0.89\n+-- @leyyo/security@2.0.16\n+-- @leyyo/server-node@2.0.6\n+-- @leyyo/server@2.0.29\n+-- @leyyo/test@2.0.22\n+-- @types/node@24.19.4\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.2"
       }
     ],
     "gs-test": [

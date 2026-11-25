@@ -1622,6 +1622,33 @@
       ]
     },
     {
+      "name": "RawDeniedError",
+      "fqn": "leyyo.entity.RawDeniedError",
+      "package": "@leyyo/entity",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "Reading {{entity}} as stored needs the permission {{permission}}",
+      "params": [
+        "entity",
+        "permission"
+      ]
+    },
+    {
+      "name": "RecordActionDeniedError",
+      "fqn": "leyyo.entity.RecordActionDeniedError",
+      "package": "@leyyo/entity",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "{{entity}} {{id}} does not allow {{action}} now",
+      "params": [
+        "entity",
+        "id",
+        "action"
+      ]
+    },
+    {
       "name": "RecordBehindError",
       "fqn": "leyyo.entity.RecordBehindError",
       "package": "@leyyo/entity",
@@ -19874,7 +19901,8 @@
         "replace",
         "patch",
         "remove",
-        "clone"
+        "clone",
+        "raw"
       ]
     },
     {
@@ -22847,7 +22875,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 187,
+      "line": 189,
       "targets": [
         "field",
         "accessor"
@@ -22872,7 +22900,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 113,
+      "line": 134,
       "fields": [
         {
           "name": "stage",
@@ -22917,10 +22945,16 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 26,
+      "line": 46,
       "fields": [
         {
           "name": "name",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "source",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
           "isSecret": false
@@ -22996,7 +23030,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 304,
+      "line": 306,
       "targets": [
         "field"
       ]
@@ -23021,7 +23055,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 99,
+      "line": 120,
       "fields": [
         {
           "name": "command",
@@ -23090,7 +23124,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 267,
+      "line": 269,
       "targets": [
         "field",
         "accessor"
@@ -23271,7 +23305,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 37,
+      "line": 40,
       "targets": [
         "class"
       ]
@@ -23371,7 +23405,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/registry/builtins.ts",
-      "line": 211,
+      "line": 195,
       "targets": [
         "class"
       ]
@@ -23999,7 +24033,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 55,
+      "line": 76,
       "fields": [
         {
           "name": "system",
@@ -24191,7 +24225,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 339,
+      "line": 341,
       "targets": [
         "method"
       ],
@@ -24489,7 +24523,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 318,
+      "line": 320,
       "targets": [
         "field",
         "accessor"
@@ -24502,7 +24536,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 246,
+      "line": 248,
       "mode": "log"
     },
     {
@@ -24550,7 +24584,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/registry/builtins.ts",
-      "line": 174,
+      "line": 158,
       "targets": [
         "class"
       ]
@@ -24562,7 +24596,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/registry/builtins.ts",
-      "line": 145,
+      "line": 129,
       "targets": [
         "class"
       ]
@@ -25770,7 +25804,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 260,
+      "line": 268,
       "targets": [
         "class"
       ]
@@ -25886,7 +25920,8 @@
         "replace",
         "patch",
         "remove",
-        "clone"
+        "clone",
+        "raw"
       ]
     },
     {
@@ -26017,6 +26052,41 @@
       "values": [
         "historical",
         "current"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.RawDeniedError",
+      "kind": "error",
+      "name": "RawDeniedError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/raw-denied.error.ts",
+      "line": 8,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "Reading {{entity}} as stored needs the permission {{permission}}",
+      "params": [
+        "entity",
+        "permission"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.RecordActionDeniedError",
+      "kind": "error",
+      "name": "RecordActionDeniedError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/record-action-denied.error.ts",
+      "line": 8,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "{{entity}} {{id}} does not allow {{action}} now",
+      "params": [
+        "entity",
+        "id",
+        "action"
       ]
     },
     {
@@ -27010,7 +27080,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 122,
+      "line": 123,
       "targets": [
         "class"
       ]
@@ -27022,7 +27092,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 158,
+      "line": 159,
       "targets": [
         "method"
       ]
@@ -27116,7 +27186,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 29,
+      "line": 39,
       "fields": [
         {
           "name": "id",
@@ -27156,7 +27226,7 @@
         },
         {
           "name": "by",
-          "type": "(string | null)[]",
+          "type": "leyyo.history.HistoryWriter",
           "isOptional": false,
           "isSecret": false
         },
@@ -27214,7 +27284,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 54,
+      "line": 64,
       "parent": "PageQuery",
       "fields": [
         {
@@ -27267,6 +27337,47 @@
         {
           "name": "isProtected",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.history.HistoryWriter",
+      "kind": "dto",
+      "name": "HistoryWriterDto",
+      "package": "@leyyo/history-contracts",
+      "repo": "history-mono",
+      "source": "workspaces/contracts/src/history.api.ts",
+      "line": 29,
+      "fields": [
+        {
+          "name": "user",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "client",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "actor",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "kind",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -27371,7 +27482,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 125,
+      "line": 126,
       "targets": [
         "class"
       ]
@@ -27888,6 +27999,33 @@
         "url",
         "field",
         "issuer"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.PageQuery",
+      "kind": "dto",
+      "name": "PageQuery",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "source": "workspaces/http/src/list.ts",
+      "line": 110,
+      "fields": [
+        {
+          "name": "limit",
+          "type": "leyyo.core.Integer",
+          "initial": "PAGE_LIMITS.default",
+          "isOptional": false,
+          "isSecret": false,
+          "source": "query"
+        },
+        {
+          "name": "offset",
+          "type": "leyyo.core.Integer",
+          "initial": "0",
+          "isOptional": false,
+          "isSecret": false,
+          "source": "query"
+        }
       ]
     },
     {
@@ -35852,7 +35990,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 194,
+      "line": 195,
       "targets": [
         "method"
       ]
@@ -35864,7 +36002,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 190,
+      "line": 191,
       "targets": [
         "method"
       ]
@@ -35876,7 +36014,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 198,
+      "line": 199,
       "targets": [
         "method"
       ]
@@ -35888,7 +36026,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 169,
+      "line": 170,
       "targets": [
         "method"
       ]
@@ -35963,7 +36101,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 161,
+      "line": 162,
       "targets": [
         "class"
       ]

@@ -54,7 +54,7 @@ leyyo editor
     examples: [
       {
         id: 'editor-fqn',
-        title: 'Two FQNs that do not end with their class',
+        title: 'Two FQNs that do not end with their class (one typed by hand)',
         intro:
           'Checked through a real tsserver started on a project with the plugin in its tsconfig.',
         kind: 'code',
@@ -64,7 +64,7 @@ leyyo editor
         code: `import { ConflictError, ErrorDef } from '@leyyo/core';
 import { FQN } from '../namespace.ts';
 
-@ErrorDef({ message: 'Out of stock', fqn: FQN.of('OutOfStock') })
+@ErrorDef(FQN.of('OutOfStock'), { message: 'Out of stock' })
 export class OutOfStockError extends ConflictError {}
 
 @Fqn('velo.orders.Line')
@@ -201,7 +201,7 @@ export class BikeController extends BikeApi {
   where: [{ name: 'stock', op: 'gt', values: [0] }],
 });
 
-@ErrorDef({ fqn: FQN.of('OutOfStockError') })
+@ErrorDef(FQN)
 export class OutOfStockError extends ConflictError {}`,
       },
     ],

@@ -16,6 +16,7 @@ import { referenceTool as ref, type RefObject } from '../data/reference';
 import catalogs from '../data/catalogs.generated.json';
 import list from '../data/packages.generated.json';
 import tests from '../data/tests.generated.json';
+import coverage from '../data/test-coverage.generated.json';
 
 const line = lineTool.current;
 
@@ -143,6 +144,27 @@ const groups = list.repos.map((r) => ({
   name: r.repo,
   rows: r.packages.map((p) => ({ name: p.name, counts: COLUMNS.map((c) => c.count(p.name)) })),
 }));
+/** The coverage of a package's published version (site-32): `dist/leyyo.coverage.json`. */
+interface Coverage {
+  readonly version?: string;
+  readonly lines?: number;
+  readonly statements?: number;
+  readonly functions?: number;
+  readonly branches?: number;
+}
+const coverageOf = (pkg: string): Coverage | undefined =>
+  (coverage as Readonly<Record<string, Coverage>>)[pkg];
+const coverageTitle = (c: Coverage): string =>
+  [
+    c.version === undefined ? undefined : `version ${c.version}`,
+    `lines ${c.lines ?? '–'}%`,
+    `statements ${c.statements ?? '–'}%`,
+    `functions ${c.functions ?? '–'}%`,
+    `branches ${c.branches ?? '–'}%`,
+  ]
+    .filter((x) => x !== undefined)
+    .join(', ');
+const covered = Object.keys(coverage).length;
 const packages = groups.flatMap((g) => g.rows.map((r) => r.name));
 const totals = COLUMNS.map((_, index) =>
   groups.reduce((n, g) => n + g.rows.reduce((m, r) => m + (r.counts[index] ?? 0), 0), 0),
@@ -164,7 +186,9 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
     {totalOf('decorators')} decorators, {totalOf('validators')} validators, {totalOf('pipes')}{' '}
     pipes, {totalOf('configs')} config sections with {totalOf('env')} environment keys and{' '}
     {totalOf('keys')} developer error keys. A count links to their list. Enums have no column: the
-    platform defines literals instead. Whether a package is stable or experimental, its coverage and
+    platform defines literals instead. Coverage is the share of lines its tests run, as measured
+    when the version was published ({covered} of {packages.length} packages record it so far; the
+    hint has statements, functions and branches). Whether a package is stable or experimental and
     when it last ran against a real server or account come here once the packages record them.
   </p>
 
@@ -185,6 +209,7 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
           <thead>
             <tr>
               <th>Package</th>
+              <th title="lines its tests run, when the version was published">Coverage</th>
               {COLUMNS.map((c) => (
                 <th title={c.title}>{c.label}</th>
               ))}
@@ -196,6 +221,14 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
                 <td>
                   <Kind kind="package" name={r.name} href={ref.packageHref(r.name)} />
                 </td>
+                {(() => {
+                  const c = coverageOf(r.name);
+                  return c?.lines === undefined ? (
+                    <td class="ly-szero">–</td>
+                  ) : (
+                    <td title={coverageTitle(c)}>{c.lines}%</td>
+                  );
+                })()}
                 {COLUMNS.map((c, index) => {
                   const n = r.counts[index] ?? 0;
                   const href = n === 0 ? undefined : c.href(r.name);

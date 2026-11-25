@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.76",
+  "version": "0.1.77",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -55,6 +55,7 @@
     "standards:generate": "node commands/standards.cjs",
     "standards:check": "node commands/standards.cjs --check",
     "tests:generate": "node commands/tests.cjs",
+    "test-coverage:generate": "node commands/test-coverage.cjs",
     "tests:check": "node commands/tests.cjs --check",
     "error-keys:generate": "node commands/error-keys.cjs",
     "error-keys:check": "node commands/error-keys.cjs --check",

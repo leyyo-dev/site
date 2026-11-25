@@ -1,0 +1,57 @@
+'use strict';
+/**
+ * Writes `src/data/test-coverage.generated.json`, the coverage of every package that
+ * `/package-status/` shows (site-32), from `dist/leyyo.coverage.json` of each built package. The
+ * package writes that file when it is published, from the `json-summary` reporter of Vitest, next to
+ * `dist/leyyo.manifest.json`, so the numbers are those of the version that was published. A package
+ * without the file shows no coverage. Run by hand on a developer machine, like the catalogs.
+ *
+ *   node commands/test-coverage.cjs            writes the file
+ *   node commands/test-coverage.cjs --check    exits 1 when the file is out of date
+ *
+ * The file of a package: `{ "version": "2.0.88", "total": { "lines": { "pct": 93.1 }, "statements":
+ * { "pct": … }, "functions": { "pct": … }, "branches": { "pct": … } } }`; `total` is the `total`
+ * block of Vitest's `coverage-summary.json`, of which only the percentages are kept.
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { SITE, workspaces, writeOrCheck } = require('./catalog.cjs');
+
+const OUT = path.join(SITE, 'src', 'data', 'test-coverage.generated.json');
+const METRICS = ['lines', 'statements', 'functions', 'branches'];
+
+function main(isCheck) {
+  const out = {};
+  const problems = [];
+  for (const [pkg, folder] of [...workspaces()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const file = path.join(folder, 'dist', 'leyyo.coverage.json');
+    if (!fs.existsSync(file)) continue;
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      problems.push(`${pkg}: ${path.relative(SITE, file)} is not JSON (${e.message})`);
+      continue;
+    }
+    const total = data.total ?? {};
+    const pct = Object.fromEntries(
+      METRICS.filter((m) => typeof total[m]?.pct === 'number').map((m) => [m, Math.round(total[m].pct * 10) / 10]),
+    );
+    if (Object.keys(pct).length === 0) {
+      problems.push(`${pkg}: ${path.relative(SITE, file)} has no total percentages`);
+      continue;
+    }
+    out[pkg] = { ...(typeof data.version === 'string' ? { version: data.version } : {}), ...pct };
+  }
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p);
+    process.exitCode = 1;
+    return;
+  }
+  const text = `${JSON.stringify(out, null, 2)}\n`;
+  if (!writeOrCheck(OUT, text, isCheck, 'test-coverage:generate')) return;
+  console.log(`${isCheck ? 'up to date' : `wrote ${path.relative(SITE, OUT)}`}: ${Object.keys(out).length} packages with coverage`);
+}
+
+main(process.argv.includes('--check'));
