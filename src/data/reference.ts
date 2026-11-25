@@ -6,6 +6,7 @@
  * the guides link to them and the errors print their addresses.
  */
 import catalogs from './catalogs.generated.json';
+import removed from './removed.json';
 
 type Catalogs = typeof catalogs;
 type ConfigRow = Catalogs['configs'][number];
@@ -83,6 +84,16 @@ export interface RefEnvKey {
   readonly forkedFrom?: string;
 }
 
+/** Where an object, a key or a developer error key went (`src/data/removed.json`, site-28). */
+export interface Removal {
+  /** The package it was last in. */
+  readonly package?: string;
+  /** The version of that package without it. */
+  readonly removedIn: string;
+  /** The FQN of the object that took its place, when one did. */
+  readonly movedTo?: string;
+}
+
 /** A namespace: an FQN prefix. */
 export interface RefNamespace {
   readonly name: string;
@@ -104,6 +115,12 @@ export interface ReferenceTool {
   readonly namespaces: readonly RefNamespace[];
   /** Every environment key, sorted. */
   readonly envKeys: readonly RefEnvKey[];
+  /** The objects that are gone, as they were last, with where they went. */
+  readonly removedObjects: readonly { readonly object: RefObject; readonly removal: Removal }[];
+  /** The environment keys that are gone, as they were last, with where they went. */
+  readonly removedEnvKeys: readonly { readonly env: RefEnvKey; readonly removal: Removal }[];
+  /** What a page says of a removal, one sentence: "Removed in @leyyo/x 2.1.0; ...". */
+  removalText(removal: Removal): string;
   /** The object of an FQN. */
   findObject(fqn: string): RefObject | undefined;
   /** The namespace of a name. */
@@ -135,20 +152,37 @@ export interface ReferenceTool {
    * and package.
    */
   summaryOf(object: RefObject): string;
-  /** The page of an object as Markdown. */
-  objectMarkdown(object: RefObject): string;
+  /** The page of an object as Markdown; a removed one says where it went. */
+  objectMarkdown(object: RefObject, removal?: Removal): string;
   /** The page of a namespace as Markdown. */
   namespaceMarkdown(ns: RefNamespace): string;
-  /** The page of an environment key as Markdown. */
-  envMarkdown(env: RefEnvKey): string;
+  /** The page of an environment key as Markdown; a removed one says where it went. */
+  envMarkdown(env: RefEnvKey, removal?: Removal): string;
 }
 
 const SITE = 'https://leyyo.dev';
+
+/** A row of the ledger: the key, where it went and its last form. */
+interface RemovedRow<T> {
+  readonly key: string;
+  readonly package?: string;
+  readonly removedIn: string;
+  readonly movedTo?: string;
+  readonly last: T;
+}
+
+/** The last form of a removed environment key. */
+interface RemovedEnvLast {
+  readonly field: RefField;
+  readonly section: Omit<RefConfig, 'fields'>;
+}
 
 class ReferenceToolImpl implements ReferenceTool {
   readonly objects = (catalogs.objects as readonly RefObject[]).slice();
   readonly namespaces: readonly RefNamespace[];
   readonly envKeys: readonly RefEnvKey[];
+  readonly removedObjects: readonly { readonly object: RefObject; readonly removal: Removal }[];
+  readonly removedEnvKeys: readonly { readonly env: RefEnvKey; readonly removal: Removal }[];
   private readonly _objects = new Map(this.objects.map((o) => [o.fqn, o]));
   private readonly _namespaces: Map<string, RefNamespace>;
   private readonly _configs = new Map<string, RefConfig>();
@@ -164,6 +198,19 @@ class ReferenceToolImpl implements ReferenceTool {
     this.namespaces = [...this._namespaces.values()].sort((a, b) => a.name.localeCompare(b.name));
     this._envKeys = this._buildEnvKeys();
     this.envKeys = [...this._envKeys.values()].sort((a, b) => a.key.localeCompare(b.key));
+    this.removedObjects = (removed.objects as readonly RemovedRow<RefObject>[]).map((r) => ({
+      object: r.last,
+      removal: this._removalOf(r),
+    }));
+    this.removedEnvKeys = (removed.envKeys as readonly RemovedRow<RemovedEnvLast>[]).map((r) => ({
+      env: {
+        key: r.key,
+        field: r.last.field,
+        section: { ...r.last.section, fields: [] },
+        forks: [],
+      },
+      removal: this._removalOf(r),
+    }));
   }
 
   findObject(fqn: string): RefObject | undefined {
@@ -234,8 +281,19 @@ class ReferenceToolImpl implements ReferenceTool {
     return `A ${object.kind} of ${object.package}.`;
   }
 
-  objectMarkdown(object: RefObject): string {
+  removalText(removal: Removal): string {
+    const where =
+      removal.package === undefined
+        ? `Removed in ${removal.removedIn}`
+        : `Removed in ${removal.package} ${removal.removedIn}`;
+    return removal.movedTo === undefined
+      ? `${where}; services on older versions may still name it.`
+      : `${where}: moved to ${removal.movedTo}.`;
+  }
+
+  objectMarkdown(object: RefObject, removal?: Removal): string {
     const out: string[] = [`# ${object.fqn}`, ''];
+    if (removal !== undefined) out.push(`> ${this.removalText(removal)}`, '');
     out.push(
       `- Kind: ${object.kind}`,
       `- Name: \`${object.name}\``,
@@ -352,10 +410,11 @@ class ReferenceToolImpl implements ReferenceTool {
     return out.join('\n');
   }
 
-  envMarkdown(env: RefEnvKey): string {
+  envMarkdown(env: RefEnvKey, removal?: Removal): string {
     const f = env.field;
     const section = env.section;
     const out: string[] = [`# ${env.key}`, ''];
+    if (removal !== undefined) out.push(`> ${this.removalText(removal)}`, '');
     if (env.namedKey !== undefined) out.push(`Named instances: \`${env.namedKey}\``, '');
     out.push(
       `- Type: \`${f.type}\``,
@@ -386,6 +445,15 @@ class ReferenceToolImpl implements ReferenceTool {
     }
     out.push('', `Page: ${SITE}${this.envHref(env.key)}`, '');
     return out.join('\n');
+  }
+
+  /** The removal of a row of the ledger. */
+  private _removalOf(row: RemovedRow<unknown>): Removal {
+    return {
+      ...(row.package === undefined ? {} : { package: row.package }),
+      removedIn: row.removedIn,
+      ...(row.movedTo === undefined ? {} : { movedTo: row.movedTo }),
+    };
   }
 
   /** The default of a field, or whether it is required. */

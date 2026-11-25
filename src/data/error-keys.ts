@@ -4,6 +4,7 @@
  * `/e-<key>.md` and the list of every key. The address is the one the errors print (common-229).
  */
 import generated from './error-keys.generated.json';
+import removed from './removed.json';
 
 /** A test whose body names the key. */
 export interface ErrorKeyTest {
@@ -51,10 +52,25 @@ export interface MessagePart {
   readonly kind: 'text' | 'code' | 'value';
 }
 
+/** Where a removed key went. */
+export interface KeyRemoval {
+  /** The package it was last raised in. */
+  readonly package?: string;
+  /** The version of that package without it. */
+  readonly removedIn: string;
+}
+
 /** Reads the keys and writes what their pages show. */
 export interface ErrorKeyTool {
   /** Every key, sorted. */
   readonly keys: readonly ErrorKey[];
+  /**
+   * The keys that are gone, as they were last (`src/data/removed.json`, site-28): their pages stay,
+   * since services on older versions still print the address.
+   */
+  readonly removedKeys: readonly { readonly entry: ErrorKey; readonly removal: KeyRemoval }[];
+  /** What a page says of a removed key, one sentence. */
+  removalText(removal: KeyRemoval): string;
   /** The address of a key's page: `/e-leyyo.core.handler.untyped-output/`. */
   hrefOf(key: string): string;
   /** The keys whose tests include the test `id`. */
@@ -77,14 +93,27 @@ export interface ErrorKeyTool {
    * get `noindex, follow` and no place in the sitemap.
    */
   isIndexed(entry: ErrorKey): boolean;
-  /** The addresses of the pages that are not indexed (`/e-<key>/`), for the sitemap. */
+  /** The addresses of the pages that are not indexed (`/e-<key>/`, removed ones too), for the sitemap. */
   readonly unindexedHrefs: ReadonlySet<string>;
-  /** The page of a key as Markdown, for its twin. */
-  markdownOf(entry: ErrorKey): string;
+  /** The page of a key as Markdown, for its twin; a removed one says so first. */
+  markdownOf(entry: ErrorKey, removal?: KeyRemoval): string;
 }
 
 class ErrorKeyToolImpl implements ErrorKeyTool {
   readonly keys = generated.keys as readonly ErrorKey[];
+  readonly removedKeys = (
+    removed.errorKeys as readonly {
+      readonly package?: string;
+      readonly removedIn: string;
+      readonly last: ErrorKey;
+    }[]
+  ).map((r) => ({
+    entry: r.last,
+    removal: {
+      ...(r.package === undefined ? {} : { package: r.package }),
+      removedIn: r.removedIn,
+    },
+  }));
   private readonly _byTest = new Map<string, string[]>();
   private _unindexed: ReadonlySet<string> | undefined;
 
@@ -102,14 +131,22 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     return `/e-${key}/`;
   }
 
+  removalText(removal: KeyRemoval): string {
+    const where =
+      removal.package === undefined ? removal.removedIn : `${removal.package} ${removal.removedIn}`;
+    return `Removed in ${where}: no version from then on raises it; a service on an older version may still print it.`;
+  }
+
   isIndexed(entry: ErrorKey): boolean {
     return entry.message !== null && entry.hint !== null && entry.tests.length > 0;
   }
 
   get unindexedHrefs(): ReadonlySet<string> {
-    this._unindexed ??= new Set(
-      this.keys.filter((k) => !this.isIndexed(k)).map((k) => this.hrefOf(k.key)),
-    );
+    // A removed key's page stays for old versions only: out of the search engines too.
+    this._unindexed ??= new Set([
+      ...this.keys.filter((k) => !this.isIndexed(k)).map((k) => this.hrefOf(k.key)),
+      ...this.removedKeys.map((r) => this.hrefOf(r.entry.key)),
+    ]);
     return this._unindexed;
   }
 
@@ -153,7 +190,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     return key.split('.')[1] ?? key;
   }
 
-  markdownOf(entry: ErrorKey): string {
+  markdownOf(entry: ErrorKey, removal?: KeyRemoval): string {
     const md = (text: string): string =>
       this.partsOf(text)
         .map((p) =>
@@ -166,6 +203,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
       `A developer ${entry.kind} of ${entry.packages.join(', ') || 'leyyo'}: a mistake in the code or its setup${entry.kind === 'error' ? ', found when the application starts or the code runs; retrying never helps' : ' that still works; it is logged once at warn'}.`,
       '',
     ];
+    if (removal !== undefined) out.splice(2, 0, `> ${this.removalText(removal)}`, '');
     out.push('## What happened', '', md(entry.message ?? this.summaryOf(entry)), '');
     if (entry.hint !== null) out.push('## Why', '', md(entry.hint), '');
     if (entry.fix !== null) out.push('## How to fix it', '', md(entry.fix), '');

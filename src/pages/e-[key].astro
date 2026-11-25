@@ -5,18 +5,26 @@
  * sources raise it. Made from `src/data/error-keys.generated.json` (`npm run error-keys:generate`).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Code } from '@astrojs/starlight/components';
-import { errorKeyTool, type ErrorKey } from '../data/error-keys';
+import { Aside, Code } from '@astrojs/starlight/components';
+import { errorKeyTool, type ErrorKey, type KeyRemoval } from '../data/error-keys';
 
 export function getStaticPaths() {
-  return errorKeyTool.keys.map((entry) => ({ params: { key: entry.key }, props: { entry } }));
+  return [
+    ...errorKeyTool.keys.map((entry) => ({ params: { key: entry.key }, props: { entry } })),
+    // A removed key keeps its page (site-28): services on older versions still print it.
+    ...errorKeyTool.removedKeys.map(({ entry, removal }) => ({
+      params: { key: entry.key },
+      props: { entry, removal },
+    })),
+  ];
 }
 
 interface Props {
   readonly entry: ErrorKey;
+  readonly removal?: KeyRemoval;
 }
 
-const { entry } = Astro.props;
+const { entry, removal } = Astro.props;
 const parts = (text: string) => errorKeyTool.partsOf(text);
 const kindLabel = entry.kind === 'error' ? 'Developer error' : 'Developer warning';
 const firstTest = entry.tests[0];
@@ -37,12 +45,18 @@ const headings = [
   frontmatter={{
     title: entry.key,
     description: `${kindLabel}: ${errorKeyTool.summaryOf(entry)}`,
-    head: errorKeyTool.isIndexed(entry)
-      ? []
-      : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
+    head:
+      errorKeyTool.isIndexed(entry) && removal === undefined
+        ? []
+        : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
   }}
   headings={headings}
 >
+  {removal !== undefined && (
+    <Aside type="caution" title="Removed">
+      {errorKeyTool.removalText(removal)}
+    </Aside>
+  )}
   <p class="ly-kmeta">
     <span class={`ly-kkind ly-kkind-${entry.kind}`}>{kindLabel}</span>
     {entry.packages.map((p) => (

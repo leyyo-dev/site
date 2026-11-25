@@ -37,6 +37,7 @@ const {
   fail,
   writeOrCheck,
 } = require('./catalog.cjs');
+const removed = require('./removed.cjs');
 
 const GENERATED = path.join(SITE, 'src', 'data', 'catalogs.generated.json');
 
@@ -407,7 +408,46 @@ async function main(isCheck) {
     if (seenFqn.has(o.fqn)) problems.push(`${o.fqn}: two objects (${seenFqn.get(o.fqn)}, ${o.package})`);
     seenFqn.set(o.fqn, o.package);
   }
+  // What is gone since the last run stays on the site (site-28).
+  const before = fs.existsSync(GENERATED) ? JSON.parse(fs.readFileSync(GENERATED, 'utf8')) : {};
+  const ledger = removed.load();
+  const versions = removed.packageVersions();
+  const gone = removed.gonePackages(process.argv);
+  ledger.objects = removed.track({
+    list: ledger.objects,
+    before: before.objects ?? [],
+    now: out.objects,
+    keyOf: (o) => o.fqn,
+    packageOf: (o) => o.package,
+    // Moved: one object of the same kind and name under another FQN.
+    movedTo: (g, now) => {
+      const same = now.filter((o) => o.kind === g.kind && o.name === g.name);
+      return same.length === 1 ? same[0].fqn : undefined;
+    },
+    versions,
+    gone,
+    problems,
+  });
+  const envKeysOf = (configs) =>
+    (configs ?? []).flatMap((c) =>
+      c.fields.map((f) => ({
+        key: f.env,
+        field: f,
+        section: { name: c.name, ...(c.fqn === undefined ? {} : { fqn: c.fqn }), package: c.package, prefix: c.prefix },
+      })),
+    );
+  ledger.envKeys = removed.track({
+    list: ledger.envKeys,
+    before: envKeysOf(before.configs),
+    now: envKeysOf(out.configs),
+    keyOf: (e) => e.key,
+    packageOf: (e) => e.section.package,
+    versions,
+    gone,
+    problems,
+  });
   if (problems.length > 0) return fail(problems);
+  if (!removed.save(ledger, isCheck, problems)) return fail(problems);
   const text = `${JSON.stringify(out, null, 2)}\n`;
   if (!writeOrCheck(GENERATED, text, isCheck, 'catalogs:generate')) return;
   const keys = out.configs.reduce((n, c) => n + c.fields.length, 0);

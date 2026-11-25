@@ -7,18 +7,27 @@
  * list, not a guide: `noindex, follow` and no place in the sitemap.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { referenceTool as ref, type RefEnvKey } from '../data/reference';
+import { Aside } from '@astrojs/starlight/components';
+import { referenceTool as ref, type RefEnvKey, type Removal } from '../data/reference';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
-  return ref.envKeys.map((env) => ({ params: { key: env.key }, props: { env } }));
+  return [
+    ...ref.envKeys.map((env) => ({ params: { key: env.key }, props: { env } })),
+    // A removed key keeps its page (site-28): an older version still prints its address.
+    ...ref.removedEnvKeys.map(({ env, removal }) => ({
+      params: { key: env.key },
+      props: { env, removal },
+    })),
+  ];
 }
 
 interface Props {
   readonly env: RefEnvKey;
+  readonly removal?: Removal;
 }
 
-const { env } = Astro.props;
+const { env, removal } = Astro.props;
 const f = env.field;
 const section = env.section;
 const initial = f.initial?.replace(/\s+/g, ' ');
@@ -41,6 +50,11 @@ const headings = [
   }}
   headings={headings}
 >
+  {removal !== undefined && (
+    <Aside type="caution" title="Removed">
+      {ref.removalText(removal)}
+    </Aside>
+  )}
   <p class="ly-rmeta">
     <span class="ly-rkind">environment key</span>
     <a href={ref.packageHref(section.package)}>

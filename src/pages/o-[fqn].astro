@@ -6,18 +6,32 @@
  * a guide: `noindex, follow` and no place in the sitemap.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { referenceTool as ref, type RefField, type RefObject } from '../data/reference';
+import { Aside } from '@astrojs/starlight/components';
+import {
+  referenceTool as ref,
+  type RefField,
+  type RefObject,
+  type Removal,
+} from '../data/reference';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
-  return ref.objects.map((object) => ({ params: { fqn: object.fqn }, props: { object } }));
+  return [
+    ...ref.objects.map((object) => ({ params: { fqn: object.fqn }, props: { object } })),
+    // A removed object keeps its page (site-28): services on older versions still name it.
+    ...ref.removedObjects.map(({ object, removal }) => ({
+      params: { fqn: object.fqn },
+      props: { object, removal },
+    })),
+  ];
 }
 
 interface Props {
   readonly object: RefObject;
+  readonly removal?: Removal;
 }
 
-const { object } = Astro.props;
+const { object, removal } = Astro.props;
 const ns = ref.namespaceOf(object.fqn);
 const parentFqn = ref.parentFqnOf(object);
 const config = ref.findConfig(object.fqn);
@@ -61,6 +75,17 @@ const headings = [
   }}
   headings={headings}
 >
+  {removal !== undefined && (
+    <Aside type="caution" title="Removed">
+      {ref.removalText(removal)}
+      {removal.movedTo !== undefined && (
+        <>
+          {' '}
+          <a href={ref.objectHref(removal.movedTo)}>Its page</a>.
+        </>
+      )}
+    </Aside>
+  )}
   <p class="ly-rcrumb">
     {ref.chainOf(ns).map((n, i) => (
       <>

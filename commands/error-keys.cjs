@@ -22,6 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const removed = require('./removed.cjs');
 
 const SITE = path.resolve(__dirname, '..');
 const LEYYO = path.resolve(SITE, '..');
@@ -261,6 +262,25 @@ function main() {
     };
   });
   const text = `${JSON.stringify({ keys: entries })}\n`;
+  // A key gone since the last run keeps its page (site-28): services on older versions print it.
+  const problems = [];
+  const ledger = removed.load();
+  ledger.errorKeys = removed.track({
+    list: ledger.errorKeys,
+    before: fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).keys : [],
+    now: entries,
+    keyOf: (k) => k.key,
+    packageOf: (k) => k.packages[0],
+    versions: removed.packageVersions(),
+    gone: removed.gonePackages(process.argv),
+    problems,
+  });
+  if (problems.length === 0) removed.save(ledger, isCheck, problems);
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p);
+    process.exitCode = 1;
+    return;
+  }
   if (isCheck) {
     const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     if (old !== text) {

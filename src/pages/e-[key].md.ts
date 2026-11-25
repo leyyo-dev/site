@@ -3,12 +3,19 @@
  * as `/e-<key>/`, plain.
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { errorKeyTool, type ErrorKey } from '../data/error-keys';
+import { errorKeyTool, type ErrorKey, type KeyRemoval } from '../data/error-keys';
 
-export const getStaticPaths: GetStaticPaths = () =>
-  errorKeyTool.keys.map((entry) => ({ params: { key: entry.key }, props: { entry } }));
+export const getStaticPaths: GetStaticPaths = () => [
+  ...errorKeyTool.keys.map((entry) => ({ params: { key: entry.key }, props: { entry } })),
+  ...errorKeyTool.removedKeys.map(({ entry, removal }) => ({
+    params: { key: entry.key },
+    props: { entry, removal },
+  })),
+];
 
-export const GET: APIRoute = ({ props }) =>
-  new Response(errorKeyTool.markdownOf((props as { entry: ErrorKey }).entry), {
+export const GET: APIRoute = ({ props }) => {
+  const { entry, removal } = props as { entry: ErrorKey; removal?: KeyRemoval };
+  return new Response(errorKeyTool.markdownOf(entry, removal), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   });
+};
