@@ -112,8 +112,10 @@ await grpcServer.close();`,
           'A first run without numbers: the numbers module is written with the next free number of every field and value.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { GrpcApi, grpcContract, Rpc, rpcContract } from '@leyyo/grpc';
+
+const FQN = defineNamespace('velo.rental');
 
 // leyyo-define:literal
 const ITEMS = ['city', 'cargo', 'e-bike'] as const;
@@ -121,7 +123,7 @@ type BikeKind = (typeof ITEMS)[number];
 const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
 defineLiteral([...BikeKindItems], 'velo.rental.BikeKind');
 
-@Fqn('velo.rental.StopDto')
+@Fqn(FQN)
 class StopDto {
   @Field('leyyo.core.PlainText') stationId!: string;
   @Field('date') at!: Date;
@@ -541,12 +543,14 @@ chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContrac
           'The client catches the class it knows, with its params; the developer error stays in the server’s log.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, DeveloperError, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, DeveloperError, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
-@ErrorDef({ message: 'Bike {{bikeId}} is already rented', fqn: 'velo.rental.BikeRentedError' })
+const FQN = defineNamespace('velo.rental');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is already rented' })
 class BikeRentedError extends ConflictError {}
 
 class RentDto {
@@ -1526,10 +1530,12 @@ await grpcServer.close();`,
         intro: 'What a provider does with the failure of a call, without a network.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, MultipleError, NotFoundError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError } from '@leyyo/core';
 import { ERROR_DOMAIN, grpcStatus, JSON_KEYS } from '@leyyo/grpc';
 
-@ErrorDef({ message: 'Bike {{bikeId}} is already rented', fqn: 'velo.rental.BikeRentedError' })
+const FQN = defineNamespace('velo.rental');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is already rented' })
 class BikeRentedError extends ConflictError {}
 
 out('codes', [400, 401, 403, 404, 409, 412, 422, 429, 451, 499, 501, 503, 504, 500].map((status) => \`\${status} \${grpcStatus.nameOf(grpcStatus.codeOf(status))}\`));

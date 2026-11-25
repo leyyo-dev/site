@@ -246,13 +246,15 @@ await app.stop();`,
         intro: 'Each transport writes it before the handler runs; the handler only reads it.',
         kind: 'run',
         logs: false,
-        code: `import { callHandler, Fqn, RawOutput } from '@leyyo/core';
+        code: `import { callHandler, defineNamespace, Fqn, RawOutput } from '@leyyo/core';
 import { Get, Put } from '@leyyo/common-http';
 import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
 import { schedulerTesting } from '@leyyo/scheduler/testing';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Public } from '@leyyo/security';
 import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.fleet');
 
 @Controller({ path: '/bikes' })
 @Public()
@@ -270,7 +272,7 @@ class BikesController {
   }
 }
 
-@Fqn('velo.fleet.BatteryCheckScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '*/15 * * * *' })
 class BatteryCheckScheduler extends BaseScheduler<{ source?: string }> {
   override run(): Promise<{ source?: string }> {

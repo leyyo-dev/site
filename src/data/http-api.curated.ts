@@ -393,9 +393,11 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
           "GET fields [ 'bikeId: path', 'station: query' ]\nPATCH fields [ 'bikeId: path', 'station: body', 'note: body' ]",
         intro:
           'Code only: the records of the interfaces come from `leyyo gen`, which the examples of this page do not run. The comments say where each field is read from.',
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { Get, Patch } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
+
+const FQN = defineNamespace('velo.fleet');
 
 export interface BikeQuery {
   bikeId: string; // GET /bikes/:bikeId -> the path
@@ -406,7 +408,7 @@ export interface BikeChange extends BikeQuery {
   note: string; // PATCH -> the body; bikeId still the path, station the body
 }
 
-@Fqn('velo.fleet.BikeController')
+@Fqn(FQN)
 @Controller('bikes')
 export class BikeController {
   @Get(':bikeId') get(input: BikeQuery) { return input; }
@@ -415,6 +417,7 @@ export class BikeController {
 
 // In a package: the same answer the server and the remote client use.
 import { inputShapes, routesOf } from '@leyyo/common-http';
+
 for (const route of routesOf(BikeController)) {
   const shape = inputShapes.of(route);
   console.log(route.method, shape.kind, shape.sources.map((s) => \`\${s.field}: \${s.source}\`));
@@ -535,13 +538,15 @@ await app.stop();`,
         intro: 'The same error from three routes; the time and the correlation id are left out.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, ErrorFilter, HttpServerHost, problemJsonFilter, type HttpErrorFilter } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-@ErrorDef({ fqn: 'velo.shop.RentalLockedError', message: 'Rental {{rentalId}} is locked' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Rental {{rentalId}} is locked' })
 class RentalLockedError extends ConflictError {}
 
 const lockedAs423: HttpErrorFilter = ({ error, standard }) =>

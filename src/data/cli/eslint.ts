@@ -6,7 +6,7 @@ export const COMMAND: CliCommand = {
   category: 'health',
   order: 167,
   summary:
-    'The ESLint plugin of the Leyyo rules: file names per stereotype, the config folder, topics, the keys of developer errors, FQNs by hand and the size of classes, the same in the editor, in leyyo doctor and in CI.',
+    'The ESLint plugin of the Leyyo rules: file names per stereotype, the config folder, topics, the keys of developer errors, FQNs from the namespace and the size of classes, the same in the editor, in leyyo doctor and in CI.',
   usage: ['npm install --save-dev @leyyo/cli-eslint', 'npx eslint .', 'leyyo doctor'],
   details: [
     'The rules a code review keeps repeating, checked as the code is written. The plugin recognizes classes by the roles the manifest uses (`@leyyo/cli-manifest/roles`), so a service is a service whatever its file is called, and its naming checks are the same functions `leyyo doctor` reports through: one source, three places (the editor, `npx eslint` in CI, `leyyo doctor`). `leyyo new` writes it into a new project’s `eslint.config.ts`; a limit is changed after `leyyo.configs.recommended`, in that file.',
@@ -50,6 +50,21 @@ export const COMMAND: CliCommand = {
           '`leyyo/prefer-fqn-of`',
           '`warn`',
           'an FQN of the package’s own prefix typed by hand where `FQN.of(...)` of `src/namespace.ts` fits (`@Fqn`, `@Config`, `@Entity`, `defineLiteral`, `token`, `fqn:` ...)',
+        ],
+        [
+          '`leyyo/fqn-short-form`',
+          '`warn`',
+          "`FQN.of('OrderService')` on the class `OrderService` in `@Fqn`, `@ErrorDef`, `@Config`, `@Settings` is `FQN`: the decorator adds the class name; fixed by `--fix`",
+        ],
+        [
+          '`leyyo/error-def-fqn`',
+          '`warn`',
+          'the FQN of `@ErrorDef` goes first: `@ErrorDef({ fqn, message })` becomes `@ErrorDef(FQN, { message })`; fixed by `--fix`',
+        ],
+        [
+          '`leyyo/namespace-private`',
+          '`error`',
+          'no module exports `FQN` or `src/namespace.ts` to other packages; another package reads an FQN with `getFqn(cls)`; no fix',
         ],
         ['`leyyo/max-methods`', '`warn`, 10', 'the public methods of a service (`@Injectable`)'],
         [

@@ -22,8 +22,8 @@
  * error and the absolute paths of the work folder (`~/work`).
  *
  * After the command pages come the steps of the getting-started page (`getting-started.ts`), and
- * after them the tutorial (`tutorial-rentals.ts`), which goes on in the project the getting-started
- * steps made (`my-api`).
+ * after them the tutorials (`TUTORIALS`), each going on in the project the steps before it made
+ * (`my-api`).
  */
 
 const childProcess = require('node:child_process');
@@ -33,6 +33,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const SITE = path.resolve(__dirname, '..');
+/** The tutorials of the site, run after the getting-started steps in this order (`src/data/`). */
+const TUTORIALS = ['tutorial-rentals.ts', 'tutorial-events.ts'];
 const DATA = path.join(SITE, 'src', 'data', 'cli');
 const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
 
@@ -177,9 +179,12 @@ async function main() {
   }
   // The steps of the getting-started page, after the command pages, in the same work folder.
   const guide = (await import(pathToFileURL(path.join(SITE, 'src', 'data', 'getting-started.ts')).href)).GUIDE_EXAMPLES;
-  const tutorial = (await import(pathToFileURL(path.join(SITE, 'src', 'data', 'tutorial-rentals.ts')).href))
-    .TUTORIAL_EXAMPLES;
-  for (const e of [...guide, ...tutorial]) {
+  // The tutorials, in order: each goes on in the project the one before it left.
+  const tutorials = [];
+  for (const name of TUTORIALS) {
+    tutorials.push(...(await import(pathToFileURL(path.join(SITE, 'src', 'data', name)).href)).TUTORIAL_EXAMPLES);
+  }
+  for (const e of [...guide, ...tutorials]) {
     if (ids.has(e.id)) throw new Error(`${e.id}: two examples with this id`);
     ids.add(e.id);
     outputs[e.id] = runExample(e, work, problems);

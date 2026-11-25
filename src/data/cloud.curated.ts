@@ -28,11 +28,13 @@ export const CLOUD_SECTIONS: readonly PiiSink[] = [
           'A queue driver’s config extends the AWS fields; the keys of the environment fill them under its prefix.',
         kind: 'run',
         logs: false,
-        code: `import { Config, Field, config } from '@leyyo/core';
+        code: `import { Config, defineNamespace, Field, config } from '@leyyo/core';
 import { awsCredentials } from '@leyyo/cloud-aws';
 import { testKit } from '@leyyo/test';
 
-@Config('velo.jobs.QueueAwsConfig', { prefix: 'QUEUE_AWS', onDemand: true })
+const FQN = defineNamespace('velo.jobs');
+
+@Config(FQN, { prefix: 'QUEUE_AWS', onDemand: true })
 class QueueAwsConfig extends awsCredentials.fieldsOf(Object) {
   @Field('leyyo.core.PlainText | undefined') endpoint: string | undefined;
 }

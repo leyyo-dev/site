@@ -466,11 +466,13 @@ try {
         intro: 'The address is read when it is asked for, as a client does at its creation.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
 import { RemoteService, remoteServices } from '@leyyo/util-remote';
 
+const FQN = defineNamespace('velo.stock');
+
 let reads = 0;
-@Fqn('velo.stock.StockService')
+@Fqn(FQN)
 @RemoteService({
   baseUrl: () => {
     reads++;

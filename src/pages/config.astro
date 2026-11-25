@@ -27,8 +27,8 @@ const keyCount = catalogs.configs.reduce((n, c) => n + c.fields.length, 0);
 /** The decorators of a config section. */
 const DECORATORS = [
   {
-    name: '@Config(fqn, { prefix, path, keyCase, onDemand, validate })',
-    does: 'a section: `<PREFIX>_<FIELD>` keys, a path for files and servers, read only when first used',
+    name: '@Config(FQN, { prefix, path, keyCase, onDemand, validate })',
+    does: 'a section named in the namespace (the class name added; `FQN.of(name)` for another): `<PREFIX>_<FIELD>` keys, a path for files and servers, read only when first used',
   },
   { name: '@Field(type)', does: 'the type of a key, cast and checked like a DTO field' },
   { name: '@Alias(key)', does: 'another key the field is read from (`PGDATABASE`)' },

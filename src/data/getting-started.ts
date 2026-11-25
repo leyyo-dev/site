@@ -42,7 +42,7 @@ export interface Greeting {
 
 /** Answers \`GET /hello\` and \`POST /greetings\`, open to everyone (\`@Public\`). */
 @Controller()
-@Fqn(FQN.of('HelloController'))
+@Fqn(FQN)
 export class HelloController {
   /** A greeting. */
   @Get('/hello')

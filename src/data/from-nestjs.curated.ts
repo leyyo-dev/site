@@ -405,13 +405,15 @@ await app.stop();`,
           'The class names the error on the wire; a mistake inside answers without its details.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, Field, Input, Output } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, Output } from '@leyyo/core';
 import { Body, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-@ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is taken until {{until}}' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken until {{until}}' })
 class BikeTakenError extends ConflictError {}
 
 class Booking {
@@ -464,10 +466,12 @@ export class RentalsService {
         intro: 'The same class read from two environments.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, envSource, Field } from '@leyyo/core';
+        code: `import { Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 
-@Config('velo.shop.Rentals', { prefix: 'RENTALS' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';

@@ -146,15 +146,17 @@ out('the reads that reached the server', reads);`,
         intro: 'The application has no text files; every text below comes from the server.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, errorTexts } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 import { textResolver, type TextDoc } from '@leyyo/i18n';
 import { textClient } from '@leyyo/i18n-client';
 import { textReaderOf } from '@leyyo/i18n-client/testing';
 
+const FQN = defineNamespace('velo.rentals');
+
 ${SERVER}
 
-@ErrorDef({ message: 'Bike {{bikeId}} cannot be rented', fqn: 'velo.rentals.BikeLockedError' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} cannot be rented' })
 class BikeLockedError extends ConflictError {}
 
 textClient.configure({ mode: 'server', reader });
@@ -476,7 +478,7 @@ out('what reached the server, and the changes heard', reads);`,
           '`BrokerMemory` stands for Kafka or RabbitMQ; the notifier is what a text server calls on a change. The live source reloads the error texts by itself.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, errorTexts, hub } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts, hub } from '@leyyo/core';
 import { brokerHubTopics } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { texts } from '@leyyo/common-i18n';
@@ -485,9 +487,11 @@ import { textClient, textHub } from '@leyyo/i18n-client';
 import { textReaderOf } from '@leyyo/i18n-client/testing';
 import { brokerTextNotifier } from '@leyyo/i18n-broker/server';
 
+const FQN = defineNamespace('velo.rentals');
+
 ${SERVER}
 
-@ErrorDef({ message: 'Bike {{bikeId}} cannot be rented', fqn: 'velo.rentals.BikeLockedError' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} cannot be rented' })
 class BikeLockedError extends ConflictError {}
 
 out('topics', [textTopics.catalog('velo.rentals.Bike#properties'), textTopics.resource('velo.catalog.Bike'), textTopics.bundle('velo.rentals.web-ui'), textTopics.putResource]);

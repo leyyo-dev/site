@@ -2550,7 +2550,7 @@ export interface Page<T> {
 }
 
 @Controller()
-@Fqn(FQN.of('OrderController'))
+@Fqn(FQN)
 export class OrderController {
   @Get('/orders')
   list(): Promise<Page<OrderDto>> { ... }

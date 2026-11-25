@@ -63,11 +63,13 @@ out('the answer', { status: answer.status, body: answer.body });`,
         intro: 'The shop knows `BikeTakenError`, as the rentals service shares its types.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, provider } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, provider } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 import { FakeHttpClientProvider } from '@leyyo/http/testing';
 
-@ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
 // The fake attached in the first example; an application attaches one provider.

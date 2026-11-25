@@ -60,7 +60,7 @@ const ADA_3H = '{"bikeId":"b-17","rider":"ada@velo.example","hours":3}';
 
 const NAMESPACE = `import { defineNamespace } from '@leyyo/core';
 
-/** Names the classes of this application: \`FQN.of('X')\` is \`velo.rentals.X\`. */
+/** The namespace of this application: \`@Fqn(FQN)\` on a class names it \`velo.rentals.<Class>\`. */
 export const FQN = defineNamespace('velo.rentals');
 `;
 
@@ -94,7 +94,7 @@ import type { Bike } from './rentals.dto.ts';
 
 /** The bikes of the fleet, in memory for now. */
 @Injectable()
-@Fqn(FQN.of('BikeService'))
+@Fqn(FQN)
 export class BikeService {
   private readonly bikes = new Map<string, Bike>();
 
@@ -115,7 +115,7 @@ import type { Rental } from './rentals.dto.ts';
 
 /** The rentals, in memory for now. */
 @Injectable()
-@Fqn(FQN.of('RentalService'))
+@Fqn(FQN)
 export class RentalService {
   private readonly rentals: Rental[] = [];
 
@@ -141,7 +141,7 @@ import type { Bike } from './rentals.dto.ts';
 
 /** The fleet: \`POST /bikes\`. */
 @Controller({ path: '/bikes' })
-@Fqn(FQN.of('BikesController'))
+@Fqn(FQN)
 @Public()
 export class BikesController {
   @Inject(BikeService) accessor bikes!: BikeService;
@@ -165,7 +165,7 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** Rents bikes: \`POST /rentals\`. */
 @Controller({ path: '/rentals' })
-@Fqn(FQN.of('RentalsController'))
+@Fqn(FQN)
 @Public()
 export class RentalsController {
   @Inject(BikeService) accessor bikes!: BikeService;
@@ -201,10 +201,7 @@ const BIKE_TAKEN_ERROR = `import { ConflictError, ErrorDef } from '@leyyo/core';
 import { FQN } from '../namespace.ts';
 
 /** A bike that is out on a rental already; params \`{ bikeId, rentalId }\`. */
-@ErrorDef({
-  message: 'Bike {{bikeId}} is out on rental {{rentalId}}',
-  fqn: FQN.of('BikeTakenError'),
-})
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is out on rental {{rentalId}}' })
 export class BikeTakenError extends ConflictError {
   constructor(bikeId: string, rentalId: number) {
     super({ bikeId, rentalId });
@@ -246,7 +243,7 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** Rents bikes: \`POST /rentals\`. */
 @Controller({ path: '/rentals' })
-@Fqn(FQN.of('RentalsController'))
+@Fqn(FQN)
 @Public()
 export class RentalsController {
   @Inject(BikeService) accessor bikes!: BikeService;
@@ -280,7 +277,7 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** Rents bikes: \`POST /rentals\`. */
 @Controller({ path: '/rentals' })
-@Fqn(FQN.of('RentalsController'))
+@Fqn(FQN)
 @Public()
 export class RentalsController {
   @Inject(BikeService) accessor bikes!: BikeService;
@@ -324,7 +321,7 @@ import type { Bike } from './rentals.dto.ts';
 
 /** The bikes of the fleet, in the table \`bikes\`. */
 @Injectable()
-@Fqn(FQN.of('BikeService'))
+@Fqn(FQN)
 export class BikeService {
   @InjectSql() accessor db!: SqlBase;
 
@@ -363,7 +360,7 @@ const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';
 
 /** The rentals, in the table \`rentals\`. */
 @Injectable()
-@Fqn(FQN.of('RentalService'))
+@Fqn(FQN)
 export class RentalService {
   @InjectSql() accessor db!: SqlBase;
 
@@ -395,7 +392,7 @@ import type { Bike } from './rentals.dto.ts';
 
 /** The fleet: \`POST /bikes\`, \`GET /bikes?limit=&offset=\`. */
 @Controller({ path: '/bikes' })
-@Fqn(FQN.of('BikesController'))
+@Fqn(FQN)
 @Public()
 export class BikesController {
   @Inject(BikeService) accessor bikes!: BikeService;
@@ -506,7 +503,7 @@ export interface BikeRef {
 
 /** The HTTP API of the rentals, for the server and its clients alike: \`/rentals\`. */
 @HttpApi('/rentals')
-@Fqn(FQN.of('RentalsApi'))
+@Fqn(FQN)
 export class RentalsApi {
   /** Rents a bike of the fleet, unless it is out already. */
   @Post()
@@ -537,7 +534,7 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** Serves \`RentalsApi\`: the route, its input, output and errors come from the contract. */
 @Controller()
-@Fqn(FQN.of('RentalsController'))
+@Fqn(FQN)
 @Public()
 export class RentalsController extends RentalsApi {
   @Inject(BikeService) accessor bikes!: BikeService;

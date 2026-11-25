@@ -16,21 +16,24 @@ export const ERRORS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'An error class of your own',
     summary:
-      'Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef` gives it its FQN and its message, with `{{param}}` places filled from its params. The same error of another entity is the same class with another param. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through (the time and the id are left out below); the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.',
+      "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. The FQN comes first: the namespace of the package (`FQN` of `src/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The same error of another entity is the same class with another param. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through (the time and the id are left out below); the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
     examples: [
       {
         id: 'errors-define',
         title: 'A bike someone else already rented',
-        intro: 'The handler throws; the transport answers.',
+        intro:
+          'The handler throws; the transport answers. `FQN` is defined in the script here; in a package it comes from `src/namespace.ts`.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-@ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is rented until {{until}}' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is rented until {{until}}' })
 class BikeTakenError extends ConflictError {
   constructor(bikeId: string, until: string) {
     super({ bikeId, until });
@@ -68,14 +71,16 @@ await app.stop();`,
         intro: '`MapErrorTextSource` stands for the files; `de` has no text of this error.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, errorTexts, MapErrorTextSource } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts, MapErrorTextSource } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-@ErrorDef({ fqn: 'velo.shop.DockFullError', message: 'Dock {{dockId}} has no free place' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Dock {{dockId}} has no free place' })
 class DockFullError extends ConflictError {}
 
 errorTexts.use(
@@ -113,9 +118,11 @@ await app.stop();`,
           'A job that mails a refused return reads the text itself; the second template uses a param the error does not have.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, formatErrorText, localizeError, MapErrorTextSource } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, formatErrorText, localizeError, MapErrorTextSource } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.shop.ReturnRefusedError', message: 'Return of {{bikes}} refused at {{dock}}' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Return of {{bikes}} refused at {{dock}}' })
 class ReturnRefusedError extends ConflictError {}
 
 const texts = new MapErrorTextSource({
@@ -227,9 +234,11 @@ await app.stop();`,
         intro: 'The JSON stands for the answer the HTTP client got.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, errorServices, PaymentRequiredError, reviveError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorServices, PaymentRequiredError, reviveError } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.shop.SeatTakenError', message: 'Seat {{seat}} of tour {{tourId}} is taken' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' })
 class SeatTakenError extends ConflictError {}
 
 const known = reviveError({
@@ -272,9 +281,11 @@ out('a class it does not know', {
           'Three imports: the same failure twice, two kinds of client failure, and one that hit the database.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, MultipleError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.shop.FrameTakenError', message: 'Frame {{frame}} is in use' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Frame {{frame}} is in use' })
 class FrameTakenError extends ConflictError {}
 
 const summary = (error: MultipleError) => {
@@ -304,16 +315,18 @@ out('one row hit the database', summary(MultipleError.of([new FrameTakenError({ 
         intro: 'The group of the class, of a subclass, and of one error that says another.',
         kind: 'run',
         logs: false,
-        code: `import { BUILTIN_ERROR_GROUPS, ConflictError, defineErrorGroup, ErrorDef, InvalidValueError, isErrorGroup, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+        code: `import { BUILTIN_ERROR_GROUPS, ConflictError, defineErrorGroup, defineNamespace, ErrorDef, InvalidValueError, isErrorGroup, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 out('built in', BUILTIN_ERROR_GROUPS);
 out('billing before', isErrorGroup('billing'));
 defineErrorGroup('billing');
 out('billing after', isErrorGroup('billing'));
 
-@ErrorDef({ fqn: 'velo.shop.InvoiceLockedError', message: 'Invoice {{no}} is locked', group: 'billing' })
+@ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' })
 class InvoiceLockedError extends ConflictError {}
-@ErrorDef({ fqn: 'velo.shop.CreditNoteLockedError', message: 'Credit note {{no}} is locked' })
+@ErrorDef(FQN, { message: 'Credit note {{no}} is locked' })
 class CreditNoteLockedError extends InvoiceLockedError {}
 
 out('groups', {
@@ -346,7 +359,7 @@ out('InvalidValueError', { message: invalid.message, group: invalid.group, answe
           'One error class; the body `toErrorResult` makes, then what each transport answers with it. Times and correlation ids are left out.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, toErrorResult } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, toErrorResult } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -354,7 +367,9 @@ import { graphqlErrors } from '@leyyo/graphql';
 import { grpcStatus } from '@leyyo/grpc';
 import { testKit } from '@leyyo/test';
 
-@ErrorDef({ fqn: 'velo.rentals.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+const FQN = defineNamespace('velo.rentals');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
 @Controller({ path: '/bikes' })
@@ -412,11 +427,13 @@ await app.stop();`,
         title: 'Two 503s: one hidden, one shown',
         intro: 'The answers a caller gets; the token given as `$sensitive` is in neither.',
         kind: 'run',
-        code: `import { ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+        code: `import { defineNamespace, ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.payments.BankDownError', message: 'The bank {{bank}} did not answer' })
+const FQN = defineNamespace('velo.payments');
+
+@ErrorDef(FQN, { message: 'The bank {{bank}} did not answer' })
 class BankDownError extends ServiceUnavailableError {}
-@ErrorDef({ fqn: 'velo.payments.PaymentsPausedError', message: 'Payments are paused until {{until}}', isShown: true })
+@ErrorDef(FQN, { message: 'Payments are paused until {{until}}', isShown: true })
 class PaymentsPausedError extends ServiceUnavailableError {}
 
 for (const error of [new BankDownError({ bank: 'ziraat', $sensitive: { token: 'tk_live_91' } }), new PaymentsPausedError({ until: '03:00' })]) {
@@ -434,9 +451,11 @@ for (const error of [new BankDownError({ bank: 'ziraat', $sensitive: { token: 't
           'The params of an answer pass the masking of a log line: a token is masked by its key at once; an e-mail and a phone number once the application names their keys (`LOG_PII_KEYS`, `logger.addPiiKeys`), or the field is `@Pii`.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, logger, toErrorResult } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, logger, toErrorResult } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.accounts.EmailTakenError', message: 'The address is taken' })
+const FQN = defineNamespace('velo.accounts');
+
+@ErrorDef(FQN, { message: 'The address is taken' })
 class EmailTakenError extends ConflictError {}
 
 const paramsOf = () => {
@@ -463,9 +482,11 @@ out('after the application names its keys', paramsOf());`,
         title: 'Logged, then logged again by a caller',
         intro: 'The same error twice: the full line, then the short one.',
         kind: 'run',
-        code: `import { ConflictError, ERROR_LOGGED, ErrorDef, logger } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, logger } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.rentals.RentalOverdueError', message: 'Rental {{rentalId}} is {{hours}} hours overdue' })
+const FQN = defineNamespace('velo.rentals');
+
+@ErrorDef(FQN, { message: 'Rental {{rentalId}} is {{hours}} hours overdue' })
 class RentalOverdueError extends ConflictError {}
 
 const log = logger.named('velo.rentals.Returns');
@@ -507,9 +528,11 @@ await lifecycle.start();`,
         intro: 'It hears an error that is caught and handled, and one wrapped from a library.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, ServiceUnavailableError, setErrorWatcher } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, ServiceUnavailableError, setErrorWatcher } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.rentals.DockFullError', message: 'Dock {{dock}} is full' })
+const FQN = defineNamespace('velo.rentals');
+
+@ErrorDef(FQN, { message: 'Dock {{dock}} is full' })
 class DockFullError extends ConflictError {}
 
 const heard = new Map<string, number>();
@@ -542,12 +565,14 @@ out('heard', Object.fromEntries(heard));`,
           'A status a client got, and an error whose class this service knows and one it does not.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, checkRevivable, HTTP_ERROR_CLASSES, httpErrorRegistry, reviveError } from '@leyyo/core';
+        code: `import { checkRevivable, ConflictError, defineNamespace, ErrorDef, HTTP_ERROR_CLASSES, httpErrorRegistry, reviveError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.rentals');
 
 out('statuses', Object.fromEntries([404, 409, 418, 422, 429, 503].map((s) => [s, httpErrorRegistry.find(s)?.name ?? 'none'])));
 out('HTTP_ERROR_CLASSES', { classes: HTTP_ERROR_CLASSES.size, '4xx': [...HTTP_ERROR_CLASSES.keys()].filter((s) => s < 500).length, '5xx': [...HTTP_ERROR_CLASSES.keys()].filter((s) => s >= 500).join(' ') });
 
-@ErrorDef({ fqn: 'velo.rentals.HelmetMissingError', message: 'Bike {{bikeId}} has no helmet' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} has no helmet' })
 class HelmetMissingError extends ConflictError {}
 out('checkRevivable', checkRevivable(new HelmetMissingError({ bikeId: 'b-17' })));
 
@@ -575,9 +600,11 @@ out('revived', {
           'An error built by `createError` (the `out` in its constructor never runs), then the network check on what the driver threw, the fields moved to `sensitive`, and `from` on an error that is of the class already.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, createError, ErrorDef, ServiceUnavailableError, networkErrors } from '@leyyo/core';
+        code: `import { BaseError, createError, defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } from '@leyyo/core';
 
-@ErrorDef({ fqn: 'velo.fleet.FleetDownError', message: 'The fleet service of {{region}} did not answer' })
+const FQN = defineNamespace('velo.fleet');
+
+@ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' })
 class FleetDownError extends ServiceUnavailableError {
   constructor(region: string) {
     super({ region });

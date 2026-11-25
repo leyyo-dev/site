@@ -666,6 +666,78 @@ await all.list({ where: [{ name: 'name', op: 'starts', values: ['A'] }] });`,
     nest: 'A tenant filter, an ownership check and column encryption written per repository; a query that forgets one leaks.',
   },
   {
+    id: 'internal-fields',
+    level: 'guru',
+    label: 'Fields another package keeps: `setInternal`, `listInternal`, `queryFilters.without`',
+    summary:
+      'A package can keep a field of its own on the records of every entity, one that starts with `_` and that no caller sets or sees: the record ACL `_auth` of a security package, with the lineage of a record and its tokens. `repo.setInternal(id, name, value, { revision })` writes it (`undefined` removes it) and leaves everything else as it is; the revision moves on and the write leaves `{entity}.record-updated` like every write. With `revision` it writes only on the revision the package read, else `RevisionConflictError`, so a check and its write are one step. `repo.listInternal(where, window)` lists the live records by conditions on paths inside such a field (`_auth.lineage includes [parent]`), with `eq`, `in`, `includes`, `intersects`, `not-intersects`, `empty-array`, `null` and `undefined`, the isolation and the query filter of `list`, and its paging; a path outside an internal field, an own one (`_revision`, `_schema`, `_trashId`) or another operator is the developer error `leyyo.entity.invalid-internal-filter`. `list` refuses every `_` path, so a caller’s filter never reaches these fields. Both take the query filter of the call, but the package that keeps the field must sometimes see what the caller may not: a deny given on a folder passes to the records under it that the caller cannot read. `queryFilters.without(reason, work)` runs the reads and writes of `work` past the query filter, as the bulk jobs of the workers do: the isolation still applies, the use is logged (`info`, with the reason; a nested call logs once), and the filter is back when `work` ends. It is for such a package only, never around a caller’s request.',
+    examples: [
+      {
+        id: 'entity-internal-fields',
+        title: 'A deny passed from a folder to its subtree',
+        intro:
+          'The caller may read only its own folders; the ACL writes `_auth` on all of them, also the one the caller cannot see.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, Field } from '@leyyo/core';
+import { Entity, entityContext, Filterable, queryFilters, Repo, RevisionConflictError } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+@Entity('velo.docs.Folder', { isolation: ['tenant'] })
+class Folder {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable() name!: string;
+  @Field('leyyo.core.PlainText') owner!: string;
+}
+class FolderRepo extends Repo<Folder> {
+  constructor() {
+    super(Folder, { collection: 'folders', ids: 'given' });
+  }
+}
+
+${SETUP}
+const folders = new FolderRepo();
+await folders.insert({ id: 'fleet', name: 'Fleet', owner: 'u-emma' });
+await folders.insert({ id: 'repairs', name: 'Repairs', owner: 'u-can' });
+await folders.insert({ id: 'invoices', name: 'Invoices', owner: 'u-emma' });
+for (const id of ['repairs', 'invoices']) await folders.setInternal(id, '_auth', { lineage: ['fleet'], denyTokens: [] });
+
+// The record rules of the caller, as a security package sets them: only its own folders.
+queryFilters.use(() => [{ path: 'owner', op: 'eq', values: ['u-emma'] }]);
+const underFleet = [{ path: '_auth.lineage', op: 'includes', values: ['fleet'] }] as const;
+const namesOf = (page: { items: Folder[] }) => page.items.map((f) => f.name);
+
+out('under Fleet, with the filter of the caller', namesOf(await folders.listInternal(underFleet)));
+const passed = await queryFilters.without('pass the deny of Fleet to its subtree', async () => {
+  const page = await folders.listInternal(underFleet);
+  for (const f of page.items) {
+    const auth = f['_auth'] as { lineage: string[]; denyTokens: string[] };
+    await folders.setInternal(f.id, '_auth', { ...auth, denyTokens: ['t-guest'] }, { revision: f['_revision'] as number });
+  }
+  return namesOf(page);
+});
+out('under Fleet, inside without', passed);
+out('denied for t-guest, read again inside without', await queryFilters.without('check', async () =>
+  namesOf(await folders.listInternal([{ path: '_auth.denyTokens', op: 'intersects', values: ['t-guest'] }])),
+));
+out('the filter is back', namesOf(await folders.listInternal(underFleet)));
+
+const invoices = await folders.find('invoices');
+try {
+  await folders.setInternal('invoices', '_auth', undefined, { revision: (invoices!['_revision'] as number) - 1 });
+} catch (e) {
+  out('a write on a revision read earlier', (e as Error) instanceof RevisionConflictError);
+}
+try {
+  await folders.listInternal([{ path: 'owner', op: 'eq', values: ['u-can'] }]);
+} catch (e) {
+  out('a filter on a field callers set', (e as DeveloperError).code);
+}`,
+      },
+    ],
+    nest: 'A raw query beside the repository that skips its own tenant and ownership checks, written per table; nothing logs that it ran.',
+  },
+  {
     id: 'actions',
     level: 'expert',
     label: '`_actions`: what a caller may do with each record',

@@ -27,22 +27,24 @@ export const API_DOCS_SECTIONS: readonly PiiSink[] = [
         intro: 'The paths and one operation as the document writes them.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
-@Fqn('velo.rentals.Rental')
+const FQN = defineNamespace('velo.rentals');
+
+@Fqn(FQN.of('Rental'))
 class RentalDto {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') bike!: string;
   @Field('leyyo.core.Integer') minutes!: number;
 }
-@Fqn('velo.rentals.RentalId')
+@Fqn(FQN.of('RentalId'))
 class RentalIdDto {
   @Path() @Field('leyyo.core.PlainText') rentalId!: string;
 }
-@Fqn('velo.rentals.NewRental')
+@Fqn(FQN.of('NewRental'))
 class NewRentalDto {
   @Field('leyyo.core.PlainText') bike!: string;
 }
@@ -86,11 +88,13 @@ out('schemas', Object.keys(doc.components.schemas));`,
         intro: 'The channel, the two operations and the message.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Input } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Input } from '@leyyo/core';
 import { Listener, OnEvent, Producer, Publish, published, type ProduceOptions } from '@leyyo/broker';
 import { AsyncApiProvider } from '@leyyo/doc-asyncapi';
 
-@Fqn('velo.rentals.RentalStarted')
+const FQN = defineNamespace('velo.rentals');
+
+@Fqn(FQN.of('RentalStarted'))
 class RentalStartedDto {
   @Field('leyyo.core.PlainText') rentalId!: string;
   @Field('leyyo.core.PlainText') bike!: string;
@@ -136,13 +140,15 @@ out('the message', { name: message.name, headers: Object.keys(message.headers?.p
         intro: 'A test application with the in-memory HTTP server and `API_DOC_IS_SERVED` on.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Output } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { OpenApiHost, OpenApiProvider } from '@leyyo/doc-openapi';
 import { testKit } from '@leyyo/test';
 
-@Fqn('velo.rentals.Health')
+const FQN = defineNamespace('velo.rentals');
+
+@Fqn(FQN.of('Health'))
 class HealthDto {
   @Field('leyyo.core.PlainText') status!: string;
 }
@@ -180,20 +186,22 @@ await app.stop();`,
         intro: 'Summary, tag, description, example and deprecation in the document.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { Deprecated, Description, Example, Summary, Tag } from '@leyyo/doc';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
-@Fqn('velo.fleet.Bike')
+const FQN = defineNamespace('velo.fleet');
+
+@Fqn(FQN.of('Bike'))
 @Description('A bike of the fleet')
 class BikeDto {
   @Example('b-17') @Field('leyyo.core.PlainText') id!: string;
   @Description('Where it was last locked') @Example('Kadıköy pier') @Field('leyyo.core.PlainText') station!: string;
   @Deprecated('use station') @Field('leyyo.core.PlainText | undefined') dock?: string;
 }
-@Fqn('velo.fleet.BikeId')
+@Fqn(FQN.of('BikeId'))
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
 }
@@ -231,11 +239,13 @@ out('the schema of BikeDto', doc.components.schemas['velo.fleet.Bike']);`,
           'A sign-up DTO; every keyword below comes from a rule on a field, none is written for the document.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Pii, Secret } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Pii, Secret } from '@leyyo/core';
 import { Max, MaxWords, Min, MinLength } from '@leyyo/rule-validator';
 import { schemaOf } from '@leyyo/doc';
 
-@Fqn('velo.accounts.SignUp')
+const FQN = defineNamespace('velo.accounts');
+
+@Fqn(FQN.of('SignUp'))
 class SignUpDto {
   @Pii() @Field('leyyo.core.Email') email!: string;
   @MinLength(2) @Field('leyyo.core.PlainText') name!: string;
@@ -263,23 +273,25 @@ out('schemaOf(SignUpDto)', schemaOf(SignUpDto));`,
         intro: 'Two routes answer `HttpList<RentalDto>`, a third one `SliceDto<RentalDto>`.',
         kind: 'run',
         logs: false,
-        code: `import { Dto, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { defineNamespace, Dto, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, HttpList, PageQuery } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
-@Fqn('velo.rentals.RentalRow')
+const FQN = defineNamespace('velo.rentals');
+
+@Fqn(FQN.of('RentalRow'))
 class RentalRowDto {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.Integer') minutes!: number;
 }
-@Fqn('velo.rentals.Slice')
+@Fqn(FQN.of('Slice'))
 @Dto({ params: ['T'] })
 class SliceDto<T> {
   @Field('T[]') items!: T[];
   @Field('leyyo.core.PlainText | undefined') next?: string;
 }
-@Fqn('velo.rentals.RentalPage')
+@Fqn(FQN.of('RentalPage'))
 class RentalPageQuery extends PageQuery {}
 
 @HttpApi('/rentals')
@@ -326,11 +338,13 @@ out(sliceName, schemas[sliceName]);`,
         intro: 'A DTO with an e-mail, a bounded number and an example.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { Max, Min } from '@leyyo/rule-validator';
 import { Example, sampleOf } from '@leyyo/doc';
 
-@Fqn('velo.rentals.Booking')
+const FQN = defineNamespace('velo.rentals');
+
+@Fqn(FQN.of('Booking'))
 class BookingDto {
   @Field('leyyo.core.Email') email!: string;
   @Min(1) @Max(12) @Field('leyyo.core.Integer') hours!: number;
@@ -360,24 +374,26 @@ out('a random one keeps the limits', { hoursInRange: random.hours >= 1 && random
         intro: 'The answers of one route.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, Field, Fqn, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Fqn, Input, NotFoundError, Output } from '@leyyo/core';
 import { contract, HttpApi, Path, Post, Throws } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
-@ErrorDef({ fqn: 'velo.rentals.BikeTakenError', message: 'Bike {{bike}} is taken' })
+const FQN = defineNamespace('velo.rentals');
+
+@ErrorDef(FQN, { message: 'Bike {{bike}} is taken' })
 class BikeTakenError extends ConflictError {}
-@ErrorDef({ fqn: 'velo.rentals.RentalClosedError', message: 'Rental {{rentalId}} is closed' })
+@ErrorDef(FQN, { message: 'Rental {{rentalId}} is closed' })
 class RentalClosedError extends ConflictError {}
-@ErrorDef({ fqn: 'velo.rentals.RentalMissingError', message: 'No rental {{rentalId}}' })
+@ErrorDef(FQN, { message: 'No rental {{rentalId}}' })
 class RentalMissingError extends NotFoundError {}
 
-@Fqn('velo.rentals.ExtendRental')
+@Fqn(FQN.of('ExtendRental'))
 class ExtendRentalDto {
   @Path() @Field('leyyo.core.PlainText') rentalId!: string;
   @Field('leyyo.core.Integer') hours!: number;
 }
-@Fqn('velo.rentals.RentalTime')
+@Fqn(FQN.of('RentalTime'))
 class RentalTimeDto {
   @Field('leyyo.core.Integer') hours!: number;
 }

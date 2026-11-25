@@ -30,9 +30,11 @@ export const SCHEDULER_SECTIONS: readonly PiiSink[] = [
           'Each bike is a step of the progress; the record keeps the result and where the run was.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { schedulerTesting } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.fleet');
 
 const bikes = [
   { frameNo: 'VX-1042', batteryPercent: 81 },
@@ -40,7 +42,7 @@ const bikes = [
   { frameNo: 'VX-1044', batteryPercent: 64 },
 ];
 
-@Fqn('velo.fleet.BatteryCheckScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '*/15 * * * *', description: 'Flags the bikes with a low battery' })
 class BatteryCheckScheduler extends BaseScheduler<{ checked: number; low: string[] }> {
   override async run(ctx: SchedulerContext): Promise<{ checked: number; low: string[] }> {
@@ -76,12 +78,14 @@ out('the record', { ...shown, runId: typeof runId, isCorrelationIdTheRunId: corr
           'The manual provider of the tests stands for croner: `tick` makes a job due as the library would, here twice for one time.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SchedulerHost } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 import { testKit } from '@leyyo/test';
 
-@Fqn('velo.fleet.RebalanceScheduler')
+const FQN = defineNamespace('velo.fleet');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 */2 * * *', timezone: 'Europe/Istanbul', description: 'Moves bikes between the stations' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   override run(): Promise<{ moved: number }> {
@@ -145,9 +149,11 @@ export class StationPingScheduler extends BaseScheduler { ... }`,
           'The same work three ways: errors collected, the first error ending the run, an error thrown out of `run`.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, Fqn, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { BadRequestError, defineNamespace, Fqn, ServiceUnavailableError } from '@leyyo/core';
 import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { schedulerTesting } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.billing');
 
 const rentals = ['R-1', 'R-2', 'R-3'];
 const charge = (rental: string): void => {
@@ -167,7 +173,7 @@ const invoice = (ctx: SchedulerContext): { sent: number } => {
   return { sent };
 };
 
-@Fqn('velo.billing.InvoiceScheduler')
+@Fqn(FQN)
 @Scheduler({ onError: 'continue' })
 class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
@@ -175,7 +181,7 @@ class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
   }
 }
 
-@Fqn('velo.billing.StrictInvoiceScheduler')
+@Fqn(FQN)
 @Scheduler() // onError: 'stop'
 class StrictInvoiceScheduler extends BaseScheduler<{ sent: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
@@ -183,7 +189,7 @@ class StrictInvoiceScheduler extends BaseScheduler<{ sent: number }> {
   }
 }
 
-@Fqn('velo.billing.PayoutScheduler')
+@Fqn(FQN)
 @Scheduler({ onError: 'continue' })
 class PayoutScheduler extends BaseScheduler {
   override async run(): Promise<{ paid: number }> {
@@ -212,11 +218,13 @@ for (const job of [InvoiceScheduler, StrictInvoiceScheduler, PayoutScheduler]) {
         intro: 'Each tick is one evening of the pattern; the outcome is the record of that time.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 
-@Fqn('velo.reports.DailyReportScheduler')
+const FQN = defineNamespace('velo.reports');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 21 * * *', timezone: 'UTC' })
 class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   override run(): Promise<{ stations: number }> {
@@ -278,15 +286,17 @@ await scheduler.drain();`,
           'SQLite in memory here; in production the same line takes a PostgreSQL connection the pods share.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 
+const FQN = defineNamespace('velo.fleet');
+
 let finish: () => void = () => undefined;
 
-@Fqn('velo.fleet.RebalanceScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '*/2 * * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   override async run(): Promise<{ moved: number }> {
@@ -355,8 +365,11 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
           'Both jobs wait for their signal; the reason it carries is the error that ended them.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, DryRunRefusedError, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
+
+const REPORTS = defineNamespace('velo.reports');
+const FLEET = defineNamespace('velo.fleet');
 
 const reasons: string[] = []; // what ctx.signal was aborted with
 const untilAborted = (ctx: SchedulerContext): Promise<{ done: boolean }> =>
@@ -367,7 +380,7 @@ const untilAborted = (ctx: SchedulerContext): Promise<{ done: boolean }> =>
     });
   });
 
-@Fqn('velo.reports.ExportScheduler')
+@Fqn(REPORTS)
 @Scheduler({ timeoutMs: 50 })
 class ExportScheduler extends BaseScheduler<{ done: boolean }> {
   override run(ctx: SchedulerContext): Promise<{ done: boolean }> {
@@ -375,7 +388,7 @@ class ExportScheduler extends BaseScheduler<{ done: boolean }> {
   }
 }
 
-@Fqn('velo.fleet.RecountScheduler')
+@Fqn(FLEET)
 @Scheduler()
 class RecountScheduler extends BaseScheduler<{ done: boolean }> {
   override run(ctx: SchedulerContext): Promise<{ done: boolean }> {
@@ -418,14 +431,16 @@ clearInterval(alive);`,
         intro: 'The first run fails at the third rental; the next one starts after the second.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn, ServiceUnavailableError } from '@leyyo/core';
 import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { schedulerTesting } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.billing');
 
 const rentals = ['R-1', 'R-2', 'R-3', 'R-4'];
 let isMailDown = true;
 
-@Fqn('velo.billing.InvoiceMailScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', canResume: true })
 class InvoiceMailScheduler extends BaseScheduler<{ resumedAfter: string | null; sent: string[] }> {
   override async run(ctx: SchedulerContext): Promise<{ resumedAfter: string | null; sent: string[] }> {
@@ -456,13 +471,15 @@ out('after a finished run', third.result);`,
           'The store has the run of 23 November; the provider finds 24 November as the latest time missed since.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 
-@Fqn('velo.billing.SettlementScheduler')
+const FQN = defineNamespace('velo.billing');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', timezone: 'UTC', misfirePolicy: 'run-once' })
 class SettlementScheduler extends BaseScheduler<{ day: string }> {
   override async run(ctx: SchedulerContext): Promise<{ day: string }> {
@@ -511,9 +528,11 @@ await scheduler.drain();`,
           'A transport of the test stands for the HTTP or broker transport; the service is `rentals`.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, Fqn, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
+        code: `import { BadRequestError, defineNamespace, Fqn, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SCHEDULER_COMMAND_CHANNELS, type SchedulerContext } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.fleet');
 
 /** Keeps the handler of every channel the scheduler consumes; deliver() writes as the panel would. */
 class PanelTransport implements HookTransport {
@@ -533,7 +552,7 @@ class PanelTransport implements HookTransport {
   }
 }
 
-@Fqn('velo.fleet.RebalanceScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '0 */2 * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number; station: string }, { station?: string }> {
   override async run(ctx: SchedulerContext<{ station?: string }>): Promise<{ moved: number; station: string }> {
@@ -568,14 +587,16 @@ await scheduler.drain();`,
         intro: 'The in-memory server of the test kit stands for the real one.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { HttpServerHost } from '@leyyo/server';
 import { BaseScheduler, Scheduler, SchedulerHost } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
 import { testKit } from '@leyyo/test';
 
-@Fqn('velo.reports.DailyReportScheduler')
+const FQN = defineNamespace('velo.reports');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 21 * * *', description: 'The report of the stations' })
 class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   override run(): Promise<{ stations: number }> {
@@ -656,11 +677,13 @@ class RentalsSchedulerRemote extends SchedulerApi {}`,
         intro: 'A hook object and a transport side by side, from the start to the drain.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, Fqn, type HookTransport } from '@leyyo/core';
+        code: `import { BadRequestError, defineNamespace, Fqn, type HookTransport } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 
-@Fqn('velo.reports.DailyReportScheduler')
+const FQN = defineNamespace('velo.reports');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 21 * * *', description: 'The report of the stations' })
 class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   override run(): Promise<{ stations: number }> {
@@ -712,11 +735,13 @@ out('the transport', [...new Set(channels)]);`,
           'The task runs as Kubernetes would start it, twice for one time; a schedule with seconds is refused.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Fqn, provider } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, Fqn, provider } from '@leyyo/core';
 import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
 import { K8sCronJobProvider, RunFailedError, runJobTask } from '@leyyo/scheduler-k8s';
 
-@Fqn('velo.billing.SettlementScheduler')
+const FQN = defineNamespace('velo.billing');
+
+@Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', timezone: 'Europe/Istanbul' })
 class SettlementScheduler extends BaseScheduler<{ settled: number }> {
   override run(): Promise<{ settled: number }> {
@@ -724,7 +749,7 @@ class SettlementScheduler extends BaseScheduler<{ settled: number }> {
   }
 }
 
-@Fqn('velo.billing.ExportScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '@daily' })
 class ExportScheduler extends BaseScheduler {
   override run(): Promise<{ exported: number }> {
@@ -797,11 +822,13 @@ spec:
         intro: 'The recorder of the core’s test tool stands for `@leyyo/app-infra`.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, Fqn } from '@leyyo/core';
+        code: `import { BadRequestError, defineNamespace, Fqn } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { BaseScheduler, cronCall, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
-@Fqn('velo.billing.InvoiceScheduler')
+const FQN = defineNamespace('velo.billing');
+
+@Fqn(FQN)
 @Scheduler({ onError: 'continue' })
 class InvoiceScheduler extends BaseScheduler<{ sent: number; job: string; attempt: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number; job: string; attempt: number }> {
@@ -840,8 +867,10 @@ out('the drain budget, ms', scheduler.drainBudgetMs);`,
           'It takes descriptors only, and the platform calls `fire` with the planned time; here the test calls it.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Fqn, provider, type ProviderFactory } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, Fqn, provider, type ProviderFactory } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SchedulerProvider, SchedulerSetup, type SchedulerProviderJob, type SchedulerSetupOptions } from '@leyyo/scheduler';
+
+const FQN = defineNamespace('velo.reports');
 
 class PlatformTimerProvider extends SchedulerProvider<undefined> {
   readonly native = undefined;
@@ -874,7 +903,7 @@ class PlatformTimerProvider extends SchedulerProvider<undefined> {
   }
 }
 
-@Fqn('velo.reports.HourlyUsageScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '@hourly' })
 class HourlyUsageScheduler extends BaseScheduler<{ rides: number }> {
   override run(): Promise<{ rides: number }> {
@@ -921,9 +950,11 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
         intro: 'The store wraps the memory store; the plug kind is a pool of Velo’s own.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, memorySchedulerStore, plugs, Scheduler, scheduler, storedControlCodec, type ClaimOutcome, type PlugKind, type SchedulerStore } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.fleet');
 
 const outcomes: ClaimOutcome[] = [];
 const memory = memorySchedulerStore();
@@ -944,7 +975,7 @@ const counting: SchedulerStore = {
   purge: (before) => memory.purge(before),
 };
 
-@Fqn('velo.fleet.RebalanceScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '*/2 * * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   override run(): Promise<{ moved: number }> {
@@ -1016,9 +1047,11 @@ schedulerStoreSuite(1, async () => {
         intro: 'The chat client is a stand-in; the extension turns its messages into commands.',
         kind: 'run',
         logs: false,
-        code: `import { Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, type SchedulerExtension } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+
+const FQN = defineNamespace('velo.reports');
 
 /** A stand-in of the chat client: listen() gives every message to the handler until stopped. */
 const chat = {
@@ -1046,7 +1079,7 @@ class ChatCommands implements SchedulerExtension {
   }
 }
 
-@Fqn('velo.reports.DailyReportScheduler')
+@Fqn(FQN)
 @Scheduler({ pattern: '0 21 * * *' })
 class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   override run(): Promise<{ stations: number }> {

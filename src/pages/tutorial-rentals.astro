@@ -62,7 +62,9 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     Every class, type and error of the service gets a lasting name, its FQN. The application named
     them after its package so far (<code>myapi.Greeting</code>); Velo names them after the service,
     <code>velo.rentals</code>. Give the prefix in <code>src/namespace.ts</code>; a prefix given
-    there always wins over the one derived from the package name:
+    there always wins over the one derived from the package name. The namespace stays in this file;
+    a class takes it with <code>@Fqn(FQN)</code>, which adds the class name, so no FQN is typed by
+    hand:
   </p>
   <Code code={file('tr-namespace', 'src/namespace.ts')} lang="ts" title="src/namespace.ts" />
   <p>

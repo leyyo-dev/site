@@ -111,14 +111,16 @@ out('an error with its params', texts.find('velo.fleet.error', 'BikeLockedError'
         kind: 'run',
         logs: false,
         code: `${FS}
-import { ConflictError, ErrorDef, callLanguage, errorTexts, packageGuard, runInScope } from '@leyyo/core';
+import { callLanguage, ConflictError, defineNamespace, ErrorDef, errorTexts, packageGuard, runInScope } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
+
+const FQN = defineNamespace('velo.locks');
 
 ${PACKAGE}
 
 packageWith('@velo/locks-texts', { tr: { 'velo.locks.error': { BikeHeldError: '{{bikeId}} başka bir kiralamada' } } });
 
-@ErrorDef({ fqn: 'velo.locks.BikeHeldError', message: 'Bike {{bikeId}} is in another rental' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is in another rental' })
 class BikeHeldError extends ConflictError {}
 
 const answers: Record<string, string> = {};

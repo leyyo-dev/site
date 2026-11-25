@@ -1,0 +1,417 @@
+---
+/**
+ * The tutorial "Events and jobs": the rental service of the first tutorial publishes an event when
+ * a bike is rented, a listener writes its receipt, a nightly job checks the receipts and a job
+ * queue mails them. Every output is real: the steps of `src/data/tutorial-events.ts` run with the
+ * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project the
+ * rental tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import Kind from '../components/Kind.astro';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-events.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string =>
+  `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}\n${run(id, index)}`;
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+/** What `src/main.ts` attaches in production instead of the memory drivers (not run here). */
+const PRODUCTION = `import { AUTH_SCHEME } from '@leyyo/core';
+import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
+import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
+import { CronerProvider } from '@leyyo/scheduler-croner';
+import { httpSchedulerApi } from '@leyyo/scheduler-http';
+import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
+
+BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_BROKERS, BROKER_KAFKA_RETRIES, ...
+QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
+CronerProvider.create()
+  .scheduler({
+    store: sqlSchedulerStore('main'), // one run per time across the pods, and a lasting history
+    extensions: [httpSchedulerApi({ authorize: (call, ctx) => ctx.find(AUTH_SCHEME) === 'jwt' })],
+  })
+  .attach();`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Events and jobs',
+    description:
+      'The rental service of Velo publishes an event when a bike is rented: a listener writes the receipt, with retries and dead letters, a nightly job checks the receipts, a job queue mails them, and tests cover all three.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'event', text: 'An event and its listener' },
+    { depth: 2, slug: 'retry', text: 'When the listener fails' },
+    { depth: 2, slug: 'job', text: 'A nightly job' },
+    { depth: 2, slug: 'queue', text: 'A job queue for the mails' },
+    { depth: 2, slug: 'tests', text: 'Tests' },
+    { depth: 2, slug: 'production', text: 'What changes in production' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-rentals/">A rental service</a> ends: Velo's
+    rental API in <code>my-api</code>, with its bikes and rentals in SQLite, its tests and its
+    contract. Renting a bike should now set more in motion than one row: a receipt for the rider, a
+    check every night that no receipt is missing, and the receipt sent by mail. None of that belongs
+    in the request that rents the bike. The request publishes what happened, and the rest of the
+    service reacts in its own time.
+  </p>
+  <p>
+    The broker and the job queue run in memory here, with the drivers the test kit uses, so you need
+    no server to follow; the last section says what production attaches instead. Every command was
+    run as it is shown, with the published packages (<code>@leyyo/cli</code> {generated.cli}); run{' '}
+    <code>npm run dev</code> in a second terminal while you follow, and send the curls from the
+    first.
+  </p>
+
+  <h2 id="event">An event and its listener</h2>
+  <p>
+    When a bike is rented, the service publishes <Kind kind="event" name="rentals.bike-rented" /> on
+    a broker. Topics are named <code>&lt;domain&gt;.&lt;event-name&gt;</code>, in kebab-case and in
+    the past tense, since an event says what happened. A <em>producer</em> publishes it, a{' '}
+    <em>listener</em> handles it, and the generator writes both:
+  </p>
+  <Code code={install('te-broker-generate')} lang="bash" />
+  <Code code={shell('te-broker-generate', 0)} lang="bash" />
+  <Code code={shell('te-broker-generate', 1)} lang="bash" />
+  <p>
+    The event carries a type of its own, a plain interface with rules, like the DTOs of the rental
+    tutorial. The rental is in the database already when the event goes out, so its id and price
+    travel with it:
+  </p>
+  <Code
+    code={file('te-events', 'src/bike-rented.dto.ts')}
+    lang="ts"
+    title="src/bike-rented.dto.ts"
+  />
+  <p>
+    The producer's method only declares the topic, the version of its data and the data's type;{' '}
+    <code>@Producer</code> replaces its body with the publish:
+  </p>
+  <Code
+    code={file('te-events', 'src/rental.producer.ts')}
+    lang="ts"
+    title="src/rental.producer.ts"
+  />
+  <p>
+    The controller publishes after the rental is saved, keyed by the bike, so the events of one bike
+    keep their order:
+  </p>
+  <Code
+    code={file('te-events', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>
+    The receipts get a table of their own, from a second migration, a service and a list route like
+    the fleet's:
+  </p>
+  <Code
+    code={file('te-events', 'V002__receipts.sql')}
+    lang="sql"
+    title="src/assets/migrations/sqlite/main/V002__receipts.sql"
+  />
+  <Code code={file('te-events', 'src/receipts.dto.ts')} lang="ts" title="src/receipts.dto.ts" />
+  <Code
+    code={file('te-events', 'src/receipt.service.ts')}
+    lang="ts"
+    title="src/receipt.service.ts"
+  />
+  <Code
+    code={file('te-events', 'src/receipts.controller.ts')}
+    lang="ts"
+    title="src/receipts.controller.ts"
+  />
+  <p>
+    The listener reads in the group <code>my-api.receipts</code>: the pods of the service share it,
+    so each event is handled once, while another purpose would be another group that gets every
+    event too. Its method runs like a route: its data is checked against <code>BikeRented</code>,
+    and data that does not fit goes to the dead letters at once, since no retry can fix it. The
+    message itself, with its headers, is in the handler context; the receipt keeps the envelope's
+    correlation id and data version, and which try wrote it. Writing a receipt twice leaves the
+    first one: a broker delivers at least once, so a listener must be safe to run again.
+  </p>
+  <Code
+    code={file('te-events', 'src/receipt.listener.ts')}
+    lang="ts"
+    title="src/receipt.listener.ts"
+  />
+  <p>
+    <code>src/main.ts</code> attaches the memory broker of <code>@leyyo/broker/testing</code> and
+    loads the new classes. It is a broker in the process: it forgets everything when the process
+    stops and reaches no other service, which is all a developer machine needs.
+  </p>
+  <Code code={file('te-events', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    Rent a free bike, with a <code>correlation-id</code> header of your own this time, so you can
+    find it again (without one the server makes one):
+  </p>
+  <Code code={shell('te-events', 0)} lang="bash" />
+  <p>
+    The answer did not wait for the receipt; a moment later the listener has written it, with the
+    request's correlation id carried by the event, data version 1, on the first try:
+  </p>
+  <Code code={shell('te-events', 1)} lang="bash" />
+
+  <h2 id="retry">When the listener fails</h2>
+  <p>
+    A receipt needs the rider's billing address, which comes from Velo's billing service. To see a
+    failure without a real outage, a small service stands in for it: it fails its first call after
+    every start, as a remote that times out would, and it knows Ada and Grace but not Linus.
+  </p>
+  <Code
+    code={file('te-retry', 'src/billing.service.ts')}
+    lang="ts"
+    title="src/billing.service.ts"
+  />
+  <p>
+    The address goes into a new column; the receipts written before keep it empty. The type of the
+    field is a plain <code>string</code>, since an empty text is not a <code>PlainText</code>, and
+    the output of the list route is checked against its type as strictly as an input.
+  </p>
+  <Code
+    code={file('te-retry', 'V003__receipt_address.sql')}
+    lang="sql"
+    title="src/assets/migrations/sqlite/main/V003__receipt_address.sql"
+  />
+  <Code code={file('te-retry', 'src/receipts.dto.ts')} lang="ts" title="src/receipts.dto.ts" />
+  <p>
+    The listener asks for the address before it writes; <code>src/receipt.service.ts</code> writes
+    and reads the new column.
+  </p>
+  <Code
+    code={file('te-retry', 'src/receipt.listener.ts')}
+    lang="ts"
+    title="src/receipt.listener.ts"
+  />
+  <p>
+    A handler that fails is tried again, three times by default, with a wait that doubles from a
+    second; after the last try the message moves to the dead-letter topic,{' '}
+    <Kind kind="event" name="rentals.bike-rented.dlq" />, so one bad message never blocks the ones
+    behind it and is never lost. While you work, two retries with a wait of 200 ms are enough:
+  </p>
+  <Code code={file('te-retry', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The log of <code>npm run dev</code> is text on a terminal and JSON when it is written to a file;{' '}
+    <code>LOG_FORMAT</code> in <code>.env</code> keeps it text in both:
+  </p>
+  <Code code={file('te-retry', '.env')} lang="bash" title=".env" />
+  <p>Grace rents a bike. The billing service has just started, so the first try fails:</p>
+  <Code code={shell('te-retry', 0)} lang="bash" />
+  <p>
+    The second try wrote her receipt (<code>attempt</code> 2); Ada's older one has no address:
+  </p>
+  <Code code={shell('te-retry', 1)} lang="bash" />
+  <p>Linus rents one too, but the billing service does not know him, so every try fails:</p>
+  <Code code={shell('te-retry', 2)} lang="bash" />
+  <p>
+    The log of <code>npm run dev</code> shows both: the failed first try for Grace, and Linus's
+    event moving to the dead letters after its three tries (the application's lines and the
+    broker's, without their times and stacks):
+  </p>
+  <Code code={file('te-retry', 'dev-events.log')} lang="text" />
+  <p>
+    The dead letter keeps the event with the name of the error, the number of tries and the topic in
+    its headers (the tests below read them). Once the cause is fixed, here once Linus has an
+    address, <code>leyyo run broker.replay rentals.bike-rented</code> moves the dead letters back to
+    the topic. With the memory broker there is nothing to replay from another process: the dead
+    letters live and die with <code>npm run dev</code>.
+  </p>
+
+  <h2 id="job">A nightly job</h2>
+  <p>
+    Linus's rental has no receipt, and neither has the rental of the first tutorial, made before the
+    listener existed. Nobody would notice; a job that checks every night does. A job is a class with{' '}
+    <code>@Scheduler</code> and a cron pattern; <code>@leyyo/scheduler-croner</code> times it in the
+    process, and <code>@leyyo/scheduler-http</code> opens routes to run it by hand and to read its
+    history.
+  </p>
+  <Code code={install('te-job-generate')} lang="bash" />
+  <Code code={shell('te-job-generate')} lang="bash" />
+  <p>The receipt service learns the check, one query:</p>
+  <Code code={file('te-job', 'src/receipt.service.ts')} lang="ts" title="src/receipt.service.ts" />
+  <p>
+    The job runs at 2 at night in Istanbul, whatever the time zone of the pod. What its{' '}
+    <code>run</code> returns is kept in the record of the run, with its progress:
+  </p>
+  <Code
+    code={file('te-job', 'src/receipt-check.scheduler.ts')}
+    lang="ts"
+    title="src/receipt-check.scheduler.ts"
+  />
+  <p>
+    <code>src/main.ts</code> attaches the provider with the HTTP routes. Their{' '}
+    <code>authorize</code> runs before every route and is required: these routes stop, start and run
+    the jobs of the service. It lets everyone in while you work; production checks the caller (see
+    the last section).
+  </p>
+  <Code code={file('te-job', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>The jobs of the service, with their pattern and their state:</p>
+  <Code code={shell('te-job', 0)} lang="bash" />
+  <p>
+    Nobody waits until 2 at night: run it now. The answer is the id of the run (it changes on every
+    run, so it is left out here, as the times and the pod below):
+  </p>
+  <Code code={shell('te-job', 1)} lang="bash" />
+  <p>
+    The history of the job, newest first: a manual run that found four rentals, two of them without
+    a receipt, the first tutorial's and Linus's. The run kept the correlation id of the call that
+    started it, so its log lines are found with the request's:
+  </p>
+  <Code code={shell('te-job', 2)} lang="bash" />
+  <p>
+    Without a store the history lives in memory, like the broker's messages, and every pod runs the
+    job on its own; production gives the scheduler a store (see the last section).
+  </p>
+
+  <h2 id="queue">A job queue for the mails</h2>
+  <p>
+    The rider should get the receipt by mail. Sending a mail is work, not news: it must be done
+    once, by one pod, tried again when the mail server says no, and never lost. That is what a job
+    queue is for. The listener adds a job to <Kind kind="event" name="mails.send-receipt" />, and a
+    worker of the service sends it. A queue is named <code>&lt;domain&gt;.&lt;command&gt;</code>, an
+    imperative: it says what to do.
+  </p>
+  <Code code={install('te-queue-generate')} lang="bash" />
+  <Code code={shell('te-queue-generate', 0)} lang="bash" />
+  <Code code={shell('te-queue-generate', 1)} lang="bash" />
+  <p>The job carries a type of its own too:</p>
+  <Code code={file('te-queue', 'src/receipts.dto.ts')} lang="ts" title="src/receipts.dto.ts" />
+  <p>
+    The dispatcher adds the jobs, its data checked against the type before anything is queued; the
+    worker runs them, two at a time per pod, and knows which try it runs:
+  </p>
+  <Code
+    code={file('te-queue', 'src/receipt-mail.dispatcher.ts')}
+    lang="ts"
+    title="src/receipt-mail.dispatcher.ts"
+  />
+  <Code
+    code={file('te-queue', 'src/receipt-mail.worker.ts')}
+    lang="ts"
+    title="src/receipt-mail.worker.ts"
+  />
+  <p>
+    The mail service stands for Velo's mail server, which greylists, as many do: the first delivery
+    to an address it has not seen yet is refused, the next one is taken.
+  </p>
+  <Code code={file('te-queue', 'src/mail.service.ts')} lang="ts" title="src/mail.service.ts" />
+  <p>
+    The listener queues the mail once the receipt is written. The job's key is the receipt's: an
+    event that comes again does not queue a second mail until the first one is done.
+  </p>
+  <Code
+    code={file('te-queue', 'src/receipt.listener.ts')}
+    lang="ts"
+    title="src/receipt.listener.ts"
+  />
+  <Code code={file('te-queue', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>Every bike is out now; add one, and Grace rents it:</p>
+  <Code code={shell('te-queue', 0)} lang="bash" />
+  <Code code={shell('te-queue', 1)} lang="bash" />
+  <p>
+    The log tells the whole way: the billing service fails the listener's first try again (it has
+    just started), the second try writes the receipt and queues the mail, the mail server refuses
+    the first delivery, and the second try of the job sends it:
+  </p>
+  <Code code={file('te-queue', 'dev-events.log')} lang="text" />
+  <p>
+    A job that fails its last try is not moved anywhere: it stays in the queue as{' '}
+    <code>failed</code>, where pg-boss and BullMQ list it and run it again once the cause is fixed.
+  </p>
+
+  <h2 id="tests">Tests</h2>
+  <p>
+    The test kit starts the application with the same memory drivers, and with the manual timing
+    provider of <code>@leyyo/scheduler/testing</code>, which times nothing. The tests wait for no
+    clock: <code>drain()</code> of the memory broker answers once every group has handled what was
+    published, retries included; the queue is read until its jobs are done;{' '}
+    <code>schedulerTesting.run</code> runs a job at once and answers its record.
+  </p>
+  <Code code={file('te-test', 'test/events.test.ts')} lang="ts" title="test/events.test.ts" />
+  <p>
+    The tests of the rental tutorial need one line more: the controller publishes now, and a
+    producer needs a broker to start. The same line goes into{' '}
+    <code>test/rentals-client.test.ts</code>.
+  </p>
+  <Code code={file('te-test', 'test/rentals.test.ts')} lang="ts" title="test/rentals.test.ts" />
+  <Code code={`$ npm test\n${run('te-test')}`} lang="bash" />
+
+  <h2 id="production">What changes in production</h2>
+  <p>
+    The classes stay as they are; only <code>src/main.ts</code> attaches other drivers, each reading
+    its keys from the environment:
+  </p>
+  <ul>
+    <li>
+      <strong>The broker:</strong> Kafka with <code>@leyyo/broker-kafka</code> (
+      <code>BROKER_KAFKA_BROKERS</code>, <code>BROKER_KAFKA_RETRIES</code>,{' '}
+      <code>BROKER_KAFKA_RETRY_DELAY_MS</code>, ...), or RabbitMQ, NATS and the brokers of the
+      clouds. The dead letters are kept by the broker, and <code>leyyo run broker.replay</code>{' '}
+      reads them from there.
+    </li>
+    <li>
+      <strong>The queue:</strong> pg-boss with <code>@leyyo/queue-pgboss</code> on the PostgreSQL
+      the service has (<code>QUEUE_PGBOSS_*</code>, else <code>SQL_POSTGRES_*</code>), or BullMQ on
+      a Redis that keeps its data, or SQS.
+    </li>
+    <li>
+      <strong>The scheduler:</strong> croner stays; a store of <code>@leyyo/scheduler-sql</code>{' '}
+      makes one run per time across the pods and keeps the history, and the routes check the
+      caller's token instead of letting everyone in.
+    </li>
+  </ul>
+  <Code code={PRODUCTION} lang="ts" title="src/main.ts (production, not run here)" />
+  <p>
+    One gap stays: the controller saves the rental and then publishes, so a pod that dies between
+    the two loses the event. The receipt check finds such a rental the next night. An outbox closes
+    the gap by writing the event in the transaction of the record; the outbox of{' '}
+    <code>@leyyo/entity</code> needs its repositories, which have no SQLite store, so this service
+    would move to PostgreSQL first.
+  </p>
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/brokers/#listeners">Brokers</a>: groups,{' '}
+      <a href="/brokers/#retries">retries and dead letters</a>,{' '}
+      <a href="/brokers/#replay">replaying them</a>, data versions and the drivers.
+    </li>
+    <li>
+      <a href="/queues/#connect">Job queues</a>: delays, priorities and keys,{' '}
+      <a href="/queues/#retries">failed jobs</a>, time limits and the drivers.
+    </li>
+    <li>
+      <a href="/scheduler/#jobs">The scheduler</a>: patterns and time zones, pausing and switching
+      off, <a href="/scheduler/#stores">the stores</a> and{' '}
+      <a href="/scheduler/#remote">the remote control</a>.
+    </li>
+    <li>
+      <a href="/pubsub/#when">Pub/sub</a>: news that every pod hears at once and nobody keeps, and
+      when to take it instead of a broker.
+    </li>
+    <li>
+      <a href="/outbox-sagas/#outbox">Outbox and sagas</a>: events written with their record, and
+      work across services that undoes itself when a step fails.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: the application in a test, overrides and fake servers.
+    </li>
+  </ul>
+</StarlightPage>

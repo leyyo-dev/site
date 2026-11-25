@@ -29,13 +29,15 @@ export const TOGETHER_SECTIONS: readonly PiiSink[] = [
           'In production the remote reaches the other service over the network; here the test kit sends it to the in-memory server of the same application.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, Field, Input, NotFoundError, Output, ValidationError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, NotFoundError, Output, ValidationError } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post, Throws } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { MinLength } from '@leyyo/rule-validator';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
+
+const FQN = defineNamespace('velo.rentals');
 
 // The contract: in the types package of the rentals service.
 class BikeIdDto {
@@ -49,7 +51,7 @@ class RentalDto {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.Integer') totalEur!: number;
 }
-@ErrorDef({ fqn: 'velo.rentals.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
 @HttpApi('/bikes')

@@ -50,7 +50,7 @@ leyyo editor
     level: 'beginner',
     label: 'FQNs',
     summary:
-      "In `FQN.of('…')` the plugin completes the name of what the FQN is given to (the class, the literal, the unit), and in `@Fqn('…')` the prefix of the namespace with the class name. It warns when an FQN does not end with the name of its class (`leyyo.fqn.name`, with the fix that puts it in), when one is defined at two places of the package (`leyyo.fqn.twice`, which would fail at the start) and when `FQN` is used without `src/namespace.ts` (`leyyo.fqn.scope`, with the fix that writes it). A use of an FQN is never checked, only a definition.",
+      "In `FQN.of('…')` the plugin completes the name of what the FQN is given to (the class, the literal, the unit), and in `@Fqn('…')` the prefix of the namespace with the class name. It warns when an FQN does not end with the name of its class (`leyyo.fqn.name`, with the fix that puts it in), when one is defined at two places of the package (`leyyo.fqn.twice`, which would fail at the start) and when `FQN` is used without `src/namespace.ts` (`leyyo.fqn.scope`, with the fix that writes it). A use of an FQN is never checked, only a definition. In CI the same names are kept by `@leyyo/cli-eslint`: `leyyo/prefer-fqn-of` (`warn`, a suggestion) for an FQN of the package typed by hand; `leyyo/fqn-short-form` (`warn`, fixed by `--fix`) for `FQN.of('OrderService')` on the class `OrderService`, which is `FQN`; `leyyo/error-def-fqn` (`warn`, fixed by `--fix`) for `@ErrorDef({ fqn, message })`, which becomes `@ErrorDef(FQN, { message })`; and `leyyo/namespace-private` (`error`, no fix) for a module that re-exports `FQN` or `src/namespace.ts`.",
     examples: [
       {
         id: 'editor-fqn',
@@ -96,7 +96,7 @@ export const fail = (): string => FQN.of('Other');`,
   @Field('leyyo.core.Integer') max!: number;
 }
 
-@Config(FQN.of('OrdersDbConfig'), { prefix: 'ORDERS_DB' })
+@Config(FQN, { prefix: 'ORDERS_DB' })
 export class OrdersDbConfig {
   @Field('leyyo.core.PlainText') host!: string;
   @Field('leyyo.core.PlainText') @Secret() password!: string;

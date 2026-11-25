@@ -25,7 +25,9 @@ export const LAZY_SECTIONS: readonly PiiSink[] = [
           "`leyyo generate unit Reports` writes such a file. The entry here stands for `() => import('./report.service.ts')`; its module runs only when the unit loads.",
         kind: 'run',
         logs: false,
-        code: `import { catalog, Container, defineUnit, Fqn, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
+        code: `import { catalog, Container, defineNamespace, defineUnit, Fqn, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const steps: string[] = [];
 
@@ -35,7 +37,7 @@ const reportsUnit = defineUnit('velo.shop.ReportsUnit', {
     'velo.shop.ReportService': async () => {
       // report.service.ts
       steps.push('report.service.ts evaluated');
-      @Fqn('velo.shop.ReportService')
+      @Fqn(FQN)
       @Injectable()
       class ReportService {
         @OnBootstrap() open() {
@@ -82,7 +84,9 @@ out('what happened', steps);`,
           'Loading the pricing unit loads the currency unit first; `setup` provides a token the pricing service injects.',
         kind: 'run',
         logs: false,
-        code: `import { catalog, Container, defineUnit, Fqn, Inject, Injectable, Lifecycle, Registry, token } from '@leyyo/core';
+        code: `import { catalog, Container, defineNamespace, defineUnit, Fqn, Inject, Injectable, Lifecycle, Registry, token } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const order: string[] = [];
 const RATES = token<Record<string, number>>('velo.shop.Rates');
@@ -104,7 +108,7 @@ defineUnit('velo.shop.PricingUnit', {
   entries: {
     'velo.shop.PriceService': async () => {
       order.push('pricing unit loaded');
-      @Fqn('velo.shop.PriceService')
+      @Fqn(FQN)
       @Injectable()
       class PriceService {
         @Inject(RATES) accessor rates!: Record<string, number>;

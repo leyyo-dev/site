@@ -18,12 +18,13 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Namespaces and FQNs',
     summary:
-      'Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once (`src/namespace.ts`, `defineNamespace`), so nobody writes the prefix by hand. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.',
+      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Other')` is only for a name other than the class’s, `FQN.sub('billing')` for a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.",
     examples: [
       {
         id: 'stereotypes-fqn',
         title: 'The namespace of the shop',
-        intro: '`FQN.of` and `FQN.sub` build the names; `findByFqn` finds what has one.',
+        intro:
+          "In a package `FQN` comes from `src/namespace.ts`; here it is defined in the script. The decorators add the class names; `FQN.of('RentalService')` on another class makes a clash on purpose; `findByFqn` finds what has one by its string.",
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, DeveloperError, findByFqn, Fqn, getFqn } from '@leyyo/core';
@@ -31,10 +32,10 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
 const FQN = defineNamespace('velo.shop');
 const BILLING = FQN.sub('billing');
 
-@Fqn(FQN.of('RentalService'))
+@Fqn(FQN)
 class RentalService {}
 
-@Fqn(BILLING.of('InvoiceService'))
+@Fqn(BILLING)
 class InvoiceService {}
 
 out('the names', {
@@ -77,9 +78,11 @@ out('mistakes', {
         intro: '`stereotypes.of` answers the role of one target.',
         kind: 'run',
         logs: false,
-        code: `import { Config, ConflictError, ErrorDef, Field, Injectable, isDto, PartialType, stereotypes } from '@leyyo/core';
+        code: `import { Config, ConflictError, defineNamespace, ErrorDef, Field, Injectable, isDto, PartialType, stereotypes } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
 import { Public } from '@leyyo/security';
+
+const FQN = defineNamespace('velo.shop');
 
 @Injectable()
 class RentalService {}
@@ -88,10 +91,10 @@ class RentalService {}
 @Public()
 class RentalsController {}
 
-@ErrorDef({ fqn: 'velo.shop.DockFullError', message: 'Dock {{dockId}} is full' })
+@ErrorDef(FQN, { message: 'Dock {{dockId}} is full' })
 class DockFullError extends ConflictError {}
 
-@Config('velo.shop.Rentals', { prefix: 'RENTALS' })
+@Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field('leyyo.core.Integer') maxHours = 48;
 }
@@ -242,7 +245,7 @@ out('what the role is', stereotypes.info('shop-job'));`,
     level: 'guru',
     label: 'FQNs without a decorator, and a namespace from the package name',
     summary:
-      '`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails, and so does an FQN given after someone read the target as nameless. `isValidFqn` checks a name before it is used; `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity.',
+      "`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. Three lint rules of `@leyyo/cli-eslint` keep the names on the namespace: `leyyo/fqn-short-form` rewrites `FQN.of('OrderService')` on the class `OrderService` to `FQN`, `leyyo/error-def-fqn` moves the FQN of `@ErrorDef` first, and `leyyo/namespace-private` fails a module that re-exports `FQN` or `src/namespace.ts`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails, and so does an FQN given after someone read the target as nameless. `isValidFqn` checks a name before it is used; `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity.",
     examples: [
       {
         id: 'stereotypes-fqn-in-code',

@@ -167,12 +167,14 @@ out('six messages', result);`,
         intro: 'The window is 300 ms here; one error of a name nobody watches is created too.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, ErrorDef, hub, hubSigning } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, hub, hubSigning } from '@leyyo/core';
 import type { RecordingTransport } from '@leyyo/core/testing';
 
-@ErrorDef({ fqn: 'velo.shop.BikeTakenError', message: 'Bike {{bikeId}} is taken' })
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
-@ErrorDef({ fqn: 'velo.shop.CouponExpiredError', message: 'Coupon {{code}} expired' })
+@ErrorDef(FQN, { message: 'Coupon {{code}} expired' })
 class CouponExpiredError extends ConflictError {}
 
 const central = hub.transport as RecordingTransport;

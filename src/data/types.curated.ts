@@ -118,15 +118,17 @@ try {
         title: 'A bike or a cargo bike',
         intro: 'The value of `type` picks the class; a value of neither fails at its path.',
         kind: 'run',
-        code: `import { Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 
-@Fqn('velo.shop.CityBike')
+const FQN = defineNamespace('velo.shop');
+
+@Fqn(FQN)
 class CityBike {
   @Field("'city'") type = 'city' as const;
   @Field('leyyo.core.Integer') gears!: number;
 }
 
-@Fqn('velo.shop.CargoBike')
+@Fqn(FQN)
 class CargoBike {
   @Field("'cargo'") type = 'cargo' as const;
   @Field('leyyo.core.Integer') loadKg!: number;
@@ -286,7 +288,9 @@ out('its schema', resolveType('velo.shop.FrameNumber').properties?.['json-schema
         intro: 'Built in code, printed as a field would write them.',
         kind: 'run',
         logs: false,
-        code: `import { asType, cast, classNode, classOfNode, cloneTagged, formatPath, formatType, Fqn, getTypeTag, intersectionType, isPlainObject, kindOf, literalType, parseType, refType, substituteType, tagType, tupleType, TYPE_TAG, unionType } from '@leyyo/core';
+        code: `import { asType, cast, classNode, classOfNode, cloneTagged, defineNamespace, formatPath, formatType, Fqn, getTypeTag, intersectionType, isPlainObject, kindOf, literalType, parseType, refType, substituteType, tagType, tupleType, TYPE_TAG, unionType } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 const status = unionType(literalType('open'), literalType('closed'));
 const hours = refType('Map', refType('string'), tupleType(refType('leyyo.core.Integer'), status));
@@ -296,7 +300,7 @@ out('one member', formatType(unionType(refType('string'))));
 out('both', formatType(intersectionType(refType('velo.shop.Bike'), refType('velo.shop.Insured'))));
 out('T filled', formatType(substituteType(parseType('Map<string, T[]> | T'), new Map([['T', refType('velo.shop.Bike')]]))));
 
-@Fqn('velo.shop.Dock')
+@Fqn(FQN)
 class Dock {}
 out('a class as a node', { node: formatType(classNode(Dock)), back: classOfNode(classNode(Dock)) === Dock });
 

@@ -363,7 +363,7 @@ await runInScope('after', async () => {
         kind: 'run',
         logs: false,
         code: `${FS}
-import { ConflictError, ErrorDef, packageGuard } from '@leyyo/core';
+import { ConflictError, defineNamespace, ErrorDef, packageGuard } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { texts } from '@leyyo/common-i18n';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -372,9 +372,11 @@ import { Public } from '@leyyo/security';
 import { testKit } from '@leyyo/test';
 import { locales } from '@leyyo/i18n-locale';
 
+const FQN = defineNamespace('velo.fleet');
+
 ${PACKAGE}
 
-@ErrorDef({ message: 'Bike {{bikeId}} is in repair', fqn: 'velo.fleet.BikeInRepairError' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is in repair' })
 class BikeInRepairError extends ConflictError {}
 
 packageWith('@velo/fleet-texts', { tr: { 'velo.fleet.error': { BikeInRepairError: '{{bikeId}} tamirde' } } });

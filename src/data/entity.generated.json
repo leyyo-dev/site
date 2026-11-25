@@ -146,6 +146,32 @@
         "code": "[\n  {\n    \"topic\": \"velo.fleet.bike.record-created\",\n    \"values\": {\n      \"status\": {\n        \"after\": \"ready\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-updated\",\n    \"fields\": [\n      \"status\"\n    ],\n    \"values\": {\n      \"status\": {\n        \"before\": \"ready\",\n        \"after\": \"rented\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-trashed\"\n  }\n]"
       }
     ],
+    "entity-internal-fields": [
+      {
+        "label": "under Fleet, with the filter of the caller",
+        "code": "[\n  \"Invoices\"\n]"
+      },
+      {
+        "label": "under Fleet, inside without",
+        "code": "[\n  \"Repairs\",\n  \"Invoices\"\n]"
+      },
+      {
+        "label": "denied for t-guest, read again inside without",
+        "code": "[\n  \"Repairs\",\n  \"Invoices\"\n]"
+      },
+      {
+        "label": "the filter is back",
+        "code": "[\n  \"Invoices\"\n]"
+      },
+      {
+        "label": "a write on a revision read earlier",
+        "code": "true"
+      },
+      {
+        "label": "a filter on a field callers set",
+        "code": "\"leyyo.entity.invalid-internal-filter\""
+      }
+    ],
     "entity-actions": [
       {
         "label": "_actions",

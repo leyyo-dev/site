@@ -22,7 +22,7 @@ export const CONFIG_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A config section',
     summary:
-      'A section is a class with `@Config(fqn, { prefix })`; its fields are `@Field`s like those of a DTO, read from `<PREFIX>_<FIELD>` keys, cast to their types and checked by their rules. A field without a value keeps its default; `@Alias` names keys that other tools already use. The loaded section is frozen, and `config.report()` tells where every key came from.',
+      "A section is a class with `@Config(FQN, { prefix })`: the namespace of the package, to which the decorator adds the class name (`velo.shop.RentalsConfig`), or `FQN.of('Other')` for another name; the string of the FQN is written only where a section is found by it (`config.classOf('velo.shop.RentalsConfig')`, the `section` of a report line); its fields are `@Field`s like those of a DTO, read from `<PREFIX>_<FIELD>` keys, cast to their types and checked by their rules. A field without a value keeps its default; `@Alias` names keys that other tools already use. The loaded section is frozen, and `config.report()` tells where every key came from.",
     examples: [
       {
         id: 'config-define',
@@ -31,10 +31,12 @@ export const CONFIG_SECTIONS: readonly PiiSink[] = [
           '`envSource()` reads `process.env`; the example passes its own variables, as a test would.',
         kind: 'run',
         logs: false,
-        code: `import { Alias, Config, config, envSource, Field } from '@leyyo/core';
+        code: `import { Alias, Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 
-@Config('velo.shop.Rentals', { prefix: 'RENTALS' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
@@ -55,7 +57,7 @@ out(
   'config.report()',
   config
     .report()
-    .filter((r) => r.section === 'velo.shop.Rentals')
+    .filter((r) => r.section === 'velo.shop.RentalsConfig')
     .map((r) => ({ key: r.key, status: r.status, source: r.source, alias: r.alias })),
 );`,
       },
@@ -76,9 +78,11 @@ out(
         intro: 'The `server` source stands for a config server the service reads at the start.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, ConfigKey, type ConfigSource, envSource, Field } from '@leyyo/core';
+        code: `import { Config, config, ConfigKey, defineNamespace, envSource, Field, type ConfigSource } from '@leyyo/core';
 
-@Config('velo.shop.Pricing', { prefix: 'PRICING', path: 'velo.pricing', keyCase: 'kebab' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'PRICING', path: 'velo.pricing', keyCase: 'kebab' })
 class PricingConfig {
   @Field('leyyo.core.Integer') @ConfigKey() vatRate = 18;
   @Field('leyyo.core.Integer') @ConfigKey('deposit') depositEur = 50;
@@ -98,7 +102,7 @@ out(
   'where each came from',
   config
     .report()
-    .filter((r) => r.section === 'velo.shop.Pricing')
+    .filter((r) => r.section === 'velo.shop.PricingConfig')
     .map((r) => ({ key: r.key, source: r.source })),
 );`,
       },
@@ -132,7 +136,7 @@ try {
 } catch (e) {
   out('refused', (e as ConfigLoadError).items.map((i) => i.message));
 }
-const Rentals = config.classOf<{ maxHours: number }>('velo.shop.Rentals');
+const Rentals = config.classOf<{ maxHours: number }>('velo.shop.RentalsConfig');
 out('still loaded', { maxHours: config.get(Rentals).maxHours });
 
 const warnings = config.load({ sources: [envSource({ env: { RENTALS_MAX_HOUR: '72' } })] });
@@ -154,16 +158,18 @@ out('a typo', warnings);`,
         intro: 'The fork keeps the fields with their rules and markers.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, envSource, Field, forkConfig } from '@leyyo/core';
+        code: `import { Config, config, defineNamespace, envSource, Field, forkConfig } from '@leyyo/core';
 
-@Config('velo.shop.Store', { prefix: 'STORE' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'STORE' })
 class StoreConfig {
   @Field('leyyo.core.PlainText') host = 'localhost';
   @Field('leyyo.core.Integer') poolSize = 10;
 }
 const ArchiveStoreConfig = forkConfig(StoreConfig, 'velo.shop.ArchiveStore', { prefix: 'ARCHIVE_STORE' });
 
-@Config('velo.shop.Cache', { prefix: 'CACHE', switchable: true })
+@Config(FQN, { prefix: 'CACHE', switchable: true })
 class CacheConfig {
   @Field('leyyo.core.PlainText') url = 'redis://localhost';
 }
@@ -199,9 +205,11 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
           'Read by the payment service only, so the shop starts without it when payments are off.',
         kind: 'run',
         logs: false,
-        code: `import { ClearEnv, Config, config, ConfigLoadError, envSource, Field, redact, Secret } from '@leyyo/core';
+        code: `import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, redact, Secret } from '@leyyo/core';
 
-@Config('velo.shop.Payments', { prefix: 'PAYMENTS', onDemand: true })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'PAYMENTS', onDemand: true })
 class PaymentsConfig {
   @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
   @Field('leyyo.core.PlainText') merchant = 'velo';
@@ -247,7 +255,7 @@ out('the environment after the load', Object.fromEntries(given.map((k) => [k, en
         code: `import { config } from '@leyyo/core';
 import { CHANGE_AUDIT_LIMIT, ChangeOutcomeItems, configChanges } from '@leyyo/app-config';
 
-const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.Pricing');
+const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.PricingConfig');
 const heard: string[] = [];
 config.onChange(Pricing, 'vatRate', (next, previous) => {
   heard.push(\`vatRate \${String(previous)} → \${String(next)}\`);
@@ -285,11 +293,13 @@ out('the outcomes there are', { ChangeOutcomeItems, CHANGE_AUDIT_LIMIT });`,
           'Wired once at the start, before the application starts; the values come in the bootstrap stage.',
         kind: 'code',
         source: 'app-mono: workspaces/config-client (README, test/config-server.test.ts)',
-        code: `import { config, Config, ConfigKey, Field } from '@leyyo/core';
+        code: `import { config, Config, ConfigKey, defineNamespace, Field } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 import { configServer } from '@leyyo/app-config-client';
 
-@Config('velo.shop.Orders', { prefix: 'ORDERS', path: 'velo.orders' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'ORDERS', path: 'velo.orders' })
 class OrdersConfig {
   @Field('leyyo.core.Integer') @ConfigKey() pageSize = 20;
 }
@@ -324,9 +334,11 @@ configServer.use({ client: 'config-server', environment: 'prod' });
         code: `import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Config, config, type ConfigSource, envSource, Field, redact, Secret } from '@leyyo/core';
+import { Config, config, defineNamespace, envSource, Field, redact, Secret, type ConfigSource } from '@leyyo/core';
 
-@Config('velo.shop.OrdersDb', { prefix: 'ORDERS_DB' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'ORDERS_DB' })
 class OrdersDbConfig {
   @Field('leyyo.core.PlainText') host!: string;
   @Field('leyyo.core.PlainText') @Secret() password!: string;
@@ -354,7 +366,7 @@ config.load({ sources: [envSource({ env: { ORDERS_DB_HOST: 'db.velo.internal', O
 out('a log line gets', redact(config.get(OrdersDbConfig)));
 out(
   'where each came from',
-  config.report().filter((r) => r.section === 'velo.shop.OrdersDb').map((r) => ({ key: r.key, source: r.source, status: r.status })),
+  config.report().filter((r) => r.section === 'velo.shop.OrdersDbConfig').map((r) => ({ key: r.key, source: r.source, status: r.status })),
 );
 rmSync(folder, { recursive: true });`,
       },
@@ -382,8 +394,8 @@ const jsonSource: ConfigSource = { name: 'pricing.json', keys: () => keys.keys()
 out('flattenConfig', Object.fromEntries(keys));
 void jsonSource;
 
-const Store = config.classOf('velo.shop.Store');
-const reports = sourceSettings.of('velo.shop.Store', Store, { area: 'store', name: 'reports' }, 'default');
+const Store = config.classOf('velo.shop.StoreConfig');
+const reports = sourceSettings.of('velo.shop.StoreConfig', Store, { area: 'store', name: 'reports' }, 'default');
 const section = 'section' in reports ? reports.section : undefined;
 out('the instance reports reads', section === undefined ? 'options' : { prefix: configOptionsOf(section)?.prefix, ownPrefix: configOptionsOf(Store)?.prefix });
 out('given options', 'options' in sourceSettings.of({ host: 'localhost' }, Store, { area: 'store', name: 'main' }, 'default'));

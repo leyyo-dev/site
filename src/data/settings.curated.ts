@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A settings section',
     summary:
-      'Settings are the values a service is tuned with, the same in every environment: grace periods, fees, batch sizes. A section is a class with `@Settings(fqn)`; every field has its default in code, and is never read from the environment, so settings hold no secrets. Layers, later wins: the default in code, the `assets/settings/default.json` of each package, the application’s, then a settings server. Objects merge key by key; lists replace. `settings` is the one `SettingsEngine` of the process: a load builds every section, checks it, freezes it and swaps it as a whole.',
+      'Settings are the values a service is tuned with, the same in every environment: grace periods, fees, batch sizes. A section is a class with `@Settings(FQN)`, the namespace of the package, to which the decorator adds the class name (`velo.shop.ReturnSettings`); files and changes find the section by that string. Every field has its default in code, and is never read from the environment, so settings hold no secrets. Layers, later wins: the default in code, the `assets/settings/default.json` of each package, the application’s, then a settings server. Objects merge key by key; lists replace. `settings` is the one `SettingsEngine` of the process: a load builds every section, checks it, freezes it and swaps it as a whole.',
     examples: [
       {
         id: 'settings-define',
@@ -30,10 +30,12 @@ export const SETTINGS_SECTIONS: readonly PiiSink[] = [
           'The values given to `settings.load` stand for the application’s `assets/settings/default.json`.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Settings, settings } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
 import { Min } from '@leyyo/rule-validator';
 
-@Settings('velo.shop.ReturnSettings')
+const FQN = defineNamespace('velo.shop');
+
+@Settings(FQN)
 class ReturnSettings {
   @Field('leyyo.core.Integer') @Min(0) graceMinutes = 15;
   @Field('leyyo.core.Integer') lateFeeEur = 5;
@@ -69,10 +71,12 @@ out('with the application’s file', { ...loaded, isFrozen: Object.isFrozen(load
         intro: 'One read where it is used, one copy kept from the start; then the limit is raised.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Injectable, Settings, settings } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Injectable, Settings, settings } from '@leyyo/core';
 import { settingsChanges } from '@leyyo/app-config';
 
-@Settings('velo.shop.CartSettings')
+const FQN = defineNamespace('velo.shop');
+
+@Settings(FQN)
 class CartSettings {
   @Field('leyyo.core.Integer') maxBikes = 3;
 }
@@ -108,11 +112,13 @@ out('after the change', cart.limits());`,
           'The grace period is open with a listener of its own; the late fee only through the listener of the section, which refuses fees above 50.',
         kind: 'run',
         logs: false,
-        code: `import { Field, ForbiddenError, Sealed, Settings, settings } from '@leyyo/core';
+        code: `import { defineNamespace, Field, ForbiddenError, Sealed, Settings, settings } from '@leyyo/core';
 import { Min } from '@leyyo/rule-validator';
 import { settingsChanges } from '@leyyo/app-config';
 
-@Settings('velo.shop.DepositSettings')
+const FQN = defineNamespace('velo.shop');
+
+@Settings(FQN)
 class DepositSettings {
   @Field('leyyo.core.Integer') @Min(0) graceMinutes = 15;
   @Field('leyyo.core.Integer') lateFeeEur = 5;
@@ -184,10 +190,12 @@ out(
         intro: 'The default closes at 19; the server says 21.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Settings, settings } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
 import { settingsChanges } from '@leyyo/app-config';
 
-@Settings('velo.shop.OpeningSettings')
+const FQN = defineNamespace('velo.shop');
+
+@Settings(FQN)
 class OpeningSettings {
   @Field('leyyo.core.Integer') openingHour = 9;
   @Field('leyyo.core.Integer') closingHour = 19;
@@ -222,7 +230,9 @@ out('after', settings.get(OpeningSettings));`,
         intro: 'The values of the earlier examples stay as they were.',
         kind: 'run',
         logs: false,
-        code: `import { ConfigLoadError, DeveloperError, Field, Settings, settings } from '@leyyo/core';
+        code: `import { ConfigLoadError, defineNamespace, DeveloperError, Field, Settings, settings } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 try {
   settings.load({ values: { 'velo.shop.ReturnSettings': { graceMinutes: -1, lateFeeEur: 'high' } } });
@@ -231,7 +241,7 @@ try {
 }
 out('a typo', settings.load({ values: { 'velo.shop.ReturnSetings': { lateFeeEur: 9 } } }));
 
-@Settings('velo.shop.PickUpSettings')
+@Settings(FQN)
 class PickUpSettings {
   @Field('leyyo.core.Integer') openingHour!: number;
 }

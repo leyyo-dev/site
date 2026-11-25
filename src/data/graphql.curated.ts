@@ -31,24 +31,26 @@ export const GRAPHQL_SECTIONS: readonly PiiSink[] = [
           '`dayRate` is a field resolver: it is computed from its parent, the bike, and runs only when an operation asks for it. The config is loaded by the lifecycle in a service; the example loads it itself.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Input, NoInput, NotFoundError, Output, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, NoInput, NotFoundError, Output, type HandlerContext } from '@leyyo/core';
 import { GraphqlField, GraphqlMutation, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+
+const FQN = defineNamespace('velo.fleet');
 
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.fleet.BikeDto')
+@Fqn(FQN)
 class BikeDto {
   @Field('string') id!: string;
   @Field('string') model!: string;
   @Field('leyyo.core.Integer') weightGrams!: number;
 }
 
-@Fqn('velo.fleet.BikeIdDto')
+@Fqn(FQN)
 class BikeIdDto {
   @Field('string') id!: string;
 }
 
-@Fqn('velo.fleet.RenameBikeDto')
+@Fqn(FQN)
 class RenameBikeDto {
   @Field('string') id!: string;
   @Field('string') model!: string;
@@ -122,10 +124,12 @@ out('an argument missing', wrong.errors?.map((e) => e.message));`,
           'The SDL is printed with `printSchema` of graphql-js; nothing of it is written by hand.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { Deprecated, Description } from '@leyyo/doc';
 import { GraphqlMutation, GraphqlQuery, GraphqlResolver, schemaBuilder } from '@leyyo/graphql';
 import { printSchema } from 'graphql';
+
+const FQN = defineNamespace('velo.rental');
 
 // leyyo-define:literal
 const ITEMS = ['booked', 'in-progress', 'returned'] as const;
@@ -133,7 +137,7 @@ type RentalStatus = (typeof ITEMS)[number];
 const RentalStatusItems: readonly [RentalStatus, ...RentalStatus[]] = ITEMS;
 defineLiteral(RentalStatusItems, 'velo.rental.RentalStatus');
 
-@Fqn('velo.rental.RentalDto')
+@Fqn(FQN)
 @Description('A rental of one bike by one rider')
 class RentalDto {
   @Field('string') id!: string;
@@ -149,13 +153,13 @@ class RentalDto {
   @Deprecated('Use priceEur') @Field('number | undefined') price?: number;
 }
 
-@Fqn('velo.rental.RentalFilterDto')
+@Fqn(FQN)
 class RentalFilterDto {
   @Field('velo.rental.RentalStatus | undefined') status?: RentalStatus;
   @Field('leyyo.core.Integer') limit = 20;
 }
 
-@Fqn('velo.rental.ReturnRentalDto')
+@Fqn(FQN)
 class ReturnRentalDto {
   @Field('string') id!: string;
 }
@@ -198,20 +202,22 @@ out('the SDL, without the built-in @defer and @stream', sdl.slice(sdl.indexOf('t
           '`MemoryHttpProvider` of `@leyyo/server` stands for Fastify: `inject` sends a request through the same routes without a port.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
 import { GraphqlMutation, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { graphqlHttp } from '@leyyo/graphql-http';
 import { MemoryHttpProvider, type HttpReply } from '@leyyo/server';
 
+const FQN = defineNamespace('velo.stations');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.stations.StationDto')
+@Fqn(FQN)
 class StationDto {
   @Field('string') name!: string;
   @Field('leyyo.core.Integer') freeDocks!: number;
 }
 
-@Fqn('velo.stations.CloseStationDto')
+@Fqn(FQN)
 class CloseStationDto {
   @Field('string') name!: string;
 }
@@ -350,18 +356,21 @@ out('a syntax error', (await graphqlEngine.create({ resolvers: [RentalResolver] 
           '`rider` is a batch field, `bike` a plain field resolver: the counts show how often each method ran for one operation.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+
+const PEOPLE = defineNamespace('velo.people');
+const RENTAL = defineNamespace('velo.rental');
 
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.people.RiderDto')
+@Fqn(PEOPLE)
 class RiderDto {
   @Field('string') id!: string;
   @Field('string') name!: string;
 }
 
-@Fqn('velo.rental.RentalDto')
+@Fqn(RENTAL)
 class RentalDto {
   @Field('string') id!: string;
   @Field('string') riderId!: string;
@@ -496,19 +505,22 @@ out('only @Public resolvers', { data: open.data, seen: seen.splice(0) });`,
         intro: 'The limits are set low so short operations pass them.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Output } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
-@Fqn('velo.geo.CityDto')
+const GEO = defineNamespace('velo.geo');
+const FLEET = defineNamespace('velo.fleet');
+
+@Fqn(GEO)
 class CityDto {
   @Field('string') name!: string;
 }
-@Fqn('velo.geo.StationDto')
+@Fqn(GEO)
 class StationDto {
   @Field('string') name!: string;
   @Field('velo.geo.CityDto') city!: CityDto;
 }
-@Fqn('velo.fleet.BikeDto')
+@Fqn(FLEET)
 class BikeDto {
   @Field('string') id!: string;
   @Field('velo.geo.StationDto') station!: StationDto;
@@ -560,8 +572,10 @@ await tryIt('introspection turned on', '{ __schema { queryType { name } } }');`,
         intro: "The client writes `IN_PROGRESS`; the resolver gets and returns `'in-progress'`.",
         kind: 'run',
         logs: false,
-        code: `import { config, defineLiteral, DeveloperError, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `import { config, defineLiteral, defineNamespace, DeveloperError, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
 import { graphqlEnum, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+
+const FQN = defineNamespace('velo.rental');
 
 config.load({ sources: [envSource({ env: {} })] });
 
@@ -571,7 +585,7 @@ type RentalStatus = (typeof ITEMS)[number];
 const RentalStatusItems: readonly [RentalStatus, ...RentalStatus[]] = ITEMS;
 defineLiteral(RentalStatusItems, 'velo.rental.RentalStatus');
 
-@Fqn('velo.rental.RentalQueryDto')
+@Fqn(FQN)
 class RentalQueryDto {
   @Field('velo.rental.RentalStatus') status!: RentalStatus;
 }
@@ -621,15 +635,17 @@ for (const call of [() => graphqlEnum.from('In Progress'), () => graphqlEnum.fro
           'Only a fleet manager sees `hourlyWageEur`, which a field resolver computes; the roles come in through `prepare`, where a security middleware would put them.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, fieldGuard, Fqn, Output, ROLES, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, fieldGuard, Fqn, Output, ROLES, NoInput, type HandlerContext } from '@leyyo/core';
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { CanView, fieldAccess } from '@leyyo/security';
 import { printSchema } from 'graphql';
 
+const FQN = defineNamespace('velo.workshop');
+
 config.load({ sources: [envSource({ env: {} })] });
 fieldGuard.use(fieldAccess);
 
-@Fqn('velo.workshop.MechanicDto')
+@Fqn(FQN)
 class MechanicDto {
   @Field('string') name!: string;
   @CanView({ role: ['fleet-manager'] }) @Field('number | undefined') hourlyWageEur?: number;
@@ -680,16 +696,18 @@ out('the type', printSchema(runtime.schema).split('\\n\\n').find((t) => t.starts
           'In memory through `runtime.subscribe`, as the WebSocket transport calls it. The second client stops after the first event; the source, waiting for the next change, stops on the signal.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
 import { GRAPHQL_SIGNAL, GraphqlQuery, GraphqlResolver, GraphqlSubscription, graphqlEngine, type GraphqlPayload } from '@leyyo/graphql';
+
+const FQN = defineNamespace('velo.stations');
 
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.stations.StationIdDto')
+@Fqn(FQN)
 class StationIdDto {
   @Field('string') stationId!: string;
 }
-@Fqn('velo.stations.DockChangeDto')
+@Fqn(FQN)
 class DockChangeDto {
   @Field('string') stationId!: string;
   @Field('leyyo.core.Integer') freeDocks!: number;
@@ -759,19 +777,21 @@ out('execute refuses it', (await runtime.execute({ query })).errors?.map((e) => 
           'The Node.js server of `@leyyo/server-node` listens on a free port of 127.0.0.1 and the `WebSocket` of Node.js speaks graphql-transport-ws by hand, as a client library would; the token goes in `connection_init`.',
         kind: 'run',
         logs: false,
-        code: `import { CALL_REQUEST, config, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `import { CALL_REQUEST, config, defineNamespace, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, GraphqlSubscription, graphqlEngine } from '@leyyo/graphql';
 import { graphqlWs } from '@leyyo/graphql-ws';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
 
+const FQN = defineNamespace('velo.stations');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.stations.StationIdDto')
+@Fqn(FQN)
 class StationIdDto {
   @Field('string') stationId!: string;
 }
-@Fqn('velo.stations.DockChangeDto')
+@Fqn(FQN)
 class DockChangeDto {
   @Field('leyyo.core.Integer') freeDocks!: number;
   @Field('string') seenBy!: string;
@@ -839,14 +859,16 @@ await httpServer.close();`,
           'The deferred field takes a while; the station’s name comes first. The HTTP answer is the same in parts.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine, type GraphqlPayload } from '@leyyo/graphql';
 import { graphqlHttp } from '@leyyo/graphql-http';
 import { MemoryHttpProvider } from '@leyyo/server';
 
+const FQN = defineNamespace('velo.stations');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.stations.StationDto')
+@Fqn(FQN)
 class StationDto {
   @Field('string') name!: string;
 }
@@ -904,18 +926,20 @@ out('over HTTP', { contentType: reply.contentType, body: String(reply.body).spli
           'The catalog subgraph owns the bikes and their weight; this subgraph adds `dayRate`, which `@requires` the weight. The router would send the representation; here the example sends it.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Input, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, NoInput, type HandlerContext } from '@leyyo/core';
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { GraphqlExternal, GraphqlReference, GraphqlRequires, GraphqlTag, graphqlFederation } from '@leyyo/graphql-federation';
 
+const FQN = defineNamespace('velo.rental');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.rental.BikeKeyDto')
+@Fqn(FQN)
 class BikeKeyDto {
   @Field('string') id!: string;
 }
 
-@Fqn('velo.rental.BikeDto')
+@Fqn(FQN)
 class BikeDto {
   @Field('string') id!: string;
   @GraphqlExternal() @Field('leyyo.core.Integer') weightGrams!: number;
@@ -1008,29 +1032,31 @@ test('a field two subgraphs resolve without @shareable is refused', () => {
           'The catalog answers brand pairs through the `Pair` interface and a search over bikes and parts as one union.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Input, Output, variants } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, variants } from '@leyyo/core';
 import { GraphqlInterface, GraphqlName, GraphqlQuery, GraphqlResolver, GraphqlValueType, graphqlEngine, graphqlUnions, isGraphqlInterface, isGraphqlValueType } from '@leyyo/graphql';
 import { printSchema } from 'graphql';
+
+const FQN = defineNamespace('velo.catalog');
 
 config.load({ sources: [envSource({ env: {} })] });
 
 @GraphqlValueType()
 @GraphqlInterface()
-@Fqn('velo.catalog.PairDto')
+@Fqn(FQN)
 class PairDto {
   @Field('string') id!: string;
   @Field('string') name!: string;
 }
-@Fqn('velo.catalog.BrandPairDto')
+@Fqn(FQN)
 class BrandPairDto extends PairDto {
   @Field('string | undefined') country?: string;
 }
 
-@Fqn('velo.catalog.BikeDto')
+@Fqn(FQN)
 class BikeDto {
   @Field('string') model!: string;
 }
-@Fqn('velo.catalog.PartDto')
+@Fqn(FQN)
 class PartDto {
   @Field('string') sku!: string;
 }
@@ -1038,11 +1064,11 @@ variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto });
 graphqlUnions.name('SearchResult', [BikeDto, PartDto]);
 
 @GraphqlName('BikeFilter')
-@Fqn('velo.catalog.BikeFilterDto')
+@Fqn(FQN)
 class BikeFilterDto {
   @Field('string') text!: string;
 }
-@Fqn('velo.catalog.SearchDto')
+@Fqn(FQN)
 class SearchDto {
   @Field('velo.catalog.BikeFilterDto') filter!: BikeFilterDto;
 }
@@ -1096,10 +1122,12 @@ out('the markers', {
           'The first SDL is what the code keeps; the second promises a field the code dropped.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Output } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlScalars, graphqlSdl, schemaBuilder } from '@leyyo/graphql';
 
-@Fqn('velo.stock.StockDto')
+const FQN = defineNamespace('velo.stock');
+
+@Fqn(FQN)
 class StockDto {
   @Field('string') sku!: string;
   @Field('leyyo.core.Port') count!: number;
@@ -1148,13 +1176,15 @@ out('scalars back', Object.fromEntries(['String', 'Int', 'Float', 'ID', 'DateTim
           'An extension adds `_version` to `Query`, resolved by a method of its own class through `tools.resolverOf`, so the method’s middleware and output cast apply.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Field, Fqn, Output } from '@leyyo/core';
+        code: `import { config, defineNamespace, envSource, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlEngine, originOf, resolverClasses, resolversOf, resolverTypeOf, type GraphqlSchemaExtension } from '@leyyo/graphql';
 import { GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 
+const FQN = defineNamespace('velo.fleet');
+
 config.load({ sources: [envSource({ env: {} })] });
 
-@Fqn('velo.fleet.BikeDto')
+@Fqn(FQN)
 class BikeDto {
   @Field('string') id!: string;
 }

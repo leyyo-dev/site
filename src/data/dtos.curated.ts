@@ -17,7 +17,7 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A DTO: fields with types and rules',
     summary:
-      'A DTO is a class whose fields say their type with `@Field` and their rules with validators: the type is cast on the way in (a `"5"` from a query becomes `5`, a date text a `Date`), the rules checked after, every problem collected with its path, never just the first. A field with `| undefined` is optional; a field with a value in the class has a default; a nested DTO (`@Field(LineDto)`, or by its FQN inside a type expression: `List<velo.shop.RentalLine>`) or a list of them is checked to the bottom in the same pass. On the way out, only the declared fields leave: whatever else the handler’s object holds (a password hash, an internal flag) never reaches the answer.',
+      'A DTO is a class whose fields say their type with `@Field` and their rules with validators: the type is cast on the way in (a `"5"` from a query becomes `5`, a date text a `Date`), the rules checked after, every problem collected with its path, never just the first. A field with `| undefined` is optional; a field with a value in the class has a default; a nested DTO (`@Field(LineDto)`, or by its FQN inside a type expression: `List<velo.shop.RentalLine>`; the DTO gets its FQN from the namespace, `@Fqn(FQN)`, or `@Fqn(FQN.of(\'RentalLine\'))` for a name other than the class’s, and only the type expression that finds it writes the string) or a list of them is checked to the bottom in the same pass. On the way out, only the declared fields leave: whatever else the handler’s object holds (a password hash, an internal flag) never reaches the answer.',
     examples: [
       {
         id: 'dtos-basics',
@@ -26,14 +26,16 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
           'Everything came as text, as a form or a query sends it; the handler’s record has one field too many.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Fqn, Input, Output, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Input, Output, parseInput, ValidationError } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Max, Min, MinLength } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-@Fqn('velo.shop.RentalLine') // a type expression names a DTO by its FQN
+const FQN = defineNamespace('velo.shop');
+
+@Fqn(FQN.of('RentalLine')) // a name other than the class's; a type expression finds it by this FQN
 class LineDto {
   @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;
   @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number;

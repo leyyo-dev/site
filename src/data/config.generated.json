@@ -59,7 +59,7 @@
       },
       {
         "label": "the report says",
-        "code": "{\n  \"key\": \"PAYMENTS_API_KEY\",\n  \"section\": \"velo.shop.Payments\",\n  \"status\": \"removed\",\n  \"source\": \"env\"\n}"
+        "code": "{\n  \"key\": \"PAYMENTS_API_KEY\",\n  \"section\": \"velo.shop.PaymentsConfig\",\n  \"status\": \"removed\",\n  \"source\": \"env\"\n}"
       },
       {
         "label": "the environment after the load",

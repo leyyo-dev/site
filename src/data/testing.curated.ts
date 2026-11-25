@@ -26,13 +26,15 @@ export const TESTING_SECTIONS: readonly PiiSink[] = [
         intro: 'Each `out` is what an assertion of the test would read.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, Field, Inject, Injectable, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `import { Config, config, defineNamespace, Field, Inject, Injectable, Input, NotFoundError, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
-@Config('velo.shop.Rentals', { prefix: 'RENTALS' })
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
 }
@@ -145,13 +147,15 @@ out('saved through persist', saved.map((r) => \`\${r.id} \${r.status}\`));`,
           'The fee comes from settings, the tenant from the context; the service logs every fee it charges, with a card number that must never be written.',
         kind: 'run',
         logs: false,
-        code: `import { defineAslRules, Field, Input, logger, Output, Settings, settings } from '@leyyo/core';
+        code: `import { defineAslRules, defineNamespace, Field, Input, logger, Output, Settings, settings } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-@Settings('velo.shop.FeeSettings')
+const FQN = defineNamespace('velo.shop');
+
+@Settings(FQN)
 class FeeSettings {
   @Field('leyyo.core.Integer') lateFeeEur = 5;
 }
