@@ -75,7 +75,7 @@
       },
       {
         "label": "bidi with a broken request",
-        "code": "{\n  \"prices\": [\n    \"b-4: 3 EUR\"\n  ],\n  \"error\": \"BadRequestError\",\n  \"isBadRequest\": true,\n  \"status\": 400\n}"
+        "code": "{\n  \"prices\": [\n    \"b-4: 3 EUR\"\n  ],\n  \"error\": \"ValidationError\",\n  \"isBadRequest\": false,\n  \"status\": 422\n}"
       }
     ],
     "grpc-errors": [

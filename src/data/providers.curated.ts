@@ -305,7 +305,7 @@ connections.stop('sms-gateway'); // at shutdown`,
     level: 'guru',
     label: 'A pool of your own: the same rules as the core’s',
     summary:
-      "A package with named connections of its own (the brokers, the SQL connections, the caches and document stores do it this way) keeps the rules of the providers with two shared checks, so its errors carry the same keys as everyone’s. In each setup method `setupChecks.once(current, method, { area, name, className })` refuses a second call of the method (`leyyo.core.setup.repeated-option`), and `setupChecks.open(isAttached, ...)` any change after `.attach()` (`leyyo.core.setup.attached`); the fix names the class (`SmsGateway.named('other-name')`). In `attach()`, `attachGuard.check({ kind, name, owner })` refuses an attach made while the container creates an instance (`leyyo.core.pool.attach-in-construction`) or from the code of another package (`leyyo.core.pool.attach-from-package`): it finds the caller in the stack by the folders the packages gave `packageGuard`, skips the core, the pool’s own package (`owner`) and `@leyyo/test`, which attaches for a test application, and with `skipCreator` the driver whose `create` made the setup.",
+      "A package with named connections of its own (the brokers, the SQL connections, the caches and document stores do it this way) keeps the rules of the providers with two shared checks, so its errors carry the same keys as everyone’s. In each setup method `setupChecks.once(current, method, { area, name, className })` refuses a second call of the method (`leyyo.core.setup.repeated-option`), and `setupChecks.open(isAttached, setup, method?)` any change after `.attach()` (`leyyo.core.setup.attached`); the fix names the class and, when the method is given, the call to make on another setup (`SmsGateway.named('other-name').sender(...)`). In `attach()`, `attachGuard.check({ kind, name, owner })` refuses an attach made while the container creates an instance (`leyyo.core.pool.attach-in-construction`) or from the code of another package (`leyyo.core.pool.attach-from-package`): it finds the caller in the stack by the folders the packages gave `packageGuard`, skips the core, the pool’s own package (`owner`) and `@leyyo/test`, which attaches for a test application, and with `skipCreator` the driver whose `create` made the setup.",
     examples: [
       {
         id: 'providers-own-pool',
@@ -322,7 +322,7 @@ class SmsGatewaySetup {
   constructor(readonly name: string) {}
   sender(value: string): this {
     const subject = { area: 'sms-gateway', name: this.name, className: 'SmsGateway' };
-    setupChecks.open(this._isAttached, subject);
+    setupChecks.open(this._isAttached, subject, 'sender');
     setupChecks.once(this._sender, 'sender', subject);
     this._sender = value;
     return this;

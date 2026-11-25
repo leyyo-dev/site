@@ -278,7 +278,16 @@ links moves one mark (`<name>:!`) to its time, and an entry of "not found" of a 
 the mark is a miss: one extra key read per `readBy`, and after a write every missing code is asked
 again once.
 
-**cache-u11** cache-t145, cache-t146
+**Edge case: pods whose clocks disagree (2026-11-25).** A revision is the wall clock of the pod
+that writes it. A pod whose clock runs ahead would start its loads "later" than another pod's
+`forget` that really came after them, and put the old value back. So `forget` retires with its
+time plus `clockSkewMs` (1000 ms by default): within that skew the old value stays out, at the cost
+of loads that start within that time after a `forget` not being kept. A counter on the cache
+server instead of the clocks would need a new key and change the revisions every running pod
+writes; a bound keeps the store as it is. Clocks further apart than the bound still let an old
+value back until its TTL.
+
+**cache-u11** cache-t145, cache-t146, cache-t147
 
 ### Caching a service method: `@Cacheable` (2026-11-18)
 

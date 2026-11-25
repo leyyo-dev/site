@@ -101,7 +101,7 @@
       },
       {
         "label": "changed after attach",
-        "code": "{\n  \"key\": \"leyyo.core.setup.attached\",\n  \"fix\": \"Call the setup methods (.configure, .native, .hook, ...) before .attach() on the \\\"local\\\" setup; for another connection create a new setup, e.g. LlmOllama.named('other-name').configure(...).\"\n}"
+        "code": "{\n  \"key\": \"leyyo.core.setup.attached\",\n  \"fix\": \"Call the setup methods (.configure, .native, .hook, ...) before .attach() on the \\\"local\\\" setup; for another connection create a new setup, e.g. LlmOllama.named('other-name').\"\n}"
       },
       {
         "label": "attached without configure",

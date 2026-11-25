@@ -93,7 +93,7 @@
       },
       {
         "label": "the fix",
-        "code": "\"Pass everything in one .sender(...) call on the \\\"news\\\" setup; for a second connection create another setup, e.g. SmsGateway.named('other-name').configure(...).\""
+        "code": "\"Pass everything in one .sender(...) call on the \\\"news\\\" setup; for a second connection create another setup, e.g. SmsGateway.named('other-name').sender(...).\""
       }
     ]
   }

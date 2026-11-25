@@ -204,7 +204,7 @@ for (const job of [InvoiceScheduler, StrictInvoiceScheduler, PayoutScheduler]) {
     level: 'beginner',
     label: 'Pausing, switching off and running by hand',
     summary:
-      'The declaration of a job is its code; its control is apart from it and changes while the service runs. `scheduler.pause(Job, { reason, from?, until?, by? })` holds from `from` (at once without it) until `until` (until `resume` without it); `disable(Job)` / `enable(Job)` is the remote switch over the code’s `isEnabled`, and the code wins when it says `false`; `stopAll({ reason?, by? })` / `startAll({ reason?, by? })` switch every job of the process: the stop keeps its reason and its caller in the control, and both log them (`jobs stopped`, `jobs started`), so the end of an incident is on record as well as its start. A scheduled or start run is then skipped and recorded so (`skipped` with the reason `disabled`, `stopped` or `paused`, checked in that order); a manual trigger is never skipped, since the call is explicit. `schedule(Job, { id, action, at, reason?, by? })` plans a change for a time, `deactivate` (a pause) or `activate` (its end), kept in the store and done before the first run at or after its time, on any pod; `unschedule(Job, id)` removes it. `state(Job)` gives the declaration, the control (`isPaused`, `isDisabled`, `isStopped`, the changes) and the newest run; `history(Job, { limit, offset })` the runs, newest first, as `{ items, pagination }`, with `limit` corrected to 1–100 (20 by default). `clear(runId)` turns a stuck run (`running` without a fresh heartbeat) into `abandoned` and refuses any other with `RunNotStuckError` (409). Without a store a control holds in this process until it restarts; with a store it is durable and every pod reads it before each run.',
+      'The declaration of a job is its code; its control is apart from it and changes while the service runs. `scheduler.pause(Job, { reason, from?, until?, by? })` holds from `from` (at once without it) until `until` (until `resume` without it); `disable(Job, { reason?, by? })` / `enable(Job, { reason?, by? })` is the remote switch over the code’s `isEnabled`, and the code wins when it says `false`; `stopAll({ reason?, by? })` / `startAll({ reason?, by? })` switch every job of the process: the stop keeps its reason and its caller in the control, the start (like `enable`) in its change, and both log them (`jobs stopped`, `jobs started`), so the end of an incident is on record as well as its start. A scheduled or start run is then skipped and recorded so (`skipped` with the reason `disabled`, `stopped` or `paused`, checked in that order); a manual trigger is never skipped, since the call is explicit. `schedule(Job, { id, action, at, reason?, by? })` plans a change for a time, `deactivate` (a pause) or `activate` (its end), kept in the store and done before the first run at or after its time, on any pod; `unschedule(Job, id)` removes it. `state(Job)` gives the declaration, the control (`isPaused`, `isDisabled`, `isStopped`, the changes) and the newest run; `history(Job, { limit, offset })` the runs, newest first, as `{ items, pagination }`, with `limit` corrected to 1–100 (20 by default). `clear(runId)` turns a stuck run (`running` without a fresh heartbeat) into `abandoned` and refuses any other with `RunNotStuckError` (409). Without a store a control holds in this process until it restarts; with a store it is durable and every pod reads it before each run.',
     examples: [
       {
         id: 'scheduler-control',
@@ -245,7 +245,7 @@ outcomes['paused'] = await evening();
 await scheduler.resume(DailyReportScheduler);
 await scheduler.disable(DailyReportScheduler, { reason: 'the report is wrong' });
 outcomes['disabled'] = await evening();
-await scheduler.enable(DailyReportScheduler);
+await scheduler.enable(DailyReportScheduler, { reason: 'the report is fixed', by: 'ops' });
 await scheduler.stopAll({ reason: 'incident', by: 'ops' });
 outcomes['stopAll'] = await evening();
 await scheduler.startAll({ reason: 'incident over', by: 'ops' });
@@ -648,7 +648,7 @@ class RentalsSchedulerRemote extends SchedulerApi {}`,
     level: 'expert',
     label: 'Hooks and events',
     summary:
-      '`scheduler.hook(hookOrTransport, options?)` attaches what hears the scheduler; only the application attaches, several hooks may be, and nothing is built while none is. A `SchedulerHook` is an object with any of `announced` (at start: service, version, pod and a `JobDeclaration` of each job, so a central server keeps a registry and ignores an older version’s), `started`, `progressed` (on the heartbeat, only when the progress changed), `finished` (also for skipped, cancelled and abandoned runs), `beat` (every heartbeat: the pod and the ids of its running runs), `controlChanged` (a `JobControlAction`: paused, resumed, enabled, disabled, stopped, started, scheduled, unscheduled, applied, with the control after it and `by`) and `drained` (the runs recorded `interrupted`). A call runs after the work it reports, unawaited: a failing hook is logged and changes nothing. A transport (`HookTransport` of `@leyyo/core`: the HTTP transport of `@leyyo/http`, the broker transport of `@leyyo/broker`, or one of your own) gets each event on `scheduler.{event}` in kebab-case (`scheduler.control-changed`) and brings its command channels. `{ keepsHistory: true }` tells that the receiver keeps the history: the store then no longer removes runs older than 30 days.',
+      '`scheduler.hook(hookOrTransport, options?)` attaches what hears the scheduler; only the application attaches, several hooks may be, and nothing is built while none is. A `SchedulerHook` is an object with any of `announced` (at start: service, version, pod and a `JobDeclaration` of each job, so a central server keeps a registry and ignores an older version’s), `started`, `progressed` (on the heartbeat, only when the progress changed), `finished` (also for skipped, cancelled and abandoned runs), `beat` (every heartbeat: the pod and the ids of its running runs), `controlChanged` (a `JobControlAction`: paused, resumed, enabled, disabled, stopped, started, scheduled, unscheduled, applied, with the control after it, `by` and, for `started` and `enabled`, whose reason is not in the control, `reason`) and `drained` (the runs recorded `interrupted`). A call runs after the work it reports, unawaited: a failing hook is logged and changes nothing. A transport (`HookTransport` of `@leyyo/core`: the HTTP transport of `@leyyo/http`, the broker transport of `@leyyo/broker`, or one of your own) gets each event on `scheduler.{event}` in kebab-case (`scheduler.control-changed`) and brings its command channels. `{ keepsHistory: true }` tells that the receiver keeps the history: the store then no longer removes runs older than 30 days.',
     examples: [
       {
         id: 'scheduler-hooks',
@@ -1168,7 +1168,7 @@ export const SCHEDULER_MEMBERS: readonly { member: string; does: string }[] = [
     does: 'skips its scheduled and start runs, or ends the pause',
   },
   {
-    member: 'disable(Job), enable(Job)',
+    member: 'disable(Job, { reason?, by? }), enable(Job, { reason?, by? })',
     does: 'the remote switch over `isEnabled` (the code wins)',
   },
   {
@@ -1177,7 +1177,7 @@ export const SCHEDULER_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'stopAll({ reason?, by? }), startAll({ reason?, by? })',
-    does: 'skips the runs of every job (`stopped`), or ends it; the reason is logged',
+    does: 'skips the runs of every job (`stopped`), or ends it; the reason is logged and kept (in `stopped`, or in the `started` change)',
   },
   {
     member: 'cancel(runId, { reason?, by? })',
