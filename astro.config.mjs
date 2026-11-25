@@ -1,8 +1,10 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { GROUPS, MOVED } from './src/data/groups.ts';
 import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
+import { errorKeyTool } from './src/data/error-keys.ts';
 
 export default defineConfig({
   site: 'https://leyyo.dev',
@@ -10,6 +12,10 @@ export default defineConfig({
   // one-segment address, so the sidebar can regroup pages without changing them.
   redirects: { '/platform/lifecycle-stages/': '/lifecycle/', ...MOVED },
   integrations: [
+    // Our own sitemap, so Starlight adds none: the mechanical pages (noindex) stay out (site-29).
+    sitemap({
+      filter: (page) => !errorKeyTool.unindexedHrefs.has(new URL(page).pathname),
+    }),
     starlight({
       title: 'leyyo',
       description:

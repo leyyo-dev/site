@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.64",
+  "version": "0.1.65",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -61,6 +61,7 @@
     "x:type": "astro check"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
     "@astrojs/starlight": "^0.43.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/jost": "^5.3.0",

@@ -71,6 +71,14 @@ export interface ErrorKeyTool {
   summaryOf(entry: ErrorKey): string;
   /** The area of a key, its second word: `core` for `leyyo.core.handler.untyped-output`. */
   areaOf(key: string): string;
+  /**
+   * Whether search engines index the page of a key (site-29): only a full page, with a message, a
+   * hint and a test, as people search an error as it is printed; the others are mechanical and
+   * get `noindex, follow` and no place in the sitemap.
+   */
+  isIndexed(entry: ErrorKey): boolean;
+  /** The addresses of the pages that are not indexed (`/e-<key>/`), for the sitemap. */
+  readonly unindexedHrefs: ReadonlySet<string>;
   /** The page of a key as Markdown, for its twin. */
   markdownOf(entry: ErrorKey): string;
 }
@@ -78,6 +86,7 @@ export interface ErrorKeyTool {
 class ErrorKeyToolImpl implements ErrorKeyTool {
   readonly keys = generated.keys as readonly ErrorKey[];
   private readonly _byTest = new Map<string, string[]>();
+  private _unindexed: ReadonlySet<string> | undefined;
 
   constructor() {
     for (const k of this.keys) {
@@ -91,6 +100,17 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
 
   hrefOf(key: string): string {
     return `/e-${key}/`;
+  }
+
+  isIndexed(entry: ErrorKey): boolean {
+    return entry.message !== null && entry.hint !== null && entry.tests.length > 0;
+  }
+
+  get unindexedHrefs(): ReadonlySet<string> {
+    this._unindexed ??= new Set(
+      this.keys.filter((k) => !this.isIndexed(k)).map((k) => this.hrefOf(k.key)),
+    );
+    return this._unindexed;
   }
 
   keysOfTest(id: string): readonly string[] {

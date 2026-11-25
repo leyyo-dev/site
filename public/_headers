@@ -1,0 +1,4 @@
+# The Markdown twins of the pages and the package docs are for agents, not for search results
+# (site-29); the HTML pages carry their own robots meta.
+/*.md
+  X-Robots-Tag: noindex

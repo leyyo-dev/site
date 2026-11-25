@@ -68,69 +68,70 @@ const PACKAGES = [
 const ROUTES = [
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/languages',
+    route: 'GET /leyyo/i18n/texts/languages',
     gives: '`TextLanguageMap`: `publishable`, `default`, `aliases`',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/bundles?names=…',
+    route: 'GET /leyyo/i18n/texts/bundles?names=…',
     gives: 'the catalogs of the bundles, flattened: `Record<Catalog, TextDoc>` (`NamesQuery`)',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/{language}/bundles?names=…',
+    route: 'GET /leyyo/i18n/texts/{language}/bundles?names=…',
     gives: '`Record<Catalog, TextPlain>` (`LanguageNamesQuery`)',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/catalogs?names=…',
+    route: 'GET /leyyo/i18n/texts/catalogs?names=…',
     gives: '`Record<Catalog, TextDoc>`',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/{language}/catalogs?names=…',
+    route: 'GET /leyyo/i18n/texts/{language}/catalogs?names=…',
     gives: '`Record<Catalog, TextPlain>`',
   },
   {
     contract: 'TextReadApi',
-    route: 'POST /leyyo/texts/resources/{entity}/pick',
+    route: 'POST /leyyo/i18n/texts/resources/{entity}/pick',
     gives: '`Record<Resource, TextDoc>`, body `keys` (`PickDocsInput`)',
   },
   {
     contract: 'TextReadApi',
-    route: 'POST /leyyo/texts/{language}/resources/{entity}/pick',
+    route: 'POST /leyyo/i18n/texts/{language}/resources/{entity}/pick',
     gives: '`Record<Resource, TextPlain>` (`PickTextsInput`)',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/resources/{entity}',
+    route: 'GET /leyyo/i18n/texts/resources/{entity}',
     gives: 'a page of `TextResourceDoc` (`ResourceDocsQuery`: `limit`, `offset`)',
   },
   {
     contract: 'TextReadApi',
-    route: 'GET /leyyo/texts/{language}/resources/{entity}',
+    route: 'GET /leyyo/i18n/texts/{language}/resources/{entity}',
     gives: 'a page of `TextResourcePlain` (`ResourceTextsQuery`)',
   },
   {
     contract: 'TextCatalogApi',
-    route: 'GET, GET /:name, PUT /:name, DELETE /:name of /leyyo/text-catalogs',
+    route: 'GET, GET /:name, PUT /:name, DELETE /:name of /leyyo/i18n/catalogs',
     gives:
       'a page of `TextCatalog`, one, written whole (`PutCatalogInput`: `type`, `values`, `by`), removed (`CatalogPath`)',
   },
   {
     contract: 'TextBundleApi',
-    route: 'the same of /leyyo/text-bundles',
+    route: 'the same of /leyyo/i18n/bundles',
     gives: '`TextBundle`; `PutBundleInput` (`catalogs`, `by`), `BundlePath`',
   },
   {
     contract: 'TextResourceApi',
-    route: 'GET /:entity, GET, PUT, DELETE /:entity/:key of /leyyo/text-resources',
+    route: 'GET /:entity, GET, PUT, DELETE /:entity/:key of /leyyo/i18n/resources',
     gives:
       '`TextResource`; `EntityResourcesQuery`, `PutResourceInput` (`values`, `by`), `ResourcePath`',
   },
   {
     contract: 'TextChangeApi',
-    route: 'POST /leyyo/catalogs, /leyyo/resources, /leyyo/bundles (a service)',
+    route:
+      'POST /leyyo/i18n/changes/catalogs, /leyyo/i18n/changes/resources, /leyyo/i18n/changes/bundles (a service)',
     gives: '204; bodies `CatalogsChangeInput`, `ResourcesChangeInput`, `BundleChangeInput`',
   },
 ];

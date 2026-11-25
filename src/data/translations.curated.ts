@@ -331,7 +331,7 @@ out('textCheck.variations', textCheck.variations({ names: ['velo.rentals'], lang
     principles: ['graceful-degradation'],
     label: 'The languages of a text server',
     summary:
-      "A text server sets its languages at start (decided 2026-11-09); `textLanguages` of `@leyyo/i18n` checks and applies them. `editable` are the codes of ISO 639-1 a text may be written in, `publishable` (a part of them) the ones reads give, `default` (one of those) what a read gets when its language is not published, and `aliases` read a language as another (`{ az: 'tr' }`, the key not published, the value published). Settings that break these rules stop the start (`leyyo.i18n.languages.*`); without settings every code is taken and English is the default (`textLanguages.open`). A read never fails on its language: `resolve` gives the published one (`tr-TR` is `tr`), its alias, else the default. A write refuses an unknown language (`UnknownLanguageError`) and one that is not editable (`LanguageNotEditableError`), both 422, and fills the default from the first filled language, so every text has the default. `publish` keeps only the published languages. `GET /leyyo/texts/languages` gives `map(settings)`, which the client reads to resolve a language as the server does. Locales (`pt-BR`) are the business of `@leyyo/i18n-locale` (Languages and locales).",
+      "A text server sets its languages at start (decided 2026-11-09); `textLanguages` of `@leyyo/i18n` checks and applies them. `editable` are the codes of ISO 639-1 a text may be written in, `publishable` (a part of them) the ones reads give, `default` (one of those) what a read gets when its language is not published, and `aliases` read a language as another (`{ az: 'tr' }`, the key not published, the value published). Settings that break these rules stop the start (`leyyo.i18n.languages.*`); without settings every code is taken and English is the default (`textLanguages.open`). A read never fails on its language: `resolve` gives the published one (`tr-TR` is `tr`), its alias, else the default. A write refuses an unknown language (`UnknownLanguageError`) and one that is not editable (`LanguageNotEditableError`), both 422, and fills the default from the first filled language, so every text has the default. `publish` keeps only the published languages. `GET /leyyo/i18n/texts/languages` gives `map(settings)`, which the client reads to resolve a language as the server does. Locales (`pt-BR`) are the business of `@leyyo/i18n-locale` (Languages and locales).",
     examples: [
       {
         id: 'translations-languages',
@@ -571,7 +571,7 @@ await broker.close();`,
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Changes over a webhook',
     summary:
-      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the routes a text server calls (`TextChangeApi`): `POST /leyyo/catalogs` (`{ catalogs }`), `POST /leyyo/resources` (`{ entity, values }`, the `server` mode only) and `POST /leyyo/bundles` (`{ bundle, catalogs }`) under the service’s context path. They sit under `/leyyo/` on purpose, like the hook routes: they are the platform’s routes, not the application’s, so they never clash with its own. The text server is not part of leyyo; once one is built, leyyo ships a thin controller over an interface that server implements, on the same paths. It fails closed: it does not open without `auth` (`leyyo.i18n.webhook.no-auth`), a check of the request headers run in the `request` stage, before the body is read, so a caller without the key gets 401 and never a 422 that shows the shape of a change. `textWebhookAuth.apiKey(key, header?)` checks `Api-Key` in constant time (an empty key is `leyyo.i18n.webhook.empty-key`); any other check is a function of the headers (names in lower case). Then the change is checked (422 when it breaks the model), applied to `textClient` and given to `onCatalogs`, `onResources`, `onBundle`. The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
+      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the routes a text server calls (`TextChangeApi`): `POST /leyyo/i18n/changes/catalogs` (`{ catalogs }`), `POST /leyyo/i18n/changes/resources` (`{ entity, values }`, the `server` mode only) and `POST /leyyo/i18n/changes/bundles` (`{ bundle, catalogs }`) under the service’s context path. They sit under `/leyyo/i18n/` on purpose: every route of an operation leyyo runs is `/leyyo/{area}/...` (`/leyyo/hooks`, `/leyyo/scheduler`, `/leyyo/cqrs`, `/leyyo/i18n`), the platform’s routes, not the application’s, so they never clash with its own. The text server is not part of leyyo; once one is built, leyyo ships a thin controller over an interface that server implements, on the same paths. It fails closed: it does not open without `auth` (`leyyo.i18n.webhook.no-auth`), a check of the request headers run in the `request` stage, before the body is read, so a caller without the key gets 401 and never a 422 that shows the shape of a change. `textWebhookAuth.apiKey(key, header?)` checks `Api-Key` in constant time (an empty key is `leyyo.i18n.webhook.empty-key`); any other check is a function of the headers (names in lower case). Then the change is checked (422 when it breaks the model), applied to `textClient` and given to `onCatalogs`, `onResources`, `onBundle`. The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
     examples: [
       {
         id: 'translations-webhook',
@@ -599,7 +599,7 @@ const TextWebhook = textWebhookApi({
 const app = await testKit.app({ classes: [TextWebhook, HttpServerHost] });
 const change = { catalogs: { 'velo.rentals.BikeKind': { city: { en: 'City bike', tr: 'Kent bisikleti' } } } };
 const call = async (headers: Record<string, string>, body: unknown) => {
-  const answer = await app.inject({ method: 'POST', path: '/leyyo/catalogs', headers, body });
+  const answer = await app.inject({ method: 'POST', path: '/leyyo/i18n/changes/catalogs', headers, body });
   return { status: answer.status, error: (answer.body as { name?: string } | undefined)?.name ?? '(none)' };
 };
 out('no key', await call({}, change));
@@ -647,7 +647,7 @@ export const TextWebhook = textWebhookApi({
     principles: ['least-privilege'],
     label: 'The HTTP channel and its headers',
     summary:
-      '`httpTextReader(ref, options?)` of `@leyyo/i18n-http` reads the routes of `TextReadApi` through an `HttpClient` of `@leyyo/http` (the client itself, or the name it was attached under, found on first use); `httpTextSender(ref, options?)` writes a resource with `PUT /leyyo/text-resources/{entity}/{key}`, with the service’s name as `by`. A JWT comes from the `tokenProvider` of the `HttpClient` (made per request, `Authorization: Bearer ...`); other headers from `headers` (`TextHttpOptions`), a function called per request: `textHttpAuth.apiKey(key, header?)` of `@leyyo/i18n` puts a key in `Api-Key`, read anew for each request when it is a function. `Authorization` and the correlation header are the `HttpClient`’s, `Content-Type`, `Content-Length` and `Host` the channel’s: `textHttpAuth.resolve` refuses them (`leyyo.i18n.http.reserved-header`). An answer that is not a record of texts (`null`, a string, a list; languages without `publishable`) fails with `HttpClientBodyError` (502), never a native error later in the client. The retry, the circuit and the time limit are the `HttpClient`’s.',
+      '`httpTextReader(ref, options?)` of `@leyyo/i18n-http` reads the routes of `TextReadApi` through an `HttpClient` of `@leyyo/http` (the client itself, or the name it was attached under, found on first use); `httpTextSender(ref, options?)` writes a resource with `PUT /leyyo/i18n/resources/{entity}/{key}`, with the service’s name as `by`. A JWT comes from the `tokenProvider` of the `HttpClient` (made per request, `Authorization: Bearer ...`); other headers from `headers` (`TextHttpOptions`), a function called per request: `textHttpAuth.apiKey(key, header?)` of `@leyyo/i18n` puts a key in `Api-Key`, read anew for each request when it is a function. `Authorization` and the correlation header are the `HttpClient`’s, `Content-Type`, `Content-Length` and `Host` the channel’s: `textHttpAuth.resolve` refuses them (`leyyo.i18n.http.reserved-header`). An answer that is not a record of texts (`null`, a string, a list; languages without `publishable`) fails with `HttpClientBodyError` (502), never a native error later in the client. The retry, the circuit and the time limit are the `HttpClient`’s.',
     examples: [
       {
         id: 'translations-http-auth',
@@ -678,7 +678,7 @@ try {
         kind: 'code',
         source: 'leyyo/i18n-mono workspaces/http/README.md',
         result:
-          'every read is `GET /leyyo/texts/...` or `POST /leyyo/texts/.../pick` on the text server, with the JWT of the client and the API key of the channel',
+          'every read is `GET /leyyo/i18n/texts/...` or `POST /leyyo/i18n/texts/.../pick` on the text server, with the JWT of the client and the API key of the channel',
         code: `import { HttpClient } from '@leyyo/http';
 import { textHttpAuth } from '@leyyo/i18n';
 import { textClient } from '@leyyo/i18n-client';
@@ -745,7 +745,7 @@ try {
     principles: ['solid-d', 'bounded-context'],
     label: 'The contract of a text server',
     summary:
-      'The text server is not part of leyyo: it is a separate service, and leyyo holds only the contract it serves (`@leyyo/i18n`) and the side of the services. `TextReadApi` (`/leyyo/texts`) is what the client reads: `GET /languages`, `GET /bundles?names=…` and `GET /catalogs?names=…` in every language, the same under `/{language}/…` in one, `POST /resources/{entity}/pick` (body `keys`) and `GET /resources/{entity}` (a page, `limit` and `offset`). A name that does not exist is left out; a language that is not published is read as its alias or the default, never an error; every query key but `language`, `lang`, `names`, `limit` and `offset` is a variation. `TextChangeApi` (`/leyyo`) is the webhook of a service. `TextCatalogApi` (`/leyyo/text-catalogs`), `TextBundleApi` (`/leyyo/text-bundles`) and `TextResourceApi` (`/leyyo/text-resources`) list, read, write and remove what a server keeps, with `by` naming who wrote it. In tests a service needs no server at all: `textReaderOf` stands for it (below).',
+      'The text server is not part of leyyo: it is a separate service, and leyyo holds only the contract it serves (`@leyyo/i18n`) and the side of the services. `TextReadApi` (`/leyyo/i18n/texts`) is what the client reads: `GET /languages`, `GET /bundles?names=…` and `GET /catalogs?names=…` in every language, the same under `/{language}/…` in one, `POST /resources/{entity}/pick` (body `keys`) and `GET /resources/{entity}` (a page, `limit` and `offset`). A name that does not exist is left out; a language that is not published is read as its alias or the default, never an error; every query key but `language`, `lang`, `names`, `limit` and `offset` is a variation. `TextChangeApi` (`/leyyo`) is the webhook of a service. `TextCatalogApi` (`/leyyo/i18n/catalogs`), `TextBundleApi` (`/leyyo/i18n/bundles`) and `TextResourceApi` (`/leyyo/i18n/resources`) list, read, write and remove what a server keeps, with `by` naming who wrote it. In tests a service needs no server at all: `textReaderOf` stands for it (below).',
     examples: [
       {
         id: 'translations-contract',
@@ -756,19 +756,19 @@ try {
         source: 'leyyo/i18n-mono workspaces/base/src/api.ts',
         result:
           'a missing name is left out, an unpublished language is answered in the default, a text missing in the language falls back to the default, and `tenant` reaches the server as a variation',
-        code: `GET /leyyo/texts/languages
+        code: `GET /leyyo/i18n/texts/languages
 → 200 { "publishable": ["en", "tr"], "default": "en", "aliases": { "az": "tr" } }
 
-GET /leyyo/texts/catalogs?names=velo.rentals.BikeKind
+GET /leyyo/i18n/texts/catalogs?names=velo.rentals.BikeKind
 → 200 { "velo.rentals.BikeKind": { "city": { "en": "City bike", "tr": "Şehir bisikleti" }, "cargo": { "en": "Cargo bike" } } }
 
-GET /leyyo/texts/tr/catalogs?names=velo.rentals.BikeKind&names=velo.rentals.Dock&tenant=velo
+GET /leyyo/i18n/texts/tr/catalogs?names=velo.rentals.BikeKind&names=velo.rentals.Dock&tenant=velo
 → 200 { "velo.rentals.BikeKind": { "city": "Şehir bisikleti", "cargo": "Cargo bike" } }
 
-POST /leyyo/texts/tr/resources/velo.catalog.Bike/pick   { "keys": ["3425678|03"] }
+POST /leyyo/i18n/texts/tr/resources/velo.catalog.Bike/pick   { "keys": ["3425678|03"] }
 → 200 { "3425678|03": { "name": "Velo Yük 2" } }
 
-PUT /leyyo/text-resources/velo.shop.Helmet/h-7   { "values": { "name": { "en": "Kids helmet" } }, "by": "shop" }
+PUT /leyyo/i18n/resources/velo.shop.Helmet/h-7   { "values": { "name": { "en": "Kids helmet" } }, "by": "shop" }
 → 200 { "entity": "velo.shop.Helmet", "key": "h-7", "values": { "name": { "en": "Kids helmet" } } }`,
       },
     ],

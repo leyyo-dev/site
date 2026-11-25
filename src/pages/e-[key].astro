@@ -37,6 +37,9 @@ const headings = [
   frontmatter={{
     title: entry.key,
     description: `${kindLabel}: ${errorKeyTool.summaryOf(entry)}`,
+    head: errorKeyTool.isIndexed(entry)
+      ? []
+      : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
   }}
   headings={headings}
 >
