@@ -1,0 +1,58 @@
+/* The reference pages (`/o-<fqn>/`, `/n-<namespace>/`, `/c-<ENV_KEY>/`, site-31). */
+.ly-rmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ly-rkind {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+.ly-rcrumb {
+  font-size: var(--sl-text-sm);
+  font-family: var(--sl-font-mono);
+  overflow-wrap: anywhere;
+}
+.ly-rmessage {
+  font-size: var(--sl-text-lg);
+}
+.ly-rvalue {
+  font-style: italic;
+}
+.ly-rdl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+.ly-rdl dt {
+  color: var(--sl-color-gray-3);
+}
+.ly-rdl dd {
+  overflow-wrap: anywhere;
+}
+/* Starlight puts a margin above every block after another; a grid row has none. */
+.sl-markdown-content .ly-rdl > * {
+  margin: 0;
+}
+.ly-rscroll {
+  overflow-x: auto;
+}
+.ly-rtable {
+  font-size: var(--sl-text-sm);
+}
+.ly-rtable td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.ly-rsmall {
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+.ly-rchips code {
+  margin-inline-end: 0.25rem;
+}

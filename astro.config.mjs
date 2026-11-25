@@ -14,7 +14,11 @@ export default defineConfig({
   integrations: [
     // Our own sitemap, so Starlight adds none: the mechanical pages (noindex) stay out (site-29).
     sitemap({
-      filter: (page) => !errorKeyTool.unindexedHrefs.has(new URL(page).pathname),
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        // The reference pages are lists (site-31): `o-` objects, `n-` namespaces, `c-` keys.
+        return !/^\/[onc]-/.test(path) && !errorKeyTool.unindexedHrefs.has(path);
+      },
     }),
     starlight({
       title: 'leyyo',

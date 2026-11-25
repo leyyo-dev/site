@@ -1,0 +1,144 @@
+---
+/**
+ * The page of one environment key (`/c-<ENV_KEY>/`, site-31), the address a developer error about a
+ * missing or wrong key prints: its type, default, whether it is required or secret, its section and
+ * package, the key a named instance reads, the keys of the copies made with `forkConfig` ("Forked
+ * variables") and the other keys of the section. Made from `src/data/catalogs.generated.json`. A
+ * list, not a guide: `noindex, follow` and no place in the sitemap.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { referenceTool as ref, type RefEnvKey } from '../data/reference';
+import '../styles/reference.css';
+
+export function getStaticPaths() {
+  return ref.envKeys.map((env) => ({ params: { key: env.key }, props: { env } }));
+}
+
+interface Props {
+  readonly env: RefEnvKey;
+}
+
+const { env } = Astro.props;
+const f = env.field;
+const section = env.section;
+const initial = f.initial?.replace(/\s+/g, ' ');
+const others = section.fields.filter((x) => x.env !== undefined && x.env !== env.key);
+const headings = [
+  ...(env.forks.length === 0 ? [] : [{ depth: 2, slug: 'forked', text: 'Forked variables' }]),
+  ...(others.length === 0
+    ? []
+    : [{ depth: 2, slug: 'section', text: 'The other keys of the section' }]),
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: env.key,
+    description: `The environment key ${env.key} of ${section.fqn ?? section.name} (${section.package}): ${f.type}${initial === undefined ? (f.isOptional ? ', optional' : ', required') : `, default ${initial}`}.`,
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
+    // Out of the site search too: the catalogs list them and link here (Cloudflare's file limit).
+    pagefind: false,
+  }}
+  headings={headings}
+>
+  <p class="ly-rmeta">
+    <span class="ly-rkind">environment key</span>
+    <a href={ref.packageHref(section.package)}>
+      <code>{section.package}</code>
+    </a>
+    <a class="ly-rsmall" href={`${ref.envHref(env.key).slice(0, -1)}.md`}>
+      Markdown
+    </a>
+  </p>
+  {env.namedKey !== undefined && (
+    <p>
+      A named instance reads <code>{env.namedKey}</code>: the name in upper snake case (
+      <code>reports</code> → <code>{env.namedKey.replace('{NAME}', 'REPORTS')}</code>); the instance{' '}
+      <code>main</code> reads <code>{env.key}</code>.
+    </p>
+  )}
+  <dl class="ly-rdl">
+    <dt>Type</dt>
+    <dd>
+      <code>{f.type}</code>
+    </dd>
+    <dt>Default</dt>
+    <dd>
+      {initial !== undefined ? (
+        <code>{initial}</code>
+      ) : (
+        <span>{f.isOptional ? 'none; optional' : 'none; required'}</span>
+      )}
+    </dd>
+    <dt>Secret</dt>
+    <dd>
+      {f.isSecret
+        ? 'yes: masked in logs, never shown in reports, removed from the environment after the load'
+        : 'no'}
+    </dd>
+    <dt>Field</dt>
+    <dd>
+      <code>{f.name}</code>
+    </dd>
+    <dt>Section</dt>
+    <dd>
+      {section.fqn === undefined ? (
+        <code>{section.name}</code>
+      ) : (
+        <a href={ref.objectHref(section.fqn)}>
+          <code>{section.fqn}</code>
+        </a>
+      )}
+    </dd>
+    {env.forkedFrom !== undefined && (
+      <>
+        <dt>Forked from</dt>
+        <dd>
+          <a href={ref.envHref(env.forkedFrom)}>
+            <code>{env.forkedFrom}</code>
+          </a>
+        </dd>
+      </>
+    )}
+  </dl>
+  <p class="ly-rsmall">
+    The start checks the key against its type and stops on a wrong value, naming the key.
+    <a href="/config/">How a section reads its keys</a> · <a href="/environment-keys/">every key</a>
+  </p>
+
+  {env.forks.length > 0 && (
+    <>
+      <h2 id="forked">Forked variables</h2>
+      <p>
+        The same field in the sections other packages copy from this one with{' '}
+        <code>forkConfig</code>, each under its own prefix:
+      </p>
+      <ul>
+        {env.forks.map((k) => (
+          <li>
+            <a href={ref.envHref(k.key)}>
+              <code>{k.key}</code>
+            </a>{' '}
+            <span class="ly-rsmall">{k.section.package}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {others.length > 0 && (
+    <>
+      <h2 id="section">The other keys of the section</h2>
+      <ul class="ly-rchips">
+        {others.map((x) => (
+          <li>
+            <a href={ref.envHref(x.env ?? '')}>
+              <code>{x.env}</code>
+            </a>{' '}
+            <span class="ly-rsmall">{x.type}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</StarlightPage>

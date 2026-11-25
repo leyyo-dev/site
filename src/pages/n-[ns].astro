@@ -1,0 +1,107 @@
+---
+/**
+ * The index of a namespace (`/n-<namespace>/`, site-31), like the `index.html` of a folder: the
+ * namespaces right below it and its objects. Made from `src/data/catalogs.generated.json`. A list,
+ * not a guide: `noindex, follow` and no place in the sitemap.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { referenceTool as ref, type RefNamespace } from '../data/reference';
+import '../styles/reference.css';
+
+export function getStaticPaths() {
+  return ref.namespaces.map((ns) => ({ params: { ns: ns.name }, props: { ns } }));
+}
+
+interface Props {
+  readonly ns: RefNamespace;
+}
+
+const { ns } = Astro.props;
+const kinds = [...new Set(ns.objects.map((o) => o.kind))].sort();
+/** The heading of a kind: `error` -> `Errors`; the few that don't take an `s` by name. */
+const TITLES: Readonly<Record<string, string>> = {
+  asl: 'Call contexts',
+  dto: 'DTOs',
+  settings: 'Settings',
+  entity: 'Entities',
+};
+const titleOf = (kind: string): string =>
+  TITLES[kind] ?? `${kind.charAt(0).toUpperCase()}${kind.slice(1)}s`;
+const headings = [
+  ...(ns.children.length === 0 ? [] : [{ depth: 2, slug: 'namespaces', text: 'Namespaces' }]),
+  ...kinds.map((k) => ({ depth: 2, slug: `kind-${k}`, text: titleOf(k) })),
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: ns.name,
+    description: `The namespace ${ns.name}: ${ns.total} objects in it and below it.`,
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
+    // Out of the site search too: the catalogs list them and link here (Cloudflare's file limit).
+    pagefind: false,
+  }}
+  headings={headings}
+>
+  <p class="ly-rcrumb">
+    {ref.chainOf(ns.name).map((n, i) => (
+      <>
+        {i > 0 && '.'}
+        {n === ns.name ? (
+          <strong>{n.slice(n.lastIndexOf('.') + 1)}</strong>
+        ) : (
+          <a href={ref.namespaceHref(n)}>{n.slice(n.lastIndexOf('.') + 1)}</a>
+        )}
+      </>
+    ))}
+  </p>
+  <p class="ly-rmeta">
+    <span class="ly-rkind">namespace</span>
+    <span>
+      <strong>{ns.total}</strong> objects in it and below it
+    </span>
+    <a class="ly-rsmall" href={`${ref.namespaceHref(ns.name).slice(0, -1)}.md`}>
+      Markdown
+    </a>
+  </p>
+
+  {ns.children.length > 0 && (
+    <>
+      <h2 id="namespaces">Namespaces</h2>
+      <ul>
+        {ns.children.map((c) => (
+          <li>
+            <a href={ref.namespaceHref(c)}>
+              <code>{c}</code>
+            </a>{' '}
+            <span class="ly-rsmall">({ref.findNamespace(c)?.total ?? 0})</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {kinds.map((k) => (
+    <>
+      <h2 id={`kind-${k}`}>{titleOf(k)}</h2>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <tbody>
+            {ns.objects
+              .filter((o) => o.kind === k)
+              .map((o) => (
+                <tr>
+                  <td>
+                    <a href={ref.objectHref(o.fqn)}>
+                      <code>{o.name}</code>
+                    </a>
+                  </td>
+                  <td>{ref.summaryOf(o)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ))}
+</StarlightPage>

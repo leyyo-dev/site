@@ -1,7 +1,7 @@
 ---
 /**
- * The error catalog: every public error class of the current line, by package, with its status,
- * its message and its params. The data is `src/data/catalogs.generated.json`, written by
+ * The error catalog: every public error class of the current line, by package, one row each with
+ * its status and message and a link to its page (`/o-<fqn>/`), which has the details. The data is `src/data/catalogs.generated.json`, written by
  * `npm run catalogs:generate` from the manifests of the packages.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -22,15 +22,9 @@ const groups = packages.map((p) => ({
 }));
 const withStatus = errors.filter((e) => 'status' in e && e.status !== undefined).length;
 
-/** The status a client sees: its own, inherited, or 500 for an error without one. */
-const statusOf = (e: ErrorRow): { text: string; note?: string } => {
-  if (!('status' in e) || e.status === undefined) {
-    return { text: '500', note: 'no status of its own' };
-  }
-  return 'isInherited' in e && e.isInherited === true
-    ? { text: String(e.status), note: `from ${e.parent ?? 'its parent'}` }
-    : { text: String(e.status) };
-};
+/** The status a client sees: its own, inherited (its page says from where), or 500 without one. */
+const statusOf = (e: ErrorRow): { text: string } =>
+  !('status' in e) || e.status === undefined ? { text: '500' } : { text: String(e.status) };
 
 const searchOf = (e: ErrorRow): string =>
   [
@@ -63,7 +57,7 @@ const searchOf = (e: ErrorRow): string =>
     <code>@ErrorDef(&#123; isShown: true &#125;)</code>); its details stay in the log. Params leave
     the service masked as a log line masks them (<a href="/personal-data/#errors">personal data</a>
     ). <a href="/error-classes/">How to define an error</a> shows one of your own, with the outputs
-    of running it.
+    of running it. A row is one class; its page has its FQN, parent, params and source.
   </p>
 
   <CatalogFilter
@@ -85,7 +79,6 @@ const searchOf = (e: ErrorRow): string =>
               <th>Class</th>
               <th>Status</th>
               <th>Message</th>
-              <th>Params</th>
             </tr>
           </thead>
           <tbody>
@@ -94,20 +87,12 @@ const searchOf = (e: ErrorRow): string =>
               return (
                 <tr data-row data-package={e.package} data-search={searchOf(e)}>
                   <td>
-                    <code>{e.name}</code>
-                    {'fqn' in e && e.fqn !== undefined && <div class="ly-csub">{e.fqn}</div>}
-                    {e.parent !== undefined && <div class="ly-csub">extends {e.parent}</div>}
+                    <a href={`/o-${e.fqn}/`}>
+                      <code>{e.name}</code>
+                    </a>
                   </td>
-                  <td>
-                    {s.text}
-                    {s.note !== undefined && <div class="ly-csub">{s.note}</div>}
-                  </td>
-                  <td>{'message' in e ? e.message : ''}</td>
-                  <td>
-                    {e.params.map((p) => (
-                      <code class="ly-cchip">{p}</code>
-                    ))}
-                  </td>
+                  <td>{s.text}</td>
+                  <td>{'message' in e ? e.message?.replace(/\{\{(\w+)\}\}/g, '<$1>') : ''}</td>
                 </tr>
               );
             })}
@@ -141,13 +126,5 @@ const searchOf = (e: ErrorRow): string =>
   .ly-ctable td {
     vertical-align: top;
     overflow-wrap: anywhere;
-  }
-  .ly-csub {
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-    font-family: var(--sl-font-mono);
-  }
-  .ly-cchip {
-    margin-inline-end: 0.25rem;
   }
 </style>

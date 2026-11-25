@@ -94,7 +94,7 @@ function twinOf(href) {
 function pagesOf() {
   const pages = [];
   for (const entry of fs.readdirSync(DIST, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('_') || entry.name.startsWith('e-')) continue;
+    if (!entry.isDirectory() || entry.name.startsWith('_') || /^[eonc]-/.test(entry.name)) continue;
     const file = path.join(DIST, entry.name, 'index.html');
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, 'utf8');
@@ -179,7 +179,7 @@ function main() {
     '',
     '> A TypeScript platform for Node.js services: decorators, providers and rules for HTTP, data, events, security and the rest of a service, documented from running code.',
     '',
-    'Every page below has a Markdown twin at its address with `.md` (`https://leyyo.dev/sql/` -> `https://leyyo.dev/sql.md`); `https://leyyo.dev/llms-full.txt` holds them all in one file. Every developer error and warning key has a page and a twin at `https://leyyo.dev/e-<key>/` and `https://leyyo.dev/e-<key>.md`, the address the errors print.',
+    'Every page below has a Markdown twin at its address with `.md` (`https://leyyo.dev/sql/` -> `https://leyyo.dev/sql.md`); `https://leyyo.dev/llms-full.txt` holds them all in one file. Every developer error and warning key has a page and a twin at `https://leyyo.dev/e-<key>/` and `https://leyyo.dev/e-<key>.md`, the address the errors print. The reference pages have one too: an object at `https://leyyo.dev/o-<fqn>/` (`https://leyyo.dev/o-leyyo.entity.RecordNotFoundError.md`), a namespace at `https://leyyo.dev/n-<namespace>/`, an environment key at `https://leyyo.dev/c-<ENV_KEY>/`.',
     '',
   ];
   const full = [];

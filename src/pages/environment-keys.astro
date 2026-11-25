@@ -1,7 +1,8 @@
 ---
 /**
- * The environment keys catalog: every config section of the current line with its keys, their
- * types and defaults, by package; and the settings classes, which no key sets. The data is
+ * The environment keys catalog: every config section of the current line with its keys, by
+ * package, one row per key with its type and a link to its page (`/c-<ENV_KEY>/`), which has its
+ * default, section and forks; and the settings classes, which no key sets, linked to their pages. The data is
  * `src/data/catalogs.generated.json`, written by `npm run catalogs:generate` from the manifests.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -43,12 +44,13 @@ const searchOf = (c: Section, f: Field): string =>
   ]}
 >
   <p>
-    The <strong>{keys}</strong> keys of the <strong>{configs.length}</strong> config sections of
+    The <strong>{keys}</strong> keys of the <strong>{configs.length}</strong> config sections of{' '}
     {line.label}. A section is a class with <code>@Config</code>; its keys are
     <code>&lt;PREFIX&gt;_&lt;FIELD&gt;</code> (a section without a prefix reads the field's own key,
     such as <code>NODE_ENV</code>). The start checks every key against its type and stops on a wrong
     value, naming the key. {secrets} keys are secrets: masked in logs, never shown in reports and
-    removed from the environment after the load.
+    removed from the environment after the load. A key's page has its default, whether it is
+    required, the key a named instance reads and the keys of the copies other packages make.{' '}
     <a href="/config/">How to define a section</a> shows one of your own, with the outputs of
     running it.
   </p>
@@ -68,8 +70,19 @@ const searchOf = (c: Section, f: Field): string =>
       {g.sections.map((c) => (
         <section data-group>
           <h3>
-            <code>{c.name}</code>
-            {c.prefix !== '' && <span class="ly-csub"> {c.prefix}_*</span>}
+            {c.fqn !== undefined ? (
+              <a href={`/o-${c.fqn}/`}>
+                <code>{c.name}</code>
+              </a>
+            ) : (
+              <code>{c.name}</code>
+            )}
+            {c.prefix !== '' && (
+              <span class="ly-csub">
+                {' '}
+                {c.prefix}_*{'isNamed' in c && c.isNamed === true && `, ${c.prefix}_{NAME}_*`}
+              </span>
+            )}
           </h3>
           <div class="ly-cscroll">
             <table class="ly-ctable">
@@ -77,27 +90,19 @@ const searchOf = (c: Section, f: Field): string =>
                 <tr>
                   <th>Key</th>
                   <th>Type</th>
-                  <th>Default</th>
                 </tr>
               </thead>
               <tbody>
                 {c.fields.map((f) => (
                   <tr data-row data-package={c.package} data-search={searchOf(c, f)}>
                     <td>
-                      <code>{f.env}</code>
+                      <a href={`/c-${f.env}/`}>
+                        <code>{f.env}</code>
+                      </a>
                       {f.isSecret && <span class="ly-cbadge">secret</span>}
                     </td>
                     <td>
                       <code>{f.type}</code>
-                    </td>
-                    <td>
-                      {'initial' in f && f.initial !== undefined ? (
-                        <code>{f.initial}</code>
-                      ) : f.isOptional ? (
-                        <span class="ly-csub">optional</span>
-                      ) : (
-                        <span class="ly-csub">required</span>
-                      )}
                     </td>
                   </tr>
                 ))}
@@ -115,38 +120,18 @@ const searchOf = (c: Section, f: Field): string =>
       Tuning values with their defaults in code. No environment key sets them: they change while
       running, through the hub, on every pod at once.
     </p>
-    {settings.map((s) => (
-      <div class="ly-cscroll">
-        <table class="ly-ctable">
-          <thead>
-            <tr>
-              <th>
-                <code>{s.name}</code> <span class="ly-csub">{s.package}</span>
-              </th>
-              <th>Type</th>
-              <th>Default</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.fields.map((f) => (
-              <tr
-                data-row
-                data-package={s.package}
-                data-search={[f.name, f.type, s.name, s.package].join(' ').toLowerCase()}
-              >
-                <td>
-                  <code>{f.name}</code>
-                </td>
-                <td>
-                  <code>{f.type}</code>
-                </td>
-                <td>{'initial' in f && f.initial !== undefined && <code>{f.initial}</code>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ))}
+    <ul>
+      {settings.map((s) => (
+        <li>
+          <a href={`/o-${s.fqn}/`}>
+            <code>{s.name}</code>
+          </a>{' '}
+          <span class="ly-csub">
+            {s.package}: {s.fields.map((f) => f.name).join(', ')}
+          </span>
+        </li>
+      ))}
+    </ul>
   </section>
   <SeeAlso />
 </StarlightPage>

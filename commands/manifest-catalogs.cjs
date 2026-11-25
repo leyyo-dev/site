@@ -18,12 +18,19 @@
  *   fields are taken from the core (`fieldsOf`), keyed the way the config engine keys them.
  * - literals: every public literal with its values.
  * - areas: every provider area with its base class and the providers that extend it.
+ * - objects: every exported object with an FQN, for its page `/o-<fqn>/` (site-31): its kind,
+ *   package, source and what its kind records (status, message, values, targets, routes, fields).
+ *   A config section whose FQN is a constant (`@Config(BROKER_KAFKA_CONFIG, ...)`) takes it from
+ *   the class at run time; a section made with `forkConfig` names its base (`forkOf`), and the
+ *   config of a data source driver, which a named instance reads under `<PREFIX>_<NAME>_*`, says
+ *   so (`isNamed`).
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const {
   SITE,
+  LEYYO,
   workspaces,
   linkPackages,
   manifestEntries,
@@ -151,6 +158,7 @@ function fieldsOfClass(core, secret, cls, prefix, path) {
  */
 async function runtimeFields(configEntries) {
   const map = new Map();
+  const classes = new Map();
   linkPackages(workspaces(), 'leyyo-catalogs');
   const core = await import('@leyyo/core');
   const secret = core.registry.get(core.Secret);
@@ -169,9 +177,64 @@ async function runtimeFields(configEntries) {
     if (typeof cls !== 'function') continue;
     const fields = fieldsOfClass(core, secret, cls, entry.prefix ?? '', '');
     map.set(`${pkg}|${entry.name}`, fields);
+    classes.set(`${pkg}|${entry.name}`, cls);
   }
-  return map;
+  // The FQN of each class, and the section a `forkConfig` copy extends.
+  const meta = new Map();
+  const keyOf = new Map([...classes].map(([key, cls]) => [cls, key]));
+  for (const [key, cls] of classes) {
+    const fqn = core.getFqn(cls);
+    const base = keyOf.get(Object.getPrototypeOf(cls));
+    meta.set(key, {
+      ...(typeof fqn === 'string' ? { fqn } : {}),
+      ...(base === undefined ? {} : { forkOf: base }),
+    });
+  }
+  return { fields: map, meta };
 }
+
+/**
+ * The areas whose drivers take named instances: a base setup that reads the driver's config
+ * through `sourceSettings.of(..., { area: '<area>', ... })` forks it per name
+ * (`<PREFIX>_<NAME>_*`). A config of a package `@leyyo/<area>-*` (not `-migrate`) is the config of
+ * such a driver.
+ */
+function namedAreas(folders) {
+  const areas = new Set();
+  const walk = (dir) => {
+    for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, d.name);
+      if (d.isDirectory()) walk(full);
+      else if (d.name.endsWith('.ts') && !d.name.endsWith('.test.ts')) {
+        const text = fs.readFileSync(full, 'utf8');
+        for (const m of text.matchAll(/sourceSettings\.of\([^)]*?area: '([a-z0-9-]+)'/gs)) areas.add(m[1]);
+      }
+    }
+  };
+  for (const folder of folders.values()) {
+    const src = path.join(folder, 'src');
+    if (fs.existsSync(src)) walk(src);
+  }
+  return areas;
+}
+
+/** The fields of an entry an object page shows, by kind; the big ones (configs) live elsewhere. */
+const OBJECT_FIELDS = [
+  'parent',
+  'message',
+  'params',
+  'values',
+  'targets',
+  'contexts',
+  'repeat',
+  'conflicts',
+  'mode',
+  'routes',
+  'path',
+  'contract',
+  'model',
+  'prefix',
+];
 
 /**
  * The fields of a config: those of its manifest, in the order of the class at run time, with the
@@ -226,7 +289,13 @@ function areaOf(entry, areas, providers, seen = new Set()) {
 
 async function main(isCheck) {
   const all = manifestEntries(workspaces());
-  const live = await runtimeFields(all.filter((x) => x.entry.kind === 'config'));
+  const runtime = await runtimeFields(all.filter((x) => x.entry.kind === 'config'));
+  const live = runtime.fields;
+  const folders = workspaces();
+  const named = namedAreas(folders);
+  // A migrate package of an area runs migrations; it is no driver.
+  const isNamedConfig = (pkg) =>
+    !pkg.endsWith('-migrate') && [...named].some((a) => pkg.startsWith(`@leyyo/${a}-`));
   const problems = [];
   const errors = all.filter((x) => x.entry.kind === 'error');
   const out = {
@@ -246,13 +315,22 @@ async function main(isCheck) {
       .sort(byName),
     configs: all
       .filter((x) => x.entry.kind === 'config')
-      .map(({ pkg, entry }) => ({
+      .map(({ pkg, entry }) => {
+        const meta = runtime.meta.get(`${pkg}|${entry.name}`) ?? {};
+        const fqn = entry.fqn ?? meta.fqn;
+        const base = meta.forkOf === undefined ? undefined : runtime.meta.get(meta.forkOf);
+        return {
         name: entry.name,
-        ...(entry.fqn === undefined ? {} : { fqn: entry.fqn }),
+        ...(fqn === undefined ? {} : { fqn }),
         package: pkg,
+        ...(base === undefined
+          ? {}
+          : { forkOf: base.fqn ?? meta.forkOf.split('|')[1] }),
+        ...(isNamedConfig(pkg) ? { isNamed: true } : {}),
         prefix: entry.prefix ?? '',
         fields: mergeFields(fieldsOf(entry.fields, entry.prefix ?? ''), live.get(`${pkg}|${entry.name}`)),
-      }))
+        };
+      })
       .sort(byName),
     settings: all
       .filter((x) => x.entry.kind === 'settings')
@@ -300,6 +378,35 @@ async function main(isCheck) {
   for (const c of out.configs) {
     if (c.fields.some((f) => f.env === undefined)) problems.push(`${c.name}: a field without its key`);
   }
+  const configFqn = new Map(out.configs.map((c) => [`${c.package}|${c.name}`, c.fqn]));
+  const sourceOf = (pkg, repo, file) =>
+    path.join(path.relative(path.join(LEYYO, repo), folders.get(pkg) ?? ''), file).split(path.sep).join('/');
+  out.objects = all
+    .map(({ pkg, repo, entry }) => ({ pkg, repo, entry, fqn: entry.fqn ?? (entry.kind === 'config' ? configFqn.get(`${pkg}|${entry.name}`) : undefined) }))
+    .filter((x) => x.fqn !== undefined)
+    .map(({ pkg, repo, entry, fqn }) => {
+      const status = entry.kind === 'error' ? statusOf(entry, pkg, errors) : undefined;
+      const extra = Object.fromEntries(OBJECT_FIELDS.filter((k) => entry[k] !== undefined).map((k) => [k, entry[k]]));
+      const fields = ['config', 'settings'].includes(entry.kind) ? undefined : entry.fields;
+      return {
+        fqn,
+        kind: entry.kind,
+        name: entry.name,
+        package: pkg,
+        repo,
+        source: sourceOf(pkg, repo, entry.file),
+        line: entry.line,
+        ...(status === undefined ? {} : status),
+        ...extra,
+        ...(fields === undefined ? {} : { fields }),
+      };
+    })
+    .sort((a, b) => a.fqn.localeCompare(b.fqn));
+  const seenFqn = new Map();
+  for (const o of out.objects) {
+    if (seenFqn.has(o.fqn)) problems.push(`${o.fqn}: two objects (${seenFqn.get(o.fqn)}, ${o.package})`);
+    seenFqn.set(o.fqn, o.package);
+  }
   if (problems.length > 0) return fail(problems);
   const text = `${JSON.stringify(out, null, 2)}\n`;
   if (!writeOrCheck(GENERATED, text, isCheck, 'catalogs:generate')) return;
@@ -307,7 +414,7 @@ async function main(isCheck) {
   console.log(
     `${isCheck ? 'up to date' : `wrote ${path.relative(SITE, GENERATED)}`}: ${out.errors.length} errors, ` +
       `${out.configs.length} config sections (${keys} keys), ${out.settings.length} settings, ` +
-      `${out.literals.length} literals, ${out.areas.length} provider areas`,
+      `${out.literals.length} literals, ${out.areas.length} provider areas, ${out.objects.length} objects`,
   );
 }
 

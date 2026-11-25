@@ -1,0 +1,326 @@
+---
+/**
+ * The page of one object (`/o-<fqn>/`, site-31): its kind, namespace, package and source, and what
+ * its kind records (an error's status and message, a literal's values, a config's keys, the fields
+ * of a DTO, the routes of a controller). Made from `src/data/catalogs.generated.json`. A list, not
+ * a guide: `noindex, follow` and no place in the sitemap.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { referenceTool as ref, type RefField, type RefObject } from '../data/reference';
+import '../styles/reference.css';
+
+export function getStaticPaths() {
+  return ref.objects.map((object) => ({ params: { fqn: object.fqn }, props: { object } }));
+}
+
+interface Props {
+  readonly object: RefObject;
+}
+
+const { object } = Astro.props;
+const ns = ref.namespaceOf(object.fqn);
+const parentFqn = ref.parentFqnOf(object);
+const config = ref.findConfig(object.fqn);
+const settings = ref.findSettings(object.fqn);
+const fields: readonly RefField[] | undefined =
+  settings?.fields ?? (config === undefined ? object.fields : undefined);
+const defaultOf = (f: RefField): string | undefined => f.initial?.replace(/\s+/g, ' ');
+/** The message in parts: a param (`{{id}}`) at every odd index. */
+const messageParts = (object.message ?? '').split(/\{\{(\w+)\}\}/);
+const catalogOf: Record<string, { href: string; label: string }> = {
+  error: { href: '/error-catalog/', label: 'Error catalog' },
+  literal: { href: '/literal-catalog/', label: 'Literal catalog' },
+  config: { href: '/environment-keys/', label: 'Environment keys' },
+  settings: { href: '/environment-keys/#settings', label: 'Environment keys' },
+};
+const catalog = catalogOf[object.kind];
+const lists = [
+  ['Targets', object.targets],
+  ['Contexts', object.contexts],
+  ['Conflicts with', object.conflicts],
+] as const;
+const headings = [
+  ...(object.values === undefined ? [] : [{ depth: 2, slug: 'values', text: 'Values' }]),
+  ...(config === undefined ? [] : [{ depth: 2, slug: 'keys', text: 'Environment keys' }]),
+  ...(fields === undefined || fields.length === 0
+    ? []
+    : [{ depth: 2, slug: 'fields', text: 'Fields' }]),
+  ...(object.routes === undefined || object.routes.length === 0
+    ? []
+    : [{ depth: 2, slug: 'routes', text: 'Routes' }]),
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: object.name,
+    description: `${object.fqn}: ${ref.summaryOf(object)}`,
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
+    // Out of the site search too: the catalogs list them and link here (Cloudflare's file limit).
+    pagefind: false,
+  }}
+  headings={headings}
+>
+  <p class="ly-rcrumb">
+    {ref.chainOf(ns).map((n, i) => (
+      <>
+        {i > 0 && '.'}
+        <a href={ref.namespaceHref(n)}>{n.slice(n.lastIndexOf('.') + 1)}</a>
+      </>
+    ))}
+    .<strong>{object.name}</strong>
+  </p>
+  <p class="ly-rmeta">
+    <span class="ly-rkind">{object.kind}</span>
+    <a href={ref.packageHref(object.package)}>
+      <code>{object.package}</code>
+    </a>
+    <a class="ly-rsmall" href={ref.sourceHref(object)}>
+      {object.source}:{object.line}
+    </a>
+    <a class="ly-rsmall" href={`${ref.objectHref(object.fqn).slice(0, -1)}.md`}>
+      Markdown
+    </a>
+  </p>
+  {object.message !== undefined && object.message !== '' && (
+    <p class="ly-rmessage">
+      {messageParts.map((part, index) =>
+        index % 2 === 1 ? <code class="ly-rvalue">{`<${part}>`}</code> : part,
+      )}
+    </p>
+  )}
+  <dl class="ly-rdl">
+    <dt>FQN</dt>
+    <dd>
+      <code>{object.fqn}</code>
+    </dd>
+    {object.status !== undefined && (
+      <>
+        <dt>Status</dt>
+        <dd>
+          {object.status}
+          {object.isInherited === true && (
+            <span class="ly-rsmall"> from {object.parent ?? 'its parent'}</span>
+          )}
+        </dd>
+      </>
+    )}
+    {object.parent !== undefined && (
+      <>
+        <dt>Extends</dt>
+        <dd>
+          {parentFqn === undefined ? (
+            <code>{object.parent}</code>
+          ) : (
+            <a href={ref.objectHref(parentFqn)}>
+              <code>{object.parent}</code>
+            </a>
+          )}
+        </dd>
+      </>
+    )}
+    {object.params !== undefined && object.params.length > 0 && (
+      <>
+        <dt>Params</dt>
+        <dd class="ly-rchips">
+          {object.params.map((p) => (
+            <code>{p}</code>
+          ))}
+        </dd>
+      </>
+    )}
+    {object.mode !== undefined && (
+      <>
+        <dt>Mode</dt>
+        <dd>
+          <code>{object.mode}</code>
+        </dd>
+      </>
+    )}
+    {lists.map(([label, list]) =>
+      list !== undefined && list.length > 0 ? (
+        <>
+          <dt>{label}</dt>
+          <dd class="ly-rchips">
+            {list.map((x) => (
+              <code>{x}</code>
+            ))}
+          </dd>
+        </>
+      ) : null,
+    )}
+    {object.repeat !== undefined && (
+      <>
+        <dt>Repeat</dt>
+        <dd>
+          <code>{object.repeat}</code>
+        </dd>
+      </>
+    )}
+    {object.path !== undefined && (
+      <>
+        <dt>Path</dt>
+        <dd>
+          <code>{object.path}</code>
+        </dd>
+      </>
+    )}
+    {config !== undefined && config.prefix !== '' && (
+      <>
+        <dt>Prefix</dt>
+        <dd>
+          <code>{config.prefix}_*</code>
+          {config.isNamed === true && (
+            <span class="ly-rsmall">
+              ; a named instance reads <code>{config.prefix}_&#123;NAME&#125;_*</code>
+            </span>
+          )}
+        </dd>
+      </>
+    )}
+    {config?.forkOf !== undefined && (
+      <>
+        <dt>Forked from</dt>
+        <dd>
+          <a href={ref.objectHref(config.forkOf)}>
+            <code>{config.forkOf}</code>
+          </a>
+        </dd>
+      </>
+    )}
+  </dl>
+
+  {object.values !== undefined && (
+    <>
+      <h2 id="values">Values</h2>
+      <p class="ly-rchips">
+        {object.values.map((v) => (
+          <code>{v}</code>
+        ))}
+      </p>
+    </>
+  )}
+
+  {config !== undefined && (
+    <>
+      <h2 id="keys">Environment keys</h2>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Type</th>
+              <th>Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            {config.fields.map((f) => (
+              <tr>
+                <td>
+                  <a href={ref.envHref(f.env ?? f.name)}>
+                    <code>{f.env}</code>
+                  </a>
+                  {f.isSecret && <span class="ly-rsmall"> secret</span>}
+                </td>
+                <td>
+                  <code>{f.type}</code>
+                </td>
+                <td>
+                  {defaultOf(f) !== undefined ? (
+                    <code>{defaultOf(f)}</code>
+                  ) : (
+                    <span class="ly-rsmall">{f.isOptional ? 'optional' : 'required'}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {fields !== undefined && fields.length > 0 && (
+    <>
+      <h2 id="fields">Fields</h2>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fields.map((f) => (
+              <tr id={f.name}>
+                <td>
+                  <code>{f.name}</code>
+                  {f.isSecret && <span class="ly-rsmall"> secret</span>}
+                </td>
+                <td>
+                  <code>{f.type}</code>
+                </td>
+                <td>
+                  {defaultOf(f) !== undefined ? (
+                    <code>{defaultOf(f)}</code>
+                  ) : (
+                    <span class="ly-rsmall">{f.isOptional ? 'optional' : 'required'}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {object.routes !== undefined && object.routes.length > 0 && (
+    <>
+      <h2 id="routes">Routes</h2>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Method</th>
+              <th>Input</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {object.routes.map((r) => (
+              <tr>
+                <td>
+                  <code>
+                    {r.verb} {r.path}
+                  </code>
+                </td>
+                <td>
+                  <code>{r.member}</code>
+                </td>
+                <td>{r.input !== undefined && <code>{r.input}</code>}</td>
+                <td>{r.output !== undefined && <code>{r.output}</code>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  <p class="ly-rsmall">
+    The namespace:{' '}
+    <a href={ref.namespaceHref(ns)}>
+      <code>{ns}</code>
+    </a>
+    {catalog !== undefined && (
+      <>
+        {' '}
+        · the list of its kind: <a href={catalog.href}>{catalog.label}</a>
+      </>
+    )}
+  </p>
+</StarlightPage>
