@@ -17,6 +17,7 @@ import catalogs from '../data/catalogs.generated.json';
 import list from '../data/packages.generated.json';
 import tests from '../data/tests.generated.json';
 import coverage from '../data/test-coverage.generated.json';
+import realRuns from '../data/real-runs.generated.json';
 
 const line = lineTool.current;
 
@@ -165,6 +166,25 @@ const coverageTitle = (c: Coverage): string =>
     .filter((x) => x !== undefined)
     .join(', ');
 const covered = Object.keys(coverage).length;
+
+/** A run of a package against something real (site-33): `docs/real-runs.json` of its repository. */
+interface RealRun {
+  readonly target: string;
+  readonly kind: string;
+  readonly date: string;
+  readonly result: string;
+  readonly tests?: number;
+}
+const runsOf = (pkg: string): readonly RealRun[] =>
+  (realRuns as Readonly<Record<string, readonly RealRun[]>>)[pkg] ?? [];
+const runTitle = (runs: readonly RealRun[]): string =>
+  runs
+    .map(
+      (r) =>
+        `${r.date} ${r.result} on ${r.target} (${r.kind}${r.tests === undefined ? '' : `, ${r.tests} tests`})`,
+    )
+    .join('; ');
+const withRuns = Object.keys(realRuns).length;
 const packages = groups.flatMap((g) => g.rows.map((r) => r.name));
 const totals = COLUMNS.map((_, index) =>
   groups.reduce((n, g) => n + g.rows.reduce((m, r) => m + (r.counts[index] ?? 0), 0), 0),
@@ -188,8 +208,10 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
     {totalOf('keys')} developer error keys. A count links to their list. Enums have no column: the
     platform defines literals instead. Coverage is the share of lines its tests run, as measured
     when the version was published ({covered} of {packages.length} packages record it so far; the
-    hint has statements, functions and branches). Whether a package is stable or experimental and
-    when it last ran against a real server or account come here once the packages record them.
+    hint has statements, functions and branches). Last real run is the newest run of its tests
+    against a real server, a cloud account, a container of the Docker catalog or an emulator, as its
+    repository records it ({withRuns} packages so far; the hint lists every target). Whether a
+    package is stable or experimental comes here once the packages record it.
   </p>
 
   <CatalogFilter
@@ -210,6 +232,9 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
             <tr>
               <th>Package</th>
               <th title="lines its tests run, when the version was published">Coverage</th>
+              <th title="the newest run against a real server, account, container or emulator">
+                Last real run
+              </th>
               {COLUMNS.map((c) => (
                 <th title={c.title}>{c.label}</th>
               ))}
@@ -227,6 +252,20 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
                     <td class="ly-szero">–</td>
                   ) : (
                     <td title={coverageTitle(c)}>{c.lines}%</td>
+                  );
+                })()}
+                {(() => {
+                  const runs = runsOf(r.name);
+                  const last = runs[0];
+                  return last === undefined ? (
+                    <td class="ly-szero">–</td>
+                  ) : (
+                    <td
+                      title={runTitle(runs)}
+                      class={last.result === 'fail' ? 'ly-sfail' : undefined}
+                    >
+                      {last.date} {last.result}
+                    </td>
                   );
                 })()}
                 {COLUMNS.map((c, index) => {
@@ -269,6 +308,9 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
   .ly-stable td:not(:first-child),
   .ly-stable th:not(:first-child) {
     text-align: end;
+  }
+  .ly-sfail {
+    color: var(--ly-k-error-fg);
   }
   .ly-szero {
     color: var(--sl-color-gray-4);
