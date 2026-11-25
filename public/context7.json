@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Leyyo",
+  "description": "A TypeScript platform for Node.js services: standard decorators, dependency injection without modules, DTOs with types and rules, error classes told apart by name, config from the environment, and one contract for every data source, transport and HTTP framework.",
+  "rules": [
+    "Tell errors apart by their class, never by a code: throw an error class with a status and params, and catch it with instanceof.",
+    "Lists take limit and offset in the query and answer { items, pagination }; searches, filters and sorts go in the body of POST .../filter.",
+    "Use literals (a const list and the type derived from it) instead of TypeScript enums.",
+    "Set up a data source with its driver: Driver.create().configure(options or the driver's config token).attach(), and never read config values before the config is loaded.",
+    "A developer error prints the address of its page (https://leyyo.dev/e-<key>/): read its fix there."
+  ]
+}
