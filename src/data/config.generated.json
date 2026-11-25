@@ -55,7 +55,7 @@
       },
       {
         "label": "a log line gets",
-        "code": "{\n  \"apiKey\": \"***\",\n  \"merchant\": \"velo\"\n}"
+        "code": "{\n  \"apiKey\": \"***\",\n  \"merchant\": \"velo-izmir\",\n  \"webhookUrl\": \"https://velo.example/hooks/payments\"\n}"
       },
       {
         "label": "the report says",
@@ -63,7 +63,25 @@
       },
       {
         "label": "the environment after the load",
-        "code": "{\n  \"PAYMENTS_API_KEY\": \"removed\"\n}"
+        "code": "{\n  \"PAYMENTS_API_KEY\": \"removed\",\n  \"PAYMENTS_WEBHOOK_URL\": \"removed\",\n  \"PAYMENTS_MERCHANT\": \"velo-izmir\"\n}"
+      }
+    ],
+    "config-changes": [
+      {
+        "label": "the outcomes",
+        "code": "{\n  \"vat 21, deposit 100\": {\n    \"outcome\": \"applied\"\n  },\n  \"the same again\": {\n    \"outcome\": \"unchanged\"\n  },\n  \"vat 'high'\": {\n    \"outcome\": \"refused\",\n    \"error\": \"ConfigChangeRefusedError\"\n  }\n}"
+      },
+      {
+        "label": "now",
+        "code": "{\n  \"vatRate\": 21,\n  \"depositEur\": 50,\n  \"heard\": [\n    \"vatRate 18 → 21\"\n  ]\n}"
+      },
+      {
+        "label": "the record",
+        "code": "[\n  {\n    \"actor\": \"ops\",\n    \"reason\": \"new tax law\",\n    \"section\": \"velo.pricing\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"vatRate\": {\n        \"previous\": 18,\n        \"next\": 21\n      }\n    }\n  }\n]"
+      },
+      {
+        "label": "the outcomes there are",
+        "code": "{\n  \"ChangeOutcomeItems\": [\n    \"applied\",\n    \"unchanged\",\n    \"refused\",\n    \"rolled-back\"\n  ],\n  \"CHANGE_AUDIT_LIMIT\": 1000\n}"
       }
     ],
     "config-mounted-secrets": [
@@ -74,6 +92,28 @@
       {
         "label": "where each came from",
         "code": "[\n  {\n    \"key\": \"ORDERS_DB_HOST\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  },\n  {\n    \"key\": \"ORDERS_DB_PASSWORD\",\n    \"source\": \"secret-files\",\n    \"status\": \"removed\"\n  },\n  {\n    \"key\": \"ORDERS_DB_POOL_MAX\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  }\n]"
+      }
+    ],
+    "config-for-authors": [
+      {
+        "label": "flattenConfig",
+        "code": "{\n  \"velo.pricing.vat-rate\": 20,\n  \"velo.pricing.deposit\": 80,\n  \"LOG_LEVEL\": \"info\"\n}"
+      },
+      {
+        "label": "the instance reports reads",
+        "code": "{\n  \"prefix\": \"STORE_REPORTS\",\n  \"ownPrefix\": \"STORE\"\n}"
+      },
+      {
+        "label": "given options",
+        "code": "true"
+      },
+      {
+        "label": "no section",
+        "code": "\"undefined\""
+      },
+      {
+        "label": "the engine",
+        "code": "{\n  \"isEngine\": true,\n  \"environments\": [\n    \"production\",\n    \"development\",\n    \"staging\",\n    \"test\"\n  ]\n}"
       }
     ]
   }

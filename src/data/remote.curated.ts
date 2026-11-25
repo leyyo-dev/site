@@ -1,7 +1,9 @@
 /**
  * The remote client page (`/remote-client/`), in four parts: `HttpClient` and `@Remote` of
  * `@leyyo/http` (leyyo/http-mono) seen from the requests they send and the errors they give back,
- * retries and the circuit, what a client refuses, a third party, and a provider of your own. The network is
+ * retries and the circuit, what a client refuses, a third party, the token (client credentials and
+ * the token exchange), signing calls to a cloud API, durations and metrics, setting up a provider,
+ * bulk calls, and a provider of your own. The network is
  * `FakeHttpClientProvider` of `@leyyo/http/testing`, which keeps every request and answers what
  * the example tells it. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate remote` (`commands/examples.cjs`); its outputs go into
@@ -289,6 +291,272 @@ out('what went to Druid', { url: fake.sent[0]?.url, headers: fake.sent[0]?.heade
       },
     ],
     nest: 'Interceptors of `HttpService` add the headers to every request; leaving them out for one client is a module of its own.',
+  },
+  {
+    id: 'tokens',
+    principles: ['least-privilege'],
+    level: 'expert',
+    label: 'The token: the service’s own, or the caller’s exchanged',
+    summary:
+      '`tokenProvider` gives the bearer token of every request, read before each try. Work without a caller (a job, a consumer) uses the service’s own token: `oidcClientCredentials({ issuer, clientId, clientSecret, audience })` takes one by the client-credentials grant, keeps it until shortly before it expires and lets concurrent calls share one request. A call made for a user passes the user on instead: `oidcTokenExchange({ ..., audience })` exchanges the caller’s token (the `AUTH_TOKEN` that `@leyyo/security` wrote for the verified caller, or `subjectToken()`) for one meant for the target service alone (RFC 8693), so the target’s `SECURITY_JWT_AUDIENCES` accepts it and sees the user; with `actorToken` the service’s own token goes along and the server writes it into `act`, which `@DenyDelegation` and `caller.actorId` read. An exchanged token is kept per caller (by a hash of the caller’s token, at most `maxCachedTokens`, 10 000), never shared between callers. A refused exchange is `OidcTokenRefusedError`, never a fallback to the service’s own token, and a call without a caller’s token is a developer error (`leyyo.http.oidc.no-subject-token`). Both authenticate with HTTP Basic, find the endpoint from `tokenUrl` or the issuer’s discovery document (trusted only on the issuer’s origin, `https` outside a local run), and send no correlation id or baggage to the identity provider.',
+    examples: [
+      {
+        id: 'remote-tokens',
+        title: 'A rental booked for Emma, twice',
+        intro:
+          'The fake stands for the identity provider and the stock service; the second call of the same caller takes the kept token.',
+        kind: 'run',
+        logs: false,
+        code: `import { provider } from '@leyyo/core';
+import { HttpClient, oidcClientCredentials, oidcTokenExchange } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing';
+
+const fake = provider.get(FakeHttpClientProvider);
+const reply = FakeHttpClientProvider.reply;
+const idp = { tokenUrl: 'https://id.velo.example/oauth2/token', clientId: 'rentals', clientSecret: 'from-a-secret' };
+
+const stock = new HttpClient({
+  baseUrl: 'http://stock.velo.internal',
+  timeoutMs: 1000,
+  tokenProvider: oidcTokenExchange({
+    ...idp,
+    audience: 'velo.stock',
+    actorToken: oidcClientCredentials(idp), // the rentals service itself, written into act
+    subjectToken: () => 'eyJ-emma', // by default the AUTH_TOKEN of the verified caller
+  }),
+});
+
+fake.sent.length = 0;
+fake.replies = [
+  reply(200, { access_token: 'eyJ-rentals', expires_in: 300 }), // client credentials
+  reply(200, { access_token: 'eyJ-emma-for-stock', expires_in: 300 }), // the exchange
+  reply(200, { inStock: 4 }),
+  reply(200, { inStock: 3 }),
+];
+await stock.get('/bikes/b-17/stock');
+await stock.get('/bikes/b-21/stock');
+out(
+  'what was sent, in order',
+  fake.sent.map((r) => ({
+    url: r.url,
+    authorization: r.headers['Authorization'],
+    form: r.url.endsWith('/token') ? Object.fromEntries(new URLSearchParams(FakeHttpClientProvider.textOf(r))) : undefined,
+  })),
+);`,
+      },
+    ],
+    nest: 'A token of your own in an interceptor of `HttpService`, kept and renewed by hand; a token exchange is a request you write against the identity provider.',
+  },
+  {
+    id: 'signers',
+    level: 'expert',
+    label: 'Signing calls to a cloud API',
+    summary:
+      'Some APIs take no bearer token but a signature of each request: `signer` of `HttpClient` is called before every try with the method, the full URL, the headers and the encoded body, and its headers are added (replacing those of the same name), so the time and the nonce are always fresh. `@leyyo/http-signers` has the schemes of the clouds, with `node:crypto` only and no vendor SDK: `awsSigV4Signer` (AWS Signature Version 4), `azureHmacSigner` (Azure Communication Services; `parseAzureConnectionString` reads `endpoint=...;accesskey=...` and names what is missing, never the text), `alibabaCloudSigner` (ACS3-HMAC-SHA256), `tencentCloudSigner` (TC3-HMAC-SHA256), `huaweiCloudSigner` (SDK-HMAC-SHA256, AK/SK) and `huaweiWsseSigner` (X-WSSE of Huawei’s SMS). Each is tested against the provider’s own worked example. A credential is text or a function read at every request, so a rotated secret is picked up without a new client; it is never logged or put into an error. A stream body is signed as `UNSIGNED-PAYLOAD` where the scheme has that form (AWS, Tencent, Huawei AK/SK) and refused where it signs the body (Azure, Alibaba). A cloud API is a third party: give its client `shouldSendCorrelationId: false`.',
+    examples: [
+      {
+        id: 'remote-signers',
+        title: 'A message to Amazon SQS, signed',
+        intro:
+          'AWS’s example key and a fixed clock (`now`, for tests), so the signature is the same on every run.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, provider } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+import { awsSigV4Signer, parseAzureConnectionString } from '@leyyo/http-signers';
+import { FakeHttpClientProvider } from '@leyyo/http/testing';
+
+const fake = provider.get(FakeHttpClientProvider);
+const sqs = new HttpClient({
+  baseUrl: 'https://sqs.eu-central-1.amazonaws.com',
+  timeoutMs: 1000,
+  shouldSendCorrelationId: false, // a third party gets nothing of the context
+  signer: awsSigV4Signer({
+    accessKeyId: 'AKIDEXAMPLE',
+    secretAccessKey: () => 'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY', // read at every request
+    region: 'eu-central-1',
+    service: 'sqs',
+    now: () => Date.UTC(2026, 10, 25, 9, 30),
+  }),
+});
+
+fake.sent.length = 0;
+fake.replies = [FakeHttpClientProvider.reply(200, { MessageId: 'm-1' })];
+await sqs.post(
+  '/',
+  { QueueUrl: 'https://sqs.eu-central-1.amazonaws.com/123456789012/returns', MessageBody: 'b-17 returned' },
+  { headers: { 'Content-Type': 'application/x-amz-json-1.0', 'X-Amz-Target': 'AmazonSQS.SendMessage' } },
+);
+out('what went to AWS', fake.sent[0]?.headers);
+
+const azure = parseAzureConnectionString('endpoint=https://velo.communication.azure.com/;accesskey=c2VjcmV0');
+out('an Azure connection string', { endpoint: azure.endpoint });
+try {
+  parseAzureConnectionString('endpoint=https://velo.communication.azure.com/');
+} catch (e) {
+  out('one without its key', (e as DeveloperError).code);
+}`,
+      },
+    ],
+    nest: 'The SDK of each cloud, or a signing library per scheme, called around `HttpService` by hand.',
+  },
+  {
+    id: 'durations',
+    level: 'expert',
+    label: 'How long a call took, and its metrics',
+    summary:
+      'Every answer has two headers more than the server sent: `DURATION_HEADER_KEY` (`leyyo-duration-ms`), the time until the answer in milliseconds, and `DURATION_KIND_HEADER_KEY` (`leyyo-duration-kind`), the kind of that time against the thresholds of the call: `expected`, `warn` or `error` (`DurationKindItems`). The thresholds come, first found first, from the request (or `@Duration` on a route of a remote), the client (`durationThreshold: { warnMs, errorMs }`), the provider’s `.client(...)`, or `HTTP_CLIENT_WARN_MS` / `HTTP_CLIENT_ERROR_MS`; without any, every call is `expected`. An error carries `durationMs` and `durationKind` in its params too. Every request, whatever the provider, is also measured by `httpClientMetrics`: `http_client_requests_total` (labels `remote`, `method`, `status`, the status code or `error` when no answer came) and `http_client_request_duration_seconds` (`remote`, `method`), where `remote` is the client’s `name` (the class of a `@Remote`), never its address. They reach `/infra/metrics` when the application imported `@leyyo/app-infra`; `@leyyo/http` never depends on it. The methods a client sends are `HttpMethodItems`: `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`.',
+    examples: [
+      {
+        id: 'remote-durations',
+        title: 'A slow stock service, and what was measured',
+        intro:
+          '`testTool.infra()` stands for `@leyyo/app-infra` and keeps what the metrics took; the times themselves are left out.',
+        kind: 'run',
+        logs: false,
+        code: `import { provider } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
+import { DURATION_HEADER_KEY, DURATION_KIND_HEADER_KEY, DurationKindItems, HttpClient } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing';
+
+const infra = testTool.infra(); // stands for @leyyo/app-infra
+const fake = provider.get(FakeHttpClientProvider);
+const reply = FakeHttpClientProvider.reply;
+const stock = new HttpClient({
+  name: 'stock',
+  baseUrl: 'http://stock.velo.internal',
+  timeoutMs: 1000,
+  durationThreshold: { warnMs: 20, errorMs: 2000 },
+});
+
+fake.sent.length = 0;
+fake.replies = [];
+fake.answer = () => new Promise((resolve) => setTimeout(() => resolve(reply(200, { inStock: 4 })), 40));
+const slow = await stock.get('/bikes/b-17/stock');
+out('a slow answer', {
+  [DURATION_KIND_HEADER_KEY]: slow.headers[DURATION_KIND_HEADER_KEY],
+  [DURATION_HEADER_KEY]: Number(slow.headers[DURATION_HEADER_KEY]) >= 40 ? 'at least 40' : 'less',
+  kinds: DurationKindItems,
+});
+
+fake.answer = () => reply(404, { name: 'leyyo.core.NotFoundError', message: 'No bike b-99', params: {} });
+try {
+  await stock.get('/bikes/b-99/stock');
+} catch (e) {
+  out('a quick error', { durationKind: (e as Error & { params: Record<string, unknown> }).params['durationKind'] });
+}
+fake.answer = () => reply(200);
+
+const requests = infra.metrics.get('http_client_requests_total');
+out('http_client_requests_total', requests?.calls.filter((c) => c.labels['remote'] === 'stock').map((c) => c.labels));
+out('http_client_request_duration_seconds', infra.metrics.get('http_client_request_duration_seconds')?.spec.labelNames);`,
+      },
+    ],
+    nest: 'An interceptor of your own times each request; the metrics are prom-client calls you add per client.',
+  },
+  {
+    id: 'provider-setup',
+    level: 'expert',
+    label: 'Setting up the provider',
+    summary:
+      'The application attaches one provider in `main.ts`, through its setup: `AxiosProvider.create()` gives an `AxiosSetup`, and so on for `FetchSetup`, `GotSetup`, `KySetup`, `SuperagentSetup` and `UndiciSetup`. Each setup has `.client({ timeoutMs, maxResponseBytes, durationThreshold, ... })`, the defaults of every `HttpClient` of the service, and one method that passes options to the library as it is: `.axios(...)` (`axios.create`), `.fetch(...)` (every `fetch` call), `.got(...)` (`got.extend`), `.ky(...)` (`ky.create`), `.agent(...)` (a superagent agent the application prepared, with its certificates) and `.undici(...)` (the undici `Agent`: connections, keep-alive, TLS). What `HttpClient` sets on every request itself can not be given there: `LEYYO_AXIOS_OPTIONS`, `LEYYO_FETCH_OPTIONS`, `LEYYO_GOT_OPTIONS` and `LEYYO_KY_OPTIONS` list those options (the base URL, the time limit, the signal, redirects, retries, throwing on a status), which are dropped with a warning at the start; superagent’s `redirects` and undici’s redirects are overridden the same way. `HttpClientHost` joins the application with the package: at bootstrap it declares the routes of the remotes on the hub, and at shutdown, after the drain, it closes what the provider opened (the undici `Agent`); an agent the application gave a setup is the application’s to close.',
+    examples: [
+      {
+        id: 'remote-provider-setup',
+        title: 'axios, with options it keeps and options it refuses',
+        intro:
+          '`timeout` and `maxRedirects` are dropped (axios shows its own `timeout` of 0; `HttpClient` gives the time limit of each request), with the warning below; the page then attaches its fake again for the next examples.',
+        kind: 'run',
+        code: `import { provider } from '@leyyo/core';
+import { AxiosProvider, LEYYO_AXIOS_OPTIONS } from '@leyyo/http-axios';
+import { FakeHttpClientProvider } from '@leyyo/http/testing';
+
+provider.$testClear('http-client'); // an application attaches one provider; this page had the fake
+const sender = AxiosProvider.create()
+  .axios({ maxBodyLength: 1_000_000, timeout: 60_000, maxRedirects: 5 })
+  .client({ timeoutMs: 5000, durationThreshold: { warnMs: 300 } })
+  .attach();
+const defaults = sender.native.defaults;
+out('axios kept', { maxBodyLength: defaults.maxBodyLength, timeout: defaults.timeout, maxRedirects: defaults.maxRedirects });
+out('the client defaults', { timeoutMs: sender.timeoutMs, durationThreshold: sender.durationThreshold });
+out('LEYYO_AXIOS_OPTIONS', LEYYO_AXIOS_OPTIONS);
+
+provider.$testClear('http-client');
+FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach();`,
+      },
+    ],
+    nest: '`HttpModule.register({ ... })` passes options to axios as they are; a `maxRedirects` or a `timeout` there changes every request.',
+  },
+  {
+    id: 'bulk',
+    level: 'expert',
+    label: 'Many calls in one request: bulk',
+    summary:
+      'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. An entry inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection; its own headers win, but never for where the call comes from and who the caller is (`BULK_ENTRY_DENIED_HEADERS`). An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`.',
+    examples: [
+      {
+        id: 'remote-bulk',
+        title: 'An order, a refused change and a nested bulk, in one request',
+        intro:
+          'The kit sends the client’s requests to the service’s own in-memory server (`remote: true`); the error bodies are cut to their names.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, Field, Output, provider } from '@leyyo/core';
+import { Get, Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { BULK_PATH, BulkController } from '@leyyo/app-bulk';
+import type { BulkRequestBody, BulkResponseBody } from '@leyyo/app-types';
+import { HttpClient } from '@leyyo/http';
+import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
+
+class OrderView {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') status!: string;
+}
+
+@Controller({ path: '/orders' })
+@Public() // open on purpose; a route without security is closed in production
+class OrderController {
+  @Get('/o-7')
+  @Output(OrderView)
+  one(): OrderView {
+    return Object.assign(new OrderView(), { id: 'o-7', status: 'closed' });
+  }
+  @Post('/o-7/close')
+  close(): void {
+    throw new ConflictError('Order o-7 is closed already');
+  }
+}
+
+provider.$testClear('http-client'); // the kit attaches its own provider for remote: true
+const app = await testKit.app({
+  classes: [OrderController, BulkController, HttpServerHost],
+  http: { contextPath: 'orders-api' },
+  remote: true,
+});
+
+// The client side: any HTTP client, the shapes from @leyyo/app-types.
+const orders = new HttpClient({ baseUrl: 'http://orders/orders-api', timeoutMs: 1000 });
+const body: BulkRequestBody = {
+  order: { method: 'GET', path: '/orders/o-7' },
+  close: { method: 'POST', path: '/orders/o-7/close' },
+  again: { method: 'POST', path: BULK_PATH, body: {} },
+};
+const answer = await orders.post<BulkResponseBody>(BULK_PATH, body);
+out('the answer', {
+  status: answer.status,
+  results: Object.fromEntries(
+    Object.entries(answer.body).map(([key, r]) => [
+      key,
+      { status: r.status, body: r.status < 400 ? r.body : (r.body as { name?: string }).name },
+    ]),
+  ),
+});
+await app.stop();`,
+      },
+    ],
+    nest: 'No batch endpoint: a route per batch, written by hand, which skips the guards of the real routes, and one failure fails all.',
   },
   {
     id: 'own-provider',

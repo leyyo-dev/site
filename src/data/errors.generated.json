@@ -12,6 +12,28 @@
         "code": "{\n  \"tr-TR\": {\n    \"message\": \"Alsancak-3 istasyonunda boş yer yok\",\n    \"Content-Language\": \"tr\"\n  },\n  \"de\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  },\n  \"en\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  }\n}"
       }
     ],
+    "errors-localize": [
+      {
+        "label": "the message (English)",
+        "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
+      },
+      {
+        "label": "by the FQN, tr-TR falls back to tr",
+        "code": "\"Alsancak-3 istasyonu b-17, b-18 iadesini reddetti\""
+      },
+      {
+        "label": "by the class name, a place without a param stays",
+        "code": "\"Rückgabe von b-17, b-18 an Alsancak-3 abgelehnt ({{reason}})\""
+      },
+      {
+        "label": "no text in fr: the message",
+        "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
+      },
+      {
+        "label": "formatErrorText alone",
+        "code": "\"Konak-1: {\\\"free\\\":2,\\\"total\\\":12}\""
+      }
+    ],
     "errors-wrap": [
       {
         "label": "params, sent and logged",
@@ -43,7 +65,7 @@
     "errors-services": [
       {
         "label": "a class the shop knows",
-        "code": "{\n  \"isSeatTaken\": true,\n  \"params\": {\n    \"seat\": 4,\n    \"tourId\": \"t-9\",\n    \"$status\": 409\n  }\n}"
+        "code": "{\n  \"isSeatTaken\": true,\n  \"params\": {\n    \"seat\": 4,\n    \"tourId\": \"t-9\",\n    \"$status\": 409\n  },\n  \"services\": [\n    \"tours-service\",\n    \"rentals-service\"\n  ]\n}"
       },
       {
         "label": "a class it does not know",
@@ -66,12 +88,28 @@
     ],
     "errors-groups": [
       {
+        "label": "built in",
+        "code": "[\n  \"developer\",\n  \"validation\",\n  \"security\",\n  \"connection\"\n]"
+      },
+      {
+        "label": "billing before",
+        "code": "false"
+      },
+      {
+        "label": "billing after",
+        "code": "true"
+      },
+      {
         "label": "groups",
         "code": "{\n  \"InvoiceLockedError\": \"billing\",\n  \"CreditNoteLockedError (inherited)\": \"billing\",\n  \"the bank did not answer\": \"billing\",\n  \"a plain 503\": \"connection\"\n}"
       },
       {
         "label": "in the JSON of a log line",
         "code": "\"billing\""
+      },
+      {
+        "label": "InvalidValueError",
+        "code": "{\n  \"message\": \"Invalid value\",\n  \"group\": \"validation\",\n  \"answered\": {\n    \"status\": 500,\n    \"name\": \"InternalError\"\n  }\n}"
       }
     ],
     "errors-everywhere": [
@@ -118,6 +156,10 @@
     ],
     "errors-logged": [
       {
+        "label": "ERROR_LOGGED",
+        "code": "{\n  \"logger\": \"velo.rentals.Returns\",\n  \"count\": 2,\n  \"isEnumerable\": false\n}"
+      },
+      {
         "label": "log line (error)",
         "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.rentals.Returns\",\n  \"message\": \"the return was refused\",\n  \"error\": {\n    \"name\": \"velo.rentals.RentalOverdueError\",\n    \"message\": \"Rental r-41 is 30 hours overdue\",\n    \"params\": {\n      \"rentalId\": \"r-41\",\n      \"hours\": 30\n    }\n  }\n}"
       },
@@ -135,7 +177,11 @@
     "errors-classes": [
       {
         "label": "statuses",
-        "code": "{\n  \"404\": \"NotFoundError\",\n  \"409\": \"ConflictError\",\n  \"422\": \"UnprocessableContentError\",\n  \"429\": \"TooManyRequestsError\",\n  \"503\": \"ServiceUnavailableError\"\n}"
+        "code": "{\n  \"404\": \"NotFoundError\",\n  \"409\": \"ConflictError\",\n  \"418\": \"none\",\n  \"422\": \"UnprocessableContentError\",\n  \"429\": \"TooManyRequestsError\",\n  \"503\": \"ServiceUnavailableError\"\n}"
+      },
+      {
+        "label": "HTTP_ERROR_CLASSES",
+        "code": "{\n  \"classes\": 39,\n  \"4xx\": 28,\n  \"5xx\": \"500 501 502 503 504 505 506 507 508 510 511\"\n}"
       },
       {
         "label": "checkRevivable",
@@ -148,12 +194,16 @@
     ],
     "errors-inside": [
       {
+        "label": "createError: no constructor",
+        "code": "{\n  \"isFleetDown\": true,\n  \"message\": \"The fleet service of aegean did not answer\",\n  \"params\": {\n    \"region\": \"aegean\",\n    \"$status\": 503\n  }\n}"
+      },
+      {
         "label": "network failures",
         "code": "{\n  \"socket\": true,\n  \"fetchFailed\": \"ECONNREFUSED\",\n  \"plain\": false\n}"
       },
       {
         "label": "wrapped",
-        "code": "{\n  \"class\": \"FleetDownError\",\n  \"params\": {\n    \"service\": \"fleet\",\n    \"$status\": 503\n  },\n  \"sensitiveKeys\": [\n    \"code\",\n    \"address\"\n  ]\n}"
+        "code": "{\n  \"class\": \"FleetDownError\",\n  \"params\": {\n    \"service\": \"fleet\",\n    \"region\": \"aegean\",\n    \"$status\": 503\n  },\n  \"sensitiveKeys\": [\n    \"code\",\n    \"address\"\n  ]\n}"
       },
       {
         "label": "the stack names the causes",
@@ -161,7 +211,7 @@
       },
       {
         "label": "from on an error of the class already gives it back",
-        "code": "{\n  \"same\": true,\n  \"params\": {\n    \"service\": \"fleet\",\n    \"$status\": 503\n  }\n}"
+        "code": "{\n  \"same\": true,\n  \"params\": {\n    \"service\": \"fleet\",\n    \"region\": \"aegean\",\n    \"$status\": 503\n  }\n}"
       }
     ]
   }

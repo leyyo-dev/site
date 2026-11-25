@@ -57,6 +57,20 @@
         "label": "what happened",
         "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\",\n  \"--- running ---\",\n  \"extension: unscheduled\",\n  \"StockReport: closed\"\n]"
       }
+    ],
+    "lifecycle-process": [
+      {
+        "label": "the project group",
+        "code": "\"rental\""
+      },
+      {
+        "label": "the environment",
+        "code": "{\n  \"DEPLOY_ENV=staging, NODE_ENV=production\": \"staging\",\n  \"DEPLOY_ENV= (blank), NODE_ENV=production\": \"production\",\n  \"neither\": null\n}"
+      },
+      {
+        "label": "the setup",
+        "code": "{\n  \"before\": {\n    \"isSetupDone\": false,\n    \"error\": \"DeveloperError\"\n  },\n  \"after\": {\n    \"isSetupDone\": true,\n    \"error\": \"LateSetupError\"\n  }\n}"
+      }
     ]
   }
 }

@@ -15,7 +15,23 @@
     "log-known": [
       {
         "label": "log line (warn)",
-        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"Mail bounced\",\n  \"fields\": {\n    \"to\": \"[Redacted]\"\n  }\n}"
+        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"Parcel returned\",\n  \"fields\": {\n    \"addressee\": \"[Redacted]\",\n    \"city\": \"Leeds\"\n  }\n}"
+      }
+    ],
+    "log-known-added": [
+      {
+        "label": "kept",
+        "code": "{\n  \"35220\": false,\n  \"Deniz Aydın\": true,\n  \"error\": false\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Row imported\",\n  \"fields\": {\n    \"owner\": \"[Redacted]\",\n    \"zip\": \"35220\",\n    \"status\": \"error\"\n  }\n}"
+      }
+    ],
+    "log-masks": [
+      {
+        "label": "masks",
+        "code": "{\n  \"full()\": \"***\",\n  \"last(phone)\": \"*********0321\",\n  \"last(card number, 4)\": \"************1111\",\n  \"ends(iban, 2, 4)\": \"GB****************5432\",\n  \"email(address)\": \"E***@mail.example\",\n  \"last(1234)\": \"***\",\n  \"email(no @)\": \"***\"\n}"
       }
     ],
     "error-validation": [

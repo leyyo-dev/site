@@ -85,6 +85,16 @@
         "label": "when the server is back",
         "code": "{\n  \"isUp\": true,\n  \"opens\": 2,\n  \"triedAgainWithin\": \"a second\"\n}"
       }
+    ],
+    "providers-own-pool": [
+      {
+        "label": "the setup",
+        "code": "{\n  \"sender once, attached by the application\": \"accepted\",\n  \"sender after the attach\": \"leyyo.core.setup.attached\",\n  \"sender twice\": \"leyyo.core.setup.repeated-option\",\n  \"attached in a constructor\": \"leyyo.core.pool.attach-in-construction\"\n}"
+      },
+      {
+        "label": "the fix",
+        "code": "\"Pass everything in one .sender(...) call on the \\\"news\\\" setup; for a second connection create another setup, e.g. SmsGateway.named('other-name').configure(...).\""
+      }
     ]
   }
 }

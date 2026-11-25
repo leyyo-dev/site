@@ -395,9 +395,10 @@ classes: [HttpServerHost, GraphqlHttpHost, GraphqlWsHost, RentalResolver, BikeRe
       Over HTTP a refused request answers <code>OperationInvalidError</code> (400),{' '}
       <code>MutationOverGetError</code> (405) or <code>UnsupportedMediaTypeError</code> of{' '}
       <code>@leyyo/core</code> (415) in the envelope of the operations’ errors. The limits answer{' '}
-      <code>QueryTooDeepError</code>, <code>QueryTooLargeError</code> and{' '}
-      <code>IntrospectionOffError</code> before anything runs; a text beyond{' '}
-      <code>GRAPHQL_MAX_TOKENS</code> is graphql-js’s own syntax error.
+      <code>QueryTooDeepError</code>, <code>QueryTooLargeError</code>,{' '}
+      <code>QueryTooLongError</code> (a text beyond <code>GRAPHQL_MAX_TOKENS</code>) and{' '}
+      <code>IntrospectionOffError</code> before anything runs; a syntax error within the limit stays
+      graphql-js’s own.
     </p>
 
     <h3 id="the-developer-errors">The developer errors</h3>

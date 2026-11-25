@@ -311,7 +311,7 @@ await grpcServer.close();`,
     level: 'beginner',
     label: 'Streams',
     summary:
-      "The four kinds of methods are plain async code. A server-streaming or bidi handler returns its messages as an `AsyncIterable` (an `async function*`); a client-streaming or bidi handler takes the requests as an `AsyncIterable`. Messages are pulled one by one, as the provider can write them (back pressure), and each goes through the output pipeline (`@Output` is the type of one item). The middleware runs once per call, not per message, and the call is logged once, when its stream ends. On the client a stream's messages come as they arrive and its error is thrown after them, while iterating; leaving the loop early cancels the call. In a contract the stream is said with `@Rpc({ stream: 'server' | 'client' | 'bidi' })`.",
+      "The four kinds of methods are plain async code. A server-streaming or bidi handler returns its messages as an `AsyncIterable` (an `async function*`); a client-streaming or bidi handler takes the requests as an `AsyncIterable`. Messages are pulled one by one, as the provider can write them (back pressure), and each goes through the output pipeline (`@Output` is the type of one item). The middleware runs once per call, not per message, and the call is logged once, when its stream ends. On the client a stream's messages come as they arrive and its error is thrown after them, while iterating; leaving the loop early cancels the call. In a contract the stream is said with `@Rpc({ stream: 'server' | 'client' | 'bidi' })`, and `@Input` and `@Output` are the type of one message: a code-first client-streaming or bidi handler takes its requests as an `AsyncIterable` of DTOs, each one checked and converted by `@Input` as the handler reads it, so a request that breaks its DTO fails the call with the same `BadRequestError` a unary request gets (a bidi method has answered the requests before it by then). A proto-first stream is checked against the protovalidate rules of its message instead (see Requests checked against protovalidate rules).",
     examples: [
       {
         id: 'grpc-streams',
@@ -385,6 +385,99 @@ docks.close();
 await grpcServer.close();`,
       },
       {
+        id: 'grpc-client-bidi-dto',
+        title: 'Returned bikes as a client stream and a bidi stream, code first',
+        intro:
+          'Both handlers read DTOs, checked one by one; the last bidi run sends a request without a bike id.',
+        kind: 'run',
+        logs: false,
+        code: `import { BadRequestError, Field, Input, Output } from '@leyyo/core';
+import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
+import type { ProtoNumbers } from '@leyyo/grpc';
+import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
+
+class ReturnDto {
+  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.Integer') minutes!: number;
+}
+
+class ReturnedDto {
+  @Field('leyyo.core.Integer') count!: number;
+  @Field('leyyo.core.Integer') minutes!: number;
+}
+
+class PriceDto {
+  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('number') priceEur!: number;
+}
+
+const numbers: ProtoNumbers = {
+  messages: {
+    ReturnDto: { numbers: { bikeId: 1, minutes: 2 }, reserved: [] },
+    ReturnedDto: { numbers: { count: 1, minutes: 2 }, reserved: [] },
+    PriceDto: { numbers: { bikeId: 1, priceEur: 2 }, reserved: [] },
+  },
+  enums: {},
+};
+
+@GrpcApi('velo.station.v1.ReturnService', { numbers })
+class ReturnApi {
+  @Rpc({ stream: 'client' }) @Input(ReturnDto) @Output(ReturnedDto)
+  returnBikes(inputs: AsyncIterable<ReturnDto>): Promise<ReturnedDto> {
+    return rpcContract(inputs);
+  }
+
+  @Rpc({ stream: 'bidi' }) @Input(ReturnDto) @Output(PriceDto)
+  price(inputs: AsyncIterable<ReturnDto>): AsyncIterable<PriceDto> {
+    return rpcContract(inputs);
+  }
+}
+
+const seenAsDto: boolean[] = [];
+
+@GrpcController(ReturnApi)
+class ReturnGrpc extends ReturnApi {
+  override async returnBikes(inputs: AsyncIterable<ReturnDto>): Promise<ReturnedDto> {
+    const returned = Object.assign(new ReturnedDto(), { count: 0, minutes: 0 });
+    for await (const bike of inputs) {
+      seenAsDto.push(bike instanceof ReturnDto);
+      returned.count += 1;
+      returned.minutes += bike.minutes;
+    }
+    return returned;
+  }
+
+  override async *price(inputs: AsyncIterable<ReturnDto>): AsyncIterable<PriceDto> {
+    for await (const bike of inputs) {
+      yield Object.assign(new PriceDto(), { bikeId: bike.bikeId, priceEur: 1 + bike.minutes / 10 });
+    }
+  }
+}
+
+async function* returns(...bikes: [string, number][]): AsyncIterable<ReturnDto> {
+  for (const [bikeId, minutes] of bikes) yield Object.assign(new ReturnDto(), { bikeId, minutes });
+}
+
+ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
+ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
+grpcServer.mount({ controllers: [ReturnGrpc] });
+const address = await grpcServer.listen();
+const station = GrpcClient.create('returns').contract(ReturnApi).target(\`127.0.0.1:\${address?.port}\`).attach();
+const api = station.asContract(ReturnApi);
+
+out('client stream', { returned: await api.returnBikes(returns(['b-1', 20], ['b-2', 35], ['b-3', 5])), seenAsDto });
+
+const prices: string[] = [];
+try {
+  for await (const price of api.price(returns(['b-4', 20], ['', 15]))) prices.push(\`\${price.bikeId}: \${price.priceEur} EUR\`);
+} catch (e) {
+  out('bidi with a broken request', { prices, error: (e as BadRequestError).name, isBadRequest: e instanceof BadRequestError, status: (e as BadRequestError).params['$status'] });
+}
+
+station.close();
+await grpcServer.close();`,
+      },
+      {
         id: 'grpc-client-bidi',
         title: 'A client stream and a bidi stream, proto first',
         intro: 'The handlers take the requests as they come and answer once, or as they go.',
@@ -408,13 +501,13 @@ export class DockGrpc {
 const returned = await docks.callClientStream('returnBikes', bikeIds()); // an AsyncIterable of requests
 for await (const price of docks.callBidiStream('quote', asks())) show(price.eur);`,
         result:
-          'A client or bidi stream that the server ends first stops sending at once and gives its `inputs` back (`return()`); `inputs` that throw cancel the call, which fails with their error as it is, on every provider.',
+          'A client or bidi stream that the server ends or fails first stops sending at once and gives its `inputs` back (`return()`); a failure is the error of the server, revived as for a unary call; `inputs` that throw cancel the call, which fails with their error as it is, on every provider.',
       },
       {
         id: 'grpc-each',
         title: 'A bidi handler per request',
         intro:
-          "`each: true` calls the handler once per request, each in a fork of the call's context (its own context id; values set for one request never reach the next). What it returns (an answer, an `AsyncIterable` of answers, or nothing) goes to the stream of answers, in order; an error of one request ends the call.",
+          "`each: true` calls the handler once per request, each in a fork of the call's context (its own context id; values set for one request never reach the next). What it returns (an answer, an `AsyncIterable` of answers, or nothing) goes to the stream of answers, in order; an error of one request ends the call. In a code-first contract the handler takes one DTO per call, checked by `@Input` as a unary request is.",
         kind: 'code',
         code: `@GrpcController(ChatService)
 export class ChatGrpc {
@@ -439,7 +532,7 @@ chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContrac
     principles: ['fail-fast'],
     label: 'Errors across the wire',
     summary:
-      "An error a handler throws reaches the caller as its class. gRPC's status code is a wire field, derived from the error's HTTP status and never chosen per case (the table below); the error itself travels in `grpc-status-details-bin` as a `google.rpc.Status` whose details are `google.rpc.ErrorInfo`: `reason` is the error's name as `toPublicJSON` gives it (the FQN, `velo.rental.BikeRentedError`, for a class that has one), `domain` is `leyyo`, `metadata` its params (strings as they are, every other value as JSON, their keys listed under `$json`); a `MultipleError` adds one `ErrorInfo` per item. Other languages read the name the standard way. A Leyyo client revives the class by its name when the class is known in its process and fits the status (an instance of the HTTP error class of the status), with `durationMs` and `durationKind` added to its params; otherwise it throws the HTTP error class of the status (`NOT_FOUND` → `NotFoundError`, `UNAVAILABLE` → `ServiceUnavailableError`, ...). A developer error or an error nobody expected goes out as `INTERNAL` without its details, as on HTTP.",
+      "An error a handler throws reaches the caller as its class. gRPC's status code is a wire field, derived from the error's HTTP status and never chosen per case (the table below); the error itself travels in `grpc-status-details-bin` as a `google.rpc.Status` whose details are `google.rpc.ErrorInfo`: `reason` is the error's name as `toPublicJSON` gives it (the FQN, `velo.rental.BikeRentedError`, for a class that has one), `domain` is `leyyo`, `metadata` its params (strings as they are, every other value as JSON, their keys listed under `$json`); a `MultipleError` adds one `ErrorInfo` per item, with the item's message under `$message`. Other languages read the name the standard way. A Leyyo client revives the class by its name when the class is known in its process and fits the status (an instance of the HTTP error class of the status), with `durationMs` and `durationKind` added to its params; otherwise it throws the HTTP error class of the status (`NOT_FOUND` → `NotFoundError`, `UNAVAILABLE` → `ServiceUnavailableError`, ...). A developer error or an error nobody expected goes out as `INTERNAL` without its details, as on HTTP.",
     examples: [
       {
         id: 'grpc-errors',
@@ -1001,7 +1094,7 @@ GrpcJsServerProvider.create()
     principles: ['fail-fast', 'single-source'],
     label: 'Requests checked against protovalidate rules',
     summary:
-      "The requests of a proto-first service, and of a contract bound to another `.proto`, are checked against the protovalidate rules of their message (`buf.validate` options in the `.proto`, `@bufbuild/protovalidate`) before the handler runs, each request of a stream as it comes. A request that breaks one is answered `INVALID_ARGUMENT` with `MessageInvalidError` (400), whose `violations` (`MessageViolation[]`) name the field paths and the rule ids (`{ field: 'sku', rule: 'string.min_len' }`), never the values. A message without rules always passes. protovalidate (with its CEL and RE2 engines) is loaded with the first request, never at import. A rule that does not compile is the developer error `leyyo.grpc.invalid-rules`. `grpcValidation.check(schema, message)` is the check itself. The requests of a code-first service are DTOs, checked by their `@Input` as on HTTP; a code-first `date` that holds no valid date is `TimestampInvalidError` (400, `INVALID_ARGUMENT`), naming the field and the message, never the value.",
+      "The requests of a proto-first service, and of a contract bound to another `.proto`, are checked against the protovalidate rules of their message (`buf.validate` options in the `.proto`, `@bufbuild/protovalidate`) before the handler runs, each request of a stream as it comes. A request that breaks one is answered `INVALID_ARGUMENT` with `MessageInvalidError` (400), whose `violations` (`MessageViolation[]`) name the field paths and the rule ids (`{ field: 'sku', rule: 'string.min_len' }`), never the values. A message without rules always passes. protovalidate (with its CEL and RE2 engines) is loaded with the first request, never at import. A rule that does not compile is the developer error `leyyo.grpc.invalid-rules`. `grpcValidation.check(schema, message)` is the check itself. The requests of a code-first service are DTOs, checked by their `@Input` as on HTTP; a code-first `date` that holds no valid date is `TimestampInvalidError` (400, `INVALID_ARGUMENT`), and an integer field (`int64`) given no whole number (`1.5`, `NaN`, a text that is no integer) is `IntegerInvalidError` (400, `INVALID_ARGUMENT`); both name the field and the message, never the value. A client throws them before anything is sent.",
     examples: [
       {
         id: 'grpc-validation',
@@ -1027,20 +1120,22 @@ opt: [target=ts, import_extension=ts, rewrite_imports=./buf/validate/**/*_pb.js:
       },
       {
         id: 'grpc-timestamp',
-        title: 'A date that is no date, in a code-first contract',
+        title: 'A date that is no date and an integer that is no integer, in a code-first contract',
         intro:
-          '`grpcContract.viewOf(...)` is what the server and the client use to turn DTO data into messages.',
+          '`grpcContract.viewOf(...)` is what the server and the client use to turn DTO data into messages; the last call fails on the client, before anything is sent (nothing listens on port 1).',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
-import { GrpcApi, grpcContract, Rpc, rpcContract, TimestampInvalidError } from '@leyyo/grpc';
+import { GrpcApi, GrpcClient, grpcContract, IntegerInvalidError, Rpc, rpcContract, TimestampInvalidError } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
+import { ConnectClientProvider } from '@leyyo/grpc-connect';
 
 class SlotDto {
   @Field('date') startsAt!: Date;
+  @Field('leyyo.core.Integer') seats!: number;
 }
 
-const numbers: ProtoNumbers = { messages: { SlotDto: { numbers: { startsAt: 1 }, reserved: [] } }, enums: {} };
+const numbers: ProtoNumbers = { messages: { SlotDto: { numbers: { startsAt: 1, seats: 2 }, reserved: [] } }, enums: {} };
 
 @GrpcApi('velo.booking.v1.SlotService', { numbers })
 class SlotApi {
@@ -1052,13 +1147,30 @@ class SlotApi {
 
 const view = grpcContract.viewOf(SlotApi);
 const schema = view.service.method['book']!.input;
-const message = view.fromPlain(schema, { startsAt: '2026-11-25T09:30:00.250Z' });
+const message = view.fromPlain(schema, { startsAt: '2026-11-25T09:30:00.250Z', seats: 2 });
 out('as the wire holds it', (message as unknown as { startsAt: { seconds: bigint; nanos: number } }).startsAt.nanos);
 out('back as DTO data', view.toPlain(message));
+const broken: [string, Record<string, unknown>][] = [
+  ['no date', { startsAt: 'next tuesday' }],
+  ['1.5 seats', { seats: 1.5 }],
+  ['NaN seats', { seats: Number.NaN }],
+  ['"two" seats', { seats: 'two' }],
+];
+for (const [what, plain] of broken) {
+  try {
+    view.fromPlain(schema, plain);
+  } catch (e) {
+    const error = e as TimestampInvalidError | IntegerInvalidError;
+    out(what, { error: error.name, params: error.params });
+  }
+}
+
+ConnectClientProvider.create().client({ timeoutMs: 1_000 }).attach();
+const slots = GrpcClient.create('slots').contract(SlotApi).target('127.0.0.1:1').attach();
 try {
-  view.fromPlain(schema, { startsAt: 'next tuesday' });
+  await slots.asContract(SlotApi).book(Object.assign(new SlotDto(), { startsAt: new Date('2026-11-25T09:30:00Z'), seats: 1.5 }));
 } catch (e) {
-  out('no date', { error: (e as TimestampInvalidError).name, params: (e as TimestampInvalidError).params });
+  out('sent with 1.5 seats', { error: (e as IntegerInvalidError).name, isIntegerInvalid: e instanceof IntegerInvalidError, message: (e as IntegerInvalidError).message });
 }`,
       },
     ],
@@ -1406,7 +1518,7 @@ await grpcServer.close();`,
     level: 'guru',
     label: 'The wire: statuses and messages',
     summary:
-      "`grpcStatus` turns errors into gRPC failures and back, for a provider or a transport of your own: `codeOf(httpStatus)` and `statusOf(grpcCode)` map the statuses (the table below; any other 4xx is `FAILED_PRECONDITION`, the rest `INTERNAL`), `nameOf(code)` names a code, `failureOf(publicError, status, locale?)` makes the `GrpcFailure` (`code`, `message`, `details` as `GrpcDetail`s: the packed `type` and `value`), with a `google.rpc.LocalizedMessage` when `locale` is given and the error is not a hidden `InternalError`, `errorOf(failure)` reads the Leyyo error back (`undefined` when it carries none or its bytes are broken), `localeOf(failure)` the locale of its texts, and `toStatusBin` / `fromStatusBin` write and read `grpc-status-details-bin`; `fromStatusBin` never throws, bytes that are no `google.rpc.Status` give a failure without details. `ERROR_DOMAIN` (`leyyo`) and `JSON_KEYS` (`$json`) are the constants of the `ErrorInfo`; a remote key named `__proto__`, `constructor` or `prototype` is dropped. The items of a `MultipleError` come back with their names and params; their messages stay on the server. `messageTool.restore(schema, plain)` makes the message of a handler's answer again from the plain data `compileHandler` made of it (bigints were strings, bytes objects of their indexes), leaving out fields the schema does not have.",
+      "`grpcStatus` turns errors into gRPC failures and back, for a provider or a transport of your own: `codeOf(httpStatus)` and `statusOf(grpcCode)` map the statuses (the table below; any other 4xx is `FAILED_PRECONDITION`, the rest `INTERNAL`), `nameOf(code)` names a code, `failureOf(publicError, status, locale?)` makes the `GrpcFailure` (`code`, `message`, `details` as `GrpcDetail`s: the packed `type` and `value`), with a `google.rpc.LocalizedMessage` when `locale` is given and the error is not a hidden `InternalError`, `errorOf(failure)` reads the Leyyo error back (`undefined` when it carries none or its bytes are broken), `localeOf(failure)` the locale of its texts, and `toStatusBin` / `fromStatusBin` write and read `grpc-status-details-bin`; `fromStatusBin` never throws, bytes that are no `google.rpc.Status` give a failure without details. `ERROR_DOMAIN` (`leyyo`) and `JSON_KEYS` (`$json`) are the constants of the `ErrorInfo`; a remote key named `__proto__`, `constructor` or `prototype` is dropped. The items of a `MultipleError` come back with their names, messages and params: the status message is the `MultipleError`'s own, so each item carries its message in its `ErrorInfo` under `$message` (left out of its params); only the first level of items travels. `messageTool.restore(schema, plain)` makes the message of a handler's answer again from the plain data `compileHandler` made of it (bigints were strings, bytes objects of their indexes), leaving out fields the schema does not have.",
     examples: [
       {
         id: 'grpc-wire',

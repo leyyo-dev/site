@@ -94,12 +94,32 @@
         "code": "[\n  \"velo.rentals.BikeKind\"\n]"
       },
       {
+        "label": "the change, on this pod",
+        "code": "{\n  \"en\": \"Urban bike\",\n  \"tr\": \"Şehir bisikleti\"\n}"
+      },
+      {
+        "label": "another pod, until the old key expires",
+        "code": "{\n  \"en\": \"City bike\",\n  \"tr\": \"Şehir bisikleti\"\n}"
+      },
+      {
         "label": "two entries at most: the first one was evicted",
         "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals#errors\",\n  \"catalogs velo.rentals.Bike#properties\",\n  \"catalogs velo.rentals.BikeKind\"\n]"
       },
       {
         "label": "log line (warn)",
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.i18n.TextCache\",\n  \"message\": \"the shared text cache could not be read; the texts are read from the server\",\n  \"fields\": {\n    \"keys\": 1\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"connect ECONNREFUSED\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.i18n.TextCache\",\n  \"message\": \"the shared text cache could not be written; the texts stay local\",\n  \"fields\": {\n    \"keys\": 1\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"connect ECONNREFUSED\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.i18n.TextCache\",\n  \"message\": \"the shared text cache could not be cleared; its texts expire on their own\",\n  \"fields\": {\n    \"subjects\": 1\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"connect ECONNREFUSED\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.i18n.TextCache\",\n  \"message\": \"the shared text cache could not be written; the texts stay local\",\n  \"fields\": {\n    \"keys\": 1\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"connect ECONNREFUSED\"\n  }\n}"
       },
       {
         "label": "log line (warn)",

@@ -32,6 +32,10 @@
       {
         "label": "a warning key that is not dot case",
         "code": "\"leyyo.core.warning.invalid-key\""
+      },
+      {
+        "label": "suppressions.reasonOf",
+        "code": "{\n  \"WinterDeposits\": \"the winter deposit comes with the next release\",\n  \"WinterDeposits.deposit (the class covers it)\": \"the winter deposit comes with the next release\",\n  \"SpringFees\": \"undefined\"\n}"
       }
     ],
     "dev-errors-todo": [

@@ -3,7 +3,8 @@
  * The remote client page, in four parts: what it is (a client or a remote, the providers, what a
  * request carries, the errors), getting started (a client, a contract called through @Remote), in
  * production (errors by class, retries and the circuit, what a client refuses, a third party,
- * every variable) and extending (a provider of your own). The examples are in
+ * every variable, the token, signers, durations and metrics, the provider's setup, bulk calls) and
+ * extending (a provider of your own). The examples are in
  * `src/data/remote.curated.ts`; their outputs are in `src/data/remote.generated.json`; the
  * providers and variables come from `src/data/catalogs.generated.json`.
  */
@@ -86,6 +87,74 @@ const ERRORS = [
   { when: 'the signal canceled the request', error: '`HttpClientCanceledError` (not a failure)' },
 ];
 
+/** The signers of `@leyyo/http-signers`. */
+const SIGNERS = [
+  {
+    signer: '`awsSigV4Signer`',
+    scheme: 'AWS Signature Version 4: any AWS API (`region`, `service`)',
+    stream: '`UNSIGNED-PAYLOAD`',
+  },
+  {
+    signer: '`azureHmacSigner`',
+    scheme: 'HMAC-SHA256 of Azure Communication Services (`parseAzureConnectionString`)',
+    stream: 'refused',
+  },
+  {
+    signer: '`alibabaCloudSigner`',
+    scheme: 'ACS3-HMAC-SHA256, Alibaba Cloud OpenAPI (`action`, `version`)',
+    stream: 'refused',
+  },
+  {
+    signer: '`tencentCloudSigner`',
+    scheme: 'TC3-HMAC-SHA256, Tencent Cloud API 3.0 (`service`, `action`, `version`)',
+    stream: '`UNSIGNED-PAYLOAD`',
+  },
+  {
+    signer: '`huaweiCloudSigner`',
+    scheme: 'SDK-HMAC-SHA256, the AK/SK signing of Huawei Cloud',
+    stream: '`UNSIGNED-PAYLOAD`',
+  },
+  {
+    signer: '`huaweiWsseSigner`',
+    scheme: 'X-WSSE with an App Key, Huawei Cloud SMS; the request itself is not signed',
+    stream: 'sent as it is',
+  },
+];
+
+/** The setup of each provider: the library's own method and what `HttpClient` sets itself. */
+const SETUPS = [
+  {
+    setup: '`AxiosSetup`',
+    method: '`.axios(...)`, the options of `axios.create`',
+    own: '`LEYYO_AXIOS_OPTIONS`',
+  },
+  {
+    setup: '`FetchSetup`',
+    method: '`.fetch(...)`, the options of every `fetch` call',
+    own: '`LEYYO_FETCH_OPTIONS`',
+  },
+  {
+    setup: '`GotSetup`',
+    method: '`.got(...)`, the options of `got.extend`',
+    own: '`LEYYO_GOT_OPTIONS`',
+  },
+  {
+    setup: '`KySetup`',
+    method: '`.ky(...)`, the options of `ky.create`',
+    own: '`LEYYO_KY_OPTIONS`',
+  },
+  {
+    setup: '`SuperagentSetup`',
+    method: '`.agent(...)`, an agent the application prepared',
+    own: 'its `redirects`',
+  },
+  {
+    setup: '`UndiciSetup`',
+    method: '`.undici(...)`, the options of the undici `Agent`',
+    own: 'redirects; the `Agent` is closed at shutdown',
+  },
+];
+
 const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
   HTTP_CLIENT_TIMEOUT_MS: {
     initial: 'none',
@@ -119,7 +188,7 @@ if (unnoted.length > 0)
 <StarlightPage
   frontmatter={{
     title: 'Remote client',
-    description: `How a ${line.label} service calls another: what a request carries, errors back as their class, @Remote on a contract, retries and the circuit, what a client refuses, a third party, and a provider of your own.`,
+    description: `How a ${line.label} service calls another: what a request carries, errors back as their class, @Remote on a contract, retries and the circuit, what a client refuses, a third party, tokens and signed calls, durations and metrics, bulk calls, and a provider of your own.`,
   }}
   headings={partHeadings(REMOTE_SECTIONS)}
 >
@@ -243,6 +312,53 @@ if (unnoted.length > 0)
                     x.isCode ? <code>{x.text}</code> : x.text,
                   )}
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+    <Fragment slot="after-signers">
+      <h3 id="every-signer">Every signer</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Signer</th>
+              <th>Scheme</th>
+              <th>A stream body</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SIGNERS.map((x) => (
+              <tr>
+                <td>{inline(x.signer).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+                <td>{inline(x.scheme).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+                <td>{inline(x.stream).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+
+    <Fragment slot="after-provider-setup">
+      <h3 id="every-setup">Every setup</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Setup</th>
+              <th>The library’s options</th>
+              <th>Set by the client, never there</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SETUPS.map((x) => (
+              <tr>
+                <td>{inline(x.setup).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+                <td>{inline(x.method).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
+                <td>{inline(x.own).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</td>
               </tr>
             ))}
           </tbody>

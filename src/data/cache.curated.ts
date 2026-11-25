@@ -56,7 +56,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Cache-aside, with "not found" kept too',
     summary:
-      '`CacheAside` of `@leyyo/cache-aside` is the read every service writes again: the cache first, then its entry of "not found", then the loader, and what the loader answered is kept: the value for `ttlSeconds` (10 minutes), "not found" for `missingTtlSeconds` (5 minutes), so an id that does not exist never reaches the database again and again. One `CacheAside` per kind of value, with its name and its loaders; code reads and forgets by id only. `forget(ids)` is the invalidation of every write, an insert too: a value and its "not found" share one key. Values are kept as tagged JSON, so a `Date` and a `bigint` come back as they went in.',
+      '`CacheAside` of `@leyyo/cache-aside` is the read every service writes again: the cache first, then its entry of "not found", then the loader, and what the loader answered is kept: the value for `ttlSeconds` (10 minutes), "not found" for `missingTtlSeconds` (5 minutes), so an id that does not exist never reaches the database again and again. One `CacheAside` per kind of value, with its name and its loaders; code reads and forgets by id only. `forget(ids)` is the invalidation of every write, an insert too: a value and its "not found" share one key. Values are kept as tagged JSON (`cacheAsideCodec`), so a `Date` and a `bigint` come back as they went in; `serialize` and `deserialize` of the options replace it, and their text never starts with `!`, the mark of "not found" (`leyyo.cache.aside.reserved-value`). A kept text that cannot be read (corrupt, or written by something else) is a miss, with a warning: the loader runs and its answer replaces it.',
     examples: [
       {
         id: 'cache-aside',
@@ -94,6 +94,20 @@ await bikes.forget(['b-99']); // after the insert: its "not found" goes
 out('after the insert and forget', (await bikes.read('b-99'))?.model);
 out('the loader was called for', loads);
 await app.stop();`,
+      },
+      {
+        id: 'cache-codec',
+        title: 'What the cache keeps of a value',
+        intro:
+          'The default codec on its own: a `Date` and a `bigint` become tagged objects, and come back as they were.',
+        kind: 'run',
+        logs: false,
+        code: `import { cacheAsideCodec } from '@leyyo/cache-aside';
+
+const text = cacheAsideCodec.serialize({ id: 'b-17', since: new Date('2026-03-01T00:00:00Z'), odometerM: 9007199254740993n });
+out('kept as', text);
+const back = cacheAsideCodec.deserialize(text) as { since: Date; odometerM: bigint };
+out('read back', { since: back.since instanceof Date, odometerM: typeof back.odometerM, isExact: back.odometerM === 9007199254740993n });`,
       },
     ],
     nest: 'No such layer: `cache-manager` keeps what it is given; the read, a missing record (`undefined` is not kept), the TTLs and the invalidation are written in each service.',
@@ -155,7 +169,7 @@ await app.stop();`,
     level: 'expert',
     label: 'An old value never comes back',
     summary:
-      'A read that loaded a record and a write that changed it race: the read may put its old copy into the cache after the write cleared it, and the cache then serves it until its TTL ends. A write guarded by a revision closes the gap: `setIfNewer(key, value, revision, ttl)` is refused when a higher revision is cached or remembered, and `retire(key, revision, ttl)` removes the value but remembers its revision. `CacheAside` does it for you: every load writes with the time it started, `forget` retires with the time of its call, and a read after `forget` starts its own load instead of joining the one that runs. A value and its revision live in one key, so this is one command on every topology.',
+      'A read that loaded a record and a write that changed it race: the read may put its old copy into the cache after the write cleared it, and the cache then serves it until its TTL ends. A write guarded by a revision closes the gap: `setIfNewer(key, value, revision, ttl)` is refused when a higher revision is cached or remembered, and `retire(key, revision, ttl)` removes the value but remembers its revision. `CacheAside` does it for you: every load writes with the time it started, `forget` retires with the time of its call, and a read after `forget` starts its own load instead of joining the one that runs. A value and its revision live in one key, so this is one command on every topology; Memcached checks and writes with its CAS tokens instead, and a write that keeps losing to other writers gives up with `CacheConflictError`. The details: a write of the same revision goes through, only a higher one refuses it; `retire` keeps the higher of the revision it finds and the one it is given, for the TTL it is given (`CacheAside` keeps it as long as its longer TTL, so a late load is refused for as long as it could have been kept); `forget` retires with the time of its call plus one millisecond, so a load that started in the same millisecond, and read the old record, is refused too; loads by a secondary key (`readBy`) write with their start time the same way, and `forget` leaves every running one behind, since a key may lead to any id. A `forget` the cache cannot take (down, slow, at a limit) is logged as a warning and skipped: its entries end with their TTL. `CacheAside` takes its revisions from the clock of each pod, so a load on a pod whose clock runs ahead of the one that wrote can still win by that difference; code that has a version counter of the record (a `version` column) passes it to `setIfNewer` and `retire` itself, and a revision is any whole number from 0 up (`leyyo.cache.invalid-revision`).',
     examples: [
       {
         id: 'cache-revisions',
@@ -254,7 +268,7 @@ await app.stop();`,
     level: 'expert',
     label: 'One load per key, and a failure keeps nothing',
     summary:
-      'When a popular key expires, a hundred calls miss it at the same moment; without care each of them asks the database (a cache stampede). Reads of one id at the same time in a process call the loader once and share its answer, and its error. `readMany` asks the cache once and calls `loadMany` once for the ids it lacked. A loader that fails keeps nothing, neither a value nor "not found", also one that throws before it returns a promise: the next read tries the source again.',
+      'When a popular key expires, a hundred calls miss it at the same moment; without care each of them asks the database (a cache stampede). Reads of one id at the same time in a process call the loader once and share its answer, and its error; reads by a secondary key (`readBy`) share theirs by link and key, and a method of `@Cacheable` runs once per key the same way. The flights are per process: ten pods that miss one key at the same moment load it ten times, once each, which the database takes where a stampede of every call would not. `readMany` asks the cache once, joins the loads of its ids that run already, and calls `loadMany` once for the rest; every id of that batch is in flight meanwhile, so a single `read` of one of them waits for the batch. Without `loadMany` it calls `load` for each id, each in its own flight. `forget` drops the flights of its ids, so a read after it starts its own load instead of joining one that may have read the old record. A loader that fails keeps nothing, neither a value nor "not found", also one that throws before it returns a promise: the next read tries the source again.',
     examples: [
       {
         id: 'cache-single-flight',
@@ -360,7 +374,7 @@ CacheRedis.configure(CACHE_REDIS_CONFIG).optional().attach();
     level: 'expert',
     label: 'Several caches, the environment and the drivers',
     summary:
-      "A service may hold several caches: `main` for records, `sessions` on another Redis. `CacheRedis.named('sessions').configure(CACHE_REDIS_CONFIG)` reads its own keys, `CACHE_REDIS_SESSIONS_URL`, ...; `cache.get('sessions')` gives it. The URL is a secret (it may hold a password): it has no alias, and the hooks of the platform send it as a digest. Two drivers speak to Redis, through node-redis (`@leyyo/cache-redis`) and ioredis (`@leyyo/cache-ioredis`); `@leyyo/cache-memcached` speaks to Memcached. Their API is the same; Memcached has no `SCAN`, so `deleteByPrefix` is refused there (`canScan`).",
+      "A service may hold several caches: `main` for records, `sessions` on another Redis. `CacheRedis.named('sessions').configure(CACHE_REDIS_CONFIG)` reads its own keys, `CACHE_REDIS_SESSIONS_URL`, ...; `cache.get('sessions')` gives it. The URL is a secret (it may hold a password): it has no alias, and the hooks of the platform send it as a digest. Two drivers speak to Redis, through node-redis (`@leyyo/cache-redis`) and ioredis (`@leyyo/cache-ioredis`); `@leyyo/cache-memcached` speaks to Memcached. Their API is the same; Memcached has no `SCAN`, so `deleteByPrefix` is refused there (`canScan`). Each driver class (`CacheRedis`, `CacheIoredis`, `CacheMemcached`) takes its config by its FQN (`CACHE_REDIS_CONFIG`, `CACHE_IOREDIS_CONFIG`, `CACHE_MEMCACHED_CONFIG`) and its library’s own options in `.native(...)`: `CacheRedisSetup` the options of node-redis’s `createClient` (the URL of the config wins, and the offline queue stays off), `CacheIoredisSetup` those of ioredis (Leyyo keeps `lazyConnect`, `enableOfflineQueue` and `keyPrefix` and ignores them with a warning), `CacheMemcachedSetup` those of memcache-client without its server, which is `CACHE_MEMCACHED_SERVER` (`host:port`). With ioredis, commands fail at once while the connection is down and ioredis reconnects on its own. Memcached takes keys of at most 250 bytes without whitespace, keeps a TTL of more than 30 days as a point in time, and does links and references in steps.",
     examples: [
       {
         id: 'cache-named',
@@ -394,7 +408,7 @@ await app.stop();`,
     level: 'expert',
     label: 'One Redis, a cluster or a proxy',
     summary:
-      'Redis runs as one server (or a primary with Sentinel), as a Redis Cluster, or behind a proxy that shares the keys (Twemproxy). The setup says which, once: nothing for one server, `.cluster()` or `.proxy()`. On one server the scripts of several keys run as one atomic command; on a cluster the commands of several keys go key by key and the scripts take steps; behind a proxy the driver speaks RESP2 without the commands a proxy refuses. A connection set up as one server asks its server what it is before it opens, so a cluster node or a proxy is a developer error at the start (`leyyo.cache.redis.wrong-topology`) instead of `MOVED` errors later. A command without an answer in time replaces the client of one server, since a socket to a server lost without a reset would wait for about 15 minutes.',
+      'Redis runs as one server (or a primary with Sentinel), as a Redis Cluster, or behind a proxy that shares the keys (Twemproxy). The setup says which, once: nothing for one server, `.cluster()` or `.proxy()`. On one server the scripts of several keys run as one atomic command; on a cluster the commands of several keys go key by key and the scripts take steps; behind a proxy the driver speaks RESP2 without the commands a proxy refuses. A connection set up as one server asks its server what it is before it opens, so a cluster node or a proxy is a developer error at the start (`leyyo.cache.redis.wrong-topology`) instead of `MOVED` errors later. A command without an answer in time replaces the client of one server, since a socket to a server lost without a reset would wait for about 15 minutes. `.cluster()` and `.proxy()` belong to `CacheTopologySetup`, the setup of the two Redis drivers (`CacheRedisSetup`, `CacheIoredisSetup`); the topology is set once, so a second call is a developer error (`leyyo.cache.topology-repeated`), and a connection tells its own as `topology`, one of `CacheTopologyItems` (`standalone`, `cluster`, `proxy`), which the hooks report too. Behind a proxy `canScan` is false, so `deleteByPrefix` is refused there as on Memcached. For package authors: a driver of another area that runs on Redis but needs one server (search, vector, time series and pub/sub on Redis, whose commands do not span the shards of a cluster and do not pass a proxy) checks its connection with `redisSingleServer` of `@leyyo/cache-redis`: `assertShareable` refuses a cache connection set up with `.cluster()` or `.proxy()`, and `verify` asks the server itself when the connection opens (`PING`, then `INFO cluster`; a refused `INFO` is a proxy, `cluster_enabled:1` a cluster node, an ACL that denies `INFO` counts as one server), both as `leyyo.cache.redis.not-single-server`; `kindOf` answers what the server is. `CacheRedisSetup.singleServer(user)` asks for the same check on a connection the driver opens itself.',
     examples: [
       {
         id: 'cache-topology',
@@ -408,6 +422,23 @@ CacheRedis.named('shared').configure(CACHE_REDIS_CONFIG).cluster().attach(); // 
 CacheRedis.named('edge').configure(CACHE_REDIS_CONFIG).proxy().attach(); // behind Twemproxy
 
 // CACHE_REDIS_COMMAND_TIMEOUT_MS=2000 bounds every command (0: no limit)`,
+      },
+      {
+        id: 'cache-topology-checks',
+        title: 'Mistakes the setup refuses',
+        intro:
+          'In `main.ts`; the setup checks itself as it is written, before anything connects. (Shown, not run: a setup joins the pool once it is created.)',
+        kind: 'code',
+        code: `import { CacheTopologyItems } from '@leyyo/cache';
+import { CacheRedis } from '@leyyo/cache-redis';
+
+CacheTopologyItems; // ['standalone', 'cluster', 'proxy']
+CacheRedis.create().cluster().proxy();
+// DeveloperError leyyo.cache.topology-repeated: The topology is set once { topology: 'cluster', given: 'proxy' }
+CacheRedis.create('search').singleServer({ area: 'search', name: 'main' }).cluster();
+// DeveloperError leyyo.cache.topology-repeated: The topology is set once { topology: 'single-server', given: 'cluster' }`,
+        result:
+          'Both lines throw while the setup is written; a connection set up as one server that turns out to be a cluster node or a proxy fails when it opens instead (`leyyo.cache.redis.wrong-topology`, or `leyyo.cache.redis.not-single-server` after `.singleServer(...)`).',
       },
     ],
     nest: 'The store of Keyv takes the URL; a cluster is a client built by hand (`new Redis.Cluster(...)`), and nothing checks that the URL points to what the code expects.',
@@ -560,7 +591,7 @@ export const CACHE_SETUP: readonly { method: string; takes: string }[] = [
 export const CACHE_MEMBERS: readonly { member: string; does: string }[] = [
   {
     member: 'cache.get(name?)',
-    does: 'the connection of the name (`main` without one); `find` answers `undefined`, `list` all',
+    does: 'the connection of the name (`CACHE_DEFAULT_NAME`, `main`, without one); `find` answers `undefined`, `list` all',
   },
   { member: 'get, getMany', does: 'values, `undefined` when missing; `getMany` keeps the order' },
   { member: 'set, setMany', does: 'values with a TTL in seconds; `setMany` in one command' },

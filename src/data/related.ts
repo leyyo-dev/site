@@ -297,7 +297,7 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/reading-headers/#ip',
-    b: '/behind-a-gateway/',
+    b: '/behind-a-gateway/#trust',
     about: 'addresses and headers forwarded by a gateway',
   },
   {
@@ -336,7 +336,7 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a view of a DTO per caller',
   },
   {
-    a: '/behind-a-gateway/',
+    a: '/behind-a-gateway/#header',
     b: '/http-server/#lists',
     about: 'the server behind a gateway',
   },
@@ -1999,6 +1999,71 @@ export const RELATIONS: readonly Relation[] = [
     a: '/history/#filter',
     b: '/entity/#lists',
     about: 'the same filter operators, each name and operator checked before the query',
+  },
+  {
+    a: '/http-server/#pages',
+    b: '/templates/#engine',
+    about: 'pages rendered by @Render through the template area',
+  },
+  {
+    a: '/http-server/#streams',
+    b: '/server-and-remote/#stream',
+    about: 'streamed answers and event streams at both ends',
+  },
+  {
+    a: '/http-server/#observing',
+    b: '/health-metrics-traces/#metrics',
+    about: 'the metrics of every route and the access line',
+  },
+  {
+    a: '/http-server/#maintenance',
+    b: '/hub/#transports',
+    about: 'maintenance mode switched on and off through the hub',
+  },
+  {
+    a: '/behind-a-gateway/#trust',
+    b: '/reading-headers/#proxies',
+    about: 'two trusted lists: the gateways and the proxy hops',
+  },
+  {
+    a: '/behind-a-gateway/#header',
+    b: '/carrying-values/#caller',
+    about: 'the fields of the caller carried on in the baggage',
+  },
+  {
+    a: '/reading-headers/#authors',
+    b: '/cookies-sessions-limits/#csrf-session',
+    about: 'session changes seen by the CSRF token',
+  },
+  {
+    a: '/queues/#lease',
+    b: '/scheduler/#limits',
+    about: 'a lost lease, fenced so the late work does not land',
+  },
+  {
+    a: '/brokers/#lease',
+    b: '/queues/#lease',
+    about: 'fencing a message or a job whose lease was lost',
+  },
+  {
+    a: '/pubsub/#drivers',
+    b: '/cache/#topology',
+    about: 'Redis on one server, for pub/sub and for the cache',
+  },
+  {
+    a: '/health-metrics-traces/#tracer',
+    b: '/remote-client/#durations',
+    about: 'the trace and the duration of a call to another service',
+  },
+  {
+    a: '/remote-client/#bulk',
+    b: '/http-server/#lists',
+    about: 'many calls in one request',
+  },
+  {
+    a: '/remote-client/#tokens',
+    b: '/iam/#jwt',
+    about: 'a token exchanged for a call to another service',
   },
 ];
 

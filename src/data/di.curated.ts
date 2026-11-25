@@ -232,4 +232,43 @@ try {
     ],
     nest: "Nest checks the constructor parameters at the start too (`Nest can't resolve dependencies of ...`), with the index of the argument and the module to look in.",
   },
+  {
+    id: 'authors',
+    level: 'guru',
+    label: 'For package authors: the container of an instance, and the graph',
+    summary:
+      'A host of a package (a broker, a queue, an HTTP server) takes its handler classes from the container of the application it runs in, not from the whole process: `containerOf(this)` answers the container that created the instance (the global `container` for one made with `new`), so a test application with its own `classes` starts only its own handlers. A key may be a `lazyRef`; `isLazyRef(value)` tells one apart before it is resolved. The container orders its async factories with `stronglyConnected(nodes, edgesOf)` (Tarjan, one pass: groups of nodes that reach each other, dependencies first, each group in the order of `nodes`) and finds the cycle inside a group with `cycleIn(group, edgesOf)` (a path that ends where it starts, `[A, B, A]`): factories that need each other cannot be made, so `init` fails with `leyyo.core.di.cycle` and the chain. Accessors are read on first use, so a cycle of accessors is never one. A package with a graph of its own (units, migrations, steps) uses the same two functions.',
+    examples: [
+      {
+        id: 'di-authors',
+        title: 'A cycle of factories, the graph helpers and the owner of an instance',
+        intro: 'Edges point from a node to what it needs.',
+        kind: 'run',
+        logs: false,
+        code: `import { container, containerOf, Container, cycleIn, DeveloperError, Injectable, isLazyRef, lazyRef, stronglyConnected, token } from '@leyyo/core';
+
+const PRICES = token<string>('velo.shop.Prices');
+const STOCK = token<string>('velo.shop.Stock');
+const local = new Container();
+local.provide(PRICES, { useFactory: async (stock: string) => \`prices for \${stock}\`, deps: [STOCK] });
+local.provide(STOCK, { useFactory: async (prices: string) => \`stock for \${prices}\`, deps: [PRICES] });
+await local.init().catch((e: DeveloperError) => out('init', { code: e.code, chain: e.params['chain'] }));
+
+const needs: Record<string, string[]> = { api: ['orders'], orders: ['stock', 'billing'], billing: ['orders'], stock: [] };
+const groups = stronglyConnected(Object.keys(needs), (n) => needs[n]);
+out('groups, dependencies first', groups);
+out('the cycle', groups.map((g) => cycleIn(g, (n) => needs[n])).find((c) => c !== undefined));
+
+@Injectable()
+class Desk {}
+const own = new Container({ classes: [Desk] });
+out('owners', {
+  fromItsContainer: containerOf(own.get(Desk)) === own,
+  madeWithNew: containerOf(new Desk()) === container,
+  isLazy: isLazyRef(lazyRef(() => Desk)),
+});`,
+      },
+    ],
+    nest: '`ModuleRef` gives the module of an injected class; a cycle of providers fails with "Nest can\'t resolve dependencies" or an undefined argument, and Nest has no helper for the graph of your own.',
+  },
 ];

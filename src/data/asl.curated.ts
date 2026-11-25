@@ -200,4 +200,198 @@ asl.run('http', () => {
     ],
     nest: 'nestjs-cls stays in the process; carrying a value to another service means writing it into the request by hand (or through OpenTelemetry baggage), and reading it back on the other side.',
   },
+  {
+    id: 'call-fields',
+    level: 'expert',
+    label: 'What a call knows about itself',
+    summary:
+      'Every unit of work writes a few small values about itself into its context, under the names of the OpenTelemetry semantic conventions: `callHandler` (the handler, and at the end `isOk`, `errorType`, `errorStatus`), `appCall` (the stage of the lifecycle, in its `app` context), `messaging` (the system, the destination, the group, the attempt of a message, in an `event` context) and `cliCall` (the command, the names of its options, never their values, and the exit code, in a `cli` context). A transport adds a set of its own (`http`: method, route, path). `callAttributes.read()` gives the fields whose rule names an `attribute`, under that name: the one place the log lines and the span of the call take them from, so a value never has two names. None of these fields is propagated: they describe the call this process runs, not the ones it makes.',
+    examples: [
+      {
+        id: 'asl-call-fields',
+        title: 'Read inside a handler',
+        intro:
+          'A field of your own gets an attribute name with `attribute` in its rule; personal data never can (`leyyo.core.asl.attribute-pii`).',
+        kind: 'run',
+        logs: false,
+        code: `import { callAttributes, callHandler, cliCall, RawOutput } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Public } from '@leyyo/security';
+import { testKit } from '@leyyo/test';
+
+@Controller({ path: '/bikes' })
+@Public()
+class BikesController {
+  @Get('/:bikeId')
+  @RawOutput()
+  find() {
+    return {
+      handler: callHandler.name,
+      attributes: callAttributes.read(),
+      cliCommand: cliCall.command ?? null,
+    };
+  }
+}
+
+const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
+const res = await app.inject({ method: 'GET', path: '/bikes/b-17' });
+out('in the handler', res.body);
+out('fields that name an attribute', callAttributes.fields().map((f) => f.attribute).slice(0, 6));
+await app.stop();`,
+      },
+    ],
+    nest: 'Nothing is written for you: an interceptor of your own puts the handler name or the route into the logger context, and OpenTelemetry instrumentation names the span attributes on its own, apart from the logs.',
+  },
+  {
+    id: 'call-scope',
+    level: 'expert',
+    label: 'Instances that live for one call',
+    summary:
+      "A class of `@Injectable({ scope: 'call' })` gets one instance per call, shared by everything in that call, and the call ends it: it implements `CallScoped`, whose `complete()` runs after a success before the answer is written, `fail(error)` after a failure, and `release()` always, last. The instances complete in the order they were made; when one `complete` throws, the call fails, that instance and the ones not completed yet get `fail` with its error (the ones before it stay completed, so make the one that may fail first), and every instance is released in reverse order, also when a `fail` or a `release` threw (those are logged, never thrown). A call that never reads the class makes none. Work that is not a request or a message runs as a call with `callRunner.run(kind, fn)`. Per-call data that needs no ending (a tenant, a language) belongs in a context field instead.",
+    examples: [
+      {
+        id: 'asl-call-scope',
+        title: 'Two instances, a complete that fails',
+        intro:
+          'A singleton reads the instance of the current call through its accessor, every time.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
+
+const steps: string[] = [];
+
+@Injectable({ scope: 'call' })
+class Connection implements CallScoped {
+  write(what: string) {
+    steps.push(\`connection: \${what}\`);
+  }
+  complete() {
+    steps.push('connection: commit');
+  }
+  fail(error: BaseError) {
+    steps.push(\`connection: rollback (\${error.message})\`);
+  }
+  release() {
+    steps.push('connection: back to the pool');
+  }
+}
+
+@Injectable({ scope: 'call' })
+class AuditTrail implements CallScoped {
+  note(what: string) {
+    steps.push(\`audit: \${what}\`);
+  }
+  complete() {
+    throw new BaseError('Audit store is full');
+  }
+  fail(error: BaseError) {
+    steps.push(\`audit: dropped (\${error.message})\`);
+  }
+  release() {
+    steps.push('audit: released');
+  }
+}
+
+@Injectable()
+class Rentals {
+  @Inject(Connection) accessor db!: Connection;
+  @Inject(AuditTrail) accessor audit!: AuditTrail;
+
+  book(bikeId: string) {
+    this.db.write(\`insert rental of \${bikeId}\`);
+    this.audit.note(\`booked \${bikeId}\`);
+    return 'booked';
+  }
+}
+
+const rentals = new Container({ classes: [Connection, AuditTrail, Rentals] }).get(Rentals);
+const answer = await callRunner.run('http', () => rentals.book('b-17')).catch((e: BaseError) => e.message);
+out('the call answers', answer);
+out('in order', steps);`,
+      },
+      {
+        id: 'asl-call-scope-mistakes',
+        title: 'Kept beyond its call, or read outside one',
+        intro:
+          '`inject()` reads a dependency once, as the instance is made; a singleton would keep the instance of the first call for ever.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, callRunner, Container, DeveloperError, inject, Injectable, type CallScoped } from '@leyyo/core';
+
+@Injectable({ scope: 'call' })
+class UnitOfWork implements CallScoped {
+  complete() {}
+  fail() {}
+  release() {}
+}
+
+@Injectable()
+class ReportService {
+  readonly work = inject(UnitOfWork);
+}
+
+const container = new Container({ classes: [UnitOfWork, ReportService] });
+const keyOf = (e: unknown) => ({ code: (e as DeveloperError).code, fix: (e as DeveloperError).params['fix'] });
+
+await callRunner
+  .run('http', () => container.get(ReportService))
+  .catch((e: BaseError) => out('a singleton taking it with inject()', keyOf(e)));
+try {
+  container.get(UnitOfWork);
+} catch (e) {
+  out('read outside a call', keyOf(e));
+}`,
+      },
+    ],
+    nest: '`Scope.REQUEST` builds the class and every class that depends on it again for each request, and Nest calls no method when the request ends: committing or rolling back is code of your own in an interceptor.',
+  },
+  {
+    id: 'authors',
+    level: 'guru',
+    label: 'For package authors: the scope, forks and inbound filters',
+    summary:
+      'The core does not need the context to run: it reads the call through `callScope()`, the `CallScope` that is plugged in, and `asl` (the one instance of the class `Asl`) plugs itself in with `setCallScope(asl)` when it is loaded. A package that only reads the call (its correlation id, a token of the caller) calls `callScope()?.find(KEY)` and works without a context too; `setCallScope` is for a scope of your own (a test that needs none: `setCallScope(undefined)`). A transport that runs nested work (a WebSocket message, a GraphQL resolver, a bulk sub-request) uses `asl.fork(kind, fn)`: a child context that starts with a copy of the values and the correlation id, whose own sets never reach the parent; `asl.bind(fn)` ties a callback to the context for a library that would lose it; `asl.snapshot()` is a plain copy for a test or a log. A propagated field whose incoming values need a check of their own gets `aslInboundFilter(ruleSet.tokens.field, filter)`, set once next to its rule set: the filter answers the value to keep, or `undefined` to drop it.',
+    examples: [
+      {
+        id: 'asl-authors',
+        title: 'The scope, a fork and a filtered field',
+        intro:
+          'The language and the locale of a call get the same check from the language policy; this is how a field of your own gets one.',
+        kind: 'run',
+        logs: false,
+        code: `import { asl, aslInboundFilter, callScope, defineAslRules, propagation } from '@leyyo/core';
+
+out('the plugged-in scope is asl', callScope() === asl);
+
+const shop = defineAslRules<{ tenant: string }>('velo.shop.BranchContext', {
+  tenant: { type: 'leyyo.core.PlainText', propagate: true },
+});
+const BRANCHES = ['izmir', 'berlin'];
+aslInboundFilter(shop.tokens.tenant, (value) => (BRANCHES.includes(value as string) ? value : undefined));
+
+for (const tenant of ['izmir', 'atlantis']) {
+  const headers: Record<string, string> = {};
+  asl.run('http', () => {
+    shop.set('tenant', tenant);
+    propagation.toHeaders(headers);
+  });
+  asl.run('event', () => {
+    propagation.fromHeaders(headers);
+    out(\`\${tenant} arrives as\`, shop.tenant ?? null);
+  });
+}
+
+asl.run('http', () => {
+  shop.set('tenant', 'izmir');
+  asl.fork('ws', () => {
+    shop.set('tenant', 'berlin');
+    out('in the fork', { kind: asl.kind, tenant: shop.tenant, path: asl.contextPath?.length });
+  });
+  out('the parent keeps', { kind: asl.kind, tenant: shop.tenant });
+});`,
+      },
+    ],
+    nest: 'nestjs-cls is a module of its own that the framework does not read; a library that wants the request id takes `ClsService` as a dependency, and a check of an incoming value is code of your own.',
+  },
 ];

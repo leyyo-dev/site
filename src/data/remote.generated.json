@@ -60,6 +60,68 @@
         "code": "{\n  \"url\": \"http://druid.analytics.example/druid/v2/sql\",\n  \"headers\": {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Basic dmVsbzpmcm9tLWEtc2VjcmV0\",\n    \"Content-Type\": \"application/json\"\n  }\n}"
       }
     ],
+    "remote-tokens": [
+      {
+        "label": "what was sent, in order",
+        "code": "[\n  {\n    \"url\": \"https://id.velo.example/oauth2/token\",\n    \"authorization\": \"Basic cmVudGFsczpmcm9tLWEtc2VjcmV0\",\n    \"form\": {\n      \"grant_type\": \"client_credentials\"\n    }\n  },\n  {\n    \"url\": \"https://id.velo.example/oauth2/token\",\n    \"authorization\": \"Basic cmVudGFsczpmcm9tLWEtc2VjcmV0\",\n    \"form\": {\n      \"grant_type\": \"urn:ietf:params:oauth:grant-type:token-exchange\",\n      \"subject_token\": \"eyJ-emma\",\n      \"subject_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"requested_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"actor_token\": \"eyJ-rentals\",\n      \"actor_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"audience\": \"velo.stock\"\n    }\n  },\n  {\n    \"url\": \"http://stock.velo.internal/bikes/b-17/stock\",\n    \"authorization\": \"Bearer eyJ-emma-for-stock\"\n  },\n  {\n    \"url\": \"http://stock.velo.internal/bikes/b-21/stock\",\n    \"authorization\": \"Bearer eyJ-emma-for-stock\"\n  }\n]"
+      }
+    ],
+    "remote-signers": [
+      {
+        "label": "what went to AWS",
+        "code": "{\n  \"Accept\": \"application/json\",\n  \"Content-Type\": \"application/x-amz-json-1.0\",\n  \"X-Amz-Target\": \"AmazonSQS.SendMessage\",\n  \"X-Amz-Date\": \"20261125T093000Z\",\n  \"Authorization\": \"AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261125/eu-central-1/sqs/aws4_request, SignedHeaders=accept;content-type;host;x-amz-date;x-amz-target, Signature=3042b05efcce421cb18458adb15262dadd248af4245a287535d876cc983c840d\"\n}"
+      },
+      {
+        "label": "an Azure connection string",
+        "code": "{\n  \"endpoint\": \"https://velo.communication.azure.com/\"\n}"
+      },
+      {
+        "label": "one without its key",
+        "code": "\"leyyo.http.signers.invalid-connection-string\""
+      }
+    ],
+    "remote-durations": [
+      {
+        "label": "a slow answer",
+        "code": "{\n  \"leyyo-duration-kind\": \"warn\",\n  \"leyyo-duration-ms\": \"at least 40\",\n  \"kinds\": [\n    \"expected\",\n    \"warn\",\n    \"error\"\n  ]\n}"
+      },
+      {
+        "label": "a quick error",
+        "code": "{\n  \"durationKind\": \"expected\"\n}"
+      },
+      {
+        "label": "http_client_requests_total",
+        "code": "[\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"200\"\n  },\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"404\"\n  }\n]"
+      },
+      {
+        "label": "http_client_request_duration_seconds",
+        "code": "[\n  \"remote\",\n  \"method\"\n]"
+      }
+    ],
+    "remote-provider-setup": [
+      {
+        "label": "axios kept",
+        "code": "{\n  \"maxBodyLength\": 1000000,\n  \"timeout\": 0\n}"
+      },
+      {
+        "label": "the client defaults",
+        "code": "{\n  \"timeoutMs\": 5000,\n  \"durationThreshold\": {\n    \"warnMs\": 300\n  }\n}"
+      },
+      {
+        "label": "LEYYO_AXIOS_OPTIONS",
+        "code": "[\n  \"baseURL\",\n  \"timeout\",\n  \"signal\",\n  \"responseType\",\n  \"validateStatus\",\n  \"transformRequest\",\n  \"transformResponse\",\n  \"maxRedirects\",\n  \"beforeRedirect\"\n]"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.http.HttpClientProvider\",\n  \"message\": \"axios options are set by the http client; ignored\",\n  \"fields\": {\n    \"tech\": \"axios\",\n    \"options\": [\n      \"timeout\",\n      \"maxRedirects\"\n    ]\n  }\n}"
+      }
+    ],
+    "remote-bulk": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"status\": 200,\n  \"results\": {\n    \"order\": {\n      \"status\": 200,\n      \"body\": {\n        \"id\": \"o-7\",\n        \"status\": \"closed\"\n      }\n    },\n    \"close\": {\n      \"status\": 409,\n      \"body\": \"leyyo.core.ConflictError\"\n    },\n    \"again\": {\n      \"status\": 400,\n      \"body\": \"leyyo.bulk.NestedBulkError\"\n    }\n  }\n}"
+      }
+    ],
     "remote-own-provider": [
       {
         "label": "a recorded call",

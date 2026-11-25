@@ -10,14 +10,44 @@
         "code": "\"velo.shop.frame-size.invalid-range\""
       }
     ],
+    "rules-outside": [
+      {
+        "label": "a term",
+        "code": "[\n  {\n    \"message\": \"Must be at least 3 characters\",\n    \"path\": \"$.query\"\n  }\n]"
+      },
+      {
+        "label": "the tags",
+        "code": "[\n  \"$.tags[1]\"\n]"
+      },
+      {
+        "label": "empty passes",
+        "code": "0"
+      },
+      {
+        "label": "a pipe",
+        "code": "\"leyyo.core.rule.not-validator\""
+      },
+      {
+        "label": "ruleOf",
+        "code": "{\n  \"kind\": \"validator\",\n  \"fqn\": \"leyyo.rule.MaxLength\",\n  \"options\": 8,\n  \"scope\": \"items\"\n}"
+      },
+      {
+        "label": "scopeNodeOf",
+        "code": "{\n  \"keys\": \"leyyo.core.PlainText\",\n  \"values\": \"leyyo.core.Integer[]\",\n  \"items\": \"no items: a map is no list\"\n}"
+      }
+    ],
     "rules-pipe": [
       {
         "label": "the handler gets",
-        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857\n}"
+        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857,\n  \"note\": \"Rider said the lock code is 4711\"\n}"
       },
       {
         "label": "the caller gets",
-        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.86\n}"
+        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.86,\n  \"note\": \"Rider said the lock code is 4711\"\n}"
+      },
+      {
+        "label": "a log line gets",
+        "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857\n}"
       }
     ],
     "rules-format": [
@@ -36,18 +66,30 @@
       {
         "label": "refused",
         "code": "[\n  \"Must be a frame number: two letters and seven digits\"\n]"
+      },
+      {
+        "label": "what a tool reads",
+        "code": "{\n  \"frameNo\": {\n    \"fqn\": \"velo.shop.FrameNo\",\n    \"primitive\": \"string\"\n  },\n  \"integer\": \"number\",\n  \"notAFormat\": \"undefined\",\n  \"the newest format\": \"velo.shop.FrameNo\"\n}"
       }
     ],
     "rules-when": [
       {
         "label": "checked",
         "code": "{\n  \"person, update\": \"passed\",\n  \"person, create\": [\n    \"$.name\"\n  ],\n  \"company, update\": [\n    \"$.taxNo\"\n  ]\n}"
+      },
+      {
+        "label": "the set",
+        "code": "{\n  \"isRuleSet\": true,\n  \"keys\": [\n    \"create\",\n    \"update\"\n  ],\n  \"create\": \"velo.shop.Step.create\",\n  \"unbound\": []\n}"
       }
     ],
     "rules-class": [
       {
         "label": "refused",
         "code": "[\n  {\n    \"rule\": \"velo.shop.ReturnAfterPickUp\",\n    \"path\": \"$\"\n  },\n  {\n    \"rule\": \"leyyo.rule.RequiresAny\",\n    \"path\": \"$\"\n  }\n]"
+      },
+      {
+        "label": "classRulesOf(BookingDto)",
+        "code": "[\n  \"velo.shop.ReturnAfterPickUp\",\n  \"leyyo.rule.RequiresAny\"\n]"
       }
     ],
     "rules-dynamic": [

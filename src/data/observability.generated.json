@@ -32,6 +32,38 @@
         "code": "{\n  \"stage\": \"ready\",\n  \"name\": \"rentals\",\n  \"environment\": \"production\",\n  \"node\": \"node-eu-1\",\n  \"namespace\": \"velo-rentals\"\n}"
       }
     ],
+    "observability-statuses": [
+      {
+        "label": "INFRA_INFO_DEPENDENCIES",
+        "code": "{\n  \"none\": \"not shown\",\n  \"declared\": {\n    \"@leyyo/core\": \"^2.0.0\",\n    \"pg\": \"^8.13.0\"\n  },\n  \"resolved\": {\n    \"@leyyo/core\": \"2.0.41\",\n    \"pg\": \"8.16.3\"\n  }\n}"
+      },
+      {
+        "label": "the stage of a started service",
+        "code": "\"ready\""
+      },
+      {
+        "label": "the words",
+        "code": "{\n  \"service\": [\n    \"UP\",\n    \"DOWN\",\n    \"DEGRADED\"\n  ],\n  \"check\": [\n    \"UP\",\n    \"DOWN\"\n  ],\n  \"stage\": [\n    \"starting\",\n    \"ready\",\n    \"draining\"\n  ]\n}"
+      }
+    ],
+    "observability-tracer": [
+      {
+        "label": "what the host set up",
+        "code": "{\n  \"isTracing\": true,\n  \"areLibrariesInstrumented\": true\n}"
+      },
+      {
+        "label": "spans recorded",
+        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true\n  }\n]"
+      },
+      {
+        "label": "traceparent sent to the stock service",
+        "code": "{\n  \"sampledCaller\": {\n    \"isSameTrace\": true,\n    \"parentIsTheCallSpan\": true,\n    \"flags\": \"01\"\n  },\n  \"noCaller\": {\n    \"flags\": \"00\"\n  }\n}"
+      },
+      {
+        "label": "OtelSamplerItems",
+        "code": "[\n  \"always_on\",\n  \"always_off\",\n  \"traceidratio\",\n  \"parentbased_always_on\",\n  \"parentbased_always_off\",\n  \"parentbased_traceidratio\"\n]"
+      }
+    ],
     "observability-package-parts": [
       {
         "label": "/infra/ready",

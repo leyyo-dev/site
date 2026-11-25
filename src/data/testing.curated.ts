@@ -370,4 +370,79 @@ guardSuite(2, '@leyyo/graphdb-neo4j', () => import('@leyyo/graphdb-neo4j'));`,
     ],
     nest: 'Nothing shared: each adapter of a library is tested by its own tests, if at all.',
   },
+  {
+    id: 'package-state',
+    level: 'guru',
+    label: 'A package of your own: one copy, its assets, a record put aside',
+    summary:
+      "A package registers itself once, in its entry point: `packageGuard.register(name, import.meta.url)`, on `packageGuard`, the one `PackageGuard` of the process. A second copy of the package (two versions in `node_modules`) fails at its import with `leyyo.core.package.duplicate`, since two copies have their own classes and `instanceof` would fail silently between them; `has(name)` asks, `packageOf(file)` names the package a source file belongs to (how developer errors and `attachGuard` find the caller), and `buildsOn` in the options ties a driver to the package it extends (`chainOf`). The URL also gives the package its `assets` folder: `packageAssets`, the one `PackageAssets`, reads a kind of files (`read('texts')`) in layers, the packages in the order they registered and the application last (its `assets` next to the main script, or `useAppDir(dir)`), so the application’s files win; `watch(kind, listener)` hears a change, also a Kubernetes ConfigMap swapped. A test imports a package again after `packageGuard.$testReset(name)` and `packageAssets.$testReset(name)`. `CORE_VERSION` is the version of `@leyyo/core` the process runs on. A process-wide record that a test must put aside and bring back gets `$testStage(key)` and `$testUnstage(key)`, kept in a store of its own from `createTestStage()`: one store per instance, never shared, so keys of two instances never collide. After a test that ran an application to `running`, `$testResetSetup()` makes the next one a start again (see the lifecycle).",
+    examples: [
+      {
+        id: 'testing-package-state',
+        title: 'A greetings package, its texts overridden by the application',
+        intro: 'Folders of their own stand for the package and the application.',
+        kind: 'run',
+        logs: false,
+        code: `import { CORE_VERSION, createTestStage, DeveloperError, packageAssets, packageGuard } from '@leyyo/core';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const root = mkdtempSync(join(tmpdir(), 'velo-'));
+const write = (dir: string, value: object) => {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'en.json'), JSON.stringify(value));
+};
+write(join(root, 'greetings', 'dist', 'assets', 'texts'), { hello: 'Hello', bye: 'Goodbye' });
+write(join(root, 'app', 'assets', 'texts'), { hello: 'Welcome to Velo' });
+
+// index.ts of the package
+const guardUrl = pathToFileURL(join(root, 'greetings', 'dist', 'guard.js')).href;
+packageGuard.register('@velo/greetings', guardUrl);
+try {
+  packageGuard.register('@velo/greetings', guardUrl); // a second copy, imported from another folder
+} catch (e) {
+  out('a second copy', (e as DeveloperError).code);
+}
+out('known', {
+  has: packageGuard.has('@velo/greetings'),
+  ownerOfAFile: packageGuard.packageOf(join(root, 'greetings', 'dist', 'texts.js')),
+});
+
+// main.ts of the application
+const appDir = packageAssets.appDir;
+packageAssets.useAppDir(join(root, 'app', 'assets'));
+out('the texts, in layers', packageAssets.read('texts').map((f) => ({ origin: f.origin, value: f.value })));
+packageAssets.useAppDir(appDir);
+packageGuard.$testReset('@velo/greetings');
+packageAssets.$testReset('@velo/greetings');
+
+// A registry of the package, with a record a test puts aside
+class RateBook {
+  private readonly _rates = new Map<string, number>([['EUR', 1]]);
+  private readonly _staged = createTestStage<string, number>();
+  get(code: string) {
+    return this._rates.get(code);
+  }
+  $testStage(code: string) {
+    const rate = this._rates.get(code);
+    if (rate !== undefined) this._staged.stage(code, rate);
+    this._rates.delete(code);
+  }
+  $testUnstage(code: string) {
+    const rate = this._staged.unstage(code);
+    if (rate !== undefined) this._rates.set(code, rate);
+  }
+}
+const rates = new RateBook();
+rates.$testStage('EUR');
+const during = rates.get('EUR') ?? null;
+rates.$testUnstage('EUR');
+out('a record put aside', { during, after: rates.get('EUR') });
+out('the core', { isSemver: /^\\d+\\.\\d+\\.\\d+/.test(CORE_VERSION) });`,
+      },
+    ],
+    nest: 'Two copies of a library load side by side unnoticed; the assets of a package are read by its own code from its own folder, and a test that needs a fresh module uses `jest.resetModules()`.',
+  },
 ];

@@ -111,7 +111,7 @@
       },
       {
         "label": "a long text",
-        "code": "{\n  \"data\": null,\n  \"message\": \"Syntax Error: Document contains more than 40 tokens. Parsing aborted.\",\n  \"name\": null,\n  \"params\": null\n}"
+        "code": "{\n  \"data\": null,\n  \"message\": \"The operation has more than 40 tokens\",\n  \"name\": \"leyyo.graphql.QueryTooLongError\",\n  \"params\": {\n    \"maxTokens\": 40,\n    \"$status\": 400\n  }\n}"
       },
       {
         "label": "introspection turned on",

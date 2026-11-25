@@ -66,6 +66,10 @@
       {
         "label": "refused",
         "code": "\"leyyo.util.date.out-of-range\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.util.date.invalid-edge\""
       }
     ],
     "utilities-collections": [
@@ -140,6 +144,14 @@
         "code": "1"
       },
       {
+        "label": "bikes and e-bikes sort together",
+        "code": "[\n  \"Alpine\",\n  \"Cargo\",\n  \"City\",\n  \"Trail\",\n  \"Trail\"\n]"
+      },
+      {
+        "label": "a subclass with its own order",
+        "code": "{\n  \"amongItsOwn\": [\n    95,\n    30\n  ],\n  \"withOtherBikes\": [\n    \"Mountain 70\",\n    \"Urban 95\",\n    \"Urban 30\"\n  ]\n}"
+      },
+      {
         "label": "isEqual",
         "code": "{\n  \"fieldByField\": true,\n  \"byReference\": false,\n  \"bigint\": true,\n  \"compare\": true\n}"
       },
@@ -172,6 +184,10 @@
       {
         "label": "JSON.stringify of a chain calls no setter",
         "code": "\"{}\""
+      },
+      {
+        "label": "a __proto__ key of the defaults",
+        "code": "{\n  \"isRental\": true,\n  \"isAdmin\": \"undefined\",\n  \"isOwnKey\": true,\n  \"bikeId\": \"b-03\"\n}"
       },
       {
         "label": "after $finalize",

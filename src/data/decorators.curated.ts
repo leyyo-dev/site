@@ -231,6 +231,111 @@ out('a method of a class without @Job', codeOf(() => {
     nest: 'A decorator is a function; where it is written, how often and in which class is not checked, unless the decorator checks it itself.',
   },
   {
+    id: 'method-interceptors',
+    level: 'expert',
+    label: 'A decorator that wraps a method',
+    principles: ['solid-o'],
+    summary:
+      "`defineMethodInterceptor({ fqn, around })` defines a decorator that wraps a method of any class, a service of `@Injectable` or any other, the way `defineInterceptor` wraps handlers. `around(call, next)` gets the call (`target`, `cls`, `member`, `args` and the `options` of the decorator on this method) and answers what the call answers: it runs `next()` (the next interceptor, then the method) zero or more times, and `next(args)` passes other arguments on. The packages build theirs on it: `@Retryable` of `@leyyo/util-retry` calls `next()` again after a failure, `@CircuitBreaker` of `@leyyo/util-circuit` may not call it, `@Cacheable` and `@CacheEvict` of `@leyyo/cache-aside` answer from the cache or forget after the method, `@Transactional` of `@leyyo/sql` runs it in a transaction. Several interceptors on one method share one wrapper and run in their written order, the first outermost; `after: [Other]` puts one inside another whatever the order of writing. The chain is planned once per class and method, at its first call. `validate` checks the options as the class is defined; `repeat: 'multiple'` allows it more than once on a method (`@CacheEvict` of two caches).",
+    examples: [
+      {
+        id: 'decorators-method-interceptors',
+        title: '@Logged and @Retried on a service',
+        intro:
+          '`@Logged` is written first but declares `after: [Retried]`, so it runs inside: it sees every try.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, defineMethodInterceptor, DeveloperError } from '@leyyo/core';
+
+const steps: string[] = [];
+
+const retriedDef = defineMethodInterceptor<{ times: number }>({
+  fqn: 'velo.shop.Retried',
+  validate: (options) => {
+    if (!(options.times >= 1)) {
+      throw new DeveloperError('velo.shop.retried.invalid-times', 'times must be 1 or more', { times: options.times });
+    }
+  },
+  around: async (call, next) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await next();
+      } catch (e) {
+        if (attempt >= call.options.times) throw e;
+        steps.push(\`retry \${call.cls.name}.\${call.member} after try \${attempt}\`);
+      }
+    }
+  },
+});
+const Retried = retriedDef.factory((options: { times: number }) => retriedDef.decorate(options));
+
+const loggedDef = defineMethodInterceptor({
+  fqn: 'velo.shop.Logged',
+  after: [Retried],
+  around: (call, next) => {
+    steps.push(\`call \${call.member}(\${call.args.join(', ')})\`);
+    return next([String(call.args[0]).toUpperCase()]);
+  },
+});
+const Logged = loggedDef.factory(() => loggedDef.decorate());
+
+let tries = 0;
+class StockClient {
+  @Logged()
+  @Retried({ times: 3 })
+  async reserve(bikeId: string) {
+    tries++;
+    if (tries < 2) throw new BaseError('Stock service busy');
+    return \`reserved \${bikeId}\`;
+  }
+}
+
+out('the answer', await new StockClient().reserve('b-17'));
+out('in order', steps);
+try {
+  class Wrong {
+    @Retried({ times: 0 }) async run() {}
+  }
+  void Wrong;
+} catch (e) {
+  out('a wrong option, as the class is defined', (e as DeveloperError).code);
+}`,
+      },
+      {
+        id: 'decorators-retryable-source',
+        title: 'How @Retryable is built',
+        intro:
+          'The whole decorator: the options checked once, every call run through the retry tool.',
+        kind: 'code',
+        source: 'util-mono/workspaces/retry/src/retryable.ts',
+        code: `const retryableDef = defineMethodInterceptor<RetryableOptions>({
+  fqn: 'leyyo.util.retry.Retryable',
+  validate: (options) => {
+    retryTool.check(options);
+  },
+  around: (call, next) =>
+    retryTool.run(
+      () => {
+        const result = next();
+        if (!(result instanceof Promise)) {
+          throw new DeveloperError('leyyo.util.retry.not-async', ...);
+        }
+        return result;
+      },
+      { ...call.options, isRetryable: (e) => !(e instanceof DeveloperError) && ... },
+    ),
+});
+
+export const Retryable = retryableDef.factory((options: RetryableOptions) =>
+  retryableDef.decorate(options),
+);`,
+        result:
+          '`@Retryable({ times: 3, retryOn: [ServiceUnavailableError] })` on any async method; a developer error is never tried again, and a method that returns no promise fails at its first call.',
+      },
+    ],
+    nest: 'An interceptor (`NestInterceptor`) wraps only the handlers of a controller; wrapping a method of a service means replacing `descriptor.value` in a decorator of your own, with no order between two of them.',
+  },
+  {
     id: 'own-work',
     level: 'guru',
     label: 'A decorator that does work, and the registry as a source',
@@ -240,7 +345,8 @@ out('a method of a class without @Job', codeOf(() => {
       {
         id: 'decorators-own-work',
         title: '@Timed: a method measured, and what the registry knows',
-        intro: '`replace` wraps the method; `onApply` keeps an index of the timed methods.',
+        intro:
+          '`replace` wraps the method; `onApply` keeps an index of the timed methods. To wrap a method of a service, `defineMethodInterceptor` (above) does this for you.',
         kind: 'run',
         logs: false,
         code: `import { registry } from '@leyyo/core';
@@ -249,7 +355,6 @@ const timings: string[] = [];
 const timedDef = registry.define<string>({
   fqn: 'velo.shop.Timed',
   targets: ['method'],
-  category: 'method-interceptor',
   tags: ['metrics'],
   replace(label, value) {
     const method = value as (...args: unknown[]) => unknown;
@@ -279,9 +384,62 @@ class PriceService {
 out('the method still answers', new PriceService().quote(3));
 out('what @Timed measured', timings);
 out('what onApply heard', index);
-out('every method interceptor tagged metrics', registry.definitions({ category: 'method-interceptor', tags: ['metrics'] }).map((d) => d.fqn));`,
+out('every decorator tagged metrics', registry.definitions({ tags: ['metrics'] }).map((d) => d.fqn));`,
       },
     ],
     nest: 'A method decorator wraps `descriptor.value` by hand; finding every use is a scan with `DiscoveryService` and `MetadataScanner` at start.',
+  },
+  {
+    id: 'authors',
+    level: 'guru',
+    label: 'For package authors: definitions, categories, order and replaced classes',
+    summary:
+      '`registry.define` answers a `DecoratorDef`: its fields are the spec as it was given (`fqn`, `targets`, `category`, `tags`, `contexts`, ...), `factory(fn)` links a decorator function to it (so `registry.get(Audited)` finds the definition), `decorate(options)` makes the decorator, `alias({ fqn })` a narrower one whose `root` is the original and for which `isA(original)` holds. A category says what a decorator is for: one of `BUILTIN_CATEGORIES` (`system` is the core’s own and refused; `method-interceptor` belongs to `defineMethodInterceptor`, and a hand-made definition of it on a wrapped method fails at the first call with `leyyo.core.method-interceptor.invalid`) or one added with `registry.defineCategory(name)`; an unknown one is `leyyo.core.decorator.unknown-category`. A context is one of `BUILTIN_CONTEXTS` (`http`, `graphql`, `ws`, `grpc`, `mqtt`, `event`, `cron`, `cli`, `http-client`, `event-publisher`) or one a transport adds with `registry.defineContext(name)`. Where the core orders things by constraints (middleware, lifecycle hooks, method interceptors), it uses `stableTopologicalSort(items, constraints)`: the given order is kept, a constraint moves an item only where it must, a constraint on a missing item is ignored, and constraints that form a cycle fail with `leyyo.core.order.cycle` naming the source of each. A decorator that replaces a class (`@FinalClass`, `@Override`) links the old reference to the new one with `linkReplacement(original, replacement)`; `resolveForward` follows the chain to its latest form and `resolveOriginal` back to the first, which is how the registry, the container and the FQN find a class written before its decorator ran.',
+    examples: [
+      {
+        id: 'decorators-authors',
+        title: 'A definition, an order and a replaced class',
+        intro: 'What a package does with the registry, in one place.',
+        kind: 'run',
+        logs: false,
+        code: `import { BUILTIN_CATEGORIES, BUILTIN_CONTEXTS, DecoratorDef, DeveloperError, linkReplacement, registry, resolveForward, resolveOriginal, stableTopologicalSort } from '@leyyo/core';
+
+registry.defineCategory('velo-report');
+const reportDef = registry.define({ fqn: 'velo.shop.Report', targets: ['class'], category: 'velo-report' });
+const dailyDef = reportDef.alias({ fqn: 'velo.shop.DailyReport' });
+out('a definition', {
+  isDef: reportDef instanceof DecoratorDef,
+  category: reportDef.category,
+  aliasRoot: dailyDef.root.fqn,
+  aliasIsA: dailyDef.isA(reportDef),
+});
+out('built in', { categories: BUILTIN_CATEGORIES.length, contexts: BUILTIN_CONTEXTS.length });
+try {
+  registry.define({ fqn: 'velo.shop.Wrong', targets: ['class'], category: 'velo-unknown' });
+} catch (e) {
+  out('an unknown category', (e as DeveloperError).code);
+}
+
+const steps = ['load', 'price', 'stock', 'answer'];
+out('ordered', stableTopologicalSort(steps, [{ before: 'stock', after: 'price', source: 'velo.Price' }]));
+try {
+  stableTopologicalSort(steps, [
+    { before: 'stock', after: 'price', source: 'velo.Price' },
+    { before: 'price', after: 'stock', source: 'velo.Stock' },
+  ]);
+} catch (e) {
+  out('a cycle', (e as DeveloperError).message);
+}
+
+class Desk {}
+class GuardedDesk extends Desk {}
+linkReplacement(Desk, GuardedDesk);
+out('replaced', {
+  forward: resolveForward(Desk).name,
+  original: resolveOriginal(GuardedDesk).name,
+});`,
+      },
+    ],
+    nest: 'Metadata keys are plain strings and symbols with no category or context; ordering interceptors is the order they are listed in, and a replaced class is a provider swapped in a module.',
   },
 ];

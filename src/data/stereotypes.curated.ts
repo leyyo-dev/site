@@ -232,4 +232,53 @@ out('what the role is', stereotypes.info('shop-job'));`,
     ],
     nest: 'A custom decorator with `SetMetadata`; nothing knows it as a kind of class.',
   },
+  {
+    id: 'fqn-in-code',
+    level: 'guru',
+    label: 'FQNs without a decorator, and a namespace from the package name',
+    summary:
+      '`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails, and so does an FQN given after someone read the target as nameless. `isValidFqn` checks a name before it is used; `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity.',
+    examples: [
+      {
+        id: 'stereotypes-fqn-in-code',
+        title: 'Rules made at run time, and the namespace of a package',
+        intro: 'The rules come from a table, so no decorator names them.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError, ensureName, getFqn, isValidFqn, Namespace, namespaceTool, setFqn } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+const rules = Object.fromEntries(['Helmet', 'Lock'].map((name) => [name, { check: () => true }]));
+for (const [name, rule] of Object.entries(rules)) setFqn(rule, FQN.sub('rules').of(name));
+setFqn(rules['Helmet']!, 'velo.shop.rules.Helmet'); // the same again: ignored
+
+const codeOf = (run: () => unknown) => {
+  try {
+    run();
+    return 'fine';
+  } catch (e) {
+    return (e as DeveloperError).code;
+  }
+};
+const late = {};
+getFqn(late); // read while it has none
+out('setFqn', {
+  names: Object.values(rules).map((r) => getFqn(r)),
+  'another FQN': codeOf(() => setFqn(rules['Lock']!, 'velo.shop.rules.Chain')),
+  'one FQN, two targets': codeOf(() => setFqn({}, 'velo.shop.rules.Lock')),
+  'after a read': codeOf(() => setFqn(late, 'velo.shop.Late')),
+});
+out('isValidFqn', Object.fromEntries(['velo.shop.Bike', 'velo..shop', 'velo.shop.', '2wheels.Bike'].map((n) => [n, isValidFqn(n)])));
+out('a Namespace', { isNamespace: FQN instanceof Namespace, prefix: FQN.prefix, sub: String(FQN.sub('billing')) });
+
+const plugin = [class {}][0]!;
+out('ensureName', { before: plugin.name, given: ensureName(plugin, 'Plugin').startsWith('Plugin$'), kept: ensureName(class Dock {}) });
+
+out('derived', ['@velo/rental-api', 'rentals'].map((name) => namespaceTool.derive(name)));
+out('a name with no namespace', codeOf(() => namespaceTool.derive('@velo/2-wheels')));
+out('renamed after the lock', namespaceTool.check('@velo/bike-rentals', 'velo.bikerentals', { prefix: 'velo.rentalapi', derivedFrom: '@velo/rental-api' })?.key);`,
+      },
+    ],
+    nest: 'Providers are told apart by class reference or by a string token you choose; nothing checks that two tokens differ or that a name stays the same.',
+  },
 ];

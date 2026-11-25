@@ -325,7 +325,7 @@ out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.d
     level: 'expert',
     label: 'Shutting down on SIGTERM, in Kubernetes',
     summary:
-      'With `@leyyo/app-infra`, a `SIGTERM` (Kubernetes replacing a pod) or `SIGINT` starts the shutdown: the readiness probe fails at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own.',
+      'With `@leyyo/app-infra`, a `SIGTERM` (Kubernetes replacing a pod) or `SIGINT` (the two of `SHUTDOWN_SIGNALS`, on which `InfraHost` listens once the service is ready) starts the shutdown: the readiness probe fails at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own.',
     examples: [
       {
         id: 'lifecycle-shutdown',
@@ -426,5 +426,50 @@ out('what happened', steps);`,
       },
     ],
     nest: '`DiscoveryService` of `@nestjs/core` finds the providers with a metadata key in `onModuleInit` of a module of your own; removing what it set up is `onModuleDestroy`.',
+  },
+  {
+    id: 'process',
+    level: 'guru',
+    label: 'The process: who it is, its environment, and the end of its setup',
+    summary:
+      'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo). `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset. The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key). A test that starts a second application in one process sets it back with `$testResetSetup()`.',
+    examples: [
+      {
+        id: 'lifecycle-process',
+        title: 'The project of a package, the environment, the setup before and after',
+        intro:
+          'A package.json in a folder of its own, as an application outside a monorepo has it.',
+        kind: 'run',
+        logs: false,
+        code: `import { $testResetSetup, deployEnvironment, isSetupDone, readProject, setupError } from '@leyyo/core';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'velo-'));
+writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: '@velo/rental-service', leyyo: { project: 'rental' } }));
+out('the project group', readProject(dir));
+
+out('the environment', {
+  'DEPLOY_ENV=staging, NODE_ENV=production': deployEnvironment({ DEPLOY_ENV: 'staging', NODE_ENV: 'production' }),
+  'DEPLOY_ENV= (blank), NODE_ENV=production': deployEnvironment({ DEPLOY_ENV: ' ', NODE_ENV: 'production' }),
+  'neither': deployEnvironment({}) ?? null,
+});
+
+@Controller({ path: '/desk' })
+class DeskController {}
+
+$testResetSetup();
+const before = { isSetupDone: isSetupDone(), error: setupError('velo.shop.bad-unit', 'A unit is broken').name };
+const app = await testKit.app({ classes: [DeskController, HttpServerHost] });
+const after = { isSetupDone: isSetupDone(), error: setupError('velo.shop.bad-unit', 'A unit is broken').name };
+await app.stop();
+$testResetSetup();
+out('the setup', { before, after });`,
+      },
+    ],
+    nest: 'Nest reads no package.json and has no notion of a project group or of the end of the setup; `NODE_ENV` is read by your own config module.',
   },
 ];

@@ -29,6 +29,24 @@
         "label": "the start fails",
         "code": "{\n  \"code\": \"leyyo.core.di.no-provider\",\n  \"message\": \"No provider for Token(velo.shop.StockUrl), required by the @Inject accessor StockClient.url\",\n  \"fix\": \"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\"\n}"
       }
+    ],
+    "di-authors": [
+      {
+        "label": "init",
+        "code": "{\n  \"code\": \"leyyo.core.di.cycle\",\n  \"chain\": [\n    \"Token(velo.shop.Prices)\",\n    \"Token(velo.shop.Stock)\",\n    \"Token(velo.shop.Prices)\"\n  ]\n}"
+      },
+      {
+        "label": "groups, dependencies first",
+        "code": "[\n  [\n    \"stock\"\n  ],\n  [\n    \"orders\",\n    \"billing\"\n  ],\n  [\n    \"api\"\n  ]\n]"
+      },
+      {
+        "label": "the cycle",
+        "code": "[\n  \"orders\",\n  \"billing\",\n  \"orders\"\n]"
+      },
+      {
+        "label": "owners",
+        "code": "{\n  \"fromItsContainer\": true,\n  \"madeWithNew\": true,\n  \"isLazy\": true\n}"
+      }
     ]
   }
 }

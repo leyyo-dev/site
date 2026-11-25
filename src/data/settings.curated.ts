@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A settings section',
     summary:
-      'Settings are the values a service is tuned with, the same in every environment: grace periods, fees, batch sizes. A section is a class with `@Settings(fqn)`; every field has its default in code, and is never read from the environment, so settings hold no secrets. Layers, later wins: the default in code, the `assets/settings/default.json` of each package, the application’s, then a settings server. Objects merge key by key; lists replace.',
+      'Settings are the values a service is tuned with, the same in every environment: grace periods, fees, batch sizes. A section is a class with `@Settings(fqn)`; every field has its default in code, and is never read from the environment, so settings hold no secrets. Layers, later wins: the default in code, the `assets/settings/default.json` of each package, the application’s, then a settings server. Objects merge key by key; lists replace. `settings` is the one `SettingsEngine` of the process: a load builds every section, checks it, freezes it and swaps it as a whole.',
     examples: [
       {
         id: 'settings-define',
@@ -99,7 +99,7 @@ out('after the change', cart.limits());`,
     level: 'expert',
     label: 'Changes while the service runs',
     summary:
-      'With `@leyyo/app-config`, settings change while the service runs: from a settings server, the hub, or the settings file the service watches. A field changes only when someone listens to it (`settings.onChange`, `@OnConfigChange`), and never when it is `@Sealed`; the rest of a change is dropped. A change is checked as a whole with the types and rules of the section; one value that does not fit refuses all of it and the old values stay. A listener that fails puts the section back. Every change ends in an outcome: `applied`, `unchanged`, `refused` or `rolled-back`.',
+      'With `@leyyo/app-config`, settings change while the service runs: from a settings server, the hub, or the settings file the service watches. A field changes only when someone listens to it (`settings.onChange`, `@OnConfigChange`), and never when it is `@Sealed`; the rest of a change is dropped. A change is checked as a whole with the types and rules of the section; one value that does not fit refuses all of it and the old values stay. A listener that fails puts the section back. Every change ends in one of `ChangeOutcomeItems`: `applied`, `unchanged`, `refused` or `rolled-back`.',
     examples: [
       {
         id: 'settings-changes',
@@ -151,7 +151,7 @@ out('now', settings.get(DepositSettings));`,
     level: 'expert',
     label: 'What the central application sees, and the record of changes',
     summary:
-      'The settings server and the hub never offer what can not change: `settingsChanges.schema()` lists every section with its fields, each marked sealed, secret or open (open: someone listens to it), and the config area of the hub declares it when the service starts. Every change that applied or was rolled back is kept in `audit`, the newest 1000, with who made it, why, the correlation id of the call and the values before and after (secrets masked), and each is written to the log, so a value that changed is never a mystery.',
+      'The settings server and the hub never offer what can not change: `settingsChanges.schema()` lists every section with its fields, each marked sealed, secret or open (open: someone listens to it), and the config area of the hub declares it when the service starts. Every change that applied or was rolled back is kept in `audit`, the newest `CHANGE_AUDIT_LIMIT` (1000), with who made it, why, the correlation id of the call and the values before and after (secrets masked), and each is written to the log, so a value that changed is never a mystery.',
     examples: [
       {
         id: 'settings-audit',

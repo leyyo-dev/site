@@ -30,6 +30,28 @@
         "code": "{\n  \"en\": \"Cargo\",\n  \"tr\": \"Kargo\"\n}"
       }
     ],
+    "literals-platform": [
+      {
+        "label": "the lists",
+        "code": "{\n  \"leyyo.core.Environment\": [\n    \"production\",\n    \"development\",\n    \"staging\",\n    \"test\"\n  ],\n  \"leyyo.core.ExtraMode\": [\n    \"strip\",\n    \"allow\",\n    \"reject\"\n  ],\n  \"leyyo.core.ConfigKeyCase\": [\n    \"as-is\",\n    \"kebab\",\n    \"snake\",\n    \"upper-snake\"\n  ],\n  \"leyyo.config.ChangeOutcome\": [\n    \"applied\",\n    \"unchanged\",\n    \"refused\",\n    \"rolled-back\"\n  ],\n  \"leyyo.core.LanguageCode\": \"183 codes, aa, ab, ae, af, ...\"\n}"
+      },
+      {
+        "label": "language TR",
+        "code": "\"tr\""
+      },
+      {
+        "label": "language iw",
+        "code": "[\n  \"ChoiceMismatchError\"\n]"
+      },
+      {
+        "label": "canonical",
+        "code": "{\n  \"TR-tr\": \"tr-TR\",\n  \"en-latn-us\": \"en-Latn-US\",\n  \"tr_TR\": \"undefined\"\n}"
+      },
+      {
+        "label": "rangesOf",
+        "code": "[\n  {\n    \"tag\": \"tr-TR\",\n    \"q\": 1\n  },\n  {\n    \"tag\": \"en-GB\",\n    \"q\": 0.8\n  },\n  {\n    \"tag\": \"en\",\n    \"q\": 0.8\n  }\n]"
+      }
+    ],
     "literals-enum": [
       {
         "label": "sent → read",

@@ -505,13 +505,14 @@ await app.stop();`,
     principles: ['retry-backoff', 'least-privilege'],
     label: 'Commands through a job queue',
     summary:
-      '`@leyyo/cqrs-queue` carries commands that must survive a restart and may run later. The sending side routes with `cqrsQueue(target)`: every command sent is validated, then added as a job with its fields as JSON (bigints as digits, dates as ISO text) on the `main` connection of `@leyyo/queue`; `{ queue, connection, job }` names another connection and the options of every job (`CqrsJobOptions`: `priority`, `delayMs`, `retries`, `retryDelayMs`, `isBackoff`, `dataVersion`), and the queue may be given by its `MessagingPolicy`. A malformed queue name fails where the route is written. `send` resolves with the id of the job once it is added; the handler runs later in the other service and what it returns goes nowhere, so a queued command returns nothing (`extends CommandDto`). Queries cannot go through a queue (`leyyo.cqrs.transport-kind`). The handling side calls `cqrsQueueWorker(Class, target, { concurrency, authorize })` at import: it makes a `@Worker` class with one `@OnJob` for the queue, named `{Class}QueueWorker`, which `QueueHost` starts with the other workers (an application that lists its own `classes` lists it too). Every job runs the local handler through `commands.receive`, in an `event` context with the correlation id of the call that sent it. Data that fails the field rules fails the job at once (`ValidationError`); an error of the handler is a failed try, tried again as the queue says. The job’s `dataVersion` reaches the handler as the second argument of `execute` (`CqrsReceived`), while the fields are still validated with the current class, so a breaking change rolls out while old jobs drain. A queue carries no caller: without `authorize` whoever can add jobs is trusted and the command runs as the system, so keep the writers of the queue to the services of its policy. `authorize(call, ctx)` sees a `CqrsQueueCall` (`type`, `name`, `queue`, `jobId`, `attempt`, `dataVersion`, `headers`, `data`); `false` fails the try with `ForbiddenError` (tried again as the queue says). A job sent through `cqrsQueue` carries only the headers the queue writes (`content-type`, `data-version`, the correlation id): `CqrsJobOptions` has no headers, so a check of a header the sender sets (`Caller`) holds only for jobs a sender added with `queue.add` itself. Delivery is at least once, as on every queue: a handler is safe to run twice (the Job queues page).',
+      "`@leyyo/cqrs-queue` carries commands that must survive a restart and may run later. The sending side routes with `cqrsQueue(target)`: every command sent is validated, then added as a job with its fields as JSON (bigints as digits, dates as ISO text) on the `main` connection of `@leyyo/queue`; `{ queue, connection, job }` names another connection and the options of every job (`CqrsJobOptions`: `priority`, `delayMs`, `retries`, `retryDelayMs`, `isBackoff`, `dataVersion`, `headers`), and the queue may be given by its `MessagingPolicy`. A malformed queue name fails where the route is written. `send` resolves with the id of the job once it is added; the handler runs later in the other service and what it returns goes nowhere, so a queued command returns nothing (`extends CommandDto`). Queries cannot go through a queue (`leyyo.cqrs.transport-kind`). The handling side calls `cqrsQueueWorker(Class, target, { concurrency, authorize })` at import: it makes a `@Worker` class with one `@OnJob` for the queue, named `{Class}QueueWorker`, which `QueueHost` starts with the other workers (an application that lists its own `classes` lists it too). Every job runs the local handler through `commands.receive`, in an `event` context with the correlation id of the call that sent it. Data that fails the field rules fails the job at once (`ValidationError`); an error of the handler is a failed try, tried again as the queue says. The job’s `dataVersion` reaches the handler as the second argument of `execute` (`CqrsReceived`), while the fields are still validated with the current class, so a breaking change rolls out while old jobs drain. A queue carries no caller: without `authorize` whoever can add jobs is trusted and the command runs as the system, so keep the writers of the queue to the services of its policy. `authorize(call, ctx)` sees a `CqrsQueueCall` (`type`, `name`, `queue`, `jobId`, `attempt`, `dataVersion`, `headers`, `data`); `false` fails the try with `ForbiddenError` (tried again as the queue says), and an error it throws fails the try with that error. So the sender can name itself, its route gives every job own headers: `cqrsQueue({ queue, job: { headers: { Caller: 'sales-service' } } })`, which `authorize` reads as `call.headers['Caller']`. The connection writes `content-type`, the correlation id and `data-version` itself; a route that names one of them (in any case) fails at its first send with `leyyo.queue.reserved-header`. Nothing else of the call travels: no token and no headers of the HTTP request that led to the command, since a token would sit in the queue’s store and could expire before the last retry. A header is a claim, not a proof: whoever can add jobs to the queue can write it too, so `authorize` sorts the jobs of the services that keep to the contract (a sender of another service, an old version), and the writers of the queue are still kept to its policy. Delivery is at least once, as on every queue: a handler is safe to run twice (the Job queues page).",
     examples: [
       {
         id: 'cqrs-through-a-queue',
         title: 'Servicing a bike, queued',
         intro:
-          'One process plays both services on the memory queue: a copy of the contract is routed, the other handled. The second job was added by hand by a sender still on version 1 of the contract.',
+          'One process plays both services on the memory queue: a copy of the contract is routed, the other handled. The workshop accepts the jobs of the sales service on version 2 of the contract; the second job was added by hand by a sender still on version 1 that does not name itself.',
+        source: 'cqrs-mono/docs/use-cases.md (cqrs-u6), workspaces/queue/test/queue.test.ts',
         kind: 'run',
         logs: false,
         code: `import { asl, Field } from '@leyyo/core';
@@ -541,13 +542,14 @@ class ServiceBikeHandler implements CommandExecutor<InstanceType<typeof Handled>
 }
 const asked: unknown[] = [];
 const worker = cqrsQueueWorker(Handled, 'workshop.service-bike', {
-  // Senders still on version 1 of the contract are refused.
+  // The sales service on version 2 of the contract; a header is what the sender says, not a proof.
   authorize: (call) => {
-    asked.push({ name: call.name, attempt: call.attempt, dataVersion: call.dataVersion, headers: Object.keys(call.headers).sort() });
-    return call.dataVersion >= 2;
+    asked.push({ name: call.name, attempt: call.attempt, dataVersion: call.dataVersion, headers: call.headers });
+    return call.headers['Caller'] === 'sales-service' && call.dataVersion >= 2;
   },
 });
-commands.route(Sent, cqrsQueue({ queue: 'workshop.service-bike', job: { dataVersion: 2, retries: 0 } }));
+// The sending service names itself on every job of the route.
+commands.route(Sent, cqrsQueue({ queue: 'workshop.service-bike', job: { dataVersion: 2, retries: 0, headers: { Caller: 'sales-service' } } }));
 
 const app = await testKit.app({
   classes: [QueueHost, CqrsQueueHost, worker, ServiceBikeHandler],
@@ -565,6 +567,13 @@ await until(() => asked.length === 2);
 for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 5));
 out('authorize was asked', asked);
 out('the job of version 1', (await queue.findJob('workshop.service-bike', old))?.state);
+// A header the connection writes itself cannot be given by a route.
+const reserved = cqrsQueue({ queue: 'workshop.service-bike', job: { headers: { 'Data-Version': '3' } } });
+try {
+  await reserved.send({ bikeId: 'b-41', reason: 'chain' }, { name: 'ServiceBike', isQuery: false });
+} catch (e) {
+  out('a route naming data-version', (e as { code?: string }).code);
+}
 await app.stop();`,
       },
     ],

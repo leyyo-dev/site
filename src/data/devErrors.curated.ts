@@ -96,7 +96,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Warnings, and silencing one on purpose',
     summary:
-      'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why.',
+      'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why. `developerWarnings.warn` reads the suppressions itself; a package that decides by other means whether to say something (a check that collects its findings into one report) asks `suppressions.reasonOf(key, { cls, member })`, the reason or `undefined`: a `@Suppress` on the class covers its members, one on a method only that method, and a subclass inherits them. In types: `suppressions` is a `Suppressions`, the target a `WarningTarget`, the options of one `@Suppress` a `SuppressOptions`, and `developerWarnings` a `DeveloperWarnings`.',
     examples: [
       {
         id: 'dev-errors-warnings',
@@ -105,7 +105,7 @@ await app.stop();`,
           'The warning of the core for an overrider that writes nothing. The silenced one is written at `debug` with its reason, a level that is off here.',
         kind: 'run',
         logs: false,
-        code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress } from '@leyyo/core';
+        code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress, suppressions } from '@leyyo/core';
 
 @Injectable()
 class FeeService {
@@ -139,7 +139,12 @@ try {
   developerWarnings.warn('leyyo.core.Override-Empty', 'a key in the form of an error');
 } catch (e) {
   out('a warning key that is not dot case', (e as { code: string }).code);
-}`,
+}
+out('suppressions.reasonOf', {
+  WinterDeposits: suppressions.reasonOf('leyyo.core.override.empty', { cls: WinterDeposits }),
+  'WinterDeposits.deposit (the class covers it)': suppressions.reasonOf('leyyo.core.override.empty', { cls: WinterDeposits, member: 'deposit' }),
+  SpringFees: suppressions.reasonOf('leyyo.core.override.empty', { cls: SpringFees }) ?? 'undefined',
+});`,
       },
     ],
     nest: 'A deprecation or a misconfiguration is a `Logger.warn` line, every time; silencing it means raising the level of its logger for everything else too.',
@@ -149,7 +154,7 @@ try {
     level: 'expert',
     label: 'The to-do file of a developer machine',
     summary:
-      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled.',
+      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled. A package reports such a problem through `developerTodos` (a `DeveloperTodos`): `report(error)` logs and writes it on a developer machine and gives `true`, so the caller goes on, or gives `false` elsewhere, so the caller throws; `write(error)` only writes, for a problem the caller throws anyway; `isOn` and `path` say whether and where.',
     examples: [
       {
         id: 'dev-errors-todo',

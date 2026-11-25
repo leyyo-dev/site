@@ -58,7 +58,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Subscribers and publishers',
     summary:
-      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped. A `@Publisher` class sends with its `@Emit` methods, whose data is checked by `@Input` before it leaves. Both are injectable. The typical use is a cache every pod keeps in memory: one pod changes the record, every pod drops its copy.',
+      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked by `@Input` before it leaves. Both are injectable. The typical use is a cache every pod keeps in memory: one pod changes the record, every pod drops its copy.',
     examples: [
       {
         id: 'pubsub-subscribers',
@@ -251,7 +251,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Channel names, versions and policies',
     summary:
-      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. The mistakes are developer errors before anything is sent: a channel of another form, a data version that is no positive integer, a header the connection writes itself. A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
+      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. The mistakes are developer errors before anything is sent: a channel of another form, a data version that is no positive integer, a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
     examples: [
       {
         id: 'pubsub-checks',
@@ -341,7 +341,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
     level: 'expert',
     label: 'The drivers, and environments on one server',
     summary:
-      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other.",
+      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
     examples: [
       {
         id: 'pubsub-drivers',
@@ -478,7 +478,10 @@ export const PUBSUB_OPTIONS: readonly { option: string; does: string }[] = [
 
 /** What a connection does. */
 export const PUBSUB_MEMBERS: readonly { member: string; does: string }[] = [
-  { member: 'pubsubs.get(name?)', does: 'the connection of the name (`main` without one)' },
+  {
+    member: 'pubsubs.get(name?)',
+    does: 'the connection of the name (`PUBSUB_DEFAULT_NAME`, `main`, without one)',
+  },
   {
     member: 'publish(channel, { data, dataVersion, headers })',
     does: 'sends to every subscriber listening now',

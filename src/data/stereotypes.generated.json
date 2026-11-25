@@ -51,6 +51,36 @@
         "label": "what the role is",
         "code": "{\n  \"description\": \"A job that runs on a schedule\",\n  \"suffix\": \"job\",\n  \"folder\": \"jobs\",\n  \"subs\": [\n    \"nightly\",\n    \"hourly\"\n  ]\n}"
       }
+    ],
+    "stereotypes-fqn-in-code": [
+      {
+        "label": "setFqn",
+        "code": "{\n  \"names\": [\n    \"velo.shop.rules.Helmet\",\n    \"velo.shop.rules.Lock\"\n  ],\n  \"another FQN\": \"leyyo.core.fqn.reassigned\",\n  \"one FQN, two targets\": \"leyyo.core.fqn.duplicated\",\n  \"after a read\": \"leyyo.core.fqn.read-before-set\"\n}"
+      },
+      {
+        "label": "isValidFqn",
+        "code": "{\n  \"velo.shop.Bike\": true,\n  \"velo..shop\": false,\n  \"velo.shop.\": false,\n  \"2wheels.Bike\": false\n}"
+      },
+      {
+        "label": "a Namespace",
+        "code": "{\n  \"isNamespace\": true,\n  \"prefix\": \"velo.shop\",\n  \"sub\": \"velo.shop.billing\"\n}"
+      },
+      {
+        "label": "ensureName",
+        "code": "{\n  \"before\": \"\",\n  \"given\": true,\n  \"kept\": \"Dock\"\n}"
+      },
+      {
+        "label": "derived",
+        "code": "[\n  \"velo.rentalapi\",\n  \"rentals\"\n]"
+      },
+      {
+        "label": "a name with no namespace",
+        "code": "\"leyyo.core.fqn.underivable\""
+      },
+      {
+        "label": "renamed after the lock",
+        "code": "\"leyyo.core.namespace.changed\""
+      }
     ]
   }
 }

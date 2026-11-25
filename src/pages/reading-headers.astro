@@ -3,14 +3,14 @@
  * The page on reading headers: the caller middleware of leyyo/caller-mono, which read who calls
  * from the headers of a request into the `caller` fields of the call. The examples are in
  * `src/data/headers.curated.ts`; their outputs are in `src/data/headers.generated.json`, written by
- * `npm run examples:generate headers` by running them.
+ * `npm run examples:generate headers` by running them, with the sections of `/behind-a-gateway/`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import ExampleSection from '../components/ExampleSection.astro';
 import { lineTool } from '../data/versions';
 import generated from '../data/headers.generated.json';
-import { HEADERS_SECTIONS } from '../data/headers.curated';
+import { READING_SECTIONS } from '../data/headers.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -21,7 +21,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     title: 'Reading headers',
     description: `How ${line.label} reads who calls from the headers of a request (language, user agent, address, app, origin) into the context of the call, with the output of running each example.`,
   }}
-  headings={HEADERS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+  headings={READING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
 >
   <p>
     Who calls is read once, where the call comes in, by a middleware per header of
@@ -37,7 +37,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     <code>npm run examples:generate</code>.
   </p>
 
-  {HEADERS_SECTIONS.map((s) => (
+  {READING_SECTIONS.map((s) => (
     <ExampleSection section={s} outputs={outputs} page="headers" />
   ))}
 

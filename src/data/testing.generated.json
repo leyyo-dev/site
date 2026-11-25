@@ -83,6 +83,28 @@
         "label": "ascii",
         "code": "[\n  \"yildirim\",\n  \"weissenborn\",\n  \"ovrebo\"\n]"
       }
+    ],
+    "testing-package-state": [
+      {
+        "label": "a second copy",
+        "code": "\"leyyo.core.package.duplicate\""
+      },
+      {
+        "label": "known",
+        "code": "{\n  \"has\": true,\n  \"ownerOfAFile\": \"@velo/greetings\"\n}"
+      },
+      {
+        "label": "the texts, in layers",
+        "code": "[\n  {\n    \"origin\": \"@velo/greetings\",\n    \"value\": {\n      \"hello\": \"Hello\",\n      \"bye\": \"Goodbye\"\n    }\n  },\n  {\n    \"origin\": \"app\",\n    \"value\": {\n      \"hello\": \"Welcome to Velo\"\n    }\n  }\n]"
+      },
+      {
+        "label": "a record put aside",
+        "code": "{\n  \"during\": null,\n  \"after\": 1\n}"
+      },
+      {
+        "label": "the core",
+        "code": "{\n  \"isSemver\": true\n}"
+      }
     ]
   }
 }

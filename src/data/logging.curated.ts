@@ -16,7 +16,7 @@ export const LOGGING_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A logger and its lines',
     summary:
-      'A logger has a name, `leyyo.<area>.<Class>` in the packages and the FQN of the class in an application, so a level or a search can pick it. A line is a message and its fields, never a sentence with values glued in; `child` adds fields to every line, `tagged` puts lines into a family (`audit`, `security`), and a function of fields runs only when the line is written. Every line carries the call it was written in: its kind and its correlation id.',
+      'A logger has a name, `leyyo.<area>.<Class>` in the packages and the FQN of the class in an application, so a level or a search can pick it. A line is a message and its fields, never a sentence with values glued in; `child` adds fields to every line, `tagged` puts lines into a family (`audit`, `security`), and a function of fields runs only when the line is written. Every line carries the call it was written in, its `LogContext`: the kind of the call (`http`, `event`, `app`), its correlation id, and the trace and span ids when a tracer is plugged in. A class that logs takes its logger with `@InjectLogger() accessor log!: Logger`: named after the class of the instance (its FQN in an application), made when it is first read, so a subclass logs under its own name and nothing is wired in a constructor; `logger.named(this)` is the same in code that is not a class member.',
     examples: [
       {
         id: 'logging-lines',
@@ -32,6 +32,25 @@ rentals.info('rental booked', { rentalId: 'r-1042', bikeId: 'b-17', hours: 3 });
 rentals.tagged('audit').warn('price overridden', { rentalId: 'r-1042', by: 'desk-1' });
 rentals.debug('price table', () => ({ rows: 240 })); // not written: debug is off by default
 rentals.error('rental not closed', new NotFoundError('No rental r-9'), { rentalId: 'r-9' });`,
+      },
+      {
+        id: 'logging-inject',
+        title: 'A logger per class, injected',
+        intro: 'The subclass logs under its own name, with no code of its own for it.',
+        kind: 'run',
+        code: `import { InjectLogger, type Logger } from '@leyyo/core';
+
+class ReturnService {
+  @InjectLogger() accessor log!: Logger;
+
+  close(rentalId: string): void {
+    this.log.info('rental closed', { rentalId });
+  }
+}
+class EbikeReturnService extends ReturnService {}
+
+new ReturnService().close('r-1042');
+new EbikeReturnService().close('r-1043');`,
       },
     ],
     nest: '`new Logger(RentalService.name)` of `@nestjs/common` writes a message with an optional context; fields, tags and the correlation id of the call are code of your own or a library such as nestjs-pino.',
@@ -527,11 +546,48 @@ void MySmsService;`,
     nest: 'Nothing like it: a warning of the framework is a log line, silenced by raising the level of its logger for everything else too.',
   },
   {
+    id: 'root',
+    level: 'expert',
+    label: 'The root logger: its settings in code',
+    summary:
+      '`logger` of `@leyyo/core` is the one `RootLogger` of the process (kept on `globalThis`, so two copies of the package share it): a logger like the named ones, plus what is set for every line. Each setting is taken once, at startup, and a second call stops with `leyyo.core.log.already-set`: `setFormat` (`LogFormatItems`: `json`, `text`), `setLimits` (any of `DEFAULT_LOG_LIMITS`: 8192 characters of a string, 100 items, 100 keys, 10 levels, 65 536 characters of a line; left out ones keep `LOG_MAX_*`; a value that is not a positive integer stops with `leyyo.core.log.invalid-limit`), `useRules` (the levels per name of a log package; `rulesChanged()` after they change) and `useStackShaper` (what `@leyyo/log-stack` plugs in). `addPiiKeys` adds keys at any time. It also answers: `levelOf(name)` (the rules’ level, else `LOG_LEVEL`, else `info`; `LogLevelItems` lists the levels, most severe first, to check a level that comes from outside), `names()` (the loggers used so far, which the hub declares), `piiKeys()` (every masked key with where it comes from: `builtin`, `env`, `code` or `rules`), `mask(value)` (a value as a line would hold it, without the size limits: what the params of an error answer pass through), `status()` (`{ lines, failed }`: lines the writer took and lines it threw on, which went to the console instead), `writer`, `schema` and `format` (the ones in effect), `verify()` (whether the writer writes the format and schema; the lifecycle runs it) and `flush()`. The types around it: a logger is named after a `LoggerTarget` (a name, or a class, function or object, read by its FQN or name), takes `LogFields` or `LazyFields` (a function of fields that runs only when the line is written) and writes at a `LineLevel` (every level but `silent`); `setLimits` takes a `Partial<LogLimits>`, `useRules` a `LogRules` (`levelOf(name)` and `piiKeys()` of a log package), `piiKeys()` gives `PiiKey`s with their `PiiKeySource`, `status()` a `LogStatus`.',
+    examples: [
+      {
+        id: 'logging-root',
+        title: 'What the root logger says about itself',
+        intro:
+          'Run after the examples above, in the same process: the ECS schema and the rules of `@leyyo/log-levels` are attached, and the loggers above were used.',
+        kind: 'run',
+        logs: false,
+        code: `import { DEFAULT_LOG_LIMITS, LogFormatItems, LogLevelItems, logger } from '@leyyo/core';
+
+out('LogLevelItems', LogLevelItems);
+out('LogFormatItems', LogFormatItems);
+const asked = 'verbose'; // from an admin form
+out('a level from outside', (LogLevelItems as readonly string[]).includes(asked) ? asked : \`refused: \${asked}\`);
+out('DEFAULT_LOG_LIMITS', DEFAULT_LOG_LIMITS);
+try {
+  logger.setLimits({ maxDepth: 0 });
+} catch (e) {
+  out('setLimits({ maxDepth: 0 })', (e as { code: string }).code);
+}
+logger.named('velo.shop.TariffService').info('tariffs loaded', { count: 12 });
+out('in effect', { format: logger.format, schema: logger.schema?.tech ?? 'leyyo' });
+out('names()', logger.names().filter((n) => n.startsWith('velo.shop.')));
+out('levelOf', { 'velo.shop.TariffService': logger.levelOf('velo.shop.TariffService') });
+logger.addPiiKeys(['iban']);
+out('piiKeys(), not built in', logger.piiKeys().filter((k) => k.source !== 'builtin'));
+out('mask', logger.mask({ customerEmail: 'ayse.kaya@example.com', iban: 'TR33 0006 1005 1978 6457 8413 26', apiToken: 'kp_live_51', plan: 'weekly' }));`,
+      },
+    ],
+    nest: '`app.useLogger(...)` and `Logger.overrideLogger(...)` pick the logger; limits, masked keys and levels per class are the work of the logger library you add.',
+  },
+  {
     id: 'own-writer',
     level: 'guru',
     label: 'A writer of your own',
     summary:
-      'A writer for a target leyyo has no package for (a log database, a syslog socket, a queue) extends `LogWriterProvider`: it says which formats it writes (`formats`) and in which schemas (`schemas`, empty for all), and writes the line it gets. The line is built and masked already: `line.json()` in the active schema, `line.text()` or `this.text(line)` (which uses the `textFormatter` of the setup). It never formats, masks or limits a line itself. A writer that buffers overrides `flush`; its `create()` returns a `LogWriterSetup`, so it is attached like the others and its options are checked once.',
+      'A writer for a target leyyo has no package for (a log database, a syslog socket, a queue) extends `LogWriterProvider`: it says which formats it writes (`formats`) and in which schemas (`schemas`, empty for all), and writes the line it gets. The line is built and masked already: `line.json()` in the active schema, `line.text()` or `this.text(line)` (which uses the `textFormatter` of the setup). It never formats, masks or limits a line itself. A writer that buffers overrides `flush`; its `create()` returns a `LogWriterSetup`, so it is attached like the others and its options are checked once. A writer with a bounded backlog reports what it drops the way the writers of the packages do, through `new LogDropReport(label, isSilent)`: `add(lines, bytes, limitBytes)` for every line or chunk it drops, and `counts` (`{ lines, bytes }`, its `dropped`); the report goes to stderr, because the writer’s own target is the one that is full, at once for the first drop and then at most once a minute, with the count since the last one. `isSilent` is for a writer that writes to stderr itself; `counts` is a `LogDroppedLines`. The options leyyo adds to every writer’s setup (`.writer(...)`, beside those of its own library) are its `LogWriterOptions`.',
     examples: [
       {
         id: 'logging-own-writer',
@@ -571,7 +627,7 @@ out('the writer', { label: store.label, area: store.area, writesText: store.supp
     level: 'guru',
     label: 'A schema of your own',
     summary:
-      'A log store with names of its own (Loki labels, a vendor’s JSON, the OpenTelemetry log data model) gets a schema provider: it extends `LogSchemaProvider`, turns a record into the object of a JSON line (`toObject`) and gives the `context` mapping its own targets (`createTarget`), so an application says where its values go in that store’s words. A schema is chosen once per process; every writer that writes JSON writes it, and a writer that lists `schemas` refuses one it does not know at the start.',
+      'A log store with names of its own (Loki labels, a vendor’s JSON, the OpenTelemetry log data model) gets a schema provider: it extends `LogSchemaProvider`, turns a record into the object of a JSON line (`toObject`) and gives the `context` mapping its own targets (`createTarget`), so an application says where its values go in that store’s words. A schema is chosen once per process; every writer that writes JSON writes it, and a writer that lists `schemas` refuses one it does not know at the start. The `read` the `context` mapping gets is a `ContextReader`: it reads a token of the call scope, and a value the scope marks as personal data comes back masked, so a mapping can not leak it.',
     examples: [
       {
         id: 'logging-own-schema',

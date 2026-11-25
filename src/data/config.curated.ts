@@ -1,7 +1,9 @@
 /**
  * The config page (`/config/`), in four parts: how to define a config section (`@Config`, `@Field`,
  * `@Alias`, `@ConfigKey`, `@Secret`), where its values come from, the mistakes a load finds, a
- * second copy of a section, a section turned off, and secrets. Each example's code is shown as it
+ * second copy of a section, a section turned off, secrets, changes while running
+ * (`configChanges` of `@leyyo/app-config`), the config server (`@leyyo/app-config-client`, quoted,
+ * since it needs a server) and what package authors use. Each example's code is shown as it
  * is written here and run as it is by `npm run examples:generate config` (`commands/examples.cjs`);
  * its outputs go into `config.generated.json`.
  *
@@ -66,7 +68,7 @@ out(
     level: 'beginner',
     label: 'Where the values come from',
     summary:
-      'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase`; the other fields come from the environment and the files only.',
+      'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase` (one of `ConfigKeyCaseItems`: `as-is`, `kebab`, `snake`, `upper-snake`); the other fields come from the environment and the files only.',
     examples: [
       {
         id: 'config-sources',
@@ -144,7 +146,7 @@ out('a typo', warnings);`,
     level: 'expert',
     label: 'A second copy, and a section turned off',
     summary:
-      '`forkConfig` makes a second section from one class, under its own FQN and prefix: a replica of a database, a second mail account. A `switchable` section is turned off with `<PREFIX>=off`: nothing of it is read, and `config.isEnabled` tells the code.',
+      '`forkConfig` makes a second section from one class, under its own FQN and prefix: a replica of a database, a second mail account. A `switchable` section is turned off with `<PREFIX>=off`: nothing of it is read, and `config.isEnabled` tells the code. A data source with named instances does the same on its own: `.configure(SqlConfig)` of the instance `reports` reads a fork of the driver’s section (`SQL_POSTGRES_REPORTS_*`), made once by `sourceSettings.of(...)`, so the keys of every instance are known before the load.',
     examples: [
       {
         id: 'config-copies',
@@ -188,7 +190,7 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
     level: 'expert',
     label: 'Secrets',
     summary:
-      'A `@Secret` field is masked in logs and error params, never shown in the report, never changed while running (only a rotation changes it), and its key is removed from the environment after a successful load, so a child process or a dump never sees it. A section the code reads only sometimes is `onDemand`: its required keys are asked for when it is first read.',
+      'A `@Secret` field is masked in logs and error params, never shown in the report, never changed while running (only a rotation changes it), and its key is removed from the environment after a successful load, so a child process or a dump never sees it. `@ClearEnv()` removes the key of a field that is no secret the same way (a webhook address a child process must not inherit), or only when `check(value)` says so: `@ClearEnv((v) => String(v).startsWith("https://"))`. A section the code reads only sometimes is `onDemand`: its required keys are asked for when it is first read.',
     examples: [
       {
         id: 'config-secrets',
@@ -197,12 +199,13 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
           'Read by the payment service only, so the shop starts without it when payments are off.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, ConfigLoadError, envSource, Field, redact, Secret } from '@leyyo/core';
+        code: `import { ClearEnv, Config, config, ConfigLoadError, envSource, Field, redact, Secret } from '@leyyo/core';
 
 @Config('velo.shop.Payments', { prefix: 'PAYMENTS', onDemand: true })
 class PaymentsConfig {
   @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
   @Field('leyyo.core.PlainText') merchant = 'velo';
+  @Field('leyyo.core.PlainText | undefined') @ClearEnv() webhookUrl?: string;
 }
 
 config.load({ sources: [envSource({ env: {} })] });
@@ -212,16 +215,97 @@ try {
   out('read without the key', (e as ConfigLoadError).items.map((i) => i.message));
 }
 
-const env: Record<string, string | undefined> = { PAYMENTS_API_KEY: 'pk_live_51Hc0ffee' };
+const env: Record<string, string | undefined> = {
+  PAYMENTS_API_KEY: 'pk_live_51Hc0ffee',
+  PAYMENTS_WEBHOOK_URL: 'https://velo.example/hooks/payments',
+  PAYMENTS_MERCHANT: 'velo-izmir',
+};
+const given = Object.keys(env);
 config.load({ sources: [envSource({ env })] });
 const payments = config.get(PaymentsConfig);
 out('the code reads', payments.apiKey.slice(0, 8) + '…');
 out('a log line gets', redact(payments));
 out('the report says', config.report().find((r) => r.key === 'PAYMENTS_API_KEY'));
-out('the environment after the load', { PAYMENTS_API_KEY: env['PAYMENTS_API_KEY'] ?? 'removed' });`,
+out('the environment after the load', Object.fromEntries(given.map((k) => [k, env[k] ?? 'removed'])));`,
       },
     ],
     nest: 'No secret marker: a key read from `ConfigService` is a plain string in logs and errors, and it stays in `process.env`.',
+  },
+  {
+    id: 'changes',
+    level: 'expert',
+    label: 'Config that changes while the service runs',
+    summary:
+      'With `@leyyo/app-config`, `configChanges.apply(values, { actor, reason })` changes config sections by their `path` and `@ConfigKey` names, the form a config server and the hub send. Only a field someone listens to changes (`config.onChange(Section, field)`, `@OnConfigChange`); a `@Sealed` field never does, nor a secret unless the change is a rotation (`isRotation: true`), and the rest of a change is dropped. A change is checked as a whole with the section’s types and rules: one wrong value refuses all of it. Each section ends in one of `ChangeOutcomeItems` (`applied`, `unchanged`, `refused`, `rolled-back` when a listener failed), and the changes that reached the values stay in `configChanges.audit` with who, why and the values before and after (secrets masked), the newest `CHANGE_AUDIT_LIMIT` (1000) of them, so a long-running service never grows. Settings change the same way through `settingsChanges`.',
+    examples: [
+      {
+        id: 'config-changes',
+        title: 'The VAT rate changes, the deposit does not',
+        intro: 'The pricing section of the earlier example; only its VAT rate has a listener.',
+        kind: 'run',
+        logs: false,
+        code: `import { config } from '@leyyo/core';
+import { CHANGE_AUDIT_LIMIT, ChangeOutcomeItems, configChanges } from '@leyyo/app-config';
+
+const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.Pricing');
+const heard: string[] = [];
+config.onChange(Pricing, 'vatRate', (next, previous) => {
+  heard.push(\`vatRate \${String(previous)} → \${String(next)}\`);
+});
+
+const outcomes: Record<string, unknown> = {};
+for (const [label, values] of Object.entries({
+  'vat 21, deposit 100': { 'vat-rate': 21, deposit: 100 },
+  'the same again': { 'vat-rate': 21 },
+  "vat 'high'": { 'vat-rate': 'high' },
+})) {
+  const [result] = await configChanges.apply({ 'velo.pricing': values }, { actor: 'ops', reason: 'new tax law' });
+  outcomes[label] = { outcome: result?.outcome, error: result?.error?.name };
+}
+out('the outcomes', outcomes);
+out('now', { vatRate: config.get(Pricing).vatRate, depositEur: config.get(Pricing).depositEur, heard });
+out('the record', configChanges.audit.map((a) => ({ actor: a.actor, reason: a.reason, section: a.section, outcome: a.outcome, changes: a.changes })));
+out('the outcomes there are', { ChangeOutcomeItems, CHANGE_AUDIT_LIMIT });`,
+      },
+    ],
+    nest: '`ConfigService` values are read once at the start; a new value is a restart, or a watcher and a reload of your own.',
+  },
+  {
+    id: 'config-server',
+    principles: ['12f-3'],
+    level: 'expert',
+    label: 'The config server',
+    summary:
+      'A company keeps the config and settings of its services in one place, per service and environment, with a history and a way back. `@leyyo/app-config-client` is the service’s side of it: `configServer.use({ client, environment })` (a `ConfigServer`; its `ConfigServerOptions` are the name of the HTTP client, the environment and, optionally, the service) takes the values of the service at the start in one call, `GET /services/{service}/values?environment=...`, through an HTTP client the application attached (so with its authorization), the service being the `name` of its package.json unless `service` is given. The answer is `ConfigServerValues` of `@leyyo/app-types`, `{ version, config, settings }`; its values are a layer above the environment, the files and the mounted settings file, read by every field at the start, and `configServer.version` tells which version the service runs on. A server that can not be reached does not stop the start: the service runs on the layers below, logs `config server down` once, and the connection (optional, its error `ConfigServerUnavailableError`, a 503) is tried again in the background; once the server answers, its values are applied like a change while running, by the actor `config-server`, so only the fields someone listens to take them. An answer that is not values is a developer error (`leyyo.config.server.invalid-answer`). Changes while running come on the hub, `config.values-changed` of the config area of `@leyyo/app-hub`, and every pod reports what each section did on `config.results`. The server itself is not part of leyyo; the client and the contract are, so any server that answers them fits. In tests, `ConfigServerMemory` of `@leyyo/app-config-client/testing` answers through the memory HTTP provider: `.set(service, environment, values)`, `isDown`, `asked`.',
+    examples: [
+      {
+        id: 'config-server',
+        title: 'The rental service, with the server and without it',
+        intro:
+          'Wired once at the start, before the application starts; the values come in the bootstrap stage.',
+        kind: 'code',
+        source: 'app-mono: workspaces/config-client (README, test/config-server.test.ts)',
+        code: `import { config, Config, ConfigKey, Field } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+import { configServer } from '@leyyo/app-config-client';
+
+@Config('velo.shop.Orders', { prefix: 'ORDERS', path: 'velo.orders' })
+class OrdersConfig {
+  @Field('leyyo.core.Integer') @ConfigKey() pageSize = 20;
+}
+config.onChange(OrdersConfig, 'pageSize'); // may change while running
+
+// AppConfig: a section of the application with the address of the server
+new HttpClient({ name: 'config-server', baseUrl: config.get(AppConfig).configServerUrl }).attach();
+configServer.use({ client: 'config-server', environment: 'prod' });
+
+// The server answers GET /services/rentals/values?environment=prod with
+// { "version": 4, "config": { "velo.orders": { "pageSize": 50 } } }`,
+        result:
+          'server up: config.get(OrdersConfig).pageSize is 50 from the start, configServer.version is 4\nserver down: the service starts with ORDERS_PAGE_SIZE (or 20), logs "config server down" once, connections.find("config-server", "main") is { isUp: false, isRequired: false }\nserver back: pageSize becomes 50 as a change, audited with actor "config-server" and reason "the config server is back"',
+      },
+    ],
+    nest: '`@nestjs/config` reads no server of its own; a custom `load` function calls one at the start, and a server that is down fails the start unless the code catches it, with no retry.',
   },
   {
     id: 'mounted-secrets',
@@ -276,5 +360,37 @@ rmSync(folder, { recursive: true });`,
       },
     ],
     nest: 'A custom loader reads the files into the object `ConfigModule` merges; nothing marks the value as a secret or removes it afterwards.',
+  },
+  {
+    id: 'for-authors',
+    level: 'guru',
+    label: 'For package authors',
+    summary:
+      '`config` is the one `ConfigEngine` of the process, shared across copies of the core; a package never makes another. A source that gets values by section (a JSON file, a server, a vault) turns them into keys with `flattenConfig`: `{ "velo.pricing": { "vat-rate": 20 } }` gives `velo.pricing.vat-rate`, the form `@ConfigKey` fields are read in. `configOptionsOf(Section)` gives the options of `@Config` (prefix, path, keyCase, switchable, onDemand), inherited ones included, or `undefined` for a class that is no section. A data source driver takes what `.configure(...)` was given through `sourceSettings`: `of(value, OwnConfig, { area, name }, defaultName)` keeps options as they are, or turns a reference to the driver’s config into the section to read (a fork for a named instance), and `read(...)` gives the values once the config is loaded. `EnvironmentItems` are the values `NODE_ENV` and `DEPLOY_ENV` take: `production`, `development`, `staging`, `test`.',
+    examples: [
+      {
+        id: 'config-for-authors',
+        title: 'A JSON source, and the second instance of a driver',
+        intro: 'The store section of an earlier example stands for the config of a driver.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, ConfigEngine, type ConfigSource, configOptionsOf, EnvironmentItems, flattenConfig, sourceSettings } from '@leyyo/core';
+
+const file = { 'velo.pricing': { 'vat-rate': 20, deposit: 80 }, LOG_LEVEL: 'info' };
+const keys = flattenConfig(file);
+const jsonSource: ConfigSource = { name: 'pricing.json', keys: () => keys.keys(), get: (key) => keys.get(key) };
+out('flattenConfig', Object.fromEntries(keys));
+void jsonSource;
+
+const Store = config.classOf('velo.shop.Store');
+const reports = sourceSettings.of('velo.shop.Store', Store, { area: 'store', name: 'reports' }, 'default');
+const section = 'section' in reports ? reports.section : undefined;
+out('the instance reports reads', section === undefined ? 'options' : { prefix: configOptionsOf(section)?.prefix, ownPrefix: configOptionsOf(Store)?.prefix });
+out('given options', 'options' in sourceSettings.of({ host: 'localhost' }, Store, { area: 'store', name: 'main' }, 'default'));
+out('no section', configOptionsOf(class Plain {}) ?? 'undefined');
+out('the engine', { isEngine: config instanceof ConfigEngine, environments: EnvironmentItems });`,
+      },
+    ],
+    nest: '`ConfigModule.forFeature(registerAs(...))` per module; a second instance of a driver is a second namespace written by hand.',
   },
 ];

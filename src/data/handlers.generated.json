@@ -53,6 +53,54 @@
         "label": "\"R\"",
         "code": "{\n  \"error\": \"ValidationError\",\n  \"paths\": [\n    \"$.body\"\n  ]\n}"
       }
+    ],
+    "handlers-transport-tools": [
+      {
+        "label": "hosts",
+        "code": "{\n  \"RentalTexts\": \"velo.sms.TextHandler\",\n  \"Helper\": null\n}"
+      },
+      {
+        "label": "a middleware definition",
+        "code": "{\n  \"isMiddlewareDef\": true,\n  \"kind\": \"check\",\n  \"stage\": \"request\",\n  \"failure\": \"ForbiddenError\",\n  \"hasCallback\": false\n}"
+      },
+      {
+        "label": "merged limits",
+        "code": "{\n  \"expectedMs\": 100,\n  \"warnMs\": 400\n}"
+      },
+      {
+        "label": "classified",
+        "code": "[\n  \"50 ms: expected\",\n  \"250 ms: info\",\n  \"900 ms: warn\"\n]"
+      },
+      {
+        "label": "limits out of order",
+        "code": "\"leyyo.core.duration.invalid-limits\""
+      },
+      {
+        "label": "grace",
+        "code": "{\n  \"of 10 s\": 1000,\n  \"of 60 s\": 3000\n}"
+      },
+      {
+        "label": "outlasts",
+        "code": "{\n  \"a 5 ms job, 50 ms limit\": false,\n  \"a 50 ms job, 5 ms limit\": true\n}"
+      }
+    ],
+    "handlers-author-options": [
+      {
+        "label": "streamed input",
+        "code": "{\n  \"ok\": {\n    \"km\": 42\n  },\n  \"aBadItem\": {\n    \"status\": 422,\n    \"name\": \"ValidationError\"\n  },\n  \"notAStream\": {\n    \"status\": 500\n  }\n}"
+      },
+      {
+        "label": "tags",
+        "code": "{\n  \"TYPED_BY_SCHEMA_TAG\": \"typed-by-schema\",\n  \"ANSWERS_RESULT_TAG\": \"answers-result\"\n}"
+      },
+      {
+        "label": "typed by schema",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"km\": 120\n}"
+      },
+      {
+        "label": "answered by the middleware",
+        "code": "\"file of {\\\"rows\\\":2}\""
+      }
     ]
   }
 }

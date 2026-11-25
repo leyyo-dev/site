@@ -68,6 +68,16 @@
         "code": "{\n  \"seen\": [\n    5,\n    4\n  ],\n  \"isHandlerStopped\": true\n}"
       }
     ],
+    "grpc-client-bidi-dto": [
+      {
+        "label": "client stream",
+        "code": "{\n  \"returned\": {\n    \"count\": 3,\n    \"minutes\": 60\n  },\n  \"seenAsDto\": [\n    true,\n    true,\n    true\n  ]\n}"
+      },
+      {
+        "label": "bidi with a broken request",
+        "code": "{\n  \"prices\": [\n    \"b-4: 3 EUR\"\n  ],\n  \"error\": \"BadRequestError\",\n  \"isBadRequest\": true,\n  \"status\": 400\n}"
+      }
+    ],
     "grpc-errors": [
       {
         "label": "b-17",
@@ -209,11 +219,27 @@
       },
       {
         "label": "back as DTO data",
-        "code": "{\n  \"startsAt\": \"2026-11-25T09:30:00.250Z\"\n}"
+        "code": "{\n  \"startsAt\": \"2026-11-25T09:30:00.250Z\",\n  \"seats\": 2\n}"
       },
       {
         "label": "no date",
         "code": "{\n  \"error\": \"TimestampInvalidError\",\n  \"params\": {\n    \"field\": \"startsAt\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "1.5 seats",
+        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "NaN seats",
+        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "\"two\" seats",
+        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "sent with 1.5 seats",
+        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"isIntegerInvalid\": true,\n  \"message\": \"The field seats of velo.booking.v1.SlotDto is not a valid integer\"\n}"
       }
     ],
     "grpc-numbers": [
@@ -297,7 +323,7 @@
       },
       {
         "label": "a MultipleError",
-        "code": "{\n  \"details\": 3,\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"\",\n      \"params\": {\n        \"bikeId\": \"b-2\",\n        \"$status\": 404\n      }\n    },\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"\",\n      \"params\": {\n        \"dockId\": \"d-9\",\n        \"$status\": 404\n      }\n    }\n  ]\n}"
+        "code": "{\n  \"details\": 3,\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such bike\",\n      \"params\": {\n        \"bikeId\": \"b-2\",\n        \"$status\": 404\n      }\n    },\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such dock\",\n      \"params\": {\n        \"dockId\": \"d-9\",\n        \"$status\": 404\n      }\n    }\n  ]\n}"
       },
       {
         "label": "broken bytes",

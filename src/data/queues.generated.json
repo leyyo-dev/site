@@ -50,6 +50,16 @@
         "code": "[\n  \"try 1: hangs\",\n  \"try 2: done\"\n]"
       }
     ],
+    "queues-lease": [
+      {
+        "label": "the tries",
+        "code": "[\n  {\n    \"try\": 1,\n    \"stopped\": \"QueueUnavailableError\",\n    \"op\": \"lease\"\n  },\n  {\n    \"try\": 2,\n    \"done\": true\n  }\n]"
+      },
+      {
+        "label": "the job",
+        "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 2\n}"
+      }
+    ],
     "queues-features-refused": [
       {
         "label": "what it has",
@@ -80,6 +90,14 @@
       {
         "label": "a priority past the most",
         "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"priority is an integer from 0 to 1000\"\n}"
+      },
+      {
+        "label": "a key past the longest",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A key is from 1 to 255 characters\"\n}"
+      },
+      {
+        "label": "the limits",
+        "code": "{\n  \"MAX_PRIORITY\": 1000,\n  \"MAX_KEY_LENGTH\": 255,\n  \"MAX_FLOW_JOBS\": 100,\n  \"RESERVED_HEADERS\": [\n    \"correlation-id\",\n    \"data-version\",\n    \"content-type\"\n  ]\n}"
       }
     ],
     "queues-errors": [

@@ -14,6 +14,24 @@
         "code": "{\n  \"plain\": {\n    \"theme\": \"dark\",\n    \"cart\": \"s:b-99.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc\"\n  },\n  \"signed\": {}\n}"
       }
     ],
+    "sessions-cookie-defaults": [
+      {
+        "label": "HTTP_COOKIES of the call",
+        "code": "{\n  \"consent\": \"analytics\",\n  \"theme\": \"dark\"\n}"
+      },
+      {
+        "label": "Set-Cookie",
+        "code": "[\n  \"consent=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict\",\n  \"consent-withdrawn=yes; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict\"\n]"
+      },
+      {
+        "label": "cookieJar.defaults",
+        "code": "{\n  \"secure\": false,\n  \"httpOnly\": true,\n  \"sameSite\": \"strict\",\n  \"path\": \"/\"\n}"
+      },
+      {
+        "label": "CookieSameSiteItems",
+        "code": "[\n  \"lax\",\n  \"strict\",\n  \"none\"\n]"
+      }
+    ],
     "sessions-session": [
       {
         "label": "a look, nothing kept",
@@ -28,16 +46,50 @@
         "code": "{\n  \"setCookie\": [\n    \"sid=\"\n  ],\n  \"oldCookieGives\": []\n}"
       }
     ],
+    "sessions-store": [
+      {
+        "label": "the store",
+        "code": "{\n  \"size\": 2,\n  \"evicted\": 1\n}"
+      },
+      {
+        "label": "what each browser finds",
+        "code": "{\n  \"browser 1\": {},\n  \"browser 2\": {\n    \"cart\": [\n      \"b-18\"\n    ]\n  },\n  \"browser 3\": {\n    \"cart\": [\n      \"b-19\"\n    ]\n  }\n}"
+      }
+    ],
     "sessions-csrf": [
       {
         "label": "the answers",
         "code": "{\n  \"the cookie\": \"__Host-csrf\",\n  \"the page: cookie and token\": 204,\n  \"another site: the cookie only\": \"403 leyyo.caller.CsrfTokenError\",\n  \"a token of another page\": \"403 leyyo.caller.CsrfTokenError\",\n  \"a token without its cookie\": \"403 leyyo.caller.CsrfTokenError\"\n}"
       }
     ],
+    "sessions-csrf-session": [
+      {
+        "label": "the sign-in",
+        "code": "{\n  \"status\": 204,\n  \"cookies\": [\n    \"__Host-csrf\",\n    \"sid\"\n  ],\n  \"a new token\": true\n}"
+      },
+      {
+        "label": "the orders",
+        "code": "{\n  \"the new token\": \"204, a session\",\n  \"the token from before\": \"403 leyyo.caller.CsrfTokenError\"\n}"
+      }
+    ],
     "sessions-limit": [
       {
         "label": "five tries",
         "code": "[\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"2\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"1\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 204,\n    \"remaining\": \"0\"\n  },\n  {\n    \"ip\": \"203.0.113.9\",\n    \"status\": 429,\n    \"remaining\": \"0\",\n    \"retryAfter\": \"60\",\n    \"error\": \"leyyo.core.TooManyRequestsError\"\n  },\n  {\n    \"ip\": \"198.51.100.4\",\n    \"status\": 204,\n    \"remaining\": \"2\"\n  }\n]"
+      }
+    ],
+    "sessions-limit-callers": [
+      {
+        "label": "three calls each",
+        "code": "{\n  \"/export, by user, then by IP\": \"204, 204, 429\",\n  \"/search, by user, else skipped\": \"204, 204, 204\",\n  \"/partner, Partner: acme\": \"204, 204, 429\",\n  \"/partner, Partner: bikely\": \"204, 204, 429\"\n}"
+      },
+      {
+        "label": "rateLimiter.skipped",
+        "code": "3"
+      },
+      {
+        "label": "the lists",
+        "code": "{\n  \"RateLimitFieldItems\": [\n    \"ip\",\n    \"user\",\n    \"client\",\n    \"session\"\n  ],\n  \"RateLimitAnonymousItems\": [\n    \"by-ip\",\n    \"skip\",\n    \"shared\"\n  ]\n}"
       }
     ]
   }

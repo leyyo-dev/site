@@ -120,8 +120,12 @@
         "code": "{\n  \"status\": 403,\n  \"error\": \"leyyo.core.ForbiddenError\"\n}"
       },
       {
+        "label": "POST /start-all",
+        "code": "{\n  \"status\": 204\n}"
+      },
+      {
         "label": "authorize was asked for",
-        "code": "[\n  \"jobs\",\n  \"trigger\",\n  \"stopAll\"\n]"
+        "code": "[\n  \"jobs\",\n  \"trigger\",\n  \"stopAll\",\n  \"startAll\"\n]"
       }
     ],
     "scheduler-hooks": [

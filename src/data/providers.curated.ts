@@ -194,7 +194,7 @@ out('refused', {
     level: 'guru',
     label: 'An area of your own',
     summary:
-      'A package that wants several technologies behind one API defines an area: an abstract class that extends `Provider` and says what every provider of it can do, and `provider.defineArea` with its options: `multiple` for an area that holds several providers by name, `requires` for the areas it builds on, `onAttach` to put a provider to work. A provider of the area extends that class, passes its technology to `super`, and has a static `create(name?)` that returns a setup; the setup’s own methods store their options with `set` (each callable once, never after `.attach()`). Its constructor stays protected, so a provider is only ever made by its setup and checked by the pool.',
+      'A package that wants several technologies behind one API defines an area: an abstract class that extends `Provider` and says what every provider of it can do, and `provider.defineArea` with its options (`provider` is the one `ProviderPool` of the process; `BUILTIN_PROVIDER_AREAS` names the areas of leyyo: `log-writer`, `log-schema`, `http-server`, `http-client`, `ws`, `api-doc`, `grpc-server`, `grpc-client`, and an area of your own takes another kebab-case name): `multiple` for an area that holds several providers by name, `requires` for the areas it builds on, `onAttach` to put a provider to work. A provider of the area extends that class, passes its technology to `super`, and has a static `create(name?)` that returns a setup; the setup’s own methods store their options with `set` (each callable once, never after `.attach()`). Its constructor stays protected, so a provider is only ever made by its setup and checked by the pool.',
     examples: [
       {
         id: 'providers-own-area',
@@ -299,6 +299,71 @@ connections.stop('sms-gateway'); // at shutdown`,
       },
     ],
     nest: 'A client that may be down is wrapped by hand: a health indicator for Terminus, a retry of your own, and every call checks a flag of your own.',
+  },
+  {
+    id: 'own-pool',
+    level: 'guru',
+    label: 'A pool of your own: the same rules as the core’s',
+    summary:
+      "A package with named connections of its own (the brokers, the SQL connections, the caches and document stores do it this way) keeps the rules of the providers with two shared checks, so its errors carry the same keys as everyone’s. In each setup method `setupChecks.once(current, method, { area, name, className })` refuses a second call of the method (`leyyo.core.setup.repeated-option`), and `setupChecks.open(isAttached, ...)` any change after `.attach()` (`leyyo.core.setup.attached`); the fix names the class (`SmsGateway.named('other-name')`). In `attach()`, `attachGuard.check({ kind, name, owner })` refuses an attach made while the container creates an instance (`leyyo.core.pool.attach-in-construction`) or from the code of another package (`leyyo.core.pool.attach-from-package`): it finds the caller in the stack by the folders the packages gave `packageGuard`, skips the core, the pool’s own package (`owner`) and `@leyyo/test`, which attaches for a test application, and with `skipCreator` the driver whose `create` made the setup.",
+    examples: [
+      {
+        id: 'providers-own-pool',
+        title: 'The setup of an SMS gateway pool',
+        intro:
+          'Called from the application’s own code, the attach passes; the same call in a constructor does not.',
+        kind: 'run',
+        logs: false,
+        code: `import { attachGuard, Container, DeveloperError, Injectable, setupChecks } from '@leyyo/core';
+
+class SmsGatewaySetup {
+  private _sender: string | undefined;
+  private _isAttached = false;
+  constructor(readonly name: string) {}
+  sender(value: string): this {
+    const subject = { area: 'sms-gateway', name: this.name, className: 'SmsGateway' };
+    setupChecks.open(this._isAttached, subject);
+    setupChecks.once(this._sender, 'sender', subject);
+    this._sender = value;
+    return this;
+  }
+  attach(): void {
+    attachGuard.check({ kind: 'SMS gateway', name: this.name, owner: '@velo/sms-gateway' });
+    this._isAttached = true;
+  }
+}
+
+const codeOf = (run: () => unknown) => {
+  try {
+    run();
+    return 'accepted';
+  } catch (e) {
+    return (e as DeveloperError).code;
+  }
+};
+
+@Injectable()
+class Notifier {
+  constructor() {
+    new SmsGatewaySetup('alerts').attach();
+  }
+}
+
+const main = new SmsGatewaySetup('main');
+out('the setup', {
+  'sender once, attached by the application': codeOf(() => main.sender('VELO').attach()),
+  'sender after the attach': codeOf(() => main.sender('VELO-NEWS')),
+  'sender twice': codeOf(() => new SmsGatewaySetup('news').sender('A').sender('B')),
+  'attached in a constructor': codeOf(() => new Container({ classes: [Notifier] }).get(Notifier)),
+});
+try {
+  new SmsGatewaySetup('news').sender('A').sender('B');
+} catch (e) {
+  out('the fix', (e as DeveloperError).params['fix']);
+}`,
+      },
+    ],
+    nest: 'Each library checks its own options its own way, or not at all; nothing tells a library apart from the application that registers it.',
   },
 ];
 

@@ -41,6 +41,20 @@
         "label": "the baggage, by field",
         "code": "{\n  \"language\": \"tr\",\n  \"browser\": \"Firefox\",\n  \"country\": \"TR\",\n  \"appName\": \"velo-app\"\n}"
       }
+    ],
+    "carry-credential": [
+      {
+        "label": "read to pass it on",
+        "code": "\"eyJhbGciOiJS…\""
+      },
+      {
+        "label": "a snapshot of the context",
+        "code": "{\n  \"leyyo.core.AuthScheme\": \"jwt\",\n  \"leyyo.core.AuthToken\": \"***\"\n}"
+      },
+      {
+        "label": "the outgoing headers",
+        "code": "[]"
+      }
     ]
   }
 }

@@ -25,7 +25,7 @@
     "protect-purposes": [
       {
         "label": "the export",
-        "code": "{\n  \"purposes\": [\n    \"velo.export\",\n    \"tenant=velo-istanbul\"\n  ],\n  \"bytes\": 84\n}"
+        "code": "{\n  \"purposes\": [\n    \"velo.export\",\n    \"tenant=velo-istanbul\"\n  ],\n  \"bytes\": 84,\n  \"overhead\": 50,\n  \"overheadWithEnd\": 58\n}"
       },
       {
         "label": "read through the same chain",

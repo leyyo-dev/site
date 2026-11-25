@@ -1,9 +1,11 @@
 ---
 /**
  * The HTTP server page, in four parts: what it is (the path of a request, the providers, the
- * options of .http(...)), getting started (lists, uploads), in production (versions, the checks of
- * the route table, the error answer, redirects and downloads, every variable) and extending (a
- * route a package adds). The examples are in `src/data/http-api.curated.ts`; their outputs are in
+ * options of .http(...)), getting started (lists, uploads, what a handler sets on its answer,
+ * static files, picking a provider), in production (versions, where input fields come from, the
+ * checks of the route table, the error answer, redirects and downloads, every variable, streams,
+ * bodies, maintenance, what the server measures, HTML pages) and extending (a route a package
+ * adds, writing a provider, with the members a package author uses). The examples are in `src/data/http-api.curated.ts`; their outputs are in
  * `src/data/http-api.generated.json`; the providers and variables come from
  * `src/data/catalogs.generated.json`.
  */
@@ -15,7 +17,7 @@ import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/http-api.generated.json';
 import catalogs from '../data/catalogs.generated.json';
-import { HTTP_API_SECTIONS } from '../data/http-api.curated';
+import { HTTP_API_SECTIONS, HTTP_AUTHOR_MEMBERS } from '../data/http-api.curated';
 
 const line = lineTool.current;
 const all = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -52,6 +54,11 @@ const OPTIONS = [
   },
   { option: 'compression', value: 'Brotli, zstd or gzip above 1 KB, off the event loop' },
   { option: 'etag', value: 'a weak `ETag`; `If-None-Match` answers 304' },
+  { option: 'serverTiming', value: '`Server-Timing: app;dur=...` on the answer of a route' },
+  {
+    option: 'streamWriteStallMs, isBaggageTrusted',
+    value: 'win over `SERVER_STREAM_WRITE_STALL_MS` and `SERVER_IS_BAGGAGE_TRUSTED`',
+  },
   {
     option: 'bodyLimitBytes, uploadLimitBytes',
     value: 'what a body and a multipart form may hold',
@@ -107,7 +114,7 @@ if (unnoted.length > 0)
 <StarlightPage
   frontmatter={{
     title: 'HTTP server',
-    description: `What a ${line.label} HTTP server answers: lists, uploads, versions, the checks of the route table, the error answer and its filters, redirects and downloads, and a route a package adds.`,
+    description: `What a ${line.label} HTTP server answers: lists, uploads, cookies and text, static files, providers and function platforms, versions, the checks of the route table, the error answer and its filters, redirects and downloads, streams, maintenance, metrics, HTML pages, and how a package adds a route or a provider.`,
   }}
   headings={partHeadings(HTTP_API_SECTIONS)}
 >
@@ -201,6 +208,33 @@ if (unnoted.length > 0)
           </tbody>
         </table>
       </div>
+    </Fragment>
+
+    <Fragment slot="after-provider-authors">
+      <h3 id="author-members">For package authors: the members</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {HTTP_AUTHOR_MEMBERS.map((m) => (
+              <tr>
+                <td>
+                  <code>{m.member}</code>
+                </td>
+                <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ly-small">
+        From <code>@leyyo/server</code> unless the line names another package.
+      </p>
     </Fragment>
   </PartedSections>
 

@@ -54,7 +54,7 @@ out('nil and max', { nil: uuidTool.nil, max: uuidTool.max });`,
     level: 'beginner',
     label: 'Dates in UTC',
     summary:
-      "`dateTool` of `@leyyo/util-date` does date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. A date is a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601); an ISO text without an offset (`2026-01-31T10:00`) is UTC, not local time. Every answer is a new `Date`. `add` and `subtract` move by a whole `amount` of a `TimeUnit` (`year` … `millisecond`; a week is an ISO week, Monday first), and a month keeps its day inside the month: Jan 31 plus a month is Feb 28 (or 29). `startOf` and `endOf` give the first and the last millisecond of the unit that holds a date. `part` reads a `DatePart`: months, quarters and days count from 1, `day-of-week` is ISO (1 Monday … 7 Sunday), `week` the ISO week (1–53), `week-of-month` the day of the month divided by 7, rounded up. A `RelativeTime` (`{ amount, unit, edge? }`) points at a time measured from now or from `from`: `resolve` gives it, `isAfter` and `isBefore` compare a date with it; `edge: ['start', 'day']` moves the moment to the start of its day first. The names are those of the date validators (`@After`, `@Before`, `@InRange`). A date that cannot be read, an amount that is not a whole number, an unknown unit or part, or an answer past the range of a `Date` is a `DeveloperError`.",
+      "`dateTool` of `@leyyo/util-date` does date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. A date is a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601); an ISO text without an offset (`2026-01-31T10:00`) is UTC, not local time. Every answer is a new `Date`. `add` and `subtract` move by a whole `amount` of a `TimeUnit` (`year` … `millisecond`; a week is an ISO week, Monday first), and a month keeps its day inside the month: Jan 31 plus a month is Feb 28 (or 29). `startOf` and `endOf` give the first and the last millisecond of the unit that holds a date. `part` reads a `DatePart`: months, quarters and days count from 1, `day-of-week` is ISO (1 Monday … 7 Sunday), `week` the ISO week (1–53), `week-of-month` the day of the month divided by 7, rounded up. A `RelativeTime` (`{ amount, unit, edge? }`) points at a time measured from now or from `from`: `resolve` gives it, `isAfter` and `isBefore` compare a date with it; `edge: ['start', 'day']` moves the moment to the start of its day first (`['end', 'day']` to its last millisecond); an edge other than `start` or `end` fails instead of being taken as `end`. The names are those of the date validators (`@After`, `@Before`, `@InRange`). A date that cannot be read, an amount that is not a whole number, an unknown unit, part or edge, or an answer past the range of a `Date` is a `DeveloperError`.",
     examples: [
       {
         id: 'utilities-dates',
@@ -62,7 +62,7 @@ out('nil and max', { nil: uuidTool.nil, max: uuidTool.max });`,
         intro: 'Every date is fixed, so the answers are the same on every run.',
         kind: 'run',
         logs: false,
-        code: `import { dateTool, DatePartItems, TimeEdgeItems, TimeUnitItems } from '@leyyo/util-date';
+        code: `import { dateTool, DatePartItems, TimeEdgeItems, TimeUnitItems, type RelativeTime } from '@leyyo/util-date';
 
 const iso = (d: Date): string => d.toISOString();
 out('a month after Jan 31', iso(dateTool.add('2026-01-31T10:00:00Z', 1, 'month')));
@@ -86,7 +86,8 @@ const thirtyDaysAgo = { amount: -30, unit: 'day' } as const;
 out('a pass bought on Apr 1, older than 30 days?', dateTool.isBefore('2026-04-01T09:00:00Z', thirtyDaysAgo, thursday));
 out('the lists', { units: TimeUnitItems, parts: DatePartItems.length, edges: TimeEdgeItems });
 
-for (const wrong of [() => dateTool.add(thursday, 1.5, 'day'), () => dateTool.add('next week', 1, 'day'), () => dateTool.add(thursday, 1e9, 'year')]) {
+const middle = { amount: 1, unit: 'day', edge: ['middle', 'day'] } as unknown as RelativeTime; // e.g. read from a file
+for (const wrong of [() => dateTool.add(thursday, 1.5, 'day'), () => dateTool.add('next week', 1, 'day'), () => dateTool.add(thursday, 1e9, 'year'), () => dateTool.resolve(middle, thursday)]) {
   try {
     wrong();
   } catch (e) {
@@ -142,7 +143,7 @@ out('the input stays', docked.length);`,
     level: 'expert',
     label: 'Item keys, order and deep comparison',
     summary:
-      "`@ItemKey(source)` gives a class the key that makes two of its instances the same, a property name (`@ItemKey('id')`) or a function of the item; every method that takes `by` uses it when no `by` is given, and `isEqual` compares such instances by their key. `@ItemOrder(source)` gives it its order, a property in natural order (which follows a collator too) or a compare function `(a, b) => number`; `sort` uses it when no compare function is given, for two items of the same class. Both are decorators of the registry of `@leyyo/core`: a subclass inherits them or overrides them with its own, and a source that is neither a non-empty property name nor a function is the `DeveloperError` `leyyo.util.collection.invalid-item-key` / `invalid-item-order` as the class is defined. `isEqual` compares plain objects, arrays, maps, sets, dates, typed arrays and class instances field by field; `shouldMatchBigint` makes `5` equal `5n`, `shouldCompareInstancesByReference` makes objects other than plain objects, arrays, dates, regular expressions, maps and sets equal only when they are the same object, and `compare` decides two values first (nested ones too), `undefined` leaving them to the rules. `deepKey(options)` is a `by` that compares deeply with the same rules (without `compare`), one pass per call.",
+      "`@ItemKey(source)` gives a class the key that makes two of its instances the same, a property name (`@ItemKey('id')`) or a function of the item; every method that takes `by` uses it when no `by` is given, and `isEqual` compares such instances by their key. `@ItemOrder(source)` gives it its order, a property in natural order (which follows a collator too) or a compare function `(a, b) => number`; `sort` uses it when no compare function is given: two items of one class by that class’s order, two items of one class tree (a class and its subclass, or two subclasses) by the order of their nearest common class, so a mixed list keeps one order; a subclass with an `@ItemOrder` of its own keeps it among its own instances. Items with no common class that has an order keep their natural order. Both are decorators of the registry of `@leyyo/core`: a subclass inherits them or overrides them with its own, and a key that is neither a non-empty property name nor a function, or an order that is neither a non-empty property name nor a compare function of two items, is the `DeveloperError` `leyyo.util.collection.invalid-item-key` / `invalid-item-order` as the class is defined. `isEqual` compares plain objects, arrays, maps, sets, dates, typed arrays and class instances field by field; `shouldMatchBigint` makes `5` equal `5n`, `shouldCompareInstancesByReference` makes objects other than plain objects, arrays, dates, regular expressions, maps and sets equal only when they are the same object, and `compare` decides two values first (nested ones too), `undefined` leaving them to the rules. `deepKey(options)` is a `by` that compares deeply with the same rules (without `compare`), one pass per call.",
     examples: [
       {
         id: 'utilities-item-keys',
@@ -165,6 +166,15 @@ out('unique', collection.unique(fleet).map((b) => b.frameNo));
 out('sort', collection.sort(fleet).map((b) => b.model));
 out('isEqual by the key', collection.isEqual(new Bike('VX-1', 'Trail', 80), new Bike('VX-1', 'Trail', 15)));
 out('a subclass inherits the key', collection.unique([new EBike('VX-9', 'Cargo', 90), new EBike('VX-9', 'Cargo', 10)]).length);
+out('bikes and e-bikes sort together', collection.sort([new EBike('VX-9', 'Cargo', 90), ...fleet, new EBike('VX-7', 'Alpine', 50)]).map((b) => b.model));
+
+@ItemOrder((a: Bike, b: Bike) => b.battery - a.battery)
+class RentalBike extends Bike {}
+const rentals = [new RentalBike('VX-4', 'Urban', 30), new RentalBike('VX-5', 'Urban', 95)];
+out('a subclass with its own order', {
+  amongItsOwn: collection.sort(rentals).map((b) => b.battery),
+  withOtherBikes: collection.sort([...rentals, new Bike('VX-6', 'Mountain', 70)]).map((b) => \`\${b.model} \${b.battery}\`),
+});
 
 class Station {
   constructor(readonly name: string) {}
@@ -195,7 +205,7 @@ try {
     level: 'beginner',
     label: 'Builders',
     summary:
-      '`builder` of `@leyyo/util-builder` builds a value of a class or an interface with a fluent chain: one setter per property, then `$finalize()`. `builder.build<T>()` starts from an empty plain object, `build<T>(defaults)` from defaults (an object, or `[key, value]` pairs), `build(Cls)` from `new Cls()`, `build(Cls, args)` from `new Cls(...args)` when `args` is an array, `build(Cls, instance)` from that instance as it is, `build(Cls, defaults)` from `new Cls()` with the defaults. The controls start with `$`, so they never clash with a property: `$finalize()` ends the chain and returns the value, `$callback(fn)` is called with the value when the chain is finalized, `$setItem(fn)` after every setter. `builder.retrieve(lambda, ...)` runs the lambda on a new chain and returns the value, finalizing a chain the lambda returns. A finalized chain takes no more calls (`leyyo.util.builder.finalized`). Symbols, `then`, `toJSON` and the members of `Object.prototype` are not setters, so a chain is never taken for a promise, `JSON.stringify` never calls a setter and no key replaces the prototype.',
+      '`builder` of `@leyyo/util-builder` builds a value of a class or an interface with a fluent chain: one setter per property, then `$finalize()`. `builder.build<T>()` starts from an empty plain object, `build<T>(defaults)` from defaults (an object, or `[key, value]` pairs), `build(Cls)` from `new Cls()`, `build(Cls, args)` from `new Cls(...args)` when `args` is an array, `build(Cls, instance)` from that instance as it is, `build(Cls, defaults)` from `new Cls()` with the defaults. The controls start with `$`, so they never clash with a property: `$finalize()` ends the chain and returns the value, `$callback(fn)` is called with the value when the chain is finalized, `$setItem(fn)` after every setter. `builder.retrieve(lambda, ...)` runs the lambda on a new chain and returns the value, finalizing a chain the lambda returns. A finalized chain takes no more calls (`leyyo.util.builder.finalized`). Symbols, `then`, `toJSON` and the members of `Object.prototype` are not setters, so a chain is never taken for a promise, `JSON.stringify` never calls a setter and no key replaces the prototype. The defaults are copied by assignment, so the setters of a class run for them; a `__proto__` key among them (as `JSON.parse` makes it from a request body), for a plain object, pairs or a class, stays a plain property and never replaces the prototype either.',
     examples: [
       {
         id: 'utilities-builder',
@@ -229,6 +239,14 @@ out('a class', { isRental: rental instanceof Rental, ...rental, set, isCallbackC
 out('retrieve', builder.retrieve<Rider>((b) => b.name('Kerem').city('Izmir')));
 out('from pairs', builder.build<Rider>([['name', 'Lena']]).$finalize());
 out('JSON.stringify of a chain calls no setter', JSON.stringify(builder.build<Rider>().name('Ada')));
+const posted = JSON.parse('{"__proto__": {"isAdmin": true}, "bikeId": "b-03"}') as Partial<Rental>;
+const fromBody = builder.build(Rental, posted).hours(2).$finalize();
+out('a __proto__ key of the defaults', {
+  isRental: fromBody instanceof Rental,
+  isAdmin: String((fromBody as Rental & { isAdmin?: boolean }).isAdmin),
+  isOwnKey: Object.hasOwn(fromBody, '__proto__'),
+  bikeId: fromBody.bikeId,
+});
 try {
   chain.hours(5);
 } catch (e) {
@@ -392,7 +410,7 @@ for (const wrong of [() => cloak.integer('0123'), () => cloak.integer('012345678
     level: 'expert',
     label: 'Error envelopes',
     summary:
-      '`enveloper` of `@leyyo/util-enveloper` runs a callback and decides what its error becomes. `swallow(fn, { fallback, log })` answers the fallback (`undefined` without one); `handle(fn, onError, { fallback })` answers `onError(e)`, and the fallback when `onError` throws too; `ignore(fn)` drops the error and the answer; these three log the caught error (`error` lines of `leyyo.util.Enveloper`), and a callback that returns a promise is caught the same way when it rejects. `propagate(fn, { fallback, onOther })` answers the fallback for an `ignored` error, throws a `known` one as it is and any other as `onOther(e)` (`BaseError.cast` by default); `either(fn)` answers `Either.second(e)` with the error cast to a `BaseError`. These two never log: the error is logged once, where it is handled. Each method has an `...Async` twin. `configure` changes the given settings of the shared `enveloper` (`log`, `ignored`, `known`, `onOther`), `fork` makes a new one with them changed, `options` shows the current ones; an ignored error is never logged. A callback that is not a function is `leyyo.util.enveloper.not-function`; an async `onOther` in a synchronous `propagate` is `async-on-other`, a promise in `either` is `async-callback` (use `eitherAsync`).',
+      '`enveloper` of `@leyyo/util-enveloper` runs a callback and decides what its error becomes. `swallow(fn, { fallback, log })` answers the fallback (`undefined` without one); `handle(fn, onError, { fallback })` answers `onError(e)`, and the fallback when `onError` throws too; `ignore(fn)` drops the error and the answer; these three log the caught error (`error` lines of `leyyo.util.Enveloper`), and a callback that returns a promise is caught the same way when it rejects. `propagate(fn, { fallback, onOther })` answers the fallback for an `ignored` error, throws a `known` one as it is and any other as `onOther(e)` (`BaseError.cast` by default); `either(fn)` answers `Either.second(e)` with the error cast to a `BaseError`. These two never log: the error is logged once, where it is handled. Each method has an `...Async` twin. `configure` changes the given settings of the shared `enveloper` (`log`, `ignored`, `known`, `onOther`), `fork` makes a new one with them changed, `options` shows the current ones; an ignored error is never logged. A callback (or `onError`) that is not a function is `leyyo.util.enveloper.not-function`, and so is an `onOther` given to `configure` or `fork`; an async `onOther` in a synchronous `propagate` is `async-on-other`, a promise (or another thenable) in a synchronous `either` is `async-callback` (use `eitherAsync`).',
     examples: [
       {
         id: 'utilities-enveloper',
@@ -635,21 +653,25 @@ export const UTILITY_ERRORS = [
   },
   {
     key: 'leyyo.util.collection.invalid-item-order',
-    when: '`@ItemOrder` with neither a property name nor a function',
+    when: '`@ItemOrder` with neither a property name nor a compare function of two items',
   },
   { key: 'leyyo.util.date.invalid-date', when: 'a date that cannot be read' },
   { key: 'leyyo.util.date.invalid-amount', when: 'an amount that is not a safe integer' },
   { key: 'leyyo.util.date.invalid-unit', when: 'an unknown unit' },
   { key: 'leyyo.util.date.invalid-part', when: 'an unknown part' },
+  { key: 'leyyo.util.date.invalid-edge', when: 'an edge other than `start` or `end` in `resolve`' },
   { key: 'leyyo.util.date.out-of-range', when: 'the answer would be past the range of a `Date`' },
-  { key: 'leyyo.util.enveloper.not-function', when: 'a callback or `onOther` is not a function' },
+  {
+    key: 'leyyo.util.enveloper.not-function',
+    when: 'a callback, `onError` of `handle` or `onOther` of the settings is not a function',
+  },
   {
     key: 'leyyo.util.enveloper.async-on-other',
     when: '`onOther` returns a promise in a synchronous `propagate`',
   },
   {
     key: 'leyyo.util.enveloper.async-callback',
-    when: 'the callback of `either` returns a promise',
+    when: 'the callback of `either` returns a promise (or another thenable)',
   },
   {
     key: 'leyyo.util.remote.invalid-options',

@@ -159,7 +159,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Retries, and jobs that failed for good',
     summary:
-      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue (`JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`), where `listFailed` lists them with the name of the last error, `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died is run again, so a handler is safe to run twice.',
+      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue (`JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard), where `listFailed` lists them with the name of the last error, `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died is run again, so a handler is safe to run twice.',
     examples: [
       {
         id: 'queues-retries',
@@ -249,6 +249,75 @@ await app.stop();`,
     nest: 'A timeout of the job in BullMQ, if set; the handler is not told and goes on.',
   },
   {
+    id: 'lease',
+    principles: ['timeouts'],
+    level: 'expert',
+    label: 'Leases and fencing: a job another worker took',
+    summary:
+      'While a job runs, its worker holds a lease on it: BullMQ a lock in Redis, renewed every half of `lockDurationMs` (30 s); SQS the visibility of the message, kept hidden 30 s at a time and renewed every 10 s; pg-boss the active state of the job, kept by its heartbeat. A lease lasts only as long as it is renewed, and a renewal can fail while the handler goes on: Redis unreachable for this pod only, an event loop blocked for half a minute, a network that drops the extension. The server then gives the job to another worker, and two handlers would run it at once, the late one writing over the work of the other. Fencing stops the late one. When a driver can no longer keep the lease, it aborts the lease of that job (`leaseLost` of the job it hands the base); the base aborts the handler’s `job.signal` with the reason (`QueueUnavailableError`, `op: lease`, or the driver’s own), stops waiting for it like at its timeout, and fails the try, so the job goes on with the worker that has it now. BullMQ is fenced when it reports `lockRenewalFailed`, and also when no renewal came within `lockDurationMs` less a quarter of the renewal time (26.25 s of 30 s), so a renewal that hangs is caught before the lock runs out. SQS is fenced when no extension worked for the visibility less one beat. pg-boss aborts the job’s signal when its heartbeat finds the claim gone (expired, failed, taken elsewhere), and Leyyo fails or cancels a job with its id and its try (`retryCount`), so a late worker can never settle a try that is no longer its own: that pair is the fencing token. Fencing ends what the process controls: a handler that ignores its signal, or a write already sent, still lands. So a handler passes `job.signal` to every call it makes, and a write that must not land twice carries its own guard (an idempotency key, a version checked in the update).',
+    examples: [
+      {
+        id: 'queues-lease',
+        title: 'A lock that could not be renewed',
+        intro:
+          'A memory queue whose first try of every job loses its lease after 50 ms stands for a driver whose renewal failed; the handler honours its signal.',
+        kind: 'run',
+        logs: false,
+        code: `import { QueueHost, QueueSetup, QueueUnavailableError, queues, type QueueSettings, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
+import { QueueMemory, type QueueMemoryOptions } from '@leyyo/queue/testing';
+import { testKit } from '@leyyo/test';
+
+class LeaseLosingQueue extends QueueMemory {
+  constructor(name: string, settings: QueueSettings<QueueMemoryOptions, QueueMemoryOptions>) {
+    super(name, settings);
+  }
+  protected override work(options: WireProcessOptions): Promise<WireProcessor> {
+    return super.work({
+      ...options,
+      onJob: (received) => {
+        if (received.attempt > 1) return options.onJob(received);
+        const lease = new AbortController(); // what BullMQ's lockRenewalFailed aborts
+        setTimeout(() => lease.abort(new QueueUnavailableError({ queue: 'main', op: 'lease' })), 50);
+        return options.onJob({ ...received, leaseLost: lease.signal });
+      },
+    });
+  }
+}
+
+const app = await testKit.app({
+  classes: [QueueHost],
+  setup: () => void new QueueSetup<LeaseLosingQueue, QueueMemoryOptions>(undefined, (settings, n) => new LeaseLosingQueue(n, settings), undefined).configure({ retries: 1, retryDelayMs: 5 }).attach(),
+});
+const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
+const queue = queues.get();
+const tries: unknown[] = [];
+await queue.process({
+  queue: 'reports.build-monthly',
+  handler: async (job) => {
+    if (job.attempt === 1) {
+      // a long build that listens to its signal
+      await new Promise((resolve, reject) =>
+        job.signal.addEventListener('abort', () => {
+          const reason = job.signal.reason as Error & { params: Record<string, unknown> };
+          tries.push({ try: 1, stopped: reason.name, op: reason.params['op'] });
+          reject(reason);
+        }, { once: true }),
+      );
+    }
+    tries.push({ try: job.attempt, done: true });
+  },
+});
+const id = await queue.add('reports.build-monthly', { data: { shop: 'kadikoy', month: 11 } });
+await until(() => tries.length === 2);
+const info = await queue.findJob('reports.build-monthly', id);
+out('the tries', tries);
+out('the job', { state: info?.state, attempts: info?.attempts });
+await app.stop();`,
+      },
+    ],
+    nest: 'BullMQ’s lock renewal, with nothing that tells the handler when a renewal fails: the stalled job runs again on another worker while the first one goes on.',
+  },
+  {
     id: 'features',
     level: 'expert',
     label: 'Throttles, debounces, groups, rate limits and flows',
@@ -310,7 +379,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Queue names and data versions',
     summary:
-      'Queues are `<domain>.<command>` in kebab-case: a command, since a job is work someone asked for (`mails.send-receipt`), unlike the event topics of a broker (`rentals.rental-created`). A breaking change of the data raises `dataVersion`, carried in the `data-version` header, and a worker reads both while dispatchers move; a received job whose version is no positive integer fails for good, logged, and never reaches the handler. The mistakes are developer errors before anything is added: a queue of another form, a data version that is no positive integer, a header the connection writes itself.',
+      'Queues are `<domain>.<command>` in kebab-case: a command, since a job is work someone asked for (`mails.send-receipt`), unlike the event topics of a broker (`rentals.rental-created`). A breaking change of the data raises `dataVersion`, carried in the `data-version` header, and a worker reads both while dispatchers move; a received job whose version is no positive integer fails for good, logged, and never reaches the handler. The mistakes are developer errors before anything is added: a queue of another form, a data version that is no positive integer, a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`), a priority above `MAX_PRIORITY` (1000), a `key`, a `group` or a flow’s `ref` longer than `MAX_KEY_LENGTH` (255 characters), a flow of more than `MAX_FLOW_JOBS` (100) jobs.',
     examples: [
       {
         id: 'queues-checks',
@@ -318,7 +387,7 @@ await app.stop();`,
         intro: 'Each answers a developer error.',
         kind: 'run',
         logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
+        code: `import { MAX_FLOW_JOBS, MAX_KEY_LENGTH, MAX_PRIORITY, QueueHost, RESERVED_HEADERS, queues } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing';
 import { testKit } from '@leyyo/test';
 
@@ -335,6 +404,8 @@ await failure('a queue in camel case', () => queue.add('mails.sendReceipt', { da
 await failure('a data version of 0', () => queue.add('mails.send-receipt', { data: {}, dataVersion: 0 }));
 await failure('a header the connection writes', () => queue.add('mails.send-receipt', { data: {}, headers: { 'correlation-id': 'mine' } }));
 await failure('a priority past the most', () => queue.add('mails.send-receipt', { data: {}, priority: 1_000_000 }));
+await failure('a key past the longest', () => queue.add('mails.send-receipt', { data: {}, key: 'k'.repeat(MAX_KEY_LENGTH + 1) }));
+out('the limits', { MAX_PRIORITY, MAX_KEY_LENGTH, MAX_FLOW_JOBS, RESERVED_HEADERS });
 await app.stop();`,
       },
     ],
@@ -389,7 +460,7 @@ QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach()
     level: 'expert',
     label: 'The drivers',
     summary:
-      'pg-boss in PostgreSQL is the default: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters.',
+      'pg-boss in PostgreSQL is the default: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
     examples: [
       {
         id: 'queues-drivers',
@@ -521,7 +592,10 @@ export const QUEUES_OPTIONS: readonly { option: string; does: string }[] = [
 
 /** What a connection does. */
 export const QUEUES_MEMBERS: readonly { member: string; does: string }[] = [
-  { member: 'queues.get(name?)', does: 'the connection of the name (`main` without one)' },
+  {
+    member: 'queues.get(name?)',
+    does: 'the connection of the name (`QUEUE_DEFAULT_NAME`, `main`, without one)',
+  },
   {
     member:
       'add(queue, { data, delayMs, priority, key, throttleMs, debounceMs, group, retries, ... })',

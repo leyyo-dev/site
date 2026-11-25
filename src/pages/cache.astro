@@ -41,7 +41,7 @@ const DRIVER_NOTES: Readonly<Record<string, { server: string; topology: string }
   '@leyyo/cache-memcached': {
     server: 'Memcached, on `memcache-client`',
     topology:
-      'one server or several; no `SCAN`, so no `deleteByPrefix`; links and references in steps',
+      'one server (`host:port`); no `SCAN`, so no `deleteByPrefix`; links and references in steps',
   },
 };
 const configs = catalogs.configs.filter((c) => DRIVER_NOTES[c.package] !== undefined);

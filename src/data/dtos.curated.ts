@@ -78,7 +78,7 @@ await app.stop();`,
     level: 'expert',
     label: 'One DTO, a view per caller',
     summary:
-      'A view set names the ways a DTO is shown (`public`, `staff`); `@Expose` lists the views a field leaves in, and a field without it leaves in every view. `@Output` gives the view of a route; a middleware picks another for a call (`ctx.set(VIEW, ...)`), for example from the caller’s role, so one DTO and one handler serve everyone. A view name outside its set fails as the class is defined; `@Exclude` never leaves.',
+      'A view set names the ways a DTO is shown (`public`, `staff`); `@Expose` lists the views a field leaves in, and a field without it leaves in every view. `@Output` gives the view of a route; a middleware picks another for a call (`ctx.set(VIEW, ...)`), for example from the caller’s role, so one DTO and one handler serve everyone. A view name outside its set fails as the class is defined; `@Exclude` never leaves. `@Output` is a whitelist: a handler whose result has no known type (no `@Output`, no return type recorded by `leyyo gen`) is refused at the start, and one that relays an answer as it came on purpose (a proxy) says so with `@RawOutput()`, so nothing is dropped from it.',
     examples: [
       {
         id: 'dtos-views',
@@ -139,7 +139,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'DTOs made from others',
     summary:
-      '`PartialType`, `PickType`, `OmitType` and `IntersectionType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take. A field name that is not in the base fails as the class is defined.',
+      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A field name that is not in the base fails as the class is defined.',
     examples: [
       {
         id: 'dtos-mapped',
@@ -147,7 +147,7 @@ await app.stop();`,
         intro: 'The rules of `CreateRiderDto` hold in the DTOs made from it.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field, OmitType, parseInput, PartialType, Pii, PickType, redact, ValidationError } from '@leyyo/core';
+        code: `import { DeveloperError, Field, OmitType, parseInput, PartialType, Pii, PickType, redact, RequiredType, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
@@ -157,6 +157,7 @@ class CreateRiderDto {
 }
 class UpdateRiderDto extends PartialType(CreateRiderDto) {}
 class SignUpDto extends OmitType(CreateRiderDto, ['role']) {}
+class ReplaceRiderDto extends RequiredType(UpdateRiderDto) {} // a partial keeps no defaults, so role is asked too
 
 const update = parseInput<UpdateRiderDto>({ email: 'ADA@Velo.Example' }, UpdateRiderDto);
 out('an update with one field', { read: update, logged: redact(update) });
@@ -164,6 +165,11 @@ try {
   parseInput({ name: 'A' }, UpdateRiderDto);
 } catch (e) {
   out('the rule of name still holds', (e as ValidationError).items.map((i) => i.params['path']));
+}
+try {
+  parseInput({ email: 'ada@velo.example' }, ReplaceRiderDto);
+} catch (e) {
+  out('a replace sends every field', (e as ValidationError).items.map((i) => i.params['path']));
 }
 out('a sign-up cannot choose its role', Object.keys(parseInput<SignUpDto>({ name: 'Ada', email: 'ada@velo.example', role: 'staff' }, SignUpDto)));
 try {
@@ -181,7 +187,7 @@ try {
     level: 'expert',
     label: 'Fields the DTO does not declare',
     summary:
-      'A field the DTO does not declare is dropped by default (`strip`), so a client can never write what the DTO does not offer (mass assignment). `@Strict` refuses such a call at the field’s path instead, for APIs where a typo must be seen; `@AllowExtraProperties` keeps them as they came, only for data passed on. A field marked `@ServerSet` (an id, a time of creation) ignores its input, so one DTO serves both the input and the answer.',
+      'A field the DTO does not declare is dropped by default (`strip`), so a client can never write what the DTO does not offer (mass assignment). `@Strict` refuses such a call at the field’s path instead, for APIs where a typo must be seen; `@AllowExtraProperties` keeps them as they came, only for data passed on. A field marked `@ServerSet` (an id, a time of creation) ignores its input, so one DTO serves both the input and the answer. The modes are `ExtraModeItems` (`strip`, `allow`, `reject`); a DTO that says none takes the application’s, and `extraModeOf(Dto)` answers what the DTO itself says, for a tool that writes its schema (`additionalProperties`). On the way out `reject` drops the fields as `strip` does: a new column of a row must not break an answer.',
     examples: [
       {
         id: 'dtos-extra',
@@ -189,7 +195,7 @@ try {
         intro: 'The same body to three DTOs.',
         kind: 'run',
         logs: false,
-        code: `import { AllowExtraProperties, Field, parseInput, ServerSet, Strict, ValidationError } from '@leyyo/core';
+        code: `import { AllowExtraProperties, ExtraModeItems, extraModeOf, Field, parseInput, ServerSet, Strict, ValidationError } from '@leyyo/core';
 
 class ReviewDto {
   @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
@@ -211,7 +217,13 @@ try {
 } catch (e) {
   out('@Strict: refused', (e as ValidationError).items.map((i) => i.message));
 }
-out('@AllowExtraProperties: kept', parseInput({ stars: 5, isVerified: true }, ForwardedReviewDto));`,
+out('@AllowExtraProperties: kept', parseInput({ stars: 5, isVerified: true }, ForwardedReviewDto));
+out('what each DTO says', {
+  modes: ExtraModeItems,
+  ReviewDto: extraModeOf(ReviewDto) ?? 'nothing: the application decides',
+  StrictReviewDto: extraModeOf(StrictReviewDto),
+  ForwardedReviewDto: extraModeOf(ForwardedReviewDto),
+});`,
       },
     ],
     nest: '`ValidationPipe({ whitelist: true })` drops them, `forbidNonWhitelisted: true` refuses them, per application; a field the server sets is a second DTO without it.',
@@ -221,7 +233,7 @@ out('@AllowExtraProperties: kept', parseInput({ stars: 5, isVerified: true }, Fo
     level: 'guru',
     label: 'Reading the fields of a DTO',
     summary:
-      'A library that builds something from a DTO (a CSV export, a form, a schema of another language) reads its fields with `fieldsOf(Dto)`: each with its name, its type as a node (`formatType` prints it), its validators, its views, and whether it is excluded or set by the server; inherited and mapped fields included, in the order they were declared. `fieldsOfNode` does the same for a type expression, and `defineShape` gives a plain interface the decorators its type can not carry, so an interface is a DTO too.',
+      'A library that builds something from a DTO (a CSV export, a form, a schema of another language) reads its fields with `fieldsOf(Dto)`: each with its name, its type as a node (`formatType` prints it), its validators, its views, and whether it is excluded or set by the server; inherited and mapped fields included, in the order they were declared. `fieldsOfNode` does the same for a type expression, and `defineShape` gives a plain interface the decorators its type can not carry, so an interface is a DTO too. `genericsOf(Dto)` gives the type parameters a use must still give (`params`) and the ones a subclass fixed (`bound`). A shape and an `@Infer` class have no decorators to read: their fields come from the records `leyyo gen` writes into `assets/leyyo/types.json` of each package, read once at the first lookup (the application’s last, so its records win) through `typeRecords` (`find`, `get`, `signatureOf`); a file of another layout than `TYPE_RECORDS_VERSION` fails as `leyyo.core.types.version`. `shapeClassOf(fqn)` makes the class that stands for a shape at its first use, and `isShape(cls)` tells it apart: its values stay plain objects.',
     examples: [
       {
         id: 'dtos-reflection',
@@ -229,7 +241,7 @@ out('@AllowExtraProperties: kept', parseInput({ stars: 5, isVerified: true }, Fo
         intro: 'The header and a row, from the fields themselves; the excluded field never shows.',
         kind: 'run',
         logs: false,
-        code: `import { Exclude, Field, fieldsOf, formatType, ServerSet } from '@leyyo/core';
+        code: `import { Dto, Exclude, Field, fieldsOf, formatType, genericsOf, isShape, ServerSet } from '@leyyo/core';
 
 class RiderDto {
   @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
@@ -244,6 +256,15 @@ out('what fieldsOf says', fields.map((f) => ({ name: f.name, type: formatType(f.
 const written = fields.filter((f) => !f.exclude);
 const toCsv = (rows: readonly RiderDto[]) =>
   [written.map((f) => f.name).join(','), ...rows.map((r) => written.map((f) => String(r[f.name as keyof RiderDto] ?? '')).join(','))].join('\\n');
+@Dto({ params: ['T', 'M'] })
+class PageDto<T, M> {
+  @Field('T[]') items!: T[];
+  @Field('M') meta!: M;
+}
+@Dto({ bind: { M: 'leyyo.core.PlainText' } })
+class RiderPage<T> extends PageDto<T, string> {}
+const generics = genericsOf(RiderPage);
+out('genericsOf(RiderPage)', { params: generics.params, bound: Object.fromEntries([...generics.bound].map(([k, v]) => [k, formatType(v)])), isShape: isShape(RiderPage) });
 out('the export', toCsv([Object.assign(new RiderDto(), { id: 'r-1', name: 'Ada', rentals: 12, passwordHash: '$argon2id$...' })]).split('\\n'));`,
       },
     ],

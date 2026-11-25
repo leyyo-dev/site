@@ -1,7 +1,8 @@
 /**
  * The health, metrics and traces page (`/health-metrics-traces/`), in four parts: the probes and the readiness
- * report of `@leyyo/app-infra`, a metric of your own on its Prometheus endpoint, and the spans of
- * `@leyyo/app-otel` (in memory here, instead of the OTLP exporter). Each example's code is shown
+ * report of `@leyyo/app-infra`, a metric of your own on its Prometheus endpoint, the statuses and
+ * the dependencies on `/infra/info`, and the spans of `@leyyo/app-otel` with its tracer and sampler
+ * (in memory here, instead of the OTLP exporter). Each example's code is shown
  * as it is written here and run as it is by `npm run examples:generate observability`
  * (`commands/examples.cjs`); its outputs go into `observability.generated.json`.
  *
@@ -173,7 +174,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Who may read the metrics, and who the service is',
     summary:
-      'The metrics say a lot about a service (its routes, its load, its errors), so the endpoint fails closed: without `INFRA_METRICS_TOKEN` it is open only on a developer machine or in development; everywhere else every call is refused (401) until a token is set or `metricsAccess.use(check)` puts another check in its place. `/infra/info` tells people and tools who the service is: its name and version, the version of the core, the environment, the pod and its node (from the Downward API), the uptime and the stage (`starting`, `ready`, `draining`), and its dependencies as package.json declares them. It never says the Node.js version or the pid, and the readiness report never carries the error of a check, which may name hosts or users: that goes to the log.',
+      'The metrics say a lot about a service (its routes, its load, its errors), so the endpoint fails closed: without `INFRA_METRICS_TOKEN` it is open only on a developer machine or in development; everywhere else every call is refused (401) until a token is set or `metricsAccess.use(check)` puts another check in its place. `/infra/info` tells people and tools who the service is: its name and version, the version of the core, the environment, the pod and its node (from the Downward API), the uptime and the stage (`starting`, `ready`, `draining`), and its dependencies only when `INFRA_INFO_DEPENDENCIES` asks for them. It never says the Node.js version or the pid, and the readiness report never carries the error of a check, which may name hosts or users: that goes to the log.',
     examples: [
       {
         id: 'observability-access',
@@ -203,6 +204,53 @@ await app.stop();`,
       },
     ],
     nest: 'An endpoint of `@willsoto/nestjs-prometheus` is open unless a guard of your own closes it; an info endpoint is a controller of your own.',
+  },
+  {
+    id: 'statuses',
+    level: 'expert',
+    label: 'Statuses, stages and the dependencies on /infra/info',
+    summary:
+      'The words of the reports are closed lists, so a dashboard, an alert or a deploy script can check what it reads: the service is `UP`, `DOWN` or `DEGRADED` (`HealthStatusItems`: a failing critical check makes it `DOWN`, a failing optional one `DEGRADED`), each check in the report is `UP` or `DOWN` (`ComponentStatusItems`), and the stage on `/infra/info` is `starting`, `ready` or `draining` (`ServiceStageItems`). The dependencies on `/infra/info` follow `INFRA_INFO_DEPENDENCIES` (`InfoDependenciesItems`): `none` by default, so the endpoint tells no one what the service runs on; `declared`, the ranges of the application’s package.json; `resolved`, the versions the lock file (or `node_modules`, in an image without one) resolved. `serviceDependencies` reads them once, from the package.json found upwards from the main script (skipping `node_modules`), as `systemInfo` of the core finds the application; they never change while the process runs. Its `$testReset(main)` points it at another application, for tests.',
+    examples: [
+      {
+        id: 'observability-statuses',
+        title: 'The same application under the three settings',
+        intro:
+          'A made-up application in a temporary folder: its package.json and the lock file npm wrote.',
+        kind: 'run',
+        logs: false,
+        code: `import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { HttpServerHost } from '@leyyo/server';
+import { ComponentStatusItems, HealthStatusItems, InfoDependenciesItems, InfraController, InfraHost, serviceDependencies, ServiceStageItems } from '@leyyo/app-infra';
+import { testKit } from '@leyyo/test';
+
+const root = mkdtempSync(join(tmpdir(), 'rentals-'));
+mkdirSync(join(root, 'dist'));
+writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'rentals', dependencies: { '@leyyo/core': '^2.0.0', pg: '^8.13.0' } }));
+writeFileSync(
+  join(root, 'package-lock.json'),
+  JSON.stringify({ packages: { 'node_modules/@leyyo/core': { version: '2.0.41' }, 'node_modules/pg': { version: '8.16.3' } } }),
+);
+
+const shown: Record<string, unknown> = {};
+let stage: unknown;
+for (const mode of InfoDependenciesItems) {
+  serviceDependencies.$testReset(join(root, 'dist', 'main.js')); // as if node dist/main.js ran there
+  const app = await testKit.app({ classes: [InfraController, InfraHost, HttpServerHost], config: { INFRA_INFO_DEPENDENCIES: mode } });
+  const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as { stage?: string; dependencies?: unknown };
+  shown[mode] = info.dependencies ?? 'not shown';
+  stage = info.stage;
+  await app.stop();
+}
+out('INFRA_INFO_DEPENDENCIES', shown);
+out('the stage of a started service', stage);
+out('the words', { service: HealthStatusItems, check: ComponentStatusItems, stage: ServiceStageItems });
+rmSync(root, { recursive: true });`,
+      },
+    ],
+    nest: 'Terminus answers `ok`, `error` or `shutting_down` and lists its indicators; an info endpoint with versions is a controller of your own.',
   },
   {
     id: 'kubernetes',
@@ -239,6 +287,66 @@ await app.stop();`,
       },
     ],
     nest: 'The probes, the metrics endpoint and the OpenTelemetry SDK are set up per application; the paths are whatever it chose.',
+  },
+  {
+    id: 'tracer',
+    principles: ['12f-9'],
+    level: 'guru',
+    label: 'How the traces plug in, and the sampler',
+    summary:
+      'The core makes the span of every call through `tracing`, and does nothing until a tracer is plugged in; `OtelHost` plugs `otelCallTracer` in when the application starts (one tracer per process: a second one is `leyyo.core.tracing.taken`). That tracer starts each call’s span on the global tracer provider of OpenTelemetry (`SERVER` for HTTP, GraphQL, gRPC and WebSocket calls, `CONSUMER` for events, `INTERNAL` below an instrumentation’s own span), reads the caller’s `traceparent` and writes the active one into every outgoing call (`propagation` of the core), and gives the log lines their `traceId` and `spanId`. `otelInstrumentations.register()` adds the instrumentations of `@opentelemetry/auto-instrumentations-node` but `fs`, `dns` and `net`, once; a library is instrumented only when it loads after it, which is why the process starts with `--import @leyyo/app-otel/register`. Which calls are recorded is `OTEL_TRACES_SAMPLER` (`OtelSamplerItems`, the samplers of the specification); the default, `parentbased_always_on`, follows the caller’s decision and records every call that has none. With `parentbased_always_off` only calls whose caller sampled them are recorded, and the trace context still goes on to the next service, marked as not sampled.',
+    examples: [
+      {
+        id: 'observability-tracer',
+        title: 'The rentals service calls the stock service, sampled by its caller',
+        intro:
+          'Two calls under `parentbased_always_off`: one from a front end that sampled its trace, one with no trace. The fake stands for the stock service.',
+        kind: 'run',
+        logs: false,
+        code: `import { InMemorySpanExporter } from '@opentelemetry/sdk-trace';
+import { tracing } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { HttpClient } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing';
+import { OtelHost, otelInstrumentations, OtelSamplerItems } from '@leyyo/app-otel';
+import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
+
+const fake = FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach();
+const stock = new HttpClient({ baseUrl: 'http://stock.velo.internal' });
+
+@Controller({ path: '/rentals' })
+@Public()
+class RentalsController {
+  @Post()
+  async book(): Promise<void> {
+    await stock.get('/bikes/b-17/stock');
+  }
+}
+
+const app = await testKit.app({ classes: [RentalsController, HttpServerHost], config: { OTEL_TRACES_SAMPLER: 'parentbased_always_off' } });
+const exporter = new InMemorySpanExporter();
+const otel = new OtelHost();
+otel.open(exporter, { isImmediate: true });
+
+const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
+await app.inject({ method: 'POST', path: '/rentals', headers: { traceparent: \`00-\${traceId}-00f067aa0ba902b7-01\` } });
+await app.inject({ method: 'POST', path: '/rentals' });
+const spans = exporter.getFinishedSpans();
+const sent = fake.sent.map((r) => (r.headers['traceparent'] ?? '').split('-'));
+out('what the host set up', { isTracing: tracing.isOn, areLibrariesInstrumented: otelInstrumentations.isRegistered });
+out('spans recorded', spans.map((s) => ({ name: s.name, isOnTheCallersTrace: s.spanContext().traceId === traceId })));
+out('traceparent sent to the stock service', {
+  sampledCaller: { isSameTrace: sent[0]?.[1] === traceId, parentIsTheCallSpan: sent[0]?.[2] === spans[0]?.spanContext().spanId, flags: sent[0]?.[3] },
+  noCaller: { flags: sent[1]?.[3] },
+});
+out('OtelSamplerItems', OtelSamplerItems);
+await otel.stop();
+await app.stop();`,
+      },
+    ],
+    nest: 'The NodeSDK of OpenTelemetry with its sampler, started before the application; the spans of the handlers come from the HTTP instrumentation.',
   },
   {
     id: 'package-parts',

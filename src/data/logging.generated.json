@@ -14,6 +14,16 @@
         "code": "{\n  \"level\": \"error\",\n  \"logger\": \"velo.shop.RentalService\",\n  \"message\": \"rental not closed\",\n  \"fields\": {\n    \"shop\": \"izmir\",\n    \"rentalId\": \"r-9\"\n  },\n  \"error\": {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"No rental r-9\"\n  }\n}"
       }
     ],
+    "logging-inject": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"ReturnService\",\n  \"message\": \"rental closed\",\n  \"fields\": {\n    \"rentalId\": \"r-1042\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"EbikeReturnService\",\n  \"message\": \"rental closed\",\n  \"fields\": {\n    \"rentalId\": \"r-1043\"\n  }\n}"
+      }
+    ],
     "logging-masked": [
       {
         "label": "log line (info)",
@@ -118,6 +128,48 @@
       {
         "label": "warned",
         "code": "[\n  {\n    \"message\": \"MyMailService writes no member of MailService\",\n    \"fix\": \"Write again the @Overridable members of MailService that MyMailService should change, or remove @Overrider(MailService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on MyMailService.\"\n  }\n]"
+      }
+    ],
+    "logging-root": [
+      {
+        "label": "LogLevelItems",
+        "code": "[\n  \"fatal\",\n  \"error\",\n  \"warn\",\n  \"info\",\n  \"debug\",\n  \"trace\",\n  \"silent\"\n]"
+      },
+      {
+        "label": "LogFormatItems",
+        "code": "[\n  \"json\",\n  \"text\"\n]"
+      },
+      {
+        "label": "a level from outside",
+        "code": "\"refused: verbose\""
+      },
+      {
+        "label": "DEFAULT_LOG_LIMITS",
+        "code": "{\n  \"maxString\": 8192,\n  \"maxItems\": 100,\n  \"maxKeys\": 100,\n  \"maxDepth\": 10,\n  \"maxLine\": 65536\n}"
+      },
+      {
+        "label": "setLimits({ maxDepth: 0 })",
+        "code": "\"leyyo.core.log.invalid-limit\""
+      },
+      {
+        "label": "in effect",
+        "code": "{\n  \"format\": \"json\",\n  \"schema\": \"ecs\"\n}"
+      },
+      {
+        "label": "names()",
+        "code": "[\n  \"velo.shop.PaymentClient\",\n  \"velo.shop.PriceService\",\n  \"velo.shop.RentalService\",\n  \"velo.shop.StockService\",\n  \"velo.shop.TariffService\"\n]"
+      },
+      {
+        "label": "levelOf",
+        "code": "{\n  \"velo.shop.TariffService\": \"info\"\n}"
+      },
+      {
+        "label": "piiKeys(), not built in",
+        "code": "[\n  {\n    \"key\": \"iban\",\n    \"source\": \"code\"\n  }\n]"
+      },
+      {
+        "label": "mask",
+        "code": "{\n  \"customerEmail\": \"a***@example.com\",\n  \"iban\": \"[Redacted]\",\n  \"apiToken\": \"[Redacted]\",\n  \"plan\": \"weekly\"\n}"
       }
     ],
     "logging-own-writer": [

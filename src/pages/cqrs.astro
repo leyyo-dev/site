@@ -63,7 +63,8 @@ const TRANSPORTS = [
   {
     what: 'the caller',
     http: 'the client’s token and headers; `authorize` is required',
-    queue: 'none; `authorize` is optional and sees what the job carries',
+    queue:
+      'none; `authorize` is optional and sees what the job carries: the headers the route gives (`job.headers`), a claim, not a proof',
   },
   {
     what: 'errors',
@@ -217,8 +218,9 @@ npm install @leyyo/queue @leyyo/cqrs-queue                                   # t
         <code>@leyyo/cqrs-queue</code>: <code>cqrsQueue(target)</code> with{' '}
         <code>CqrsQueueTarget</code> (a queue name, a <code>MessagingPolicy</code>, or{' '}
         <code>CqrsQueueOptions</code>: <code>queue</code>, <code>connection</code>, <code>job</code>
-        ) and <code>CqrsJobOptions</code>; <code>cqrsQueueWorker(Class, target, options?)</code>{' '}
-        with <code>CqrsQueueWorkerOptions</code> (<code>concurrency</code>, 1 by default;{' '}
+        ) and <code>CqrsJobOptions</code> (with <code>headers</code>, own headers of every job);{' '}
+        <code>cqrsQueueWorker(Class, target, options?)</code> with{' '}
+        <code>CqrsQueueWorkerOptions</code> (<code>concurrency</code>, 1 by default;{' '}
         <code>authorize</code>), <code>CqrsQueueAuthorize</code> and <code>CqrsQueueCall</code>;{' '}
         <code>CqrsQueueHost</code>.
       </li>

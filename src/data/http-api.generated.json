@@ -22,12 +22,38 @@
       {
         "label": "three clients",
         "code": "{\n  \"no Accept\": {\n    \"status\": 200,\n    \"vary\": \"Accept\",\n    \"body\": {\n      \"model\": \"Trail Blazer\",\n      \"hourlyEur\": 9\n    }\n  },\n  \"application/json; version=2\": {\n    \"status\": 200,\n    \"vary\": \"Accept\",\n    \"body\": {\n      \"model\": \"Trail Blazer\",\n      \"hourly\": {\n        \"amount\": 9,\n        \"currency\": \"EUR\"\n      }\n    }\n  },\n  \"application/json; version=3\": {\n    \"status\": 406,\n    \"vary\": \"Accept\",\n    \"body\": \"leyyo.http.UnacceptableVersionError\"\n  }\n}"
+      },
+      {
+        "label": "mediaVersion.pick",
+        "code": "{\n  \"Accept: version=2;q=0.5, version=1\": 1,\n  \"body version 2, Accept names none\": 2,\n  \"body version 3\": \"UnsupportedVersionError\",\n  \"body version 2, Accept version 1 only\": \"UnacceptableVersionError\",\n  \"Prometheus text, version 0.0.4\": 1\n}"
+      },
+      {
+        "label": "mediaVersion.of",
+        "code": "[\n  \"application/json; charset=utf-8\",\n  \"application/json; charset=utf-8; version=2\"\n]"
       }
     ],
     "http-api-files": [
       {
         "label": "three uploads",
         "code": "{\n  \"a small PNG\": {\n    \"status\": 204,\n    \"handlerGot\": {\n      \"note\": \"scratch on the frame\",\n      \"name\": \"frame.png\",\n      \"type\": \"image/png\",\n      \"size\": 200\n    }\n  },\n  \"a large PNG\": \"413 leyyo.http.UploadTooLargeError\",\n  \"a PDF\": \"422 leyyo.http.UploadTypeError\"\n}"
+      }
+    ],
+    "http-api-answer-control": [
+      {
+        "label": "GET /shop/metrics",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/plain; version=0.0.4; charset=utf-8\",\n  \"body\": \"rentals_open 4\\n\"\n}"
+      },
+      {
+        "label": "POST /shop/sessions",
+        "code": "{\n  \"status\": 201,\n  \"Cache-Control\": \"no-store\",\n  \"Set-Cookie\": [\n    \"session=s-7f3a; Max-Age=3600; HttpOnly; Secure; SameSite=Lax\"\n  ]\n}"
+      },
+      {
+        "label": "GET /shop/bikes/b-1/manual",
+        "code": "{\n  \"status\": 302,\n  \"Location\": \"/docs/manuals/trail-blazer.pdf\"\n}"
+      },
+      {
+        "label": "GET /shop/bikes/b-2/manual",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/plain; charset=utf-8\",\n  \"Content-Disposition\": \"attachment; filename=manual-b-2.txt\",\n  \"body\": \"Check the brakes before every ride.\"\n}"
       }
     ],
     "http-api-route-checks": [
@@ -62,6 +88,58 @@
       {
         "label": "the receipt",
         "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/pdf\",\n  \"disposition\": \"attachment; filename=\\\"iade-fi?i-rt-88.pdf\\\"; filename*=UTF-8''iade-fi%C5%9Fi-rt-88.pdf\"\n}"
+      }
+    ],
+    "http-api-streams": [
+      {
+        "label": "no Accept",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/x-ndjson; charset=utf-8\",\n  \"body\": \"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\"\n}"
+      },
+      {
+        "label": "text/event-stream",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/event-stream; charset=utf-8\",\n  \"body\": \"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\"\n}"
+      }
+    ],
+    "http-api-bodies": [
+      {
+        "label": "the targets",
+        "code": "{\n  \"/bikes/b-17\": {\n    \"bikeId\": \"b-17\"\n  },\n  \"/bikes/%2e%2e/leyyo/metrics\": \"400 leyyo.http.InvalidPathError\",\n  \"/bikes//b-17\": \"400 leyyo.http.InvalidPathError\",\n  \"/bikes/b-17\\\\x\": \"400 leyyo.http.InvalidPathError\"\n}"
+      },
+      {
+        "label": "a url-encoded form",
+        "code": "{\n  \"form\": {\n    \"size\": [\n      \"M\",\n      \"L\"\n    ],\n    \"__proto__\": \"x\",\n    \"note\": \"helmet & lock\"\n  },\n  \"sizes\": [\n    \"M\",\n    \"L\"\n  ],\n  \"isOwnProto\": true,\n  \"prototypeUntouched\": true\n}"
+      },
+      {
+        "label": "a query",
+        "code": "{\n  \"station\": \"kadikoy\",\n  \"tag\": [\n    \"a\",\n    \"b\"\n  ],\n  \"toString\": \"1\"\n}"
+      }
+    ],
+    "http-api-maintenance": [
+      {
+        "label": "POST /rentals",
+        "code": "{\n  \"status\": 503,\n  \"name\": \"leyyo.http.RouteMaintenanceError\",\n  \"params\": {\n    \"reason\": \"payment provider migration\",\n    \"until\": \"2099-01-01T06:00:00Z\",\n    \"$status\": 503\n  },\n  \"hasRetryAfter\": true\n}"
+      },
+      {
+        "label": "GET /rentals",
+        "code": "{\n  \"status\": 200,\n  \"body\": \"r-1042, r-1043\"\n}"
+      },
+      {
+        "label": "find",
+        "code": "\"payment provider migration\""
+      },
+      {
+        "label": "POST /rentals, after maintenance-off",
+        "code": "{\n  \"status\": 201,\n  \"body\": \"r-1043\"\n}"
+      }
+    ],
+    "http-api-observing": [
+      {
+        "label": "the handler saw",
+        "code": "{\n  \"method\": \"GET\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"path\": \"/rentals-api/bikes/b-17\"\n}"
+      },
+      {
+        "label": "the access line",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.http.Access\",\n  \"message\": \"http request\",\n  \"method\": \"GET\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"path\": \"/rentals-api/bikes/b-17\",\n  \"status\": 200,\n  \"correlationId\": \"c-1\"\n}"
       }
     ],
     "http-api-add-route": [

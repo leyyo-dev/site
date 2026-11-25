@@ -112,7 +112,7 @@ out(
     level: 'expert',
     label: 'Signed messages, and what is dropped',
     summary:
-      'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The key is a shared HMAC secret of at least 32 bytes, or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason is logged once a minute, never per message. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands.',
+      'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The signature travels in the `$signature` field of the data (`HUB_SIGNATURE_FIELD`); the key is a shared HMAC secret of at least 32 bytes (`MIN_HUB_KEY_BYTES`), or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason is logged once a minute, never per message. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands.',
     examples: [
       {
         id: 'hub-signatures',
@@ -233,7 +233,7 @@ hub.use(httpHookTransport(configServer, { pollMs: 5000 }), { areas: ['config'] }
     level: 'guru',
     label: 'An area of your own, on a transport of your own',
     summary:
-      'A package that wants to be changed from a central application registers an area at import, `hub.area({ name, declare, channels, resync })`, and attaches nothing: the application decides whether the hub runs. `declare` is what goes up at start as `{name}.declared`; each channel says its mode and what to do with an item (a failure is logged and the item dropped); `resync` asks for the whole state when a pod starts. The hub checks the signatures before the area sees anything, and skips nothing for the area: versions are its own business. A transport is any object with `send`, `request` and `consume`; a package keeps what comes down inside the process with local events, so its own code knows no transport.',
+      'A package that wants to be changed from a central application registers an area at import, `hub.area({ name, declare, channels, resync })`, and attaches nothing: the application decides whether the hub runs. `declare` is what goes up at start as `{name}.declared`; each channel says its mode and what to do with an item (a failure is logged and the item dropped); `resync` asks for the whole state when a pod starts. The hub checks the signatures before the area sees anything, and skips nothing for the area: versions are its own business. A transport is any object with `send`, `request` and `consume` (`isHookTransport` checks the shape); a package keeps what comes down inside the process with local events, so its own code knows no transport. A transport with no error status of its own (a broker’s reply topic) answers a request with `hookReplyTool`: `ok(data)`, or `fail(error)`, which sends a 4xx error, or a 5xx one whose class is shown, as its public JSON in the language of the call and anything else as a bare `InternalServerError`, so nothing of it leaves the process; the other side calls `unwrap(reply)`, which answers the data or throws the error revived as its class, and `isReply(value)` tells a reply from other data.',
     examples: [
       {
         id: 'hub-own-area',
@@ -288,8 +288,121 @@ await prices.handlers.get('prices.table-changed')?.(hubSigning.sign('prices.tabl
 out('after a change, and an older one', table);
 await hub.stop();`,
       },
+      {
+        id: 'hub-replies',
+        title: 'Replies of a request, over a transport without statuses',
+        intro: 'What the broker transport sends back on its reply topic, and what the caller gets.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, hookReplyTool, NotFoundError } from '@leyyo/core';
+
+const found = hookReplyTool.ok({ version: 4, rows: 250 });
+const missing = hookReplyTool.fail(new NotFoundError('No price table for TRY'));
+const broken = hookReplyTool.fail(new Error('connection to 10.0.4.9 refused'));
+out('sent', { found, missing, broken });
+out('received', {
+  found: hookReplyTool.unwrap(found),
+  missing: (() => {
+    try {
+      return hookReplyTool.unwrap(missing);
+    } catch (e) {
+      return { isNotFound: e instanceof NotFoundError, message: (e as BaseError).message };
+    }
+  })(),
+  isReply: [hookReplyTool.isReply(found), hookReplyTool.isReply({ version: 4 })],
+});`,
+      },
     ],
     nest: 'A microservice transport of `@nestjs/microservices` with handlers of your own; what is signed, versioned and fetched at start is code of your own.',
+  },
+  {
+    id: 'reports',
+    level: 'expert',
+    label: 'What a service reports: connections and endpoints',
+    summary:
+      'Besides the areas, every service tells the central application what it is made of, as metadata, never measurements (no counts, durations or values of the work). Every data source (sql, cache, broker, bucket, ...) sends `opened` when a connection opens, with the driver, how it was configured (`given`: `options` or `config`, and where each config key came from) and its resolved options, a secret only as an HMAC digest (`sourceHookTool.digest`), so two services that share a password show equal digests without anyone seeing it; and `closed` with how long it was open. `sourceHooks.hook(value)` takes them for every data source of the process at once; `value` is a hook object or a transport, told apart by `isHookTransport` (an object with `send`, `request` and `consume`). The messaging areas (broker, queue, pubsub, MQTT) also report their endpoints through `messagingHookTool`: a `role` of `MessagingRoleItems` (`reader`, `writer`) on a `target`, with a `kind` of `MessagingKindItems`: `declared` in code, `observed` at its first message, `assigned` by its driver (a Kafka rebalance), `paused` and `resumed` by a command. The transports report call endpoints the same way (`callEndpointTool`): a `role` of `CallRoleItems` (`server`, `client`), a `kind` of `CallKindItems` (`declared`, `observed`), a template as `target` (`/rentals/:rentalId`), never a filled-in URL. A declared endpoint is sent again every 7 days, an observed one when it was used since; there is no stop event, the central application ages what it has not seen. Reporting never waits for or fails the work; a message costs one boolean write.',
+    examples: [
+      {
+        id: 'hub-reports',
+        title: 'A connection opens and closes',
+        intro:
+          'A hook of every data source, on an in-memory cache; with a transport instead, each event goes on its channel (`cache.opened`).',
+        kind: 'run',
+        logs: false,
+        code: `import { CallKindItems, CallRoleItems, isHookTransport, MessagingKindItems, MessagingRoleItems, sourceHooks, sourceHookTool } from '@leyyo/core';
+import { CacheHost, cache } from '@leyyo/cache';
+import { CacheMemory } from '@leyyo/cache/testing';
+import { testKit } from '@leyyo/test';
+
+const heard: unknown[] = [];
+const hook = {
+  opened: (e: { area: string; tech: string; name: string; given: string; fields: object }) =>
+    void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given, fields: Object.keys(e.fields) }),
+  closed: (e: { name: string }) => void heard.push({ event: 'closed', name: e.name }),
+};
+const app = await testKit.app({
+  classes: [CacheHost],
+  setup: () => {
+    sourceHooks.hook(hook);
+    CacheMemory.configure({ prefix: 'bikes' }).attach();
+  },
+});
+await cache.get().set('rate:b-17', '9', 600);
+await app.stop();
+sourceHooks.$testReset();
+out('the hook heard', heard);
+out('a hook, not a transport', isHookTransport(hook));
+out('a password, as it goes up', sourceHookTool.digest('velo-db-password', { id: 'k-2026', secret: 'a digest key of the platform' }));
+out('the words of an endpoint', { MessagingRoleItems, MessagingKindItems, CallRoleItems, CallKindItems });`,
+      },
+    ],
+    nest: 'Nothing reports what a service connects to or which routes it serves; a registry of services is kept by hand or read from the gateway.',
+  },
+  {
+    id: 'policies',
+    level: 'guru',
+    label: 'Topic policies and paused readers',
+    summary:
+      'The owner of a topic writes its policy in code, next to its declaration, usually in its `{name}-types` package: `{ target, owner, access: { writers, readers }, isSensitive, category }`. Everywhere a target is given (a subscribe, a publish, `@OnEvent`), the policy may be given instead, and the bases of the messaging areas check it with `messagingPolicyTool`: `nameOf` and `policyOf` read a target given either way, `isAllowed(policy, role, service)` answers for a service (the owner may always write; without a list any service may), `checkDeclared` refuses a reader or a writer declared in code outside the policy (`leyyo.core.messaging.not-allowed`), and `warnUsed` warns once per target and role about a message read or written at run time outside it, which still goes. It is a guardrail against mistakes; the broker’s ACLs are the protection. The central application pauses and resumes readers through the hub: a base registers how its area does it with `messagingCommandTool.register(area, control)`, `matches(command, reader)` says whether a command names a reader (a field left out matches every reader; the service and the pod are checked too), and `pauseOf(area, reader)` answers the pause that holds, which a reader that starts later asks for. The commands come through `MessagingArea` of `@leyyo/app-hub` (`hubAreas.messaging()`), and only for the areas `HUB_MESSAGING_COMMANDS` lists; without it nothing is ever paused. The other areas of `hubAreas` are classes of the same package too: `LoggerArea` (`hubAreas.logger`) and `ConfigArea` (`hubAreas.config`, which also reports the result of every section on `config.results`).',
+    examples: [
+      {
+        id: 'hub-policies',
+        title: 'The policy of orders.order-created, and a pause command',
+        intro: 'The services are named here; a base asks for the service it runs in.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, messagingCommandTool, messagingPolicyTool } from '@leyyo/core';
+
+const OrderCreated = {
+  target: 'orders.order-created',
+  owner: 'order-service',
+  access: { writers: ['import-service'], readers: ['billing-service', 'mail-service'] },
+  category: 'order',
+} as const;
+
+out('read either way', { name: messagingPolicyTool.nameOf(OrderCreated), plain: messagingPolicyTool.policyOf('orders.order-paid') ?? null });
+out('who may', {
+  'order-service writes': messagingPolicyTool.isAllowed(OrderCreated, 'writer', 'order-service'),
+  'import-service writes': messagingPolicyTool.isAllowed(OrderCreated, 'writer', 'import-service'),
+  'billing-service reads': messagingPolicyTool.isAllowed(OrderCreated, 'reader', 'billing-service'),
+  'stock-service reads': messagingPolicyTool.isAllowed(OrderCreated, 'reader', 'stock-service'),
+});
+try {
+  messagingPolicyTool.checkDeclared('broker', OrderCreated, 'reader'); // this process is no reader of the list
+} catch (e) {
+  out('a reader declared outside the policy', (e as DeveloperError).code);
+}
+
+messagingCommandTool.register('velo-broker', { pause: () => {}, resume: () => {} });
+const reader = { source: 'main', target: 'orders.order-created', group: 'billing-service.invoices' };
+out('does the command name the reader', {
+  'every reader of the topic': messagingCommandTool.matches({ target: 'orders.order-created' }, reader),
+  'another group': messagingCommandTool.matches({ group: 'mail-service.receipts' }, reader),
+});
+out('a pause that holds it', messagingCommandTool.pauseOf('velo-broker', reader) ?? null);`,
+      },
+    ],
+    nest: 'The microservice transports of Nest know no owner or readers of a topic, and pausing a consumer is the client library’s own call, made by hand on each pod.',
   },
 ];
 

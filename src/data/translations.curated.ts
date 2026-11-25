@@ -63,7 +63,7 @@ export const TRANSLATIONS_SECTIONS: readonly PiiSink[] = [
     principles: ['single-source', 'fail-fast'],
     label: 'Catalogs, bundles and resources',
     summary:
-      'leyyo knows the texts only as a text server produced them; how the server made them (shared parts, references, variations) is its own business. A catalog holds the texts of a model or a project, loaded whole: `{ name, type, values }`, named by an FQN with an optional part (`velo.rentals.Bike#properties`), each value a text in its languages. A resource holds the text fields of one record, read record by record, never whole: `{ entity, key, values }`, the key in the company’s own format (`3425678|03`), never parsed. A bundle names the catalogs an application reads together: `{ name, catalogs }`. `textCheck` of `@leyyo/i18n` checks each (`catalog`, `bundle`, `resource`) and fails with `InvalidTextError` (422) naming the path and the reason: a wrong name or type, a language that is no tag, a key that is `__proto__`, `constructor` or `prototype`, and what only a text server works with (`inherits`, `$ref`, `variations`).',
+      'leyyo has no text server, not even a reference one: the text server is a separate service, and leyyo knows the texts only as it produced them; how the server made them (shared parts, references, variations) and where it keeps them is its own business. A catalog holds the texts of a model or a project, loaded whole: `{ name, type, values }`, named by an FQN with an optional part (`velo.rentals.Bike#properties`), each value a text in its languages. A resource holds the text fields of one record, read record by record, never whole: `{ entity, key, values }`, the key in the company’s own format (`3425678|03`), never parsed. A bundle names the catalogs an application reads together: `{ name, catalogs }`. `textCheck` of `@leyyo/i18n` checks each (`catalog`, `bundle`, `resource`) and fails with `InvalidTextError` (422) naming the path and the reason: a wrong name or type, a language that is no tag, a key that is `__proto__`, `constructor` or `prototype`, and what only a text server works with (`inherits`, `$ref`, `variations`).',
     examples: [
       {
         id: 'translations-model',
@@ -224,11 +224,11 @@ out('back: read again, nothing was cached', { found: Object.keys(await textClien
     principles: ['graceful-degradation'],
     label: 'The shared cache, and the local limit',
     summary:
-      '`textCacheOf(ref)` of `@leyyo/i18n-cache` makes a cache of `@leyyo/cache` (Redis, Valkey, Memcached, ...) the shared cache of the client, given as itself or by the name it was attached under (`main` by default), found on first use. The pods of a service then read a text from the server once, and a change clears it for all of them; its keys are `i18n:...` under the cache’s own prefix, each listed under its catalog or resource (`i18n-keys:...`). The shared cache is only a cache: when it cannot be read its keys count as misses and the server answers them, when it cannot be written the texts stay local, both a `warn` line, so a Redis outage never fails a text. The local cache of a pod is least-recently-used, at most `maxLocalEntries` (50 000, `TEXT_CACHE_MAX_LOCAL_ENTRIES`, `I18N_CLIENT_MAX_LOCAL_ENTRIES`): keys multiply by language, key and variation, and resource keys may come from requests. The first eviction is a warning, each one a debug line; raise the limit when the warning comes often.',
+      '`textCacheOf(ref)` of `@leyyo/i18n-cache` makes a cache of `@leyyo/cache` (Redis, Valkey, Memcached, ...) the shared cache of the client, given as itself or by the name it was attached under (`main` by default), found on first use. The pods of a service then read a text from the server once, and a change clears it for all of them; its keys are `i18n:...` under the cache’s own prefix, each listed under its catalog or resource (`i18n-keys:...`). The shared cache is only a cache: when it cannot be read its keys count as misses and the server answers them, when it cannot be written the texts stay local, and when it cannot be cleared (`TextCache.clear` on a change) the local cache is still cleared and the change applied, each a `warn` line. So a Redis outage never fails a text or a change. The one cost: a key the outage left in the shared cache keeps its old text for the other pods until its time to live ends (10 minutes, 5 for a missing name). The local cache of a pod is least-recently-used, at most `maxLocalEntries` (50 000, `TEXT_CACHE_MAX_LOCAL_ENTRIES`, `I18N_CLIENT_MAX_LOCAL_ENTRIES`): keys multiply by language, key and variation, and resource keys may come from requests. The first eviction is a warning, each one a debug line; raise the limit when the warning comes often.',
     examples: [
       {
         id: 'translations-shared-cache',
-        title: 'A second pod, a Redis outage and a full local cache',
+        title: 'A second pod, a Redis outage during a change, and a full local cache',
         intro:
           'A `Map` stands for Redis (`TextSharedCache` is five methods); configuring the client again starts with an empty local cache, as a new pod does.',
         kind: 'run',
@@ -241,15 +241,15 @@ ${SERVER}
 const store = new Map<string, string>();
 const sets = new Map<string, Set<string>>();
 let isRedisDown = false;
+const up = () => {
+  if (isRedisDown) throw new Error('connect ECONNREFUSED');
+};
 const redis: TextSharedCache = {
-  getMany: async (keys) => {
-    if (isRedisDown) throw new Error('connect ECONNREFUSED');
-    return keys.map((k) => store.get(k));
-  },
-  setMany: async (entries) => void entries.forEach(([k, v]) => store.set(k, v)),
-  delete: async (keys) => keys.filter((k) => store.delete(k) || sets.delete(k)).length,
-  addToSet: async (key, members) => void members.forEach((m) => (sets.get(key) ?? sets.set(key, new Set()).get(key))?.add(m)),
-  members: async (key) => [...(sets.get(key) ?? [])],
+  getMany: async (keys) => (up(), keys.map((k) => store.get(k))),
+  setMany: async (entries) => (up(), void entries.forEach(([k, v]) => store.set(k, v))),
+  delete: async (keys) => (up(), keys.filter((k) => store.delete(k) || sets.delete(k)).length),
+  addToSet: async (key, members) => (up(), void members.forEach((m) => (sets.get(key) ?? sets.set(key, new Set()).get(key))?.add(m))),
+  members: async (key) => (up(), [...(sets.get(key) ?? [])]),
 };
 
 textClient.configure({ mode: 'server', reader, cache: redis });
@@ -261,7 +261,13 @@ out('two pods, one read of the server', reads.splice(0));
 isRedisDown = true;
 textClient.configure({ mode: 'server', reader, cache: redis }); // a third pod, Redis down
 out('Redis down: the server answers', Object.keys(await textClient.catalogValues(['velo.rentals.BikeKind'])));
+// A change heard while Redis is down: the local cache is cleared and the change kept, nothing fails.
+catalogs['velo.rentals.BikeKind'] = { ...catalogs['velo.rentals.BikeKind'], city: { en: 'Urban bike', tr: 'Şehir bisikleti' } };
+await textClient.applyCatalogs({ catalogs: { 'velo.rentals.BikeKind': catalogs['velo.rentals.BikeKind'] } });
+out('the change, on this pod', (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.['city']);
 isRedisDown = false;
+textClient.configure({ mode: 'server', reader, cache: redis }); // a fourth pod, Redis back
+out('another pod, until the old key expires', (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.['city']);
 
 textClient.configure({ mode: 'server', reader, maxLocalEntries: 2 });
 reads.splice(0);
@@ -697,7 +703,7 @@ textClient.configure({
     principles: ['single-source'],
     label: 'Catalog files: export, send, merge',
     summary:
-      'Every export and import of a catalog is one file of one shape (`TextCatalogFile`, decided 2026-11-12): `{ version, name, type, data }`. `version` is the major and minor of `@leyyo/i18n` that wrote it (`textCatalogFiles.version`): the contract package stands for the server, and a file of another version is refused with `TextFileVersionError` (422). `data` is the catalog’s values; an empty text is one still to write, left for a translator. `textCatalogFiles.of(catalog)` writes one, `.read(json)` reads and checks it (empty texts left out), `.merge(current, incoming)` adds only the texts the current catalog lacks and never overwrites one, answering what it added. `leyyo texts export` of the CLI writes the files of a project from its sources (error classes, literals and enums, entity fields) and its `assets/i18n`; `leyyo texts send` merges them into the text server. A developer or a pipeline runs them once per release, never a service at start.',
+      'Every export and import of a catalog is one file of one shape (`TextCatalogFile`, decided 2026-11-12): `{ version, name, type, data }`. `version` is the major and minor of `@leyyo/i18n` that wrote it (`textCatalogFiles.version`, `"2.0"` for every 2.0.x): the contract package stands for the server, and a file of another version is refused with `TextFileVersionError` (422). `data` is the catalog’s values; an empty text is one still to write, left for a translator. `textCatalogFiles.of(catalog)` writes one, `.read(json)` reads and checks it (empty texts left out), `.merge(current, incoming)` adds only the texts the current catalog lacks and never overwrites one, answering what it added. `leyyo texts export` of the CLI writes the files of a project from its sources (error classes, literals and enums, entity fields) and its `assets/i18n`; `leyyo texts send` merges them into the text server. A developer or a pipeline runs them once per release, never a service at start.',
     examples: [
       {
         id: 'translations-files',
@@ -773,7 +779,7 @@ PUT /leyyo/text-resources/velo.shop.Helmet/h-7   { "values": { "name": { "en": "
     level: 'guru',
     label: 'Tests',
     summary:
-      '`@leyyo/i18n-client/testing` has what a test of a service needs. `textReaderOf(overrides)` is a reader of a text server: Turkish and English published, English the default, no aliases, nothing found except what the overrides answer. `clientTextNotifier()` is a `TextNotifier` that applies a server’s changes to `textClient` of the same process. `textClient.$testReset()` and `locales.$testReset()` forget the setup, the caches and the listeners; `testResets.$testRun()` of `@leyyo/core` runs every reset of the process, the webhook’s included, so each test configures its own. `textResolver.plain(doc, language, fallback?)` of `@leyyo/i18n` turns texts in every language into one language as a server does (the language, its base, the fallback), for a reader of a test.',
+      "`@leyyo/i18n-client/testing` has what a test of a service needs, and no test needs a text server. The main helper is `textReaderOf(overrides?)`: a `TextReader` with Turkish and English published, English the default, no aliases, and nothing found except what the overrides answer (`bundles`, `catalogs`, `catalogTexts`, `languages`, ...); a test configures the client with it, `textClient.configure({ mode: 'server', reader: textReaderOf({ catalogs: ... }) })`, where a service passes `httpTextReader`. Every example of this page runs on it. `clientTextNotifier()` is a `TextNotifier` that applies a server’s changes to `textClient` of the same process. `textClient.$testReset()` and `locales.$testReset()` forget the setup, the caches and the listeners; `testResets.$testRun()` of `@leyyo/core` runs every reset of the process, the webhook’s included, so each test configures its own. `textResolver.plain(doc, language, fallback?)` of `@leyyo/i18n` turns texts in every language into one language as a server does (the language, its base, the fallback), for a reader of a test.",
     examples: [
       {
         id: 'translations-testing',

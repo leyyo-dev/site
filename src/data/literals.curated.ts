@@ -180,6 +180,47 @@ out('what a screen shows for cargo', { en: en[fqn]?.['cargo'], tr: tr[fqn]?.['ca
     nest: 'The texts of an enum are a map of your own, in code or in a translation file, with nothing that keeps them next to the values.',
   },
   {
+    id: 'platform',
+    level: 'expert',
+    label: 'The literals the platform defines',
+    summary:
+      'The core and the packages use literals of their own, each with its FQN, so a field of yours can name them and a front end finds their texts: `EnvironmentItems` (`leyyo.core.Environment`, the values of `NODE_ENV` and `DEPLOY_ENV`), `ExtraModeItems` (what a DTO does with fields it does not declare), `ConfigKeyCaseItems` (how `@ConfigKey` spells a key), `LanguageCodeItems` (`leyyo.core.LanguageCode`: the two-letter codes of ISO 639-1, without the withdrawn `iw`, `in`, `ji`, `mo` and `sh`) and `ChangeOutcomeItems` of `@leyyo/app-config` (how a change while running ended). A language code is not a language tag: `tr` is one, `tr-TR` is a tag of BCP 47, and `languageTags` reads tags the way the core, the rule packages and the locales do: `canonical(tag)` writes one in its canonical form (`undefined` when it is not well formed), `rangesOf(header)` reads an `Accept-Language` value, best first, without `*`, `q=0` and weights that are no weight.',
+    examples: [
+      {
+        id: 'literals-platform',
+        title: 'The language of a rider, and what the platform lists',
+        intro: 'A field names a literal of the core by its FQN, like one of your own.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConfigKeyCaseItems, EnvironmentItems, ExtraModeItems, Field, getFqn, LanguageCodeItems, languageTags, parseInput, ValidationError } from '@leyyo/core';
+import { ChangeOutcomeItems } from '@leyyo/app-config';
+
+out('the lists', {
+  [getFqn(EnvironmentItems) ?? '']: EnvironmentItems,
+  [getFqn(ExtraModeItems) ?? '']: ExtraModeItems,
+  [getFqn(ConfigKeyCaseItems) ?? '']: ConfigKeyCaseItems,
+  [getFqn(ChangeOutcomeItems) ?? '']: ChangeOutcomeItems,
+  [getFqn(LanguageCodeItems) ?? '']: \`\${LanguageCodeItems.length} codes, \${LanguageCodeItems.slice(0, 4).join(', ')}, ...\`,
+});
+
+class RiderDto {
+  @Field('leyyo.core.LanguageCode') language!: string;
+}
+for (const language of ['TR', 'iw']) {
+  try {
+    out(\`language \${language}\`, parseInput<RiderDto>({ language }, RiderDto).language);
+  } catch (e) {
+    out(\`language \${language}\`, (e as ValidationError).items.map((i) => i.name));
+  }
+}
+
+out('canonical', Object.fromEntries(['TR-tr', 'en-latn-us', 'tr_TR'].map((t) => [t, languageTags.canonical(t) ?? 'undefined'])));
+out('rangesOf', languageTags.rangesOf('de;q=0, en-GB;q=0.8, tr-TR, *;q=0.5, fr;q=2, en;q=0.8'));`,
+      },
+    ],
+    nest: 'No such lists: an environment is a string read from `process.env`, a language code a string checked by `@IsISO6391` of class-validator, and `Accept-Language` is read by a library of your choice.',
+  },
+  {
     id: 'enum',
     level: 'guru',
     label: 'An enum you do not own',

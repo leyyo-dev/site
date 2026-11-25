@@ -106,7 +106,7 @@ export const PII_SINKS: readonly PiiSink[] = [
     principles: ['privacy-by-design'],
     label: 'Log lines',
     summary:
-      'A log line masks the fields marked as personal data, the values under known keys at any depth, credentials written as text, and personal data it has seen even when it shows up bare: a value of a call in that call’s lines, a value seen outside a call for ten minutes in every line.',
+      'A log line masks the fields marked as personal data, the values under known keys at any depth, credentials written as text, and personal data it has seen even when it shows up bare: a value of a call in that call’s lines, a value seen outside a call for ten minutes in every line. That memory is `knownPii` (the one `KnownPii` of the process): `@Pii`, `@Secret` and `pii` context fields feed it, and a package that reads personal data some other way (a column of an import it knows, a claim of a token) adds it with `knownPii.add(value)`; `knownPii.has(value)` is what the log asks. It is a safety net with bounds, not a guarantee: only strings of 5 to 256 characters that are neither digits only (a PIN, a year, an id) nor one lowercase word (`error`) are kept, so a common value never blinds unrelated fields; at most 10 000 values and 1 MiB for the process (`size`, `bytes`), the oldest going first; a value of a call stays in that call, so a caller can not blind the logs of others by sending their text as personal data. The masks themselves are `piiMasker`, the one `PiiMasker`: `full()` (`***`), `last(value, 4)`, `ends(value, start, end)` and `email(value)`; each takes any value, never throws, and shows nothing (`***`) when the value is too short to keep a part of it. A validator of personal data of your own gives one of them as its `mask`, so `@Pii` on its field masks in a shape a reader recognizes. `@Pii` takes `PiiOptions`; its `mask` is a `PiiMask`: `type` (the default, the mask of the field’s validator or type), `full`, `partial`, `none` or `remove`.',
     examples: [
       {
         id: 'log-dto',
@@ -159,17 +159,51 @@ logger.info('Calling the supplier', {
         id: 'log-known',
         title: 'Seen once, masked where it shows up bare',
         intro:
-          'A value that came in through a `@Pii` or `@Secret` field is remembered, so a line that writes it bare, without the DTO, masks it too: a value of a call for the lines of that call and its forks, gone with the call; a value seen outside a call (here, at the start) for ten minutes in the whole process.',
+          'A value that came in through a `@Pii` or `@Secret` field is remembered, so a line that writes it bare, without the DTO, masks it too: a value of a call for the lines of that call and its forks, gone with the call; a value seen outside a call (here, at the start) for ten minutes in the whole process. A name has no shape the log could recognize and `addressee` is no known key, so only the memory masks it; the city, not marked, stays.',
         kind: 'run',
         code: `import { Field, Pii, logger, parseInput } from '@leyyo/core';
 
-class NewsletterDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
+class DeliveryDto {
+  @Field('leyyo.core.PlainText') @Pii() recipientName!: string;
+  @Field('leyyo.core.PlainText') city!: string;
 }
 
-parseInput({ email: 'liam.brown@mail.example' }, NewsletterDto);
-// Later, somewhere else, without the DTO:
-logger.warn('Mail bounced', { to: 'liam.brown@mail.example' });`,
+parseInput({ recipientName: 'Liam Brown', city: 'Leeds' }, DeliveryDto);
+// Later, somewhere else, without the DTO and under a key the log knows nothing of:
+logger.warn('Parcel returned', { addressee: 'Liam Brown', city: 'Leeds' });`,
+      },
+      {
+        id: 'log-known-added',
+        title: 'Personal data a package reads itself',
+        intro:
+          'An importer knows its `owner` column is a person’s name and tells `knownPii`; the digits-only and one-word values are never kept.',
+        kind: 'run',
+        code: `import { knownPii, logger } from '@leyyo/core';
+
+for (const value of ['Deniz Aydın', '35220', 'error']) {
+  knownPii.add(value);
+}
+out('kept', { 'Deniz Aydın': knownPii.has('Deniz Aydın'), '35220': knownPii.has('35220'), error: knownPii.has('error') });
+logger.info('Row imported', { owner: 'Deniz Aydın', zip: '35220', status: 'error' });`,
+      },
+      {
+        id: 'log-masks',
+        title: 'The masks of piiMasker',
+        intro:
+          'What a validator of your own gives as its `mask`; the last two values are too short to keep a part.',
+        kind: 'run',
+        logs: false,
+        code: `import { piiMasker } from '@leyyo/core';
+
+out('masks', {
+  'full()': piiMasker.full(),
+  'last(phone)': piiMasker.last('+905550100321'),
+  'last(card number, 4)': piiMasker.last(4111111111111111, 4),
+  'ends(iban, 2, 4)': piiMasker.ends('GB82WEST12345698765432', 2, 4),
+  'email(address)': piiMasker.email('Emma.Clark@mail.example'),
+  'last(1234)': piiMasker.last('1234'),
+  'email(no @)': piiMasker.email('emma'),
+});`,
       },
     ],
     nest: 'The Nest Logger writes what it is given. Masking is a redact list of the logger you add (pino `redact` paths) or code in every call; a DTO knows nothing of it.',

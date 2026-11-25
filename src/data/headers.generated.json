@@ -52,6 +52,28 @@
         "code": "{\n  \"through the load balancer\": {\n    \"ip\": \"8.8.8.8\",\n    \"country\": \"US\",\n    \"timeZone\": \"America/Chicago\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"a forged hop before it\": {\n    \"ip\": \"8.8.8.8\",\n    \"country\": \"US\",\n    \"timeZone\": \"America/Chicago\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"straight from a stranger\": {\n    \"ip\": \"203.0.113.9\",\n    \"isKnownIp\": false,\n    \"isVpn\": false\n  },\n  \"our office\": {\n    \"ip\": \"192.0.2.10\",\n    \"isKnownIp\": true,\n    \"isVpn\": false\n  },\n  \"a VPN\": {\n    \"ip\": \"198.51.100.7\",\n    \"isKnownIp\": false,\n    \"isVpn\": true\n  }\n}"
       }
     ],
+    "headers-proxies": [
+      {
+        "label": "X-Forwarded-For (the default)",
+        "code": "{\n  \"client, load balancer\": \"8.8.8.8\",\n  \"a hop the client wrote first\": \"8.8.8.8\",\n  \"every hop trusted\": \"10.0.0.5\",\n  \"straight from a stranger\": \"203.0.113.9\",\n  \"the peer as IPv6\": \"8.8.8.8\",\n  \"only Forwarded, not read\": \"10.0.12.5\"\n}"
+      },
+      {
+        "label": "Forwarded (RFC 7239)",
+        "code": "{\n  \"for=, with proto\": \"8.8.8.8\",\n  \"IPv6 with a port\": \"2001:db8::17\",\n  \"an obfuscated node\": \"none\"\n}"
+      },
+      {
+        "label": "both headers read",
+        "code": "{\n  \"the same address\": \"8.8.8.8\",\n  \"two addresses\": \"10.0.12.5\"\n}"
+      },
+      {
+        "label": "CF-Connecting-IP",
+        "code": "{\n  \"from the gateway\": \"8.8.4.4\",\n  \"from a stranger\": \"203.0.113.9\"\n}"
+      },
+      {
+        "label": "refused in configure",
+        "code": "{\n  \"10.0.0.0/33\": \"leyyo.caller.ip.invalid-address\",\n  \"X-Real-Ip\": \"leyyo.caller.ip.unknown-forwarded-header\"\n}"
+      }
+    ],
     "headers-geo": [
       {
         "label": "findCountry(\"tur\")",
@@ -68,6 +90,10 @@
       {
         "label": "Europe/Istanbul",
         "code": "\"180 minutes after UTC\""
+      },
+      {
+        "label": "ExchangeCurrencyItems",
+        "code": "[\n  \"try\",\n  \"usd\",\n  \"eur\",\n  \"inr\"\n]"
       },
       {
         "label": "refused",
@@ -92,6 +118,92 @@
       {
         "label": "the warning",
         "code": "[\n  {\n    \"message\": \"caller middleware failed\",\n    \"error\": \"velo.shop.tenant.invalid\"\n  }\n]"
+      }
+    ],
+    "headers-readers": [
+      {
+        "label": "agentParser.parse",
+        "code": "{\n  \"browser\": \"Chrome\",\n  \"os\": \"Android\",\n  \"deviceType\": \"tablet\",\n  \"deviceVendor\": \"Samsung\",\n  \"kept for the next call\": true\n}"
+      },
+      {
+        "label": "appParser.parse",
+        "code": "{\n  \"velo-app/v2.9\": {\n    \"name\": \"velo-app\",\n    \"version\": \"2.9.0\",\n    \"isKnown\": true,\n    \"isOutdated\": true,\n    \"minimum\": \"3.0.0\"\n  },\n  \"fietsr\": {\n    \"name\": \"fietsr\",\n    \"isKnown\": false,\n    \"isOutdated\": false\n  }\n}"
+      },
+      {
+        "label": "languageReader.resolve(\"de-CH, fr;q=0.5\")",
+        "code": "\"de\""
+      },
+      {
+        "label": "originClassifier.classify(\"null\", referer)",
+        "code": "{\n  \"host\": \"shop.velo.example\",\n  \"kind\": \"known\"\n}"
+      },
+      {
+        "label": "ipResolver.classify(\"192.0.2.10\")",
+        "code": "{\n  \"isKnown\": true,\n  \"isVpn\": false\n}"
+      },
+      {
+        "label": "appParser turned off in code",
+        "code": "\"undefined\""
+      }
+    ],
+    "headers-authors": [
+      {
+        "label": "computed",
+        "code": "[\n  \"curl/8.7.1\",\n  \"okhttp/4.12.0\",\n  \"Wget/1.24.5\",\n  \"okhttp/4.12.0\"\n]"
+      },
+      {
+        "label": "size and evicted",
+        "code": "{\n  \"size\": 2,\n  \"evicted\": 2\n}"
+      },
+      {
+        "label": "CALLER_CONTEXTS",
+        "code": "[\n  \"http\",\n  \"graphql\",\n  \"ws\",\n  \"grpc\"\n]"
+      },
+      {
+        "label": "OriginKindItems",
+        "code": "[\n  \"known\",\n  \"forbidden\",\n  \"dev\",\n  \"other\"\n]"
+      }
+    ],
+    "gateway-header": [
+      {
+        "label": "what the gateway sends on",
+        "code": "{\n  \"accept\": \"application/json\",\n  \"Caller\": \"language=tr, locale=tr, is-known-ip=?0, is-vpn=?0, device-type=mobile, device-vendor=Apple, device-model=iPhone, browser=\\\"Mobile Safari\\\", browser-version=\\\"17.5\\\", os=iOS, os-version=\\\"17.5\\\", engine=WebKit, app-name=velo-app, app-version=\\\"3.2.0\\\", is-known-app, is-outdated-app=?0, origin-host=\\\"shop.velo.example\\\", origin-kind=known\"\n}"
+      },
+      {
+        "label": "what the orders service holds",
+        "code": "{\n  \"ip\": \"203.0.113.9\",\n  \"language\": \"tr\",\n  \"browser\": \"Mobile Safari\",\n  \"deviceType\": \"mobile\",\n  \"appName\": \"velo-app\",\n  \"appVersion\": \"3.2.0\",\n  \"isKnownApp\": true,\n  \"originHost\": \"shop.velo.example\",\n  \"originKind\": \"known\"\n}"
+      }
+    ],
+    "gateway-trust": [
+      {
+        "label": "what caller holds",
+        "code": "{\n  \"from the gateway\": {\n    \"ip\": \"198.51.100.7\",\n    \"deviceType\": \"mobile\",\n    \"browser\": \"Mobile Safari\",\n    \"isVpn\": true\n  },\n  \"from a stranger, straight\": {\n    \"ip\": \"203.0.113.9\",\n    \"deviceType\": \"none\",\n    \"browser\": \"Chrome\",\n    \"isVpn\": false\n  },\n  \"from the gateway, in the query\": {\n    \"ip\": \"198.51.100.7\",\n    \"deviceType\": \"none\"\n  }\n}"
+      },
+      {
+        "label": "the warning",
+        "code": "[\n  {\n    \"message\": \"the caller header of a peer that is not a trusted gateway is ignored\",\n    \"fields\": {\n      \"header\": \"Caller\"\n    }\n  }\n]"
+      }
+    ],
+    "gateway-format": [
+      {
+        "label": "structuredFieldFormat.format",
+        "code": "\"language=tr, time-zone=\\\"Europe/Istanbul\\\", is-vpn=?0, browser=\\\"Mobile Safari\\\", origin-kind=known\""
+      },
+      {
+        "label": "read: two values of the wrong type",
+        "code": "{\n  \"country\": \"TR\"\n}"
+      },
+      {
+        "label": "read: not a dictionary",
+        "code": "{}"
+      },
+      {
+        "label": "read: JSON, through useFormat",
+        "code": "{\n  \"country\": \"TR\"\n}"
+      },
+      {
+        "label": "the warnings",
+        "code": "[\n  {\n    \"message\": \"the caller header of the gateway has values of the wrong type\",\n    \"fields\": {\n      \"header\": \"Caller\",\n      \"keys\": \"is-vpn,origin-kind\"\n    }\n  },\n  {\n    \"message\": \"the caller header of the gateway cannot be read\",\n    \"fields\": {\n      \"header\": \"Caller\"\n    }\n  },\n  {\n    \"message\": \"the caller header of the gateway has values of the wrong type\",\n    \"fields\": {\n      \"header\": \"Caller\",\n      \"keys\": \"is-vpn\"\n    }\n  }\n]"
       }
     ]
   }

@@ -49,6 +49,56 @@
         "label": "after a change, and an older one",
         "code": "{\n  \"version\": 4,\n  \"rows\": 250\n}"
       }
+    ],
+    "hub-replies": [
+      {
+        "label": "sent",
+        "code": "{\n  \"found\": {\n    \"isOk\": true,\n    \"data\": {\n      \"version\": 4,\n      \"rows\": 250\n    }\n  },\n  \"missing\": {\n    \"isOk\": false,\n    \"error\": {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No price table for TRY\",\n      \"params\": {\n        \"$status\": 404\n      }\n    }\n  },\n  \"broken\": {\n    \"isOk\": false,\n    \"error\": {\n      \"name\": \"leyyo.core.InternalServerError\",\n      \"message\": \"Internal Server Error\",\n      \"params\": {\n        \"$status\": 500\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "received",
+        "code": "{\n  \"found\": {\n    \"version\": 4,\n    \"rows\": 250\n  },\n  \"missing\": {\n    \"isNotFound\": true,\n    \"message\": \"No price table for TRY\"\n  },\n  \"isReply\": [\n    true,\n    false\n  ]\n}"
+      }
+    ],
+    "hub-reports": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"cache\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\",\n    \"fields\": [\n      \"prefix\"\n    ]\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      },
+      {
+        "label": "a hook, not a transport",
+        "code": "false"
+      },
+      {
+        "label": "a password, as it goes up",
+        "code": "{\n  \"algorithm\": \"hmac-sha256\",\n  \"keyId\": \"k-2026\",\n  \"value\": \"23d85f6488825bf78b085021397c43cdc63c2b820550f62be2f724204ce64853\"\n}"
+      },
+      {
+        "label": "the words of an endpoint",
+        "code": "{\n  \"MessagingRoleItems\": [\n    \"reader\",\n    \"writer\"\n  ],\n  \"MessagingKindItems\": [\n    \"declared\",\n    \"observed\",\n    \"assigned\",\n    \"paused\",\n    \"resumed\"\n  ],\n  \"CallRoleItems\": [\n    \"server\",\n    \"client\"\n  ],\n  \"CallKindItems\": [\n    \"declared\",\n    \"observed\"\n  ]\n}"
+      }
+    ],
+    "hub-policies": [
+      {
+        "label": "read either way",
+        "code": "{\n  \"name\": \"orders.order-created\",\n  \"plain\": null\n}"
+      },
+      {
+        "label": "who may",
+        "code": "{\n  \"order-service writes\": true,\n  \"import-service writes\": true,\n  \"billing-service reads\": true,\n  \"stock-service reads\": false\n}"
+      },
+      {
+        "label": "a reader declared outside the policy",
+        "code": "\"leyyo.core.messaging.not-allowed\""
+      },
+      {
+        "label": "does the command name the reader",
+        "code": "{\n  \"every reader of the topic\": true,\n  \"another group\": false\n}"
+      },
+      {
+        "label": "a pause that holds it",
+        "code": "null"
+      }
     ]
   }
 }

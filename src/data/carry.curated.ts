@@ -184,4 +184,32 @@ out(
     ],
     nest: 'Who calls is read again in every service: each one parses the user agent and the headers on its own, or the values go along in headers of your own.',
   },
+  {
+    id: 'credential',
+    level: 'expert',
+    label: 'The caller’s token, passed on but never shown',
+    summary:
+      "A security scheme that verifies a caller writes the credential it sent (the raw JWT) into the context under `AUTH_TOKEN`, next to the scheme (`AUTH_SCHEME`) and the claims (`AUTH_CLAIMS`). The token is a key with `snapshot: 'mask'`: a snapshot of the context (`asl.snapshot()`, for a test or a log) shows `***`, and it is not a field of a rule set, so it never travels in the `baggage` header. Code that must call another service as the caller reads it with `callScope()?.find(AUTH_TOKEN)`: the token exchange of `@leyyo/http` (`oidcTokenExchange`) does it to trade the caller’s token for one with the audience of the target service, and keeps the exchanged ones by a hash of the token, never by the token.",
+    examples: [
+      {
+        id: 'carry-credential',
+        title: 'In the context, in a snapshot, in the outgoing headers',
+        intro: 'A test sets it as `@Authenticate` of `@leyyo/security` would.',
+        kind: 'run',
+        logs: false,
+        code: `import { asl, AUTH_SCHEME, AUTH_TOKEN, callScope, propagation } from '@leyyo/core';
+
+const headers: Record<string, string> = {};
+asl.run('http', () => {
+  asl.set(AUTH_SCHEME, 'jwt');
+  asl.set(AUTH_TOKEN, 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1LWVtbWEifQ.c2ln');
+  out('read to pass it on', callScope()?.find(AUTH_TOKEN)?.slice(0, 12) + '…');
+  out('a snapshot of the context', (asl.snapshot() as { values: unknown }).values);
+  propagation.toHeaders(headers);
+});
+out('the outgoing headers', Object.keys(headers));`,
+      },
+    ],
+    nest: 'The token stays in `request.headers.authorization`; passing it on means reading the request in every service that calls another, and keeping it out of the logs is up to you.',
+  },
 ];

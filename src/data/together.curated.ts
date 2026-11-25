@@ -130,7 +130,7 @@ await app.stop();`,
     level: 'expert',
     label: 'A new version of a route, at both ends',
     summary:
-      'A route that changes in a way old callers can not take gets a second method in the contract with `@Version(2)`, beside the first. The controller serves both; a caller that moved to the new contract calls the new method and its remote names the version in `Accept` (and in `Content-Type` for a body) on its own, while a caller still on the old types package calls the old method and names none. So the service and its callers move one at a time, and the old method is removed only when the last caller has moved.',
+      'A route that changes in a way old callers can not take gets a second method in the contract with `@Version(2)`, beside the first. The controller serves both; a caller that moved to the new contract calls the new method and its remote names the version in `Accept` (and in `Content-Type` for a body) on its own, while a caller still on the old types package calls the old method and names none. So the service and its callers move one at a time, and the old method is removed only when the last caller has moved. Both ends read versions alike, through `mediaVersion` of `@leyyo/common-http`: the remote writes `mediaVersion.of(type, version)` (nothing for version 1, so an old caller’s requests stay byte for byte) and the server picks the method with `mediaVersion.pick`, answering 406 `UnacceptableVersionError` for a version it does not have; the remote reads that answer back as the same class.',
     examples: [
       {
         id: 'together-versions',
@@ -317,7 +317,7 @@ export class RentalsRemote extends RentalApi {}`,
     level: 'guru',
     label: 'A stream of events, at both ends',
     summary:
-      "A route marked `@EventStream` answers server-sent events, one per item of `@Output`: the controller returns an async iterable, and the remote of the same contract gives back an async iterable too, each event cast to the output class as it comes. The event id comes from a field of the item (`id: 'seq'`), so a caller that connects again sends the last one in `Last-Event-ID` and the service goes on from there. A long-lived stream is the transport for what one service tells another as it happens, without a broker between them.",
+      "A route marked `@EventStream` answers server-sent events, one per item of `@Output`: the controller returns an async iterable, and the remote of the same contract gives back an async iterable too, each event cast to the output class as it comes. The event id comes from a field of the item (`id: 'seq'`), so a caller that connects again sends the last one in `Last-Event-ID` and the service goes on from there. A long-lived stream is the transport for what one service tells another as it happens, without a broker between them. Between events the service sends a `: keep-alive` comment every 15 seconds (`keepAliveMs` of `@EventStream`, `EVENT_STREAM_DEFAULTS` otherwise), so a proxy in between does not close a quiet stream. Serve such a route from a listening server: a function platform reads a stream to its end and stops an endless one with 504.",
     examples: [
       {
         id: 'together-stream',

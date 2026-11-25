@@ -250,7 +250,7 @@ await app.stop();`,
     level: 'expert',
     label: 'The setup of every provider',
     summary:
-      'Every driver is set up the same way: `{Driver}.configure(...)` for `main`, `{Driver}.named(name).configure(...)` or `{Driver}.create(name).configure(...)` for another, then `.native(...)`, `.hook(...)`, `.optional()` and `.attach()`. `.configure(...)` takes the options (`{ apiKey, model }`) or the driver’s config, read at the start: its FQN token (`LLM_OPENAI_CONFIG`), its class or an arrow returning it. A config reads `LLM_{DRIVER}_*`; a connection named other than `main` reads `LLM_{DRIVER}_{NAME}_*` (`LLM_OPENAI_SUMMARY_API_KEY`). Every driver gives its library every value itself, so `OPENAI_API_KEY` and the like are never read behind the config. `.native(...)` takes the library’s own options (retries, `fetch`, headers, credential providers); where it sets what the options set, the options win and a warning is logged. A setup left without `.attach()` is attached at the start. A name is kebab-case. Other servers with OpenAI’s chat API (DeepSeek, Groq, xAI, Together, vLLM, LM Studio) run on `@leyyo/llm-openai` with a `baseUrl`.',
+      'Every driver is set up the same way: `{Driver}.configure(...)` for `main`, `{Driver}.named(name).configure(...)` or `{Driver}.create(name).configure(...)` for another, then `.native(...)`, `.hook(...)`, `.optional()` and `.attach()`. `.configure(...)` takes the options (`{ apiKey, model }`) or the driver’s config, read at the start: its FQN token (`LLM_OPENAI_CONFIG`), its class or an arrow returning it. A config reads `LLM_{DRIVER}_*`; a connection named other than `main` reads `LLM_{DRIVER}_{NAME}_*` (`LLM_OPENAI_SUMMARY_API_KEY`). Every driver gives its library every value itself, so `OPENAI_API_KEY` and the like are never read behind the config. `.native(...)` takes the library’s own options (retries, `fetch`, headers, credential providers); where it sets what the options set, the options win and a warning is logged. A setup left without `.attach()` is attached at the start. Each setup method is called once (`.hook(...)` may repeat) and none after the connection is built: a second call is `leyyo.core.setup.repeated-option`, a call after `.attach()` `leyyo.core.setup.attached`, an `.attach()` without `.configure(...)` `leyyo.llm.missing-options`; the fix of each names the driver’s own class (`LlmAnthropic.named(...)`), so the hint fits the line it points to. A name is kebab-case. Other servers with OpenAI’s chat API (DeepSeek, Groq, xAI, Together, vLLM, LM Studio) run on `@leyyo/llm-openai` with a `baseUrl`.',
     examples: [
       {
         id: 'llm-providers',
@@ -282,6 +282,34 @@ LlmOpenai.create('groq')
   .attach();`,
         result:
           'Every connection is in `llms` under its name; `LlmHost` opens them at the start (no call to the providers) and closes them at shutdown.',
+      },
+      {
+        id: 'llm-setup-errors',
+        title: 'A setup used twice',
+        intro:
+          'A second `.configure(...)`, a change after `.attach()` and an `.attach()` with nothing to build: each fix names the class of the driver at hand. Nothing is opened, so no call leaves the process.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { LlmAnthropic } from '@leyyo/llm-anthropic';
+import { LlmMistral } from '@leyyo/llm-mistral';
+import { LlmOllama } from '@leyyo/llm-ollama';
+
+const caught = (work: () => unknown) => {
+  try {
+    work();
+    return 'no error';
+  } catch (e) {
+    if (e instanceof DeveloperError) return { key: e.code, fix: e.params['fix'] };
+    throw e;
+  }
+};
+
+out('configured twice', caught(() => LlmAnthropic.named('support').configure({ apiKey: 'not-sent', model: 'claude-haiku-5-5' }).configure({ apiKey: 'not-sent', model: 'claude-sonnet-5-5' })));
+const local = LlmOllama.named('local').configure({ model: 'qwen2.5:1.5b' });
+local.attach();
+out('changed after attach', caught(() => local.optional()));
+out('attached without configure', caught(() => LlmMistral.create('cheap').attach()));`,
       },
     ],
     nest: 'A `useFactory` provider per client with `ConfigService.get(...)` per key, and the SDK’s own environment variables read behind it.',
@@ -394,7 +422,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Errors by class',
     summary:
-      'Every driver maps its library’s errors to the same classes, the library’s error as their cause: `LlmUnavailableError` (503: not reachable, overloaded, 5xx, a connection that is not open), `LlmTimeoutError` (504), `LlmQuotaError` (429; `retryAfterMs` in its params when the provider says when), `LlmAuthenticationError` (credentials refused, no right to the model), `LlmRequestError` (an unknown model, a prompt too long, a tool or schema refused), `LlmOutputError` (502: output or tool arguments that are not JSON of the schema), `LlmStepLimitError`, `LlmCancelledError` and `LlmProviderError` (anything else). Their params carry the connection (`llm`) and the operation (`op`), with a `reason` where one class has several causes, never a prompt or an answer. A tool that throws in `run` is logged, and the model gets `The tool failed.`: the error’s message may hold data of the application, so it never reaches the provider, and the loop goes on. Tool arguments a driver cannot read as a JSON object fail the answer with `LlmOutputError`, so no tool runs with `{}`. Mistakes in the code are developer errors with a key: `leyyo.llm.invalid-request`, `no-model`, `not-supported`, `no-embeddings`, `not-open`, `invalid-options`, `invalid-name`.',
+      'Every driver maps its library’s errors to the same classes, the library’s error as their cause: `LlmUnavailableError` (503: not reachable, overloaded, 5xx, a connection that is not open), `LlmTimeoutError` (504), `LlmQuotaError` (429; `retryAfterMs` in its params when the provider says when), `LlmAuthenticationError` (credentials refused, no right to the model), `LlmRequestError` (an unknown model, a prompt too long, a tool or schema refused), `LlmOutputError` (502: output or tool arguments that are not JSON of the schema), `LlmStepLimitError`, `LlmCancelledError` and `LlmProviderError` (anything else). Their params carry the connection (`llm`) and the operation (`op`: `chat`, `stream`, `run`, `embed`, `ping`), with a `reason` where one class has several causes (`LlmRequestError`: `unknown-model`, `embedding-family`, `reasoning-family`, `image-format`; `LlmOutputError`: `not-json`, `not-of-schema`, `tool-arguments`; `LlmProviderError`: `truncated`, `no-answer`, `vector-count`; `LlmUnavailableError`: `not-connected`) and `retryAfterMs` on an `LlmQuotaError`, never a prompt or an answer. The HTTP status comes from the class, never from a driver. A tool that throws in `run` is logged, and the model gets `The tool failed.`: the error’s message may hold data of the application, so it never reaches the provider, and the loop goes on. Tool arguments a driver cannot read as a JSON object fail the answer with `LlmOutputError`, so no tool runs with `{}`. Mistakes in the code are developer errors with a key: `leyyo.llm.invalid-request`, `no-model`, `not-supported`, `no-embeddings`, `not-open`, `invalid-options`, `invalid-name`; of the setup `missing-options`, `no-config`, `wrong-config` (and `leyyo.core.setup.repeated-option`, `leyyo.core.setup.attached`, whose fix names the driver’s class); of the pool `not-found`, `wrong-class`, `duplicate-name`.',
     examples: [
       {
         id: 'llm-errors',
@@ -769,7 +797,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A driver extends `LlmBase<Client, Options>` and its setup `LlmSetup`, made with an `LlmFactory` that creates the driver from its `LlmSettings`; the base does everything around the provider: it checks every request and refuses what the flags do not allow, fills the defaults, turns zod schemas into JSON Schema, runs the tool loop, races every call against its timeout, parses and validates structured output, adds the cost, measures and tells the hooks. The driver writes `open` (make the client, no call), `shut`, `check` (one cheap call for the health check, given an `LlmCheck`), `complete` (an `LlmPrompt` in, its messages `LlmPromptMessage`, its tools `LlmPromptTool` and its `LlmPromptOutput` checked and filled in; an `LlmReply` out), `streamReply` (`LlmDelta`s: `reasoning` and `text`, then one `reply`), `embedTexts` (an `LlmEmbedding` in, `LlmEmbedded` out, or `this.noEmbeddings()`) and `errorClassOf`, which picks the class of a library error (an `LlmErrorClass`) (`statusClassOf(status)` maps the HTTP statuses); every call gets the `signal` it must pass on, and `timeoutMs` for a library that takes one. It overrides only the flags its provider differs in. `toolCallOf(id, name, args)` reads tool arguments into a call (`LlmOutputError` when they are not a JSON object), `budgetOf(reasoning)` gives the budget of an effort, `truncated()` the error of a cut stream, `libraryOptionsOf(own, defaults)` merges `.native(...)` with the options. `@leyyo/llm/testing` gives it `llmSuite`.',
+      'A driver extends `LlmBase<Client, Options>` and its setup `LlmSetup`, made with its name, an `LlmFactory` that creates the driver from its `LlmSettings`, the driver’s config class (none without one) and the driver’s class name (`LlmDesk`), which the errors of the setup name in their fix; the base does everything around the provider: it checks every request and refuses what the flags do not allow, fills the defaults, turns zod schemas into JSON Schema, runs the tool loop, races every call against its timeout, parses and validates structured output, adds the cost, measures and tells the hooks. The driver writes `open` (make the client, no call), `shut`, `check` (one cheap call for the health check, given an `LlmCheck`), `complete` (an `LlmPrompt` in, its messages `LlmPromptMessage`, its tools `LlmPromptTool` and its `LlmPromptOutput` checked and filled in; an `LlmReply` out), `streamReply` (`LlmDelta`s: `reasoning` and `text`, then one `reply`), `embedTexts` (an `LlmEmbedding` in, `LlmEmbedded` out, or `this.noEmbeddings()`) and `errorClassOf`, which picks the class of a library error (an `LlmErrorClass`) (`statusClassOf(status)` maps the HTTP statuses); every call gets the `signal` it must pass on, and `timeoutMs` for a library that takes one. It overrides only the flags its provider differs in. `toolCallOf(id, name, args)` reads tool arguments into a call (`LlmOutputError` when they are not a JSON object), `budgetOf(reasoning)` gives the budget of an effort, `truncated()` the error of a cut stream, `libraryOptionsOf(own, defaults)` merges `.native(...)` with the options. `@leyyo/llm/testing` gives it `llmSuite`.',
     examples: [
       {
         id: 'llm-own-driver',
@@ -790,7 +818,7 @@ class LlmDesk extends LlmBase<DeskClient, LlmDeskOptions> {
   override readonly hasEmbeddings: boolean = false;
 
   static create(name?: string): LlmDeskSetup {
-    return new LlmDeskSetup(name, (settings, n, _library, hooks) => new LlmDesk(n, settings, hooks), undefined);
+    return new LlmDeskSetup(name, (settings, n, _library, hooks) => new LlmDesk(n, settings, hooks), undefined, 'LlmDesk');
   }
 
   protected constructor(name: string, settings: LlmSettings<LlmDeskOptions, LlmDeskOptions>, hooks?: HookSet<LlmHook>) {

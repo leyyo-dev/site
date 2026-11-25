@@ -382,9 +382,13 @@ await texts.loadRemote();`}</code
     <p class="ly-small">
       <code>InvalidTextError</code> names the <code>kind</code> (<code>catalog</code>,{' '}
       <code>bundle</code>, <code>resource</code>), the <code>path</code> and the <code>reason</code>
-      ; <code>TextNotFoundError</code> is what a text server answers for a catalog, bundle or
-      resource it does not have on the routes that keep them (a read of <code>TextReadApi</code>{' '}
-      leaves a missing name out instead). The channels add the errors of their transport:{' '}
+      ; <code>UnknownLanguageError</code> and <code>LanguageNotEditableError</code> are what a text
+      server answers a write (<code>PUT</code> of a catalog or a resource) in a language that is not
+      a code of ISO 639-1 or that it does not take (<code>textLanguages.write</code>), and{' '}
+      <code>TextFileVersionError</code> a catalog file of another major or minor;{' '}
+      <code>TextNotFoundError</code> is what a text server answers for a catalog, bundle or resource
+      it does not have on the routes that keep them (a read of <code>TextReadApi</code> leaves a
+      missing name out instead). The channels add the errors of their transport:{' '}
       <code>HttpClientBodyError</code> (502) of <code>@leyyo/http</code> for an answer that is not
       texts, <code>BrokerUnavailableError</code> of <code>@leyyo/broker</code>, 401 of the webhook.
     </p>

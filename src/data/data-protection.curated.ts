@@ -33,7 +33,7 @@ export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default'],
     label: 'Protect and unprotect by purpose',
     summary:
-      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError`: the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (58 with an end), about 67 characters more in base64url, and its length follows the length of the text.",
+      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError`: the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (a header of 33, a flags byte and a tag of 16), 58 with an end (8 more); in base64url a payload of an empty text is 67 characters, 78 with an end. Its length follows the length of the text, so protecting does not hide how long a value is.",
     examples: [
       {
         id: 'protect-roundtrip',
@@ -71,7 +71,7 @@ for (const [label, read] of Object.entries(tries)) {
     principles: ['least-privilege'],
     label: 'Purposes, nested purposes and bytes',
     summary:
-      "A purpose names what a payload is for, a non-empty text of at most 256 characters (`leyyo.protect.invalid-purpose` otherwise); name it after its use, with the application's namespace (`velo.account.reset-link`). `protector.forPurpose(narrower)` makes a chain: its payloads are read only by the same chain, never by the outer purpose or the inner one alone, which is how one tenant's values stay apart from another's (`forPurpose('velo.export').forPurpose('tenant=velo-istanbul')`). The purposes go into the key derivation with their lengths, so `'ab' > 'c'` and `'a' > 'bc'` are different purposes. A protector is cheap and keeps no state besides its purposes (`purposes`): make one per use or keep it in a field. `protectBytes` and `unprotectBytes` do the same for bytes and answer a `Buffer`.",
+      "A purpose names what a payload is for, a non-empty text of at most 256 characters (`leyyo.protect.invalid-purpose` otherwise); name it after its use, with the application's namespace (`velo.account.reset-link`). `protector.forPurpose(narrower)` makes a chain: its payloads are read only by the same chain, never by the outer purpose or the inner one alone, which is how one tenant's values stay apart from another's (`forPurpose('velo.export').forPurpose('tenant=velo-istanbul')`). The purposes go into the key derivation with their lengths, so `'ab' > 'c'` and `'a' > 'bc'` are different purposes. A protector is cheap and keeps no state besides its purposes (`purposes`): make one per use or keep it in a field. `protectBytes` and `unprotectBytes` do the same for bytes and answer a `Buffer`, 50 bytes longer than the input (58 with an end).",
     examples: [
       {
         id: 'protect-purposes',
@@ -87,8 +87,9 @@ ${SETUP}
 
 const exports = dataProtection.forPurpose('velo.export');
 const istanbul = exports.forPurpose('tenant=velo-istanbul');
-const file = istanbul.protectBytes(Buffer.from('frameNo;batteryPercent\\nVX-1042;80\\n'));
-out('the export', { purposes: istanbul.purposes, bytes: file.length });
+const csv = Buffer.from('frameNo;batteryPercent\\nVX-1042;80\\n');
+const file = istanbul.protectBytes(csv);
+out('the export', { purposes: istanbul.purposes, bytes: file.length, overhead: file.length - csv.length, overheadWithEnd: istanbul.protectBytes(csv, { ttlMs: 86_400_000 }).length - csv.length });
 out('read through the same chain', istanbul.unprotectBytes(file).toString());
 
 const others = { 'velo.export alone': exports, 'another branch': exports.forPurpose('tenant=velo-kobenhavn'), 'the branch alone': dataProtection.forPurpose('tenant=velo-istanbul') };
@@ -610,7 +611,7 @@ wrapped   = nonce (12) | AES-256-GCM(master key, data key, aad = "leyyo.protect.
 master id = base64url(HKDF-SHA256(master key, info = "leyyo.protect.v1.master-id")[0..8])`,
         source: 'protect-mono/docs/design.md',
         result:
-          'base64url without padding (RFC 4648 section 5); 50 bytes of overhead, 58 with an end; a signature is 51 characters, 62 with an end.',
+          'base64url without padding (RFC 4648 section 5); 50 bytes of overhead, 58 with an end (67 and 78 characters for an empty text); a signature is 51 characters, 62 with an end.',
       },
     ],
     nest: 'Each team picks its cipher, mode, IV size and encoding, and writes them down, or does not.',

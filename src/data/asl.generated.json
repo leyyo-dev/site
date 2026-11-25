@@ -53,6 +53,58 @@
         "label": "from a trusted caller, then set here",
         "code": "{\n  \"locale\": \"tr\",\n  \"tenant\": \"berlin\"\n}"
       }
+    ],
+    "asl-call-fields": [
+      {
+        "label": "in the handler",
+        "code": "{\n  \"handler\": \"BikesController.find\",\n  \"attributes\": {\n    \"code.function.name\": \"BikesController.find\",\n    \"http.request.method\": \"GET\",\n    \"http.route\": \"/bikes/:bikeId\",\n    \"url.path\": \"/bikes/b-17\"\n  },\n  \"cliCommand\": null\n}"
+      },
+      {
+        "label": "fields that name an attribute",
+        "code": "[\n  \"code.function.name\",\n  \"error.type\",\n  \"messaging.system\",\n  \"messaging.destination.name\",\n  \"messaging.consumer.group.name\",\n  \"messaging.message.id\"\n]"
+      }
+    ],
+    "asl-call-scope": [
+      {
+        "label": "the call answers",
+        "code": "\"Audit store is full\""
+      },
+      {
+        "label": "in order",
+        "code": "[\n  \"connection: insert rental of b-17\",\n  \"audit: booked b-17\",\n  \"connection: commit\",\n  \"audit: dropped (Audit store is full)\",\n  \"audit: released\",\n  \"connection: back to the pool\"\n]"
+      }
+    ],
+    "asl-call-scope-mistakes": [
+      {
+        "label": "a singleton taking it with inject()",
+        "code": "{\n  \"code\": \"leyyo.core.di.call-scope-captured\",\n  \"fix\": \"In ReportService, replace inject() or the factory dep with an accessor that reads the current call's instance:\\n@Inject(UnitOfWork) accessor dep!: UnitOfWork;\"\n}"
+      },
+      {
+        "label": "read outside a call",
+        "code": "{\n  \"code\": \"leyyo.core.di.call-scope-outside-call\",\n  \"fix\": \"Read UnitOfWork only while a handler runs, through @Inject(UnitOfWork) accessor dep!: UnitOfWork; or give it the singleton scope if it holds nothing of a call.\"\n}"
+      }
+    ],
+    "asl-authors": [
+      {
+        "label": "the plugged-in scope is asl",
+        "code": "true"
+      },
+      {
+        "label": "izmir arrives as",
+        "code": "\"izmir\""
+      },
+      {
+        "label": "atlantis arrives as",
+        "code": "null"
+      },
+      {
+        "label": "in the fork",
+        "code": "{\n  \"kind\": \"ws\",\n  \"tenant\": \"berlin\",\n  \"path\": 2\n}"
+      },
+      {
+        "label": "the parent keeps",
+        "code": "{\n  \"kind\": \"http\",\n  \"tenant\": \"izmir\"\n}"
+      }
     ]
   }
 }

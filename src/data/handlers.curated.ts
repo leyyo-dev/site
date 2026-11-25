@@ -341,4 +341,134 @@ for (const raw of [{ from: '+90 555 010 2030', body: 'RENT b-17' }, { from: '+90
     ],
     nest: 'A custom transport strategy of `@nestjs/microservices` (`CustomTransportStrategy`) with `@MessagePattern`; the pipes, guards and interceptors run, configured per transport.',
   },
+  {
+    id: 'transport-tools',
+    level: 'guru',
+    label: 'For transport authors: hosts, middleware definitions and time',
+    summary:
+      'A transport finds its classes with `hostOf(cls)`: the entry of the host decorator a class carries (category `host`), or `undefined`. A middleware definition is a `MiddlewareDef`, the `DecoratorDef` that `defineEnricher`, `defineCheck` and `defineInterceptor` answer: it adds `middlewareKind` (`enricher`, `check`, `interceptor`), the `stage` and `failure` of a check, what an interceptor `wraps`, its `after` order, and `setCallback` (once, before the lock; a middleware without one fails `compileHandler`). Durations go through `durationLimits`: `validate` refuses limits that are not positive and ascending (`leyyo.core.duration.invalid-limits`, what `@Duration` runs as the class is defined), `merge` takes them key by key with the later winning (application, class, method), `classify` names the highest limit a duration passed (`expected`, `info`, `warn`, `error`, the log level of the line). The messaging areas (brokers, MQTT, pub/sub, queues) share `timeLimits`: `graceOf(timeoutMs)` is the time a handler that ran out of its time still gets before it is given up (5 % of the timeout, at least a second, unless `handlerGraceMs` is set), `outlasts(work, ms)` answers whether the work is still running after `ms` and clears its timer either way.',
+    examples: [
+      {
+        id: 'handlers-transport-tools',
+        title: 'The tools a transport uses, one by one',
+        intro: 'No server: each call as a transport makes it.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineCheck, defineHost, DeveloperError, durationLimits, ForbiddenError, hostOf, MiddlewareDef, registry, timeLimits } from '@leyyo/core';
+
+const hostDef = defineHost({ fqn: 'velo.sms.TextHandler', context: 'http' });
+const TextHandler = hostDef.factory(() => hostDef.decorate());
+@TextHandler()
+class RentalTexts {}
+class Helper {}
+out('hosts', { RentalTexts: hostOf(RentalTexts)?.def.fqn ?? null, Helper: hostOf(Helper)?.def.fqn ?? null });
+
+const hoursDef = defineCheck({ fqn: 'velo.shop.OpeningHours', contexts: ['http'], failure: ForbiddenError });
+const OpeningHours = hoursDef.factory(() => hoursDef.decorate());
+const def = registry.get(OpeningHours);
+out('a middleware definition', {
+  isMiddlewareDef: def instanceof MiddlewareDef,
+  kind: def.middlewareKind,
+  stage: def.stage,
+  failure: def.failure?.name,
+  hasCallback: def.hasCallback,
+});
+
+const limits = durationLimits.merge({ expectedMs: 100, warnMs: 1000 }, { warnMs: 400 });
+out('merged limits', limits);
+out('classified', [50, 250, 900].map((ms) => \`\${ms} ms: \${durationLimits.classify(ms, limits)}\`));
+try {
+  durationLimits.validate({ warnMs: 500, errorMs: 200 });
+} catch (e) {
+  out('limits out of order', (e as DeveloperError).code);
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+out('grace', { 'of 10 s': timeLimits.graceOf(10_000), 'of 60 s': timeLimits.graceOf(60_000) });
+out('outlasts', {
+  'a 5 ms job, 50 ms limit': await timeLimits.outlasts(wait(5), 50),
+  'a 50 ms job, 5 ms limit': await timeLimits.outlasts(wait(50), 5),
+});`,
+      },
+    ],
+    nest: 'Nest has no shared helpers for a transport: a custom strategy decides its own time limits and finds its handlers by the patterns it was given.',
+  },
+  {
+    id: 'author-options',
+    level: 'guru',
+    label: 'For package authors: streamed inputs and typed-by-schema tags',
+    summary:
+      'Three options of the pipeline for whoever defines endpoint and middleware decorators. `compileHandler(cls, member, { streamInput: true })` compiles a handler that takes a stream (a gRPC client or bidi stream): the transport passes an async iterable as the raw input, `@Input` is the type of one item, and each item goes through the input pipeline as the handler reads it, not the whole value at once; a bad item ends the stream with the error a unary input would get (a `ValidationError`, 422). It is explicit: without it an iterable input is refused as a whole, and with it a raw input that is not an async iterable fails the call with the developer error `leyyo.core.handler.not-a-stream`. An endpoint decorator whose transport types the input and the answer by a schema of its own (the `.proto` of a proto-first gRPC method, the SDL of a schema-first GraphQL field) says so with `defineEndpoint({ ..., typedBySchema: true })`, which tags it `TYPED_BY_SCHEMA_TAG` (`typed-by-schema`; per handler, the `typedBySchema` option of `compileHandler`): its handlers are not refused without `@Input` / `@Output`, get the input as the transport decoded it, and their result goes back as it is. A middleware that makes the answer from the result itself (`@Download` of `@leyyo/server` writes it as a file) carries `ANSWERS_RESULT_TAG` (`answers-result`) in its `tags`: a handler with it may return a value without `@Output`. One that only sometimes answers (a redirect whose address may be `undefined`) is not tagged, since the result then goes out as usual.',
+    examples: [
+      {
+        id: 'handlers-author-options',
+        title:
+          'An upload read item by item, a schema-typed endpoint, a result-answering middleware',
+        intro: 'No server: the transport is the loop that calls `invoke`.',
+        kind: 'run',
+        logs: false,
+        code: `import { ANSWERS_RESULT_TAG, compileHandler, Container, defineEndpoint, defineHost, defineInterceptor, Field, Input, RawOutput, registry, TYPED_BY_SCHEMA_TAG } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+
+registry.defineContext('velo-rpc');
+const hostDef = defineHost({ fqn: 'velo.rpc.RpcService', context: 'velo-rpc' });
+const RpcService = hostDef.factory(() => hostDef.decorate());
+const methodDef = defineEndpoint<string>({ fqn: 'velo.rpc.RpcMethod', context: 'velo-rpc' });
+const RpcMethod = methodDef.factory((name: string) => methodDef.decorate(name));
+const protoDef = defineEndpoint<string>({ fqn: 'velo.rpc.ProtoMethod', context: 'velo-rpc', typedBySchema: true });
+const ProtoMethod = protoDef.factory((name: string) => protoDef.decorate(name));
+const asFileDef = defineInterceptor({ fqn: 'velo.rpc.AsFile', contexts: ['velo-rpc'], tags: [ANSWERS_RESULT_TAG] });
+const AsFile = asFileDef.factory(() => asFileDef.decorate());
+asFileDef.setCallback(async (_ctx, _options, call) => \`file of \${JSON.stringify(await call())}\`);
+
+class ReadingDto {
+  @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;
+  @Field('leyyo.core.Integer') km!: number;
+}
+
+@RpcService()
+class Odometer {
+  @RpcMethod('Upload')
+  @Input(ReadingDto)
+  @RawOutput()
+  async upload(readings: AsyncIterable<ReadingDto>) {
+    let km = 0;
+    for await (const r of readings) km += r.km;
+    return { km };
+  }
+
+  @ProtoMethod('Total') // the .proto types it: no @Input, no @Output
+  total(input: { bikeId: string }) {
+    return { bikeId: input.bikeId, km: 120 };
+  }
+
+  @RpcMethod('Export')
+  @AsFile() // answers the result itself: no @Output
+  exportAll() {
+    return { rows: 2 };
+  }
+}
+
+async function* stream(items: unknown[]) {
+  for (const item of items) yield item;
+}
+const container = new Container({ classes: [Odometer] });
+const upload = compileHandler(Odometer, 'upload', { container, streamInput: true });
+const ok = await upload.invoke(stream([{ bikeId: 'b-17', km: '12' }, { bikeId: 'b-17', km: 30 }]));
+const bad = await upload.invoke(stream([{ bikeId: 'b-17', km: 5 }, { bikeId: 'b', km: 1 }]));
+const notStream = await upload.invoke({ bikeId: 'b-17', km: 5 });
+out('streamed input', {
+  ok: ok.ok ? ok.body : null,
+  aBadItem: bad.ok ? null : { status: bad.status, name: bad.error.name },
+  notAStream: notStream.ok ? null : { status: notStream.status },
+});
+out('tags', { TYPED_BY_SCHEMA_TAG, ANSWERS_RESULT_TAG });
+const total = await compileHandler(Odometer, 'total', { container }).invoke({ bikeId: 'b-17' });
+const exported = await compileHandler(Odometer, 'exportAll', { container }).invoke(undefined);
+out('typed by schema', total.ok ? total.body : total.error.name);
+out('answered by the middleware', exported.ok ? exported.body : exported.error.name);`,
+      },
+    ],
+    nest: 'A client stream of `@nestjs/microservices` gRPC is an rxjs `Observable` of raw messages; a `ValidationPipe` does not see its items, and an untyped answer is never refused.',
+  },
 ];

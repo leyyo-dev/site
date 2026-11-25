@@ -94,6 +94,20 @@
         "code": "8"
       }
     ],
+    "llm-setup-errors": [
+      {
+        "label": "configured twice",
+        "code": "{\n  \"key\": \"leyyo.core.setup.repeated-option\",\n  \"fix\": \"Pass everything in one .configure(...) call on the \\\"support\\\" setup; for a second connection create another setup, e.g. LlmAnthropic.named('other-name').configure(...).\"\n}"
+      },
+      {
+        "label": "changed after attach",
+        "code": "{\n  \"key\": \"leyyo.core.setup.attached\",\n  \"fix\": \"Call the setup methods (.configure, .native, .hook, ...) before .attach() on the \\\"local\\\" setup; for another connection create a new setup, e.g. LlmOllama.named('other-name').configure(...).\"\n}"
+      },
+      {
+        "label": "attached without configure",
+        "code": "{\n  \"key\": \"leyyo.llm.missing-options\",\n  \"fix\": \"Call .configure(...) on the \\\"cheap\\\" setup, e.g. LlmMistral.named('cheap').configure(...) with its config token, or .configure({ apiKey, model }) with options.\"\n}"
+      }
+    ],
     "llm-parts": [
       {
         "label": "the flags",

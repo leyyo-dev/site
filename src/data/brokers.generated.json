@@ -60,6 +60,16 @@
         "code": "[\n  \"slow\",\n  \"quick\"\n]"
       }
     ],
+    "brokers-lease": [
+      {
+        "label": "what the handler saw",
+        "code": "[\n  {\n    \"key\": \"r-1\",\n    \"stopped\": \"BrokerUnavailableError\",\n    \"op\": \"keep-hidden\"\n  },\n  {\n    \"key\": \"r-1\",\n    \"done\": true\n  },\n  {\n    \"key\": \"r-2\",\n    \"done\": true\n  }\n]"
+      },
+      {
+        "label": "dead letters",
+        "code": "0"
+      }
+    ],
     "brokers-versions": [
       {
         "label": "minutes, from both versions",

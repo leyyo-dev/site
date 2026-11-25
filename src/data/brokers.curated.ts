@@ -202,7 +202,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Replaying the dead letters',
     summary:
-      'Once the cause is fixed (the account opened, the bug deployed), `broker.replay(topic, { limit, idleMs })` moves the dead letters of `<topic>.dlq` back to `<topic>`, key, data and headers without the `dlq-*` ones, so its consumers try them again; it ends after `limit` messages or when none came for `idleMs` (5000), and answers how many it moved. Each message is sent before it leaves the dead letters: a stop between the two sends it twice, never loses it, so the handlers are idempotent. It runs as a task of the application: `leyyo run broker.replay payments.payment-captured --limit 100`.',
+      'Once the cause is fixed (the account opened, the bug deployed), `broker.replay(topic, { limit, idleMs })` moves the dead letters of `<topic>.dlq` back to `<topic>`, key, data and headers without the `dlq-*` ones, so its consumers try them again; it ends after `limit` messages or when none came for `idleMs` (5000), and answers how many it moved. Each message is sent before it leaves the dead letters: a stop between the two sends it twice, never loses it, so the handlers are idempotent. It runs as a task of the application, `broker.replay`, which `@leyyo/broker` defines when it loads (`brokerReplayTask`): `leyyo run broker.replay payments.payment-captured --limit 100` takes one or more topics (never their `.dlq`), `--broker <name>` (`main` by default), `--limit <n>` and `--idle-ms <ms>`, prints how many dead letters went back to each topic, and refuses anything else as a developer error (`leyyo.broker.replay.invalid-argument`) before it moves a message.',
     examples: [
       {
         id: 'brokers-replay',
@@ -285,12 +285,87 @@ await app.stop();`,
     nest: 'No limit on a handler: a stuck one holds its partition, and nothing tells it to stop.',
   },
   {
+    id: 'lease',
+    principles: ['timeouts'],
+    level: 'expert',
+    label: 'Leases and fencing: a message another consumer took',
+    summary:
+      'On a queue-like broker a consumer holds a message under a lease while its handler runs, and the broker gives the message to another consumer once the lease runs out: the visibility of an SQS message, the ack wait of NATS JetStream, the channel a RabbitMQ message came on (it can be acknowledged only there). Retries in the process may outlast the lease, so the drivers keep it: SQS extends the visibility every third of it, NATS sends progress signals every half of `ackWaitMs`. When that fails (the network drops the extension, the connection or the channel closes), the message is the other consumer’s now, and a handler that goes on would run it a second time beside it, its late writes landing over the newer ones. Fencing stops it: the driver aborts the lease of the message (`leaseLost` of the `WireMessage` it hands the base), and the base aborts the handler’s `signal` with the reason (`BrokerUnavailableError`, `op`: `keep-hidden`, `working`, `channel`, or `lease`), stops waiting for it like at its timeout, and fails the message back without another try and without a dead letter, both of which belong to the consumer that has it now; a lease lost before a try starts means no try at all. Each case is a warning in the log. Kafka, Pub/Sub and Service Bus keep the lease in their library (the partitions of a group member, an ack deadline extended past every try, a lock renewed for at least 30 minutes), so their drivers cannot tell a lost lease and leave `leaseLost` out. Fencing ends what the process controls: a write a handler already sent, or one that ignores its signal, still lands, so a handler passes `signal` on and stays idempotent.',
+    examples: [
+      {
+        id: 'brokers-lease',
+        title: 'A message whose lease was lost',
+        intro:
+          'A memory broker whose first delivery of a message loses its lease after 50 ms stands for a driver whose extension failed; the retries would allow three more tries.',
+        kind: 'run',
+        logs: false,
+        code: `import { BrokerHost, BrokerSetup, BrokerUnavailableError, brokers, type BrokerSettings, type WireConsumer, type WireConsumerOptions } from '@leyyo/broker';
+import { BrokerMemory, type BrokerMemoryOptions } from '@leyyo/broker/testing';
+import { testKit } from '@leyyo/test';
+
+class LeaseLosingBroker extends BrokerMemory {
+  private readonly delivered = new Set<string>();
+  constructor(name: string, settings: BrokerSettings<BrokerMemoryOptions, BrokerMemoryOptions>) {
+    super(name, settings);
+  }
+  protected override consume(options: WireConsumerOptions): Promise<WireConsumer> {
+    return super.consume({
+      ...options,
+      onMessage: (topic, wire) => {
+        const id = wire.messageId ?? '';
+        if (this.delivered.has(id)) return options.onMessage(topic, wire);
+        this.delivered.add(id);
+        const lease = new AbortController(); // what a failed SQS extension aborts
+        setTimeout(() => lease.abort(new BrokerUnavailableError({ broker: 'main', op: 'keep-hidden' })), 50);
+        return options.onMessage(topic, { ...wire, leaseLost: lease.signal });
+      },
+    });
+  }
+}
+
+const app = await testKit.app({
+  classes: [BrokerHost],
+  setup: () => void new BrokerSetup<LeaseLosingBroker, BrokerMemoryOptions>(undefined, (settings, n) => new LeaseLosingBroker(n, settings), undefined).configure({ retries: 3, retryDelayMs: 5 }).attach(),
+});
+const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
+const bus = brokers.get() as BrokerMemory;
+const seen: unknown[] = [];
+await bus.subscribe({
+  topics: 'rentals.rental-ended',
+  purpose: 'invoices',
+  handler: async (m) => {
+    if (seen.length === 0) {
+      // a slow invoice that listens to its signal
+      await new Promise((resolve, reject) =>
+        m.signal.addEventListener('abort', () => {
+          const reason = m.signal.reason as Error & { params: Record<string, unknown> };
+          seen.push({ key: m.key, stopped: reason.name, op: reason.params['op'] });
+          reject(reason);
+        }, { once: true }),
+      );
+    }
+    seen.push({ key: m.key, done: true });
+  },
+});
+await bus.publish('rentals.rental-ended', { key: 'r-1', data: {} });
+await until(() => seen.length === 1);
+// the broker gives r-1 again with the next delivery: here, the one of the next message
+await bus.publish('rentals.rental-ended', { key: 'r-2', data: {} });
+await until(() => seen.length === 3);
+out('what the handler saw', seen);
+out('dead letters', (bus.native.get('rentals.rental-ended.dlq') ?? []).length);
+await app.stop();`,
+      },
+    ],
+    nest: 'The visibility, ack wait or lock of each transport is extended by hand, if at all; the handler is not told when an extension fails and goes on beside the consumer that got the message.',
+  },
+  {
     id: 'versions',
     principles: ['fail-fast'],
     level: 'expert',
     label: 'Topic names, data versions and the headers the broker writes',
     summary:
-      'A topic never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header on the same topic, and a handler dispatches on it, supporting the old and the new while producers move. A received message without the header is version 1; one whose version is no positive integer is dropped with a warning. The mistakes are developer errors before anything is sent: a topic that is not `<domain>.<event-name>` in kebab-case, a publish to `.dlq` (only the broker writes there), a data version that is no positive integer, a header the broker writes itself (`correlation-id`, `data-version`, `content-type`, `baggage`).',
+      'A topic never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header on the same topic, and a handler dispatches on it, supporting the old and the new while producers move. A received message without the header is version 1; one whose version is no positive integer, or whose data is no JSON, goes to the dead letters at once, without a try (`BrokerDataVersionInvalidError` for the version), since trying again does not help and dropping it would lose it. The mistakes are developer errors before anything is sent: a topic that is not `<domain>.<event-name>` in kebab-case, a publish to `.dlq` (only the broker writes there), a data version that is no positive integer, a header the broker writes itself. Those are `RESERVED_HEADERS`: `correlation-id`, `data-version` and `content-type` on every message, `message-key` (`BROKER_KEY_HEADER`), where the drivers of a broker without a key of its own carry the key (RabbitMQ, NATS, SNS and SQS, Service Bus, the attributes of Pub/Sub), and `dlq-error`, `dlq-attempts`, `dlq-topic`, which a dead letter carries on `<topic>.dlq` (`BROKER_DLQ_SUFFIX`). A `baggage` header of the caller is not refused: its entries are kept, and the context fields marked `propagate` follow them.',
     examples: [
       {
         id: 'brokers-versions',
@@ -420,7 +495,7 @@ BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
     level: 'expert',
     label: 'The drivers',
     summary:
-      'Kafka (and Redpanda) through the official Confluent client, RabbitMQ through rabbitmq-client, NATS JetStream through nats.js, AWS SNS and SQS, Google Cloud Pub/Sub, Azure Service Bus. Every driver takes the same options under its prefix (`retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`, `callTimeoutMs`, `maxTopics`, `isBaggageTrusted`), a broker named other than `main` reads `BROKER_{DRIVER}_{NAME}_*`, and `.native(...)` takes the library’s own options (TLS, SASL). The cloud drivers take their credentials from `@leyyo/cloud-aws`, `-gcp` and `-azure`, under their own prefix, and the platform’s own identity without them. `isBaggageTrusted` lets a listener take the context fields marked `propagate` from the W3C `baggage` header, only on a broker where every publisher is a service of the platform.',
+      'Kafka (and Redpanda) through the official Confluent client, RabbitMQ through rabbitmq-client, NATS JetStream through nats.js, AWS SNS and SQS, Google Cloud Pub/Sub, Azure Service Bus. Every driver takes the same options under its prefix (`retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`, `callTimeoutMs`, `maxTopics`, `isBaggageTrusted`), a broker named other than `main` reads `BROKER_{DRIVER}_{NAME}_*`, and `.native(...)` takes the library’s own options (TLS, SASL). The cloud drivers take their credentials from `@leyyo/cloud-aws`, `-gcp` and `-azure`, under their own prefix, and the platform’s own identity without them. `isBaggageTrusted` lets a listener take the context fields marked `propagate` from the W3C `baggage` header, only on a broker where every publisher is a service of the platform. Each driver has a setup class of its own (`BrokerKafkaSetup`, `BrokerRabbitmqSetup`, `BrokerNatsSetup`, `BrokerAwsSetup`, `BrokerGcpSetup`, `BrokerAzureSetup`), whose `.native(...)` takes the library’s options, and the values of the config win over them: the `brokers`, `clientId` and `ssl` of Kafka, the `url` of RabbitMQ, the servers and credentials of NATS, the `region` and `endpoint` of SNS and SQS (one options object for each client), the `projectId` and the emulator of Pub/Sub; Service Bus takes the options of its message client (retries, the WebSocket transport). Kafka and NATS add what only they know about a received message to its context, beside `messaging`: `kafkaCall.partition` and `kafkaCall.offset` (the offset as text, since it is a 64-bit number), `natsCall.stream` and `natsCall.sequence`, for a log line or an idempotency key.',
     examples: [
       {
         id: 'brokers-drivers',
@@ -431,14 +506,22 @@ BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
 import { BROKER_RABBITMQ_CONFIG, BrokerRabbitmq } from '@leyyo/broker-rabbitmq';
 import { BROKER_AWS_CONFIG, BrokerAws } from '@leyyo/broker-aws';
 import { BROKER_GCP_CONFIG, BrokerGcp } from '@leyyo/broker-gcp';
+import { BROKER_NATS_CONFIG, BrokerNats } from '@leyyo/broker-nats';
+import { BROKER_AZURE_CONFIG, BrokerAzure } from '@leyyo/broker-azure';
 
 BrokerKafka.configure(BROKER_KAFKA_CONFIG).native({ sasl }).attach(); // BROKER_KAFKA_BROKERS, _RETRIES, ...
 BrokerRabbitmq.named('jobs').configure(BROKER_RABBITMQ_CONFIG).attach(); // BROKER_RABBITMQ_JOBS_URL
+BrokerNats.named('fleet').configure(BROKER_NATS_CONFIG).attach(); // JetStream; BROKER_NATS_FLEET_SERVERS, _ACK_WAIT_MS
 BrokerAws.named('events').configure(BROKER_AWS_CONFIG).attach(); // SNS and SQS; BROKER_AWS_EVENTS_REGION, the pod's role
 BrokerGcp.named('analytics').configure(BROKER_GCP_CONFIG).attach(); // Pub/Sub; ADC or BROKER_GCP_ANALYTICS_CREDENTIALS_JSON
+BrokerAzure.named('billing').configure(BROKER_AZURE_CONFIG).attach(); // Service Bus; BROKER_AZURE_BILLING_NAMESPACE and Entra ID, or _CONNECTION_STRING
 
 @Producer({ broker: 'events' }) // a producer of another broker than main
-class FleetProducer { /* ... */ }`,
+class FleetProducer { /* ... */ }
+
+// in a listener of the Kafka broker: where the message came from
+import { kafkaCall } from '@leyyo/broker-kafka';
+log.info('invoice built', { partition: kafkaCall.partition, offset: kafkaCall.offset });`,
       },
     ],
     nest: 'One transport per broker, its options written by hand; the cloud brokers through custom transports.',
@@ -448,7 +531,7 @@ class FleetProducer { /* ... */ }`,
     level: 'expert',
     label: 'Hooks and requests over a broker',
     summary:
-      '`brokerHookTransport(broker)` is the broker transport of every Leyyo hook: the events of the data sources, the hub and the schedulers travel on topics of their own, `leyyo.{channel}`, keyed so the events of one source keep their order. `consume(channel, handler, { mode })` reads them in a shared group (one pod takes each: a trigger) or a broadcast one (every pod: a pause, a cache clear). `request` sends a question with a `request-id` and waits for the answer on `leyyo.{channel}.reply`, which `brokerHookReplier(broker).answer(channel, handler)` gives on the other side; an error comes back as its own class. The `leyyo.` topics are Leyyo’s own: `publish` and `subscribe` refuse them, and only the platform’s services may read and write them.',
+      '`brokerHookTransport(broker)` is the broker transport of every Leyyo hook: the events of the data sources, the hub and the schedulers travel on topics of their own, `leyyo.{channel}`, keyed so the events of one source keep their order. `consume(channel, handler, { mode })` reads them in a shared group (one pod takes each: a trigger) or a broadcast one (every pod: a pause, a cache clear). `request` sends a question with a new `request-id` header (`HOOK_REQUEST_ID_HEADER`) and a `reply-to` header (`HOOK_REPLY_TO_HEADER`) that names its answer’s topic, and waits for the answer on `leyyo.{channel}.reply`, matched by that id, which `brokerHookReplier(broker).answer(channel, handler)` gives on the other side; an error comes back as its own class. The `leyyo.` topics are Leyyo’s own: `publish` and `subscribe` refuse them, and only the platform’s services may read and write them.',
     examples: [
       {
         id: 'brokers-hooks',
@@ -485,7 +568,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Health, metrics, endpoints and pausing readers',
     summary:
-      '`BrokerHost` gives every broker a non-critical health check, `broker-<name>`, which asks the server one cheap question (the topics of Kafka, a PING of NATS, one page of SNS topics) within `callTimeoutMs`. `brokerMetrics` counts `broker_messages_published_total`, `broker_messages_consumed_total` (`result`: `ok`, `retried`, `dead-letter`, `dropped`) and `broker_message_duration_seconds`, retries included. A broker reports its endpoints through the hooks: the consumers it declares at `subscribe`, the producers it observes at their first publish, the Kafka partitions a pod holds. With `MESSAGING_COMMANDS=broker` its readers take the pause and the resume of the hub (`broker.pause-reader`), by service, pod, topic or group, so an operator stops a consumer in every pod while a downstream system is repaired, without a deploy.',
+      '`BrokerHost` gives every broker a non-critical health check, `broker-<name>`, which asks the server one cheap question (the topics of Kafka, a PING of NATS, one page of SNS topics) within `callTimeoutMs`. `brokerMetrics` counts `broker_messages_published_total`, `broker_messages_consumed_total` (`result`, a `ConsumeResult`: `ok` at the first try, `retried` after retries, `dead-letter`, `dropped` for a dead letter whose handler failed every try, read from a `.dlq` topic, which has no dead letters of its own and is logged as an error; `ConsumeResultItems` lists them for a dashboard) and `broker_message_duration_seconds`, retries included. A broker reports its endpoints through the hooks: the consumers it declares at `subscribe`, the producers it observes at their first publish, the Kafka partitions a pod holds. With `MESSAGING_COMMANDS=broker` its readers take the pause and the resume of the hub (`broker.pause-reader`), by service, pod, topic or group, so an operator stops a consumer in every pod while a downstream system is repaired, without a deploy.',
     examples: [
       {
         id: 'brokers-operations',
@@ -578,7 +661,10 @@ export const BROKERS_OPTIONS: readonly { option: string; does: string }[] = [
 
 /** What a broker does. */
 export const BROKERS_MEMBERS: readonly { member: string; does: string }[] = [
-  { member: 'brokers.get(name?)', does: 'the broker of the name (`main` without one)' },
+  {
+    member: 'brokers.get(name?)',
+    does: 'the broker of the name (`BROKER_DEFAULT_NAME`, `main`, without one)',
+  },
   {
     member: 'publish(topic, { key, data, dataVersion, headers })',
     does: 'sends a message; `publishMany` several',

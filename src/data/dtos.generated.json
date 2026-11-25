@@ -34,6 +34,10 @@
         "code": "[\n  \"$.name\"\n]"
       },
       {
+        "label": "a replace sends every field",
+        "code": "[\n  \"$.name\",\n  \"$.role\"\n]"
+      },
+      {
         "label": "a sign-up cannot choose its role",
         "code": "[\n  \"name\",\n  \"email\"\n]"
       },
@@ -54,12 +58,20 @@
       {
         "label": "@AllowExtraProperties: kept",
         "code": "{\n  \"stars\": 5,\n  \"isVerified\": true\n}"
+      },
+      {
+        "label": "what each DTO says",
+        "code": "{\n  \"modes\": [\n    \"strip\",\n    \"allow\",\n    \"reject\"\n  ],\n  \"ReviewDto\": \"nothing: the application decides\",\n  \"StrictReviewDto\": \"reject\",\n  \"ForwardedReviewDto\": \"allow\"\n}"
       }
     ],
     "dtos-reflection": [
       {
         "label": "what fieldsOf says",
         "code": "[\n  {\n    \"name\": \"id\",\n    \"type\": \"leyyo.core.PlainText | undefined\",\n    \"exclude\": false,\n    \"serverSet\": true\n  },\n  {\n    \"name\": \"name\",\n    \"type\": \"leyyo.core.PlainText\",\n    \"exclude\": false,\n    \"serverSet\": false\n  },\n  {\n    \"name\": \"rentals\",\n    \"type\": \"leyyo.core.Integer\",\n    \"exclude\": false,\n    \"serverSet\": false\n  },\n  {\n    \"name\": \"passwordHash\",\n    \"type\": \"leyyo.core.PlainText\",\n    \"exclude\": true,\n    \"serverSet\": false\n  }\n]"
+      },
+      {
+        "label": "genericsOf(RiderPage)",
+        "code": "{\n  \"params\": [\n    \"T\"\n  ],\n  \"bound\": {\n    \"M\": \"leyyo.core.PlainText\"\n  },\n  \"isShape\": false\n}"
       },
       {
         "label": "the export",

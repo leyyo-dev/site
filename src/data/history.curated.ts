@@ -5,8 +5,9 @@
  * and literals of `@leyyo/history-types`. The examples run the service in memory as its own tests
  * do: the test kit of `@leyyo/test`, SQLite in memory with the service's migrations and the memory
  * broker of `@leyyo/broker/testing`; the events are published as the outbox relay of entity-mono
- * publishes them. The service is an application, not a published package: the examples load its
- * build (`@leyyo/history-service/dist/index.js`). Each runs in a process of its own
+ * publishes them, in the context of a request when a correlation id is given (the broker writes it
+ * into the `correlation-id` header). The service is an application, not a published package: the
+ * examples import its build by its name (`@leyyo/history-service`). Each runs in a process of its own
  * (`node commands/examples.cjs history`, `isolate`); their outputs go into
  * `history.generated.json` without the ids of the entries.
  *
@@ -17,31 +18,32 @@ import type { PiiSink } from './pii.curated.ts';
 
 /** The imports of the service in memory. */
 const APP_IMPORTS = `import { fileURLToPath } from 'node:url';
-import { packageAssets } from '@leyyo/core';
+import { asl, packageAssets } from '@leyyo/core';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { entityNames } from '@leyyo/entity';
-import { HistoryStore } from '@leyyo/history-service/dist/index.js';
+import { HistoryStore } from '@leyyo/history-service';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';`;
 
 /** The service in memory, as its tests start it, and a publish as the outbox relay does it. */
 const APP = `// The service with SQLite and the memory broker in place of PostgreSQL and Kafka (its tests do the same)
-const service = new URL('./assets', import.meta.resolve('@leyyo/history-service/dist/index.js'));
+const service = new URL('./assets', import.meta.resolve('@leyyo/history-service'));
 const app = await testKit.app({
   config: { HISTORY_ENTITIES: 'velo.catalog.Bike;velo.orders.Order', SQL_MIGRATE_ON_START: 'true' },
   http: { contextPath: 'history-service' },
   setup: () => {
-    packageAssets.useAppDir(fileURLToPath(service)); // its migrations: V001__histories.sql
+    packageAssets.useAppDir(fileURLToPath(service)); // its migrations: V001__histories.sql, V002__histories_correlation.sql
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     BrokerMemory.create().configure({}).attach();
   },
 });
 void HistoryStore; // the import loads the service's classes: its setup, consumer, store and controller
-/** What the outbox relay of entity-mono does for every write of a record. */
-const publish = async (event: string, data: Record<string, unknown>): Promise<void> => {
+/** What the outbox relay of entity-mono does for every write of a record; in the context of the request \`correlationId\` when given. */
+const publish = async (event: string, data: Record<string, unknown>, correlationId?: string): Promise<void> => {
   const broker = brokers.get() as BrokerMemory;
-  await broker.publish(entityNames.eventTopic(String(data['entity']), event), { key: \`\${String(data['entity'])}:\${String(data['id'])}\`, data });
+  const produce = () => broker.publish(entityNames.eventTopic(String(data['entity']), event), { key: \`\${String(data['entity'])}:\${String(data['id'])}\`, data });
+  await (correlationId === undefined ? produce() : asl.run('http', produce, { correlationId })); // the broker writes it into the correlation-id header
   await broker.drain();
 };
 const at = (minute: number): string => new Date(Date.UTC(2026, 10, 20, 9, minute)).toISOString();`;
@@ -49,9 +51,9 @@ const at = (minute: number): string => new Date(Date.UTC(2026, 10, 20, 9, minute
 /** The five events of one bike, written by a branch manager and removed by the trash purge. */
 const LIFECYCLE = `const BIKE = 'velo.catalog.Bike';
 const by = ['velo-backoffice', 'defne-yildirim'];
-await publish('record-created', { entity: BIKE, id: 'bike-1', revision: 1, at: at(1), by, isSystem: false, values: { status: { after: 'in-stock' } } });
-await publish('record-updated', { entity: BIKE, id: 'bike-1', revision: 2, at: at(2), by, isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } } });
-await publish('record-trashed', { entity: BIKE, id: 'bike-1', revision: 3, at: at(3), by, trashId: 'trash-1' });
+await publish('record-created', { entity: BIKE, id: 'bike-1', revision: 1, at: at(1), by, isSystem: false, values: { status: { after: 'in-stock' } } }, 'req-stock-in');
+await publish('record-updated', { entity: BIKE, id: 'bike-1', revision: 2, at: at(2), by, isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } } }, 'req-checkout-77');
+await publish('record-trashed', { entity: BIKE, id: 'bike-1', revision: 3, at: at(3), by, trashId: 'trash-1' }, 'req-checkout-77');
 await publish('record-recovered', { entity: BIKE, id: 'bike-1', revision: 4, at: at(4), by, trashId: 'trash-1' });
 await publish('record-removed', { entity: BIKE, id: 'bike-1', revision: 5, at: at(5), by: [null], isSystem: true });`;
 
@@ -62,7 +64,7 @@ export const HISTORY_SECTIONS: readonly PiiSink[] = [
     principles: ['separation-of-concerns', 'single-source'],
     label: 'The history of a record',
     summary:
-      "Every write of a record of `@leyyo/entity` leaves a lifecycle event in the outbox, in the transaction of the write, and the relay publishes it on a topic of its entity: `{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-recovered`, `.record-removed`. The history service subscribes to the five topics of every entity of `HISTORY_ENTITIES` and keeps each event as an entry, append-only: nothing is ever updated or deleted. `GET /histories/{entity}/{recordId}` answers the history of one record, the newest first (by `at`, then `revision`), as `{ items, pagination }`. An entry (`HistoryEntry`) tells what happened (`event`), the record's `revision` after the write, when (`at`, ISO 8601 in UTC, the time of the write, not of the arrival), who (`by`: `[client, user, actor]`, `[null]` when nothing was known), whether the repository wrote it on its own (`isSystem`: a job, a cascade, the trash purge), the isolation values, the trash id, the changed stored fields of an update (`fields`) and the `@InHistory` fields with their values `before` and `after`. Only the fields marked `@InHistory` carry values; the others show up by name in `fields`. Every write is there, also those of jobs and cascades, since the event is written with the record and not by the code around it.",
+      "Every write of a record of `@leyyo/entity` leaves a lifecycle event in the outbox, in the transaction of the write, and the relay publishes it on a topic of its entity: `{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-recovered`, `.record-removed`. The history service subscribes to the five topics of every entity of `HISTORY_ENTITIES` and keeps each event as an entry, append-only: nothing is ever updated or deleted. `GET /histories/{entity}/{recordId}` answers the history of one record, the newest first (by `at`, then `revision`), as `{ items, pagination }`. An entry (`HistoryEntry`) tells what happened (`event`), the record's `revision` after the write, when (`at`, ISO 8601 in UTC, the time of the write, not of the arrival), who (`by`: `[client, user, actor]`, `[null]` when nothing was known), whether the repository wrote it on its own (`isSystem`: a job, a cascade, the trash purge), the isolation values, the trash id, the changed stored fields of an update (`fields`), the `@InHistory` fields with their values `before` and `after`, and `correlationId`: the correlation id of the request that wrote the record (from the `correlation-id` header of the event; missing when it had none), so an entry leads to the logs and traces of that request. Only the fields marked `@InHistory` carry values; the others show up by name in `fields`. Every write is there, also those of jobs and cascades, since the event is written with the record and not by the code around it.",
     examples: [
       {
         id: 'history-record',
@@ -82,7 +84,7 @@ const { items, pagination } = reply.body as { items: Record<string, unknown>[]; 
 out('the history', { status: reply.status, events: items.map((i) => \`\${String(i['revision'])} \${String(i['event'])}\`), pagination });
 const { id, ...sold } = items.find((i) => i['event'] === 'record-updated') ?? {};
 out('the sale', { ...sold, id: typeof id });
-out('the removal', { by: items[0]?.['by'], isSystem: items[0]?.['isSystem'] });`,
+out('the removal', { by: items[0]?.['by'], isSystem: items[0]?.['isSystem'], correlationId: items[0]?.['correlationId'] ?? '(none: the purge ran without a request)' });`,
       },
     ],
     nest: 'An audit table written by hand from every service method that changes a record (and forgets some), or a TypeORM subscriber that sees only what goes through TypeORM, in each service’s own database and shape.',
@@ -147,7 +149,7 @@ export class BikeAudit {
     principles: ['secure-by-default'],
     label: 'Finding entries: the filter',
     summary:
-      "`POST /histories/filter?limit=&offset=` takes a `FilterRequest` in its body: conditions joined with AND on `entity`, `recordId` and `byUser` (texts: `eq`, `in`, `starts`, `ends`, `contains`, the ranges, each with its `not-`, and `null` / `not-null` on `byUser`), `event` (`eq`, `not-eq`, `in`, `not-in` with values of `HistoryEvent`), `at` (ISO 8601 times: `eq`, `not-eq`, `gt`, `gte`, `lt`, `lte`, `between`, `not-between`) and `isSystem` (`true`, `false`, `eq`, `not-eq`); `query` looks in the entity, the record id, the event and the user, case-insensitive; `orderBy` takes `at` and `revision` (the newest first without it). Every name and operator is checked against an allow list by the field's type, and every value becomes a parameter of the statement, never text of it: any other name, operator, value or direction is a 400 `BadRequestError` whose params name the part that was refused (`where.0.op`) and its value. The answer is the same list as the record's history, with the total of all matching entries.",
+      "`POST /histories/filter?limit=&offset=` takes a `FilterRequest` in its body: conditions joined with AND on `entity`, `recordId` and `byUser` (texts: `eq`, `in`, `starts`, `ends`, `contains`, the ranges, each with its `not-`, and `null` / `not-null` on `byUser`), `event` (`eq`, `not-eq`, `in`, `not-in` with values of `HistoryEvent`), `at` (ISO 8601 times: `eq`, `not-eq`, `gt`, `gte`, `lt`, `lte`, `between`, `not-between`), `isSystem` (`true`, `false`, `eq`, `not-eq`) and `correlationId` (`eq` and `in` only, on its own index: every entry that one request wrote); `query` looks in the entity, the record id, the event and the user, case-insensitive; `orderBy` takes `at` and `revision` (the newest first without it). Every name and operator is checked against an allow list by the field's type, and every value becomes a parameter of the statement, never text of it: any other name, operator, value or direction is a 400 `BadRequestError`. On the wire its message is only the text of the class (`Bad Request`, localized): `@leyyo/core` never sends the handler's own message to the caller. What was refused is in the params: `field`, the path (`where.0.name`, `where.0.op`, `where.0.values`, `orderBy.0.direction`, ...), and the refused `value` (for values that do not fit, the `op` they came with). The specific message (`where.0.op is not an operator of event; it takes eq, not-eq, in, not-in`) is only in the service's `debug` log (`handler refused the call`). The answer is the same list as the record's history, with the total of all matching entries.",
     examples: [
       {
         id: 'history-filter',
@@ -178,9 +180,10 @@ out('the trash, oldest first', events(await filter({
 })));
 out('written by the system', events(await filter({ where: [{ name: 'isSystem', op: 'true' }] })));
 out('searched for "yildirim"', events(await filter({ query: 'YILDIRIM' })));
-for (const where of [[{ name: 'correlationId', op: 'eq', values: ['c-1'] }], [{ name: 'event', op: 'gt', values: ['record-created'] }], [{ name: 'at', op: 'gte', values: ['yesterday'] }]]) {
+out('what the checkout request did', events(await filter({ where: [{ name: 'correlationId', op: 'eq', values: ['req-checkout-77'] }] })));
+for (const where of [[{ name: 'byClient', op: 'eq', values: ['velo-backoffice'] }], [{ name: 'correlationId', op: 'starts', values: ['req-'] }], [{ name: 'event', op: 'gt', values: ['record-created'] }], [{ name: 'at', op: 'gte', values: ['yesterday'] }]]) {
   const refused = await filter({ where });
-  out(\`refused: \${where[0]?.name} \${where[0]?.op}\`, { status: refused.status, name: refused.body['name'], params: refused.body['params'] });
+  out(\`refused: \${where[0]?.name} \${where[0]?.op}\`, { status: refused.status, name: refused.body['name'], message: refused.body['message'], params: refused.body['params'] });
 }`,
       },
     ],
@@ -191,7 +194,7 @@ for (const where of [[{ name: 'correlationId', op: 'eq', values: ['c-1'] }], [{ 
     level: 'expert',
     label: 'At least once, in any order',
     summary:
-      'The relay and the broker deliver at least once, so the same event may come twice: an entry is unique by `(entity, record_id, revision, event)` and a second copy is dropped (`INSERT ... ON CONFLICT DO NOTHING`), logged at debug. Events of one record keep their order on the broker (their key is the record’s URN, `{entity}:{id}`), but the history never depends on it: entries are read by `at` and `revision`, so an event that comes late takes its place. Data that is not a record event (another shape, a topic of another kind) is skipped and the consumer goes on with the next message. An event without a time takes the time it is kept. The correlation id of the message (its `correlation-id` header) is kept with the entry, so a row can be tied to the request that made it.',
+      'The relay and the broker deliver at least once, so the same event may come twice: an entry is unique by `(entity, record_id, revision, event)` and a second copy is dropped (`INSERT ... ON CONFLICT DO NOTHING`), logged at debug. Events of one record keep their order on the broker (their key is the record’s URN, `{entity}:{id}`), but the history never depends on it: entries are read by `at` and `revision`, so an event that comes late takes its place. Data that is not a record event (another shape, a topic of another kind) is skipped, with a `warn` line of `leyyo.entity.EntityEventCheck` for another shape, and the consumer goes on with the next message. An event without a time takes the time it is kept. The correlation id of the message (its `correlation-id` header, which the broker writes from the context of the request that wrote the record) is kept with the entry, answered as `correlationId` and found by the filter (`eq`, `in`), so a row can be tied to the request that made it; an event without the header has none.',
     examples: [
       {
         id: 'history-delivery',
@@ -263,7 +266,7 @@ out('the entry', { by: entry?.['by'], isolation: entry?.['isolation'], values: e
     principles: ['12f-3', '12f-4'],
     label: 'Running the service',
     summary:
-      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql` for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes have no permissions yet: run it behind the gateway, never open to the internet.",
+      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql`, the table, and `V002__histories_correlation.sql`, the index on the correlation id; for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes have no permissions yet: run it behind the gateway, never open to the internet.",
     examples: [
       {
         id: 'history-env',
@@ -307,11 +310,12 @@ PRJ_CONTEXT_PATH=history-service`,
   CONSTRAINT uq_histories_event UNIQUE (entity, record_id, revision, event)
 );
 CREATE INDEX ix_histories_record_at ON histories (entity, record_id, at);
-CREATE INDEX ix_histories_at ON histories (at);`,
-        source:
-          'history-mono/workspaces/service/src/assets/migrations/postgres/main/V001__histories.sql',
+CREATE INDEX ix_histories_at ON histories (at);
+-- V002__histories_correlation.sql
+CREATE INDEX ix_histories_correlation ON histories (correlation_id);`,
+        source: 'history-mono/workspaces/service/src/assets/migrations/postgres/main/',
         result:
-          'The unique constraint drops a second copy of an event; the indexes serve the history of a record and a filter by time.',
+          'The unique constraint drops a second copy of an event; the indexes serve the history of a record, a filter by time and a filter by the correlation id (`eq`, `in`).',
       },
     ],
     nest: 'Each service carries its audit table, its migrations and its writes; nothing is shared.',
@@ -322,7 +326,7 @@ CREATE INDEX ix_histories_at ON histories (at);`,
     principles: ['single-source'],
     label: 'The shapes for front ends',
     summary:
-      "`@leyyo/history-types` (`x-js-component`) holds the shapes of the API for Node.js and front ends alike, with no runtime dependency: `HistoryEntry`, `HistoryValue` (`before`, `after`, `isProtected`), `HistoryList` (`ListResponse<HistoryEntry>` of `@leyyo/entity-types`) and the literal `HistoryEvent` with its list `HistoryEventItems`. An Angular application takes them from here instead of writing them again. `by` is the `SysUser` of `@leyyo/entity-types`. The texts of the events (`leyyo.history.HistoryEvent` in its `assets/i18n/en.json`) ship with the package; `@leyyo/history-contracts` registers the literal under that FQN, since the types package has no `@leyyo/core`. The DTO classes `HistoryEntryDto` and `HistoryValueDto` of the contracts implement these interfaces, so the server's output whitelist and the front end's type are one shape.",
+      "`@leyyo/history-types` (`x-js-component`) holds the shapes of the API for Node.js and front ends alike, with no runtime dependency: `HistoryEntry` (with its optional `correlationId`), `HistoryValue` (`before`, `after`, `isProtected`), `HistoryList` (`ListResponse<HistoryEntry>` of `@leyyo/entity-types`) and the literal `HistoryEvent` with its list `HistoryEventItems`. An Angular application takes them from here instead of writing them again. `by` is the `SysUser` of `@leyyo/entity-types`. The texts of the events (`leyyo.history.HistoryEvent` in its `assets/i18n/en.json`) ship with the package; `@leyyo/history-contracts` registers the literal under that FQN, since the types package has no `@leyyo/core`. The DTO classes `HistoryEntryDto` and `HistoryValueDto` of the contracts implement these interfaces, so the server's output whitelist and the front end's type are one shape.",
     examples: [
       {
         id: 'history-types',
@@ -341,7 +345,7 @@ const texts: Record<string, string> = {
   'record-removed': 'Deleted for good',
 }; // leyyo.history.HistoryEvent in assets/i18n/en.json of @leyyo/history-types
 out('HistoryEventItems', HistoryEventItems.map((e) => \`\${e}: \${texts[e] ?? '?'}\`));
-const entry: HistoryEntry = { id: 'h-1', entity: 'velo.catalog.Bike', recordId: 'bike-1', event: 'record-updated', revision: 2, at: '2026-11-20T09:02:00.000Z', by: ['velo-backoffice', 'defne-yildirim'], isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } } };
+const entry: HistoryEntry = { id: 'h-1', entity: 'velo.catalog.Bike', recordId: 'bike-1', event: 'record-updated', revision: 2, at: '2026-11-20T09:02:00.000Z', by: ['velo-backoffice', 'defne-yildirim'], isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } }, correlationId: 'req-checkout-77' };
 out('an entry', entry);
 out('the contract', Object.getOwnPropertyNames(HistoryApi.prototype).filter((n) => n !== 'constructor'));`,
       },

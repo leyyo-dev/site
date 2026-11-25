@@ -1960,6 +1960,18 @@
       ]
     },
     {
+      "name": "QueryTooLongError",
+      "fqn": "leyyo.graphql.QueryTooLongError",
+      "package": "@leyyo/graphql",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The operation has more than {{maxTokens}} tokens",
+      "params": [
+        "maxTokens"
+      ]
+    },
+    {
       "name": "UnknownEnumNameError",
       "fqn": "leyyo.graphql.UnknownEnumNameError",
       "package": "@leyyo/graphql",
@@ -2007,6 +2019,19 @@
         "path",
         "target",
         "timeoutMs"
+      ]
+    },
+    {
+      "name": "IntegerInvalidError",
+      "fqn": "leyyo.grpc.IntegerInvalidError",
+      "package": "@leyyo/grpc",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The field {{field}} of {{message}} is not a valid integer",
+      "params": [
+        "field",
+        "message"
       ]
     },
     {

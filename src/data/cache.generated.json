@@ -36,6 +36,16 @@
         "code": "[\n  \"b-17\",\n  \"b-99\",\n  \"b-99\"\n]"
       }
     ],
+    "cache-codec": [
+      {
+        "label": "kept as",
+        "code": "\"{\\\"id\\\":\\\"b-17\\\",\\\"since\\\":{\\\"$leyyo:date\\\":\\\"2026-03-01T00:00:00.000Z\\\"},\\\"odometerM\\\":{\\\"$leyyo:bigint\\\":\\\"9007199254740993\\\"}}\""
+      },
+      {
+        "label": "read back",
+        "code": "{\n  \"since\": true,\n  \"odometerM\": \"bigint\",\n  \"isExact\": true\n}"
+      }
+    ],
     "cache-cacheable": [
       {
         "label": "izmir, twice",

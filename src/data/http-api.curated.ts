@@ -18,7 +18,7 @@ export const HTTP_API_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Lists: paging, search, filters and sorting',
     summary:
-      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked.',
+      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked.',
     examples: [
       {
         id: 'http-api-lists',
@@ -99,16 +99,17 @@ await app.stop();`,
     level: 'expert',
     label: 'Versions, by media type',
     summary:
-      'A route that changes in a way old clients can not take gets a new version beside the old one: the same method and path, another method with `@Version(2)`. The version travels in the media types, never in the path: `Accept: application/json; version=2` for the answer, `Content-Type` for the body. No version is version 1, so clients written before stay as they are; a version the route does not have is a 406. The answer names its version in its `Content-Type`, except version 1, so old answers stay byte for byte, and says `Vary: Accept`, so a cache keeps one answer per version.',
+      'A route that changes in a way old clients can not take gets a new version beside the old one: the same method and path, another method with `@Version(2)`. The version travels in the media types, never in the path: `Accept: application/json; version=2` for the answer, `Content-Type` for the body. No version is version 1, so clients written before stay as they are. The versions of one method and path share one route of the provider, and `mediaVersion.pick` of `@leyyo/common-http` chooses the method: the body’s version wins when `Content-Type` names one (the route must have it, else 415 `UnsupportedVersionError`, and an `Accept` that names versions must take it, else 406); without one it is the best version of `Accept` the route has (by `q`, then as written; `q=0` refuses a version), else 406 `UnacceptableVersionError`. Both answer like any error of the route, through its filters and in the caller’s language. Only the media types the server writes carry a version of ours (`application/json`, `+json`, NDJSON, `text/event-stream`): the `version` of Prometheus’ `text/plain; version=0.0.4` is that format’s own. The answer names its version in its `Content-Type` (`mediaVersion.of(type, 2)`), except version 1, so old answers stay byte for byte, and says `Vary: Accept`, so a cache keeps one answer per version. Versions may name their path parameters otherwise (`/:id`, `/:bikeId`): they are matched by position.',
     examples: [
       {
         id: 'http-api-versions',
         title: 'A bike, before and after its price became an object',
-        intro: 'Three clients ask for the same path.',
+        intro:
+          'Three clients ask for the same path; then `mediaVersion` answers the cases a body adds, as the server asks it.',
         kind: 'run',
         logs: false,
         code: `import { Field, Output } from '@leyyo/core';
-import { Get, Version } from '@leyyo/common-http';
+import { Get, mediaVersion, Version } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -156,6 +157,23 @@ for (const accept of [undefined, 'application/json; version=2', 'application/jso
   };
 }
 out('three clients', result);
+
+// The choice itself, as the server makes it for a route with versions 1 and 2.
+const choose = (accept?: string, contentType?: string) => {
+  try {
+    return mediaVersion.pick({ method: 'PUT', path: '/bikes/:bikeId', versions: [1, 2], accept, contentType });
+  } catch (e) {
+    return (e as Error).constructor.name;
+  }
+};
+out('mediaVersion.pick', {
+  'Accept: version=2;q=0.5, version=1': choose('application/json; version=2;q=0.5, application/json'),
+  'body version 2, Accept names none': choose(undefined, 'application/json; version=2'),
+  'body version 3': choose(undefined, 'application/json; version=3'),
+  'body version 2, Accept version 1 only': choose('application/json; version=1', 'application/json; version=2'),
+  'Prometheus text, version 0.0.4': choose('text/plain; version=0.0.4'),
+});
+out('mediaVersion.of', [mediaVersion.of('application/json; charset=utf-8', 1), mediaVersion.of('application/json; charset=utf-8', 2)]);
 await app.stop();`,
       },
     ],
@@ -166,7 +184,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Uploaded files',
     summary:
-      'A field marked `@Upload` takes a file of a multipart request, checked before the handler runs: too large is 413, a media type it does not take is 422. The handler gets it in the shape of the web’s `File` (name, type, size, the bytes or a stream), the same shape the typed client sends.',
+      'A field marked `@Upload` takes a file of a multipart request, checked before the handler runs: too large is 413, a media type it does not take is 422. The handler gets it in the shape of the web’s `File` (name, type, size, the bytes or a stream), the same shape the typed client sends. A browser’s `File` and Node’s global `File` already have that shape; `isHttpFile(value)` of `@leyyo/common-http` tells whether a value has it (a name, a type, a size, `arrayBuffer()` and `stream()`), which is what the type `leyyo.http.HttpFile` checks. A file never goes into a log, only what describes it.',
     examples: [
       {
         id: 'http-api-files',
@@ -217,6 +235,148 @@ await app.stop();`,
       },
     ],
     nest: "`@UseInterceptors(FileInterceptor('photo'))` with `@UploadedFile(new ParseFilePipe({ validators: [...] }))`, on Express with multer.",
+  },
+  {
+    id: 'answer-control',
+    level: 'beginner',
+    label: 'Status, headers, cookies and text from a handler',
+    summary:
+      "A handler returns its output, and most routes need nothing more. When it must say more about the answer, it asks the handler context for `HTTP_RESPONSE` (`ctx.find(HTTP_RESPONSE)`, `undefined` on a call that did not come over HTTP): `setStatus` for a successful answer (errors keep their own), `setHeader`, `setCookie(name, value, { httpOnly, secure, sameSite, maxAge })` (one `Set-Cookie` header per cookie; the same name again replaces it, `maxAge: 0` deletes it in the browser) and `setContentType`, which answers text instead of JSON: the handler returns a string (`@Output('string')`) and it is sent as it is, while errors stay JSON. `httpRedirect.to(ctx, location, { status })` and `httpDownload.attach(ctx, { fileName, contentType, isInline })` do inside a handler what `@Redirect` and `@Download` do on a route, for a handler that decides it per call. The request is `ctx.get(HTTP_REQUEST)`, for middleware that reads a header; neither the request nor the answer is in the call context (`asl`).",
+    examples: [
+      {
+        id: 'http-api-answer-control',
+        title: 'Metrics as text, a session cookie, and a manual that is a link or a file',
+        intro: 'One controller; each call shows only what the handler changed.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
+import { Get, Path, Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HTTP_RESPONSE, httpDownload, httpRedirect, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+@Controller({ path: '/shop' })
+@Public() // open on purpose; a route without security is closed in production
+class ShopController {
+  @Get('/metrics')
+  @NoInput()
+  @Output('string')
+  metrics(_input: undefined, ctx: HandlerContext): string {
+    ctx.find(HTTP_RESPONSE)?.setContentType('text/plain; version=0.0.4; charset=utf-8');
+    return 'rentals_open 4\\n';
+  }
+  @Post('/sessions')
+  @NoInput()
+  @Output('undefined')
+  login(_input: undefined, ctx: HandlerContext): void {
+    const answer = ctx.find(HTTP_RESPONSE);
+    answer?.setStatus(201);
+    answer?.setHeader('Cache-Control', 'no-store');
+    answer?.setCookie('session', 's-7f3a', { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 3600 });
+  }
+  @Get('/bikes/:bikeId/manual')
+  @Input(BikeIdDto)
+  @Output('string')
+  manual(input: BikeIdDto, ctx: HandlerContext): string {
+    if (input.bikeId === 'b-1') {
+      httpRedirect.to(ctx, '/docs/manuals/trail-blazer.pdf'); // a manual of the maker
+      return '';
+    }
+    httpDownload.attach(ctx, { fileName: \`manual-\${input.bikeId}.txt\`, contentType: 'text/plain; charset=utf-8' });
+    return 'Check the brakes before every ride.';
+  }
+}
+
+const app = await testKit.app({ classes: [ShopController, HttpServerHost] });
+const show = async (method: 'GET' | 'POST', path: string, headers: readonly string[]) => {
+  const answer = await app.inject({ method, path });
+  return {
+    status: answer.status,
+    ...(answer.contentType === undefined ? {} : { contentType: answer.contentType }),
+    ...Object.fromEntries(headers.map((h) => [h, answer.headers[h]])),
+    ...(answer.body === undefined || answer.body === '' ? {} : { body: answer.body }),
+  };
+};
+out('GET /shop/metrics', await show('GET', '/shop/metrics', []));
+out('POST /shop/sessions', await show('POST', '/shop/sessions', ['Cache-Control', 'Set-Cookie']));
+out('GET /shop/bikes/b-1/manual', await show('GET', '/shop/bikes/b-1/manual', ['Location']));
+out('GET /shop/bikes/b-2/manual', await show('GET', '/shop/bikes/b-2/manual', ['Content-Disposition']));
+await app.stop();`,
+      },
+    ],
+    nest: '`@Res({ passthrough: true })` gives the framework’s own response (`res.status()`, `res.cookie()`, `res.redirect()`), so the handler is tied to Express or Fastify; `@HttpCode` and `@Header` for fixed values.',
+  },
+  {
+    id: 'static-files',
+    level: 'beginner',
+    label: 'Static files',
+    summary:
+      "The styles, images and scripts of pages are served by the server itself, the same on every provider and on the function platforms, never by a framework middleware (`express.static`, `@fastify/static`). `httpStatic.serve('/static')`, once at startup, serves the folder `public` of the assets below that path (below the context path): `GET /static/app.css` answers `dist/assets/public/app.css`. The folders come in layers, like templates: the application’s over the packages’. A route of a controller wins over a file of the same path, and a missing file is 404 `RouteNotFoundError`; only `GET` and `HEAD` find a file. The media type comes from the extension, with `nosniff`. Every file has a strong `ETag` and `Last-Modified`, and `If-None-Match` answers 304; `Cache-Control` is `public, max-age=300` (`cacheControl` for another), and a name with a hash of its content (`app.3f2a9c.js`; `hashedNames` for another pattern, `false` for none) is cached for a year as `immutable`. `Range` answers 206, or 416 `FileRangeError` outside the file. Nothing leaves the folder: no listing, no index file, and `..`, an encoded `/`, a hidden file (`.env`) or a link that leads out answer 404. A file is streamed from the disk, never read whole, except on a function platform.",
+    examples: [
+      {
+        id: 'http-api-static-files',
+        title: 'The styles of the shop’s pages',
+        kind: 'code',
+        intro:
+          'Code only: the files come from the assets folder of a built application, which the examples of this page do not have.',
+        result:
+          'GET /shop-web/static/app.css           200 text/css; charset=utf-8, ETag, Cache-Control: public, max-age=300\nGET /shop-web/static/app.3f2a9c.js      200 text/javascript; charset=utf-8, Cache-Control: public, max-age=31536000, immutable\nGET /shop-web/static/app.css (same tag) 304\nGET /shop-web/static/.env              404 RouteNotFoundError\nGET /shop-web/static/../main.js         400 InvalidPathError (before any route)\nGET /shop-web/docs-static/guide.html    200 text/html; charset=utf-8, Cache-Control: no-cache',
+        code: `// main.ts, before the server takes calls
+import { httpStatic } from '@leyyo/server';
+
+httpStatic.serve('/static'); // src/assets/public (dist/assets/public when built)
+httpStatic.serve('/docs-static', { folder: 'docs', cacheControl: 'no-cache', hashedNames: false });
+
+// src/assets/public/app.css, app.3f2a9c.js
+// src/assets/docs/guide.html`,
+      },
+    ],
+    nest: '`ServeStaticModule.forRoot({ rootPath })` of `@nestjs/serve-static`, which is `express.static` or `@fastify/static` underneath: each with its own caching, ranges and dot-file rules.',
+  },
+  {
+    id: 'providers',
+    level: 'beginner',
+    label: 'Picking a provider: a server or a function',
+    summary:
+      'The controllers never change; `main.ts` picks the provider, with `create()`, then the provider’s own method, then `.http(...)` (the options of the server, the same everywhere) and `.attach()`. `create()` gives the provider’s setup (`NodeHttpSetup`, `FastifySetup`, `ExpressSetup`, `AwsLambdaSetup`, `AzureFunctionsSetup`, `GoogleFunctionsSetup`, `MemoryHttpSetup`), each an `HttpServerSetup` with `.http(...)` and, except the memory one, a method of its own. A server that listens: `NodeHttpProvider` (`node:http` without a framework, the smallest and fastest to start, for containers; `.node({ keepAliveTimeoutMs, requestTimeoutMs })`), `FastifyProvider` (`.fastify(options)`) and `ExpressProvider` (`.express({ settings })`). Bodies and queries are read by the server on all of them, never by the framework’s parsers, so a request reads the same everywhere. A function platform has no port: `AwsLambdaProvider` (API Gateway, function URLs, ALB; `.lambda({ correlateRequestId })`), `AzureFunctionsProvider` and `GoogleFunctionsProvider` (`.functions(...)`), each exporting or registering one handler that answers every route. Its first call starts the application (the cold start: config, bootstrap, routes; a failed start is tried again by the next call), and later calls reuse it; it cannot send an answer in parts, so a stream is read to its end (an endless `@EventStream` stops after `requestTimeoutMs` with 504 `StreamBufferTimeoutError`, and is warned of at mount). A platform still on an older Node.js than 26 is warned of at its first call (`leyyo.server.platform.node`), with what it offers instead. Tests use `MemoryHttpProvider`, which `testKit.app` attaches on its own.',
+    examples: [
+      {
+        id: 'http-api-providers',
+        title: 'One controller, six entry modules',
+        kind: 'code',
+        intro:
+          'Each block is the `main.ts` of one deployment; the controllers are imported the same way.',
+        result:
+          'the same routes, inputs, answers and errors on every provider; only how a request arrives differs',
+        code: `// A container (Cloud Run, Container Apps, Fargate): node:http, no framework
+import { NodeHttpProvider } from '@leyyo/server-node';
+NodeHttpProvider.create().node({ keepAliveTimeoutMs: 65_000 }).http({ port: 8040, contextPath: 'rentals-api' }).attach();
+
+// Fastify or Express, when the team knows them or needs their plugins
+import { FastifyProvider } from '@leyyo/server-fastify';
+FastifyProvider.create().fastify({ logger: false }).http({ port: 8040, contextPath: 'rentals-api' }).attach();
+import { ExpressProvider } from '@leyyo/server-express';
+ExpressProvider.create().express({ settings: { 'trust proxy': true } }).http({ port: 8040 }).attach();
+
+// AWS Lambda: the module exports the handler
+import { AwsLambdaProvider } from '@leyyo/server-aws';
+AwsLambdaProvider.create().lambda({ correlateRequestId: true }).http({ contextPath: 'rentals-api' }).attach();
+export const handler = AwsLambdaProvider.handler();
+
+// Azure Functions (v4) and Cloud Run functions: the module registers one function
+import { AzureFunctionsProvider } from '@leyyo/server-azure';
+AzureFunctionsProvider.create().http({ contextPath: 'rentals-api' }).attach();
+AzureFunctionsProvider.register(); // 'leyyo-http', every method and path
+import { GoogleFunctionsProvider } from '@leyyo/server-gcp';
+GoogleFunctionsProvider.create().functions({ correlateTraceId: true }).http({ contextPath: 'rentals-api' }).attach();
+GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
+      },
+    ],
+    nest: '`NestFactory.create(AppModule, new FastifyAdapter())` for a server; on a function platform a wrapper of your own (`@codegenie/serverless-express`) that caches the application between calls.',
   },
   {
     id: 'input-shapes',
@@ -477,6 +637,241 @@ await app.stop();`,
     nest: '`@Redirect()` takes any address; `StreamableFile` with `@Header` for the file name, the encoding of a non-ASCII name by hand.',
   },
   {
+    id: 'streams',
+    level: 'expert',
+    label: 'Answers that stream',
+    summary:
+      'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`.',
+    examples: [
+      {
+        id: 'http-api-streams',
+        title: 'The bikes of a station, as lines or as events',
+        intro: 'The memory server reads the stream to its end, so the whole text is shown.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Output } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class DockView {
+  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.Integer') dock!: number;
+}
+
+@Controller({ path: '/stations' })
+@Public() // open on purpose; a route without security is closed in production
+class StationController {
+  @Get('/kadikoy/docks')
+  @Output(DockView)
+  async *docks(): AsyncIterable<DockView> {
+    yield Object.assign(new DockView(), { bikeId: 'b-17', dock: 1, secretNote: 'never sent' });
+    yield Object.assign(new DockView(), { bikeId: 'b-21', dock: 4 });
+  }
+}
+
+const app = await testKit.app({ classes: [StationController, HttpServerHost] });
+for (const accept of [undefined, 'text/event-stream']) {
+  const answer = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks', headers: accept === undefined ? {} : { accept } });
+  out(accept ?? 'no Accept', { status: answer.status, contentType: answer.contentType, body: answer.body });
+}
+await app.stop();`,
+      },
+    ],
+    nest: '`@Sse()` returns an `Observable` of `MessageEvent`s; NDJSON, backpressure and a client that stops reading are left to your own code.',
+  },
+  {
+    id: 'bodies',
+    principles: ['secure-by-default'],
+    level: 'expert',
+    label: 'Bodies, forms and odd requests',
+    summary:
+      'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`//`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`), and the input pipeline drops the keys the type does not declare.',
+    examples: [
+      {
+        id: 'http-api-bodies',
+        title: 'Paths that are refused, and keys that stay keys',
+        intro:
+          'The memory server checks targets like every provider; `parseForm` and `parseQuery` are what every provider reads with.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Input, Output } from '@leyyo/core';
+import { Get, Path } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost, parseForm, parseQuery } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+@Controller({ path: '/bikes' })
+@Public() // open on purpose; a route without security is closed in production
+class BikeController {
+  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeIdDto) one(input: BikeIdDto): BikeIdDto {
+    return input;
+  }
+}
+
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const answers: Record<string, unknown> = {};
+for (const path of ['/bikes/b-17', '/bikes/%2e%2e/leyyo/metrics', '/bikes//b-17', '/bikes/b-17\\\\x']) {
+  const answer = await app.inject({ method: 'GET', path });
+  answers[path] = answer.status < 400 ? answer.body : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
+}
+out('the targets', answers);
+const form = parseForm('size=M&size=L&__proto__=x&note=helmet%20%26%20lock');
+out('a url-encoded form', { form, sizes: form['size'], isOwnProto: Object.hasOwn(form, '__proto__'), prototypeUntouched: Object.getPrototypeOf(form) === Object.prototype });
+out('a query', parseQuery('station=kadikoy&tag=a&tag=b&toString=1'));
+await app.stop();`,
+      },
+    ],
+    nest: 'The parsers of Express (`body-parser`, multer) or of Fastify, each with its own limits, its own reading of `__proto__` and its own resolution of `..` in a path.',
+  },
+  {
+    id: 'maintenance',
+    level: 'expert',
+    label: 'Routes off for maintenance',
+    summary:
+      'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; it is on again at `until`, or when the hub sends `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
+    examples: [
+      {
+        id: 'http-api-maintenance',
+        title: 'Rentals are off while the payment provider moves',
+        intro:
+          '`$testApply` applies a command as the hub would; in production it comes from the central application.',
+        kind: 'run',
+        logs: false,
+        code: `import { Output } from '@leyyo/core';
+import { Get, Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost, httpMaintenance } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+@Controller({ path: '/rentals' })
+@Public() // open on purpose; a route without security is closed in production
+class RentalController {
+  @Post() @Output('string') open(): string {
+    return 'r-1043';
+  }
+  @Get() @Output('string') list(): string {
+    return 'r-1042, r-1043';
+  }
+}
+
+const app = await testKit.app({ classes: [RentalController, HttpServerHost] });
+httpMaintenance.$testApply('on', { method: 'POST', path: '/rentals', reason: 'payment provider migration', until: '2099-01-01T06:00:00Z' });
+const shown = async (method: 'GET' | 'POST') => {
+  const answer = await app.inject({ method, path: '/rentals' });
+  if (answer.status < 400) return { status: answer.status, body: answer.body };
+  const error = answer.body as { name: string; params: Record<string, unknown> };
+  return { status: answer.status, name: error.name, params: error.params, hasRetryAfter: answer.headers['Retry-After'] !== undefined };
+};
+out('POST /rentals', await shown('POST'));
+out('GET /rentals', await shown('GET'));
+out('find', httpMaintenance.find({ method: 'POST', path: '/rentals' })?.reason);
+httpMaintenance.$testApply('off', { method: 'POST', path: '/rentals' });
+out('POST /rentals, after maintenance-off', await shown('POST'));
+httpMaintenance.$testReset();
+await app.stop();`,
+      },
+    ],
+    nest: 'A maintenance mode is code of your own: a guard or a middleware that reads a flag from a store, per service.',
+  },
+  {
+    id: 'observing',
+    principles: ['12f-11'],
+    level: 'expert',
+    label: 'What the server measures and writes',
+    summary:
+      'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request: method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before.',
+    examples: [
+      {
+        id: 'http-api-observing',
+        title: 'What a handler knows of its call, and the access line',
+        intro: 'The duration of the line is left out.',
+        kind: 'run',
+        code: `import { Field, Input, Output } from '@leyyo/core';
+import { Get, Path } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, httpCall, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+class CallView {
+  @Field('leyyo.core.PlainText') method!: string;
+  @Field('leyyo.core.PlainText') route!: string;
+  @Field('leyyo.core.PlainText') path!: string;
+}
+
+@Controller({ path: '/bikes' })
+@Public() // open on purpose; a route without security is closed in production
+class BikeController {
+  @Get('/:bikeId') @Input(BikeIdDto) @Output(CallView) one(): CallView {
+    return Object.assign(new CallView(), { method: httpCall.method, route: httpCall.route, path: httpCall.path });
+  }
+}
+
+const app = await testKit.app({
+  classes: [BikeController, HttpServerHost],
+  http: { contextPath: 'rentals-api' },
+  config: { SERVER_SHOULD_LOG_ACCESS: true },
+});
+const answer = await app.inject({ method: 'GET', path: '/rentals-api/bikes/b-17?station=kadikoy', headers: { 'correlation-id': 'c-1' } });
+out('the handler saw', answer.body);
+const line = app.logs.find((l) => l.logger === 'leyyo.http.Access');
+const { durationMs, ...fields } = (line?.fields ?? {}) as Record<string, unknown>;
+out('the access line', { level: line?.level, logger: line?.logger, message: line?.message, ...fields });
+await app.stop();`,
+        logs: false,
+      },
+    ],
+    nest: 'An interceptor or a middleware of your own for the access log and for `prom-client` metrics, usually labelled with the concrete path unless you map it to the route.',
+  },
+  {
+    id: 'pages',
+    level: 'expert',
+    label: 'HTML pages from a route',
+    summary:
+      "`@Render` of `@leyyo/server-render` answers a route as a page of a template of `@leyyo/template` (`text/html`). The template gets `{ data }`, the answer the API would send as JSON after `@Output`, which the route needs; it may be picked per answer (`@Render((r) => (r.isDraft ? 'order-draft' : 'order-detail'))`). Texts, dates, amounts and the context fields marked `render` come through the helpers of the templates. The engine is the one attached, or the one named by `engine`; it is found when the route is mounted, so a missing or ambiguous one stops the start. An error of the route answers an error page with the status of the error, getting `{ error }`, the `ErrorResponse` in the caller’s language: by the error’s name or a class it extends, then by status (`errors: { RecordNotFoundError: 'not-found', 500: 'oops' }`), then `error`, else a plain page of Leyyo with every value escaped; `error: false` answers the JSON body. `httpRender.configure({ engine, error, errors, maintenance })` sets these for every `@Render` route, and a route’s own key wins. A `@Redirect` renders nothing, and an address function that gives `undefined` lets the page answer, so a form shows itself again with its errors. A handler of a page answers a DTO, a list or nothing; bytes, text, a stream or `@Download` are developer errors. The server itself knows only JSON: the package adds its writer to `httpBodyWriters` when it is imported.",
+    examples: [
+      {
+        id: 'http-api-pages',
+        title: 'The page of a rental, and its error pages',
+        kind: 'code',
+        intro: 'Code only: the templates are files of the assets of a built application.',
+        result:
+          'GET /rentals/r-1042          200 text/html: rental-detail with { data: RentalDto }\nGET /rentals/r-9999          404 text/html: not-found with { error: ErrorResponse }\nGET /rentals/x (bad input)   422 text/html: error with { error: ErrorResponse }\nPOST /rentals, no id given   200 text/html: rental-form again, with what the handler answered\nPOST /rentals, r-1043 made   303 Location: /rentals/r-1043, no page',
+        code: `import { Render, httpRender } from '@leyyo/server-render';
+import { TemplateMustache } from '@leyyo/template-mustache';
+
+TemplateMustache.create().attach();
+httpRender.configure({ error: 'error', errors: { 404: 'not-found' }, maintenance: 'maintenance' });
+
+@Controller({ path: '/rentals' })
+@Public()
+class RentalPages {
+  @Get('/:rentalId')
+  @Input(RentalIdDto)
+  @Output(RentalDto)
+  @Render('rental-detail') // src/assets/templates/rental-detail.mustache
+  detail(input: RentalIdDto): Promise<RentalDto> { ... }
+
+  @Post()
+  @Input(NewRentalDto)
+  @Output(RentalDto)
+  @Render('rental-form')
+  @Redirect((r: RentalDto) => (r.id === undefined ? undefined : \`/rentals/\${r.id}\`))
+  create(input: NewRentalDto): Promise<RentalDto> { ... }
+}`,
+      },
+    ],
+    nest: "`@Render('index')` with a view engine set on the Express or Fastify adapter (`app.setViewEngine`); error pages through an exception filter of your own.",
+  },
+  {
     id: 'add-route',
     level: 'guru',
     label: 'A route a package adds',
@@ -524,5 +919,145 @@ await app.stop();`,
       },
     ],
     nest: '`app.getHttpAdapter().post(...)` on the framework, outside the pipeline: no filters, no CORS of the application, nothing that checks it.',
+  },
+  {
+    id: 'provider-authors',
+    level: 'guru',
+    label: 'Writing a provider',
+    summary:
+      'A provider brings a framework or a platform and nothing else: the routes, the input pipeline, the answers and the errors stay the server’s, which is why every provider answers alike (and runs the shared `serverSuite` and `inputSuite` of `@leyyo/server/testing`). A framework that listens extends `HttpServerProvider` with its own `HttpServerSetup`; a function platform extends `HttpFunctionProvider` (no port; `dispatch` answers one request, `faas: { invocationId }` fills `faasCall`) and its handler calls `startFunction()` first, which starts the application once, on the first call. On the way in: `requestTarget.check(url)` before routing, `readBody(source, headers, this.bodyLimitsOf(route))` for the body (`parseForm` and `MultipartForm` for a framework that parses forms itself, so the limits are the same), `parseQuery` for the query, and `HttpRouter` (sorted by `compareRoutePaths`) for a provider without a router. On the way out: every answer through `this.finish(reply, origin)` (CORS and the security headers), `replyPayload(reply)` for the bytes and media type, `replyHeaders(reply)` with lists as arrays (one `Set-Cookie` each); a stream through `pipeStream(stream, res)`, `guardStall(stream, res)` for a framework that pipes itself, or `bufferReply(reply, { timeoutMs })` on a platform that sends one body. An error before a handler runs is answered by `errorReply(error, { request })`, through the application’s error filters; `localizeErrorReply` adds `Content-Language` to an error reply built another way. A package that answers routes in a form other than JSON adds a resolver to `httpBodyWriters`, as `@leyyo/server-render` does.',
+    examples: [
+      {
+        id: 'http-api-provider-authors',
+        title: 'The shape of a function platform',
+        kind: 'code',
+        intro:
+          'After `AwsLambdaProvider`; an edge platform that hands over a request with a whole body.',
+        result:
+          'the platform’s requests answered by the routes of the application, with the same answers as on a listening server',
+        code: `import { BaseError, provider, type ProviderFactory } from '@leyyo/core';
+import {
+  errorReply, HttpFunctionProvider, HttpServerSetup, parseQuery, readBody, replyHeaders, replyPayload,
+  startFunction, type HttpReply, type HttpServerSetupOptions,
+} from '@leyyo/server';
+import type { EdgeAnswer, EdgeEvent } from 'edge-platform'; // the platform's own types
+
+export class EdgeSetup extends HttpServerSetup<EdgeProvider> {}
+
+export class EdgeProvider extends HttpFunctionProvider {
+  readonly native = undefined;
+
+  static create(name?: string): EdgeSetup {
+    const factory: ProviderFactory<EdgeProvider, HttpServerSetupOptions> = (o, n) => new EdgeProvider(n, o);
+    return new EdgeSetup(name, factory);
+  }
+
+  /** The platform calls this for every request. */
+  static handler(): (event: EdgeEvent) => Promise<EdgeAnswer> {
+    return async (event) => {
+      await startFunction(); // the cold start, once
+      return provider.get(EdgeProvider).invoke(event);
+    };
+  }
+
+  protected constructor(name: string | undefined, options: Readonly<HttpServerSetupOptions>) {
+    super('edge-functions', name, options.http);
+  }
+
+  async invoke(event: EdgeEvent): Promise<EdgeAnswer> {
+    const headers = event.headers; // names in lower case
+    let reply: HttpReply;
+    try {
+      const read = await readBody(event.body, headers, this); // the limits of .http(...)
+      reply = await this.dispatch({
+        method: event.method, path: event.path, query: parseQuery(event.search),
+        headers, body: read.body, files: read.files, faas: { invocationId: event.id },
+      });
+    } catch (e) {
+      reply = this.finish(errorReply(BaseError.cast(e)), headers['origin']);
+    }
+    const payload = replyPayload(reply);
+    return { status: reply.status, headers: replyHeaders(reply), body: payload?.content, type: payload?.contentType };
+  }
+}`,
+      },
+    ],
+    nest: 'A custom `HttpAdapter` (`AbstractHttpAdapter`) per framework, with its own body parsing, routing and error answers.',
+  },
+];
+
+/** What a package author uses, beyond the section above: one line each. */
+export const HTTP_AUTHOR_MEMBERS: readonly { member: string; does: string }[] = [
+  {
+    member: 'requestTarget.check(target)',
+    does: 'throws 400 `InvalidPathError` for `//`, a backslash or a dot segment (`%2e` too) in the path of `req.url`; the query is not looked at',
+  },
+  {
+    member: 'readBody(source, headers, limits)',
+    does: 'the body of a stream or a buffer, as `{ body, files }`: JSON, url-encoded and multipart forms, text, else bytes, within `BodyLimits`',
+  },
+  {
+    member: 'parseForm(text), MultipartForm',
+    does: 'a url-encoded form as fields (repeated ones as lists), and a multipart form collected within the same limits, for a framework with its own parser',
+  },
+  {
+    member: 'BODY_DRAIN_LIMIT_BYTES, MULTIPART_PARTS_LIMIT',
+    does: '8 MiB read and dropped after a refused body before the socket is closed; 1000 parts at most in a form',
+  },
+  {
+    member: 'parseQuery(search)',
+    does: 'a query as own keys, repeated keys as lists; cached, and every caller gets its own copy',
+  },
+  {
+    member: 'HttpRouter, compareRoutePaths(a, b)',
+    does: '`add(route)`, `match(method, path)` and `methodsOf(path)` (for `Allow`) for a provider without a router; the order by specificity it keeps, and the order Express is given its routes in',
+  },
+  {
+    member: 'replyPayload(reply), replyHeaders(reply)',
+    does: 'the bytes or text of a reply with its media type (the version of the route from 2), and its headers with lists as arrays',
+  },
+  {
+    member: 'replyFinisher',
+    does: '`finish` applies compression, `ETag` and `Server-Timing` to the answer of a route (the server calls it); `tagOf(content)` is the tag of a body, `isFresh(ifNoneMatch, etag)` the weak comparison of RFC 9110 behind a 304',
+  },
+  {
+    member: 'streamFormatOf(accept, contentType), encodeStream(items, format, options)',
+    does: '`sse` or `ndjson` for a stream (the handler’s own type, else `Accept`, else NDJSON), and the items encoded in it, with ids, event names and keep-alives',
+  },
+  {
+    member: 'pipeStream(stream, res), guardStall(stream, res), bufferReply(reply, { timeoutMs })',
+    does: 'a stream written to a Node.js writable as the client takes it; its chunks cut after the write stall limit for a framework that pipes them; or read whole, 504 `StreamBufferTimeoutError` past the time',
+  },
+  {
+    member: 'errorReply(error, options), localizeErrorReply(reply, error)',
+    does: 'the answer of an error through the error filters (`request`, the route’s `filters`, `isStreamEvent`); and `Content-Language` added to an error reply built another way',
+  },
+  {
+    member: 'httpBodyWriters',
+    does: '`add(resolver)`: a resolver gives a route an `HttpBodyWriter` (`write(body)` to text or bytes and a media type, plus error filters), the first that answers wins',
+  },
+  {
+    member: 'originCheck.isAllowed(origin, host, allowed)',
+    does: 'whether a browser may open an upgrade (a WebSocket): its `Origin` is in the list, or without one the upgrade’s own host; a client without `Origin` may',
+  },
+  {
+    member: 'nodeRuntime.check(platform, version?)',
+    does: 'warns once (`leyyo.server.platform.node`) when a function platform runs a Node.js below 26, with what that platform offers instead; stops nothing',
+  },
+  {
+    member: 'accessLog, httpServerMetrics',
+    does: 'the access line of an answered request and the two route metrics, which the server writes for every route, on every provider',
+  },
+  {
+    member: 'joinPath(...parts)',
+    does: "`@leyyo/common-http`: path parts joined with one `/` each, empty parts left out (`('/orders', '/:id')` is `/orders/:id`)",
+  },
+  {
+    member: 'declaredSourcesOf(cls), sourcesOf(route, cls)',
+    does: '`@leyyo/common-http`: the sources the fields of a DTO class declare, and the source of every field of a route’s input (declared, else a path parameter, else the query for `GET` and `DELETE`, the body otherwise); `inputShapes.of(route)` also covers interfaces',
+  },
+  {
+    member: 'HTTP_CONTEXTS',
+    does: '`@leyyo/common-http`: the contexts the contract serves, `http` (the server) and `http-client` (the remote client)',
   },
 ];
