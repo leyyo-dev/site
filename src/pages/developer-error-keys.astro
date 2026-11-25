@@ -72,6 +72,7 @@ const searchOf = (k: ErrorKey): string =>
             data-keys-item
             data-search={searchOf(k)}
             data-kind={k.kind}
+            data-packages={k.packages.join(' ')}
             data-tested={k.tests.length > 0 ? 'yes' : 'no'}
           >
             <a href={errorKeyTool.hrefOf(k.key)}>
@@ -102,6 +103,7 @@ const searchOf = (k: ErrorKey): string =>
   const count = document.querySelector<HTMLElement>('[data-keys-count]');
   const kind = document.querySelector<HTMLSelectElement>('[data-keys-kind]');
   const tested = document.querySelector<HTMLInputElement>('[data-keys-tested]');
+  const pkg = new URLSearchParams(location.search).get('package');
   const apply = (): void => {
     const words = (input?.value ?? '')
       .toLowerCase()
@@ -114,15 +116,23 @@ const searchOf = (k: ErrorKey): string =>
         const isShown =
           words.every((w) => (item.dataset.search ?? '').includes(w)) &&
           (kind === null || kind.value === '' || item.dataset.kind === kind.value) &&
-          (tested === null || !tested.checked || item.dataset.tested === 'yes');
+          (tested === null || !tested.checked || item.dataset.tested === 'yes') &&
+          (pkg === null || (item.dataset.packages ?? '').split(' ').includes(pkg));
         item.hidden = !isShown;
         if (isShown) inArea += 1;
       }
       area.hidden = inArea === 0;
       shown += inArea;
     }
-    if (count !== null) count.textContent = `${shown} key${shown === 1 ? '' : 's'}`;
+    if (count !== null) {
+      count.textContent = `${shown} key${shown === 1 ? '' : 's'}${pkg === null ? '' : ` of ${pkg}`}`;
+    }
   };
+  // `?q=...` fills the search and `?package=@leyyo/cache` keeps the keys that package raises, so a
+  // filtered list can be linked (/package-status/).
+  const given = new URLSearchParams(location.search).get('q');
+  if (given !== null && input !== null) input.value = given;
+  if (given !== null || pkg !== null) apply();
   input?.addEventListener('input', apply);
   kind?.addEventListener('change', apply);
   tested?.addEventListener('change', apply);

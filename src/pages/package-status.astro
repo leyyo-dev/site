@@ -1,0 +1,244 @@
+---
+/**
+ * The status of every package (site-11): its tests, and what it defines (not what it uses): its
+ * error classes, literals, decorators, validators, pipes, config sections and their environment
+ * keys, developer error keys and the other objects of its manifest. A count links to the list of
+ * those objects. Stable or experimental (common-222), the coverage and the last run against a real
+ * server or account come when the packages record them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import { referenceTool as ref, type RefObject } from '../data/reference';
+import catalogs from '../data/catalogs.generated.json';
+import list from '../data/packages.generated.json';
+import tests from '../data/tests.generated.json';
+
+const line = lineTool.current;
+
+/** A column of the table: what it counts and where a count links to. */
+interface Column {
+  readonly id: string;
+  readonly label: string;
+  readonly title: string;
+  readonly count: (pkg: string) => number;
+  readonly href: (pkg: string) => string | undefined;
+}
+
+const byPackage = new Map<string, RefObject[]>();
+for (const o of ref.objects) byPackage.set(o.package, [...(byPackage.get(o.package) ?? []), o]);
+const ofKind = (pkg: string, kinds: readonly string[]): RefObject[] =>
+  (byPackage.get(pkg) ?? []).filter((o) => kinds.includes(o.kind));
+/** The namespace page of a package's objects of these kinds, when they share one namespace. */
+const namespaceHref = (pkg: string, kinds: readonly string[]): string | undefined => {
+  const found = ofKind(pkg, kinds);
+  const spaces = new Set(found.map((o) => ref.namespaceOf(o.fqn)));
+  if (spaces.size !== 1) return undefined;
+  const ns = [...spaces][0] ?? '';
+  return kinds.length === 1 ? `${ref.namespaceHref(ns)}#kind-${kinds[0]}` : ref.namespaceHref(ns);
+};
+const filtered = (page: string) => (pkg: string) => `${page}?package=${encodeURIComponent(pkg)}`;
+
+const testCount = new Map(tests.packages.map((p) => [p.name, p.tests.length]));
+const keyCount = new Map<string, number>();
+for (const k of errorKeyTool.keys) {
+  for (const p of k.packages) keyCount.set(p, (keyCount.get(p) ?? 0) + 1);
+}
+const envCount = new Map<string, number>();
+for (const c of catalogs.configs) {
+  envCount.set(c.package, (envCount.get(c.package) ?? 0) + c.fields.length);
+}
+
+/** The kinds the "other" column counts: everything the named columns don't. */
+const OTHER = [
+  'asl',
+  'check',
+  'interceptor',
+  'dto',
+  'controller',
+  'contract',
+  'entity',
+  'type',
+  'settings',
+];
+
+const COLUMNS: readonly Column[] = [
+  {
+    id: 'tests',
+    label: 'Tests',
+    title: 'tests in the repository that test this package',
+    count: (p) => testCount.get(p) ?? 0,
+    href: () => undefined,
+  },
+  {
+    id: 'errors',
+    label: 'Errors',
+    title: 'error classes',
+    count: (p) => ofKind(p, ['error']).length,
+    href: filtered('/error-catalog/'),
+  },
+  {
+    id: 'literals',
+    label: 'Literals',
+    title: 'literals',
+    count: (p) => ofKind(p, ['literal']).length,
+    href: filtered('/literal-catalog/'),
+  },
+  {
+    id: 'decorators',
+    label: 'Decorators',
+    title: 'decorators',
+    count: (p) => ofKind(p, ['decorator']).length,
+    href: (p) => namespaceHref(p, ['decorator']),
+  },
+  {
+    id: 'validators',
+    label: 'Validators',
+    title: 'validators',
+    count: (p) => ofKind(p, ['validator']).length,
+    href: (p) => namespaceHref(p, ['validator']),
+  },
+  {
+    id: 'pipes',
+    label: 'Pipes',
+    title: 'pipes',
+    count: (p) => ofKind(p, ['pipe']).length,
+    href: (p) => namespaceHref(p, ['pipe']),
+  },
+  {
+    id: 'configs',
+    label: 'Configs',
+    title: 'config sections',
+    count: (p) => ofKind(p, ['config']).length,
+    href: filtered('/environment-keys/'),
+  },
+  {
+    id: 'env',
+    label: 'Env keys',
+    title: 'environment keys of its config sections',
+    count: (p) => envCount.get(p) ?? 0,
+    href: filtered('/environment-keys/'),
+  },
+  {
+    id: 'keys',
+    label: 'Dev. keys',
+    title: 'developer error and warning keys it raises',
+    count: (p) => keyCount.get(p) ?? 0,
+    href: filtered('/developer-error-keys/'),
+  },
+  {
+    id: 'other',
+    label: 'Other',
+    title: `other objects: ${OTHER.join(', ')}`,
+    count: (p) => ofKind(p, OTHER).length,
+    href: (p) => namespaceHref(p, OTHER),
+  },
+];
+
+const groups = list.repos.map((r) => ({
+  id: r.repo,
+  name: r.repo,
+  rows: r.packages.map((p) => ({ name: p.name, counts: COLUMNS.map((c) => c.count(p.name)) })),
+}));
+const packages = groups.flatMap((g) => g.rows.map((r) => r.name));
+const totals = COLUMNS.map((_, index) =>
+  groups.reduce((n, g) => n + g.rows.reduce((m, r) => m + (r.counts[index] ?? 0), 0), 0),
+);
+const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id === id)] ?? 0;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Package status',
+    description: `Every package of ${line.label}: its tests and what it defines (errors, literals, decorators, validators, pipes, config keys, developer error keys).`,
+  }}
+  headings={groups.map((g) => ({ depth: 2, slug: g.id, text: g.name }))}
+>
+  <p>
+    The <strong>{packages.length}</strong> packages of {line.label}, by repository: how many tests
+    each has ({totalOf('tests')} in all) and what it defines itself, not what it uses from other
+    packages: {totalOf('errors')} error classes, {totalOf('literals')} literals,{' '}
+    {totalOf('decorators')} decorators, {totalOf('validators')} validators, {totalOf('pipes')}{' '}
+    pipes, {totalOf('configs')} config sections with {totalOf('env')} environment keys and{' '}
+    {totalOf('keys')} developer error keys. A count links to their list. Enums have no column: the
+    platform defines literals instead. Whether a package is stable or experimental, its coverage and
+    when it last ran against a real server or account come here once the packages record them.
+  </p>
+
+  <CatalogFilter
+    packages={packages}
+    noun="packages"
+    total={packages.length}
+    placeholder="cache, broker-kafka, sql..."
+  />
+
+  {groups.map((g) => (
+    <section data-group>
+      <h2 id={g.id}>
+        <code>{g.name}</code>
+      </h2>
+      <div class="ly-sscroll">
+        <table class="ly-stable">
+          <thead>
+            <tr>
+              <th>Package</th>
+              {COLUMNS.map((c) => (
+                <th title={c.title}>{c.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {g.rows.map((r) => (
+              <tr data-row data-package={r.name} data-search={`${r.name} ${g.name}`.toLowerCase()}>
+                <td>
+                  <a href={ref.packageHref(r.name)}>
+                    <code>{r.name.replace(/^@leyyo\//, '')}</code>
+                  </a>
+                </td>
+                {COLUMNS.map((c, index) => {
+                  const n = r.counts[index] ?? 0;
+                  const href = n === 0 ? undefined : c.href(r.name);
+                  return (
+                    <td class={n === 0 ? 'ly-szero' : undefined}>
+                      {href === undefined ? n : <a href={href}>{n}</a>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 72rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-sscroll {
+    overflow-x: auto;
+  }
+  .ly-stable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-stable td,
+  .ly-stable th {
+    white-space: nowrap;
+  }
+  .ly-stable td:not(:first-child),
+  .ly-stable th:not(:first-child) {
+    text-align: end;
+  }
+  .ly-szero {
+    color: var(--sl-color-gray-4);
+  }
+</style>

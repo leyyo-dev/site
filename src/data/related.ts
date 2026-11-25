@@ -43,6 +43,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/test-kit/': 'Testing',
   '/common-mistakes/': 'Common mistakes',
   '/developer-error-keys/': 'Developer error keys',
+  '/package-status/': 'Package status',
   '/business-rules/': 'Rules',
   '/overrider/': 'Overrider',
   '/config/': 'Config',
@@ -103,6 +104,26 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/package-status/',
+    b: '/error-catalog/',
+    about: 'the error classes of each package',
+  },
+  {
+    a: '/package-status/',
+    b: '/literal-catalog/',
+    about: 'the literals of each package',
+  },
+  {
+    a: '/package-status/',
+    b: '/environment-keys/',
+    about: 'the config sections and keys of each package',
+  },
+  {
+    a: '/package-status/',
+    b: '/developer-error-keys/',
+    about: 'the developer error keys each package raises',
+  },
   {
     a: '/resilience/#retry',
     b: '/remote-client/#retry',

@@ -52,6 +52,7 @@ export default defineConfig({
             { label: 'Getting started', link: '/getting-started/' },
             { label: 'Which one to use', link: '/which-one/' },
             { label: 'Packages', link: '/packages/' },
+            { label: 'Package status', link: '/package-status/' },
           ],
         },
         {
