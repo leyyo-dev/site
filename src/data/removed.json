@@ -1,5 +1,458 @@
 {
-  "objects": [],
+  "objects": [
+    {
+      "key": "leyyo.saga.SagaRun",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.SagaRun",
+      "last": {
+        "fqn": "leyyo.saga.SagaRun",
+        "kind": "entity",
+        "name": "SagaRun",
+        "package": "@leyyo/saga",
+        "repo": "saga-mono",
+        "source": "workspaces/base/src/saga-run.ts",
+        "line": 72,
+        "model": {
+          "isolation": [],
+          "pair": {},
+          "portion": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "saga",
+            "status",
+            "leaseUntil"
+          ],
+          "sortable": [
+            "leaseUntil"
+          ]
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "saga",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "status",
+            "type": "leyyo.saga.SagaStatus",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "step",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "steps",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "results",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "error",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "compensationError",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "attempts",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "owner",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "leaseUntil",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "finishedAt",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.SagaSettings",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.SagaSettings",
+      "last": {
+        "fqn": "leyyo.saga.SagaSettings",
+        "kind": "settings",
+        "name": "SagaSettings",
+        "package": "@leyyo/saga",
+        "repo": "saga-mono",
+        "source": "workspaces/base/src/saga.settings.ts",
+        "line": 8
+      }
+    },
+    {
+      "key": "leyyo.saga.SagaStatus",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.SagaStatus",
+      "last": {
+        "fqn": "leyyo.saga.SagaStatus",
+        "kind": "literal",
+        "name": "SagaStatus",
+        "package": "@leyyo/saga",
+        "repo": "saga-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 7,
+        "values": [
+          "running",
+          "compensating",
+          "completed",
+          "compensated",
+          "failed"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.SagaStepTimeoutError",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.SagaStepTimeoutError",
+      "last": {
+        "fqn": "leyyo.saga.SagaStepTimeoutError",
+        "kind": "error",
+        "name": "SagaStepTimeoutError",
+        "package": "@leyyo/saga",
+        "repo": "saga-mono",
+        "source": "workspaces/base/src/errors/saga-step-timeout.error.ts",
+        "line": 8,
+        "parent": "BaseError",
+        "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+        "params": [
+          "step",
+          "saga",
+          "timeoutMs"
+        ]
+      }
+    }
+  ],
   "envKeys": [],
-  "errorKeys": []
+  "errorKeys": [
+    {
+      "key": "leyyo.saga.duplicate",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.duplicate",
+      "last": {
+        "key": "leyyo.saga.duplicate",
+        "kind": "error",
+        "message": "The saga {spec.fqn} is defined already",
+        "hint": "The runs of a saga are found by its FQN; two definitions would leave it unclear which steps a run takes.",
+        "fix": "Define each saga once, at import of its module; give another flow an FQN of its own.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/sagas.ts",
+            "line": 165,
+            "message": "The saga {spec.fqn} is defined already"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t28",
+            "name": "a second definition of an FQN is a developer error",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 545
+          }
+        ],
+        "example": "test('[saga-t28] a second definition of an FQN is a developer error', () => {\n  definePlaceOrder();\n  assert.equal(\n    testTool.codeOf(() => definePlaceOrder()),\n    'leyyo.saga.duplicate',\n  );\n  assert.ok(sagas.find(FQN) !== undefined);\n  testMatch.same(sagas.fqns, [FQN]);\n});",
+        "mistakes": [
+          {
+            "repo": "saga-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.id-taken",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.id-taken",
+      "last": {
+        "key": "leyyo.saga.id-taken",
+        "kind": "error",
+        "message": "The id {id} is a run of the saga {found.saga}, not of {fqn}",
+        "hint": "The runs of every saga share one collection, so an id names one run of one saga.",
+        "fix": "Give the run an id of its own, e.g. with the saga in it: `place-order-${orderId}`.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/sagas.ts",
+            "line": 114,
+            "message": "The id {id} is a run of the saga {found.saga}, not of {fqn}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t15",
+            "name": "a start with an id used before answers that run and starts nothing",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 293
+          }
+        ],
+        "example": "  test('[saga-t15] a start with an id used before answers that run and starts nothing', async () => {\n    const saga = definePlaceOrder();\n    await withHandlers(async () => {\n      const first = await saga.start({ orderId: 'o2', amount: 30 }, { id: 'order-o2' });\n      const again = await saga.start({ orderId: 'o2', amount: 30 }, { id: 'order-o2' });\n      assert.equal(first.id, 'order-o2');\n      assert.equal(again._revision, first._revision);\n      assert.equal(script.calls.filter((c) => c === 'reserve o2').length, 1);\n      const other = sagas.define<PlaceOrderData>({\n        fqn: 'velo.sales.CancelOrder',\n        steps: [\n          { name: 'ship', run: (data) => Object.assign(new Ship(), { orderId: data.orderId }) },\n        ],\n      });\n      const error = await testTool.rejectionOf(\n        other.start({ orderId: 'o2', amount: 1 }, { id: 'order-o2' }),\n      );\n      assert.equal((error as DeveloperError).code, 'leyyo.saga.id-taken');\n      assert.equal(await other.find('order-o2'), undefined);\n    });\n  });\n});\n\ndescribe('compensation', () => {",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.saga.invalid-fqn",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.invalid-fqn",
+      "last": {
+        "key": "leyyo.saga.invalid-fqn",
+        "kind": "error",
+        "message": "{fqn} cannot name a saga",
+        "hint": "The end events of a saga go to topics made of its FQN ({saga}.completed); a topic is dotted lowercase kebab-case after the parts are split at their capitals, and leyyo. is kept for Leyyo itself.",
+        "fix": "Name the saga after your own domain, letters and digits in two parts at least: FQN.of('PlaceOrder') of the scope velo.sales.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/sagas.ts",
+            "line": 269,
+            "message": "{fqn} cannot name a saga"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t29",
+            "name": "wrong FQNs and steps are developer errors",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 555
+          }
+        ],
+        "example": "test('[saga-t29] wrong FQNs and steps are developer errors', () => {\n  const run = (): Ship => new Ship();\n  const define = (fqn: string, steps: unknown[]) => () =>\n    sagas.define({ fqn, steps: steps as never[] });\n  assert.equal(\n    testTool.codeOf(define('leyyo.sales.PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(\n    testTool.codeOf(define('PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(testTool.codeOf(define('velo.A', [])), 'leyyo.saga.no-steps');\n  assert.equal(\n    testTool.codeOf(define('velo.B', [{ name: 'Bad Name', run }])),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(\n    testTool.codeOf(\n      define('velo.C', [\n        { name: 'a', run },\n        { name: 'a', run },\n      ]),\n    ),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(testTool.codeOf(define('velo.D', [{ name: 'a' }])), 'leyyo.saga.invalid-step');\n  assert.equal(\n    testTool.codeOf(define('velo.E', [{ name: 'a', run, timeoutMs: 0 }])),\n    'leyyo.saga.invalid-step',\n// …",
+        "mistakes": [
+          {
+            "repo": "saga-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.invalid-step",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.invalid-step",
+      "last": {
+        "key": "leyyo.saga.invalid-step",
+        "kind": "error",
+        "message": "Invalid {field} in a step of the saga {fqn}",
+        "hint": "A run keeps the results of its steps by name and runs each step through its command.",
+        "fix": "Give the step a kebab-case name that no other step of the saga has, such as 'reserve-stock'. | Give run as a function of the data and the context that answers a command. | Give compensate as a function that answers a command, or leave it out. | Give timeoutMs as a whole number of milliseconds from 1, or leave it out. | Give isRetryable as a function of the error, or leave it out.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/sagas.ts",
+            "line": 283,
+            "message": "Invalid {field} in a step of the saga {fqn}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t29",
+            "name": "wrong FQNs and steps are developer errors",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 555
+          }
+        ],
+        "example": "test('[saga-t29] wrong FQNs and steps are developer errors', () => {\n  const run = (): Ship => new Ship();\n  const define = (fqn: string, steps: unknown[]) => () =>\n    sagas.define({ fqn, steps: steps as never[] });\n  assert.equal(\n    testTool.codeOf(define('leyyo.sales.PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(\n    testTool.codeOf(define('PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(testTool.codeOf(define('velo.A', [])), 'leyyo.saga.no-steps');\n  assert.equal(\n    testTool.codeOf(define('velo.B', [{ name: 'Bad Name', run }])),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(\n    testTool.codeOf(\n      define('velo.C', [\n        { name: 'a', run },\n        { name: 'a', run },\n      ]),\n    ),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(testTool.codeOf(define('velo.D', [{ name: 'a' }])), 'leyyo.saga.invalid-step');\n  assert.equal(\n    testTool.codeOf(define('velo.E', [{ name: 'a', run, timeoutMs: 0 }])),\n    'leyyo.saga.invalid-step',\n// …",
+        "mistakes": [
+          {
+            "repo": "saga-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.late-configure",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.late-configure",
+      "last": {
+        "key": "leyyo.saga.late-configure",
+        "kind": "error",
+        "message": "sagas.configure is called after the repository of the runs was made",
+        "hint": "The repository of the runs is made once, at the bootstrap of the application (SagaHost) or at the first start of a saga, with the storage set before.",
+        "fix": "Call sagas.configure({ store: 'orders' }) where the application sets up its stores, before it starts.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/run-store.ts",
+            "line": 58,
+            "message": "sagas.configure is called after the repository of the runs was made"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t30",
+            "name": "the storage is set before the repository of the runs is made",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 593
+          }
+        ],
+        "example": "test('[saga-t37] a wrong step says which field is wrong and how to fix it', () => {\n  const run = (): Ship => new Ship();\n  const paramsOf = (steps: unknown[]) =>\n    (\n      testTool.errorOf(() =>\n        sagas.define({ fqn: 'velo.G', steps: steps as never[] }),\n      ) as DeveloperError\n    ).params;\n  const expected: [unknown[], string, string][] = [\n    [[{ name: 'Bad Name', run }], 'name', 'kebab-case name'],\n    [\n      [\n        { name: 'a', run },\n        { name: 'a', run },\n      ],\n      'name',\n      'no other step',\n    ],\n    [[{ name: 'a' }], 'run', 'Give run as a function'],\n    [[{ name: 'a', run, compensate: 1 }], 'compensate', 'Give compensate as a function'],\n    [[{ name: 'a', run, timeoutMs: 0 }], 'timeoutMs', 'whole number of milliseconds'],\n    [[{ name: 'a', run, isRetryable: true }], 'isRetryable', 'Give isRetryable as a function'],\n  ];\n  for (const [steps, field, fix] of expected) {\n    const params = paramsOf(steps);\n    assert.equal(params['field'], field);\n    assert.ok(String(params['fix']).includes(fix), String(params['fix']));\n  }\n  testMatch.same(sagas.fqns, []);\n});\n// …",
+        "mistakes": [
+          {
+            "repo": "saga-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.no-steps",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.no-steps",
+      "last": {
+        "key": "leyyo.saga.no-steps",
+        "kind": "error",
+        "message": "The saga {spec.fqn} has no steps",
+        "hint": "A saga runs its steps in order; without one it would do nothing.",
+        "fix": "Give the steps: sagas.define({ fqn, steps: [{ name: 'reserve-stock', run: (data) => ... }] }).",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/sagas.ts",
+            "line": 154,
+            "message": "The saga {spec.fqn} has no steps"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t29",
+            "name": "wrong FQNs and steps are developer errors",
+            "package": "@leyyo/saga",
+            "repo": "saga-mono",
+            "file": "workspaces/base/test/saga.test.ts",
+            "line": 555
+          }
+        ],
+        "example": "test('[saga-t29] wrong FQNs and steps are developer errors', () => {\n  const run = (): Ship => new Ship();\n  const define = (fqn: string, steps: unknown[]) => () =>\n    sagas.define({ fqn, steps: steps as never[] });\n  assert.equal(\n    testTool.codeOf(define('leyyo.sales.PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(\n    testTool.codeOf(define('PlaceOrder', [{ name: 'a', run }])),\n    'leyyo.saga.invalid-fqn',\n  );\n  assert.equal(testTool.codeOf(define('velo.A', [])), 'leyyo.saga.no-steps');\n  assert.equal(\n    testTool.codeOf(define('velo.B', [{ name: 'Bad Name', run }])),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(\n    testTool.codeOf(\n      define('velo.C', [\n        { name: 'a', run },\n        { name: 'a', run },\n      ]),\n    ),\n    'leyyo.saga.invalid-step',\n  );\n  assert.equal(testTool.codeOf(define('velo.D', [{ name: 'a' }])), 'leyyo.saga.invalid-step');\n  assert.equal(\n    testTool.codeOf(define('velo.E', [{ name: 'a', run, timeoutMs: 0 }])),\n    'leyyo.saga.invalid-step',\n// …",
+        "mistakes": [
+          {
+            "repo": "saga-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.saga.steps-changed",
+      "package": "@leyyo/saga",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.flow.saga.steps-changed",
+      "last": {
+        "key": "leyyo.saga.steps-changed",
+        "kind": "error",
+        "message": "The steps of the saga {plan.fqn} changed while a run of it was not finished",
+        "hint": "A run keeps the index of its step; another list of steps would run or undo the wrong one.",
+        "fix": "Keep the steps of a saga while runs of it are open; for a new flow define a saga with a new FQN and let the old one finish.",
+        "packages": [
+          "@leyyo/saga"
+        ],
+        "sites": [
+          {
+            "repo": "saga-mono",
+            "file": "workspaces/base/src/driver.ts",
+            "line": 122,
+            "message": "The steps of the saga {plan.fqn} changed while a run of it was not finished"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    }
+  ]
 }

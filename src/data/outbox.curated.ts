@@ -2,7 +2,7 @@
  * The outbox and sagas page (`/outbox-sagas/`), in four parts: a record and its event in
  * one write, the relay, a saga of commands; a send that fails, compensation, retries and timeouts,
  * keys and idempotent starts, mistakes; a run taken over after a crash, order and claims, why not
- * Temporal. The examples run the outbox of `@leyyo/entity` on its memory store and `@leyyo/saga`
+ * Temporal. The examples run the outbox of `@leyyo/entity` on its memory store and `@leyyo/flow-saga`
  * with commands of `@leyyo/cqrs` handled in the process. Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate outbox` (`commands/examples.cjs`);
  * its outputs go into `outbox.generated.json`.
@@ -116,7 +116,7 @@ const importsOf = (
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { ${entity} } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, sagas } from '@leyyo/saga';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test';`;
 
 export const OUTBOX_SECTIONS: readonly PiiSink[] = [
@@ -214,7 +214,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'A saga of commands',
     summary:
-      "A business process that crosses services has no transaction to lean on: starting a rental reserves the bike (the fleet service), charges the card (payments) and unlocks the bike (the lock service). `sagas.define` of `@leyyo/saga` lists the steps in order; each step answers a command of `@leyyo/cqrs`, sent through `commands.send`, so it is handled in the process or routed to the service that owns it, with the validation, the log line, the metrics and the span of the bus. What a step’s handler returns is kept under its name (`results['reserve-bike']`) for the later steps and the compensations. The state of every run is a record of the entity `leyyo.saga.SagaRun`, written after every step with its revision, and its end goes to the outbox in the same transaction as its last state: `{saga}.completed`, `.compensated` or `.failed`.",
+      "A business process that crosses services has no transaction to lean on: starting a rental reserves the bike (the fleet service), charges the card (payments) and unlocks the bike (the lock service). `sagas.define` of `@leyyo/flow-saga` lists the steps in order; each step answers a command of `@leyyo/cqrs`, sent through `commands.send`, so it is handled in the process or routed to the service that owns it, with the validation, the log line, the metrics and the span of the bus. What a step’s handler returns is kept under its name (`results['reserve-bike']`) for the later steps and the compensations. The state of every run is a record of the entity `leyyo.flow.saga.SagaRun`, written after every step with its revision, and its end goes to the outbox in the same transaction as its last state: `{saga}.completed`, `.compensated` or `.failed`.",
     examples: [
       {
         id: 'saga-start',
@@ -387,7 +387,7 @@ await app.stop();`,
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { EntityStoreHost } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, sagas } from '@leyyo/saga';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.rental');
@@ -442,7 +442,7 @@ await app.stop();`,
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { sagas } from '@leyyo/saga';
+import { sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.rental');
@@ -476,7 +476,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A run taken over after a crash',
     summary:
-      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). `SagaHost` joins the lifecycle when the package is imported: from the ready stage to the drain it runs a recovery round at start and every `SagaSettings.intervalMs` (10 s), lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.saga.steps-changed`, logged) and never runs the wrong step.',
+      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). `SagaHost` joins the lifecycle when the package is imported: from the ready stage to the drain it runs a recovery round at start and every `SagaSettings.intervalMs` (10 s), lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step.',
     examples: [
       {
         id: 'saga-recovery',
@@ -533,7 +533,7 @@ await app.stop();`,
     level: 'guru',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/saga` holds `sagas.define`, the driver, the run entity `leyyo.saga.SagaRun`, `SagaSettings` and `SagaHost`; it needs `@leyyo/cqrs` for the commands and `@leyyo/entity` for the runs. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
+      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost`; it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine planned there is to share the record, the lease and the recovery of a run with the sagas. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
     examples: [],
   },
 ];
@@ -562,32 +562,32 @@ export const OUTBOX_SETTINGS: readonly { name: string; value: string; does: stri
     does: 'how long a relay holds the event it sends',
   },
   {
-    name: 'leyyo.saga.SagaSettings.intervalMs',
+    name: 'leyyo.flow.saga.SagaSettings.intervalMs',
     value: '10000',
     does: 'the wait between two recovery rounds',
   },
   {
-    name: 'leyyo.saga.SagaSettings.leaseMs',
+    name: 'leyyo.flow.saga.SagaSettings.leaseMs',
     value: '60000',
     does: 'how long a driver holds a run; longer than any step’s timeout',
   },
   {
-    name: 'leyyo.saga.SagaSettings.batchSize',
+    name: 'leyyo.flow.saga.SagaSettings.batchSize',
     value: '50',
     does: 'runs a recovery round takes at most (1 to 100)',
   },
   {
-    name: 'leyyo.saga.SagaSettings.retryTimes',
+    name: 'leyyo.flow.saga.SagaSettings.retryTimes',
     value: '3',
     does: 'tries after the first, for steps without `retry`',
   },
   {
-    name: 'leyyo.saga.SagaSettings.retryDelayMs',
+    name: 'leyyo.flow.saga.SagaSettings.retryDelayMs',
     value: '200',
     does: 'the first wait of a step, doubled with every try',
   },
   {
-    name: 'leyyo.saga.SagaSettings.retryMaxDelayMs',
+    name: 'leyyo.flow.saga.SagaSettings.retryMaxDelayMs',
     value: '10000',
     does: 'the longest wait of a step',
   },

@@ -85,27 +85,36 @@ CronerProvider.create()
     When a bike is rented, the service publishes <Kind kind="event" name="rentals.bike-rented" /> on
     a broker. Topics are named <code>&lt;domain&gt;.&lt;event-name&gt;</code>, in kebab-case and in
     the past tense, since an event says what happened. A <em>producer</em> publishes it, a{' '}
-    <em>listener</em> handles it, and the generator writes both:
+    <em>listener</em> handles it, and the generator writes both.
   </p>
   <Code code={install('te-broker-generate')} lang="bash" />
-  <Code code={shell('te-broker-generate', 0)} lang="bash" />
-  <Code code={shell('te-broker-generate', 1)} lang="bash" />
   <p>
     The event carries a type of its own, a plain interface with rules, like the DTOs of the rental
     tutorial. The rental is in the database already when the event goes out, so its id and price
-    travel with it:
+    travel with it. Write it first, so the generator finds it:
   </p>
   <Code
-    code={file('te-events', 'src/bike-rented.dto.ts')}
+    code={file('te-broker-generate', 'src/bike-rented.dto.ts')}
     lang="ts"
     title="src/bike-rented.dto.ts"
   />
   <p>
-    The producer's method only declares the topic, the version of its data and the data's type;{' '}
-    <code>@Producer</code> replaces its body with the publish:
+    <code>--dto BikeRented</code> looks for that interface in <code>src</code> (as{' '}
+    <code>BikeRented</code> or <code>BikeRentedDto</code>) and types the methods with it:
+  </p>
+  <Code code={shell('te-broker-generate', 0)} lang="bash" />
+  <Code code={shell('te-broker-generate', 1)} lang="bash" />
+  <p>
+    The producer stays as the generator wrote it. Its method only declares the topic and the data's
+    type; <code>@Producer</code> replaces its body with the publish. An interface is gone at run
+    time, so <code>@Input</code> names it by its FQN, which <code>leyyo gen</code> records in{' '}
+    <code>types.json</code> with its rules. The data is checked before anything is sent: an event
+    that does not fit is refused with a <code>ValidationError</code> in the request that publishes
+    it, and never reaches a listener (the tests below show it). The data version is 1; a breaking
+    change of the data raises it with <code>dataVersion</code> of <code>@Publish</code>.
   </p>
   <Code
-    code={file('te-events', 'src/rental.producer.ts')}
+    code={file('te-broker-generate', 'src/rental.producer.ts')}
     lang="ts"
     title="src/rental.producer.ts"
   />
@@ -141,11 +150,13 @@ CronerProvider.create()
   <p>
     The listener reads in the group <code>my-api.receipts</code>: the pods of the service share it,
     so each event is handled once, while another purpose would be another group that gets every
-    event too. Its method runs like a route: its data is checked against <code>BikeRented</code>,
-    and data that does not fit goes to the dead letters at once, since no retry can fix it. The
-    message itself, with its headers, is in the handler context; the receipt keeps the envelope's
-    correlation id and data version, and which try wrote it. Writing a receipt twice leaves the
-    first one: a broker delivers at least once, so a listener must be safe to run again.
+    event too. The generator wrote its <code>@Input</code> and a method that fails until you write
+    it; here it is written. It runs like a route: its data is checked against{' '}
+    <code>BikeRented</code>, and data that does not fit goes to the dead letters at once, since no
+    retry can fix it. The message itself, with its headers, is in the handler context; the receipt
+    keeps the envelope's correlation id and data version, and which try wrote it. Writing a receipt
+    twice leaves the first one: a broker delivers at least once, so a listener must be safe to run
+    again.
   </p>
   <Code
     code={file('te-events', 'src/receipt.listener.ts')}
@@ -181,9 +192,10 @@ CronerProvider.create()
     title="src/billing.service.ts"
   />
   <p>
-    The address goes into a new column; the receipts written before keep it empty. The type of the
-    field is a plain <code>string</code>, since an empty text is not a <code>PlainText</code>, and
-    the output of the list route is checked against its type as strictly as an input.
+    The address goes into a new column; the receipts written before keep it empty. A{' '}
+    <code>PlainText</code> refuses an empty text, and the output of the list route is checked
+    against its type as strictly as an input, so the field says that it may be empty:{' '}
+    <code>PlainText | ''</code>.
   </p>
   <Code
     code={file('te-retry', 'V003__receipt_address.sql')}
@@ -223,7 +235,11 @@ CronerProvider.create()
   <p>
     The log of <code>npm run dev</code> shows both: the failed first try for Grace, and Linus's
     event moving to the dead letters after its three tries (the application's lines and the
-    broker's, without their times and stacks):
+    broker's, without their times and stacks; the word at the end is the kind of the context each
+    line was written in). The dead-letter step belongs to the message as its tries do: it runs in
+    the event context of the last try, with the event's correlation id and its{' '}
+    <code>messaging.*</code> attributes, so its lines are found with the request that published the
+    event:
   </p>
   <Code code={file('te-retry', 'dev-events.log')} lang="text" />
   <p>
@@ -271,8 +287,9 @@ CronerProvider.create()
   <Code code={shell('te-job', 1)} lang="bash" />
   <p>
     The history of the job, newest first: a manual run that found four rentals, two of them without
-    a receipt, the first tutorial's and Linus's. The run kept the correlation id of the call that
-    started it, so its log lines are found with the request's:
+    a receipt, the first tutorial's and Linus's. A run's correlation id is its run id, but a run
+    triggered by a call keeps the call's correlation id, so its log lines are found with the
+    request's:
   </p>
   <Code code={shell('te-job', 2)} lang="bash" />
   <p>
@@ -341,8 +358,10 @@ CronerProvider.create()
     The test kit starts the application with the same memory drivers, and with the manual timing
     provider of <code>@leyyo/scheduler/testing</code>, which times nothing. The tests wait for no
     clock: <code>drain()</code> of the memory broker answers once every group has handled what was
-    published, retries included; the queue is read until its jobs are done;{' '}
-    <code>schedulerTesting.run</code> runs a job at once and answers its record.
+    published, retries included; <code>drain()</code> of the memory queue answers once no job runs
+    and none waits for its retry; <code>schedulerTesting.run</code> runs a job at once and answers
+    its record. One test sends an event that does not fit <code>BikeRented</code> straight to the
+    producer: it is refused, and the topic gets nothing.
   </p>
   <Code code={file('te-test', 'test/events.test.ts')} lang="ts" title="test/events.test.ts" />
   <p>

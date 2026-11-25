@@ -1,7 +1,7 @@
 ---
 /**
  * The outbox and sagas page, in four parts: what it is (the outbox of `@leyyo/entity`, the sagas
- * of `@leyyo/saga`, their settings), getting started (a record and its event in one write, the
+ * of `@leyyo/flow-saga`, their settings), getting started (a record and its event in one write, the
  * relay, a saga of commands), in production (a send that fails, compensation, retries and
  * timeouts, keys and idempotent starts, mistakes) and the guru part (recovery after a crash, order
  * and claims, why not Temporal, the packages). The examples are in `src/data/outbox.curated.ts`;
@@ -41,9 +41,12 @@ const inline = (text: string) => partsOf(text);
       of a record in the record's own transaction and a relay sends them afterwards, to a
       <a href="/brokers/">broker</a> or to handlers in the process: an event is never lost and never
       sent for a write that did not happen. A <strong>saga</strong> of
-      <code>@leyyo/saga</code> carries a business process over several services as commands of
+      <code>@leyyo/flow-saga</code> carries a business process over several services as commands of
       <code>@leyyo/cqrs</code>, keeps its state in an entity record, undoes the completed steps in
       reverse order when one fails, and ends with an event that goes out through the same outbox.
+      The sagas share leyyo/flow-mono with the
+      <a href="/state-machines/">state machines</a> of <code>@leyyo/flow-fsm</code>, which move one
+      record from status to status; a saga moves a process over several services.
     </p>
 
     <h3 id="the-settings">Settings</h3>
@@ -74,11 +77,11 @@ const inline = (text: string) => partsOf(text);
       is seen while it runs; a value passed to the relay's constructor wins over them. The developer
       errors: <code>leyyo.entity.outbox.invalid-target</code>,
       <code>leyyo.entity.invalid-event-topic</code>, <code>leyyo.entity.no-transactions</code>,
-      <code>leyyo.saga.invalid-fqn</code>, <code>leyyo.saga.no-steps</code>,
-      <code>leyyo.saga.invalid-step</code>, <code>leyyo.saga.duplicate</code>,
-      <code>leyyo.saga.id-taken</code>, <code>leyyo.saga.late-configure</code> and
-      <code>leyyo.saga.steps-changed</code> (logged, not thrown). The one error class of the sagas
-      is
+      <code>leyyo.flow.saga.invalid-fqn</code>, <code>leyyo.flow.saga.no-steps</code>,
+      <code>leyyo.flow.saga.invalid-step</code>, <code>leyyo.flow.saga.duplicate</code>,
+      <code>leyyo.flow.saga.id-taken</code>, <code>leyyo.flow.saga.late-configure</code> and
+      <code>leyyo.flow.saga.steps-changed</code> (logged, not thrown). The one error class of the
+      sagas is
       <code>SagaStepTimeoutError</code>.
     </p>
   </PartedSections>

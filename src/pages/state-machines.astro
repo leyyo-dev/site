@@ -1,0 +1,105 @@
+---
+/**
+ * The state machines page: `@leyyo/flow-fsm` of leyyo/flow-mono. What it is (a stateless machine
+ * over the status of a document, the package and its members), getting started (a machine and a
+ * move, the states and moves, guards and the payload, a move that cannot happen), in production
+ * (the copy and the record saved with its revision, hooks and events after a move, the check at
+ * creation, testing) and extending (a machine that extends another, a machine kept as JSON, how it
+ * relates to the sagas and the planned flow engine). The examples are in
+ * `src/data/state-machines.curated.ts`; their outputs are in
+ * `src/data/state-machines.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/state-machines.generated.json';
+import { STATE_MACHINES_MEMBERS, STATE_MACHINES_SECTIONS } from '../data/state-machines.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'State machines',
+    description: `How a ${line.label} service keeps the rules of a status in one place: a stateless machine of states and moves with guards, actions and hooks, that works on a copy of the document and leaves the saving, with its revision and its events, to the caller.`,
+  }}
+  headings={partHeadings(STATE_MACHINES_SECTIONS)}
+>
+  <p>
+    The examples run in memory (the ones that save a record on the memory entity store of
+    <code>@leyyo/entity</code>), nothing to install. The outputs come from running each example
+    against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={STATE_MACHINES_SECTIONS} outputs={outputs} page="state-machines">
+    <p>
+      A record with a status moves only along some paths: a rental bike goes from available to
+      rented and back, to repair, and finally to retired, never from retired to rented. A
+      <strong>state machine</strong> of <code>@leyyo/flow-fsm</code> writes those paths once: the
+      states, the moves between them, and named guards, actions and hooks on the moves. It keeps no
+      document and no current state; the caller reads the record, asks the machine for a move, gets
+      a changed copy and saves it, on the revision it read, with the events of the move. The record
+      and its revision are those of an <a href="/entity/">entity</a>; an effect that must follow the
+      save goes through the outbox (<a href="/outbox-sagas/">Outbox and sagas</a>), whose sagas live
+      in the same repository and carry a process over several services rather than one record.
+    </p>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STATE_MACHINES_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>@leyyo/flow-fsm</code> depends only on <code>@leyyo/core</code> (Node.js 24 or later).
+      Its one developer error is <code>leyyo.flow.fsm.invalid-machine</code>; its errors are
+      <code>leyyo.flow.fsm.TransitionNotAllowedError</code> and
+      <code>leyyo.flow.fsm.TransitionRefusedError</code>. It has no hooks of the hook system and no
+      settings: a machine's own guards, actions and hooks are its extension points.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, XState and TypeORM are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

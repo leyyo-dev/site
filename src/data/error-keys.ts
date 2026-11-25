@@ -58,6 +58,8 @@ export interface KeyRemoval {
   readonly package?: string;
   /** The version of that package without it. */
   readonly removedIn: string;
+  /** The key that took its place, when one did. */
+  readonly movedTo?: string;
 }
 
 /** Reads the keys and writes what their pages show. */
@@ -105,6 +107,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     removed.errorKeys as readonly {
       readonly package?: string;
       readonly removedIn: string;
+      readonly movedTo?: string;
       readonly last: ErrorKey;
     }[]
   ).map((r) => ({
@@ -112,6 +115,7 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
     removal: {
       ...(r.package === undefined ? {} : { package: r.package }),
       removedIn: r.removedIn,
+      ...(r.movedTo === undefined ? {} : { movedTo: r.movedTo }),
     },
   }));
   private readonly _byTest = new Map<string, string[]>();
@@ -132,9 +136,14 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
   }
 
   removalText(removal: KeyRemoval): string {
-    const where =
-      removal.package === undefined ? removal.removedIn : `${removal.package} ${removal.removedIn}`;
-    return `Removed in ${where}: no version from then on raises it; a service on an older version may still print it.`;
+    // A package dropped as a whole has no version without the key: the key went after its last one.
+    const when =
+      removal.removedIn === 'its last version'
+        ? `after the last version of ${removal.package ?? 'its package'}`
+        : `in ${removal.package === undefined ? '' : `${removal.package} `}${removal.removedIn}`;
+    return removal.movedTo === undefined
+      ? `Removed ${when}: no version from then on raises it; a service on an older version may still print it.`
+      : `Moved ${when} to ${removal.movedTo}: a service on an older version may still print this one.`;
   }
 
   isIndexed(entry: ErrorKey): boolean {

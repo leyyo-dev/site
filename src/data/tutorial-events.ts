@@ -54,8 +54,8 @@ console.log(JSON.stringify(walk(answer), null, 2));
 /**
  * Writes the lines of `dev.log` that the page shows: those of the application's own classes and
  * of the broker's and the queue's bases, each with the head of its error; without the time, the
- * call they ran in (its number changes with the curls that wait for the server), the stack and the
- * developer warnings.
+ * number and the id of the call they ran in (they change with the curls that wait for the server;
+ * its kind stays, `event` or `http`), the stack and the developer warnings.
  */
 const LOG_PRINTER = `const lines = require('node:fs').readFileSync('dev.log', 'utf8').split('\\n');
 const head = /^\\d\\d:\\d\\d:\\d\\d\\.\\d{3}\\s+(INFO|WARN|ERROR)\\s+(\\S+)\\s{2}/;
@@ -65,7 +65,7 @@ for (const line of lines) {
   const m = head.exec(line);
   if (m !== null) {
     isShown = shown.test(m[2]);
-    if (isShown) console.log(line.replace(/^\\S+\\s+/, '').replace(/\\s{2}[a-z]+#\\d+·[0-9a-f]+$/, ''));
+    if (isShown) console.log(line.replace(/^\\S+\\s+/, '').replace(/\\s{2}([a-z]+)#\\d+·[0-9a-f]+$/, '  $1'));
   } else if (isShown && /^ {2}\\S/.test(line)) {
     console.log(line);
   }
@@ -149,23 +149,6 @@ export interface BikeRented {
   rider: Email;
   hours: Integer<{ min: 1; max: 72 }>;
   totalEur: Integer;
-}
-`;
-
-const RENTAL_PRODUCER = `import { Fqn } from '@leyyo/core';
-import { Producer, Publish, published, type ProduceOptions } from '@leyyo/broker';
-import type { BikeRented } from './bike-rented.dto.ts';
-import { FQN } from './namespace.ts';
-
-/** The events of the rentals: \`rentals.bike-rented\`. */
-@Producer()
-@Fqn(FQN)
-export class RentalProducer {
-  /** Publishes \`rentals.bike-rented\`. */
-  @Publish('rentals.bike-rented', { dataVersion: 1 })
-  bikeRented(data: BikeRented, options?: ProduceOptions): Promise<void> {
-    return published(data, options); // replaced by @Producer
-  }
 }
 `;
 
@@ -262,7 +245,7 @@ export class ReceiptsController {
 }
 `;
 
-const RECEIPT_LISTENER_1 = `import { Fqn, Inject, messaging, type HandlerContext } from '@leyyo/core';
+const RECEIPT_LISTENER_1 = `import { Fqn, Inject, Input, messaging, type HandlerContext } from '@leyyo/core';
 import { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';
 import { Public } from '@leyyo/security';
 import type { BikeRented } from './bike-rented.dto.ts';
@@ -278,6 +261,7 @@ export class ReceiptListener {
 
   /** A bike was rented: its receipt. */
   @OnEvent('rentals.bike-rented')
+  @Input('velo.rentals.BikeRented')
   async bikeRented(data: BikeRented, ctx: HandlerContext): Promise<void> {
     const message = ctx.get(EVENT_MESSAGE);
     await this.receipts.insert({
@@ -446,7 +430,7 @@ const RECEIPT_FIELDS_2 = `export interface Receipt {
   rider: Email;
   totalEur: Integer;
   /** The billing address of the rider; empty on the receipts written before it was asked. */
-  address: string;
+  address: PlainText | '';
   /** The correlation id of the request that rented the bike, carried by the event. */
   correlationId: PlainText;
   /** The version of the event's data. */
@@ -533,7 +517,7 @@ ${
 /** `src/receipt.listener.ts` with the billing address, and with the mail of the receipt. */
 const receiptListener = (
   withMail: boolean,
-): string => `import { Fqn, Inject, messaging, type HandlerContext } from '@leyyo/core';
+): string => `import { Fqn, Inject, Input, messaging, type HandlerContext } from '@leyyo/core';
 import { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';
 import { Public } from '@leyyo/security';
 import type { BikeRented } from './bike-rented.dto.ts';
@@ -551,6 +535,7 @@ export class ReceiptListener {
 ${withMail ? '  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispatcher;\n' : ''}
   /** A bike was rented: its receipt${withMail ? ', and its mail' : ''}. */
   @OnEvent('rentals.bike-rented')
+  @Input('velo.rentals.BikeRented')
   async bikeRented(data: BikeRented, ctx: HandlerContext): Promise<void> {
     const message = ctx.get(EVENT_MESSAGE);
     const address = await this.billing.addressOf(data.rider);
@@ -670,10 +655,12 @@ export class ReceiptMailWorker {
 
 const EVENTS_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
+import { ValidationError } from '@leyyo/core';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { queues } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing';
+import type { Email } from '@leyyo/rule-types';
 import { ManualSchedulerProvider, schedulerTesting } from '@leyyo/scheduler/testing';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
@@ -685,18 +672,10 @@ import { ReceiptCheckScheduler } from '../src/receipt-check.scheduler.ts';
 import '../src/receipt-mail.worker.ts';
 import '../src/receipt.listener.ts';
 import { ReceiptsController } from '../src/receipts.controller.ts';
+import { RentalProducer } from '../src/rental.producer.ts';
 import { RentalsController } from '../src/rentals.controller.ts';
 
 const ADA_CALL = '${ADA}';
-
-/** Waits until every job of the memory queue is done: no clock, only turns of the event loop. */
-async function jobsDone(queue: QueueMemory): Promise<void> {
-  const isOpen = () =>
-    [...queue.native.values()].some((j) => j.state !== 'completed' && j.state !== 'failed');
-  while (isOpen()) {
-    await new Promise((resolve) => setImmediate(resolve));
-  }
-}
 
 describe('events and jobs', () => {
   // The memory drivers stand for the broker, the queue and the timer: one retry, no wait.
@@ -743,6 +722,13 @@ describe('events and jobs', () => {
     });
   });
 
+  test('an event that does not fit BikeRented is refused before it is sent', async () => {
+    const sent = bus().native.get('rentals.bike-rented')?.length ?? 0;
+    const event = { rentalId: 9, bikeId: 'b-17', rider: 'ada@velo.example' as Email, hours: 0, totalEur: 0 };
+    await assert.rejects(app().get(RentalProducer).bikeRented(event), ValidationError);
+    assert.equal(bus().native.get('rentals.bike-rented')?.length ?? 0, sent);
+  });
+
   test('a rider without a billing address ends in the dead letters', async () => {
     const bike = { id: 'b-30', model: 'Cargo King', kind: 'cargo' };
     await app().call(BikesController, 'add', bike);
@@ -757,7 +743,7 @@ describe('events and jobs', () => {
   });
 
   test('the mail of the receipt is sent on its second try', async () => {
-    await jobsDone(queue());
+    await queue().drain(); // every job ran, and its retry waits are over
     const jobs = [...queue().native.values()].map((j) => [j.queue, j.state, j.attempts]);
     assert.deepEqual(jobs, [['mails.send-receipt', 'completed', 2]]);
   });
@@ -802,11 +788,15 @@ const STEPS: readonly Step[] = [
         write('.answer.cjs', ANSWER_PRINTER),
         write('.masked.cjs', MASKED_PRINTER),
         write('.log.cjs', LOG_PRINTER),
+        write('src/bike-rented.dto.ts', BIKE_RENTED),
       ],
+      files: ['src/bike-rented.dto.ts', 'src/rental.producer.ts'],
     },
     calls: [
-      plain('npx leyyo g producer Rental --events rentals.bike-rented'),
-      plain('npx leyyo g listener Receipt --events rentals.bike-rented --purpose receipts'),
+      plain('npx leyyo g producer Rental --events rentals.bike-rented --dto BikeRented'),
+      plain(
+        'npx leyyo g listener Receipt --events rentals.bike-rented --purpose receipts --dto BikeRented',
+      ),
     ],
   },
   {
@@ -816,8 +806,6 @@ const STEPS: readonly Step[] = [
       intro: '',
       cwd: 'my-api',
       prepare: [
-        write('src/bike-rented.dto.ts', BIKE_RENTED),
-        write('src/rental.producer.ts', RENTAL_PRODUCER),
         write('src/rentals.controller.ts', RENTALS_CONTROLLER_7),
         write('src/receipts.dto.ts', RECEIPTS_DTO_1),
         write('src/assets/migrations/sqlite/main/V002__receipts.sql', MIGRATION_RECEIPTS),
@@ -828,8 +816,6 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: [
-        'src/bike-rented.dto.ts',
-        'src/rental.producer.ts',
         'src/rentals.controller.ts',
         'src/assets/migrations/sqlite/main/V002__receipts.sql',
         'src/receipts.dto.ts',

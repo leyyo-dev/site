@@ -58,7 +58,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Subscribers and publishers',
     summary:
-      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked by `@Input` before it leaves. Both are injectable. The typical use is a cache every pod keeps in memory: one pod changes the record, every pod drops its copy.',
+      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. Both are injectable. The typical use is a cache every pod keeps in memory: one pod changes the record, every pod drops its copy.',
     examples: [
       {
         id: 'pubsub-subscribers',

@@ -60,6 +60,12 @@ const headings = [
         {KINDS.removed.letter}
       </span>
       {errorKeyTool.removalText(removal)}
+      {removal.movedTo !== undefined && (
+        <>
+          {' '}
+          <a href={errorKeyTool.hrefOf(removal.movedTo)}>Its page</a>.
+        </>
+      )}
     </p>
   )}
   <p class="ly-kmeta">

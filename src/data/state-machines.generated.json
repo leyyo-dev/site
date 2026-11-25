@@ -1,0 +1,156 @@
+{
+  "outputs": {
+    "fsm-first": [
+      {
+        "label": "the answer",
+        "code": "{\n  \"from\": \"available\",\n  \"to\": \"rented\",\n  \"doc\": {\n    \"id\": \"b-17\",\n    \"batteryPercent\": 80,\n    \"rentals\": [\n      \"Aiko Tanaka\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "the bike that was read",
+        "code": "{\n  \"id\": \"b-17\",\n  \"batteryPercent\": 80,\n  \"rentals\": []\n}"
+      },
+      {
+        "label": "the machine",
+        "code": "{\n  \"name\": \"velo.fleet.BikeState\",\n  \"initial\": \"available\",\n  \"states\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ]\n}"
+      }
+    ],
+    "fsm-targets": [
+      {
+        "label": "listTargets",
+        "code": "{\n  \"available\": [\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"rented\": [\n    \"available\"\n  ],\n  \"in-repair\": [\n    \"available\"\n  ],\n  \"retired\": []\n}"
+      },
+      {
+        "label": "a state the machine does not know",
+        "code": "[]"
+      }
+    ],
+    "fsm-guards": [
+      {
+        "label": "targets, guards not asked",
+        "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
+      },
+      {
+        "label": "allowed for a customer",
+        "code": "[\n  \"in-repair\"\n]"
+      },
+      {
+        "label": "allowed for a mechanic",
+        "code": "[\n  \"in-repair\",\n  \"retired\"\n]"
+      },
+      {
+        "label": "may it be rented?",
+        "code": "false"
+      }
+    ],
+    "fsm-refused": [
+      {
+        "label": "no such move",
+        "code": "{\n  \"isNotAllowed\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.fsm.TransitionNotAllowedError\",\n    \"message\": \"The machine velo.fleet.BikeState cannot go from retired to available\",\n    \"params\": {\n      \"machine\": \"velo.fleet.BikeState\",\n      \"from\": \"retired\",\n      \"to\": \"available\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "the guard said no",
+        "code": "{\n  \"isRefused\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.fsm.TransitionRefusedError\",\n    \"message\": \"The guard isCharged of the machine velo.fleet.BikeState refused the move from available to rented\",\n    \"params\": {\n      \"machine\": \"velo.fleet.BikeState\",\n      \"from\": \"available\",\n      \"to\": \"rented\",\n      \"guard\": \"isCharged\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+      }
+    ],
+    "fsm-copy": [
+      {
+        "label": "the error",
+        "code": "\"the charger is offline\""
+      },
+      {
+        "label": "the bike that was read",
+        "code": "{\n  \"id\": \"b-17\",\n  \"batteryPercent\": 80,\n  \"rentals\": []\n}"
+      }
+    ],
+    "fsm-revision": [
+      {
+        "label": "pod A",
+        "code": "\"rented\""
+      },
+      {
+        "label": "pod B",
+        "code": "\"RevisionConflictError\""
+      },
+      {
+        "label": "the bike",
+        "code": "{\n  \"state\": \"rented\",\n  \"revision\": 2\n}"
+      }
+    ],
+    "fsm-order": [
+      {
+        "label": "the order",
+        "code": "[\n  \"guard isCharged\",\n  \"audit available -> rented, 0 rental(s)\",\n  \"note rented\",\n  \"action addRental\",\n  \"note rented\",\n  \"audit available -> rented, 1 rental(s)\"\n]"
+      }
+    ],
+    "fsm-event": [
+      {
+        "label": "moved to",
+        "code": "\"in-progress\""
+      },
+      {
+        "label": "a write on a stale revision",
+        "code": "\"RevisionConflictError\""
+      },
+      {
+        "label": "waiting in the outbox",
+        "code": "[\n  \"velo.repair.ticket-in-progress\",\n  \"velo.repair.ticket.record-created\",\n  \"velo.repair.ticket.record-updated\"\n]"
+      }
+    ],
+    "fsm-invalid": [
+      {
+        "label": "a missing guard",
+        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"message\": \"The state machine velo.fleet.BikeState is not valid: the guard isCharged of the move available -> rented is missing\",\n  \"problem\": \"the guard isCharged of the move available -> rented is missing\"\n}"
+      },
+      {
+        "label": "a state given twice",
+        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"message\": \"The state machine velo.fleet.BikeState is not valid: the state available is given twice\",\n  \"problem\": \"the state available is given twice\"\n}"
+      }
+    ],
+    "fsm-test": [
+      {
+        "label": "rents onto a copy",
+        "code": "\"passed\""
+      },
+      {
+        "label": "refuses a flat bike",
+        "code": "\"passed\""
+      },
+      {
+        "label": "lists the moves of a flat bike",
+        "code": "\"passed\""
+      }
+    ],
+    "fsm-extend": [
+      {
+        "label": "the shop",
+        "code": "{\n  \"available\": [\n    \"rented\",\n    \"in-repair\"\n  ],\n  \"rented\": [\n    \"available\"\n  ],\n  \"in-repair\": [\n    \"available\",\n    \"retired\"\n  ],\n  \"retired\": [\n    \"for-sale\"\n  ],\n  \"for-sale\": [\n    \"available\"\n  ]\n}"
+      },
+      {
+        "label": "the fleet, unchanged",
+        "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
+      },
+      {
+        "label": "the fleet’s action still runs",
+        "code": "100"
+      },
+      {
+        "label": "for sale without a price?",
+        "code": "false"
+      }
+    ],
+    "fsm-json": [
+      {
+        "label": "the JSON",
+        "code": "{\n  \"name\": \"velo.fleet.BikeState\",\n  \"states\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"initial\": \"available\",\n  \"transitions\": {\n    \"available\": {\n      \"rented\": {\n        \"guard\": \"isCharged\",\n        \"action\": \"addRental\"\n      },\n      \"in-repair\": true,\n      \"retired\": true\n    },\n    \"rented\": {\n      \"available\": true\n    },\n    \"in-repair\": {\n      \"available\": {\n        \"action\": \"charge\"\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "read back and moved",
+        "code": "100"
+      },
+      {
+        "label": "a JSON that names a missing guard",
+        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"problem\": \"the guard isInspected of the move retired -> in-repair is missing\"\n}"
+      }
+    ]
+  }
+}

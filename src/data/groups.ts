@@ -145,14 +145,13 @@ export const GROUPS: readonly Group[] = [
     isEstablished: false,
     idea: 'Work that takes more than one step, more than one try or more than one service is described as a flow: what may come next, what is tried again, what is undone when a later step fails, and what waits for its time. The steps stay plain code; the flow is declared, so it is checked, logged and shown.',
     platform:
-      'Retries and circuit breakers around any call, outboxes that never lose an event and sagas that undo what was done, gathered here although they live in different packages (`@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/saga`).',
+      'State machines over the status of a record, retries and circuit breakers around any call, outboxes that never lose an event and sagas that undo what was done, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-saga`, `@leyyo/util-retry`, `@leyyo/util-circuit`).',
     pages: [
+      { link: '/state-machines/', label: 'State machines' },
       { link: '/resilience/', label: 'Retries and circuit breakers' },
       { link: '/outbox-sagas/', label: 'Outbox and sagas' },
     ],
     planned: [
-      'state machines over the status of a record (@leyyo/flow-fsm)',
-      'sagas in flow-mono (@leyyo/flow-saga)',
       'one-off jobs at a time, tied to records (@leyyo/delayed)',
       'the flow engine and flows over entities (@leyyo/flow-entity)',
     ],

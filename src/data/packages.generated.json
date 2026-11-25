@@ -1362,6 +1362,32 @@
       ]
     },
     {
+      "repo": "flow-mono",
+      "description": "Flows of the Leyyo platform: state machines over a document's status, sagas with compensating steps, and later the flow engine on top of them",
+      "packages": [
+        {
+          "name": "@leyyo/flow-fsm",
+          "description": "State machines of the Leyyo platform: the states of a document, the moves between them with guards, actions and hooks, kept as JSON; stateless, the caller saves the result",
+          "type": "x-be-component",
+          "tags": [
+            "state-machine",
+            "fsm"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-saga",
+          "description": "Sagas of the Leyyo platform: a business process over several services, step by step through commands of @leyyo/cqrs, with compensating steps in reverse order on a failure, its state in an entity record and its end events in the outbox",
+          "type": "x-be-component",
+          "tags": [
+            "saga",
+            "process-manager",
+            "cqrs",
+            "compensation"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "graphdb-mono",
       "description": "Graph databases of the Leyyo platform for Node.js: the graph base and its drivers",
       "packages": [
@@ -2567,23 +2593,6 @@
             "rule",
             "zod",
             "validation"
-          ]
-        }
-      ]
-    },
-    {
-      "repo": "saga-mono",
-      "description": "Sagas of the Leyyo platform: a business process over several services, step by step through commands, with compensating steps on a failure",
-      "packages": [
-        {
-          "name": "@leyyo/saga",
-          "description": "Sagas of the Leyyo platform: a business process over several services, step by step through commands of @leyyo/cqrs, with compensating steps in reverse order on a failure, its state in an entity record and its end events in the outbox",
-          "type": "x-be-component",
-          "tags": [
-            "saga",
-            "process-manager",
-            "cqrs",
-            "compensation"
           ]
         }
       ]

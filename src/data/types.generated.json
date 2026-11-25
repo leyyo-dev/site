@@ -3,11 +3,11 @@
     "types-expressions": [
       {
         "label": "cast",
-        "code": "{\n  \"maxHours\": 12,\n  \"stock\": {\n    \"isMap\": true,\n    \"izmir\": 7\n  },\n  \"openHours\": [\n    9,\n    18\n  ]\n}"
+        "code": "{\n  \"maxHours\": 12,\n  \"stock\": {\n    \"isMap\": true,\n    \"izmir\": 7\n  },\n  \"openHours\": [\n    9,\n    18\n  ],\n  \"note\": \"\"\n}"
       },
       {
         "label": "refused",
-        "code": "[\n  \"$.kind\",\n  \"$.maxHours\",\n  \"$.openHours\"\n]"
+        "code": "[\n  \"$.kind\",\n  \"$.maxHours\",\n  \"$.extras[0]\",\n  \"$.openHours\"\n]"
       }
     ],
     "types-generics": [

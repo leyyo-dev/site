@@ -1830,6 +1830,47 @@
       ]
     },
     {
+      "name": "TransitionNotAllowedError",
+      "fqn": "leyyo.flow.fsm.TransitionNotAllowedError",
+      "package": "@leyyo/flow-fsm",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The machine {{machine}} cannot go from {{from}} to {{to}}",
+      "params": [
+        "machine",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "TransitionRefusedError",
+      "fqn": "leyyo.flow.fsm.TransitionRefusedError",
+      "package": "@leyyo/flow-fsm",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The guard {{guard}} of the machine {{machine}} refused the move from {{from}} to {{to}}",
+      "params": [
+        "guard",
+        "machine",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "SagaStepTimeoutError",
+      "fqn": "leyyo.flow.saga.SagaStepTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
       "name": "GraphAuthenticationError",
       "fqn": "leyyo.graphdb.GraphAuthenticationError",
       "package": "@leyyo/graphdb",
@@ -2979,18 +3020,6 @@
       "message": "Unsafe key {{key}}",
       "params": [
         "key"
-      ]
-    },
-    {
-      "name": "SagaStepTimeoutError",
-      "fqn": "leyyo.saga.SagaStepTimeoutError",
-      "package": "@leyyo/saga",
-      "parent": "BaseError",
-      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
-      "params": [
-        "step",
-        "saga",
-        "timeoutMs"
       ]
     },
     {
@@ -9654,6 +9683,21 @@
           "name": "callTimeoutMs",
           "env": "EMAIL_YANDEX_CALL_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "EntitySchemaConfig",
+      "fqn": "leyyo.entity.EntitySchemaConfig",
+      "package": "@leyyo/entity",
+      "prefix": "ENTITY_SCHEMA",
+      "fields": [
+        {
+          "name": "onStart",
+          "env": "ENTITY_SCHEMA_ON_START",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -19086,6 +19130,55 @@
       ]
     },
     {
+      "name": "SagaSettings",
+      "fqn": "leyyo.flow.saga.SagaSettings",
+      "package": "@leyyo/flow-saga",
+      "fields": [
+        {
+          "name": "intervalMs",
+          "type": "leyyo.core.Integer",
+          "initial": "10_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "batchSize",
+          "type": "leyyo.core.Integer",
+          "initial": "50",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryTimes",
+          "type": "leyyo.core.Integer",
+          "initial": "3",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "200",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryMaxDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "10_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ProtectSettings",
       "fqn": "leyyo.protect.ProtectSettings",
       "package": "@leyyo/protect",
@@ -19129,55 +19222,6 @@
           "name": "maxKeys",
           "type": "leyyo.core.Integer",
           "initial": "1000",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "name": "SagaSettings",
-      "fqn": "leyyo.saga.SagaSettings",
-      "package": "@leyyo/saga",
-      "fields": [
-        {
-          "name": "intervalMs",
-          "type": "leyyo.core.Integer",
-          "initial": "10_000",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "leaseMs",
-          "type": "leyyo.core.Integer",
-          "initial": "60_000",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "batchSize",
-          "type": "leyyo.core.Integer",
-          "initial": "50",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "retryTimes",
-          "type": "leyyo.core.Integer",
-          "initial": "3",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "retryDelayMs",
-          "type": "leyyo.core.Integer",
-          "initial": "200",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "retryMaxDelayMs",
-          "type": "leyyo.core.Integer",
-          "initial": "10_000",
           "isOptional": false,
           "isSecret": false
         }
@@ -19906,6 +19950,18 @@
       ]
     },
     {
+      "name": "SagaStatus",
+      "fqn": "leyyo.flow.saga.SagaStatus",
+      "package": "@leyyo/flow-saga",
+      "values": [
+        "running",
+        "compensating",
+        "completed",
+        "compensated",
+        "failed"
+      ]
+    },
+    {
       "name": "MemoryDirection",
       "fqn": "leyyo.graphdb.MemoryDirection",
       "package": "@leyyo/graphdb",
@@ -20348,18 +20404,6 @@
       "fqn": "leyyo.rule.HashEncoding",
       "package": "@leyyo/rule-format",
       "values": []
-    },
-    {
-      "name": "SagaStatus",
-      "fqn": "leyyo.saga.SagaStatus",
-      "package": "@leyyo/saga",
-      "values": [
-        "running",
-        "compensating",
-        "completed",
-        "compensated",
-        "failed"
-      ]
     },
     {
       "name": "Delivery",
@@ -21305,7 +21349,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 57,
+      "line": 58,
       "targets": [
         "class"
       ]
@@ -21317,7 +21361,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 65,
+      "line": 66,
       "targets": [
         "method"
       ]
@@ -23305,7 +23349,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 40,
+      "line": 60,
       "targets": [
         "class"
       ]
@@ -23672,7 +23716,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/validators.ts",
-      "line": 206,
+      "line": 209,
       "message": "Must be an integer from {{min}} to {{max}}",
       "params": [
         "min",
@@ -24338,7 +24382,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/validators.ts",
-      "line": 162,
+      "line": 165,
       "message": "Must be a text of {{min}} to {{max}} characters on {{lines}}",
       "params": [
         "min",
@@ -25836,6 +25880,16 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.EntitySchemaConfig",
+      "kind": "config",
+      "name": "EntitySchemaConfig",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/entity-schema.host.ts",
+      "line": 9,
+      "prefix": "ENTITY_SCHEMA"
+    },
+    {
       "fqn": "leyyo.entity.ExchangeRateMissingError",
       "kind": "error",
       "name": "ExchangeRateMissingError",
@@ -26404,6 +26458,192 @@
       "line": 125,
       "targets": [
         "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.fsm.TransitionNotAllowedError",
+      "kind": "error",
+      "name": "TransitionNotAllowedError",
+      "package": "@leyyo/flow-fsm",
+      "repo": "flow-mono",
+      "source": "workspaces/fsm/src/errors/transition-not-allowed.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The machine {{machine}} cannot go from {{from}} to {{to}}",
+      "params": [
+        "machine",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.fsm.TransitionRefusedError",
+      "kind": "error",
+      "name": "TransitionRefusedError",
+      "package": "@leyyo/flow-fsm",
+      "repo": "flow-mono",
+      "source": "workspaces/fsm/src/errors/transition-refused.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The guard {{guard}} of the machine {{machine}} refused the move from {{from}} to {{to}}",
+      "params": [
+        "guard",
+        "machine",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaRun",
+      "kind": "entity",
+      "name": "SagaRun",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/saga-run.ts",
+      "line": 72,
+      "model": {
+        "isolation": [],
+        "pair": {},
+        "portion": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [
+          "saga",
+          "status",
+          "leaseUntil"
+        ],
+        "sortable": [
+          "leaseUntil"
+        ]
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "saga",
+          "type": "string",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "status",
+          "type": "leyyo.flow.saga.SagaStatus",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "step",
+          "type": "leyyo.core.Integer",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "steps",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "results",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "error",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "compensationError",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "attempts",
+          "type": "leyyo.core.Integer",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "owner",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "leaseUntil",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "finishedAt",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaSettings",
+      "kind": "settings",
+      "name": "SagaSettings",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/saga.settings.ts",
+      "line": 8
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaStatus",
+      "kind": "literal",
+      "name": "SagaStatus",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/literals.ts",
+      "line": 7,
+      "values": [
+        "running",
+        "compensating",
+        "completed",
+        "compensated",
+        "failed"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaStepTimeoutError",
+      "kind": "error",
+      "name": "SagaStepTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/errors/saga-step-timeout.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
       ]
     },
     {
@@ -29559,7 +29799,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 72,
+      "line": 73,
       "targets": [
         "class"
       ]
@@ -29679,7 +29919,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 80,
+      "line": 81,
       "targets": [
         "method"
       ]
@@ -30739,7 +30979,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 63,
+      "line": 64,
       "targets": [
         "method"
       ]
@@ -30784,7 +31024,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 55,
+      "line": 56,
       "targets": [
         "class"
       ]
@@ -30925,7 +31165,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 54,
+      "line": 55,
       "targets": [
         "class"
       ]
@@ -30937,7 +31177,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 62,
+      "line": 63,
       "targets": [
         "method"
       ]
@@ -32865,155 +33105,6 @@
       "source": "workspaces/pipe/src/string.ts",
       "line": 76,
       "mode": "beforeValidate"
-    },
-    {
-      "fqn": "leyyo.saga.SagaRun",
-      "kind": "entity",
-      "name": "SagaRun",
-      "package": "@leyyo/saga",
-      "repo": "saga-mono",
-      "source": "workspaces/base/src/saga-run.ts",
-      "line": 72,
-      "model": {
-        "isolation": [],
-        "pair": {},
-        "portion": [],
-        "relations": [],
-        "enums": [],
-        "search": {
-          "high": [],
-          "middle": []
-        },
-        "filterable": [
-          "saga",
-          "status",
-          "leaseUntil"
-        ],
-        "sortable": [
-          "leaseUntil"
-        ]
-      },
-      "fields": [
-        {
-          "name": "id",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "saga",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "status",
-          "type": "leyyo.saga.SagaStatus",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "step",
-          "type": "leyyo.core.Integer",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "steps",
-          "type": "unknown",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "data",
-          "type": "unknown",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "results",
-          "type": "unknown",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "error",
-          "type": "unknown",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "compensationError",
-          "type": "unknown",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "attempts",
-          "type": "leyyo.core.Integer",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "owner",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "leaseUntil",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "finishedAt",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.saga.SagaSettings",
-      "kind": "settings",
-      "name": "SagaSettings",
-      "package": "@leyyo/saga",
-      "repo": "saga-mono",
-      "source": "workspaces/base/src/saga.settings.ts",
-      "line": 8
-    },
-    {
-      "fqn": "leyyo.saga.SagaStatus",
-      "kind": "literal",
-      "name": "SagaStatus",
-      "package": "@leyyo/saga",
-      "repo": "saga-mono",
-      "source": "workspaces/base/src/literals.ts",
-      "line": 7,
-      "values": [
-        "running",
-        "compensating",
-        "completed",
-        "compensated",
-        "failed"
-      ]
-    },
-    {
-      "fqn": "leyyo.saga.SagaStepTimeoutError",
-      "kind": "error",
-      "name": "SagaStepTimeoutError",
-      "package": "@leyyo/saga",
-      "repo": "saga-mono",
-      "source": "workspaces/base/src/errors/saga-step-timeout.error.ts",
-      "line": 8,
-      "parent": "BaseError",
-      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
-      "params": [
-        "step",
-        "saga",
-        "timeoutMs"
-      ]
     },
     {
       "fqn": "leyyo.scheduler.CronCall",

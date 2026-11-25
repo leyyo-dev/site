@@ -115,7 +115,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     fqn: 'leyyo.core.PlainText',
     family: 'string',
     checks:
-      'A text with no surrounding spaces and at least one character; length and one line when asked.',
+      "A text with no surrounding spaces and at least one character; length and one line when asked. `''` is refused on purpose (`leyyo.rule.NotEmpty`): a field that may be empty is `PlainText | ''`, or `PlainText | undefined` to leave it out.",
     example: { dto: 'velo.catalog.Brand', field: 'name', type: 'string', args: '{ max: 80 }' },
     nestNote: 'none; @IsString, @IsNotEmpty and @MaxLength together, which let "  " through',
   },

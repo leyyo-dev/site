@@ -282,13 +282,14 @@ class ReferenceToolImpl implements ReferenceTool {
   }
 
   removalText(removal: Removal): string {
-    const where =
-      removal.package === undefined
-        ? `Removed in ${removal.removedIn}`
-        : `Removed in ${removal.package} ${removal.removedIn}`;
+    // A package dropped as a whole has no version without the object: it went after its last one.
+    const when =
+      removal.removedIn === 'its last version'
+        ? `after the last version of ${removal.package ?? 'its package'}`
+        : `in ${removal.package === undefined ? '' : `${removal.package} `}${removal.removedIn}`;
     return removal.movedTo === undefined
-      ? `${where}; services on older versions may still name it.`
-      : `${where}: moved to ${removal.movedTo}.`;
+      ? `Removed ${when}; services on older versions may still name it.`
+      : `Moved ${when} to ${removal.movedTo}.`;
   }
 
   objectMarkdown(object: RefObject, removal?: Removal): string {

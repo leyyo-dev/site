@@ -64,7 +64,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Workers and dispatchers',
     summary:
-      'The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked by `@Input` before it is added, so a malformed job is never queued. A job whose data fails `@Input` in a worker fails at once, without retries. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts.',
+      'The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued. A job whose data fails `@Input` in a worker fails at once, without retries. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts.',
     examples: [
       {
         id: 'queues-workers',
@@ -159,12 +159,12 @@ await app.stop();`,
     level: 'expert',
     label: 'Retries, and jobs that failed for good',
     summary:
-      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue (`JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard), where `listFailed` lists them with the name of the last error, `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died is run again, so a handler is safe to run twice.',
+      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue (`JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard), where `listFailed` lists them with the name of the last error, `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died is run again, so a handler is safe to run twice. In a test, `drain()` of `QueueMemory` waits for the retries: it answers once no job runs and none waits for its next try, so the test waits for no clock (a job whose queue has no worker, or that waits for its own `delayMs`, is not waited for).',
     examples: [
       {
         id: 'queues-retries',
         title: 'A mail server that answers on the third try, and one that never does',
-        intro: 'Two retries and waits of 5 ms here.',
+        intro: 'Two retries and waits of 5 ms here; `drain()` of the memory queue waits for them.',
         kind: 'run',
         logs: false,
         code: `import { QueueHost, queues } from '@leyyo/queue';
@@ -172,7 +172,6 @@ import { QueueMemory } from '@leyyo/queue/testing';
 import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({ classes: [QueueHost], setup: () => void QueueMemory.configure({ retries: 2, retryDelayMs: 5 }).attach() }); // QUEUE_PGBOSS_RETRIES, ...
-const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
 const queue = queues.get();
 const tries: Record<string, number> = {};
 await queue.process({
@@ -186,8 +185,7 @@ await queue.process({
 });
 const ok = await queue.add('mails.send-receipt', { data: { to: 'ada@example.com' } });
 const bad = await queue.add('mails.send-receipt', { data: { to: 'nobody@invalid' } });
-for (let i = 0; i < 400 && (await queue.findJob('mails.send-receipt', bad))?.state !== 'failed'; i++) await new Promise((r) => setTimeout(r, 5));
-await until(() => tries['ada@example.com'] === 3);
+await (queue as QueueMemory).drain(); // every try ran, and no retry waits
 out('tries', tries);
 out('states', { ok: (await queue.findJob('mails.send-receipt', ok))?.state, bad: (await queue.findJob('mails.send-receipt', bad))?.state });
 out('hasFailedJobs of the memory queue', queue.hasFailedJobs);

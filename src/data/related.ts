@@ -44,6 +44,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/common-mistakes/': 'Common mistakes',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
+  '/state-machines/': 'State machines',
   '/data-sources/': 'How data sources work',
   '/business-rules/': 'Rules',
   '/overrider/': 'Overrider',
@@ -105,6 +106,31 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/state-machines/#record',
+    b: '/entity/#define',
+    about: 'the revision a machine’s answer is saved with',
+  },
+  {
+    a: '/state-machines/#hooks',
+    b: '/outbox-sagas/#outbox',
+    about: 'an effect after the save goes into the outbox with the write',
+  },
+  {
+    a: '/state-machines/#flows',
+    b: '/outbox-sagas/#saga',
+    about: 'a machine moves one record; a saga carries a process over services',
+  },
+  {
+    a: '/state-machines/#hooks',
+    b: '/entity/#events',
+    about: 'the record event every write leaves',
+  },
+  {
+    a: '/outbox-sagas/#packages',
+    b: '/state-machines/#flows',
+    about: 'flow-saga and flow-fsm share flow-mono and the planned engine',
+  },
   {
     a: '/entity/#select',
     b: '/http-server/#lists',

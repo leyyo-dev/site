@@ -16,7 +16,7 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A type written as TypeScript writes it',
     summary:
-      'A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and a wrong value names its path.',
+      "A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and a wrong value names its path. A union also says when a text may be empty: `PlainText` refuses `''` on purpose (`leyyo.rule.NotEmpty`), since an empty name or title is nearly always a mistake, so a field that may be empty is `PlainText | ''` (the expression `\"leyyo.core.PlainText | ''\"`), or `PlainText | undefined` to leave the field out.",
     examples: [
       {
         id: 'types-expressions',
@@ -31,6 +31,7 @@ class RentalPlan {
   @Field('List<leyyo.core.PlainText>') extras!: string[];
   @Field('Map<leyyo.core.PlainText, leyyo.core.Integer>') stock!: Map<string, number>;
   @Field('[leyyo.core.Integer, leyyo.core.Integer]') openHours!: [number, number];
+  @Field("leyyo.core.PlainText | ''") note!: string;
 }
 
 const plan = parseInput<RentalPlan>(
@@ -40,6 +41,7 @@ const plan = parseInput<RentalPlan>(
     extras: ['helmet', 'lock'],
     stock: { izmir: '7', berlin: 3 },
     openHours: ['9', '18'],
+    note: '',
   },
   RentalPlan,
 );
@@ -47,10 +49,11 @@ out('cast', {
   maxHours: plan.maxHours,
   stock: { isMap: plan.stock instanceof Map, izmir: plan.stock.get('izmir') },
   openHours: plan.openHours,
+  note: plan.note,
 });
 
 try {
-  parseInput({ kind: 'weekly', maxHours: 1.5, extras: [], stock: {}, openHours: ['9'] }, RentalPlan);
+  parseInput({ kind: 'weekly', maxHours: 1.5, extras: [''], stock: {}, openHours: ['9'], note: '' }, RentalPlan);
 } catch (e) {
   out(
     'refused',

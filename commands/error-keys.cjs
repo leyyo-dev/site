@@ -271,6 +271,12 @@ function main() {
     now: entries,
     keyOf: (k) => k.key,
     packageOf: (k) => k.packages[0],
+    // Moved: one key of now ends with the same words after the first (leyyo.saga.x -> leyyo.flow.saga.x).
+    movedTo: (g, now) => {
+      const tail = g.key.split('.').slice(1).join('.');
+      const same = now.filter((k) => k.key !== g.key && k.key.endsWith(`.${tail}`));
+      return same.length === 1 ? same[0].key : undefined;
+    },
     versions: removed.packageVersions(),
     gone: removed.gonePackages(process.argv),
     problems,
