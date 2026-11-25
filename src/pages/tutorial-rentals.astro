@@ -232,8 +232,8 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     The fleet gets a list route. <code>PageQuery</code> takes <code>limit</code> and
     <code>offset</code> from the query and corrects a value out of range instead of refusing it;
     <code>HttpList.of</code> answers <code>{'{ items, pagination }'}</code>. <code>PageQuery</code>
-    is a class of <code>@leyyo/common-http</code>, named with <code>@Input</code>, since
-    <code>leyyo gen</code> records only types it can name by their FQN.
+    has an FQN in <code>@leyyo/common-http</code>, so <code>leyyo gen</code> records the input like
+    the types of the service; nothing more to write.
   </p>
   <Code
     code={file('tr-sqlite', 'src/bikes.controller.ts')}
@@ -279,8 +279,10 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
   <p>
     Another service of Velo, the shop, will rent bikes from this one. Instead of writing a client by
     hand, the route becomes a contract: a class with <code>@HttpApi</code> that names its routes,
-    their types and the errors they answer. The controller extends it and writes the body; a remote
-    extends it too and writes nothing.
+    their types and the errors they answer: <code>POST /rentals</code> rents a bike,
+    <code>GET /rentals/:bikeId</code> answers the rental a bike is out on, its input an interface
+    whose field the path fills. The controller extends it and writes the bodies; a remote extends it
+    too and writes nothing.
   </p>
   <Code code={install('tr-contract')} lang="bash" />
   <Code code={file('tr-contract', 'src/rentals.api.ts')} lang="ts" title="src/rentals.api.ts" />

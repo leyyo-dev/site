@@ -385,7 +385,7 @@ export class RentalService {
 }
 `;
 
-const BIKES_CONTROLLER_4 = `import { Fqn, Inject, Input } from '@leyyo/core';
+const BIKES_CONTROLLER_4 = `import { Fqn, Inject } from '@leyyo/core';
 import { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
@@ -408,7 +408,6 @@ export class BikesController {
 
   /** A page of the fleet. */
   @Get()
-  @Input(PageQuery)
   async list(input: PageQuery): Promise<HttpList<Bike>> {
     const { items, total } = await this.bikes.list(input.limit, input.offset);
     return HttpList.of(items, { limit: input.limit, offset: input.offset, total });
@@ -494,10 +493,16 @@ describe('rentals', () => {
 `;
 
 const RENTALS_API = `import { Fqn, NotFoundError } from '@leyyo/core';
-import { contract, HttpApi, Post, Throws } from '@leyyo/common-http';
+import { contract, Get, HttpApi, Post, Throws } from '@leyyo/common-http';
+import type { PlainText } from '@leyyo/rule-types';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
 import { FQN } from './namespace.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
+
+/** A bike named in the path: \`GET /rentals/:bikeId\`. */
+export interface BikeRef {
+  bikeId: PlainText<{ min: 3; max: 20 }>;
+}
 
 /** The HTTP API of the rentals, for the server and its clients alike: \`/rentals\`. */
 @HttpApi('/rentals')
@@ -507,6 +512,13 @@ export class RentalsApi {
   @Post()
   @Throws(NotFoundError, BikeTakenError)
   rent(input: NewRental): Promise<Rental> {
+    return contract(input);
+  }
+
+  /** The rental a bike is out on. */
+  @Get('/:bikeId')
+  @Throws(NotFoundError)
+  current(input: BikeRef): Promise<Rental> {
     return contract(input);
   }
 }
@@ -520,7 +532,7 @@ import { RentalsConfig } from './config/rentals.config.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
 import { FQN } from './namespace.ts';
 import { RentalService } from './rental.service.ts';
-import { RentalsApi } from './rentals.api.ts';
+import { RentalsApi, type BikeRef } from './rentals.api.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** Serves \`RentalsApi\`: the route, its input, output and errors come from the contract. */
@@ -541,6 +553,14 @@ export class RentalsController extends RentalsApi {
       throw new BikeTakenError(input.bikeId, current.id);
     }
     return this.rentals.insert({ ...input, totalEur: input.hours * this.config.hourlyEur });
+  }
+
+  override async current(input: BikeRef): Promise<Rental> {
+    const rental = await this.rentals.findByBike(input.bikeId);
+    if (rental === undefined) {
+      throw new NotFoundError({ entity: 'rental', id: input.bikeId });
+    }
+    return rental;
   }
 }
 `;
@@ -586,12 +606,15 @@ describe('rentals, called through the contract', () => {
 
     const rental = await rentals.rent({ bikeId: 'b-17', rider: ada, hours: 2 });
     assert.deepEqual(rental, { id: 1, bikeId: 'b-17', rider: ada, hours: 2, totalEur: 18 });
+    // GET /rentals/b-17: the bike id travels in the path.
+    assert.deepEqual(await rentals.current({ bikeId: 'b-17' }), rental);
 
     await assert.rejects(
       rentals.rent({ bikeId: 'b-17', rider: grace, hours: 1 }),
       (e) => e instanceof BikeTakenError && e.rentalId === rental.id,
     );
     await assert.rejects(rentals.rent({ bikeId: 'b-99', rider: grace, hours: 1 }), NotFoundError);
+    await assert.rejects(rentals.current({ bikeId: 'b-99' }), NotFoundError);
     await assert.rejects(
       rentals.rent({ bikeId: 'b-17', rider: 'grace' as Email, hours: 100 }),
       (e) => e instanceof ValidationError && e.items.length === 2,
