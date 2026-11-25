@@ -159,6 +159,36 @@
         "label": "an update of the closed rental",
         "code": "{\n  \"name\": \"RecordActionDeniedError\",\n  \"action\": \"update\"\n}"
       }
+    ],
+    "entity-raw": [
+      {
+        "label": "GET /customers/c-1/raw, without the permission",
+        "code": "{\n  \"name\": \"RawDeniedError\",\n  \"params\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"permission\": \"velo.rentals.Customer:raw\",\n    \"$status\": 403\n  }\n}"
+      },
+      {
+        "label": "GET /customers/c-1/raw",
+        "code": "{\n  \"name\": \"Arjun Mehta\",\n  \"phone\": \"+90 532 000 11 22\",\n  \"id\": \"c-1\",\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"_revision\": 1,\n  \"createdAt\": \"string\",\n  \"updatedAt\": \"string\"\n}"
+      },
+      {
+        "label": "GET /customers/c-1, in the trash",
+        "code": "\"not found\""
+      },
+      {
+        "label": "GET /customers/c-1/raw, in the trash",
+        "code": "{\n  \"name\": \"Arjun Mehta\",\n  \"phone\": \"+90 532 000 11 22\",\n  \"id\": \"c-1\",\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"_revision\": 2,\n  \"createdAt\": \"string\",\n  \"updatedAt\": \"string\",\n  \"_trashId\": \"string\"\n}"
+      },
+      {
+        "label": "GET /customers/c-9/raw",
+        "code": "{\n  \"name\": \"RecordNotFoundError\",\n  \"params\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-9\",\n    \"$status\": 404\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.entity.Repo\",\n  \"message\": \"a record is read as stored\",\n  \"fields\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-1\",\n    \"caller\": {\n      \"user\": \"u-emma\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.entity.Repo\",\n  \"message\": \"a record is read as stored\",\n  \"fields\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-1\",\n    \"caller\": {\n      \"user\": \"u-emma\"\n    }\n  }\n}"
+      }
     ]
   }
 }

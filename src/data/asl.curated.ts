@@ -205,7 +205,7 @@ asl.run('http', () => {
     level: 'expert',
     label: 'What a call knows about itself',
     summary:
-      'Every unit of work writes a few small values about itself into its context, under the names of the OpenTelemetry semantic conventions: `callHandler` (the handler, and at the end `isOk`, `errorType`, `errorStatus`), `appCall` (the stage of the lifecycle, in its `app` context), `messaging` (the system, the destination, the group, the attempt of a message, in an `event` context) and `cliCall` (the command, the names of its options, never their values, and the exit code, in a `cli` context). A transport adds a set of its own (`http`: method, route, path). `callHandler.source` names the call within its kind in one bounded text, the same for every reader (logs, `createdBy` of the entities): the route pattern of `http` with its method unless `GET` (`/users/:id`, `PUT /users`), the field of `graphql`, the event of `ws`, the service and method of `grpc`, the destination of `event` and `mqtt`, the job of `cron`, the command of `cli` and of CQRS, the stage of `app`; never an id or personal data. The lifecycle writes it for the `app` context today; the transports follow. `callAttributes.read()` gives the fields whose rule names an `attribute`, under that name: the one place the log lines and the span of the call take them from, so a value never has two names. None of these fields is propagated: they describe the call this process runs, not the ones it makes.',
+      'Every unit of work writes a few small values about itself into its context, under the names of the OpenTelemetry semantic conventions: `callHandler` (the handler, and at the end `isOk`, `errorType`, `errorStatus`), `appCall` (the stage of the lifecycle, in its `app` context), `messaging` (the system, the destination, the group, the attempt of a message, in an `event` context) and `cliCall` (the command, the names of its options, never their values, and the exit code, in a `cli` context). A transport adds a set of its own (`http`: method, route, path). `callHandler.source` names the call within its kind in one bounded text, the same for every reader (logs, `createdBy` and `updatedBy` of the entities): every transport writes it when it opens the context. `http` writes the route pattern, with the method in front unless it is `GET` (`/users/:id`, `PUT /users`); `graphql` the field it resolves (`createOrder`); `ws` the type of each message (the mounted path while the connection opens); `grpc` the service and the method (`orders.OrderService/Create`); `cron` the job, by its FQN; a message of a broker, of pub/sub or of a queue (`event`) its destination (`orders.order-created`); `mqtt` the subscription filter (`meters/+/reading`); the lifecycle the stage of `app`. Never an id or personal data, so it stays bounded for logs and metrics. A CQRS command or query runs inside its caller’s context, so it keeps the caller’s source: a command sent from `PUT /orders` writes `PUT /orders`. A `cli` context has none yet. `callAttributes.read()` gives the fields whose rule names an `attribute`, under that name: the one place the log lines and the span of the call take them from, so a value never has two names. None of these fields is propagated: they describe the call this process runs, not the ones it makes.',
     examples: [
       {
         id: 'asl-call-fields',
@@ -239,6 +239,51 @@ const res = await app.inject({ method: 'GET', path: '/bikes/b-17' });
 out('in the handler', res.body);
 out('fields that name an attribute', callAttributes.fields().map((f) => f.attribute).slice(0, 6));
 await app.stop();`,
+      },
+      {
+        id: 'asl-call-source',
+        title: 'The source of two routes and a job',
+        intro: 'Each transport writes it before the handler runs; the handler only reads it.',
+        kind: 'run',
+        logs: false,
+        code: `import { callHandler, Fqn, RawOutput } from '@leyyo/core';
+import { Get, Put } from '@leyyo/common-http';
+import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
+import { schedulerTesting } from '@leyyo/scheduler/testing';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Public } from '@leyyo/security';
+import { testKit } from '@leyyo/test';
+
+@Controller({ path: '/bikes' })
+@Public()
+class BikesController {
+  @Get('/:bikeId')
+  @RawOutput()
+  find() {
+    return { source: callHandler.source };
+  }
+
+  @Put('/:bikeId')
+  @RawOutput()
+  replace() {
+    return { source: callHandler.source };
+  }
+}
+
+@Fqn('velo.fleet.BatteryCheckScheduler')
+@Scheduler({ pattern: '*/15 * * * *' })
+class BatteryCheckScheduler extends BaseScheduler<{ source?: string }> {
+  override run(): Promise<{ source?: string }> {
+    return Promise.resolve({ source: callHandler.source });
+  }
+}
+
+const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
+out('GET /bikes/b-17', (await app.inject({ method: 'GET', path: '/bikes/b-17' })).body);
+out('PUT /bikes/b-17', (await app.inject({ method: 'PUT', path: '/bikes/b-17' })).body);
+await app.stop();
+out('a run of the job', (await schedulerTesting.run(BatteryCheckScheduler)).result);
+out('outside a call', callHandler.source ?? null);`,
       },
     ],
     nest: 'Nothing is written for you: an interceptor of your own puts the handler name or the route into the logger context, and OpenTelemetry instrumentation names the span attributes on its own, apart from the logs.',

@@ -1,6 +1,6 @@
 {
   "runner": "2.0.46",
-  "cli": "2.0.56",
+  "cli": "2.0.58",
   "outputs": {
     "cli-status": [
       {
@@ -593,7 +593,7 @@
     "gs-install": [
       {
         "label": "$ npm install --no-audit --no-fund --loglevel=error && npm ls --depth=0",
-        "code": "\nadded 197 packages in 4s\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.33\n+-- @leyyo/cli-eslint@2.0.36\n+-- @leyyo/cli-runner@2.0.46\n+-- @leyyo/common-http@2.0.50\n+-- @leyyo/core@2.0.82\n+-- @leyyo/security@2.0.15\n+-- @leyyo/server-node@2.0.5\n+-- @leyyo/server@2.0.26\n+-- @leyyo/test@2.0.21\n+-- @types/node@26.6.7\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.1"
+        "code": "\nadded 197 packages in 6s\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.33\n+-- @leyyo/cli-eslint@2.0.36\n+-- @leyyo/cli-runner@2.0.46\n+-- @leyyo/common-http@2.0.51\n+-- @leyyo/core@2.0.86\n+-- @leyyo/security@2.0.15\n+-- @leyyo/server-node@2.0.5\n+-- @leyyo/server@2.0.28\n+-- @leyyo/test@2.0.21\n+-- @types/node@26.6.10\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.1"
       }
     ],
     "gs-test": [
@@ -632,6 +632,268 @@
         "label": "src/hello.controller.ts",
         "code": "import { Fqn } from '@leyyo/core';\nimport { Get, Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { FQN } from './namespace.ts';\n\n/** What a caller sends to POST /greetings. */\nexport interface GreetingRequest {\n  name: string;\n  times?: number;\n}\n\n/** What POST /greetings answers. */\nexport interface Greeting {\n  message: string;\n}\n\n/** Answers `GET /hello` and `POST /greetings`, open to everyone (`@Public`). */\n@Controller()\n@Fqn(FQN.of('HelloController'))\nexport class HelloController {\n  /** A greeting. */\n  @Get('/hello')\n  @Public()\n  hello(): string {\n    return 'Hello from Leyyo!';\n  }\n\n  /** A greeting for a name, repeated. */\n  @Post('/greetings')\n  @Public()\n  greet(input: GreetingRequest): Greeting {\n    return { message: `Hello, ${input.name}! `.repeat(input.times ?? 1).trim() };\n  }\n}",
         "isFile": true
+      }
+    ],
+    "tr-namespace": [
+      {
+        "label": "$ npx leyyo g literal BikeKind --values city,cargo,e-bike",
+        "code": "INFO   leyyo.cli.Cli  created  file=src/bike-kind.ts\nINFO   leyyo.cli.Cli  created  file=src/literals.ts\nINFO   leyyo.cli.Cli  created  file=src/assets/i18n/en.json\nINFO   leyyo.cli.Cli  created  file=test/bike-kind.test.ts\nWARN   leyyo.cli.Cli  import './literals.ts' once from the entry point of my-api"
+      },
+      {
+        "label": "src/namespace.ts",
+        "code": "import { defineNamespace } from '@leyyo/core';\n\n/** Names the classes of this application: `FQN.of('X')` is `velo.rentals.X`. */\nexport const FQN = defineNamespace('velo.rentals');",
+        "isFile": true
+      },
+      {
+        "label": "src/bike-kind.ts",
+        "code": "// leyyo-define:literal\nconst ITEMS = ['city', 'cargo', 'e-bike'] as const;\n/** Bike kind. */\nexport type BikeKind = (typeof ITEMS)[number];\n/** Every value of `BikeKind`. */\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;",
+        "isFile": true
+      },
+      {
+        "label": "src/literals.ts",
+        "code": "// The literals of the package get their FQNs here (the literal files hold only their\n// lists): their texts are under these FQNs, and they are `literal` stereotypes.\nimport { defineLiteral } from '@leyyo/core';\nimport { FQN } from './namespace.ts';\nimport { BikeKindItems } from './bike-kind.ts';\n\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));",
+        "isFile": true
+      }
+    ],
+    "tr-dtos": [
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b-17\",\"model\":\"Trail Blazer 29\",\"kind\":\"e-bike\"}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer 29\",\n  \"kind\": \"e-bike\"\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"ada@velo.example\",\"hours\":3}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"bikeId\": \"b-17\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 3,\n  \"id\": 1,\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b\",\"model\":\"Cargo King\",\"kind\":\"scooter\"}' && node .answer.cjs",
+        "code": "HTTP 422\n{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"velo.rentals.Bike\",\n    \"$status\": 422\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.ChoiceMismatchError\",\n      \"message\": \"Expected one of city, cargo, e-bike at $.kind (velo.rentals.BikeKind)\",\n      \"params\": {\n        \"allowed\": [\n          \"city\",\n          \"cargo\",\n          \"e-bike\"\n        ],\n        \"path\": \"$.kind\",\n        \"expected\": \"velo.rentals.BikeKind\",\n        \"actual\": \"string\",\n        \"$status\": 422\n      }\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be a text of 3 to 20 characters on any lines\",\n      \"params\": {\n        \"min\": 3,\n        \"max\": 20,\n        \"lines\": \"any lines\",\n        \"path\": \"$.id\",\n        \"rule\": \"leyyo.core.PlainText\",\n        \"$status\": 422\n      }\n    }\n  ],\n  \"services\": [\n    \"my-api\"\n  ]\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"ada\",\"hours\":100}' && node .answer.cjs",
+        "code": "HTTP 422\n{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"velo.rentals.NewRental\",\n    \"$status\": 422\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.rider\",\n        \"rule\": \"leyyo.core.Email\",\n        \"$status\": 422\n      }\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an integer from 1 to 72\",\n      \"params\": {\n        \"min\": 1,\n        \"max\": 72,\n        \"path\": \"$.hours\",\n        \"rule\": \"leyyo.core.Integer\",\n        \"$status\": 422\n      }\n    }\n  ],\n  \"services\": [\n    \"my-api\"\n  ]\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-99\",\"rider\":\"ada@velo.example\",\"hours\":1}' && node .answer.cjs",
+        "code": "HTTP 404\n{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"Not Found\",\n  \"params\": {\n    \"entity\": \"bike\",\n    \"id\": \"b-99\",\n    \"$status\": 404\n  },\n  \"services\": [\n    \"my-api\"\n  ]\n}"
+      },
+      {
+        "label": "src/rentals.dto.ts",
+        "code": "import type { Email, Integer, PlainText } from '@leyyo/rule-types';\nimport type { BikeKind } from './bike-kind.ts';\n\n/** A bike of the fleet. */\nexport interface Bike {\n  id: PlainText<{ min: 3; max: 20 }>;\n  model: PlainText<{ max: 60 }>;\n  kind: BikeKind;\n}\n\n/** What a caller sends to rent a bike. */\nexport interface NewRental {\n  bikeId: PlainText<{ min: 3; max: 20 }>;\n  rider: Email;\n  hours: Integer<{ min: 1; max: 72 }>;\n}\n\n/** A rental, as it is kept and answered. */\nexport interface Rental extends NewRental {\n  id: Integer;\n  totalEur: Integer;\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/bike.service.ts",
+        "code": "import { Fqn, Injectable } from '@leyyo/core';\nimport { FQN } from './namespace.ts';\nimport type { Bike } from './rentals.dto.ts';\n\n/** The bikes of the fleet, in memory for now. */\n@Injectable()\n@Fqn(FQN.of('BikeService'))\nexport class BikeService {\n  private readonly bikes = new Map<string, Bike>();\n\n  async insert(bike: Bike): Promise<Bike> {\n    this.bikes.set(bike.id, bike);\n    return bike;\n  }\n\n  async find(id: string): Promise<Bike | undefined> {\n    return this.bikes.get(id);\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rental.service.ts",
+        "code": "import { Fqn, Injectable } from '@leyyo/core';\nimport { FQN } from './namespace.ts';\nimport type { Rental } from './rentals.dto.ts';\n\n/** The rentals, in memory for now. */\n@Injectable()\n@Fqn(FQN.of('RentalService'))\nexport class RentalService {\n  private readonly rentals: Rental[] = [];\n\n  async insert(rental: Omit<Rental, 'id'>): Promise<Rental> {\n    const stored = { ...rental, id: this.rentals.length + 1 };\n    this.rentals.push(stored);\n    return stored;\n  }\n\n  async findByBike(bikeId: string): Promise<Rental | undefined> {\n    return this.rentals.find((r) => r.bikeId === bikeId);\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/bikes.controller.ts",
+        "code": "import { Fqn, Inject } from '@leyyo/core';\nimport { Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { FQN } from './namespace.ts';\nimport type { Bike } from './rentals.dto.ts';\n\n/** The fleet: `POST /bikes`. */\n@Controller({ path: '/bikes' })\n@Fqn(FQN.of('BikesController'))\n@Public()\nexport class BikesController {\n  @Inject(BikeService) accessor bikes!: BikeService;\n\n  /** Adds a bike to the fleet. */\n  @Post()\n  add(input: Bike): Promise<Bike> {\n    return this.bikes.insert(input);\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rentals.controller.ts",
+        "code": "import { Fqn, Inject, NotFoundError } from '@leyyo/core';\nimport { Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { FQN } from './namespace.ts';\nimport { RentalService } from './rental.service.ts';\nimport type { NewRental, Rental } from './rentals.dto.ts';\n\n/** Rents bikes: `POST /rentals`. */\n@Controller({ path: '/rentals' })\n@Fqn(FQN.of('RentalsController'))\n@Public()\nexport class RentalsController {\n  @Inject(BikeService) accessor bikes!: BikeService;\n  @Inject(RentalService) accessor rentals!: RentalService;\n\n  /** Rents a bike of the fleet. */\n  @Post()\n  async rent(input: NewRental): Promise<Rental> {\n    if ((await this.bikes.find(input.bikeId)) === undefined) {\n      throw new NotFoundError({ entity: 'bike', id: input.bikeId });\n    }\n    return this.rentals.insert({ ...input, totalEur: input.hours * 9 });\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/main.ts",
+        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\n\nawait lifecycle.start();",
+        "isFile": true
+      }
+    ],
+    "tr-error-generate": [
+      {
+        "label": "$ npx leyyo g error BikeTaken --parent conflict --params bikeId,rentalId:integer",
+        "code": "INFO   leyyo.cli.Cli  created  file=src/errors/bike-taken.error.ts\nINFO   leyyo.cli.Cli  changed  file=src/assets/i18n/en.json\nINFO   leyyo.cli.Cli  created  file=test/bike-taken.error.test.ts"
+      }
+    ],
+    "tr-error": [
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b-17\",\"model\":\"Trail Blazer 29\",\"kind\":\"e-bike\"}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer 29\",\n  \"kind\": \"e-bike\"\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"ada@velo.example\",\"hours\":3}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"bikeId\": \"b-17\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 3,\n  \"id\": 1,\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"grace@velo.example\",\"hours\":2}' && node .answer.cjs",
+        "code": "HTTP 409\n{\n  \"name\": \"velo.rentals.BikeTakenError\",\n  \"message\": \"Bike b-17 is out on rental 1\",\n  \"params\": {\n    \"bikeId\": \"b-17\",\n    \"rentalId\": 1,\n    \"$status\": 409\n  },\n  \"services\": [\n    \"my-api\"\n  ]\n}"
+      },
+      {
+        "label": "src/errors/bike-taken.error.ts",
+        "code": "import { ConflictError, ErrorDef } from '@leyyo/core';\nimport { FQN } from '../namespace.ts';\n\n/** A bike that is out on a rental already; params `{ bikeId, rentalId }`. */\n@ErrorDef({\n  message: 'Bike {{bikeId}} is out on rental {{rentalId}}',\n  fqn: FQN.of('BikeTakenError'),\n})\nexport class BikeTakenError extends ConflictError {\n  constructor(bikeId: string, rentalId: number) {\n    super({ bikeId, rentalId });\n  }\n\n  /** The `bikeId` param. */\n  get bikeId(): string {\n    return this.params['bikeId'] as string;\n  }\n\n  /** The `rentalId` param. */\n  get rentalId(): number {\n    return this.params['rentalId'] as number;\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/assets/i18n/en.json",
+        "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": \"City\",\n    \"cargo\": \"Cargo\",\n    \"e-bike\": \"E bike\"\n  },\n  \"velo.rentals.error\": {\n    \"BikeTakenError\": \"Bike {{bikeId}} is out on rental {{rentalId}}\"\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rentals.controller.ts",
+        "code": "import { Fqn, Inject, NotFoundError } from '@leyyo/core';\nimport { Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { BikeTakenError } from './errors/bike-taken.error.ts';\nimport { FQN } from './namespace.ts';\nimport { RentalService } from './rental.service.ts';\nimport type { NewRental, Rental } from './rentals.dto.ts';\n\n/** Rents bikes: `POST /rentals`. */\n@Controller({ path: '/rentals' })\n@Fqn(FQN.of('RentalsController'))\n@Public()\nexport class RentalsController {\n  @Inject(BikeService) accessor bikes!: BikeService;\n  @Inject(RentalService) accessor rentals!: RentalService;\n\n  /** Rents a bike of the fleet, unless it is out already. */\n  @Post()\n  async rent(input: NewRental): Promise<Rental> {\n    if ((await this.bikes.find(input.bikeId)) === undefined) {\n      throw new NotFoundError({ entity: 'bike', id: input.bikeId });\n    }\n    const current = await this.rentals.findByBike(input.bikeId);\n    if (current !== undefined) {\n      throw new BikeTakenError(input.bikeId, current.id);\n    }\n    return this.rentals.insert({ ...input, totalEur: input.hours * 9 });\n  }\n}",
+        "isFile": true
+      }
+    ],
+    "tr-config-generate": [
+      {
+        "label": "$ npx leyyo g config Rentals --fields hourlyEur:integer=9",
+        "code": "INFO   leyyo.cli.Cli  created  file=src/config/rentals.config.ts\nINFO   leyyo.cli.Cli  created  file=test/rentals.config.test.ts"
+      },
+      {
+        "label": "src/config/rentals.config.ts",
+        "code": "import { Config, Field } from '@leyyo/core';\nimport { FQN } from '../namespace.ts';\n\n/** Rentals (`RENTALS_*`). */\n@Config(FQN.of('RentalsConfig'), { prefix: 'RENTALS' })\nexport class RentalsConfig {\n  /** `RENTALS_HOURLY_EUR`. */\n  @Field('leyyo.core.Integer') hourlyEur = 9;\n}",
+        "isFile": true
+      }
+    ],
+    "tr-config": [
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b-17\",\"model\":\"Trail Blazer 29\",\"kind\":\"e-bike\"}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer 29\",\n  \"kind\": \"e-bike\"\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"ada@velo.example\",\"hours\":3}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"bikeId\": \"b-17\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 3,\n  \"id\": 1,\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "src/rentals.controller.ts",
+        "code": "import { Fqn, Inject, InjectConfig, NotFoundError } from '@leyyo/core';\nimport { Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { RentalsConfig } from './config/rentals.config.ts';\nimport { BikeTakenError } from './errors/bike-taken.error.ts';\nimport { FQN } from './namespace.ts';\nimport { RentalService } from './rental.service.ts';\nimport type { NewRental, Rental } from './rentals.dto.ts';\n\n/** Rents bikes: `POST /rentals`. */\n@Controller({ path: '/rentals' })\n@Fqn(FQN.of('RentalsController'))\n@Public()\nexport class RentalsController {\n  @Inject(BikeService) accessor bikes!: BikeService;\n  @Inject(RentalService) accessor rentals!: RentalService;\n  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;\n\n  /** Rents a bike of the fleet, unless it is out already. */\n  @Post()\n  async rent(input: NewRental): Promise<Rental> {\n    if ((await this.bikes.find(input.bikeId)) === undefined) {\n      throw new NotFoundError({ entity: 'bike', id: input.bikeId });\n    }\n    const current = await this.rentals.findByBike(input.bikeId);\n    if (current !== undefined) {\n      throw new BikeTakenError(input.bikeId, current.id);\n    }\n    return this.rentals.insert({ ...input, totalEur: input.hours * this.config.hourlyEur });\n  }\n}",
+        "isFile": true
+      }
+    ],
+    "tr-config-env": [
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b-17\",\"model\":\"Trail Blazer 29\",\"kind\":\"e-bike\"}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer 29\",\n  \"kind\": \"e-bike\"\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-17\",\"rider\":\"ada@velo.example\",\"hours\":3}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"bikeId\": \"b-17\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 3,\n  \"id\": 1,\n  \"totalEur\": 36\n}"
+      },
+      {
+        "label": ".env",
+        "code": "RENTALS_HOURLY_EUR=12",
+        "isFile": true
+      }
+    ],
+    "tr-config-bad": [
+      {
+        "label": "dev-failed.log",
+        "code": "INFO   leyyo.cli.Gen  up to date  workspace=. problems=0\nConfigLoadError: Config could not be loaded\n    Suppressed: ConfigValueError: RENTALS_HOURLY_EUR: Expected leyyo.core.Integer at $.hourlyEur, got string\n        ... 7 more {\n  params: {\n    count: 1,\n    hint: 'The config is checked as a whole at start; every key that does not fit is listed, so one run shows them all.',\n    fix: 'Correct these keys (environment, .env or the config files), or unset them for their defaults:\\n' +\n      'RENTALS_HOURLY_EUR: Expected leyyo.core.Integer at $.hourlyEur, got string',\n    '$status': 500\n  }\n}\nWARN   leyyo.cli.Gen  the command ended; it starts again on the next change  run=\"node --env-file-if-exists=.env --import tsx src/main.ts\" code=1",
+        "isFile": true
+      }
+    ],
+    "tr-sqlite": [
+      {
+        "label": "$ for bike in '{\"id\":\"b-17\",\"model\":\"Trail Blazer 29\",\"kind\":\"e-bike\"}' '{\"id\":\"b-21\",\"model\":\"City Glide\",\"kind\":\"city\"}' '{\"id\":\"b-30\",\"model\":\"Cargo King\",\"kind\":\"cargo\"}' '{\"id\":\"b-42\",\"model\":\"Trail Blazer 27\",\"kind\":\"e-bike\"}'; do curl -s -o /dev/null -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d \"$bike\"; done",
+        "code": "HTTP 201\nHTTP 201\nHTTP 201\nHTTP 201"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" \"http://localhost:3000/bikes?limit=2&offset=1\" && node .answer.cjs",
+        "code": "HTTP 200\n{\n  \"items\": [\n    {\n      \"id\": \"b-21\",\n      \"model\": \"City Glide\",\n      \"kind\": \"city\"\n    },\n    {\n      \"id\": \"b-30\",\n      \"model\": \"Cargo King\",\n      \"kind\": \"cargo\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 4\n  }\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" \"http://localhost:3000/bikes?limit=500&offset=-3\" && node .answer.cjs",
+        "code": "HTTP 200\n{\n  \"items\": [\n    {\n      \"id\": \"b-17\",\n      \"model\": \"Trail Blazer 29\",\n      \"kind\": \"e-bike\"\n    },\n    {\n      \"id\": \"b-21\",\n      \"model\": \"City Glide\",\n      \"kind\": \"city\"\n    },\n    {\n      \"id\": \"b-30\",\n      \"model\": \"Cargo King\",\n      \"kind\": \"cargo\"\n    },\n    {\n      \"id\": \"b-42\",\n      \"model\": \"Trail Blazer 27\",\n      \"kind\": \"e-bike\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 4\n  }\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-21\",\"rider\":\"ada@velo.example\",\"hours\":2}' && node .answer.cjs",
+        "code": "HTTP 201\n{\n  \"bikeId\": \"b-21\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 2,\n  \"id\": 1,\n  \"totalEur\": 24\n}"
+      },
+      {
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/bikes -H \"content-type: application/json\" -d '{\"id\":\"b-21\",\"model\":\"City Glide\",\"kind\":\"city\"}' && node .answer.cjs",
+        "code": "HTTP 409\n{\n  \"name\": \"leyyo.sql.SqlDuplicateError\",\n  \"message\": \"SQL database main rejected the statement: the key is taken (execute)\",\n  \"params\": {\n    \"database\": \"main\",\n    \"op\": \"execute\",\n    \"$status\": 409\n  },\n  \"services\": [\n    \"my-api\"\n  ]\n}"
+      },
+      {
+        "label": "src/assets/migrations/sqlite/main/V001__bikes_and_rentals.sql",
+        "code": "CREATE TABLE bikes (\n  id TEXT PRIMARY KEY,\n  model TEXT NOT NULL,\n  kind TEXT NOT NULL\n);\n\nCREATE TABLE rentals (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  bike_id TEXT NOT NULL REFERENCES bikes (id),\n  rider TEXT NOT NULL,\n  hours INTEGER NOT NULL,\n  total_eur INTEGER NOT NULL\n);",
+        "isFile": true
+      },
+      {
+        "label": "src/bike.service.ts",
+        "code": "import { Fqn, Injectable } from '@leyyo/core';\nimport { InjectSql, type SqlBase } from '@leyyo/sql';\nimport { FQN } from './namespace.ts';\nimport type { Bike } from './rentals.dto.ts';\n\n/** The bikes of the fleet, in the table `bikes`. */\n@Injectable()\n@Fqn(FQN.of('BikeService'))\nexport class BikeService {\n  @InjectSql() accessor db!: SqlBase;\n\n  async insert(bike: Bike): Promise<Bike> {\n    await this.db.execute('INSERT INTO bikes (id, model, kind) VALUES (?, ?, ?)', [\n      bike.id,\n      bike.model,\n      bike.kind,\n    ]);\n    return bike;\n  }\n\n  async find(id: string): Promise<Bike | undefined> {\n    const { rows } = await this.db.execute<Bike>('SELECT * FROM bikes WHERE id = ?', [id]);\n    return rows[0];\n  }\n\n  /** A page of the bikes, by id, and how many there are in all. */\n  async list(limit: number, offset: number): Promise<{ items: Bike[]; total: number }> {\n    const page = await this.db.execute<Bike>('SELECT * FROM bikes ORDER BY id LIMIT ? OFFSET ?', [\n      limit,\n      offset,\n    ]);\n    const count = await this.db.execute<{ total: number }>('SELECT COUNT(*) AS total FROM bikes');\n    return { items: page.rows, total: count.rows[0]?.total ?? 0 };\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rental.service.ts",
+        "code": "import { Fqn, Injectable } from '@leyyo/core';\nimport { InjectSql, type SqlBase } from '@leyyo/sql';\nimport { FQN } from './namespace.ts';\nimport type { Rental } from './rentals.dto.ts';\n\nconst COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';\n\n/** The rentals, in the table `rentals`. */\n@Injectable()\n@Fqn(FQN.of('RentalService'))\nexport class RentalService {\n  @InjectSql() accessor db!: SqlBase;\n\n  async insert(rental: Omit<Rental, 'id'>): Promise<Rental> {\n    const { rows } = await this.db.execute<Rental>(\n      `INSERT INTO rentals (bike_id, rider, hours, total_eur) VALUES (?, ?, ?, ?) RETURNING ${COLUMNS}`,\n      [rental.bikeId, rental.rider, rental.hours, rental.totalEur],\n    );\n    return rows[0]!;\n  }\n\n  async findByBike(bikeId: string): Promise<Rental | undefined> {\n    const { rows } = await this.db.execute<Rental>(\n      `SELECT ${COLUMNS} FROM rentals WHERE bike_id = ?`,\n      [bikeId],\n    );\n    return rows[0];\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/bikes.controller.ts",
+        "code": "import { Fqn, Inject, Input } from '@leyyo/core';\nimport { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { FQN } from './namespace.ts';\nimport type { Bike } from './rentals.dto.ts';\n\n/** The fleet: `POST /bikes`, `GET /bikes?limit=&offset=`. */\n@Controller({ path: '/bikes' })\n@Fqn(FQN.of('BikesController'))\n@Public()\nexport class BikesController {\n  @Inject(BikeService) accessor bikes!: BikeService;\n\n  /** Adds a bike to the fleet. */\n  @Post()\n  add(input: Bike): Promise<Bike> {\n    return this.bikes.insert(input);\n  }\n\n  /** A page of the fleet. */\n  @Get()\n  @Input(PageQuery)\n  async list(input: PageQuery): Promise<HttpList<Bike>> {\n    const { items, total } = await this.bikes.list(input.limit, input.offset);\n    return HttpList.of(items, { limit: input.limit, offset: input.offset, total });\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/main.ts",
+        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\n\nawait lifecycle.start();",
+        "isFile": true
+      },
+      {
+        "label": ".env",
+        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true",
+        "isFile": true
+      }
+    ],
+    "tr-test": [
+      {
+        "label": "$ npm test 2>&1 | grep -v -E \"Start at|Duration\"",
+        "code": "\n> my-api@0.1.0 test\n> leyyo gen && vitest run\n\n\n RUN  v5.1.1 ~/work/my-api\n\n\n Test Files  5 passed (5)\n      Tests  7 passed (7)"
+      },
+      {
+        "label": "test/rentals.test.ts",
+        "code": "import { strict as assert } from 'node:assert';\nimport { describe, test } from 'vitest';\nimport { ValidationError } from '@leyyo/core';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport { testKit } from '@leyyo/test';\nimport { vitestKit } from '@leyyo/test/vitest';\nimport { BikesController } from '../src/bikes.controller.ts';\nimport { BikeTakenError } from '../src/errors/bike-taken.error.ts';\nimport '../src/literals.ts';\nimport { RentalsController } from '../src/rentals.controller.ts';\n\ndescribe('rentals', () => {\n  // The application with a database in memory, migrated at its start, and its own price.\n  const app = vitestKit.useTestApp({\n    config: { SQL_SQLITE_FILE: ':memory:', SQL_MIGRATE_ON_START: 'true', RENTALS_HOURLY_EUR: '10' },\n    setup: () => {\n      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\n    },\n  });\n\n  test('a free bike is rented at the hourly price', async () => {\n    const bike = { id: 'b-17', model: 'Trail Blazer 29', kind: 'e-bike' };\n    testKit.assertSuccess(await app().call(BikesController, 'add', bike));\n    const result = await app().call(RentalsController, 'rent', {\n      bikeId: 'b-17',\n      rider: 'ada@velo.example',\n      hours: 3,\n    });\n    testKit.assertSuccess(result);\n    assert.deepEqual(result.ok && result.body, {\n      id: 1,\n      bikeId: 'b-17',\n      rider: 'ada@velo.example',\n      hours: 3,\n      totalEur: 30,\n    });\n  });\n\n  test('a bike that is out cannot be rented again', async () => {\n    const result = await app().call(RentalsController, 'rent', {\n      bikeId: 'b-17',\n      rider: 'grace@velo.example',\n      hours: 1,\n    });\n    testKit.assertFailure(result, BikeTakenError, { bikeId: 'b-17', rentalId: 1 });\n  });\n\n  test('a rental of 100 hours is refused before the handler runs', async () => {\n    const result = await app().call(RentalsController, 'rent', {\n      bikeId: 'b-17',\n      rider: 'ada@velo.example',\n      hours: 100,\n    });\n    testKit.assertFailure(result, ValidationError);\n  });\n});",
+        "isFile": true
+      }
+    ],
+    "tr-contract": [
+      {
+        "label": "$ npx leyyo g remote Rentals",
+        "code": "INFO   leyyo.cli.Cli  created  file=src/config/rentals-remote.config.ts\nINFO   leyyo.cli.Cli  created  file=test/rentals-remote.config.test.ts\nINFO   leyyo.cli.Cli  created  file=src/rentals.remote.ts\nINFO   leyyo.cli.Cli  created  file=test/rentals.remote.test.ts"
+      },
+      {
+        "label": "src/rentals.api.ts",
+        "code": "import { Fqn, NotFoundError } from '@leyyo/core';\nimport { contract, HttpApi, Post, Throws } from '@leyyo/common-http';\nimport { BikeTakenError } from './errors/bike-taken.error.ts';\nimport { FQN } from './namespace.ts';\nimport type { NewRental, Rental } from './rentals.dto.ts';\n\n/** The HTTP API of the rentals, for the server and its clients alike: `/rentals`. */\n@HttpApi('/rentals')\n@Fqn(FQN.of('RentalsApi'))\nexport class RentalsApi {\n  /** Rents a bike of the fleet, unless it is out already. */\n  @Post()\n  @Throws(NotFoundError, BikeTakenError)\n  rent(input: NewRental): Promise<Rental> {\n    return contract(input);\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rentals.controller.ts",
+        "code": "import { Fqn, Inject, InjectConfig, NotFoundError } from '@leyyo/core';\nimport { Public } from '@leyyo/security';\nimport { Controller } from '@leyyo/server';\nimport { BikeService } from './bike.service.ts';\nimport { RentalsConfig } from './config/rentals.config.ts';\nimport { BikeTakenError } from './errors/bike-taken.error.ts';\nimport { FQN } from './namespace.ts';\nimport { RentalService } from './rental.service.ts';\nimport { RentalsApi } from './rentals.api.ts';\nimport type { NewRental, Rental } from './rentals.dto.ts';\n\n/** Serves `RentalsApi`: the route, its input, output and errors come from the contract. */\n@Controller()\n@Fqn(FQN.of('RentalsController'))\n@Public()\nexport class RentalsController extends RentalsApi {\n  @Inject(BikeService) accessor bikes!: BikeService;\n  @Inject(RentalService) accessor rentals!: RentalService;\n  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;\n\n  override async rent(input: NewRental): Promise<Rental> {\n    if ((await this.bikes.find(input.bikeId)) === undefined) {\n      throw new NotFoundError({ entity: 'bike', id: input.bikeId });\n    }\n    const current = await this.rentals.findByBike(input.bikeId);\n    if (current !== undefined) {\n      throw new BikeTakenError(input.bikeId, current.id);\n    }\n    return this.rentals.insert({ ...input, totalEur: input.hours * this.config.hourlyEur });\n  }\n}",
+        "isFile": true
+      },
+      {
+        "label": "src/rentals.remote.ts",
+        "code": "import { config } from '@leyyo/core';\nimport { Remote } from '@leyyo/http';\nimport { RentalsRemoteConfig } from './config/rentals-remote.config.ts';\nimport { RentalsApi } from './rentals.api.ts';\n\n/** Calls `RentalsApi` of the rentals service. */\n@Remote({ baseUrl: () => config.get(RentalsRemoteConfig).baseUrl, timeoutMs: 5000 })\nexport class RentalsRemote extends RentalsApi {}",
+        "isFile": true
+      },
+      {
+        "label": "src/config/rentals-remote.config.ts",
+        "code": "import { Config, Field, Url } from '@leyyo/core';\nimport { FQN } from '../namespace.ts';\n\n/** Where RentalsRemote sends its calls (`RENTALS_REMOTE_*`). */\n@Config(FQN.of('RentalsRemoteConfig'), { prefix: 'RENTALS_REMOTE' })\nexport class RentalsRemoteConfig {\n  /** `RENTALS_REMOTE_BASE_URL`. */\n  @Field('leyyo.core.PlainText') @Url() baseUrl!: string;\n}",
+        "isFile": true
+      }
+    ],
+    "tr-client": [
+      {
+        "label": "$ npm test 2>&1 | grep -v -E \"Start at|Duration\"",
+        "code": "\n> my-api@0.1.0 test\n> leyyo gen && vitest run\n\nINFO   leyyo.cli.Cli  written  workspace=. file=src/assets/leyyo/types.json\n\n RUN  v5.1.1 ~/work/my-api\n\n\n Test Files  8 passed (8)\n      Tests  10 passed (10)"
+      },
+      {
+        "label": "test/rentals-client.test.ts",
+        "code": "import { strict as assert } from 'node:assert';\nimport { describe, test } from 'vitest';\nimport { NotFoundError, ValidationError } from '@leyyo/core';\nimport type { Email } from '@leyyo/rule-types';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport { vitestKit } from '@leyyo/test/vitest';\nimport { BikesController } from '../src/bikes.controller.ts';\nimport { BikeTakenError } from '../src/errors/bike-taken.error.ts';\nimport '../src/literals.ts';\nimport '../src/rentals.controller.ts';\nimport { RentalsRemote } from '../src/rentals.remote.ts';\n\n// An Email is a format: code that writes one by hand says so.\nconst ada = 'ada@velo.example' as Email;\nconst grace = 'grace@velo.example' as Email;\n\ndescribe('rentals, called through the contract', () => {\n  // remote: true sends the calls of RentalsRemote to the in-memory server of this application.\n  const app = vitestKit.useTestApp({\n    config: {\n      SQL_SQLITE_FILE: ':memory:',\n      SQL_MIGRATE_ON_START: 'true',\n      RENTALS_REMOTE_BASE_URL: 'http://rentals.velo.test',\n    },\n    setup: () => {\n      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\n    },\n    remote: true,\n  });\n\n  test('the answer and the errors come back as their types', async () => {\n    await app().call(BikesController, 'add', {\n      id: 'b-17',\n      model: 'Trail Blazer 29',\n      kind: 'e-bike',\n    });\n    const rentals = app().get(RentalsRemote);\n\n    const rental = await rentals.rent({ bikeId: 'b-17', rider: ada, hours: 2 });\n    assert.deepEqual(rental, { id: 1, bikeId: 'b-17', rider: ada, hours: 2, totalEur: 18 });\n\n    await assert.rejects(\n      rentals.rent({ bikeId: 'b-17', rider: grace, hours: 1 }),\n      (e) => e instanceof BikeTakenError && e.rentalId === rental.id,\n    );\n    await assert.rejects(rentals.rent({ bikeId: 'b-99', rider: grace, hours: 1 }), NotFoundError);\n    await assert.rejects(\n      rentals.rent({ bikeId: 'b-17', rider: 'grace' as Email, hours: 100 }),\n      (e) => e instanceof ValidationError && e.items.length === 2,\n    );\n  });\n});",
+        "isFile": true
+      }
+    ],
+    "tr-doctor": [
+      {
+        "label": "$ npx leyyo doctor",
+        "code": "INFO   leyyo.cli.Cli  healthy  root=~/work/my-api"
       }
     ]
   }

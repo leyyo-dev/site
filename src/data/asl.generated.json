@@ -64,6 +64,24 @@
         "code": "[\n  \"code.function.name\",\n  \"error.type\",\n  \"messaging.system\",\n  \"messaging.destination.name\",\n  \"messaging.consumer.group.name\",\n  \"messaging.message.id\"\n]"
       }
     ],
+    "asl-call-source": [
+      {
+        "label": "GET /bikes/b-17",
+        "code": "{\n  \"source\": \"/bikes/:bikeId\"\n}"
+      },
+      {
+        "label": "PUT /bikes/b-17",
+        "code": "{\n  \"source\": \"PUT /bikes/:bikeId\"\n}"
+      },
+      {
+        "label": "a run of the job",
+        "code": "{\n  \"source\": \"velo.fleet.BatteryCheckScheduler\"\n}"
+      },
+      {
+        "label": "outside a call",
+        "code": "null"
+      }
+    ],
     "asl-call-scope": [
       {
         "label": "the call answers",

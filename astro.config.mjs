@@ -50,6 +50,7 @@ export default defineConfig({
           label: 'Start here',
           items: [
             { label: 'Getting started', link: '/getting-started/' },
+            { label: 'Tutorial: a rental service', link: '/tutorial-rentals/' },
             { label: 'Which one to use', link: '/which-one/' },
             { label: 'Packages', link: '/packages/' },
             { label: 'Package status', link: '/package-status/' },

@@ -1,0 +1,360 @@
+---
+/**
+ * The tutorial "A rental service": the application of the getting-started page grown into a small
+ * rental API for Velo, step by step. Every output is real: the steps of
+ * `src/data/tutorial-rentals.ts` run with the published packages by `npm run cli:generate`
+ * (`src/data/cli.generated.json`), in the project the getting-started steps made.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-rentals.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string =>
+  `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}\n${run(id, index)}`;
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'A rental service',
+    description:
+      'The application of Getting started grown into a small rental API for Velo: DTOs with rules, an error of its own, config, SQLite with paging, tests and a typed client.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'namespace', text: 'A namespace and a literal' },
+    { depth: 2, slug: 'dtos', text: 'DTOs with rules' },
+    { depth: 2, slug: 'error', text: 'An error of your own' },
+    { depth: 2, slug: 'config', text: 'The price in config' },
+    { depth: 2, slug: 'sqlite', text: 'Storage in SQLite' },
+    { depth: 2, slug: 'tests', text: 'Tests' },
+    { depth: 2, slug: 'contract', text: 'A contract and a typed client' },
+    { depth: 2, slug: 'doctor', text: 'Check the project' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial picks up where <a href="/getting-started/">Getting started</a> ends: the
+    application <code>my-api</code>, made with <code>npm create @leyyo</code>, installed, with its
+    greeting route. Step by step it becomes the rental service of Velo, the made-up bike shop of
+    these docs: a fleet of bikes, rentals with a price, kept in SQLite, tested, and called through a
+    typed client. Every command was run as it is shown, with the published packages (
+    <code>@leyyo/cli</code> {generated.cli}); run <code>npm run dev</code> in a second terminal
+    while you follow, and send the curls from the first.
+  </p>
+
+  <h2 id="namespace">A namespace and a literal</h2>
+  <p>
+    Every class, type and error of the service gets a lasting name, its FQN. The application named
+    them after its package so far (<code>myapi.Greeting</code>); Velo names them after the service,
+    <code>velo.rentals</code>. Give the prefix in <code>src/namespace.ts</code>; a prefix given
+    there always wins over the one derived from the package name:
+  </p>
+  <Code code={file('tr-namespace', 'src/namespace.ts')} lang="ts" title="src/namespace.ts" />
+  <p>
+    A bike is a city bike, a cargo bike or an e-bike. A fixed list of values is a literal, and
+    <code>leyyo generate</code> writes it with its English texts and a test:
+  </p>
+  <Code code={shell('tr-namespace')} lang="bash" />
+  <Code code={file('tr-namespace', 'src/bike-kind.ts')} lang="ts" title="src/bike-kind.ts" />
+  <Code code={file('tr-namespace', 'src/literals.ts')} lang="ts" title="src/literals.ts" />
+  <p>
+    As the warning says, <code>src/literals.ts</code> is imported once from <code>src/main.ts</code>
+    ; the next step does it.
+  </p>
+
+  <h2 id="dtos">DTOs with rules</h2>
+  <p>
+    The DTOs are plain interfaces, as the greeting was. Their rules are part of their types: the
+    format types of <code>@leyyo/rule-types</code> (types only, no code at run time) say that an id
+    is a text of 3 to 20 characters, a rider an e-mail address and the hours a whole number from 1
+    to 72. <code>leyyo gen</code> reads them into <code>types.json</code>, and the input of every
+    route is checked against them.
+  </p>
+  <Code code={install('tr-dtos')} lang="bash" />
+  <Code code={file('tr-dtos', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
+  <p>
+    Two services keep the bikes and the rentals, in memory for now; their methods are already
+    asynchronous, so the controllers stay as they are when the data moves to a database. A service
+    is an <code>@Injectable()</code> class in a <code>*.service.ts</code> file (the project's lint
+    asks for that name).
+  </p>
+  <Code code={file('tr-dtos', 'src/bike.service.ts')} lang="ts" title="src/bike.service.ts" />
+  <Code code={file('tr-dtos', 'src/rental.service.ts')} lang="ts" title="src/rental.service.ts" />
+  <p>
+    Two controllers take them with <code>@Inject</code>. The price is written in the code for now, 9
+    euros an hour; a bike that is not in the fleet is a <code>NotFoundError</code> with the entity
+    and the id in its params.
+  </p>
+  <Code
+    code={file('tr-dtos', 'src/bikes.controller.ts')}
+    lang="ts"
+    title="src/bikes.controller.ts"
+  />
+  <Code
+    code={file('tr-dtos', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <Code code={file('tr-dtos', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>A bike, then a rental of it:</p>
+  <Code code={shell('tr-dtos', 0)} lang="bash" />
+  <Code code={shell('tr-dtos', 1)} lang="bash" />
+  <p>
+    A bike of a kind the literal does not have, with an id too short, is refused with 422 and both
+    problems at once, each with its path; so is a rental with a rider that is no e-mail address and
+    100 hours. The method never runs:
+  </p>
+  <Code code={shell('tr-dtos', 2)} lang="bash" />
+  <Code code={shell('tr-dtos', 3)} lang="bash" />
+  <Code code={shell('tr-dtos', 4)} lang="bash" />
+
+  <h2 id="error">An error of your own</h2>
+  <p>
+    A bike that is out on a rental cannot be rented again. That is a kind of error of its own, so it
+    gets a class of its own, told apart by its name, never by a code. It is a conflict (409), and it
+    carries the bike and the rental that holds it:
+  </p>
+  <Code code={shell('tr-error-generate')} lang="bash" />
+  <p>
+    The generator wrote a message made of the params; say it as a sentence, in the class and in the
+    English text the generator put into <code>src/assets/i18n/en.json</code> for the
+    <a href="/translations/">translations</a>, so the two say the same:
+  </p>
+  <Code
+    code={file('tr-error', 'src/errors/bike-taken.error.ts')}
+    lang="ts"
+    title="src/errors/bike-taken.error.ts"
+  />
+  <Code
+    code={file('tr-error', 'src/assets/i18n/en.json')}
+    lang="json"
+    title="src/assets/i18n/en.json"
+  />
+  <Code
+    code={file('tr-error', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>
+    The bikes live in memory until the storage step, so every restart of <code>npm run dev</code>
+    forgets them; add the bike again, rent it, and rent it a second time:
+  </p>
+  <Code code={shell('tr-error', 0)} lang="bash" />
+  <Code code={shell('tr-error', 1)} lang="bash" />
+  <Code code={shell('tr-error', 2)} lang="bash" />
+  <p>
+    The answer names the error by its FQN, with its params; the stack and the causes stay in the
+    logs.
+  </p>
+
+  <h2 id="config">The price in config</h2>
+  <p>
+    The hourly price differs per shop and per season, so it belongs in config, not in the code. A
+    config section is a class whose fields are read from the environment, cast to their types and
+    checked when the application starts:
+  </p>
+  <Code code={shell('tr-config-generate')} lang="bash" />
+  <Code
+    code={file('tr-config-generate', 'src/config/rentals.config.ts')}
+    lang="ts"
+    title="src/config/rentals.config.ts"
+  />
+  <p>
+    The controller takes the section with <code>@InjectConfig</code> and reads the price where it is
+    used:
+  </p>
+  <Code
+    code={file('tr-config', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <Code code={shell('tr-config', 0)} lang="bash" />
+  <Code code={shell('tr-config', 1)} lang="bash" />
+  <p>
+    <code>npm run dev</code> reads <code>.env</code> when it starts the application. Write the key
+    there and start it again (<code>.env</code> is not watched):
+  </p>
+  <Code code={file('tr-config-env', '.env')} lang="bash" title=".env" />
+  <Code code={shell('tr-config-env', 0)} lang="bash" />
+  <Code code={shell('tr-config-env', 1)} lang="bash" />
+  <p>
+    A value that does not fit stops the start, with every key that is wrong listed at once and the
+    fix to make. With <code>RENTALS_HOURLY_EUR=cheap</code> in <code>.env</code>, the log of
+    <code>npm run dev</code> (Node's own lines around the error left out):
+  </p>
+  <Code code={`$ npm run dev\n${file('tr-config-bad', 'dev-failed.log')}`} lang="bash" />
+  <p>
+    Put 12 back into <code>.env</code> before going on.
+  </p>
+
+  <h2 id="sqlite">Storage in SQLite</h2>
+  <p>
+    The bikes and the rentals move into SQLite, with <code>@leyyo/sql</code> and its SQLite driver
+    on the built-in <code>node:sqlite</code>. Why not the entity layer of
+    <a href="/entity/">Entities</a>? Its stores keep records as JSON documents on PostgreSQL, MySQL,
+    SQL Server, Oracle and the document databases; there is no SQLite store for it, and writing one
+    is no first-day work. Plain SQL fits two small tables well; the services hide it from the
+    controllers, so it can change later without them.
+  </p>
+  <Code code={install('tr-sqlite')} lang="bash" />
+  <p>
+    The tables come from a migration, a SQL file in the assets of the application, named by the
+    database's kind and the connection's name. It runs once, in the order of its version, recorded
+    in a history table:
+  </p>
+  <Code
+    code={file('tr-sqlite', 'V001__bikes_and_rentals.sql')}
+    lang="sql"
+    title="src/assets/migrations/sqlite/main/V001__bikes_and_rentals.sql"
+  />
+  <p>
+    The services keep their methods and run SQL through the connection they take with
+    <code>@InjectSql()</code>, the values always as parameters:
+  </p>
+  <Code code={file('tr-sqlite', 'src/bike.service.ts')} lang="ts" title="src/bike.service.ts" />
+  <Code code={file('tr-sqlite', 'src/rental.service.ts')} lang="ts" title="src/rental.service.ts" />
+  <p>
+    The fleet gets a list route. <code>PageQuery</code> takes <code>limit</code> and
+    <code>offset</code> from the query and corrects a value out of range instead of refusing it;
+    <code>HttpList.of</code> answers <code>{'{ items, pagination }'}</code>. <code>PageQuery</code>
+    is a class of <code>@leyyo/common-http</code>, named with <code>@Input</code>, since
+    <code>leyyo gen</code> records only types it can name by their FQN.
+  </p>
+  <Code
+    code={file('tr-sqlite', 'src/bikes.controller.ts')}
+    lang="ts"
+    title="src/bikes.controller.ts"
+  />
+  <p>
+    <code>src/main.ts</code> attaches the connection, which reads its file from
+    <code>SQL_SQLITE_FILE</code>, and loads the migrations, which run at the start when
+    <code>SQL_MIGRATE_ON_START</code> says so (in production a deploy job runs them with
+    <code>leyyo run sql.migrate</code>). Add <code>*.db</code> to <code>.gitignore</code> too.
+  </p>
+  <Code code={file('tr-sqlite', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <Code code={file('tr-sqlite', '.env')} lang="bash" title=".env" />
+  <p>Four bikes, then the second page of two:</p>
+  <Code code={shell('tr-sqlite', 0)} lang="bash" />
+  <Code code={shell('tr-sqlite', 1)} lang="bash" />
+  <p>
+    A window out of range is corrected, never refused; <code>pagination</code> says which one was
+    used:
+  </p>
+  <Code code={shell('tr-sqlite', 2)} lang="bash" />
+  <p>
+    A rental costs 12 euros an hour from <code>.env</code>; a second bike with a taken id is the
+    error of the database, by its class:
+  </p>
+  <Code code={shell('tr-sqlite', 3)} lang="bash" />
+  <Code code={shell('tr-sqlite', 4)} lang="bash" />
+
+  <h2 id="tests">Tests</h2>
+  <p>
+    The test kit of <code>@leyyo/test</code> starts the application for a test file without a
+    server, with the config given to it as the only source: here a database in memory, migrated at
+    the start, and a price of its own. <code>call</code> runs a route through the whole pipeline,
+    the input checks included, and never throws; <code>testKit.assertFailure</code> checks an error
+    by its class and params.
+  </p>
+  <Code code={file('tr-test', 'test/rentals.test.ts')} lang="ts" title="test/rentals.test.ts" />
+  <p>The generators wrote a test for the literal, the error and the config section too:</p>
+  <Code code={`$ npm test\n${run('tr-test')}`} lang="bash" />
+
+  <h2 id="contract">A contract and a typed client</h2>
+  <p>
+    Another service of Velo, the shop, will rent bikes from this one. Instead of writing a client by
+    hand, the route becomes a contract: a class with <code>@HttpApi</code> that names its routes,
+    their types and the errors they answer. The controller extends it and writes the body; a remote
+    extends it too and writes nothing.
+  </p>
+  <Code code={install('tr-contract')} lang="bash" />
+  <Code code={file('tr-contract', 'src/rentals.api.ts')} lang="ts" title="src/rentals.api.ts" />
+  <Code
+    code={file('tr-contract', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>The remote, and the config that says where the service is, are generated from the contract:</p>
+  <Code code={shell('tr-contract')} lang="bash" />
+  <Code
+    code={file('tr-contract', 'src/rentals.remote.ts')}
+    lang="ts"
+    title="src/rentals.remote.ts"
+  />
+  <Code
+    code={file('tr-contract', 'src/config/rentals-remote.config.ts')}
+    lang="ts"
+    title="src/config/rentals-remote.config.ts"
+  />
+  <p>
+    In a test, <code>remote: true</code> sends the calls of the remote to the in-memory server of
+    the same application, so the client is tested against the real server. The answer arrives as its
+    type, and the errors as their own classes: <code>BikeTakenError</code> with its params, the
+    <code>NotFoundError</code>, and the <code>ValidationError</code> of the server's input checks.
+  </p>
+  <Code
+    code={file('tr-client', 'test/rentals-client.test.ts')}
+    lang="ts"
+    title="test/rentals-client.test.ts"
+  />
+  <Code code={`$ npm test\n${run('tr-client')}`} lang="bash" />
+
+  <h2 id="doctor">Check the project</h2>
+  <p>
+    <code>leyyo doctor</code> checks what is easy to forget (the <code>.gitignore</code>, the lock
+    file, <code>.nvmrc</code>, an up-to-date <code>types.json</code>):
+  </p>
+  <Code code={shell('tr-doctor')} lang="bash" />
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/stereotypes/#fqn">FQNs</a> and <a href="/literals/#define">literals</a>: the names
+      of the service and its fixed lists.
+    </li>
+    <li>
+      <a href="/dtos/#basics">DTOs</a>, <a href="/types/#expressions">types</a> and
+      <a href="/http-server/#input-shapes">where the fields of an input come from</a>: what a type
+      can say, and DTO classes when it says too little.
+    </li>
+    <li>
+      <a href="/error-classes/#define">Errors</a>: texts in the caller's language, errors of other
+      libraries, errors that cross services.
+    </li>
+    <li>
+      <a href="/config/#define">Config</a>: sources, secrets, values that change while the service
+      runs.
+    </li>
+    <li>
+      <a href="/sql/#connect">SQL</a> and <a href="/migrate/#connect">migrations</a>: transactions,
+      the errors of a database, seeds and deploys.
+    </li>
+    <li>
+      <a href="/entity/#define">Entities</a>: repositories with revisions, filters and the standard
+      routes, on the databases they support.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: overrides, factories, fake servers.
+    </li>
+    <li>
+      <a href="/server-and-remote/#one-contract">Server and remote together</a> and the
+      <a href="/remote-client/#contract">remote client</a>: versions, time limits, retries and
+      tokens.
+    </li>
+  </ul>
+</StarlightPage>

@@ -10,11 +10,11 @@
 import type { CliExample } from './cli/types.ts';
 
 /** Waits until the dev server answers `path` with something other than 404, at most 60 seconds. */
-const waitFor = (path: string): string =>
+export const waitFor = (path: string): string =>
   `for i in $(seq 1 120); do s=$(curl -s -o /dev/null -w "%{http_code}" -X ${path.startsWith('POST ') ? 'POST' : 'GET'} http://localhost:3000${path.replace(/^(GET|POST) /, '')} -H "content-type: application/json" -d "{}"); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`;
 
 /** Prints `answer.json` without the values that change on every run. */
-const ANSWER_PRINTER = `const answer = JSON.parse(require('node:fs').readFileSync('answer.json', 'utf8'));
+export const ANSWER_PRINTER = `const answer = JSON.parse(require('node:fs').readFileSync('answer.json', 'utf8'));
 if (answer !== null && typeof answer === 'object') {
   delete answer.time;
   delete answer.correlation;

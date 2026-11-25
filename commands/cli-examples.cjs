@@ -10,6 +10,8 @@
  *
  *   node commands/cli-examples.cjs              runs every page's examples
  *   node commands/cli-examples.cjs --keep       keeps the work folder and prints where it is
+ *   node commands/cli-examples.cjs --guide      runs only the getting-started steps and the
+ *                                               tutorial after them, keeping the other outputs
  *
  * Every page is a file in `src/data/cli/` that exports `COMMAND` (see `types.ts` there). The
  * examples share one work folder: a `cluster.yaml`, a bare git remote and the monorepo
@@ -18,6 +20,10 @@
  * wrote comes after it. Each command's output (stdout and stderr together) is kept as the
  * terminal shows it, without the times at the start of the log lines, the stack lines of an
  * error and the absolute paths of the work folder (`~/work`).
+ *
+ * After the command pages come the steps of the getting-started page (`getting-started.ts`), and
+ * after them the tutorial (`tutorial-rentals.ts`), which goes on in the project the getting-started
+ * steps made (`my-api`).
  */
 
 const childProcess = require('node:child_process');
@@ -140,7 +146,8 @@ function runExample(e, work, problems) {
 
 async function main() {
   const isKeep = process.argv.includes('--keep');
-  const commands = await commandsOf();
+  const isGuide = process.argv.includes('--guide');
+  const commands = isGuide ? [] : await commandsOf();
   const ids = new Set();
   for (const c of commands) {
     for (const e of c.examples) {
@@ -155,12 +162,13 @@ async function main() {
   toolsBin = path.join(tools, 'node_modules', '.bin');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-site-cli-'));
   const problems = [];
-  for (const step of SETUP) {
+  for (const step of isGuide ? [] : SETUP) {
     const r = sh(step, work);
     if (r.code !== 0) throw new Error(`setup failed: ${step}\n${r.text}`);
   }
   const version = sh('npm ls @leyyo/cli-runner @leyyo/cli --depth 1', tools).text;
-  const outputs = {};
+  // A guide run keeps the outputs of the command pages and replaces only its own.
+  const outputs = isGuide && fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).outputs : {};
   for (const c of commands) {
     for (const e of c.examples) {
       outputs[e.id] = runExample(e, work, problems);
@@ -169,7 +177,9 @@ async function main() {
   }
   // The steps of the getting-started page, after the command pages, in the same work folder.
   const guide = (await import(pathToFileURL(path.join(SITE, 'src', 'data', 'getting-started.ts')).href)).GUIDE_EXAMPLES;
-  for (const e of guide) {
+  const tutorial = (await import(pathToFileURL(path.join(SITE, 'src', 'data', 'tutorial-rentals.ts')).href))
+    .TUTORIAL_EXAMPLES;
+  for (const e of [...guide, ...tutorial]) {
     if (ids.has(e.id)) throw new Error(`${e.id}: two examples with this id`);
     ids.add(e.id);
     outputs[e.id] = runExample(e, work, problems);

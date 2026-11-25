@@ -208,7 +208,7 @@ try {
     level: 'beginner',
     label: 'System fields: who wrote, when, which revision',
     summary:
-      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`; for now `source` comes from `entityContext.use({ source })`, or the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them.",
+      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them.",
     examples: [
       {
         id: 'entity-system-fields',
@@ -228,6 +228,7 @@ class Bike {
 
 await MemoryEntityStore.create().attach().connect();
 let user = 'u-emma';
+// Outside a call no transport writes callHandler.source, so the example gives it.
 let source = 'POST /bikes';
 entityContext.use({
   user: () => user,
@@ -291,7 +292,7 @@ out('nothing known, and an object already', { createdBy: mixed['createdBy'], upd
     level: 'beginner',
     label: 'The standard routes of an entity',
     summary:
-      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, pairs, views, create, replace and patch with the revision, delete to the trash, clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the portion routes take only a service’s machine token.',
+      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, pairs, views, create, replace and patch with the revision, delete to the trash, clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the portion routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`.',
     examples: [
       {
         id: 'entity-http',
@@ -299,7 +300,7 @@ out('nothing known, and an object already', { createdBy: mixed['createdBy'], upd
         intro: 'Three classes; the routes and their checks come from the entity.',
         kind: 'code',
         result:
-          '`GET /bikes?limit=20&fields=frameNo&actions=true`, `POST /bikes/filter`, `GET /bikes/pairs`, `GET /bikes/:id`, `POST /bikes`, `PATCH /bikes/:id?revision=3`, `DELETE /bikes/:id`, `POST /bikes/:id/clone`; the shop reads `pairsOf` and `portionsOf` through the remote',
+          '`GET /bikes?limit=20&fields=frameNo&actions=true`, `POST /bikes/filter`, `GET /bikes/pairs`, `GET /bikes/:id`, `POST /bikes`, `PATCH /bikes/:id?revision=3`, `DELETE /bikes/:id`, `GET /bikes/:id/raw` (with the permission `raw`, below), and no clone (`except`); the shop reads `pairsOf` and `portionsOf` through the remote',
         code: `import { HttpApi } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller } from '@leyyo/server';
@@ -726,6 +727,60 @@ try {
       },
     ],
     nest: 'A `canEdit` / `canDelete` flag per row computed in the service with a query per record, and a write path that checks something else; the buttons and the server disagree sooner or later.',
+  },
+  {
+    id: 'raw',
+    level: 'expert',
+    label: 'The record as stored: `GET /:id/raw`',
+    summary:
+      'An admin or support view sometimes needs the record exactly as the store holds it, not the view an answer makes of it. `GET /bikes/:id/raw` (the route `raw` of `EntityApi`, `repo.raw(id)` behind it) sends it that way: every field with the repository’s own (`_auth`, `_schema`, `_trashId`), personal and secret values as stored (no rule of `@leyyo/pii` applies), encrypted values as their payloads, relations as their portions, an older schema not upgraded, and a trashed record too; read from the store, past the cache. It is a sensitive route, so it asks the permission `<entity FQN>:raw` (`velo.fleet.Bike:raw`) with no fallback: without it the answer is `RawDeniedError` (403), and a service without a security hook refuses every such read. The record rules still apply: a record the query filter of the call (`read`) hides is 404, like a missing one. Every call is logged (`info`) with the entity, the id and the caller, never the values. Give the permission only to the roles of admin and support tools; `routes` or `except` of `EntityApi` leaves the route out where nobody needs it.',
+    examples: [
+      {
+        id: 'entity-raw',
+        title: 'A customer as the support desk sees it',
+        intro:
+          'What the route calls, on the repository: a caller without the permission, then the support desk, before and after the record goes to the trash. The log line is the one every read writes.',
+        kind: 'run',
+        code: `import { Field, permissionCheck } from '@leyyo/core';
+import { Entity, entityContext, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+@Entity('velo.rentals.Customer', { isolation: ['tenant'] })
+class Customer {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText') phone!: string;
+}
+
+${SETUP}
+const customers = new (class extends Repo<Customer> {
+  constructor() { super(Customer, { collection: 'customers', ids: 'given' }); }
+})();
+await customers.insert({ id: 'c-1', name: 'Arjun Mehta', phone: '+90 532 000 11 22' });
+
+// What a security package answers, written by hand: only the support desk holds velo.rentals.Customer:raw.
+let isSupport = false;
+permissionCheck.use((action, resource) => isSupport && action === 'raw' && resource === 'velo.rentals.Customer');
+const raw = async (id: string) => {
+  try {
+    // times and the trash id change on every run: their types are shown instead
+    const { createdAt, updatedAt, _trashId, ...rest } = await customers.raw(id);
+    return { ...rest, createdAt: typeof createdAt, updatedAt: typeof updatedAt, ...(_trashId === undefined ? {} : { _trashId: typeof _trashId }) };
+  } catch (e) {
+    return { name: (e as Error).name, params: (e as { params?: unknown }).params };
+  }
+};
+
+out('GET /customers/c-1/raw, without the permission', await raw('c-1'));
+isSupport = true;
+out('GET /customers/c-1/raw', await raw('c-1'));
+await customers.trash('c-1');
+out('GET /customers/c-1, in the trash', (await customers.find('c-1')) ?? 'not found');
+out('GET /customers/c-1/raw, in the trash', await raw('c-1'));
+out('GET /customers/c-9/raw', await raw('c-9'));`,
+      },
+    ],
+    nest: 'A debug endpoint that returns the entity of the ORM, guarded by a role check someone remembered, logged by nobody; or a database console handed to support.',
   },
   {
     id: 'search',
