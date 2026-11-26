@@ -133,6 +133,7 @@ for (const r of standards.rows) {
 }
 for (const o of catalogs.objects) {
   const pkg = `\`${o.package}\``;
+  const hasTag = (generated.tags as readonly string[]).includes(o.name);
   if (o.kind === 'decorator') {
     const on = 'targets' in o && Array.isArray(o.targets) ? ` on a ${o.targets.join(' or ')}` : '';
     add(`@${o.name}`, {
@@ -143,22 +144,25 @@ for (const o of catalogs.objects) {
       aliases: [o.name, o.fqn],
     });
   } else if (o.kind === 'validator') {
-    const message = 'message' in o && typeof o.message === 'string' ? ` ${o.message}.` : '';
+    const message =
+      'message' in o && typeof o.message === 'string'
+        ? ` ${o.message.replace(/\{\{(\w+)\}\}/g, '`$1`')}.`
+        : '';
     add(`@${o.name}`, {
       kind: 'validator',
-      meaning: `A validator of ${pkg}.${message}`,
+      meaning: `A validator of ${pkg}.${message}${hasTag ? ` On a class \`@${o.name}()\`; on an interface the tag \`leyyo.${o.name}\` of \`@leyyo/rule-types\`.` : ''}`,
       href: `/o-${o.fqn}/`,
       domains: [],
-      aliases: [o.name, o.fqn],
+      aliases: hasTag ? [o.name, o.fqn, `leyyo.${o.name}`] : [o.name, o.fqn],
     });
   } else if (o.kind === 'pipe') {
     const mode = 'mode' in o && typeof o.mode === 'string' ? ` at the \`${o.mode}\` stage` : '';
     add(`@${o.name}`, {
       kind: 'pipe',
-      meaning: `A pipe of ${pkg}${mode}: \`${o.fqn}\`.`,
+      meaning: `A pipe of ${pkg}${mode}: \`${o.fqn}\`.${hasTag ? ` On a class \`@${o.name}()\`; on an interface the tag \`leyyo.${o.name}\`.` : ''}`,
       href: `/o-${o.fqn}/`,
       domains: [],
-      aliases: [o.name, o.fqn],
+      aliases: hasTag ? [o.name, o.fqn, `leyyo.${o.name}`] : [o.name, o.fqn],
     });
   } else if (o.kind === 'literal') {
     const values =

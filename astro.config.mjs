@@ -40,6 +40,9 @@ export default defineConfig({
         // The chip before a link to an object, a key, a namespace, an env key or a package
         // (src/styles/brand.css) says what it is on hover: "FQN object: leyyo.core.X".
         { tag: 'script', attrs: { src: '/kind-hints.js', defer: true } },
+        // The first mention of a glossary word on a page links to /glossary/ and shows its meaning
+        // on hover or focus (public/glossary-hints.js, its words from commands/glossary.cjs).
+        { tag: 'script', attrs: { src: '/glossary-hints.js', defer: true } },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },

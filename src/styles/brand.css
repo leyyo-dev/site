@@ -622,3 +622,36 @@ code {
 .expressive-code:has(pre[data-language='text'])::after {
   content: 'text';
 }
+
+/* The first mention of a glossary word (public/glossary-hints.js): a dotted underline, the
+   colour of the text, and a card with its meaning on hover or focus. */
+.sl-markdown-content a.ly-gref {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--sl-color-accent);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.sl-markdown-content a.ly-gref::before {
+  content: none !important;
+}
+.ly-gcard {
+  position: absolute;
+  z-index: 100;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+  background: var(--sl-color-bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
+}
+.ly-gcard p {
+  margin: 0 0 0.35rem;
+}
+.ly-gcard .ly-gcard-word {
+  font-weight: 700;
+}
+.ly-gcard a {
+  font-size: var(--sl-text-xs);
+}

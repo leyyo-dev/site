@@ -21,6 +21,11 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+/* Starlight puts 1rem above every sibling of running content; in the grid it pushed every card
+   but the first down, and the first, stretched to the row, looked bigger. */
+.ly-opts > * {
+  margin-top: 0;
+}
 .ly-opt {
   text-align: start;
   font: inherit;
