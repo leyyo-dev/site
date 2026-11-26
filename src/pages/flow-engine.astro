@@ -68,7 +68,7 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.invalid-logic',
-    when: 'a logic node ran with a value it cannot use, mostly one a reference gave: `items` of a `Foreach` that is no list, a `maxIterations` that is no whole number from 1, a `delayMs` below 0, a `Wait` whose signal or key came out empty, or a required input missing altogether (refused by the node’s schema when `ajv` is installed, by its own check without it); it fails the run and never takes the `error` edge',
+    when: 'a logic node ran with a value it cannot use, mostly one a reference gave: `items` of a `Foreach` that is no list, a `maxIterations` that is no whole number from 1, a `delayMs` below 0, a `Wait` whose signal or key came out empty, or a required input missing altogether (refused by the node’s schema when `ajv` is installed, by its own check without it); the params give the `node`, the `problem`, a `hint` and a `fix` either way; it fails the run and never takes the `error` edge',
   },
   {
     key: 'leyyo.flow.engine.changed-version',
@@ -310,12 +310,13 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       <code>@leyyo/flow-expression</code> takes <code>jsonata</code> and
       <code>@leyyo/flow-code</code> <code>quickjs-emscripten</code> as peers, each with
       <code>@leyyo/core</code> and <code>@leyyo/flow-engine</code>. The rules of this page are those
-      of <code>@leyyo/flow-engine</code> 0.1.6 (the literal inputs, the kept versions, who may
-      answer a task): <code>@leyyo/flow-expression</code> 0.1.1 and <code>@leyyo/flow-code</code>{' '}
-      0.1.2 still accept <code>@leyyo/flow-engine</code> 0.1.4 and <code>@leyyo/flow-entity</code>{' '}
-      0.1.5 accepts 0.1.5, so install 0.1.6 with them; with an older engine a reference in code or
-      an expression is filled. <code>@leyyo/flow-types</code> holds types only: no dependencies and
-      no code that runs, so a front end imports it as it is.
+      of <code>@leyyo/flow-engine</code> 0.1.7 (the literal inputs, the kept versions, who may
+      answer a task, the params of <code>invalid-logic</code>): <code>@leyyo/flow-expression</code>
+      0.1.2, <code>@leyyo/flow-code</code> 0.1.3 and <code>@leyyo/flow-entity</code> 0.1.6 need
+      <code>@leyyo/flow-engine</code> 0.1.6 or later as a peer (<code>^0.1.6</code>), the first that
+      leaves the code and the expressions unfilled; an older engine filled a reference in them.{' '}
+      <code>@leyyo/flow-types</code> holds types only: no dependencies and no code that runs, so a
+      front end imports it as it is.
     </p>
   </PartedSections>
 

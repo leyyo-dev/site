@@ -301,7 +301,7 @@
       },
       {
         "label": "Foreach without a list",
-        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"leyyo.flow.engine.Foreach@1 got an input its schema refuses: Input is not valid\",\n    \"node\": \"parts\"\n  }\n}"
+        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"The node parts has an input its schema refuses: Input is not valid\",\n    \"node\": \"parts\"\n  }\n}"
       },
       {
         "label": "Foreach with a text instead of a list",
@@ -756,6 +756,10 @@
       {
         "label": "nothing returned",
         "code": "null"
+      },
+      {
+        "label": "what JSON cannot keep",
+        "code": "[\n  null,\n  null,\n  {\n    \"list\": [\n      null,\n      null\n    ]\n  }\n]"
       },
       {
         "label": "a name that looks like code",

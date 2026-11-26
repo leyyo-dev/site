@@ -154,9 +154,10 @@ const inline = (text: string) => partsOf(text);
       <code>leyyo.flow.saga.duplicate</code>, <code>leyyo.flow.saga.id-taken</code>,
       <code>leyyo.flow.saga.late-configure</code> and <code>leyyo.flow.saga.steps-changed</code>
       (logged, not thrown); on Temporal, <code>leyyo.flow.temporal.no-client</code> (a start, a
-      result, a query or a signal before <code>temporalSagas.use</code>). The error classes of the
-      sagas are <code>SagaStepTimeoutError</code>,<code>SagaWaitTimeoutError</code>,{' '}
-      <code>SagaTimeoutError</code> and
+      result, a query or a signal before <code>temporalSagas.use</code>) and
+      <code>leyyo.flow.temporal.id-taken</code> (a start with the id of a run of another saga). The
+      error classes of the sagas are <code>SagaStepTimeoutError</code>,
+      <code>SagaWaitTimeoutError</code>, <code>SagaTimeoutError</code> and
       <code>SagaRunNotFailedError</code>.
     </p>
   </PartedSections>
