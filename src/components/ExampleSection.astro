@@ -381,6 +381,22 @@ const importsSpread = (
   });
 };
 
+/** The language of a box by the extension of its file: a `.js` file is no TypeScript. */
+const langOf = (title: string | undefined): string => {
+  const ext = /\.([a-z]+)$/.exec(title ?? '')?.[1];
+  const map: Record<string, string> = {
+    js: 'js',
+    mjs: 'js',
+    cjs: 'js',
+    json: 'json',
+    sql: 'sql',
+    yaml: 'yaml',
+    yml: 'yaml',
+    graphql: 'graphql',
+  };
+  return (ext !== undefined ? map[ext] : undefined) ?? 'ts';
+};
+
 /** An example as the page shows it: its code and its output boxes. */
 const shownOf = (
   e: PiiExample,
@@ -423,7 +439,9 @@ const shownOf = (
             ) : (
               filesOf(shown.code)
                 .filter((file) => file.code.trim() !== '')
-                .map((file) => <Code code={file.code} lang="ts" title={file.title} />)
+                .map((file) => (
+                  <Code code={file.code} lang={langOf(file.title)} title={file.title} />
+                ))
             )}
           </div>
           {(!natural || shown.outputs.length > 0) && (

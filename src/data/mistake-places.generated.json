@@ -516,8 +516,7 @@
         ],
         "connect": [
           "queue-d169",
-          "queue-d170",
-          "queue-d217"
+          "queue-d170"
         ],
         "lease": [
           "queue-d172"
@@ -534,6 +533,9 @@
         ],
         "errors": [
           "queue-d181"
+        ],
+        "scheduling": [
+          "queue-d217"
         ]
       },
       "rest": []
