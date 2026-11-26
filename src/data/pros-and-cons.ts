@@ -9,7 +9,7 @@
  * Checked against the code on 2026-11-27. Written as the code is where the notes said otherwise: a
  * route or a handler without security is a warning everywhere and closed (answering 500) in
  * production and staging, not refused at the start; the ORM adapters are six, not five. Left out
- * as not shipped or not confirmed: uploads to a temp folder, tus, magic bytes and virus scanning;
+ * as not shipped or not confirmed: tus, a magic-byte check at the server and virus scanning;
  * concurrency per partition; consumer liveness and lag health; async checks against the loaded
  * record and the 409 of a unique field; and of the GraphQL item all but the field rules
  * (graphql 2.0.30); the CLI as a transport of the pipeline; a wrong
@@ -445,6 +445,16 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
     id: 'services-http',
     label: 'Calls between services and HTTP',
     items: [
+      {
+        id: 'upload-storage',
+        title: 'Uploads spill to disk past a size, and clean up after the call',
+        text: 'A file of a form stays in memory, goes to a temp file, or stays in memory up to `spillBytes` and then moves to disk, for the whole service or per route (`@UploadStorage`). NestJS’s multer writes to disk with `diskStorage` too; what it leaves to you is the spill threshold and the cleanup: a leyyo temp file is removed when the call ends, also after an error, and `moveTo` keeps it.',
+        nest: {
+          kind: 'built-in',
+          name: 'multer of @nestjs/platform-express (diskStorage, no spill, no cleanup)',
+        },
+        href: '/uploads/',
+      },
       {
         id: 'contract',
         title: 'One contract, a controller and a typed client',
