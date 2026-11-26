@@ -226,8 +226,8 @@
     ],
     "fsm-isolated-timeout": [
       {
-        "label": "the job",
-        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held\",\n    \"outcome\": \"ran\"\n  }\n]"
+        "label": "the jobs",
+        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held@tenant=bike-co\",\n    \"outcome\": \"ran\"\n  },\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held@tenant=velo\",\n    \"outcome\": \"ran\"\n  }\n]"
       },
       {
         "label": "b-17 of each company",

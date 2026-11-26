@@ -588,12 +588,12 @@
         "code": "{\n  \"code\": \"leyyo.flow.engine.import-refused\",\n  \"problems\": [\n    \"the connector velo.shop.FraudCheck@1 is not attached\",\n    \"velo.shop.Order@4: the node fraud names velo.shop.FraudCheck@1, which is not attached\"\n  ]\n}"
       },
       {
-        "label": "the preflight on the new build",
-        "code": "[]"
+        "label": "without the payment flow, on the older build",
+        "code": "[\n  \"the connector velo.shop.FraudCheck@1 is not attached\",\n  \"velo.shop.Order@4: the node fraud names velo.shop.FraudCheck@1, which is not attached\",\n  \"velo.shop.Order@4 calls velo.shop.Payment, which is neither in the manifest nor kept here\"\n]"
       },
       {
-        "label": "without the payment flow",
-        "code": "[\n  \"velo.shop.Order@4 calls velo.shop.Payment, which is neither in the manifest nor kept here\"\n]"
+        "label": "the preflight on the new build",
+        "code": "[]"
       },
       {
         "label": "imported",
@@ -634,8 +634,8 @@
         "code": "\"velo.shop.Payment@2\""
       },
       {
-        "label": "imported again",
-        "code": "{\n  \"refs\": [\n    \"velo.shop.Payment@2\"\n  ],\n  \"status\": \"published\"\n}"
+        "label": "imported again, with other samples",
+        "code": "{\n  \"refs\": [\n    \"velo.shop.Payment@2\"\n  ],\n  \"status\": \"published\",\n  \"samples\": {\n    \"charge\": {\n      \"paid\": {\n        \"output\": {}\n      }\n    }\n  }\n}"
       },
       {
         "label": "payment 2 with other contents",
@@ -787,11 +787,11 @@
       },
       {
         "label": "after two days",
-        "code": "{\n  \"task\": {\n    \"nextRemindAt\": 2.5,\n    \"reminded\": 1,\n    \"escalated\": 1,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"escalated to {\\\"users\\\":[\\\"deniz\\\"],\\\"roles\\\":[\\\"finance-lead\\\"],\\\"groups\\\":[]}\"\n  ]\n}"
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": 2.5,\n    \"reminded\": 1,\n    \"escalated\": 1,\n    \"escalatedSteps\": [\n      0\n    ],\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"escalated to {\\\"users\\\":[\\\"deniz\\\"],\\\"roles\\\":[\\\"finance-lead\\\"],\\\"groups\\\":[]}\"\n  ]\n}"
       },
       {
         "label": "the snoozed reminder, the last before the deadline",
-        "code": "{\n  \"task\": {\n    \"nextRemindAt\": null,\n    \"reminded\": 2,\n    \"escalated\": 1,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"remind deniz (2)\"\n  ],\n  \"planned\": []\n}"
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": null,\n    \"reminded\": 2,\n    \"escalated\": 1,\n    \"escalatedSteps\": [\n      0\n    ],\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"remind deniz (2)\"\n  ],\n  \"planned\": []\n}"
       },
       {
         "label": "the finance lead approves",
@@ -800,6 +800,10 @@
       {
         "label": "a task without remindMs, snoozed",
         "code": "{\n  \"reminded\": 1,\n  \"nextRemindAt\": null,\n  \"told\": [\n    \"remind deniz (1)\"\n  ],\n  \"planned\": 1\n}"
+      },
+      {
+        "label": "escalations woken out of order",
+        "code": "{\n  \"escalated\": 2,\n  \"escalatedSteps\": [\n    1,\n    0\n  ],\n  \"assignees\": {\n    \"users\": [\n      \"deniz\",\n      \"cfo\"\n    ],\n    \"roles\": [\n      \"finance-lead\"\n    ],\n    \"groups\": []\n  },\n  \"told\": [\n    \"escalated to {\\\"users\\\":[\\\"deniz\\\",\\\"cfo\\\"],\\\"roles\\\":[],\\\"groups\\\":[]}\",\n    \"escalated to {\\\"users\\\":[\\\"deniz\\\",\\\"cfo\\\"],\\\"roles\\\":[\\\"finance-lead\\\"],\\\"groups\\\":[]}\"\n  ]\n}"
       },
       {
         "label": "a remindMs of 0",
@@ -837,7 +841,7 @@
       },
       {
         "label": "handed to onLogged",
-        "code": "[\n  \"claimed deniz\",\n  \"released deniz\",\n  \"delegated deniz selin\",\n  \"snoozed selin\",\n  \"reminded\",\n  \"escalated 0\",\n  \"answered selin approve\",\n  \"done approve\"\n]"
+        "code": "[\n  \"opened\",\n  \"claimed deniz\",\n  \"released deniz\",\n  \"delegated deniz selin\",\n  \"snoozed selin\",\n  \"reminded\",\n  \"escalated 0\",\n  \"answered selin approve\",\n  \"done approve\"\n]"
       },
       {
         "label": "every entry has a time",

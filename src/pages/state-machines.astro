@@ -119,7 +119,8 @@ const inline = (text: string) => partsOf(text);
       <code>leyyo.flow.entity.StateChangeDeniedError</code> and
       <code>leyyo.flow.entity.BlueprintPublishedError</code>, and its delayed jobs
       <code>leyyo.flow.entity.FlowTimeoutJob</code>, one per record and state, keyed
-      <code>flow-timeout:&#123;machine&#125;:&#123;id&#125;:&#123;state&#125;</code>, and
+      <code>flow-timeout:&#123;machine&#125;:&#123;id&#125;:&#123;state&#125;</code> (followed by
+      the isolation values of an isolated record, <code>@tenant=velo</code>, since 0.1.11), and
       <code>leyyo.flow.entity.FlowWakeJob</code>, the wakes of the flow engine. Its stores of the
       engine's runs, blueprints and tasks (<code>entityRunStore</code>,
       <code>entityBlueprintStore</code>, <code>entityTaskStore</code>) and the life of a version (

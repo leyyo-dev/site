@@ -3996,6 +3996,17 @@
           ]
         },
         {
+          "name": "@leyyo/webhook-receiver",
+          "description": "Receiving webhooks on routes of @leyyo/server: @VerifyWebhook checks the signature over the raw body (Standard Webhooks, Stripe, GitHub, Slack, Shopify) before anything else and runs a message once",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "receiver",
+            "signature",
+            "idempotency"
+          ]
+        },
+        {
           "name": "@leyyo/webhook-signature",
           "description": "Signing and verifying webhooks by the Standard Webhooks spec, and the HMAC helpers of provider schemes",
           "type": "x-be-component",

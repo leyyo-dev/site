@@ -199,11 +199,19 @@
       },
       {
         "label": "a reply before the wait",
-        "code": "{\n  \"sagasReplyAnswered\": [\n    0\n  ],\n  \"status\": \"completed\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-20\",\n    \"charge-card\": \"pay-5\",\n    \"open-lock\": null\n  },\n  \"waitKey\": \"[\\\"leyyo.cqrs.reply\\\",\\\"job-4\\\"]\",\n  \"commands\": [\n    \"hold b-20\",\n    \"queued job-4: charge 5\",\n    \"open b-20\"\n  ]\n}"
+        "code": "{\n  \"sagasReplyAnswered\": [\n    0\n  ],\n  \"status\": \"completed\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-20\",\n    \"charge-card\": \"pay-5\",\n    \"open-lock\": null\n  },\n  \"commands\": [\n    \"hold b-20\",\n    \"queued job-4: charge 5\",\n    \"open b-20\"\n  ]\n}"
       },
       {
         "label": "replies still kept",
+        "code": "[\n  {\n    \"id\": \"job-9\",\n    \"hasKeptAt\": true\n  }\n]"
+      },
+      {
+        "label": "kept a day later",
         "code": "[\n  \"job-9\"\n]"
+      },
+      {
+        "label": "kept 8 days later",
+        "code": "[]"
       },
       {
         "label": "awaitReply on a wait",

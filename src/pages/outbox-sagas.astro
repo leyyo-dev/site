@@ -164,7 +164,8 @@ const inline = (text: string) => partsOf(text);
       <code>@leyyo/flow-saga-temporal</code> 0.1.6 needs <code>@leyyo/flow-saga</code> 2.0.22 or
       later (it uses <code>sagaMetrics</code>, public since 2.0.21, and <code>awaitReply</code> of a
       step, typed from 2.0.22), and its peer range says so. Early replies are kept as
-      <code>SagaEarlyReply</code> from <code>@leyyo/flow-saga</code> 2.0.23.
+      <code>SagaEarlyReply</code> from <code>@leyyo/flow-saga</code> 2.0.23, and dropped after
+      <code>SagaSettings.replyKeepMs</code> from 2.0.24.
     </p>
   </PartedSections>
 

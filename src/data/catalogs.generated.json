@@ -4594,6 +4594,18 @@
       ]
     },
     {
+      "name": "WebhookInProgressError",
+      "fqn": "leyyo.webhook.receiver.WebhookInProgressError",
+      "package": "@leyyo/webhook-receiver",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Webhook {{id}} is still being handled",
+      "params": [
+        "id"
+      ]
+    },
+    {
       "name": "WebhookHeaderAbsentError",
       "fqn": "leyyo.webhook.signature.WebhookHeaderAbsentError",
       "package": "@leyyo/webhook-signature",
@@ -20216,6 +20228,13 @@
           "initial": "10_000",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "replyKeepMs",
+          "type": "leyyo.core.Integer",
+          "initial": "7 * 86_400_000",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -22139,6 +22158,28 @@
       "fqn": "leyyo.webhook.EndpointStatus",
       "package": "@leyyo/webhook",
       "values": []
+    },
+    {
+      "name": "WebhookIdState",
+      "fqn": "leyyo.webhook.receiver.WebhookIdState",
+      "package": "@leyyo/webhook-receiver",
+      "values": [
+        "claimed",
+        "running",
+        "done"
+      ]
+    },
+    {
+      "name": "WebhookScheme",
+      "fqn": "leyyo.webhook.signature.WebhookScheme",
+      "package": "@leyyo/webhook-signature",
+      "values": [
+        "standard",
+        "stripe",
+        "github",
+        "slack",
+        "shopify"
+      ]
     }
   ],
   "areas": [
@@ -28786,7 +28827,9 @@
           "high": [],
           "middle": []
         },
-        "filterable": [],
+        "filterable": [
+          "keptAt"
+        ],
         "sortable": []
       },
       "fields": [
@@ -28799,6 +28842,12 @@
         {
           "name": "reply",
           "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "keptAt",
+          "type": "leyyo.core.PlainText",
           "isOptional": false,
           "isSecret": false
         }
@@ -38871,6 +38920,36 @@
       "path": "/webhooks"
     },
     {
+      "fqn": "leyyo.webhook.receiver.WebhookIdState",
+      "kind": "literal",
+      "name": "WebhookIdState",
+      "package": "@leyyo/webhook-receiver",
+      "repo": "webhook-mono",
+      "source": "workspaces/receiver/src/literals.ts",
+      "line": 6,
+      "values": [
+        "claimed",
+        "running",
+        "done"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.receiver.WebhookInProgressError",
+      "kind": "error",
+      "name": "WebhookInProgressError",
+      "package": "@leyyo/webhook-receiver",
+      "repo": "webhook-mono",
+      "source": "workspaces/receiver/src/errors/webhook-in-progress.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Webhook {{id}} is still being handled",
+      "params": [
+        "id"
+      ]
+    },
+    {
       "fqn": "leyyo.webhook.signature.WebhookHeaderAbsentError",
       "kind": "error",
       "name": "WebhookHeaderAbsentError",
@@ -38884,6 +38963,22 @@
       "message": "Webhook header {{header}} is absent",
       "params": [
         "header"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.signature.WebhookScheme",
+      "kind": "literal",
+      "name": "WebhookScheme",
+      "package": "@leyyo/webhook-signature",
+      "repo": "webhook-mono",
+      "source": "workspaces/signature/src/literals.ts",
+      "line": 6,
+      "values": [
+        "standard",
+        "stripe",
+        "github",
+        "slack",
+        "shopify"
       ]
     },
     {
@@ -38915,6 +39010,18 @@
       "params": [
         "timestamp",
         "toleranceMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.VerifyWebhook",
+      "kind": "interceptor",
+      "name": "VerifyWebhook",
+      "package": "@leyyo/webhook-receiver",
+      "repo": "webhook-mono",
+      "source": "workspaces/receiver/src/verify-webhook.ts",
+      "line": 113,
+      "contexts": [
+        "http"
       ]
     },
     {
