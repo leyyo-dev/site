@@ -97,6 +97,28 @@
         "label": "main",
         "code": "\"memory-1\""
       }
+    ],
+    "email-at-a-time": [
+      {
+        "label": "the job keeps",
+        "code": "[\n  {\n    \"filename\": \"inv-1042.pdf\",\n    \"base64\": \"JVBERi0xLjc=\",\n    \"contentType\": \"application/pdf\"\n  },\n  {\n    \"filename\": \"note.txt\",\n    \"text\": \"Thank you for riding with Velo.\"\n  }\n]"
+      },
+      {
+        "label": "the next morning",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "what the driver got",
+        "code": "[\n  {\n    \"to\": [\n      \"zofia@mail.example\"\n    ],\n    \"subject\": \"Your invoice inv-1042\",\n    \"attachments\": [\n      {\n        \"filename\": \"inv-1042.pdf\",\n        \"content\": [\n          37,\n          80,\n          68,\n          70,\n          45,\n          49,\n          46,\n          55\n        ]\n      },\n      {\n        \"filename\": \"note.txt\",\n        \"content\": \"Thank you for riding with Velo.\"\n      }\n    ]\n  }\n]"
+      },
+      {
+        "label": "the wrong address",
+        "code": "{\n  \"name\": \"EmailInvalidError\",\n  \"message\": \"E-mail message for main is invalid (to)\"\n}"
+      },
+      {
+        "label": "an unknown connection",
+        "code": "\"leyyo.email.not-found\""
+      }
     ]
   }
 }

@@ -272,6 +272,7 @@ rmSync(root, { recursive: true });`,
   - name: rentals
     command: ['node', '--import', '@leyyo/app-otel/register', 'dist/main.js']
     env:
+      - { name: DEPLOY_ENV, value: production }   # a pod without it fails its start
       - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: 'http://otel-collector:4318' }
       - { name: INFRA_METRICS_TOKEN, valueFrom: { secretKeyRef: { name: rentals-metrics, key: token } } }
       - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }

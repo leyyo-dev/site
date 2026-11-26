@@ -476,15 +476,17 @@ await app.stop();`,
     level: 'guru',
     label: 'A run taken over after a crash',
     summary:
-      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). `SagaHost` joins the lifecycle when the package is imported: from the ready stage to the drain it runs a recovery round at start and every `SagaSettings.intervalMs` (10 s), lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step.',
+      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). The recovery is `FlowHost` of `@leyyo/flow`, shared with the runs of the flow engine: `@leyyo/flow-saga` registers `sagas.recover(now)` with `flowRecoveries` as `leyyo.flow.saga` when it loads, and from the ready stage to the drain `FlowHost` runs every registered recovery once at start and again every `FlowSettings.intervalMs` (10 s, the one interval of every kind of flow run; `SagaSettings.intervalMs` is gone since `@leyyo/flow-saga` 2.0.17). `SagaHost` still joins the lifecycle when the package is imported, but only makes the repository of the runs at bootstrap, so `leyyo run entity.schema` plans its collection; an application lists both hosts; the example below runs one round itself. A round of the sagas lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step.',
     examples: [
       {
         id: 'saga-recovery',
         title: 'A pod died after the charge',
-        intro: 'The run is left with its lease over; one round of the recovery finishes it.',
+        intro:
+          'The run is left with its lease over; one round of the recovery, as FlowHost runs it, finishes it.',
         kind: 'run',
         logs: false,
         code: `${importsOf()}
+import { flowRecoveries } from '@leyyo/flow';
 
 ${commandsOf('StartBooking')}
 
@@ -502,7 +504,7 @@ await sagas.runs.insert({
   owner: 'pod-that-died',
   leaseUntil: new Date(Date.now() - 1000).toISOString(),
 });
-out('runs taken over', await sagas.recover()); // SagaHost runs this every SagaSettings.intervalMs
+out('runs taken over', await flowRecoveries.runAll()); // a round of FlowHost: sagas.recover(now) is registered as leyyo.flow.saga
 out('commands', calls);
 out('status', (await startRental.find('rental-r-77'))?.status);
 await app.stop();`,
@@ -533,7 +535,7 @@ await app.stop();`,
     level: 'guru',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost`; it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine planned there is to share the record, the lease and the recovery of a run with the sagas. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
+      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run, and are to take their waits and deadlines from its delayer next; each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
     examples: [],
   },
 ];
@@ -562,9 +564,9 @@ export const OUTBOX_SETTINGS: readonly { name: string; value: string; does: stri
     does: 'how long a relay holds the event it sends',
   },
   {
-    name: 'leyyo.flow.saga.SagaSettings.intervalMs',
+    name: 'leyyo.flow.FlowSettings.intervalMs',
     value: '10000',
-    does: 'the wait between two recovery rounds',
+    does: 'the wait between two recovery rounds of `FlowHost`, for the sagas and the flow engine alike',
   },
   {
     name: 'leyyo.flow.saga.SagaSettings.leaseMs',
@@ -590,5 +592,73 @@ export const OUTBOX_SETTINGS: readonly { name: string; value: string; does: stri
     name: 'leyyo.flow.saga.SagaSettings.retryMaxDelayMs',
     value: '10000',
     does: 'the longest wait of a step',
+  },
+];
+
+/** The exported names of `@leyyo/flow-saga`, for the members table of the page. */
+export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
+  {
+    name: 'sagas',
+    does: '`define(spec)`, `find(fqn)`, `fqns`, `configure(storage)`, `runs` (the repository of the runs), `recover(now?)` (registered with `flowRecoveries` as `leyyo.flow.saga`), `isRetryable(error)`; `$testReset()` for tests. Its type is `Sagas`',
+  },
+  {
+    name: 'Saga',
+    does: '`fqn`, `steps` (the names in order), `topics`, `start(data, options?)`, `find(id)`: what `define` gives',
+  },
+  {
+    name: 'SagaSpec',
+    does: '`{ fqn, steps }` of `define`: the application’s FQN, which gives the topics, and one step at least',
+  },
+  {
+    name: 'SagaStep',
+    does: '`{ name, run, compensate?, retry?, timeoutMs?, isRetryable? }`: a kebab-case name, the command of the step and the one that undoes it',
+  },
+  {
+    name: 'SagaStepContext',
+    does: '`{ runId, saga, step, key, attempt, results }`: what `run` and `compensate` get; `key` is `{runId}.{step}` (`.compensate` added for the compensation)',
+  },
+  {
+    name: 'SagaResults',
+    does: 'what the completed steps returned (JSON), by step name',
+  },
+  {
+    name: 'SagaStartOptions',
+    does: '`{ id? }`: the id of the run, so a start sent twice starts one run',
+  },
+  {
+    name: 'SagaTopics',
+    does: '`{ completed, compensated, failed }`: the topics of the end events, `{saga}.completed` and so on',
+  },
+  {
+    name: 'SagaRunRecord',
+    does: 'a run as the repository answers it: `id`, `saga`, `status`, `step`, `steps`, `data`, `results`, `error?`, `compensationError?`, `attempts`, `owner?`, `leaseUntil?`, `finishedAt?`, `createdAt`, `updatedAt`, `_revision`',
+  },
+  {
+    name: 'SagaRun',
+    does: 'the entity of the runs, FQN `leyyo.flow.saga.SagaRun`, collection `saga_runs` of the store `main` by default',
+  },
+  {
+    name: 'SagaRunError',
+    does: '`{ step?, name, message }`: an error a run keeps; `name` is the FQN of its class',
+  },
+  {
+    name: 'SagaStatusItems',
+    does: '`running`, `compensating`, `completed`, `compensated`, `failed` (`SagaStatus`)',
+  },
+  {
+    name: 'SagaStorage',
+    does: '`{ store?, collection?, outboxCollection? }` of `sagas.configure`: `main`, `saga_runs`, `outbox` by default',
+  },
+  {
+    name: 'SagaSettings',
+    does: '`leaseMs`, `batchSize`, `retryTimes`, `retryDelayMs`, `retryMaxDelayMs` (see the settings); the interval of the recovery is `FlowSettings.intervalMs` of `@leyyo/flow`',
+  },
+  {
+    name: 'SagaHost',
+    does: 'makes the repository of the runs at bootstrap; joins the lifecycle when the package is imported. The recovery runs in `FlowHost` of `@leyyo/flow`',
+  },
+  {
+    name: 'SagaStepTimeoutError',
+    does: 'a try of a step took longer than its `timeoutMs` (`saga`, `step`, `timeoutMs`); a runtime failure, tried again',
   },
 ];

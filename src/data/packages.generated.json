@@ -285,6 +285,18 @@
           ]
         },
         {
+          "name": "@leyyo/bucket-probe",
+          "description": "Reads what a file is from its content for the Leyyo platform: the media type from its magic bytes, the size of an image, the duration of a video (ffprobe)",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "upload",
+            "probe",
+            "magic-bytes",
+            "file-type"
+          ]
+        },
+        {
           "name": "@leyyo/bucket-r2",
           "description": "The Cloudflare R2 driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
           "type": "x-be-component",
@@ -348,6 +360,17 @@
             "s3",
             "digitalocean",
             "spaces"
+          ]
+        },
+        {
+          "name": "@leyyo/bucket-upload",
+          "description": "Validators of uploaded files for the Leyyo platform: file names, allowed and banned media types, image dimensions",
+          "type": "x-be-component",
+          "tags": [
+            "bucket",
+            "upload",
+            "validator",
+            "media-type"
           ]
         },
         {
@@ -848,6 +871,47 @@
             "command",
             "queue",
             "jobs"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "delayed-mono",
+      "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches, and can be tied to records",
+      "packages": [
+        {
+          "name": "@leyyo/delayed",
+          "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches, and can be tied to records",
+          "type": "x-be-component",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/delayed-document",
+          "description": "The document store of Leyyo delayed jobs: jobs wait in a collection of a store of @leyyo/document",
+          "type": "x-be-component",
+          "tags": [
+            "delayed",
+            "document",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/delayed-entity",
+          "description": "Leyyo delayed jobs tied to records of @leyyo/entity: a job is skipped when its records are gone, in the trash or moved on",
+          "type": "x-be-component",
+          "tags": [
+            "delayed",
+            "entity"
+          ]
+        },
+        {
+          "name": "@leyyo/delayed-sql",
+          "description": "The SQL store of Leyyo delayed jobs: jobs wait in a table of a connection of @leyyo/sql",
+          "type": "x-be-component",
+          "tags": [
+            "delayed",
+            "sql",
+            "database"
           ]
         }
       ]
@@ -1366,6 +1430,33 @@
       "description": "Flows of the Leyyo platform: state machines over a document's status, sagas with compensating steps, and later the flow engine on top of them",
       "packages": [
         {
+          "name": "@leyyo/flow",
+          "description": "The base of the flows of the Leyyo platform: what state machines, sagas and the flow engine share, the recovery host of their runs and the delayer that wakes them",
+          "type": "x-be-component",
+          "tags": [
+            "flow"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-engine",
+          "description": "The flow engine of the Leyyo platform: blueprints of nodes and ports run by a runner with waits, signals, leases and retries, the logic nodes, and the pool of connectors the application attaches, described for editors with schemas from DTOs",
+          "type": "x-be-component",
+          "tags": [
+            "flow",
+            "workflow",
+            "connector"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-entity",
+          "description": "Flows of the Leyyo platform on entities: state machines of @leyyo/flow-fsm on the status field of an entity (moves with the revision and an outbox event, timed moves as delayed jobs), and the runs, blueprints and delayer of @leyyo/flow-engine on entities and delayed jobs",
+          "type": "x-be-component",
+          "tags": [
+            "state-machine",
+            "entity"
+          ]
+        },
+        {
           "name": "@leyyo/flow-fsm",
           "description": "State machines of the Leyyo platform: the states of a document, the moves between them with guards, actions and hooks, kept as JSON; stateless, the caller saves the result",
           "type": "x-be-component",
@@ -1383,6 +1474,15 @@
             "process-manager",
             "cqrs",
             "compensation"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-types",
+          "description": "Types of the flows of the Leyyo platform for Node.js and front ends alike: blueprints (nodes, ports, edges) and connector descriptors as plain JSON",
+          "type": "x-js-component",
+          "tags": [
+            "flow",
+            "types"
           ]
         }
       ]
@@ -2593,6 +2693,31 @@
             "rule",
             "zod",
             "validation"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "scanner-mono",
+      "description": "Virus scanning of the Leyyo platform for Node.js: the scanner base and its drivers",
+      "packages": [
+        {
+          "name": "@leyyo/scanner",
+          "description": "The base of the Leyyo virus scanners: scan results, the pool that merges them, setup, lifecycle, health, metrics, errors, the IsVirusFree validator and a memory scanner",
+          "type": "x-be-component",
+          "tags": [
+            "scanner",
+            "antivirus"
+          ]
+        },
+        {
+          "name": "@leyyo/scanner-clamav",
+          "description": "The ClamAV driver of the Leyyo scanners: scans content with clamd over its TCP protocol (INSTREAM), with Node.js only",
+          "type": "x-be-component",
+          "tags": [
+            "scanner",
+            "clamav",
+            "antivirus"
           ]
         }
       ]

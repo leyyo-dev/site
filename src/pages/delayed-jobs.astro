@@ -1,0 +1,203 @@
+---
+/**
+ * The delayed jobs page: `@leyyo/delayed` of leyyo/delayed-mono, with its stores on SQL and document
+ * databases (`@leyyo/delayed-sql`, `@leyyo/delayed-document`) and jobs tied to records
+ * (`@leyyo/delayed-entity`). Getting started (a job, scheduling, a job that started), in production
+ * (the check before a job runs, retries and parking, the runner and its settings, without a
+ * long-running process, the stores, the schema step, jobs tied to records, the jobs of a removed
+ * record, an SMS or a mail at a time, testing, how it differs from the scheduler and the queues)
+ * and extending (the
+ * timed moves of a state machine, a store of your own). The examples are in
+ * `src/data/delayed-jobs.curated.ts`; their outputs are in `src/data/delayed-jobs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/delayed-jobs.generated.json';
+import { DELAYED_JOBS_MEMBERS, DELAYED_JOBS_SECTIONS } from '../data/delayed-jobs.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** How an application without a security layer silences the warning of its jobs. */
+const SUPPRESS =
+  '{ "leyyo.core.WarningSettings": { "suppress": { "leyyo.core.security.none": "jobs only, no routes" } } }';
+
+/** The developer errors of the four packages and of the delayed entry of sms, by package. */
+const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
+  {
+    pkg: '@leyyo/delayed',
+    keys: [
+      'leyyo.delayed.no-store',
+      'leyyo.delayed.store-set',
+      'leyyo.delayed.not-a-job',
+      'leyyo.delayed.duplicate-job',
+      'leyyo.delayed.invalid-job',
+      'leyyo.delayed.invalid-time',
+      'leyyo.delayed.invalid-key',
+      'leyyo.delayed.run-not-written',
+    ],
+  },
+  {
+    pkg: '@leyyo/delayed-sql',
+    keys: [
+      'leyyo.delayed.sql.not-found',
+      'leyyo.delayed.sql.wrong-kind',
+      'leyyo.delayed.sql.unsupported-database',
+      'leyyo.delayed.sql.missing-table',
+      'leyyo.delayed.sql.not-open',
+    ],
+  },
+  {
+    pkg: '@leyyo/delayed-document',
+    keys: [
+      'leyyo.delayed.document.not-found',
+      'leyyo.delayed.document.wrong-kind',
+      'leyyo.delayed.document.not-open',
+    ],
+  },
+  {
+    pkg: '@leyyo/delayed-entity',
+    keys: ['leyyo.delayed.entity.no-source', 'leyyo.delayed.entity.invalid-tie'],
+  },
+  { pkg: '@leyyo/sms', keys: ['leyyo.sms.delayed.send-at'] },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Delayed jobs',
+    description: `How a ${line.label} service runs work once at a time hours or days away: a job class, a store the application attaches (SQL or document), retries and parking, and jobs tied to records that are skipped when their record is gone, in the trash or moved on.`,
+  }}
+  headings={partHeadings(DELAYED_JOBS_SECTIONS)}
+>
+  <p>
+    The examples run in memory, nothing to install: the memory store of
+    <code>@leyyo/delayed/testing</code>, the SQL store on SQLite in memory where the stores are
+    shown, and the memory entity store of <code>@leyyo/entity</code> for jobs tied to records. Time
+    is moved by hand: a round runs at a time hours ahead and nothing waits. The outputs come from
+    running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={DELAYED_JOBS_SECTIONS} outputs={outputs} page="delayed-jobs">
+    <p>
+      A <strong>delayed job</strong> is work that runs once, at a time: "in 3 hours", "on 26
+      November at 09:00". It waits in a store the application attaches, survives restarts, runs once
+      across pods, is tried again when it fails, and can be tied to records so that it is skipped
+      when they are gone or moved on. Four packages of leyyo/delayed-mono make it:
+      <Kind kind="package" name="@leyyo/delayed" /> (the jobs, the runner, the store contract),
+      <Kind kind="package" name="@leyyo/delayed-sql" /> and
+      <Kind kind="package" name="@leyyo/delayed-document" /> (the stores), and
+      <Kind kind="package" name="@leyyo/delayed-entity" /> (jobs tied to records). Jobs on a pattern
+      in code belong to the <a href="/scheduler/">scheduler</a>, work to do now by workers to the
+      <a href="/queues/">queues</a>.
+    </p>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DELAYED_JOBS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DEVELOPER_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>@leyyo/delayed</code> needs Node.js 24 or later and takes <code>@leyyo/core</code>{' '}
+      (2.0.95 or later, for <code>schemaSteps</code>) and <code>@leyyo/util-retry</code> as peers
+      (Vitest too, only for <code>@leyyo/delayed/testing/suite</code>). The schema step,{' '}
+      <code>tick</code>, the references of a job and <code>cancelByRef</code> came with 0.1.3, a 409
+      tried again too, and <code>tick</code> is on the <code>DelayedJobs</code> type since 0.1.4;
+      <code>RecordRemovedCanceller</code> needs <code>@leyyo/delayed-entity</code> 0.1.3 on it, and
+      the stores ask for <code>@leyyo/delayed</code> 0.1.3 or later. Its errors are
+      <code>DelayedJobNotFoundError</code> (404), <code>DelayedJobRunningError</code> (409) and
+      <code>InvalidRunAtError</code> (400), under <code>leyyo.delayed</code>. The errors of a
+      database are those of <code>@leyyo/sql</code> and <code>@leyyo/document</code>.
+      <code>leyyo.delayed.entity.no-repository</code> of 0.1.0 is
+      <code>leyyo.delayed.entity.no-source</code> since 0.1.1.
+    </p>
+    <p class="ly-small">
+      A job's <code>run</code> is a handler no user calls, yet an application without a security
+      layer gets the warning{' '}
+      <Kind
+        kind="error"
+        name="leyyo.core.security.none"
+        href={errorKeyTool.hrefOf('leyyo.core.security.none')}
+      />{' '}
+      for it at start, as the examples of this page would. Until the core counts only the handlers a
+      caller can reach, such an application lists the key with its reason in its settings:{' '}
+      <code>{SUPPRESS}</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, BullMQ, Redis and XState are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

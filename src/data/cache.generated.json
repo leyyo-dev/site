@@ -118,6 +118,46 @@
         "code": "{\n  \"results\": [\n    \"rejected\",\n    \"rejected\"\n  ],\n  \"loads\": 2,\n  \"next\": \"model of b-40\"\n}"
       }
     ],
+    "cache-local": [
+      {
+        "label": "two ids kept, \"not found\" too",
+        "code": "[\n  \"p-day\",\n  \"p-none\"\n]"
+      },
+      {
+        "label": "the least recently read left",
+        "code": "[\n  \"p-day\",\n  \"p-none\",\n  \"p-week\",\n  \"p-day\"\n]"
+      },
+      {
+        "label": "the layer answers, the server is not asked",
+        "code": "{\n  \"removed\": 1,\n  \"hourlyEur\": 7,\n  \"loads\": [\n    \"p-week\"\n  ]\n}"
+      },
+      {
+        "label": "the checks",
+        "code": "{\n  \"local: { maxEntries: 0 }\": \"leyyo.cache.aside.invalid-local\",\n  \"cache: false\": \"leyyo.cache.aside.no-store\",\n  \"cache: false with links\": \"leyyo.cache.aside.links-need-cache\",\n  \"broadcast without local\": \"leyyo.cache.aside.broadcast-without-local\"\n}"
+      }
+    ],
+    "cache-broadcast": [
+      {
+        "label": "both pods read",
+        "code": "[\n  9,\n  9,\n  9\n]"
+      },
+      {
+        "label": "published",
+        "code": "[\n  {\n    \"name\": \"plan\",\n    \"ids\": [\n      \"p-day\"\n    ]\n  }\n]"
+      },
+      {
+        "label": "both read the new price",
+        "code": "[\n  10,\n  10\n]"
+      },
+      {
+        "label": "a forget of another name is skipped",
+        "code": "10"
+      },
+      {
+        "label": "loads",
+        "code": "[\n  \"pod-a p-day\",\n  \"pod-b p-day\",\n  \"pod-a p-day\",\n  \"pod-b p-day\"\n]"
+      }
+    ],
     "cache-errors": [
       {
         "label": "a TTL of 0",

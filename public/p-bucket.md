@@ -344,3 +344,25 @@ bucket passes the suite too); a health check `bucket-<name>` per connection and
 - Unit tests without a storage server, with production rules.
 
 **bucket-u18**
+
+### One upload rule, checked before and after the bytes (2026-11-26)
+
+**Situation.** An avatar must be a PNG, JPEG or WebP, at most 5 MB, square and at least 128
+pixels wide. The client declares a type and a size before it sends anything; the declaration may
+lie (an HTML page named `avatar.png`), so the content has to be checked again once it arrived.
+
+**In NestJS.** `FileTypeValidator` and `MaxFileSizeValidator` of `ParseFilePipe` check a file that
+Multer already holds in memory or on disk, the type from the declared MIME type (magic bytes only
+in newer versions, through `file-type`); image dimensions, a ban list and checking a declaration
+before any byte arrives are written by hand.
+
+**What Leyyo offers.** `@IsFileName`, `@MediaTypeIn` (allow and ban lists with wildcards, ban
+wins) and `@ImageDimensions` of `@leyyo/bucket-upload` check plain values, so the DTO of the start
+and the DTO of the content share them; `fileProber.probe(head, sizeBytes)` of
+`@leyyo/bucket-probe` reads the real type from the magic bytes and the image size from the header,
+and the same rules check it. Violations carry their own texts (`ImageDimensions#max-width`).
+
+**What it brings.** A wrong upload is refused before a byte is sent, and a lying one after; the
+rule is written once.
+
+**bucket-u260** bucket-t231, bucket-t232, bucket-t236, bucket-t237, bucket-t241, bucket-t242, bucket-t248, bucket-t251

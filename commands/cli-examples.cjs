@@ -69,6 +69,8 @@ function sh(command, cwd, env) {
       ...(toolsBin === '' ? {} : { PATH: `${toolsBin}${path.delimiter}${process.env.PATH ?? ''}` }),
       // Projects the examples start from (a NestJS project to convert), copied by a `prepare`.
       FIXTURES: path.join(__dirname, 'cli-fixtures'),
+      // The containers of the Docker catalog a step started, one name per line (see `stopStarted`).
+      LEYYO_SITE_STARTED: STARTED,
       GIT_CONFIG_GLOBAL: GIT_CONFIG,
       GIT_CONFIG_NOSYSTEM: '1',
       ...env,
@@ -150,6 +152,23 @@ function runExample(e, work, problems) {
   return list;
 }
 
+/** The file where steps write the names of the containers they started. */
+const STARTED = path.join(os.tmpdir(), `leyyo-site-started-${process.pid}.txt`);
+
+/**
+ * Stops the containers of the catalog that a step of this run started (dck.1.1 of the leyyo rules):
+ * one that already ran when the step looked stays as it is.
+ */
+function stopStarted() {
+  if (!fs.existsSync(STARTED)) return;
+  const names = [...new Set(fs.readFileSync(STARTED, 'utf8').split('\n').filter((n) => n !== ''))];
+  fs.rmSync(STARTED, { force: true });
+  for (const name of names) {
+    childProcess.spawnSync('docker', ['stop', name], { stdio: 'ignore' });
+    console.log(`stopped ${name}, started by this run`);
+  }
+}
+
 async function main() {
   const isKeep = process.argv.includes('--keep');
   const isGuide = process.argv.includes('--guide');
@@ -208,7 +227,9 @@ async function main() {
   console.log(`wrote ${ids.size} examples of ${commands.length} commands into ${path.relative(SITE, OUT)}`);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(stopStarted);

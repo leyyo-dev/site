@@ -3,9 +3,10 @@
  * The state machines page: `@leyyo/flow-fsm` of leyyo/flow-mono. What it is (a stateless machine
  * over the status of a document, the package and its members), getting started (a machine and a
  * move, the states and moves, guards and the payload, a move that cannot happen), in production
- * (the copy and the record saved with its revision, hooks and events after a move, the check at
- * creation, testing) and extending (a machine that extends another, a machine kept as JSON, how it
- * relates to the sagas and the planned flow engine). The examples are in
+ * (the copy and the record saved with its revision, hooks and events after a move, timeouts, the
+ * machine on the state field of an entity and its timeouts on the record, the check at creation,
+ * testing) and extending (a machine that extends another, a machine kept as JSON, how it
+ * relates to the sagas and the flow engine). The examples are in
  * `src/data/state-machines.curated.ts`; their outputs are in
  * `src/data/state-machines.generated.json`.
  */
@@ -16,7 +17,11 @@ import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/state-machines.generated.json';
-import { STATE_MACHINES_MEMBERS, STATE_MACHINES_SECTIONS } from '../data/state-machines.curated';
+import {
+  STATE_MACHINES_ENTITY_MEMBERS,
+  STATE_MACHINES_MEMBERS,
+  STATE_MACHINES_SECTIONS,
+} from '../data/state-machines.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -32,8 +37,9 @@ const inline = (text: string) => partsOf(text);
 >
   <p>
     The examples run in memory (the ones that save a record on the memory entity store of
-    <code>@leyyo/entity</code>), nothing to install. The outputs come from running each example
-    against the packages with <code>npm run examples:generate</code>.
+    <code>@leyyo/entity</code>, the delayed jobs of the timeouts on SQLite in memory), nothing to
+    install. The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
   </p>
 
   <PartedSections sections={STATE_MACHINES_SECTIONS} outputs={outputs} page="state-machines">
@@ -41,9 +47,11 @@ const inline = (text: string) => partsOf(text);
       A record with a status moves only along some paths: a rental bike goes from available to
       rented and back, to repair, and finally to retired, never from retired to rented. A
       <strong>state machine</strong> of <code>@leyyo/flow-fsm</code> writes those paths once: the
-      states, the moves between them, and named guards, actions and hooks on the moves. It keeps no
-      document and no current state; the caller reads the record, asks the machine for a move, gets
-      a changed copy and saves it, on the revision it read, with the events of the move. The record
+      states, the moves between them, optional names for the moves (events), and named guards,
+      actions and hooks on the moves. It keeps no document and no current state; the caller reads
+      the record, asks the machine for a move, gets a changed copy and saves it, on the revision it
+      read, with the outbox events of the write, or lets <code>@leyyo/flow-entity</code> do that on
+      the state field of an entity, where the timeouts of the states run as delayed jobs. The record
       and its revision are those of an <a href="/entity/">entity</a>; an effect that must follow the
       save goes through the outbox (<a href="/outbox-sagas/">Outbox and sagas</a>), whose sagas live
       in the same repository and carry a process over several services rather than one record.
@@ -70,12 +78,50 @@ const inline = (text: string) => partsOf(text);
         </tbody>
       </table>
     </div>
+
+    <h3 id="the-entity-members">The members of @leyyo/flow-entity</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STATE_MACHINES_ENTITY_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
     <p class="ly-small">
       <code>@leyyo/flow-fsm</code> depends only on <code>@leyyo/core</code> (Node.js 24 or later).
-      Its one developer error is <code>leyyo.flow.fsm.invalid-machine</code>; its errors are
-      <code>leyyo.flow.fsm.TransitionNotAllowedError</code> and
-      <code>leyyo.flow.fsm.TransitionRefusedError</code>. It has no hooks of the hook system and no
+      Its developer errors are <code>leyyo.flow.fsm.invalid-machine</code>,
+      <code>leyyo.flow.fsm.no-timeout</code>, <code>leyyo.flow.fsm.invalid-timeout</code> and
+      <code>leyyo.flow.fsm.not-serializable</code>; its errors are
+      <code>leyyo.flow.fsm.TransitionNotAllowedError</code>,
+      <code>leyyo.flow.fsm.TransitionRefusedError</code> and
+      <code>leyyo.flow.fsm.EventNotAllowedError</code>. It has no hooks of the hook system and no
       settings: a machine's own guards, actions and hooks are its extension points.
+      <code>@leyyo/flow-entity</code> adds <code>@leyyo/entity</code>, <code>@leyyo/delayed</code>
+      and <code>@leyyo/delayed-entity</code> as peers, with <code>@leyyo/flow</code>,
+      <code>@leyyo/flow-engine</code> and <code>@leyyo/flow-types</code> for the engine's stores;
+      its developer errors are <code>leyyo.flow.entity.duplicate</code>,
+      <code>leyyo.flow.entity.invalid-topic</code>, <code>leyyo.flow.entity.unknown-machine</code>
+      and <code>leyyo.flow.entity.unknown-delayer</code> (a wake job of
+      <code>delayedDelayer</code> in a process that made no delayer of its name), its error
+      <code>leyyo.flow.entity.StateChangeDeniedError</code>, and its delayed jobs
+      <code>leyyo.flow.entity.FlowTimeoutJob</code>, one per record and state, keyed
+      <code>flow-timeout:&#123;machine&#125;:&#123;id&#125;:&#123;state&#125;</code>, and
+      <code>leyyo.flow.entity.FlowWakeJob</code>, the wakes of the flow engine. Its stores of the
+      engine's runs and blueprints (<code>entityRunStore</code>, <code>entityBlueprintStore</code>)
+      are on the flow engine page.
     </p>
   </PartedSections>
 

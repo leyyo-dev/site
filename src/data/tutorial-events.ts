@@ -2,25 +2,86 @@
  * The steps of the tutorial "Events and jobs" (`/tutorial-events/`, site-2), run for real by
  * `npm run cli:generate` (`commands/cli-examples.cjs`; `--guide` runs only the guides) after the
  * rental tutorial, in the project it left (`my-api`): an event on a broker and its listener,
- * retries and dead letters, a nightly job, a job queue, and their tests. The broker and the queue
- * are the memory drivers of `@leyyo/broker/testing` and `@leyyo/queue/testing`, so nothing needs a
- * server; the scheduler times its jobs with croner in the process.
+ * retries and dead letters, a nightly job, a job queue, and their tests. The application runs on
+ * the containers of the Docker catalog (`~/projects/manage/docker/README.md`): Kafka in `my-kafka`
+ * (`@leyyo/broker-kafka`) and pg-boss on `my-postgres` (`@leyyo/queue-pgboss`); the scheduler times its
+ * jobs with croner in the process and keeps its runs in memory. The tests keep the memory drivers
+ * of `@leyyo/broker/testing` and `@leyyo/queue/testing`.
+ *
+ * Kafka and Redis keep their state between runs, so the first step resets what the tutorial uses
+ * (hidden): its topics and its group, and the schema of its queue. The page shows `<secret>` for the
+ * password of PostgreSQL; the run takes the real one from the catalog's Env block (or from
+ * `QUEUE_PGBOSS_PASSWORD` of the generator's environment), which wins over `.env`.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
 import type { CliExample } from './cli/types.ts';
-import { ANSWER_PRINTER, waitFor } from './getting-started.ts';
+import { ANSWER_PRINTER } from './getting-started.ts';
 
 /** A file written as the step writes it. */
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
+/**
+ * The password of the queue's PostgreSQL: from the generator's environment, else from the Env block
+ * of the Docker catalog. The page and `.env` show `<secret>` instead; Node.js keeps a variable of
+ * the environment over the one of `--env-file`.
+ */
+const QUEUE_PASSWORD = `\${QUEUE_PGBOSS_PASSWORD:-$(grep -m1 '^QUEUE_PGBOSS_PASSWORD=' "$HOME/projects/manage/docker/README.md" | cut -d= -f2-)}`;
+
+/**
+ * Starts a container of the catalog that is stopped and waits until it answers (hidden); one that
+ * runs is left as it is. Other projects share the containers and may stop one between two steps.
+ * A container started here is written to `$LEYYO_SITE_STARTED`, and the generator stops it when
+ * its run ends (dck.1.1 of the leyyo rules).
+ */
+const SERVERS_UP = [
+  'for c in my-kafka my-postgres; do if [ "$(docker inspect -f "{{.State.Running}}" $c)" != true ]; then docker start $c > /dev/null && echo $c >> "$LEYYO_SITE_STARTED"; fi; done',
+  'for i in $(seq 1 60); do docker exec my-postgres pg_isready -q && break; sleep 1; done',
+  'for i in $(seq 1 60); do docker exec my-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9094 --list > /dev/null 2>&1 && break; sleep 1; done',
+].join('; ');
+
 /** Starts `npm run dev` in a process group of its own, once port 3000 is free. */
 const START_DEV: readonly string[] = [
+  SERVERS_UP,
   'if curl -s -o /dev/null http://localhost:3000/hello; then echo "port 3000 answers already"; exit 1; fi',
-  'set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid',
-  waitFor('GET /receipts'),
+  `export QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"; set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid`,
+  // As `waitFor` of the getting-started steps, for up to 180 seconds: pg-boss makes its schema on
+  // the first start, and a busy machine may take long.
+  `for i in $(seq 1 360); do s=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/receipts); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`,
 ];
+
+/** The tools of Kafka in `my-kafka`, on its port for the host. */
+const kafka = (tool: string, args: string): string =>
+  `docker exec my-kafka /opt/kafka/bin/${tool}.sh --bootstrap-server localhost:9094 ${args}`;
+
+/**
+ * Starts the tutorial on a Kafka without its state (hidden): the group and the topics of an earlier
+ * run are deleted, the topic is made again with the driver's 3 partitions, and the group gets its
+ * offsets at the start, so the listener reads every event however late it joins the group.
+ */
+const RESET_KAFKA: readonly string[] = [
+  `${kafka('kafka-consumer-groups', '--delete --group my-api.receipts')} > /dev/null 2>&1 || true`,
+  `for t in rentals.bike-rented rentals.bike-rented.dlq; do ${kafka('kafka-topics', '--delete --if-exists --topic "^$t$"')}; done`,
+  `for i in $(seq 1 60); do ${kafka('kafka-topics', '--list')} | grep -q -x -E 'rentals\\.bike-rented(\\.dlq)?' || break; sleep 1; done`,
+  `${kafka('kafka-topics', '--create --topic rentals.bike-rented --partitions 3 --replication-factor 1')} > /dev/null`,
+  `${kafka('kafka-consumer-groups', '--reset-offsets --to-earliest --group my-api.receipts --topic rentals.bike-rented --execute')} > /dev/null`,
+];
+
+/**
+ * Waits until the group committed every event it read, at most 60 seconds (hidden). `npm run dev`
+ * ends on the signal without a drain, so the consumer commits only every 5 seconds on its own; a
+ * reader is slower than that, the run is not, and an event read again would take the failure the
+ * billing service keeps for its first call.
+ */
+const KAFKA_COMMITTED = `for i in $(seq 1 60); do ${kafka('kafka-consumer-groups', '--describe --group my-api.receipts')} 2>/dev/null | awk '$1 == "my-api.receipts" && $6 != "0" { lag = 1 } $1 == "my-api.receipts" { seen = 1 } END { exit (lag || !seen) }' && break; sleep 1; done`;
+
+/**
+ * Drops the schema of the tutorial's pg-boss in `my-postgres` (hidden): its queues and jobs. pg-boss
+ * makes it again when the application starts. psql runs in the container, over its socket.
+ */
+const RESET_QUEUE =
+  'docker exec my-postgres psql -q -U yelmer -d leyyo_test -c "DROP SCHEMA IF EXISTS velo_jobs CASCADE" 2>&1 | grep -v NOTICE || true';
 
 /**
  * Stops the dev server and waits until port 3000 is free; a server of this project that outlived
@@ -65,7 +126,7 @@ for (const line of lines) {
   const m = head.exec(line);
   if (m !== null) {
     isShown = shown.test(m[2]);
-    if (isShown) console.log(line.replace(/^\\S+\\s+/, '').replace(/\\s{2}([a-z]+)#\\d+·[0-9a-f]+$/, '  $1'));
+    if (isShown) console.log(line.replace(/^\\S+\\s+/, '').replace(/\\s{2}([a-z]+)#\\d+·[0-9a-f]+$/, '  $1').replace(/jobId=[0-9a-f-]{36}/, 'jobId=…'));
   } else if (isShown && /^ {2}\\S/.test(line)) {
     console.log(line);
   }
@@ -110,13 +171,16 @@ const call = (path: string, body?: string, options: CallOptions = {}): Call => {
 /** A command shown as it runs. */
 const plain = (command: string): Call => ({ shown: command, run: command });
 
-/** Waits until `dev.log` has the text, at most 20 seconds. */
+/**
+ * Waits until `dev.log` has the text, at most 120 seconds: after a restart Kafka waits for the
+ * session of the member the stopped server left behind (45 seconds) before the group reads again.
+ */
 const logHas = (text: string): string =>
-  `for i in $(seq 1 80); do grep -q "${text}" dev.log && break; sleep 0.25; done`;
+  `for i in $(seq 1 480); do grep -q "${text}" dev.log && break; sleep 0.25; done`;
 
-/** Waits until `GET /receipts` lists the rental, at most 20 seconds. */
+/** Waits until `GET /receipts` lists the rental, at most 120 seconds (see `logHas`). */
 const receiptOf = (rentalId: number): string =>
-  `for i in $(seq 1 80); do curl -s http://localhost:3000/receipts | grep -q '"rentalId":${rentalId},' && break; sleep 0.25; done`;
+  `for i in $(seq 1 480); do curl -s http://localhost:3000/receipts | grep -q '"rentalId":${rentalId},' && break; sleep 0.25; done`;
 
 /** Writes the log lines the page shows into `dev-events.log`. */
 const LOG_EXTRACT = 'node .log.cjs > dev-events.log';
@@ -335,15 +399,14 @@ export class RentalsController extends RentalsApi {
 `;
 
 /** `src/main.ts` of the steps; each adds its lines to the one before. */
-const main = (step: 'events' | 'retry' | 'job' | 'queue'): string => {
-  const isRetry = step !== 'events';
+const main = (step: 'events' | 'job' | 'queue'): string => {
   const isJob = step === 'job' || step === 'queue';
   const isQueue = step === 'queue';
   return [
     '// Starts the application: `npm run dev` while you work, `npm start` for the built one.',
     "import { lifecycle } from '@leyyo/core';",
-    "import { BrokerMemory } from '@leyyo/broker/testing';",
-    ...(isQueue ? ["import { QueueMemory } from '@leyyo/queue/testing';"] : []),
+    "import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';",
+    ...(isQueue ? ["import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';"] : []),
     ...(isJob
       ? [
           "import { CronerProvider } from '@leyyo/scheduler-croner';",
@@ -366,15 +429,9 @@ const main = (step: 'events' | 'retry' | 'job' | 'queue'): string => {
     "  .http({ port: Number(process.env['PORT'] ?? 3000) })",
     '  .attach();',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
-    '// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().',
-    isRetry
-      ? 'BrokerMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();'
-      : 'BrokerMemory.create().configure({}).attach();',
+    'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
     ...(isQueue
-      ? [
-          '// In production QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach().',
-          'QueueMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();',
-        ]
+      ? ['QueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*']
       : []),
     ...(isJob
       ? [
@@ -391,6 +448,13 @@ const main = (step: 'events' | 'retry' | 'job' | 'queue'): string => {
     '',
   ].join('\n');
 };
+
+/** The keys of `.env` each step adds, as the reader writes them. */
+const ENV_KAFKA = 'BROKER_KAFKA_BROKERS=localhost:9094\n';
+const ENV_RETRIES = 'BROKER_KAFKA_RETRIES=2\nBROKER_KAFKA_RETRY_DELAY_MS=200\nLOG_FORMAT=text\n';
+const ENV_QUEUE =
+  'QUEUE_PGBOSS_HOST=127.0.0.1\nQUEUE_PGBOSS_PORT=5432\nQUEUE_PGBOSS_DATABASE=leyyo_test\nQUEUE_PGBOSS_USER=yelmer\nQUEUE_PGBOSS_PASSWORD=<secret>\nQUEUE_PGBOSS_SCHEMA=velo_jobs\nQUEUE_PGBOSS_RETRIES=2\nQUEUE_PGBOSS_RETRY_DELAY_MS=1000\n';
+const appendEnv = (lines: string): string => `cat >> .env <<'EOF'\n${lines}EOF`;
 
 const BILLING_SERVICE = `import { Fqn, Injectable, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
 import { FQN } from './namespace.ts';
@@ -550,11 +614,11 @@ ${withMail ? '  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispa
     });${
       withMail
         ? `
-    // The key keeps one mail per receipt in the queue, also when the event comes again.
-    await this.mails.sendReceipt(
-      { rentalId: data.rentalId, to: data.rider, totalEur: data.totalEur },
-      { key: \`receipt-\${data.rentalId}\` },
-    );`
+    await this.mails.sendReceipt({
+      rentalId: data.rentalId,
+      to: data.rider,
+      totalEur: data.totalEur,
+    });`
         : ''
     }
   }
@@ -784,7 +848,10 @@ const STEPS: readonly Step[] = [
       intro: '',
       cwd: 'my-api',
       prepare: [
-        INSTALL('@leyyo/broker'),
+        SERVERS_UP,
+        ...RESET_KAFKA,
+        RESET_QUEUE,
+        INSTALL('@leyyo/broker @leyyo/broker-kafka'),
         write('.answer.cjs', ANSWER_PRINTER),
         write('.masked.cjs', MASKED_PRINTER),
         write('.log.cjs', LOG_PRINTER),
@@ -813,6 +880,7 @@ const STEPS: readonly Step[] = [
         write('src/receipts.controller.ts', RECEIPTS_CONTROLLER),
         write('src/receipt.listener.ts', RECEIPT_LISTENER_1),
         write('src/main.ts', main('events')),
+        appendEnv(ENV_KAFKA),
         ...START_DEV,
       ],
       files: [
@@ -823,8 +891,9 @@ const STEPS: readonly Step[] = [
         'src/receipts.controller.ts',
         'src/receipt.listener.ts',
         'src/main.ts',
+        '.env',
       ],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/rentals', '{"bikeId":"b-17","rider":"ada@velo.example","hours":3}', {
@@ -845,8 +914,7 @@ const STEPS: readonly Step[] = [
         write('src/receipts.dto.ts', RECEIPTS_DTO_2),
         write('src/receipt.service.ts', receiptService(false)),
         write('src/receipt.listener.ts', receiptListener(false)),
-        write('src/main.ts', main('retry')),
-        'printf "LOG_FORMAT=text\\n" >> .env',
+        appendEnv(ENV_RETRIES),
         ...START_DEV,
       ],
       files: [
@@ -854,11 +922,10 @@ const STEPS: readonly Step[] = [
         'src/assets/migrations/sqlite/main/V003__receipt_address.sql',
         'src/receipts.dto.ts',
         'src/receipt.listener.ts',
-        'src/main.ts',
         '.env',
         'dev-events.log',
       ],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/rentals', '{"bikeId":"b-30","rider":"grace@velo.example","hours":2}', {
@@ -913,7 +980,7 @@ const STEPS: readonly Step[] = [
       title: 'Generate the worker and the dispatcher',
       intro: '',
       cwd: 'my-api',
-      prepare: [INSTALL('@leyyo/queue')],
+      prepare: [INSTALL('@leyyo/queue @leyyo/queue-pgboss @leyyo/sql-postgres')],
     },
     calls: [
       plain('npx leyyo g worker ReceiptMail --queues mails.send-receipt'),
@@ -933,6 +1000,7 @@ const STEPS: readonly Step[] = [
         write('src/receipt-mail.worker.ts', RECEIPT_MAIL_WORKER),
         write('src/receipt.listener.ts', receiptListener(true)),
         write('src/main.ts', main('queue')),
+        appendEnv(ENV_QUEUE),
         ...START_DEV,
       ],
       files: [
@@ -942,9 +1010,10 @@ const STEPS: readonly Step[] = [
         'src/receipt-mail.worker.ts',
         'src/receipt.listener.ts',
         'src/main.ts',
+        '.env',
         'dev-events.log',
       ],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/bikes', '{"id":"b-55","model":"City Glide","kind":"city"}'),
@@ -984,7 +1053,7 @@ export const TUTORIAL_SHOWN: Readonly<Record<string, readonly string[]>> = Objec
 
 /** The packages each step installs, as the reader types it. */
 export const TUTORIAL_INSTALLS: Readonly<Record<string, string>> = {
-  'te-broker-generate': 'npm install @leyyo/broker',
+  'te-broker-generate': 'npm install @leyyo/broker @leyyo/broker-kafka',
   'te-job-generate': 'npm install @leyyo/scheduler @leyyo/scheduler-croner @leyyo/scheduler-http',
-  'te-queue-generate': 'npm install @leyyo/queue',
+  'te-queue-generate': 'npm install @leyyo/queue @leyyo/queue-pgboss @leyyo/sql-postgres',
 };

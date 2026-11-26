@@ -369,6 +369,75 @@ await app.stop();`,
     nest: 'A transport that fails to verify is the application’s to handle; health checks and metrics are written per project.',
   },
   {
+    id: 'at-a-time',
+    principles: ['inversion-of-control'],
+    level: 'expert',
+    label: 'Sending at a time, whatever the driver',
+    summary:
+      'A mail is sent when `send` is called. `emailSchedule.send(connection, message, options)` of `@leyyo/email/delayed` sends it at a time instead, as a delayed job of `@leyyo/delayed` (`EmailSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`EmailScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the mail is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the mail is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The job keeps the connection’s name, the message and its attachments (`EmailSendData`): text as it is and bytes in base64 (`StoredAttachment`), turned back into the same bytes when it is sent, so large files make large jobs. An unknown connection is `leyyo.email.not-found`, rejected by the promise of `send` (since 0.1.8); the message itself is checked when it is sent, so a wrong address parks the job at once, while an unavailable provider, a quota or a timeout is tried again. Delivery is at least once. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/email/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
+    examples: [
+      {
+        id: 'email-at-a-time',
+        title: 'An invoice tomorrow morning, with its PDF',
+        intro:
+          'The memory connection and the memory store of delayed jobs; a round runs at a time moved by hand. The job keeps the PDF in base64, and the driver gets its bytes back.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { delayedJobs } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing';
+import { EmailHost } from '@leyyo/email';
+import { emailSchedule, type EmailSendData } from '@leyyo/email/delayed';
+import { EmailMemory } from '@leyyo/email/testing';
+import { testKit } from '@leyyo/test';
+
+const HOUR = 60 * 60 * 1000;
+const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at
+
+let memory!: EmailMemory;
+const app = await testKit.app({
+  classes: [EmailHost],
+  setup: () => {
+    memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // main.ts: EmailResend.configure(EMAIL_RESEND_CONFIG)
+    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+  },
+});
+const pdf = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]); // %PDF-1.7
+const invoice = await emailSchedule.send(
+  'main',
+  {
+    to: 'zofia@mail.example',
+    subject: 'Your invoice inv-1042',
+    text: 'Your invoice is attached.',
+    attachments: [
+      { filename: 'inv-1042.pdf', content: pdf, contentType: 'application/pdf' },
+      { filename: 'note.txt', content: 'Thank you for riding with Velo.' },
+    ],
+  },
+  { delayMs: 12 * HOUR, key: 'invoice-mail:inv-1042' },
+);
+out('the job keeps', ((await delayedJobs.find(invoice.id))?.data as EmailSendData).attachments);
+const wrong = await emailSchedule.send('main', { to: 'zofia at mail.example', subject: 'Your invoice inv-1043', text: 'x' }, { delayMs: 12 * HOUR });
+out('the next morning', await delayedJobs.runDue(later(13 * HOUR)));
+out(
+  'what the driver got',
+  memory.sent.map((m) => ({ to: m.to.map((a) => a.address), subject: m.subject, attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.filename.endsWith('.pdf') ? [...a.content] : Buffer.from(a.content).toString() })) })),
+);
+out('the wrong address', (await delayedJobs.find(wrong.id))?.lastError);
+const codeOf = async (f: () => Promise<unknown>) => {
+  try {
+    return await f();
+  } catch (e) {
+    return e instanceof DeveloperError ? e.code : String(e);
+  }
+};
+out('an unknown connection', await codeOf(() => emailSchedule.send('alerts', { to: 'ops@velo.example', subject: 's', text: 't' }, { delayMs: HOUR })));
+await app.stop();`,
+      },
+    ],
+    nest: 'A BullMQ delayed job per mail and a processor that calls the transport; attachments are the application’s to keep until then.',
+  },
+  {
     id: 'clouds',
     principles: ['least-privilege'],
     level: 'guru',
@@ -569,4 +638,12 @@ export const EMAIL_TYPES: readonly { name: string; is: string }[] = [
   { name: 'EmailHook', is: '`opened`, `closed` of a connection' },
   { name: 'EmailOutcome', is: 'the `outcome` label of `emailMetrics`' },
   { name: 'EmailErrorClass', is: 'the classes `errorClassOf` of a driver answers' },
+  {
+    name: 'EmailSchedule',
+    is: '`emailSchedule` of `@leyyo/email/delayed`: `send(connection, message, options)`, with `EmailScheduleOptions` (`runAt` or `delayMs`, `key`, `onExists`, `records`, `skipWhen`)',
+  },
+  {
+    name: 'EmailSendJob',
+    is: 'the delayed job of `@leyyo/email/delayed` that sends a scheduled mail (`leyyo.email.EmailSendJob`); its data is `EmailSendData`: `connection`, `message` without its attachments, `attachments` as `StoredAttachment`s (`filename`, `text` or `base64`, `contentType`, `contentId`), `records`, `skipWhen`',
+  },
 ];

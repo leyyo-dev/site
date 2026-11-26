@@ -74,6 +74,9 @@ const PAGES = {
   editor: { curated: 'editor.curated.ts', sections: 'EDITOR_SECTIONS', noun: 'editor' },
   sql: { curated: 'sql.curated.ts', sections: 'SQL_SECTIONS', noun: 'SQL' },
   'state-machines': { curated: 'state-machines.curated.ts', sections: 'STATE_MACHINES_SECTIONS', noun: 'state machines' },
+  'delayed-jobs': { curated: 'delayed-jobs.curated.ts', sections: 'DELAYED_JOBS_SECTIONS', noun: 'delayed jobs' },
+  // The pool of connectors is one per process: each example attaches its own in a process of its own.
+  'flow-engine': { curated: 'flow-engine.curated.ts', sections: 'FLOW_ENGINE_SECTIONS', noun: 'flow engine', isolate: true },
   'data-sources': { curated: 'data-sources.curated.ts', sections: 'DATA_SOURCES_SECTIONS', noun: 'data sources' },
   'dev-errors': { curated: 'devErrors.curated.ts', sections: 'DEV_ERRORS_SECTIONS', noun: 'developer errors' },
   'rules-driven': { curated: 'rules-driven.curated.ts', sections: 'RULES_DRIVEN_SECTIONS', noun: 'rule-driven' },

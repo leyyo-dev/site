@@ -177,6 +177,33 @@
   "envKeys": [],
   "errorKeys": [
     {
+      "key": "leyyo.delayed.entity.no-repository",
+      "package": "@leyyo/delayed-entity",
+      "removedIn": "0.1.1",
+      "movedTo": "leyyo.delayed.entity.no-source",
+      "last": {
+        "key": "leyyo.delayed.entity.no-repository",
+        "kind": "error",
+        "message": "There is no repository of {entity} in this service",
+        "hint": "A delayed job is tied to records of the entities this service keeps; their state is read from their repository.",
+        "fix": "Create the repository of the entity in this service before scheduling or running the job, or tie the job to records of another entity.",
+        "packages": [
+          "@leyyo/delayed-entity"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/entity/src/record-ties.ts",
+            "line": 157,
+            "message": "There is no repository of {entity} in this service"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.saga.duplicate",
       "package": "@leyyo/saga",
       "removedIn": "its last version",

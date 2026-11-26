@@ -798,6 +798,8 @@ spec:
             - name: rentals
               image: velo/rentals:2.4.0
               env:
+                - name: DEPLOY_ENV
+                  value: production
                 - name: LEYYO_TASK
                   value: scheduler.run-job
                 - name: LEYYO_TASK_ARGS

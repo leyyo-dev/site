@@ -84,6 +84,36 @@
         "code": "\"SmsUnavailableError\""
       }
     ],
+    "sms-at-a-time": [
+      {
+        "label": "scheduled",
+        "code": "\"added\""
+      },
+      {
+        "label": "in one hour",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "in four hours",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "sent",
+        "code": "[\n  {\n    \"to\": [\n      \"+905321234567\"\n    ],\n    \"text\": \"Your rental R-1001 ends in an hour.\",\n    \"reference\": \"R-1001\"\n  }\n]"
+      },
+      {
+        "label": "the wrong number",
+        "code": "{\n  \"attempt\": 1,\n  \"isParked\": true,\n  \"lastError\": {\n    \"name\": \"SmsInvalidError\",\n    \"message\": \"SMS message for main is invalid (to)\"\n  }\n}"
+      },
+      {
+        "label": "with its own sendAt",
+        "code": "\"leyyo.sms.delayed.send-at\""
+      },
+      {
+        "label": "an unknown connection",
+        "code": "\"leyyo.sms.not-found\""
+      }
+    ],
     "sms-limits": [
       {
         "label": "the base",

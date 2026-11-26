@@ -316,6 +316,113 @@ await app.stop();`,
     nest: 'Not covered: every concurrent miss calls the source.',
   },
   {
+    id: 'local',
+    principles: ['12f-6', 'fail-fast'],
+    level: 'expert',
+    label: 'In the process, and on every pod',
+    summary:
+      '`local: { maxEntries }` (`CacheAsideLocal`) puts a layer in the process in front of the cache: at most `maxEntries` ids, values and "not found" alike, with the same TTLs (`ttlSeconds`, `missingTtlSeconds`); the least recently read id leaves first, and a read it answers reaches no cache server. Use it for values read on almost every call and changed rarely (a price plan, a permission snapshot), where even a round trip to Redis counts. `cache: false` keeps the values only there, for code without a cache server of its own (an SDK that runs inside other services). A local copy is a copy per pod, so a `forget` on one pod has to reach the others: `broadcast: { topic, publish }` (`CacheAsideBroadcast`) gives the topic of the cache-aside and how to publish on it (the application’s broker); `forget` drops the ids on its own pod at once and publishes `{ name, ids }` (`CacheAsideForgotten`), and every pod hears the topic through the hub of `@leyyo/core` in the broadcast mode, once the application gives the hub its broker (`hub.useTopics(brokerHubTopics(\'main\'))`), and drops those ids from its layer; a message of another cache-aside on the same topic is skipped. The edges: a `forget` while a load runs keeps that load’s answer out of the layer, so the next read loads again; a publish that fails is logged as a warning and the other pods keep their copies until their TTL, so the TTL stays the bound of how old a copy can get. The layers are checked together when the cache-aside is made: `maxEntries` must be a whole number from 1 up (`leyyo.cache.aside.invalid-local`), `cache: false` needs `local` (`leyyo.cache.aside.no-store`), links need a cache, since a link and its reference live there (`leyyo.cache.aside.links-need-cache`), and `broadcast` needs `local`, since a cache server is shared by every pod already (`leyyo.cache.aside.broadcast-without-local`).',
+    examples: [
+      {
+        id: 'cache-local',
+        title: 'Price plans kept in the process',
+        intro:
+          'Without a cache server first, two ids at most; then the layer in front of a cache, whose key is removed by hand; then the checks.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { CacheHost, cache } from '@leyyo/cache';
+import { CacheMemory } from '@leyyo/cache/testing';
+import { CacheAside } from '@leyyo/cache-aside';
+import { testKit } from '@leyyo/test';
+
+interface Plan { id: string; hourlyEur: number }
+const plans = new Map<string, Plan>([['p-day', { id: 'p-day', hourlyEur: 9 }], ['p-week', { id: 'p-week', hourlyEur: 7 }]]);
+const loads: string[] = [];
+const load = async (id: string) => (loads.push(id), plans.get(id));
+
+const inProcess = new CacheAside<Plan>({ name: 'plan', load, cache: false, local: { maxEntries: 2 } });
+for (const id of ['p-day', 'p-none', 'p-day', 'p-none']) await inProcess.read(id);
+out('two ids kept, "not found" too', loads);
+await inProcess.read('p-week'); // a third id: p-day was read least recently
+await inProcess.read('p-day');
+out('the least recently read left', loads);
+
+const app = await testKit.app({ classes: [CacheHost], setup: () => void CacheMemory.configure({ prefix: 'pricing' }).attach() });
+loads.length = 0;
+const layered = new CacheAside<Plan>({ name: 'plan', load, local: { maxEntries: 1000 } });
+await layered.read('p-week');
+const removed = await cache.get().delete(['plan:@:{p-week}']); // gone from the cache server
+out('the layer answers, the server is not asked', { removed, hourlyEur: (await layered.read('p-week'))?.hourlyEur, loads });
+await app.stop();
+
+const keyOf = (options: object) => {
+  try {
+    new CacheAside<Plan>({ name: 'plan', load, ...options });
+    return 'made';
+  } catch (e) {
+    return (e as DeveloperError).code;
+  }
+};
+const broadcast = { topic: 'pricing.plan-forgotten', publish: async () => {} };
+out('the checks', {
+  'local: { maxEntries: 0 }': keyOf({ local: { maxEntries: 0 } }),
+  'cache: false': keyOf({ cache: false }),
+  'cache: false with links': keyOf({ cache: false, local: { maxEntries: 10 }, idOf: (p: Plan) => p.id, links: { code: { load, keyOf: (p: Plan) => p.id } } }),
+  'broadcast without local': keyOf({ broadcast }),
+});`,
+      },
+      {
+        id: 'cache-broadcast',
+        title: 'A forget heard by every pod',
+        intro:
+          "Two cache-asides of one name stand for the same service on two pods; a topic source in memory stands for `brokerHubTopics('main')` and the broker behind it.",
+        kind: 'run',
+        logs: false,
+        code: `import { hub, type HubTopics } from '@leyyo/core';
+import { CacheAside, type CacheAsideForgotten } from '@leyyo/cache-aside';
+
+interface Plan { id: string; hourlyEur: number }
+const plans = new Map<string, Plan>([['p-day', { id: 'p-day', hourlyEur: 9 }]]);
+const loads: string[] = [];
+const published: CacheAsideForgotten[] = [];
+
+// The broker, in memory: what is published reaches every subscriber at once.
+type Handler = Parameters<HubTopics['subscribe']>[1];
+const handlers: Handler[] = [];
+hub.useTopics({ subscribe: async (_topics, handler) => (handlers.push(handler), async () => {}) }); // main.ts: hub.useTopics(brokerHubTopics('main'))
+const publish = async (topic: string, data: CacheAsideForgotten) => {
+  published.push(data); // brokers.get().publish(topic, { data })
+  for (const handler of handlers) await handler(topic, undefined, data);
+};
+
+const onPod = (pod: string) =>
+  new CacheAside<Plan>({
+    name: 'plan',
+    load: async (id) => (loads.push(\`\${pod} \${id}\`), plans.get(id)),
+    cache: false,
+    local: { maxEntries: 1000 },
+    broadcast: { topic: 'pricing.plan-forgotten', publish },
+  });
+const podA = onPod('pod-a');
+const podB = onPod('pod-b');
+await hub.start();
+await hub.whenSynced();
+
+out('both pods read', [(await podA.read('p-day'))?.hourlyEur, (await podB.read('p-day'))?.hourlyEur, (await podB.read('p-day'))?.hourlyEur]);
+plans.set('p-day', { id: 'p-day', hourlyEur: 10 }); // the write, on pod A
+await podA.forget(['p-day']);
+out('published', published);
+out('both read the new price', [(await podA.read('p-day'))?.hourlyEur, (await podB.read('p-day'))?.hourlyEur]);
+await publish('pricing.plan-forgotten', { name: 'rate', ids: ['p-day'] }); // another cache-aside on the topic
+out('a forget of another name is skipped', (await podB.read('p-day'))?.hourlyEur);
+out('loads', loads);
+await hub.stop();`,
+      },
+    ],
+    nest: '`cache-manager` can stack a memory store in front of Redis (multiple stores), but a delete on one pod never reaches the memory of the others: each keeps its copy until its TTL, unless a pub/sub of your own clears it.',
+  },
+  {
     id: 'errors',
     principles: ['graceful-degradation', 'timeouts'],
     level: 'expert',
@@ -631,7 +738,18 @@ export const CACHE_ASIDE_OPTIONS: readonly { option: string; does: string }[] = 
   },
   { option: 'ttlSeconds', does: 'how long a value stays; 600' },
   { option: 'missingTtlSeconds', does: 'how long "not found" stays; 300' },
-  { option: 'cache', does: 'the connection; `main`' },
+  {
+    option: 'cache',
+    does: 'the connection; `main`. `false` keeps the values only in the process, with `local`',
+  },
+  {
+    option: 'local',
+    does: 'optional: `{ maxEntries }`, a layer in the process, the least recently read leaving first',
+  },
+  {
+    option: 'broadcast',
+    does: 'optional, with `local`: `{ topic, publish }`, so a `forget` reaches every pod through the hub',
+  },
   {
     option: 'serialize, deserialize',
     does: 'replace the tagged JSON; the text never starts with `!`',

@@ -363,6 +363,7 @@ out('the shutdown', { isRunning: shutdown.isRunning, steps, exitCode: code });`,
         result:
           'a SIGTERM fails readiness, waits 5 s, then the drain has 65 s; Kubernetes waits 75 s before it kills the pod, so it never does',
         code: `# the environment of the deploy
+DEPLOY_ENV=production
 INFRA_DRAIN_DELAY_MS=5000
 INFRA_FORCE_EXIT_AFTER_MS=65000
 LIFECYCLE_STOP_TIMEOUT_MS=65000
@@ -432,7 +433,7 @@ out('what happened', steps);`,
     level: 'guru',
     label: 'The process: who it is, its environment, and the end of its setup',
     summary:
-      'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo). `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset. The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key). A test that starts a second application in one process sets it back with `$testResetSetup()`.',
+      'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo). `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset. With neither, `deployEnv` of `CommonConfig` is `development`, which only a developer machine may leave so: in a Kubernetes pod (`KUBERNETES_SERVICE_HOST`, which Kubernetes sets in every pod) the start fails with the developer error `leyyo.core.environment.unset`, since a pod running as `development` without saying so would make the entity schema at start and loosen the development checks. Every deployment sets `DEPLOY_ENV` (in its env or its ConfigMap). The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key). A test that starts a second application in one process sets it back with `$testResetSetup()`.',
     examples: [
       {
         id: 'lifecycle-process',
@@ -441,7 +442,7 @@ out('what happened', steps);`,
           'A package.json in a folder of its own, as an application outside a monorepo has it.',
         kind: 'run',
         logs: false,
-        code: `import { $testResetSetup, deployEnvironment, isSetupDone, readProject, setupError } from '@leyyo/core';
+        code: `import { $testResetSetup, deployEnvironment, type DeveloperError, isSetupDone, readProject, setupError } from '@leyyo/core';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -457,6 +458,17 @@ out('the environment', {
   'DEPLOY_ENV= (blank), NODE_ENV=production': deployEnvironment({ DEPLOY_ENV: ' ', NODE_ENV: 'production' }),
   'neither': deployEnvironment({}) ?? null,
 });
+
+const startInPod = async (env: Record<string, string>) => {
+  try {
+    const pod = await testKit.app({ classes: [], config: { KUBERNETES_SERVICE_HOST: '10.0.0.1', ...env } });
+    await pod.stop();
+    return 'started';
+  } catch (e) {
+    return (e as DeveloperError).code;
+  }
+};
+out('a start in a pod', { neither: await startInPod({}), 'DEPLOY_ENV=production': await startInPod({ DEPLOY_ENV: 'production' }) });
 
 @Controller({ path: '/desk' })
 class DeskController {}

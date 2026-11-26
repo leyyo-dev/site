@@ -1,0 +1,370 @@
+{
+  "outputs": {
+    "delayed-first": [
+      {
+        "label": "scheduled",
+        "code": "\"added\""
+      },
+      {
+        "label": "a round in one hour",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "a round in three hours",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "what run got",
+        "code": "[\n  {\n    \"job\": \"velo.billing.InvoiceReminderJob\",\n    \"attempt\": 1,\n    \"key\": null,\n    \"data\": {\n      \"invoiceId\": \"inv-1042\",\n      \"customer\": \"Aiko Tanaka\"\n    }\n  }\n]"
+      },
+      {
+        "label": "still waiting?",
+        "code": "false"
+      }
+    ],
+    "delayed-not-a-job": [
+      {
+        "label": "no @DelayedJob",
+        "code": "\"leyyo.delayed.not-a-job\""
+      },
+      {
+        "label": "a round",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the parked job",
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"message\": \"HalfWrittenJob does not write run(ctx)\"\n}"
+      }
+    ],
+    "delayed-schedule": [
+      {
+        "label": "scheduled",
+        "code": "{\n  \"id\": \"f6e1f73e-d183-5344-b4b3-731b4921da85\",\n  \"outcome\": \"added\",\n  \"runAt\": \"2026-11-26T09:00:00.000Z\"\n}"
+      },
+      {
+        "label": "the same key again",
+        "code": "{\n  \"isSameJob\": true,\n  \"outcome\": \"kept\",\n  \"runAt\": \"2026-11-26T09:00:00.000Z\"\n}"
+      },
+      {
+        "label": "replaced",
+        "code": "{\n  \"outcome\": \"replaced\",\n  \"runAt\": \"2026-11-27T09:00:00.000Z\",\n  \"data\": {\n    \"rentalId\": \"r-77\",\n    \"bike\": \"b-21\"\n  }\n}"
+      },
+      {
+        "label": "rescheduled",
+        "code": "\"2026-11-28T09:00:00.000Z\""
+      },
+      {
+        "label": "a time without a zone",
+        "code": "{\n  \"isInvalidRunAt\": true,\n  \"status\": 400,\n  \"message\": \"runAt is not an ISO 8601 time with a zone: 2026-11-26T12:00:00\"\n}"
+      },
+      {
+        "label": "cancel",
+        "code": "\"done\""
+      },
+      {
+        "label": "cancel again",
+        "code": "\"missing\""
+      },
+      {
+        "label": "a new time for it",
+        "code": "\"DelayedJobNotFoundError\""
+      }
+    ],
+    "delayed-running": [
+      {
+        "label": "the round",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "inside the run",
+        "code": "{\n  \"cancel\": \"running\",\n  \"reschedule\": \"DelayedJobRunningError\",\n  \"schedule\": \"kept\"\n}"
+      },
+      {
+        "label": "after the run",
+        "code": "null"
+      }
+    ],
+    "delayed-skip": [
+      {
+        "label": "the round",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 1,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "reminded",
+        "code": "[\n  \"inv-1042\"\n]"
+      },
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"job\": \"velo.billing.DueReminderJob\",\n    \"key\": \"inv-1042\",\n    \"outcome\": \"ran\",\n    \"attempt\": 1\n  },\n  {\n    \"job\": \"velo.billing.DueReminderJob\",\n    \"key\": \"inv-1043\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"invoice-paid\",\n    \"attempt\": 1\n  }\n]"
+      }
+    ],
+    "delayed-parked": [
+      {
+        "label": "first try",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 1,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "stored",
+        "code": "{\n  \"attempt\": 1,\n  \"isParked\": false,\n  \"lastError\": {\n    \"name\": \"BadGatewayError\",\n    \"message\": \"The mail provider did not answer\"\n  }\n}"
+      },
+      {
+        "label": "second try",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "stored",
+        "code": "{\n  \"attempt\": 2,\n  \"isParked\": true,\n  \"lastError\": {\n    \"name\": \"BadGatewayError\",\n    \"message\": \"The mail provider did not answer\"\n  }\n}"
+      },
+      {
+        "label": "a round later: never due again",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "after reschedule",
+        "code": "{\n  \"attempt\": 0,\n  \"isParked\": false\n}"
+      },
+      {
+        "label": "its new time",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "sent",
+        "code": "[\n  \"receipt of inv-1042 on try 1, idempotency key the job id\"\n]"
+      },
+      {
+        "label": "the log lines",
+        "code": "[\n  {\n    \"level\": \"error\",\n    \"logger\": \"velo.billing.ReceiptMailJob\",\n    \"message\": \"handler failed\",\n    \"fields\": {\n      \"context\": \"event\",\n      \"target\": \"velo.billing.ReceiptMailJob.run\",\n      \"status\": 502\n    },\n    \"error\": \"The mail provider did not answer\"\n  },\n  {\n    \"level\": \"error\",\n    \"logger\": \"velo.billing.ReceiptMailJob\",\n    \"message\": \"handler failed\",\n    \"fields\": {\n      \"context\": \"event\",\n      \"target\": \"velo.billing.ReceiptMailJob.run\",\n      \"status\": 502\n    },\n    \"error\": \"The mail provider did not answer\"\n  },\n  {\n    \"level\": \"error\",\n    \"logger\": \"leyyo.delayed.DelayedJobs\",\n    \"message\": \"a delayed job failed its last try and was parked\",\n    \"fields\": {\n      \"job\": \"velo.billing.ReceiptMailJob\",\n      \"jobId\": \"07acc44b-47bd-58ae-8da9-4e49a4a213d2\",\n      \"attempt\": 2,\n      \"error\": {\n        \"name\": \"BadGatewayError\",\n        \"message\": \"The mail provider did not answer\"\n      }\n    }\n  }\n]"
+      }
+    ],
+    "delayed-final": [
+      {
+        "label": "the first round",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 2,\n  \"parked\": 2,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the first page",
+        "code": "{\n  \"limit\": 1,\n  \"offset\": 0,\n  \"total\": 2\n}"
+      },
+      {
+        "label": "both pages",
+        "code": "[\n  {\n    \"key\": \"dunning:inv-1042\",\n    \"attempt\": 1,\n    \"lastError\": {\n      \"name\": \"UnprocessableContentError\",\n      \"message\": \"The invoice has no postal address\"\n    }\n  },\n  {\n    \"key\": \"dunning:inv-1044\",\n    \"attempt\": 1,\n    \"lastError\": {\n      \"name\": \"UnprocessableContentError\",\n      \"message\": \"The invoice has no postal address\"\n    }\n  }\n]"
+      },
+      {
+        "label": "a limit and an offset out of range",
+        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 2\n}"
+      },
+      {
+        "label": "the conflict (409) waits for its next try",
+        "code": "{\n  \"attempt\": 1,\n  \"isParked\": false,\n  \"lastError\": {\n    \"name\": \"ConflictError\",\n    \"message\": \"The invoice was changed by another write\"\n  }\n}"
+      }
+    ],
+    "delayed-batch": [
+      {
+        "label": "first round",
+        "code": "{\n  \"ran\": 2,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "second round",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "checked, the oldest first",
+        "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-30\"\n]"
+      }
+    ],
+    "delayed-tick": [
+      {
+        "label": "the first trigger",
+        "code": "{\n  \"ran\": 5,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "a trigger whose deadline passed",
+        "code": "{\n  \"ran\": 2,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the next trigger",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "released",
+        "code": "8"
+      }
+    ],
+    "delayed-sql": [
+      {
+        "label": "the table",
+        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1042\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1042\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  },\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1043\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1043\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  }\n]"
+      },
+      {
+        "label": "a round in two hours",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "left",
+        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1043\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1043\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  }\n]"
+      },
+      {
+        "label": "a connection without the table",
+        "code": "\"leyyo.delayed.sql.missing-table\""
+      },
+      {
+        "label": "a connection that is not there",
+        "code": "\"leyyo.delayed.sql.not-found\""
+      }
+    ],
+    "delayed-schema": [
+      {
+        "label": "development",
+        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
+      },
+      {
+        "label": "production",
+        "code": "\"leyyo.delayed.sql.missing-table\""
+      },
+      {
+        "label": "production, DELAYED_SCHEMA_ON_START=true",
+        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
+      },
+      {
+        "label": "development, SCHEMA_ON_START=false",
+        "code": "\"leyyo.delayed.sql.missing-table\""
+      },
+      {
+        "label": "the plan of the step delayed",
+        "code": "[\n  \"CREATE TABLE IF NOT EXISTS delayed_jobs (id TEXT PRIMARY KEY, job TEXT NOT NULL, job_key TEXT, data TEXT, run_at TEXT NOT NULL, created_at TEXT NOT NULL, attempt INTEGER NOT NULL, claimed_by TEXT, claimed_until TEXT, parked_at TEXT, last_error TEXT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_delayed_jobs_run_at ON delayed_jobs (run_at, id) WHERE parked_at IS NULL\",\n  \"CREATE TABLE IF NOT EXISTS delayed_job_refs (ref TEXT NOT NULL, job_id TEXT NOT NULL, PRIMARY KEY (ref, job_id))\"\n]"
+      },
+      {
+        "label": "made by the step",
+        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
+      },
+      {
+        "label": "made again: nothing changes",
+        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
+      }
+    ],
+    "delayed-records": [
+      {
+        "label": "three days later",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 4,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "reminded",
+        "code": "[\n  \"inv-1\"\n]"
+      },
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"key\": \"inv-1\",\n    \"outcome\": \"ran\"\n  },\n  {\n    \"key\": \"inv-2\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  },\n  {\n    \"key\": \"inv-3\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-trashed\"\n  },\n  {\n    \"key\": \"inv-4\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-removed\"\n  },\n  {\n    \"key\": \"inv-5\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-changed\"\n  }\n]"
+      },
+      {
+        "label": "a tie as the job keeps it",
+        "code": "{\n  \"entity\": \"velo.invoicing.Invoice\",\n  \"id\": \"inv-1\",\n  \"field\": \"status\",\n  \"values\": [\n    \"sent\"\n  ]\n}"
+      }
+    ],
+    "delayed-skip-when": [
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"key\": \"all: both paid\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"records-gone\"\n  },\n  {\n    \"key\": \"all: one paid\",\n    \"outcome\": \"ran\"\n  },\n  {\n    \"key\": \"any: one paid\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-removed\"\n  }\n]"
+      }
+    ],
+    "delayed-remote": [
+      {
+        "label": "an hour later",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 2,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"key\": \"c-1\",\n    \"outcome\": \"ran\"\n  },\n  {\n    \"key\": \"c-2\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  },\n  {\n    \"key\": \"c-3\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-removed\"\n  }\n]"
+      },
+      {
+        "label": "a revision of a remote record",
+        "code": "\"leyyo.delayed.entity.invalid-tie\""
+      },
+      {
+        "label": "an entity with no source here",
+        "code": "\"leyyo.delayed.entity.no-source\""
+      }
+    ],
+    "delayed-removed": [
+      {
+        "label": "the references a job keeps",
+        "code": "[\n  \"velo.contracts.Contract||c-1\"\n]"
+      },
+      {
+        "label": "still waiting",
+        "code": "[\n  \"renewal:c-2\",\n  \"renewal:c-3\"\n]"
+      },
+      {
+        "label": "cancelled by hand",
+        "code": "1"
+      },
+      {
+        "label": "still waiting",
+        "code": "[\n  \"renewal:c-2\"\n]"
+      },
+      {
+        "label": "a reference with isolation",
+        "code": "\"velo.contracts.Contract|region=eu,tenant=velo-tr|c-9\""
+      }
+    ],
+    "delayed-timed-move": [
+      {
+        "label": "one hour later",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "three hours later",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the job",
+        "code": "[\n  {\n    \"job\": \"leyyo.flow.entity.FlowTimeoutJob\",\n    \"key\": \"flow-timeout:velo.lending.LendState:b-17:reserved\",\n    \"outcome\": \"ran\"\n  }\n]"
+      },
+      {
+        "label": "the bike",
+        "code": "\"available\""
+      }
+    ],
+    "delayed-store": [
+      {
+        "label": "the store",
+        "code": "\"sql:main\""
+      },
+      {
+        "label": "add",
+        "code": "\"added\""
+      },
+      {
+        "label": "pod a claims",
+        "code": "[\n  \"j-1\"\n]"
+      },
+      {
+        "label": "pod b claims",
+        "code": "[]"
+      },
+      {
+        "label": "cancel while pod a holds it",
+        "code": "\"running\""
+      },
+      {
+        "label": "pod b holds it longer?",
+        "code": "false"
+      },
+      {
+        "label": "after a failed try",
+        "code": "{\n  \"id\": \"j-1\",\n  \"job\": \"velo.billing.RetiredReminderJob\",\n  \"data\": {\n    \"invoiceId\": \"inv-1042\"\n  },\n  \"runAt\": \"2026-11-26T09:00:07.000Z\",\n  \"createdAt\": \"2026-11-26T06:00:00.000Z\",\n  \"attempt\": 1,\n  \"lastError\": {\n    \"name\": \"BadGatewayError\",\n    \"message\": \"The mail provider did not answer\"\n  }\n}"
+      },
+      {
+        "label": "a round of this process",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "parked",
+        "code": "{\n  \"attempt\": 2,\n  \"isParked\": true,\n  \"lastError\": {\n    \"name\": \"DeveloperError\",\n    \"message\": \"No @DelayedJob class is known as velo.billing.RetiredReminderJob in this process\"\n  }\n}"
+      },
+      {
+        "label": "the log lines",
+        "code": "[\n  {\n    \"level\": \"error\",\n    \"logger\": \"leyyo.delayed.DelayedJobs\",\n    \"message\": \"a delayed job of an unknown class was parked\",\n    \"fields\": {\n      \"job\": \"velo.billing.RetiredReminderJob\",\n      \"jobId\": \"j-1\"\n    }\n  }\n]"
+      }
+    ]
+  }
+}

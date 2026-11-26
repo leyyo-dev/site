@@ -145,15 +145,19 @@ export const GROUPS: readonly Group[] = [
     isEstablished: false,
     idea: 'Work that takes more than one step, more than one try or more than one service is described as a flow: what may come next, what is tried again, what is undone when a later step fails, and what waits for its time. The steps stay plain code; the flow is declared, so it is checked, logged and shown.',
     platform:
-      'State machines over the status of a record, retries and circuit breakers around any call, outboxes that never lose an event and sagas that undo what was done, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-saga`, `@leyyo/util-retry`, `@leyyo/util-circuit`).',
+      'State machines over the status of a record, one-off jobs at a time tied to records, retries and circuit breakers around any call, outboxes that never lose an event, sagas that undo what was done, and a flow engine that runs blueprints of connectors with branches, loops, waits and signals, its runs and blueprints on entities, driven on any pod through the service’s queue, woken by delayed jobs and taken over, with the sagas, by one recovery host when a pod dies, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-entity`, `@leyyo/delayed`, `@leyyo/flow-saga`, `@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/flow-engine`, `@leyyo/flow`).',
     pages: [
       { link: '/state-machines/', label: 'State machines' },
+      { link: '/delayed-jobs/', label: 'Delayed jobs' },
       { link: '/resilience/', label: 'Retries and circuit breakers' },
       { link: '/outbox-sagas/', label: 'Outbox and sagas' },
+      { link: '/flow-engine/', label: 'Flow engine' },
     ],
     planned: [
-      'one-off jobs at a time, tied to records (@leyyo/delayed)',
-      'the flow engine and flows over entities (@leyyo/flow-entity)',
+      'the triggers of the flow engine started and stopped with the lifecycle',
+      'the waits and deadlines of sagas on the delayer the flows share',
+      'flows that call flows, human tasks, simulation and transforms (lookups, decision tables, expressions)',
+      'blueprints that move between draft, published and archived, and export and import of flows with a preflight check',
     ],
   },
   {

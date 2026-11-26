@@ -4,7 +4,7 @@
  * a bike is rented, a listener writes its receipt, a nightly job checks the receipts and a job
  * queue mails them. Every output is real: the steps of `src/data/tutorial-events.ts` run with the
  * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project the
- * rental tutorial left.
+ * rental tutorial left, against Kafka and PostgreSQL in the containers of the Docker catalog.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -28,7 +28,37 @@ const shell = (id: string, index = 0): string =>
   `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}\n${run(id, index)}`;
 const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
 
-/** What `src/main.ts` attaches in production instead of the memory drivers (not run here). */
+/**
+ * The containers the application runs on while you work, as the Docker catalog of the Leyyo
+ * monorepos starts them; the password is the reader's own (`<secret>`).
+ */
+const CONTAINERS = `$ docker network create my
+$ docker run -d --name my-kafka --network my -p 9094:9094 \\
+  -v ~/xDocker/my-kafka/data:/var/lib/kafka/data -v ~/xDocker/my-kafka/secrets:/etc/kafka/secrets -v ~/xDocker/my-kafka/config:/mnt/shared/config \\
+  -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \\
+  -e KAFKA_LISTENERS=INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094 \\
+  -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://my-kafka:9092,EXTERNAL://localhost:9094 \\
+  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT \\
+  -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \\
+  -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \\
+  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \\
+  -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false \\
+  -e KAFKA_LOG_DIRS=/var/lib/kafka/data \\
+  apache/kafka:4.1.0
+$ docker run -d --name my-postgres -p 5432:5432 \\
+  -v ~/xDocker/my-postgres:/var/lib/postgresql/data \\
+  -e POSTGRES_USER=yelmer -e 'POSTGRES_PASSWORD=<secret>' -e POSTGRES_DB=leyyo_test \\
+  postgres:16-alpine`;
+
+/** The keys of `.env` the drivers read (the steps add them one by one). */
+const ENV_KEYS = `BROKER_KAFKA_BROKERS=localhost:9094
+QUEUE_PGBOSS_HOST=127.0.0.1
+QUEUE_PGBOSS_PORT=5432
+QUEUE_PGBOSS_DATABASE=leyyo_test
+QUEUE_PGBOSS_USER=yelmer
+QUEUE_PGBOSS_PASSWORD=<secret>`;
+
+/** What `src/main.ts` attaches in production (not run here). */
 const PRODUCTION = `import { AUTH_SCHEME } from '@leyyo/core';
 import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
 import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
@@ -36,8 +66,11 @@ import { CronerProvider } from '@leyyo/scheduler-croner';
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
 
-BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_BROKERS, BROKER_KAFKA_RETRIES, ...
-QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
+BrokerKafka.create()
+  .configure(BROKER_KAFKA_CONFIG) // BROKER_KAFKA_BROKERS, BROKER_KAFKA_SSL=true, ...
+  .native({ sasl: { mechanism: 'plain', username, password } }) // from the secrets of the pod
+  .attach();
+QueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
 CronerProvider.create()
   .scheduler({
     store: sqlSchedulerStore('main'), // one run per time across the pods, and a lasting history
@@ -54,6 +87,7 @@ CronerProvider.create()
   }}
   headings={[
     { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'servers', text: 'Kafka and PostgreSQL' },
     { depth: 2, slug: 'event', text: 'An event and its listener' },
     { depth: 2, slug: 'retry', text: 'When the listener fails' },
     { depth: 2, slug: 'job', text: 'A nightly job' },
@@ -73,11 +107,32 @@ CronerProvider.create()
     service reacts in its own time.
   </p>
   <p>
-    The broker and the job queue run in memory here, with the drivers the test kit uses, so you need
-    no server to follow; the last section says what production attaches instead. Every command was
-    run as it is shown, with the published packages (<code>@leyyo/cli</code> {generated.cli}); run{' '}
+    Every command was run as it is shown, with the published packages (<code>@leyyo/cli</code>{' '}
+    {generated.cli}), against a Kafka and a PostgreSQL on the same machine; run{' '}
     <code>npm run dev</code> in a second terminal while you follow, and send the curls from the
     first.
+  </p>
+
+  <h2 id="servers">Kafka and PostgreSQL</h2>
+  <p>
+    The application runs on real servers while you work, as it will in production: the events go
+    through Kafka, and the jobs of the queue wait in PostgreSQL, with pg-boss, the default driver of
+    the job queue. Two containers are enough, one broker of Kafka without a password and one
+    PostgreSQL. Start them once; they keep their data in <code>~/xDocker</code> and start again with{' '}
+    <code>docker start my-kafka my-postgres</code>. The tutorial expects them fresh, with no topics,
+    groups or jobs of an earlier try. Pick a password for PostgreSQL in place of{' '}
+    <code>&lt;secret&gt;</code>:
+  </p>
+  <Code code={CONTAINERS} lang="bash" />
+  <p>
+    The drivers read where the servers are from <code>.env</code>; the steps below add these keys to
+    it as they need them, <code>&lt;secret&gt;</code> again being the password of PostgreSQL:
+  </p>
+  <Code code={ENV_KEYS} lang="bash" title=".env" />
+  <p>
+    The tests need neither: they run on the memory drivers of the test kit, which keep everything in
+    the process and answer at once (<a href="#tests">Tests</a>). <code>src/main.ts</code> never
+    imports them.
   </p>
 
   <h2 id="event">An event and its listener</h2>
@@ -164,11 +219,16 @@ CronerProvider.create()
     title="src/receipt.listener.ts"
   />
   <p>
-    <code>src/main.ts</code> attaches the memory broker of <code>@leyyo/broker/testing</code> and
-    loads the new classes. It is a broker in the process: it forgets everything when the process
-    stops and reaches no other service, which is all a developer machine needs.
+    <code>src/main.ts</code> attaches the Kafka driver of <code>@leyyo/broker-kafka</code> and loads
+    the new classes. The driver reads its keys from the environment with{' '}
+    <code>BROKER_KAFKA_CONFIG</code>, and creates a topic that is missing with three partitions, so
+    the cluster's own topic creation stays off.
   </p>
   <Code code={file('te-events', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    Its one key goes into <code>.env</code>, next to those of the rental tutorial:
+  </p>
+  <Code code={file('te-events', '.env')} lang="bash" title=".env" />
   <p>
     Rent a free bike, with a <code>correlation-id</code> header of your own this time, so you can
     find it again (without one the server makes one):
@@ -216,15 +276,18 @@ CronerProvider.create()
     A handler that fails is tried again, three times by default, with a wait that doubles from a
     second; after the last try the message moves to the dead-letter topic,{' '}
     <Kind kind="event" name="rentals.bike-rented.dlq" />, so one bad message never blocks the ones
-    behind it and is never lost. While you work, two retries with a wait of 200 ms are enough:
-  </p>
-  <Code code={file('te-retry', 'src/main.ts')} lang="ts" title="src/main.ts" />
-  <p>
-    The log of <code>npm run dev</code> is text on a terminal and JSON when it is written to a file;{' '}
-    <code>LOG_FORMAT</code> in <code>.env</code> keeps it text in both:
+    behind it and is never lost. While you work, two retries with a wait of 200 ms are enough. They
+    are keys of the driver, so they go into <code>.env</code> and <code>src/main.ts</code> stays as
+    it is. The log of <code>npm run dev</code> is text on a terminal and JSON when it is written to
+    a file; <code>LOG_FORMAT</code> keeps it text in both:
   </p>
   <Code code={file('te-retry', '.env')} lang="bash" title=".env" />
-  <p>Grace rents a bike. The billing service has just started, so the first try fails:</p>
+  <p>
+    Grace rents a bike. The billing service has just started, so the first try fails. The receipt
+    may take a while this time: <code>npm run dev</code> stops without a drain, so the listener of
+    the last run did not leave its group, and after a restart Kafka waits for that member's session
+    to time out (45 seconds) before the group reads again.
+  </p>
   <Code code={shell('te-retry', 0)} lang="bash" />
   <p>
     The second try wrote her receipt (<code>attempt</code> 2); Ada's older one has no address:
@@ -246,8 +309,8 @@ CronerProvider.create()
     The dead letter keeps the event with the name of the error, the number of tries and the topic in
     its headers (the tests below read them). Once the cause is fixed, here once Linus has an
     address, <code>leyyo run broker.replay rentals.bike-rented</code> moves the dead letters back to
-    the topic. With the memory broker there is nothing to replay from another process: the dead
-    letters live and die with <code>npm run dev</code>.
+    the topic. They are kept by Kafka, in the topic <code>rentals.bike-rented.dlq</code>, so they
+    are still there after <code>npm run dev</code> stops.
   </p>
 
   <h2 id="job">A nightly job</h2>
@@ -293,8 +356,10 @@ CronerProvider.create()
   </p>
   <Code code={shell('te-job', 2)} lang="bash" />
   <p>
-    Without a store the history lives in memory, like the broker's messages, and every pod runs the
-    job on its own; production gives the scheduler a store (see the last section).
+    Without a store the scheduler keeps the history in the memory of the process (its own store, not
+    a test helper): it is gone when <code>npm run dev</code> stops, and every pod would run the job
+    on its own. That is enough on one machine; production gives the scheduler a store (see the last
+    section).
   </p>
 
   <h2 id="queue">A job queue for the mails</h2>
@@ -330,15 +395,25 @@ CronerProvider.create()
   </p>
   <Code code={file('te-queue', 'src/mail.service.ts')} lang="ts" title="src/mail.service.ts" />
   <p>
-    The listener queues the mail once the receipt is written. The job's key is the receipt's: an
-    event that comes again does not queue a second mail until the first one is done.
+    The listener queues the mail once the receipt is written. A job could also carry a unique key,
+    so that an event that comes again does not queue a second mail; pg-boss holds a key only on a
+    queue with the <code>exclusive</code> policy, given in code (<code>policies</code> of the
+    options), so the mails here go without one.
   </p>
   <Code
     code={file('te-queue', 'src/receipt.listener.ts')}
     lang="ts"
     title="src/receipt.listener.ts"
   />
+  <p>
+    <code>src/main.ts</code> attaches the pg-boss driver of <code>@leyyo/queue-pgboss</code>, which
+    keeps the jobs in tables of their own, in the schema <code>velo_jobs</code>, made when the
+    application starts. The password is a secret, so it never falls back to a key of another
+    package, as the others fall back to <code>SQL_POSTGRES_*</code>. Two retries again, a second
+    apart: pg-boss counts its waits in whole seconds.
+  </p>
   <Code code={file('te-queue', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <Code code={file('te-queue', '.env')} lang="bash" title=".env" />
   <p>Every bike is out now; add one, and Grace rents it:</p>
   <Code code={shell('te-queue', 0)} lang="bash" />
   <Code code={shell('te-queue', 1)} lang="bash" />
@@ -355,9 +430,12 @@ CronerProvider.create()
 
   <h2 id="tests">Tests</h2>
   <p>
-    The test kit starts the application with the same memory drivers, and with the manual timing
-    provider of <code>@leyyo/scheduler/testing</code>, which times nothing. The tests wait for no
-    clock: <code>drain()</code> of the memory broker answers once every group has handled what was
+    The tests use the memory drivers, the application the servers. The test kit starts the
+    application with the broker of <code>@leyyo/broker/testing</code> and the queue of{' '}
+    <code>@leyyo/queue/testing</code> in place of Kafka and PostgreSQL, so a test needs no container
+    and starts from nothing, and with the manual timing provider of{' '}
+    <code>@leyyo/scheduler/testing</code>, which times nothing. The tests wait for no clock:{' '}
+    <code>drain()</code> of the memory broker answers once every group has handled what was
     published, retries included; <code>drain()</code> of the memory queue answers once no job runs
     and none waits for its retry; <code>schedulerTesting.run</code> runs a job at once and answers
     its record. One test sends an event that does not fit <code>BikeRented</code> straight to the
@@ -374,21 +452,25 @@ CronerProvider.create()
 
   <h2 id="production">What changes in production</h2>
   <p>
-    The classes stay as they are; only <code>src/main.ts</code> attaches other drivers, each reading
-    its keys from the environment:
+    The classes stay as they are, and so do most lines of <code>src/main.ts</code>: the drivers read
+    their keys from the environment, and production gives them other values.
   </p>
   <ul>
     <li>
-      <strong>The broker:</strong> Kafka with <code>@leyyo/broker-kafka</code> (
-      <code>BROKER_KAFKA_BROKERS</code>, <code>BROKER_KAFKA_RETRIES</code>,{' '}
-      <code>BROKER_KAFKA_RETRY_DELAY_MS</code>, ...), or RabbitMQ, NATS and the brokers of the
-      clouds. The dead letters are kept by the broker, and <code>leyyo run broker.replay</code>{' '}
-      reads them from there.
+      <strong>The broker:</strong> a Kafka cluster run for you (a managed service), with{' '}
+      <code>BROKER_KAFKA_BROKERS</code> of its brokers, TLS (<code>BROKER_KAFKA_SSL</code>) and the
+      credentials of SASL through <code>.native(...)</code>, from the secrets of the pod, never from
+      a file of the project. The retries go back to their defaults (three, from a second, doubling),
+      or to what the handler needs; <code>BROKER_KAFKA_PARTITIONS</code> sets how many partitions a
+      new topic gets, and so how many pods of a group read at once. RabbitMQ, NATS and the brokers
+      of the clouds have drivers too. The dead letters are kept by the broker, and{' '}
+      <code>leyyo run broker.replay</code> reads them from there.
     </li>
     <li>
-      <strong>The queue:</strong> pg-boss with <code>@leyyo/queue-pgboss</code> on the PostgreSQL
-      the service has (<code>QUEUE_PGBOSS_*</code>, else <code>SQL_POSTGRES_*</code>), or BullMQ on
-      a Redis that keeps its data, or SQS.
+      <strong>The queue:</strong> pg-boss stays, on the PostgreSQL the service has, its keys from
+      the environment and the password from the secrets of the pod; the retries go back to their
+      defaults. BullMQ is a choice on a Redis kept for the jobs, with its data on disk, never the
+      Redis of a cache, and SQS has a driver too.
     </li>
     <li>
       <strong>The scheduler:</strong> croner stays; a store of <code>@leyyo/scheduler-sql</code>{' '}

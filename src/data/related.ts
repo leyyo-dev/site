@@ -45,6 +45,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
   '/state-machines/': 'State machines',
+  '/delayed-jobs/': 'Delayed jobs',
+  '/flow-engine/': 'Flow engine',
   '/data-sources/': 'How data sources work',
   '/business-rules/': 'Rules',
   '/overrider/': 'Overrider',
@@ -107,6 +109,196 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/flow-engine/#queue',
+    b: '/queues/#workers',
+    about: 'a worker of the service’s queue drives a flow run on any pod',
+  },
+  {
+    a: '/outbox-sagas/#recovery',
+    b: '/settings/#changes',
+    about: 'FlowSettings.intervalMs serves the sagas and the flow runs',
+  },
+  {
+    a: '/flow-engine/#application',
+    b: '/entity/#stores',
+    about: 'the runs and blueprints of the engine kept as entity records in the service’s store',
+  },
+  {
+    a: '/flow-engine/#application',
+    b: '/outbox-sagas/#recovery',
+    about: 'one recovery host for every kind of flow run',
+  },
+  {
+    a: '/flow-engine/#application',
+    b: '/lifecycle/#hooks',
+    about: 'FlowHost recovers from the ready stage to the drain',
+  },
+  {
+    a: '/flow-engine/#application',
+    b: '/settings/#changes',
+    about: 'FlowSettings.intervalMs changed while the service runs',
+  },
+  {
+    a: '/state-machines/#flows',
+    b: '/flow-engine/#application',
+    about: 'flow-entity keeps the engine’s runs beside the records the machines move',
+  },
+  {
+    a: '/flow-engine/#delayer',
+    b: '/delayed-jobs/#retries',
+    about: 'a wake job of delayedDelayer is tried again, then parked',
+  },
+  {
+    a: '/flow-engine/#retries',
+    b: '/resilience/#abort',
+    about: 'a try bounded by a time (StepTimeoutError)',
+  },
+  {
+    a: '/delayed-jobs/#schema',
+    b: '/entity/#stores',
+    about: 'the same schema-at-start rule: the delayed and entity steps of core.schema',
+  },
+  {
+    a: '/delayed-jobs/#removed',
+    b: '/entity/#events',
+    about: 'the record-removed event cancels the jobs of a removed record',
+  },
+  {
+    a: '/delayed-jobs/#removed',
+    b: '/entity/#trash',
+    about: 'a trashed record keeps its delayed jobs',
+  },
+  {
+    a: '/delayed-jobs/#tick',
+    b: '/scheduler/#kubernetes',
+    about: 'platforms without a long-running process',
+  },
+  {
+    a: '/delayed-jobs/#retries',
+    b: '/state-machines/#record-timeouts',
+    about: 'a timeout move that lost a race is tried again',
+  },
+  {
+    a: '/sms/#at-a-time',
+    b: '/delayed-jobs/#messages',
+    about: 'an SMS at a time as a delayed job, whatever the driver',
+  },
+  {
+    a: '/email/#at-a-time',
+    b: '/delayed-jobs/#messages',
+    about: 'a mail at a time as a delayed job, attachments kept in base64',
+  },
+  {
+    a: '/delayed-jobs/#records',
+    b: '/portions-and-pairs/#remote',
+    about: 'a job tied to a record of another service, read through its remote',
+  },
+  {
+    a: '/delayed-jobs/#which',
+    b: '/queues/#workers',
+    about: 'a delayed job handing its work to a queue’s dispatcher, keyed by the job id',
+  },
+  {
+    a: '/state-machines/#flows',
+    b: '/flow-engine/#running',
+    about: 'machines, sagas and the flow engine: what each runs',
+  },
+  {
+    a: '/flow-engine/#recovery',
+    b: '/outbox-sagas/#recovery',
+    about: 'a run held by a lease and taken over when its process stops, as a saga’s',
+  },
+  {
+    a: '/flow-engine/#delayer',
+    b: '/delayed-jobs/#job',
+    about: 'a delayed job wakes a waiting flow run at its time',
+  },
+  {
+    a: '/flow-engine/#retries',
+    b: '/resilience/#retry',
+    about: 'a failed step tried again by retryTool.run',
+  },
+  {
+    a: '/flow-engine/#waits',
+    b: '/state-machines/#record-timeouts',
+    about: 'the waits of a run and the timeouts of a record, woken at their time',
+  },
+  {
+    a: '/flow-engine/#connectors',
+    b: '/state-machines/#machine',
+    about: 'a status on fixed paths is a machine; a process of nodes and ports is a flow',
+  },
+  {
+    a: '/flow-engine/#describe',
+    b: '/api-docs/#validators',
+    about: 'one DTO gives the editor’s form and the check of the value',
+  },
+  {
+    a: '/cache/#local',
+    b: '/local-events/#which',
+    about: 'how far news must go: one pod, or the caches of every pod',
+  },
+  {
+    a: '/cache/#local',
+    b: '/hub/#start',
+    about: 'domain topics heard through the hub, in the broadcast mode',
+  },
+  {
+    a: '/cache/#local',
+    b: '/brokers/#connect',
+    about: 'the broker that carries a forget to every pod',
+  },
+  {
+    a: '/lifecycle/#process',
+    b: '/entity/#stores',
+    about: 'an environment a pod must state, and the schema made at start',
+  },
+  {
+    a: '/lifecycle/#process',
+    b: '/config/#define',
+    about: '`DEPLOY_ENV` and `NODE_ENV` of the common config',
+  },
+  {
+    a: '/delayed-jobs/#which',
+    b: '/scheduler/#jobs',
+    about: 'jobs on a pattern versus once at a time',
+  },
+  {
+    a: '/delayed-jobs/#which',
+    b: '/queues/#scheduling',
+    about: 'a short delay on a queue versus a long one in the application’s store',
+  },
+  {
+    a: '/delayed-jobs/#timed-moves',
+    b: '/state-machines/#record-timeouts',
+    about: 'timeouts of a bound machine as delayed jobs',
+  },
+  {
+    a: '/state-machines/#timeouts',
+    b: '/delayed-jobs/#timed-moves',
+    about: 'a state’s timeout declared in the machine, run as a delayed job',
+  },
+  {
+    a: '/state-machines/#record-timeouts',
+    b: '/delayed-jobs/#records',
+    about: 'timeout jobs tied to the state field, skipped with record-moved-on',
+  },
+  {
+    a: '/state-machines/#entity',
+    b: '/entity/#events',
+    about: 'the moved event written to the outbox in the record’s write',
+  },
+  {
+    a: '/state-machines/#entity',
+    b: '/outbox-sagas/#outbox',
+    about: 'every move’s event leaves through the outbox',
+  },
+  {
+    a: '/delayed-jobs/#records',
+    b: '/entity/#trash',
+    about: 'a job skipped when its record is in the trash',
+  },
+  {
     a: '/state-machines/#record',
     b: '/entity/#define',
     about: 'the revision a machine’s answer is saved with',
@@ -129,7 +321,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/outbox-sagas/#packages',
     b: '/state-machines/#flows',
-    about: 'flow-saga and flow-fsm share flow-mono and the planned engine',
+    about: 'flow-saga, flow-fsm and flow-engine share flow-mono',
   },
   {
     a: '/entity/#select',

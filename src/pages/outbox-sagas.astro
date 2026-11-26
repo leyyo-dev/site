@@ -14,7 +14,7 @@ import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/outbox.generated.json';
-import { OUTBOX_SECTIONS, OUTBOX_SETTINGS } from '../data/outbox.curated';
+import { OUTBOX_SECTIONS, OUTBOX_SETTINGS, SAGA_MEMBERS } from '../data/outbox.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -67,6 +67,27 @@ const inline = (text: string) => partsOf(text);
               </td>
               <td>{s.value}</td>
               <td>{inline(s.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3 id="the-saga-members">The members of @leyyo/flow-saga</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SAGA_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
           ))}
         </tbody>

@@ -1,10 +1,10 @@
 ---
 /**
- * The e-mail page, in four parts: what it is (one area, nineteen drivers), getting started (a
- * message and its sender, the checks, templates), in production (the drivers and what each
- * provider gets, errors, optional connections, health and metrics) and the guru part (the clouds
- * and their credentials, a driver of your own). The examples are in `src/data/sms.curated.ts`;
- * their outputs are in `src/data/sms.generated.json`.
+ * The SMS page, in four parts: what it is (one area, seventeen drivers), getting started (a
+ * message and its numbers, the checks, the parts a text takes), in production (senders, results
+ * per recipient, errors, optional connections, health and metrics, sending at a time) and the guru
+ * part (the clouds and the Turkish providers, a driver of your own). The examples are in
+ * `src/data/sms.curated.ts`; their outputs are in `src/data/sms.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
@@ -36,10 +36,10 @@ const inline = (text: string) => partsOf(text);
 
   <PartedSections sections={SMS_SECTIONS} outputs={outputs} page="sms">
     <p>
-      <code>@leyyo/email</code> is the base every e-mail driver shares: the setup, the lifecycle,
-      the pool of named connections, the checks of a message, the call limit, the health check, the
-      metrics and the errors. A driver only delivers, so an application changes its provider by
-      changing one line of <code>main.ts</code>.
+      <code>@leyyo/sms</code> is the base every SMS driver shares: the setup, the lifecycle, the
+      pool of named connections, the checks of a message, the counting of its parts, the health
+      check, the metrics and the errors. A driver only delivers, so an application changes its
+      provider by changing one line of <code>main.ts</code>.
     </p>
     <h3 id="the-drivers">The drivers</h3>
     <div class="ly-table">
@@ -93,8 +93,7 @@ const inline = (text: string) => partsOf(text);
     </div>
     <p class="ly-small">
       Every driver has run against a fake of its provider; the live runs against real accounts (
-      <code>EMAIL_&#123;DRIVER&#125;_*</code> and a test recipient) are still to do. Clouds reached
-      only by SMTP are in the README of <code>@leyyo/email-smtp</code>.
+      <code>SMS_&#123;DRIVER&#125;_*</code> and a test number) are still to do.
     </p>
   </PartedSections>
 

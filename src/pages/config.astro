@@ -43,7 +43,7 @@ const DECORATORS = [
 const COMMON_NOTES: Readonly<Record<string, string>> = {
   NODE_ENV: 'what Node.js and libraries read',
   DEPLOY_ENV:
-    'where the service runs: `development`, `test`, `staging`, `production`; wins over `NODE_ENV`',
+    'where the service runs: `development`, `test`, `staging`, `production`; wins over `NODE_ENV`. `development` only outside Kubernetes: a pod without it and `NODE_ENV` fails its start (`leyyo.core.environment.unset`)',
   REGION: 'the region of the deploy, on log lines',
   TZ: 'the time zone of the process; UTC',
   IS_LOCAL: 'a developer machine: `.TODO.md`, open metrics, text logs',
@@ -53,6 +53,8 @@ const COMMON_NOTES: Readonly<Record<string, string>> = {
   NODE_NAME: 'the Kubernetes node (Downward API)',
   POD_NAMESPACE: 'the Kubernetes namespace (Downward API)',
   POD_IP: 'the address of the pod (Downward API)',
+  KUBERNETES_SERVICE_HOST:
+    'set by Kubernetes in every pod: the process runs in a pod, where `DEPLOY_ENV` must be set',
 };
 ---
 

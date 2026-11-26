@@ -68,6 +68,10 @@
         "code": "{\n  \"DEPLOY_ENV=staging, NODE_ENV=production\": \"staging\",\n  \"DEPLOY_ENV= (blank), NODE_ENV=production\": \"production\",\n  \"neither\": null\n}"
       },
       {
+        "label": "a start in a pod",
+        "code": "{\n  \"neither\": \"leyyo.core.environment.unset\",\n  \"DEPLOY_ENV=production\": \"started\"\n}"
+      },
+      {
         "label": "the setup",
         "code": "{\n  \"before\": {\n    \"isSetupDone\": false,\n    \"error\": \"DeveloperError\"\n  },\n  \"after\": {\n    \"isSetupDone\": true,\n    \"error\": \"LateSetupError\"\n  }\n}"
       }

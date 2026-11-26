@@ -566,7 +566,7 @@ out('the events', seen);`,
     level: 'expert',
     label: 'Where the records live',
     summary:
-      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, it is on when `DEPLOY_ENV` is `development` or `test` (`DEPLOY_ENV` falls back to `NODE_ENV`, then to `development`), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run entity.schema` (a Kubernetes Job or an init container) before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
+      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when `DEPLOY_ENV` is `development` or `test` (`DEPLOY_ENV` falls back to `NODE_ENV`, then to `development` on a developer machine; a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`, so a pod never makes the schema as `development` by mistake), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
     examples: [
       {
         id: 'entity-stores',
@@ -586,8 +586,8 @@ CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach();        // the cache 
 
 // development and test: the schema is made at start (ENTITY_SCHEMA_ON_START unset)
 // staging and production, once per deploy, before the new version writes:
-//   leyyo run entity.schema --dry-run
-//   leyyo run entity.schema`,
+//   leyyo run core.schema --dry-run
+//   leyyo run core.schema`,
       },
       {
         id: 'entity-schema-on-start',
@@ -603,9 +603,10 @@ DEPLOY_ENV=development
 # a Helm value of production: the pods never touch the schema
 DEPLOY_ENV=production
 # the Job (or init container) of the deploy, with a user allowed to change the schema:
-#   leyyo run entity.schema
+#   leyyo run core.schema
 
-# a small service that makes its schema at start everywhere
+# a small service that makes its schema at start everywhere; its pods still say where they run
+DEPLOY_ENV=production
 ENTITY_SCHEMA_ON_START=true`,
       },
     ],

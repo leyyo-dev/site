@@ -229,14 +229,16 @@ clearInterval(alive);`,
         title: 'A deploy job, and a start that migrates',
         intro: 'The commands and the keys, per area.',
         kind: 'code',
-        code: `# a job of the deploy, before the new pods take traffic
+        code: `# a job of the deploy, before the new pods take traffic, with the environment of the pods
+DEPLOY_ENV=staging
 leyyo run sql.migrate                      # every attached SQL connection with steps
 leyyo run sql.migrate -- --postgres reports  # only the PostgreSQL connection "reports"
 leyyo run document.migrate
 leyyo run search.migrate                   # the only way on Meilisearch, Typesense, ...
-DEPLOY_ENV=staging leyyo run sql.seed
+leyyo run sql.seed                         # the seeds of staging
 
 # or at the start of every pod (the lock keeps them one at a time)
+DEPLOY_ENV=staging
 SQL_MIGRATE_ON_START=true
 SQL_SEED_ON_START=true
 DOCUMENT_MIGRATE_ON_START=true`,

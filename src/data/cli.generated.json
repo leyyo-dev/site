@@ -1,6 +1,6 @@
 {
   "runner": "2.0.47",
-  "cli": "2.0.63",
+  "cli": "2.0.64",
   "outputs": {
     "cli-status": [
       {
@@ -593,7 +593,7 @@
     "gs-install": [
       {
         "label": "$ npm install --no-audit --no-fund --loglevel=error && npm ls --depth=0",
-        "code": "\nadded 197 packages\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.34\n+-- @leyyo/cli-eslint@2.0.39\n+-- @leyyo/cli-runner@2.0.47\n+-- @leyyo/common-http@2.0.53\n+-- @leyyo/core@2.0.92\n+-- @leyyo/security@2.0.16\n+-- @leyyo/server-node@2.0.6\n+-- @leyyo/server@2.0.29\n+-- @leyyo/test@2.0.23\n+-- @types/node@24.19.4\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.2"
+        "code": "\nadded 197 packages\nmy-api@0.1.0 ~/work/my-api\n+-- @eslint/js@10.0.1\n+-- @leyyo/build@2.0.35\n+-- @leyyo/cli-eslint@2.0.40\n+-- @leyyo/cli-runner@2.0.47\n+-- @leyyo/common-http@2.0.53\n+-- @leyyo/core@2.0.95\n+-- @leyyo/security@2.0.16\n+-- @leyyo/server-node@2.0.6\n+-- @leyyo/server@2.0.29\n+-- @leyyo/test@2.0.24\n+-- @types/node@24.19.4\n+-- esbuild@0.28.2\n+-- eslint-config-prettier@10.1.8\n+-- eslint@10.15.0\n+-- prettier@3.10.1\n+-- rimraf@6.1.4\n+-- tsx@4.23.15\n+-- typescript-eslint@8.74.0\n+-- typescript@6.0.3\n+-- vite@8.3.8\n`-- vitest@5.1.2"
       }
     ],
     "gs-test": [
@@ -615,7 +615,7 @@
       },
       {
         "label": "dev.log",
-        "code": "\n> my-api@0.1.0 dev\n> leyyo gen --watch --run \"node --env-file-if-exists=.env --import tsx src/main.ts\"\n\nINFO   leyyo.cli.Gen  up to date  workspace=. problems=0\n.env not found. Continuing without it.\n{\"level\":\"info\",\"logger\":\"leyyo.core.Lifecycle\",\"message\":\"config loaded\",\"fields\":{\"default\":29,\"empty\":21},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.http.HttpServer\",\"message\":\"http server listening\",\"fields\":{\"provider\":\"node\",\"port\":3000,\"routes\":1},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.core.ProviderPool\",\"message\":\"providers\",\"fields\":{\"http-server\":\"node\"},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.core.Lifecycle\",\"message\":\"application started\",\"fields\":{\"durationMs\":…},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}",
+        "code": "\n> my-api@0.1.0 dev\n> leyyo gen --watch --run \"node --env-file-if-exists=.env --import tsx src/main.ts\"\n\nINFO   leyyo.cli.Gen  up to date  workspace=. problems=0\n.env not found. Continuing without it.\n{\"level\":\"info\",\"logger\":\"leyyo.core.Lifecycle\",\"message\":\"config loaded\",\"fields\":{\"default\":29,\"empty\":22},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.http.HttpServer\",\"message\":\"http server listening\",\"fields\":{\"provider\":\"node\",\"port\":3000,\"routes\":1},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.core.ProviderPool\",\"message\":\"providers\",\"fields\":{\"http-server\":\"node\"},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}\n{\"level\":\"info\",\"logger\":\"leyyo.core.Lifecycle\",\"message\":\"application started\",\"fields\":{\"durationMs\":…},\"context\":{\"kind\":\"app\",\"contextId\":1,\"correlationId\":\"…\"}}",
         "isFile": true
       }
     ],
@@ -922,7 +922,7 @@
         "code": "HTTP 201\n{\n  \"bikeId\": \"b-17\",\n  \"rider\": \"ada@velo.example\",\n  \"hours\": 3,\n  \"id\": 2,\n  \"totalEur\": 36\n}"
       },
       {
-        "label": "$ for i in $(seq 1 80); do curl -s http://localhost:3000/receipts | grep -q '\"rentalId\":2,' && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/receipts && node .answer.cjs",
+        "label": "$ for i in $(seq 1 480); do curl -s http://localhost:3000/receipts | grep -q '\"rentalId\":2,' && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/receipts && node .answer.cjs",
         "code": "HTTP 200\n{\n  \"items\": [\n    {\n      \"rentalId\": 2,\n      \"rider\": \"ada@velo.example\",\n      \"totalEur\": 36,\n      \"correlationId\": \"6f1c2a90-0d3e-4b7a-9c55-2e8f7a41b3d0\",\n      \"dataVersion\": 1,\n      \"attempt\": 1\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 1\n  }\n}"
       },
       {
@@ -957,7 +957,12 @@
       },
       {
         "label": "src/main.ts",
-        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BrokerMemory } from '@leyyo/broker/testing';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\n// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().\nBrokerMemory.create().configure({}).attach();\n\nawait lifecycle.start();",
+        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\nBrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*\n\nawait lifecycle.start();",
+        "isFile": true
+      },
+      {
+        "label": ".env",
+        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nBROKER_KAFKA_BROKERS=localhost:9094",
         "isFile": true
       }
     ],
@@ -967,11 +972,11 @@
         "code": "HTTP 201\n{\n  \"bikeId\": \"b-30\",\n  \"rider\": \"grace@velo.example\",\n  \"hours\": 2,\n  \"id\": 3,\n  \"totalEur\": 24\n}"
       },
       {
-        "label": "$ for i in $(seq 1 80); do curl -s http://localhost:3000/receipts | grep -q '\"rentalId\":3,' && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/receipts && node .answer.cjs",
+        "label": "$ for i in $(seq 1 480); do curl -s http://localhost:3000/receipts | grep -q '\"rentalId\":3,' && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/receipts && node .answer.cjs",
         "code": "HTTP 200\n{\n  \"items\": [\n    {\n      \"rentalId\": 2,\n      \"rider\": \"ada@velo.example\",\n      \"totalEur\": 36,\n      \"address\": \"\",\n      \"correlationId\": \"6f1c2a90-0d3e-4b7a-9c55-2e8f7a41b3d0\",\n      \"dataVersion\": 1,\n      \"attempt\": 1\n    },\n    {\n      \"rentalId\": 3,\n      \"rider\": \"grace@velo.example\",\n      \"totalEur\": 24,\n      \"address\": \"Bahariye Cd. 3, Istanbul\",\n      \"correlationId\": \"0b7e4d12-5a8f-4c3e-8d21-9f6a0c3b5e77\",\n      \"dataVersion\": 1,\n      \"attempt\": 2\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
       },
       {
-        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-42\",\"rider\":\"linus@velo.example\",\"hours\":1}' && node .answer.cjs; for i in $(seq 1 80); do grep -q \"goes to the dead letters\" dev.log && break; sleep 0.25; done; node .log.cjs > dev-events.log",
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"content-type: application/json\" -d '{\"bikeId\":\"b-42\",\"rider\":\"linus@velo.example\",\"hours\":1}' && node .answer.cjs; for i in $(seq 1 480); do grep -q \"goes to the dead letters\" dev.log && break; sleep 0.25; done; node .log.cjs > dev-events.log",
         "code": "HTTP 201\n{\n  \"bikeId\": \"b-42\",\n  \"rider\": \"linus@velo.example\",\n  \"hours\": 1,\n  \"id\": 4,\n  \"totalEur\": 12\n}"
       },
       {
@@ -995,18 +1000,13 @@
         "isFile": true
       },
       {
-        "label": "src/main.ts",
-        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BrokerMemory } from '@leyyo/broker/testing';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\n// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().\nBrokerMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();\n\nawait lifecycle.start();",
-        "isFile": true
-      },
-      {
         "label": ".env",
-        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nLOG_FORMAT=text",
+        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nBROKER_KAFKA_BROKERS=localhost:9094\nBROKER_KAFKA_RETRIES=2\nBROKER_KAFKA_RETRY_DELAY_MS=200\nLOG_FORMAT=text",
         "isFile": true
       },
       {
         "label": "dev-events.log",
-        "code": "ERROR  velo.rentals.ReceiptListener  handler failed  context=event target=velo.rentals.ReceiptListener.bikeRented status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  leyyo.broker.BrokerBase  a message goes to the dead letters  driver=memory topic=rentals.bike-rented attempts=3  event\n  leyyo.core.NotFoundError: Not Found",
+        "code": "ERROR  velo.rentals.ReceiptListener  handler failed  context=event target=velo.rentals.ReceiptListener.bikeRented status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  leyyo.broker.BrokerBase  a message goes to the dead letters  driver=kafka topic=rentals.bike-rented attempts=3  event\n  leyyo.core.NotFoundError: Not Found",
         "isFile": true
       }
     ],
@@ -1026,7 +1026,7 @@
         "code": "HTTP 202\n{\n  \"runId\": \"…\"\n}"
       },
       {
-        "label": "$ for i in $(seq 1 80); do grep -q \"run finished\" dev.log && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/leyyo/scheduler/jobs/velo.rentals.ReceiptCheckScheduler/runs && node .masked.cjs runId scheduledAt startedAt finishedAt durationMs heartbeatAt pod",
+        "label": "$ for i in $(seq 1 480); do grep -q \"run finished\" dev.log && break; sleep 0.25; done; curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/leyyo/scheduler/jobs/velo.rentals.ReceiptCheckScheduler/runs && node .masked.cjs runId scheduledAt startedAt finishedAt durationMs heartbeatAt pod",
         "code": "HTTP 200\n{\n  \"items\": [\n    {\n      \"job\": \"velo.rentals.ReceiptCheckScheduler\",\n      \"runId\": \"…\",\n      \"trigger\": \"manual\",\n      \"scheduledAt\": \"…\",\n      \"startedAt\": \"…\",\n      \"finishedAt\": \"…\",\n      \"durationMs\": \"…\",\n      \"pod\": \"…\",\n      \"status\": \"success\",\n      \"result\": {\n        \"rentals\": 4,\n        \"missing\": [\n          1,\n          4\n        ]\n      },\n      \"progress\": {\n        \"current\": 4,\n        \"total\": 4\n      },\n      \"errorCount\": 0,\n      \"heartbeatAt\": \"…\",\n      \"correlationId\": \"3c9d5e61-7f2a-4b8c-a1d0-5e6f7a8b9c0d\",\n      \"isDryRun\": false,\n      \"pattern\": \"0 2 * * *\",\n      \"timezone\": \"Europe/Istanbul\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 1\n  }\n}"
       },
       {
@@ -1041,7 +1041,7 @@
       },
       {
         "label": "src/main.ts",
-        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BrokerMemory } from '@leyyo/broker/testing';\nimport { CronerProvider } from '@leyyo/scheduler-croner';\nimport { httpSchedulerApi } from '@leyyo/scheduler-http';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\nimport './receipt-check.scheduler.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\n// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().\nBrokerMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();\nCronerProvider.create()\n  .scheduler({\n    // Open while you work; in production authorize checks the caller's token.\n    extensions: [httpSchedulerApi({ authorize: () => true })],\n  })\n  .attach();\n\nawait lifecycle.start();",
+        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';\nimport { CronerProvider } from '@leyyo/scheduler-croner';\nimport { httpSchedulerApi } from '@leyyo/scheduler-http';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\nimport './receipt-check.scheduler.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\nBrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*\nCronerProvider.create()\n  .scheduler({\n    // Open while you work; in production authorize checks the caller's token.\n    extensions: [httpSchedulerApi({ authorize: () => true })],\n  })\n  .attach();\n\nawait lifecycle.start();",
         "isFile": true
       }
     ],
@@ -1061,7 +1061,7 @@
         "code": "HTTP 201\n{\n  \"id\": \"b-55\",\n  \"model\": \"City Glide\",\n  \"kind\": \"city\"\n}"
       },
       {
-        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"correlation-id: a4f8c2d6-1b3e-4f5a-8c7d-9e0f1a2b3c4d\" -H \"content-type: application/json\" -d '{\"bikeId\":\"b-55\",\"rider\":\"grace@velo.example\",\"hours\":4}' && node .answer.cjs; for i in $(seq 1 80); do grep -q \"mail sent\" dev.log && break; sleep 0.25; done; node .log.cjs > dev-events.log",
+        "label": "$ curl -s -o answer.json -w \"HTTP %{http_code}\\n\" http://localhost:3000/rentals -H \"correlation-id: a4f8c2d6-1b3e-4f5a-8c7d-9e0f1a2b3c4d\" -H \"content-type: application/json\" -d '{\"bikeId\":\"b-55\",\"rider\":\"grace@velo.example\",\"hours\":4}' && node .answer.cjs; for i in $(seq 1 480); do grep -q \"mail sent\" dev.log && break; sleep 0.25; done; node .log.cjs > dev-events.log",
         "code": "HTTP 201\n{\n  \"bikeId\": \"b-55\",\n  \"rider\": \"grace@velo.example\",\n  \"hours\": 4,\n  \"id\": 5,\n  \"totalEur\": 48\n}"
       },
       {
@@ -1086,17 +1086,22 @@
       },
       {
         "label": "src/receipt.listener.ts",
-        "code": "import { Fqn, Inject, Input, messaging, type HandlerContext } from '@leyyo/core';\nimport { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';\nimport { Public } from '@leyyo/security';\nimport type { BikeRented } from './bike-rented.dto.ts';\nimport { BillingService } from './billing.service.ts';\nimport { FQN } from './namespace.ts';\nimport { ReceiptMailDispatcher } from './receipt-mail.dispatcher.ts';\nimport { ReceiptService } from './receipt.service.ts';\n\n/** Writes the receipt of every rental; reads in the group `<service>.receipts`. */\n@Listener({ purpose: 'receipts' })\n@Fqn(FQN)\n@Public()\nexport class ReceiptListener {\n  @Inject(BillingService) accessor billing!: BillingService;\n  @Inject(ReceiptService) accessor receipts!: ReceiptService;\n  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispatcher;\n\n  /** A bike was rented: its receipt, and its mail. */\n  @OnEvent('rentals.bike-rented')\n  @Input('velo.rentals.BikeRented')\n  async bikeRented(data: BikeRented, ctx: HandlerContext): Promise<void> {\n    const message = ctx.get(EVENT_MESSAGE);\n    const address = await this.billing.addressOf(data.rider);\n    await this.receipts.insert({\n      rentalId: data.rentalId,\n      rider: data.rider,\n      totalEur: data.totalEur,\n      address,\n      correlationId: message.headers['correlation-id'] ?? '',\n      dataVersion: message.dataVersion,\n      attempt: messaging.attempt ?? 1,\n    });\n    // The key keeps one mail per receipt in the queue, also when the event comes again.\n    await this.mails.sendReceipt(\n      { rentalId: data.rentalId, to: data.rider, totalEur: data.totalEur },\n      { key: `receipt-${data.rentalId}` },\n    );\n  }\n}",
+        "code": "import { Fqn, Inject, Input, messaging, type HandlerContext } from '@leyyo/core';\nimport { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';\nimport { Public } from '@leyyo/security';\nimport type { BikeRented } from './bike-rented.dto.ts';\nimport { BillingService } from './billing.service.ts';\nimport { FQN } from './namespace.ts';\nimport { ReceiptMailDispatcher } from './receipt-mail.dispatcher.ts';\nimport { ReceiptService } from './receipt.service.ts';\n\n/** Writes the receipt of every rental; reads in the group `<service>.receipts`. */\n@Listener({ purpose: 'receipts' })\n@Fqn(FQN)\n@Public()\nexport class ReceiptListener {\n  @Inject(BillingService) accessor billing!: BillingService;\n  @Inject(ReceiptService) accessor receipts!: ReceiptService;\n  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispatcher;\n\n  /** A bike was rented: its receipt, and its mail. */\n  @OnEvent('rentals.bike-rented')\n  @Input('velo.rentals.BikeRented')\n  async bikeRented(data: BikeRented, ctx: HandlerContext): Promise<void> {\n    const message = ctx.get(EVENT_MESSAGE);\n    const address = await this.billing.addressOf(data.rider);\n    await this.receipts.insert({\n      rentalId: data.rentalId,\n      rider: data.rider,\n      totalEur: data.totalEur,\n      address,\n      correlationId: message.headers['correlation-id'] ?? '',\n      dataVersion: message.dataVersion,\n      attempt: messaging.attempt ?? 1,\n    });\n    await this.mails.sendReceipt({\n      rentalId: data.rentalId,\n      to: data.rider,\n      totalEur: data.totalEur,\n    });\n  }\n}",
         "isFile": true
       },
       {
         "label": "src/main.ts",
-        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BrokerMemory } from '@leyyo/broker/testing';\nimport { QueueMemory } from '@leyyo/queue/testing';\nimport { CronerProvider } from '@leyyo/scheduler-croner';\nimport { httpSchedulerApi } from '@leyyo/scheduler-http';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\nimport './receipt-check.scheduler.ts';\nimport './receipt-mail.worker.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\n// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().\nBrokerMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();\n// In production QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach().\nQueueMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();\nCronerProvider.create()\n  .scheduler({\n    // Open while you work; in production authorize checks the caller's token.\n    extensions: [httpSchedulerApi({ authorize: () => true })],\n  })\n  .attach();\n\nawait lifecycle.start();",
+        "code": "// Starts the application: `npm run dev` while you work, `npm start` for the built one.\nimport { lifecycle } from '@leyyo/core';\nimport { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';\nimport { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';\nimport { CronerProvider } from '@leyyo/scheduler-croner';\nimport { httpSchedulerApi } from '@leyyo/scheduler-http';\nimport { NodeHttpProvider } from '@leyyo/server-node';\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\nimport '@leyyo/sql-migrate';\nimport './literals.ts';\nimport './hello.controller.ts';\nimport './bikes.controller.ts';\nimport './rentals.controller.ts';\nimport './receipts.controller.ts';\nimport './receipt.listener.ts';\nimport './receipt-check.scheduler.ts';\nimport './receipt-mail.worker.ts';\n\nNodeHttpProvider.create()\n  .http({ port: Number(process.env['PORT'] ?? 3000) })\n  .attach();\nSqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE\nBrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*\nQueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*\nCronerProvider.create()\n  .scheduler({\n    // Open while you work; in production authorize checks the caller's token.\n    extensions: [httpSchedulerApi({ authorize: () => true })],\n  })\n  .attach();\n\nawait lifecycle.start();",
+        "isFile": true
+      },
+      {
+        "label": ".env",
+        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nBROKER_KAFKA_BROKERS=localhost:9094\nBROKER_KAFKA_RETRIES=2\nBROKER_KAFKA_RETRY_DELAY_MS=200\nLOG_FORMAT=text\nQUEUE_PGBOSS_HOST=127.0.0.1\nQUEUE_PGBOSS_PORT=5432\nQUEUE_PGBOSS_DATABASE=leyyo_test\nQUEUE_PGBOSS_USER=yelmer\nQUEUE_PGBOSS_PASSWORD=<secret>\nQUEUE_PGBOSS_SCHEMA=velo_jobs\nQUEUE_PGBOSS_RETRIES=2\nQUEUE_PGBOSS_RETRY_DELAY_MS=1000",
         "isFile": true
       },
       {
         "label": "dev-events.log",
-        "code": "ERROR  velo.rentals.ReceiptListener  handler failed  context=event target=velo.rentals.ReceiptListener.bikeRented status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  velo.rentals.ReceiptMailWorker  handler failed  context=event target=velo.rentals.ReceiptMailWorker.sendReceipt status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  leyyo.queue.QueueBase  a job failed  driver=memory queue=mails.send-receipt jobId=1 attempt=1 isFinal=false  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nINFO   velo.rentals.MailService  mail sent  subject=\"Your Velo receipt 5: 48 EUR (try 2)\"  event",
+        "code": "ERROR  velo.rentals.ReceiptListener  handler failed  context=event target=velo.rentals.ReceiptListener.bikeRented status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  velo.rentals.ReceiptMailWorker  handler failed  context=event target=velo.rentals.ReceiptMailWorker.sendReceipt status=503  event\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nERROR  leyyo.queue.QueueBase  a job failed  driver=pgboss queue=mails.send-receipt jobId=… attempt=1 isFinal=false  app\n  leyyo.core.ServiceUnavailableError [connection]: Service Unavailable\nINFO   velo.rentals.MailService  mail sent  subject=\"Your Velo receipt 5: 48 EUR (try 2)\"  event",
         "isFile": true
       }
     ],
@@ -1139,7 +1144,7 @@
       },
       {
         "label": ".env",
-        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nLOG_FORMAT=text\nSECURITY_JWT_SECRET=a-dev-secret-of-velo-rentals-32-bytes-or-more\nSECURITY_JWT_ISSUERS=https://id.velo.example\nSECURITY_JWT_AUDIENCES=velo-rentals",
+        "code": "RENTALS_HOURLY_EUR=12\nSQL_SQLITE_FILE=rentals.db\nSQL_MIGRATE_ON_START=true\nBROKER_KAFKA_BROKERS=localhost:9094\nBROKER_KAFKA_RETRIES=2\nBROKER_KAFKA_RETRY_DELAY_MS=200\nLOG_FORMAT=text\nQUEUE_PGBOSS_HOST=127.0.0.1\nQUEUE_PGBOSS_PORT=5432\nQUEUE_PGBOSS_DATABASE=leyyo_test\nQUEUE_PGBOSS_USER=yelmer\nQUEUE_PGBOSS_PASSWORD=<secret>\nQUEUE_PGBOSS_SCHEMA=velo_jobs\nQUEUE_PGBOSS_RETRIES=2\nQUEUE_PGBOSS_RETRY_DELAY_MS=1000\nSECURITY_JWT_SECRET=a-dev-secret-of-velo-rentals-32-bytes-or-more\nSECURITY_JWT_ISSUERS=https://id.velo.example\nSECURITY_JWT_AUDIENCES=velo-rentals",
         "isFile": true
       },
       {

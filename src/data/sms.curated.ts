@@ -278,6 +278,67 @@ await app.stop();`,
     nest: 'Each SDK throws its own errors; a 21614 of Twilio and an error code of Netgsm are two things to know.',
   },
   {
+    id: 'at-a-time',
+    principles: ['inversion-of-control'],
+    level: 'expert',
+    label: 'Sending at a time, whatever the driver',
+    summary:
+      '`sendAt` asks the provider to schedule a message, and not every provider can (a driver that cannot refuses it with `SmsInvalidError`, `send-at`). `smsSchedule.send(connection, message, options)` of `@leyyo/sms/delayed` schedules it in the application instead, as a delayed job of `@leyyo/delayed` (`SmsSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`SmsScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the message is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the message is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The message takes no `sendAt` (`leyyo.sms.delayed.send-at`), and an unknown connection is `leyyo.sms.not-found`, both rejected by the promise of `send` (since 0.1.9); the message itself is checked when it is sent, so a wrong number parks the job at once, while an unavailable provider, a quota or a timeout is tried again. Delivery is at least once. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/sms/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
+    examples: [
+      {
+        id: 'sms-at-a-time',
+        title: 'A rental reminder in three hours',
+        intro:
+          'The memory connection and the memory store of delayed jobs; a round runs at a time moved by hand. A national number is accepted when scheduled and refused when sent.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { delayedJobs } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing';
+import { SmsHost } from '@leyyo/sms';
+import { smsSchedule } from '@leyyo/sms/delayed';
+import { SmsMemory } from '@leyyo/sms/testing';
+import { testKit } from '@leyyo/test';
+
+const HOUR = 60 * 60 * 1000;
+const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at
+
+let memory!: SmsMemory;
+const app = await testKit.app({
+  classes: [SmsHost],
+  setup: () => {
+    memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // main.ts: SmsTwilio.configure(SMS_TWILIO_CONFIG)
+    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+  },
+});
+const reminder = await smsSchedule.send(
+  'main',
+  { to: '+90 532 123 45 67', text: 'Your rental R-1001 ends in an hour.', reference: 'R-1001' },
+  { delayMs: 3 * HOUR, key: 'rental-end:R-1001' },
+);
+out('scheduled', reminder.outcome);
+const wrong = await smsSchedule.send('main', { to: '0532 123 45 67', text: 'Your rental R-1002 ends in an hour.' }, { delayMs: 3 * HOUR });
+out('in one hour', await delayedJobs.runDue(later(HOUR)));
+out('in four hours', await delayedJobs.runDue(later(4 * HOUR)));
+out('sent', memory.sent.map((m) => ({ to: m.to, text: m.text, reference: m.reference })));
+const parked = await delayedJobs.find(wrong.id);
+out('the wrong number', { attempt: parked?.attempt, isParked: parked?.parkedAt !== undefined, lastError: parked?.lastError });
+
+const codeOf = async (f: () => Promise<unknown>) => {
+  try {
+    return await f();
+  } catch (e) {
+    return e instanceof DeveloperError ? e.code : String(e);
+  }
+};
+out('with its own sendAt', await codeOf(() => smsSchedule.send('main', { to: '+905321234567', text: 'x', sendAt: later(HOUR) }, { delayMs: HOUR })));
+out('an unknown connection', await codeOf(() => smsSchedule.send('otp', { to: '+905321234567', text: 'x' }, { delayMs: HOUR })));
+await app.stop();`,
+      },
+    ],
+    nest: 'A BullMQ delayed job and a processor that calls the provider’s SDK; a provider’s own schedule (Twilio’s `SendAt`) knows nothing of the records and is cancelled by hand.',
+  },
+  {
     id: 'providers',
     principles: ['least-privilege'],
     level: 'guru',
@@ -469,4 +530,12 @@ export const SMS_TYPES: readonly { name: string; is: string }[] = [
   { name: 'SmsPool', is: '`smses`: `get(name?)`, `get(Class, name?)`, `hook(...)`' },
   { name: 'SmsHook', is: '`opened`, `closed` of a connection' },
   { name: 'SmsOutcome', is: 'the `outcome` label of `smsMetrics`' },
+  {
+    name: 'SmsSchedule',
+    is: '`smsSchedule` of `@leyyo/sms/delayed`: `send(connection, message, options)`, with `SmsScheduleOptions` (`runAt` or `delayMs`, `key`, `onExists`, `records`, `skipWhen`)',
+  },
+  {
+    name: 'SmsSendJob',
+    is: 'the delayed job of `@leyyo/sms/delayed` that sends a scheduled SMS (`leyyo.sms.SmsSendJob`); its data is `SmsSendData`: `connection`, `message` without `sendAt`, `records`, `skipWhen`',
+  },
 ];
