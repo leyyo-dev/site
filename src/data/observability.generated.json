@@ -2,75 +2,145 @@
   "outputs": {
     "observability-health": [
       {
-        "label": "/infra/live",
-        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"status\": \"UP\"\n  }\n}"
+        "label": "live",
+        "code": "{\n  \"status\": \"UP\"\n}"
       },
       {
-        "label": "/infra/ready",
-        "code": "{\n  \"status\": 200,\n  \"service\": \"DEGRADED\",\n  \"components\": {\n    \"sql-rentals\": {\n      \"status\": \"UP\",\n      \"critical\": true\n    },\n    \"mail\": {\n      \"status\": \"DOWN\",\n      \"critical\": false\n    }\n  }\n}"
+        "label": "ready",
+        "code": "200"
+      },
+      {
+        "label": "service",
+        "code": "\"DEGRADED\""
+      },
+      {
+        "label": "sql-rentals",
+        "code": "\"UP\""
+      },
+      {
+        "label": "mail",
+        "code": "\"DOWN\""
       }
     ],
     "observability-metrics": [
       {
-        "label": "/infra/metrics",
-        "code": "[\n  \"rentals_booked_total{kind=\\\"cargo\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\",\n  \"http_server_requests_total{method=\\\"POST\\\",route=\\\"/rentals\\\",status=\\\"204\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\"\n]"
+        "label": "booked",
+        "code": "[\n  \"rentals_booked_total{kind=\\\"cargo\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\"\n]"
+      },
+      {
+        "label": "requests",
+        "code": "[\n  \"http_server_requests_total{method=\\\"POST\\\",route=\\\"/rentals\\\",status=\\\"204\\\",env=\\\"development\\\",service=\\\"rentals\\\"} 2\"\n]"
       }
     ],
     "observability-traces": [
       {
-        "label": "the spans",
-        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true,\n    \"status\": \"ok\",\n    \"route\": \"/rentals\"\n  },\n  {\n    \"name\": \"POST /rentals/close\",\n    \"isOnTheCallersTrace\": false,\n    \"status\": \"ok\",\n    \"route\": \"/rentals/close\",\n    \"errorType\": \"leyyo.core.NotFoundError\"\n  }\n]"
+        "label": "booking",
+        "code": "\"POST /rentals\""
+      },
+      {
+        "label": "trace",
+        "code": "\"4bf92f3577b34da6a3ce929d0e0e4736\""
+      },
+      {
+        "label": "closing",
+        "code": "\"leyyo.core.NotFoundError\""
+      },
+      {
+        "label": "status",
+        "code": "0"
       }
     ],
     "observability-access": [
       {
-        "label": "/infra/metrics",
-        "code": "{\n  \"withoutToken\": {\n    \"status\": 401,\n    \"error\": \"leyyo.infra.MetricsUnauthorizedError\",\n    \"challenge\": \"Bearer\"\n  },\n  \"withToken\": {\n    \"status\": 200,\n    \"lines\": \"the metrics\"\n  }\n}"
+        "label": "without",
+        "code": "401"
       },
       {
-        "label": "/infra/info",
-        "code": "{\n  \"stage\": \"ready\",\n  \"name\": \"rentals\",\n  \"environment\": \"production\",\n  \"node\": \"node-eu-1\",\n  \"namespace\": \"velo-rentals\"\n}"
+        "label": "error",
+        "code": "\"leyyo.infra.MetricsUnauthorizedError\""
+      },
+      {
+        "label": "challenge",
+        "code": "\"Bearer\""
+      },
+      {
+        "label": "with the token",
+        "code": "200"
+      }
+    ],
+    "observability-access-info": [
+      {
+        "label": "name",
+        "code": "\"rentals\""
+      },
+      {
+        "label": "stage",
+        "code": "\"ready\""
+      },
+      {
+        "label": "environment",
+        "code": "\"production\""
+      },
+      {
+        "label": "node",
+        "code": "\"node-eu-1\""
+      },
+      {
+        "label": "namespace",
+        "code": "\"velo-rentals\""
       }
     ],
     "observability-statuses": [
       {
-        "label": "INFRA_INFO_DEPENDENCIES",
-        "code": "{\n  \"none\": \"not shown\",\n  \"declared\": {\n    \"@leyyo/core\": \"^2.0.0\",\n    \"pg\": \"^8.13.0\"\n  },\n  \"resolved\": {\n    \"@leyyo/core\": \"2.0.41\",\n    \"pg\": \"8.16.3\"\n  }\n}"
+        "label": "dependencies",
+        "code": "{\n  \"@leyyo/core\": \"2.0.41\",\n  \"pg\": \"8.16.3\"\n}"
       },
       {
-        "label": "the stage of a started service",
+        "label": "stage",
         "code": "\"ready\""
-      },
-      {
-        "label": "the words",
-        "code": "{\n  \"service\": [\n    \"UP\",\n    \"DOWN\",\n    \"DEGRADED\"\n  ],\n  \"check\": [\n    \"UP\",\n    \"DOWN\"\n  ],\n  \"stage\": [\n    \"starting\",\n    \"ready\",\n    \"draining\"\n  ]\n}"
       }
     ],
     "observability-tracer": [
       {
-        "label": "what the host set up",
-        "code": "{\n  \"isTracing\": true,\n  \"areLibrariesInstrumented\": true\n}"
+        "label": "tracing",
+        "code": "true"
       },
       {
-        "label": "spans recorded",
-        "code": "[\n  {\n    \"name\": \"POST /rentals\",\n    \"isOnTheCallersTrace\": true\n  }\n]"
+        "label": "instrumented",
+        "code": "true"
       },
       {
-        "label": "traceparent sent to the stock service",
-        "code": "{\n  \"sampledCaller\": {\n    \"isSameTrace\": true,\n    \"parentIsTheCallSpan\": true,\n    \"flags\": \"01\"\n  },\n  \"noCaller\": {\n    \"flags\": \"00\"\n  }\n}"
+        "label": "recorded",
+        "code": "[\n  \"POST /rentals\"\n]"
       },
       {
-        "label": "OtelSamplerItems",
-        "code": "[\n  \"always_on\",\n  \"always_off\",\n  \"traceidratio\",\n  \"parentbased_always_on\",\n  \"parentbased_always_off\",\n  \"parentbased_traceidratio\"\n]"
+        "label": "traceparent of the sampled call",
+        "code": "\"00-4bf92f3577b34da6a3ce929d0e0e4736-<span>-01\""
+      },
+      {
+        "label": "traceparent of the other call",
+        "code": "\"00-<new trace>-<span>-00\""
       }
     ],
     "observability-package-parts": [
       {
-        "label": "/infra/ready",
-        "code": "{\n  \"status\": \"DEGRADED\",\n  \"scheduler-jobs\": {\n    \"status\": \"DOWN\",\n    \"critical\": false,\n    \"required\": false,\n    \"usedBy\": [\n      \"NightlyReport\"\n    ]\n  }\n}"
+        "label": "service",
+        "code": "\"DEGRADED\""
       },
       {
-        "label": "/infra/info, its part",
+        "label": "status",
+        "code": "\"DOWN\""
+      },
+      {
+        "label": "required",
+        "code": "false"
+      },
+      {
+        "label": "usedBy",
+        "code": "[\n  \"NightlyReport\"\n]"
+      },
+      {
+        "label": "scheduler",
         "code": "{\n  \"jobs\": [\n    \"NightlyReport\",\n    \"StockSync\"\n  ]\n}"
       }
     ]

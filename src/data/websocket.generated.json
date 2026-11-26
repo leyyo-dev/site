@@ -2,12 +2,32 @@
   "outputs": {
     "websocket-first-socket": [
       {
-        "label": "the frames that came back",
-        "code": "[\n  {\n    \"type\": \"bikes.one\",\n    \"replyTo\": \"1\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"batteryPercent\": 82\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"2\",\n    \"data\": {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"Not Found\",\n      \"params\": {\n        \"entity\": \"bike\",\n        \"id\": \"b-99\",\n        \"$status\": 404\n      }\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"3\",\n    \"data\": {\n      \"name\": \"leyyo.core.ValidationError\",\n      \"message\": \"Input is not valid\",\n      \"params\": {\n        \"type\": \"BikeId\",\n        \"$status\": 422\n      }\n    }\n  },\n  {\n    \"type\": \"error\",\n    \"replyTo\": \"4\",\n    \"data\": {\n      \"name\": \"leyyo.websocket.MessageNotFoundError\",\n      \"message\": \"No handler for the message bikes.nothing\",\n      \"params\": {\n        \"type\": \"bikes.nothing\",\n        \"$status\": 404\n      }\n    }\n  },\n  {\n    \"type\": \"ping\",\n    \"replyTo\": \"5\",\n    \"data\": \"are you there?\"\n  },\n  {\n    \"type\": \"error\",\n    \"data\": {\n      \"name\": \"leyyo.websocket.InvalidMessageError\",\n      \"message\": \"The message cannot be read\",\n      \"params\": {\n        \"$status\": 400\n      }\n    }\n  }\n]"
+        "label": "types",
+        "code": "[\n  \"bikes.one\"\n]"
       },
       {
-        "label": "the message types of the server",
-        "code": "[\n  \"bikes.one\"\n]"
+        "label": "answer",
+        "code": "{\n  \"type\": \"bikes.one\",\n  \"replyTo\": \"1\",\n  \"data\": {\n    \"id\": \"b-17\",\n    \"batteryPercent\": 82\n  }\n}"
+      },
+      {
+        "label": "type",
+        "code": "\"error\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.NotFoundError\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.ValidationError\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.websocket.MessageNotFoundError\""
+      },
+      {
+        "label": "ping",
+        "code": "{\n  \"type\": \"ping\",\n  \"replyTo\": \"5\",\n  \"data\": \"are you there?\"\n}"
       }
     ],
     "websocket-connections": [
@@ -16,56 +36,102 @@
         "code": "2"
       },
       {
-        "label": "what each rider got",
-        "code": "{\n  \"u-42\": [\n    \"rentals.rental-ended {\\\"rentalId\\\":\\\"r-1\\\",\\\"costCents\\\":800}\",\n    \"prices.price-changed {\\\"perHourCents\\\":450}\"\n  ],\n  \"u-7\": [\n    \"prices.price-changed {\\\"perHourCents\\\":450}\"\n  ]\n}"
+        "label": "ada got",
+        "code": "[\n  {\n    \"type\": \"rentals.rental-ended\",\n    \"data\": {\n      \"rentalId\": \"r-1\",\n      \"costCents\": 800\n    }\n  },\n  {\n    \"type\": \"prices.price-changed\",\n    \"data\": {\n      \"perHourCents\": 450\n    }\n  }\n]"
+      },
+      {
+        "label": "cem got",
+        "code": "[\n  {\n    \"type\": \"prices.price-changed\",\n    \"data\": {\n      \"perHourCents\": 450\n    }\n  }\n]"
       },
       {
         "label": "left",
-        "code": "[\n  \"u-42\",\n  \"u-7\"\n]"
+        "code": "\"u-42\""
+      },
+      {
+        "label": "left",
+        "code": "\"u-7\""
       }
     ],
     "websocket-authentication": [
       {
         "label": "before auth",
-        "code": "{\n  \"error\": \"leyyo.websocket.UnauthenticatedConnectionError\",\n  \"status\": 401\n}"
+        "code": "\"leyyo.websocket.UnauthenticatedConnectionError\""
       },
       {
         "label": "a wrong token",
-        "code": "{\n  \"error\": \"leyyo.core.UnauthorizedError\",\n  \"status\": 401\n}"
+        "code": "\"leyyo.core.UnauthorizedError\""
       },
       {
-        "label": "the right token",
+        "label": "auth",
         "code": "true"
       },
       {
-        "label": "after auth",
+        "label": "rentals",
         "code": "[\n  \"r-1\",\n  \"r-4\"\n]"
       },
       {
-        "label": "a cookie is not taken",
-        "code": "{\n  \"error\": \"leyyo.websocket.InvalidCredentialsMessageError\",\n  \"status\": 400\n}"
+        "label": "a cookie",
+        "code": "\"leyyo.websocket.InvalidCredentialsMessageError\""
       },
       {
-        "label": "a client that never signs in",
+        "label": "closed",
         "code": "\"1008 authentication timeout\""
+      }
+    ],
+    "websocket-live-calls": [
+      {
+        "label": "status",
+        "code": "200"
       },
       {
-        "label": "the rider is still connected",
-        "code": "true"
+        "label": "body",
+        "code": "{\n  \"id\": \"r-1\",\n  \"bikeId\": \"b-17\",\n  \"riderId\": \"u-42\"\n}"
+      },
+      {
+        "label": "status",
+        "code": "400"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.websocket.live.LiveHeaderNotAllowedError\""
+      },
+      {
+        "label": "closed",
+        "code": "\"4401 unauthenticated call\""
+      }
+    ],
+    "websocket-live-events": [
+      {
+        "label": "subscribed",
+        "code": "{\n  \"topics\": [\n    \"rental.record-updated\"\n  ]\n}"
+      },
+      {
+        "label": "event",
+        "code": "{\n  \"type\": \"rental.record-updated\",\n  \"data\": {\n    \"id\": \"r-1\",\n    \"revision\": 8\n  },\n  \"position\": \"8@r-1\"\n}"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.websocket.live.LiveSubscriptionForbiddenError\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"topic\": \"rental.record-updated\",\n  \"$status\": 403\n}"
+      }
+    ],
+    "websocket-live-resume": [
+      {
+        "label": "after the reconnect",
+        "code": "[\n  {\n    \"type\": \"rental.record-updated\",\n    \"data\": {\n      \"id\": \"r-2\",\n      \"revision\": 3\n    },\n    \"position\": \"3@r-2\"\n  },\n  {\n    \"type\": \"resync\",\n    \"data\": {\n      \"topic\": \"rental.record-removed\"\n    }\n  }\n]"
       }
     ],
     "websocket-relay": [
       {
-        "label": "the channel",
+        "label": "channel",
         "code": "\"rentals.ws-message-sent\""
       },
       {
-        "label": "what the browser got",
-        "code": "[\n  \"{\\\"type\\\":\\\"prices.price-changed\\\",\\\"data\\\":{\\\"perHourCents\\\":450}}\"\n]"
-      },
-      {
-        "label": "a type the pods would drop",
-        "code": "\"leyyo.websocket.invalid-type\""
+        "label": "the browser got",
+        "code": "[\n  {\n    \"type\": \"prices.price-changed\",\n    \"data\": {\n      \"perHourCents\": 450\n    }\n  }\n]"
       }
     ],
     "websocket-limits": [
@@ -84,35 +150,47 @@
       {
         "label": "three messages, two may run",
         "code": "1008"
-      },
-      {
-        "label": "a path that is not kebab-case",
-        "code": "\"leyyo.websocket.invalid-path\""
       }
     ],
     "websocket-contexts": [
       {
-        "label": "the first message",
-        "code": "{\n  \"correlationId\": \"c-7f3a91\",\n  \"rider\": \"u-42\",\n  \"path\": \"/rentals/ws\",\n  \"event\": \"debug.context\",\n  \"isConnectionId\": true,\n  \"userAgent\": \"velo-app/3.2\",\n  \"isConnectionInAsl\": false\n}"
-      },
-      {
-        "label": "the second sees the same",
-        "code": "true"
+        "label": "context",
+        "code": "{\n  \"correlationId\": \"c-7f3a91\",\n  \"rider\": \"u-42\",\n  \"path\": \"/rentals/ws\",\n  \"event\": \"debug.context\",\n  \"userAgent\": \"velo-app/3.2\"\n}"
       }
     ],
     "websocket-shutdown": [
       {
-        "label": "in order",
-        "code": "[\n  \"handler started\",\n  \"drain\",\n  \"handler finished\",\n  \"client got report ready\",\n  \"@OnDisconnect\",\n  \"client closed with 1001\"\n]"
+        "label": "step",
+        "code": "\"handler started\""
+      },
+      {
+        "label": "step",
+        "code": "\"drain\""
+      },
+      {
+        "label": "step",
+        "code": "\"handler finished\""
+      },
+      {
+        "label": "step",
+        "code": "\"client got report ready\""
+      },
+      {
+        "label": "step",
+        "code": "\"@OnDisconnect\""
+      },
+      {
+        "label": "step",
+        "code": "\"client closed with 1001\""
       }
     ],
     "websocket-operations": [
       {
-        "label": "websocket-ws-lib before the mount",
+        "label": "before the mount",
         "code": "\"WsServerUnavailableError\""
       },
       {
-        "label": "websocket-ws-lib after the mount",
+        "label": "after the mount",
         "code": "\"up\""
       },
       {
@@ -134,15 +212,15 @@
         "code": "\"/rentals/live\""
       },
       {
-        "label": "bikes.lock b-17",
+        "label": "locked",
         "code": "{\n  \"data\": \"locked b-17\"\n}"
       },
       {
-        "label": "bikes.lock b-99",
-        "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"params\": {\n    \"entity\": \"bike\",\n    \"id\": \"b-99\",\n    \"$status\": 404\n  }\n}"
+        "label": "error",
+        "code": "\"leyyo.core.NotFoundError\""
       },
       {
-        "label": "pushed to the connection",
+        "label": "pushed",
         "code": "[\n  {\n    \"type\": \"fleet.changed\",\n    \"data\": {\n      \"bikes\": 120\n    }\n  }\n]"
       }
     ]

@@ -2,154 +2,298 @@
   "outputs": {
     "http-api-lists": [
       {
-        "label": "GET ?limit=2&offset=1",
-        "code": "{\n  \"items\": [\n    \"b-2\",\n    \"b-3\"\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 4\n  }\n}"
+        "label": "page",
+        "code": "{\n  \"items\": [\n    {\n      \"id\": \"b-2\",\n      \"model\": \"City Glide\",\n      \"hourlyEur\": 6\n    },\n    {\n      \"id\": \"b-3\",\n      \"model\": \"Cargo Mule\",\n      \"hourlyEur\": 12\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 4\n  }\n}"
       },
       {
-        "label": "GET ?limit=500",
-        "code": "{\n  \"items\": [\n    \"b-1\",\n    \"b-2\",\n    \"b-3\",\n    \"b-4\"\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 4\n  }\n}"
+        "label": "pagination",
+        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 4\n}"
       },
       {
-        "label": "POST /filter: trail, at least 8, cheapest first",
-        "code": "{\n  \"items\": [\n    \"b-4\",\n    \"b-1\"\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
+        "label": "trail bikes from 8 EUR, cheapest first",
+        "code": "{\n  \"items\": [\n    {\n      \"id\": \"b-4\",\n      \"model\": \"Trail Runner\",\n      \"hourlyEur\": 8\n    },\n    {\n      \"id\": \"b-1\",\n      \"model\": \"Trail Blazer\",\n      \"hourlyEur\": 9\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
       },
       {
-        "label": "a field the list does not allow",
-        "code": "{\n  \"status\": 400,\n  \"params\": {\n    \"field\": \"where.0.name\",\n    \"value\": \"frameNo\",\n    \"$status\": 400\n  }\n}"
+        "label": "status",
+        "code": "400"
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"frameNo\",\n  \"$status\": 400\n}"
       }
     ],
     "http-api-versions": [
       {
-        "label": "three clients",
-        "code": "{\n  \"no Accept\": {\n    \"status\": 200,\n    \"vary\": \"Accept\",\n    \"body\": {\n      \"model\": \"Trail Blazer\",\n      \"hourlyEur\": 9\n    }\n  },\n  \"application/json; version=2\": {\n    \"status\": 200,\n    \"vary\": \"Accept\",\n    \"body\": {\n      \"model\": \"Trail Blazer\",\n      \"hourly\": {\n        \"amount\": 9,\n        \"currency\": \"EUR\"\n      }\n    }\n  },\n  \"application/json; version=3\": {\n    \"status\": 406,\n    \"vary\": \"Accept\",\n    \"body\": \"leyyo.http.UnacceptableVersionError\"\n  }\n}"
+        "label": "an old client",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9\n}"
       },
       {
-        "label": "mediaVersion.pick",
-        "code": "{\n  \"Accept: version=2;q=0.5, version=1\": 1,\n  \"body version 2, Accept names none\": 2,\n  \"body version 3\": \"UnsupportedVersionError\",\n  \"body version 2, Accept version 1 only\": \"UnacceptableVersionError\",\n  \"Prometheus text, version 0.0.4\": 1\n}"
+        "label": "Vary",
+        "code": "\"Accept\""
       },
       {
-        "label": "mediaVersion.of",
-        "code": "[\n  \"application/json; charset=utf-8\",\n  \"application/json; charset=utf-8; version=2\"\n]"
+        "label": "a client of version 2",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourly\": {\n    \"amount\": 9,\n    \"currency\": \"EUR\"\n  }\n}"
+      },
+      {
+        "label": "status",
+        "code": "406"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.http.UnacceptableVersionError\""
+      }
+    ],
+    "http-api-versions-pick": [
+      {
+        "label": "weighted Accept",
+        "code": "1"
+      },
+      {
+        "label": "body of version 2",
+        "code": "2"
+      },
+      {
+        "label": "Prometheus text",
+        "code": "1"
+      },
+      {
+        "label": "body of version 3",
+        "code": "\"UnsupportedVersionError\""
+      },
+      {
+        "label": "Content-Type of version 2",
+        "code": "\"application/json; charset=utf-8; version=2\""
       }
     ],
     "http-api-files": [
       {
-        "label": "three uploads",
-        "code": "{\n  \"a small PNG\": {\n    \"status\": 204,\n    \"handlerGot\": {\n      \"note\": \"scratch on the frame\",\n      \"name\": \"frame.png\",\n      \"type\": \"image/png\",\n      \"size\": 200\n    }\n  },\n  \"a large PNG\": \"413 leyyo.http.UploadTooLargeError\",\n  \"a PDF\": \"422 leyyo.http.UploadTypeError\"\n}"
+        "label": "photo",
+        "code": "{\n  \"note\": \"scratch on the frame\",\n  \"name\": \"frame.png\",\n  \"type\": \"image/png\",\n  \"size\": 200\n}"
+      },
+      {
+        "label": "status",
+        "code": "413"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.http.UploadTooLargeError\""
       }
     ],
     "http-api-answer-control": [
       {
-        "label": "GET /shop/metrics",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/plain; version=0.0.4; charset=utf-8\",\n  \"body\": \"rentals_open 4\\n\"\n}"
+        "label": "Content-Type",
+        "code": "\"text/plain; version=0.0.4; charset=utf-8\""
       },
       {
-        "label": "POST /shop/sessions",
-        "code": "{\n  \"status\": 201,\n  \"Cache-Control\": \"no-store\",\n  \"Set-Cookie\": [\n    \"session=s-7f3a; Max-Age=3600; HttpOnly; Secure; SameSite=Lax\"\n  ]\n}"
+        "label": "metrics",
+        "code": "\"rentals_open 4\\n\""
       },
       {
-        "label": "GET /shop/bikes/b-1/manual",
-        "code": "{\n  \"status\": 302,\n  \"Location\": \"/docs/manuals/trail-blazer.pdf\"\n}"
+        "label": "status",
+        "code": "201"
       },
       {
-        "label": "GET /shop/bikes/b-2/manual",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/plain; charset=utf-8\",\n  \"Content-Disposition\": \"attachment; filename=manual-b-2.txt\",\n  \"body\": \"Check the brakes before every ride.\"\n}"
+        "label": "Cache-Control",
+        "code": "\"no-store\""
+      },
+      {
+        "label": "Set-Cookie",
+        "code": "[\n  \"session=s-7f3a; Max-Age=3600; HttpOnly; Secure; SameSite=Lax\"\n]"
+      }
+    ],
+    "http-api-answer-control-manual": [
+      {
+        "label": "status",
+        "code": "302"
+      },
+      {
+        "label": "Location",
+        "code": "\"/docs/manuals/trail-blazer.pdf\""
+      },
+      {
+        "label": "Content-Disposition",
+        "code": "\"attachment; filename=manual-b-2.txt\""
+      },
+      {
+        "label": "manual",
+        "code": "\"Check the brakes before every ride.\""
       }
     ],
     "http-api-route-checks": [
       {
-        "label": "the warnings of the start",
-        "code": "[\n  {\n    \"code\": \"leyyo.server.route.ambiguous\"\n  },\n  {\n    \"code\": \"leyyo.server.route.param.unknown\",\n    \"route\": \"GET /catalog/brands/:brandId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.unsecured\",\n    \"route\": \"GET /stock/:bikeId\"\n  },\n  {\n    \"code\": \"leyyo.server.route.output.dropped\",\n    \"route\": \"DELETE /returns/:bikeId\"\n  }\n]"
+        "label": "warnings",
+        "code": "[\n  \"leyyo.server.route.ambiguous\",\n  \"leyyo.server.route.param.unknown\",\n  \"leyyo.server.route.unsecured\",\n  \"leyyo.server.route.output.dropped\",\n  \"leyyo.core.security.none\"\n]"
       },
       {
-        "label": "what each route answers",
-        "code": "{\n  \"GET /catalog/categories/all\": {\n    \"category\": \"every one\"\n  },\n  \"GET /catalog/categories/gravel\": {\n    \"category\": \"gravel\"\n  },\n  \"GET /catalog/brands/velo\": \"500 InternalError\",\n  \"GET /stock/b-17\": {\n    \"inStock\": 4\n  },\n  \"POST /returns/b-17\": 204,\n  \"DELETE /returns/b-17\": \"500 InternalError\"\n}"
+        "label": "all",
+        "code": "{\n  \"category\": \"every one\"\n}"
+      },
+      {
+        "label": "gravel",
+        "code": "{\n  \"category\": \"gravel\"\n}"
+      },
+      {
+        "label": "brand",
+        "code": "500"
+      },
+      {
+        "label": "cancel",
+        "code": "500"
       }
     ],
     "http-api-error-answers": [
       {
-        "label": "the standard answer",
-        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"body\": {\n    \"name\": \"velo.shop.RentalLockedError\",\n    \"message\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "status",
+        "code": "409"
       },
       {
-        "label": "with the filter of the controller: the status only",
-        "code": "{\n  \"status\": 423,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"body\": {\n    \"name\": \"velo.shop.RentalLockedError\",\n    \"message\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "statusText",
+        "code": "\"velo.shop.RentalLockedError\""
       },
       {
-        "label": "with problemJsonFilter on the route",
-        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.shop.RentalLockedError\",\n  \"contentType\": \"application/problem+json\",\n  \"body\": {\n    \"type\": \"velo.shop.RentalLockedError\",\n    \"status\": 409,\n    \"detail\": \"Rental r-1042 is locked\",\n    \"params\": {\n      \"rentalId\": \"r-1042\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "name",
+        "code": "\"velo.shop.RentalLockedError\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"rentalId\": \"r-1042\",\n  \"$status\": 409\n}"
+      },
+      {
+        "label": "status",
+        "code": "423"
+      },
+      {
+        "label": "Content-Type",
+        "code": "\"application/problem+json\""
+      },
+      {
+        "label": "type",
+        "code": "\"velo.shop.RentalLockedError\""
+      },
+      {
+        "label": "detail",
+        "code": "\"Rental r-1042 is locked\""
       }
     ],
     "http-api-answers": [
       {
-        "label": "after the POST",
-        "code": "{\n  \"status\": 303,\n  \"location\": \"/returns/rt-88\",\n  \"body\": null\n}"
+        "label": "status",
+        "code": "303"
       },
       {
-        "label": "the receipt",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/pdf\",\n  \"disposition\": \"attachment; filename=\\\"iade-fi?i-rt-88.pdf\\\"; filename*=UTF-8''iade-fi%C5%9Fi-rt-88.pdf\"\n}"
+        "label": "Location",
+        "code": "\"/returns/rt-88\""
+      },
+      {
+        "label": "Content-Type",
+        "code": "\"application/pdf\""
+      },
+      {
+        "label": "Content-Disposition",
+        "code": "\"attachment; filename=\\\"iade-fi?i-rt-88.pdf\\\"; filename*=UTF-8''iade-fi%C5%9Fi-rt-88.pdf\""
       }
     ],
     "http-api-streams": [
       {
-        "label": "no Accept",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/x-ndjson; charset=utf-8\",\n  \"body\": \"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\"\n}"
+        "label": "Content-Type",
+        "code": "\"application/x-ndjson; charset=utf-8\""
       },
       {
-        "label": "text/event-stream",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/event-stream; charset=utf-8\",\n  \"body\": \"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\"\n}"
+        "label": "lines",
+        "code": "\"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\""
+      },
+      {
+        "label": "Content-Type",
+        "code": "\"text/event-stream; charset=utf-8\""
+      },
+      {
+        "label": "events",
+        "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\""
       }
     ],
     "http-api-bodies": [
       {
-        "label": "the targets",
-        "code": "{\n  \"/bikes/b-17\": {\n    \"bikeId\": \"b-17\"\n  },\n  \"/bikes/%2e%2e/leyyo/metrics\": \"400 leyyo.http.InvalidPathError\",\n  \"/bikes//b-17\": \"400 leyyo.http.InvalidPathError\",\n  \"/bikes/b-17\\\\x\": \"400 leyyo.http.InvalidPathError\"\n}"
+        "label": "bike",
+        "code": "{\n  \"bikeId\": \"b-17\"\n}"
       },
       {
-        "label": "a url-encoded form",
-        "code": "{\n  \"form\": {\n    \"size\": [\n      \"M\",\n      \"L\"\n    ],\n    \"__proto__\": \"x\",\n    \"note\": \"helmet & lock\"\n  },\n  \"sizes\": [\n    \"M\",\n    \"L\"\n  ],\n  \"isOwnProto\": true,\n  \"prototypeUntouched\": true\n}"
+        "label": "status",
+        "code": "400"
       },
       {
-        "label": "a query",
+        "label": "error",
+        "code": "\"leyyo.http.InvalidPathError\""
+      },
+      {
+        "label": "form",
+        "code": "{\n  \"size\": [\n    \"M\",\n    \"L\"\n  ],\n  \"__proto__\": \"x\",\n  \"note\": \"helmet & lock\"\n}"
+      },
+      {
+        "label": "query",
         "code": "{\n  \"station\": \"kadikoy\",\n  \"tag\": [\n    \"a\",\n    \"b\"\n  ],\n  \"toString\": \"1\"\n}"
       }
     ],
     "http-api-maintenance": [
       {
-        "label": "POST /rentals",
-        "code": "{\n  \"status\": 503,\n  \"name\": \"leyyo.http.RouteMaintenanceError\",\n  \"params\": {\n    \"reason\": \"payment provider migration\",\n    \"until\": \"2099-01-01T06:00:00Z\",\n    \"$status\": 503\n  },\n  \"hasRetryAfter\": true\n}"
+        "label": "status",
+        "code": "503"
       },
       {
-        "label": "GET /rentals",
-        "code": "{\n  \"status\": 200,\n  \"body\": \"r-1042, r-1043\"\n}"
+        "label": "error",
+        "code": "\"leyyo.http.RouteMaintenanceError\""
       },
       {
-        "label": "find",
+        "label": "params",
+        "code": "{\n  \"reason\": \"payment provider migration\",\n  \"until\": \"2099-01-01T06:00:00Z\",\n  \"$status\": 503\n}"
+      },
+      {
+        "label": "rentals",
+        "code": "\"r-1042, r-1043\""
+      },
+      {
+        "label": "reason",
         "code": "\"payment provider migration\""
       },
       {
-        "label": "POST /rentals, after maintenance-off",
-        "code": "{\n  \"status\": 201,\n  \"body\": \"r-1043\"\n}"
+        "label": "status",
+        "code": "201"
       }
     ],
     "http-api-observing": [
       {
-        "label": "the handler saw",
+        "label": "call",
         "code": "{\n  \"method\": \"GET\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"path\": \"/rentals-api/bikes/b-17\"\n}"
       },
       {
-        "label": "the access line",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.http.Access\",\n  \"message\": \"http request\",\n  \"method\": \"GET\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"path\": \"/rentals-api/bikes/b-17\",\n  \"status\": 200,\n  \"correlationId\": \"c-1\"\n}"
+        "label": "message",
+        "code": "\"http request\""
+      },
+      {
+        "label": "route",
+        "code": "\"/rentals-api/bikes/:bikeId\""
+      },
+      {
+        "label": "status",
+        "code": "200"
       }
     ],
     "http-api-add-route": [
       {
-        "label": "the answer",
-        "code": "{\n  \"status\": 202,\n  \"body\": {\n    \"accepted\": true\n  }\n}"
+        "label": "signature",
+        "code": "\"v1,abc\""
       },
       {
-        "label": "what the package got",
-        "code": "[\n  {\n    \"body\": {\n      \"type\": \"payment.paid\",\n      \"rentalId\": \"r-1042\"\n    },\n    \"signature\": \"v1,abc\"\n  }\n]"
+        "label": "event",
+        "code": "{\n  \"type\": \"payment.paid\",\n  \"rentalId\": \"r-1042\"\n}"
+      },
+      {
+        "label": "status",
+        "code": "202"
+      },
+      {
+        "label": "answer",
+        "code": "{\n  \"accepted\": true\n}"
       }
     ]
   }

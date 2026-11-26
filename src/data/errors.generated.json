@@ -2,162 +2,242 @@
   "outputs": {
     "errors-define": [
       {
-        "label": "the answer",
-        "code": "{\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-17 is rented until 18:00\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"until\": \"18:00\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "status",
+        "code": "409"
+      },
+      {
+        "label": "name",
+        "code": "\"velo.shop.BikeTakenError\""
+      },
+      {
+        "label": "message",
+        "code": "\"Bike b-17 is rented until 18:00\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"until\": \"18:00\",\n  \"$status\": 409\n}"
       }
     ],
     "errors-texts": [
       {
-        "label": "the answers",
-        "code": "{\n  \"tr-TR\": {\n    \"message\": \"Alsancak-3 istasyonunda boş yer yok\",\n    \"Content-Language\": \"tr\"\n  },\n  \"de\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  },\n  \"en\": {\n    \"message\": \"Dock Alsancak-3 has no free place\",\n    \"Content-Language\": \"en\"\n  }\n}"
+        "label": "tr-TR",
+        "code": "\"Alsancak-3 istasyonunda boş yer yok\""
+      },
+      {
+        "label": "tr-TR language",
+        "code": "\"tr\""
+      },
+      {
+        "label": "de",
+        "code": "\"Dock Alsancak-3 has no free place\""
+      },
+      {
+        "label": "de language",
+        "code": "\"en\""
       }
     ],
     "errors-localize": [
       {
-        "label": "the message (English)",
+        "label": "English",
         "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
       },
       {
-        "label": "by the FQN, tr-TR falls back to tr",
+        "label": "Turkish",
         "code": "\"Alsancak-3 istasyonu b-17, b-18 iadesini reddetti\""
       },
       {
-        "label": "by the class name, a place without a param stays",
+        "label": "German",
         "code": "\"Rückgabe von b-17, b-18 an Alsancak-3 abgelehnt ({{reason}})\""
       },
       {
-        "label": "no text in fr: the message",
+        "label": "French",
         "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
-      },
+      }
+    ],
+    "errors-format": [
       {
-        "label": "formatErrorText alone",
+        "label": "line",
         "code": "\"Konak-1: {\\\"free\\\":2,\\\"total\\\":12}\""
       }
     ],
     "errors-wrap": [
       {
-        "label": "params, sent and logged",
+        "label": "params",
         "code": "{\n  \"provider\": \"kestrel-pay\",\n  \"$status\": 503\n}"
       },
       {
-        "label": "sensitive, never logged",
+        "label": "sensitive",
         "code": "{\n  \"request\": {\n    \"cardToken\": \"tok_4242_visa\",\n    \"amount\": 27\n  },\n  \"merchantKey\": \"mk_live_9\"\n}"
-      },
-      {
-        "label": "in JSON",
-        "code": "\"no card token\""
-      },
-      {
-        "label": "cast keeps ours",
-        "code": "true"
       }
     ],
     "errors-developer": [
       {
-        "label": "the caller gets",
-        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {},\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "status",
+        "code": "500"
       },
       {
-        "label": "the log has",
-        "code": "{\n  \"code\": \"leyyo.core.config.not-section\",\n  \"message\": \"PricingConfig is not a @Config class\",\n  \"fix\": \"Mark PricingConfig with @Config(FQN.of('PricingConfig'), { prefix: '...' }), or read a @Settings class with settings.get(PricingConfig).\"\n}"
+        "label": "name",
+        "code": "\"InternalError\""
+      },
+      {
+        "label": "message",
+        "code": "\"Internal error\""
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"PricesController\",\n  \"message\": \"handler failed\",\n  \"fields\": {\n    \"context\": \"http\",\n    \"target\": \"PricesController.list\",\n    \"status\": 500\n  },\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"code\": \"leyyo.core.config.not-section\",\n    \"address\": \"https://leyyo.dev/e-leyyo.core.config.not-section/\",\n    \"group\": \"developer\",\n    \"message\": \"PricingConfig is not a @Config class\",\n    \"params\": {\n      \"target\": \"PricingConfig\",\n      \"hint\": \"The config reads only classes marked with @Config; settings are read with settings.get(...).\",\n      \"fix\": \"Mark PricingConfig with @Config(FQN.of('PricingConfig'), { prefix: '...' }), or read a @Settings class with settings.get(PricingConfig).\"\n    }\n  },\n  \"context\": {\n    \"kind\": \"http\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "errors-services": [
       {
-        "label": "a class the shop knows",
-        "code": "{\n  \"isSeatTaken\": true,\n  \"params\": {\n    \"seat\": 4,\n    \"tourId\": \"t-9\",\n    \"$status\": 409\n  },\n  \"services\": [\n    \"tours-service\",\n    \"rentals-service\"\n  ]\n}"
+        "label": "params",
+        "code": "{\n  \"seat\": 4,\n  \"tourId\": \"t-9\",\n  \"$status\": 409\n}"
       },
       {
-        "label": "a class it does not know",
-        "code": "{\n  \"name\": \"velo.billing.CardExpiredError\",\n  \"isPaymentRequired\": true,\n  \"status\": 402\n}"
+        "label": "services",
+        "code": "[\n  \"tours-service\",\n  \"rentals-service\"\n]"
+      }
+    ],
+    "errors-services-unknown": [
+      {
+        "label": "name",
+        "code": "\"velo.billing.CardExpiredError\""
+      },
+      {
+        "label": "message",
+        "code": "\"The card expired\""
       }
     ],
     "errors-multiple": [
       {
-        "label": "two rows, one kind",
-        "code": "{\n  \"name\": \"leyyo.core.MultipleError\",\n  \"status\": 409,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-1 is in use\",\n    \"velo.shop.FrameTakenError: Frame TRK-2 is in use\"\n  ]\n}"
+        "label": "status",
+        "code": "400"
       },
       {
-        "label": "a conflict and a missing model",
-        "code": "{\n  \"name\": \"leyyo.core.MultipleError\",\n  \"status\": 400,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-3 is in use\",\n    \"leyyo.core.NotFoundError: Not Found\"\n  ]\n}"
+        "label": "name",
+        "code": "\"leyyo.core.MultipleError\""
       },
       {
-        "label": "one row hit the database",
-        "code": "{\n  \"name\": \"leyyo.core.MultipleError\",\n  \"status\": 500,\n  \"items\": [\n    \"velo.shop.FrameTakenError: Frame TRK-4 is in use\",\n    \"leyyo.core.ServiceUnavailableError: The database did not answer\"\n  ]\n}"
+        "label": "items",
+        "code": "[\n  {\n    \"name\": \"velo.shop.FrameTakenError\",\n    \"message\": \"Frame TRK-3 is in use\",\n    \"params\": {\n      \"frame\": \"TRK-3\",\n      \"$status\": 409\n    }\n  },\n  {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"Not Found\",\n    \"params\": {\n      \"entity\": \"model\",\n      \"id\": \"m-9\",\n      \"$status\": 404\n    }\n  }\n]"
       }
     ],
     "errors-groups": [
       {
-        "label": "built in",
-        "code": "[\n  \"developer\",\n  \"validation\",\n  \"security\",\n  \"connection\"\n]"
-      },
-      {
-        "label": "billing before",
-        "code": "false"
-      },
-      {
-        "label": "billing after",
-        "code": "true"
-      },
-      {
-        "label": "groups",
-        "code": "{\n  \"InvoiceLockedError\": \"billing\",\n  \"CreditNoteLockedError (inherited)\": \"billing\",\n  \"the bank did not answer\": \"billing\",\n  \"a plain 503\": \"connection\"\n}"
-      },
-      {
-        "label": "in the JSON of a log line",
+        "label": "credit note",
         "code": "\"billing\""
       },
       {
-        "label": "InvalidValueError",
-        "code": "{\n  \"message\": \"Invalid value\",\n  \"group\": \"validation\",\n  \"answered\": {\n    \"status\": 500,\n    \"name\": \"InternalError\"\n  }\n}"
+        "label": "bank down",
+        "code": "\"billing\""
+      },
+      {
+        "label": "cache down",
+        "code": "\"connection\""
+      }
+    ],
+    "errors-groups-config": [
+      {
+        "label": "known",
+        "code": "false"
+      },
+      {
+        "label": "built in",
+        "code": "[\n  \"developer\",\n  \"validation\",\n  \"security\",\n  \"connection\"\n]"
+      }
+    ],
+    "errors-groups-invalid": [
+      {
+        "label": "message",
+        "code": "\"Invalid value\""
+      },
+      {
+        "label": "group",
+        "code": "\"validation\""
+      },
+      {
+        "label": "status",
+        "code": "500"
+      },
+      {
+        "label": "name",
+        "code": "\"InternalError\""
       }
     ],
     "errors-everywhere": [
       {
-        "label": "the body every transport takes (toErrorResult)",
-        "code": "{\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "status",
+        "code": "409"
       },
       {
-        "label": "HTTP",
-        "code": "{\n  \"status\": 409,\n  \"statusText\": \"velo.rentals.BikeTakenError\",\n  \"body\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"message\": \"Bike b-17 is taken\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "statusText",
+        "code": "\"velo.rentals.BikeTakenError\""
       },
       {
-        "label": "GraphQL error",
-        "code": "{\n  \"message\": \"Bike b-17 is taken\",\n  \"extensions\": {\n    \"name\": \"velo.rentals.BikeTakenError\",\n    \"status\": 409,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  }\n}"
+        "label": "name",
+        "code": "\"velo.rentals.BikeTakenError\""
       },
       {
-        "label": "gRPC failure",
-        "code": "{\n  \"code\": 6,\n  \"codeName\": \"ALREADY_EXISTS\",\n  \"message\": \"Bike b-17 is taken\",\n  \"details\": [\n    \"google.rpc.ErrorInfo\",\n    \"google.rpc.LocalizedMessage\"\n  ]\n}"
+        "label": "params",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"$status\": 409\n}"
+      }
+    ],
+    "errors-everywhere-graphql": [
+      {
+        "label": "message",
+        "code": "\"Tour t-9 is full\""
       },
       {
-        "label": "read back by a gRPC client",
-        "code": "{\n  \"name\": \"velo.rentals.BikeTakenError\",\n  \"message\": \"Bike b-17 is taken\",\n  \"params\": {\n    \"bikeId\": \"b-17\",\n    \"$status\": 409\n  }\n}"
+        "label": "extensions",
+        "code": "{\n  \"name\": \"velo.tours.TourFullError\",\n  \"status\": 409,\n  \"params\": {\n    \"tourId\": \"t-9\",\n    \"$status\": 409\n  }\n}"
+      }
+    ],
+    "errors-everywhere-grpc": [
+      {
+        "label": "code",
+        "code": "\"ALREADY_EXISTS\""
+      },
+      {
+        "label": "message",
+        "code": "\"Slot 4 of Konak-1 is taken\""
+      },
+      {
+        "label": "read back",
+        "code": "{\n  \"name\": \"velo.stations.SlotTakenError\",\n  \"message\": \"Slot 4 of Konak-1 is taken\",\n  \"params\": {\n    \"dock\": \"Konak-1\",\n    \"slot\": 4,\n    \"$status\": 409\n  }\n}"
       }
     ],
     "errors-hidden": [
       {
-        "label": "answer of BankDownError",
-        "code": "{\n  \"status\": 503,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {},\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "bank down",
+        "code": "\"Internal error\""
       },
       {
-        "label": "answer of PaymentsPausedError",
-        "code": "{\n  \"status\": 503,\n  \"body\": {\n    \"name\": \"velo.payments.PaymentsPausedError\",\n    \"message\": \"Payments are paused until 03:00\",\n    \"params\": {\n      \"until\": \"03:00\",\n      \"$status\": 503\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "bank down params",
+        "code": "{}"
+      },
+      {
+        "label": "paused",
+        "code": "\"Payments are paused until 03:00\""
+      },
+      {
+        "label": "paused params",
+        "code": "{\n  \"until\": \"03:00\",\n  \"$status\": 503\n}"
       }
     ],
     "errors-masked-params": [
       {
-        "label": "params of the answer",
-        "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"plan\": \"weekly\",\n  \"$status\": 409\n}"
-      },
-      {
-        "label": "after the application names its keys",
-        "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"plan\": \"weekly\",\n  \"$status\": 409\n}"
+        "label": "params",
+        "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"licenseNo\": \"[Redacted]\",\n  \"plan\": \"weekly\",\n  \"$status\": 409\n}"
       }
     ],
     "errors-logged": [
       {
-        "label": "ERROR_LOGGED",
-        "code": "{\n  \"logger\": \"velo.rentals.Returns\",\n  \"count\": 2,\n  \"isEnumerable\": false\n}"
+        "label": "logged by",
+        "code": "\"velo.rentals.Returns\""
+      },
+      {
+        "label": "lines",
+        "code": "2"
       },
       {
         "label": "log line (error)",
@@ -170,48 +250,64 @@
     ],
     "errors-watching": [
       {
-        "label": "heard",
-        "code": "{\n  \"DockFullError\": 2,\n  \"ServiceUnavailableError\": 1\n}"
+        "label": "counts",
+        "code": "{\n  \"DockFullError\": 1,\n  \"ServiceUnavailableError\": 1\n}"
       }
     ],
     "errors-classes": [
       {
-        "label": "statuses",
-        "code": "{\n  \"404\": \"NotFoundError\",\n  \"409\": \"ConflictError\",\n  \"418\": \"none\",\n  \"422\": \"UnprocessableContentError\",\n  \"429\": \"TooManyRequestsError\",\n  \"503\": \"ServiceUnavailableError\"\n}"
+        "label": "429",
+        "code": "\"TooManyRequestsError\""
       },
       {
-        "label": "HTTP_ERROR_CLASSES",
-        "code": "{\n  \"classes\": 39,\n  \"4xx\": 28,\n  \"5xx\": \"500 501 502 503 504 505 506 507 508 510 511\"\n}"
-      },
+        "label": "418",
+        "code": "\"HttpError\""
+      }
+    ],
+    "errors-classes-list": [
       {
-        "label": "checkRevivable",
+        "label": "5xx",
+        "code": "[\n  500,\n  501,\n  502,\n  503,\n  504,\n  505,\n  506,\n  507,\n  508,\n  510,\n  511\n]"
+      }
+    ],
+    "errors-classes-revivable": [
+      {
+        "label": "problems",
         "code": "[]"
-      },
-      {
-        "label": "revived",
-        "code": "{\n  \"known\": {\n    \"class\": \"HelmetMissingError\",\n    \"isHelmetMissing\": true,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  },\n  \"unknown\": {\n    \"class\": \"ConflictError\",\n    \"name\": \"velo.billing.CardExpiredError\",\n    \"isConflict\": true\n  }\n}"
       }
     ],
     "errors-inside": [
       {
-        "label": "createError: no constructor",
-        "code": "{\n  \"isFleetDown\": true,\n  \"message\": \"The fleet service of aegean did not answer\",\n  \"params\": {\n    \"region\": \"aegean\",\n    \"$status\": 503\n  }\n}"
+        "label": "code",
+        "code": "\"ECONNREFUSED\""
       },
       {
-        "label": "network failures",
-        "code": "{\n  \"socket\": true,\n  \"fetchFailed\": \"ECONNREFUSED\",\n  \"plain\": false\n}"
+        "label": "message",
+        "code": "\"The fleet service of aegean did not answer\""
       },
       {
-        "label": "wrapped",
-        "code": "{\n  \"class\": \"FleetDownError\",\n  \"params\": {\n    \"service\": \"fleet\",\n    \"region\": \"aegean\",\n    \"$status\": 503\n  },\n  \"sensitiveKeys\": [\n    \"code\",\n    \"address\"\n  ]\n}"
+        "label": "params",
+        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
+      }
+    ],
+    "errors-inside-again": [
+      {
+        "label": "message",
+        "code": "\"The invoice service of aegean did not answer\""
       },
       {
-        "label": "the stack names the causes",
-        "code": "[\n  \"Caused by: Error: connect ECONNREFUSED 10.0.0.7:7120\"\n]"
+        "label": "params",
+        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
+      }
+    ],
+    "errors-inside-create": [
+      {
+        "label": "message",
+        "code": "\"The map service of aegean did not answer\""
       },
       {
-        "label": "from on an error of the class already gives it back",
-        "code": "{\n  \"same\": true,\n  \"params\": {\n    \"service\": \"fleet\",\n    \"region\": \"aegean\",\n    \"$status\": 503\n  }\n}"
+        "label": "params",
+        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
       }
     ]
   }

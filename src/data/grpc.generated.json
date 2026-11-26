@@ -6,18 +6,34 @@
         "code": "[\n  \"/velo.rental.v1.BikeService/GetBike\"\n]"
       },
       {
-        "label": "in the handler",
-        "code": "{\n  \"path\": \"/velo.rental.v1.BikeService/GetBike\",\n  \"clientName\": \"billing\",\n  \"hasDeadline\": true,\n  \"callFields\": {\n    \"service\": \"velo.rental.v1.BikeService\",\n    \"method\": \"GetBike\",\n    \"type\": \"unary\"\n  }\n}"
+        "label": "path",
+        "code": "\"/velo.rental.v1.BikeService/GetBike\""
       },
       {
-        "label": "the answer",
+        "label": "client-name",
+        "code": "\"billing\""
+      },
+      {
+        "label": "call",
+        "code": "\"unary velo.rental.v1.BikeService/GetBike\""
+      },
+      {
+        "label": "bike",
         "code": "{\n  \"id\": \"b-17\",\n  \"model\": \"city\",\n  \"perHourEur\": 4\n}"
       }
     ],
     "grpc-code-first": [
       {
-        "label": "the paths",
-        "code": "{\n  \"protoPath\": \"velo/rental/v1/rental_service.proto\",\n  \"numbersPath\": \"rental-service.numbers.ts\",\n  \"numbersName\": \"rentalServiceNumbers\"\n}"
+        "label": "protoPath",
+        "code": "\"velo/rental/v1/rental_service.proto\""
+      },
+      {
+        "label": "numbersPath",
+        "code": "\"rental-service.numbers.ts\""
+      },
+      {
+        "label": "numbersName",
+        "code": "\"rentalServiceNumbers\""
       },
       {
         "label": "the .proto",
@@ -30,84 +46,96 @@
     ],
     "grpc-clients": [
       {
-        "label": "the client",
-        "code": "{\n  \"name\": \"stations\",\n  \"service\": \"velo.station.v1.StationService\",\n  \"remote\": null\n}"
+        "label": "service",
+        "code": "\"velo.station.v1.StationService\""
       },
       {
-        "label": "call",
+        "label": "harbour",
         "code": "{\n  \"free\": 3,\n  \"total\": 12\n}"
       },
       {
-        "label": "asContract",
+        "label": "park",
         "code": "{\n  \"free\": 0,\n  \"total\": 12\n}"
       },
       {
-        "label": "the pool",
+        "label": "clients",
         "code": "[\n  \"stations\"\n]"
       },
       {
-        "label": "an unknown name",
+        "label": "code",
         "code": "\"leyyo.grpc.client.not-found\""
-      },
-      {
-        "label": "a method it does not have",
-        "code": "\"leyyo.grpc.client.unknown-method\""
-      },
-      {
-        "label": "a target with a scheme",
-        "code": "\"leyyo.grpc.client.invalid-target\""
-      },
-      {
-        "label": "the same name again",
-        "code": "\"leyyo.grpc.client.duplicate-name\""
       }
     ],
     "grpc-streams": [
       {
-        "label": "server stream",
-        "code": "{\n  \"seen\": [\n    5,\n    4\n  ],\n  \"isHandlerStopped\": true\n}"
+        "label": "free",
+        "code": "5"
+      },
+      {
+        "label": "free",
+        "code": "4"
+      },
+      {
+        "label": "handler",
+        "code": "\"stopped\""
       }
     ],
     "grpc-client-bidi-dto": [
       {
-        "label": "client stream",
-        "code": "{\n  \"returned\": {\n    \"count\": 3,\n    \"minutes\": 60\n  },\n  \"seenAsDto\": [\n    true,\n    true,\n    true\n  ]\n}"
+        "label": "returned",
+        "code": "{\n  \"count\": 3,\n  \"minutes\": 60\n}"
       },
       {
-        "label": "bidi with a broken request",
-        "code": "{\n  \"prices\": [\n    \"b-4: 3 EUR\"\n  ],\n  \"error\": \"ValidationError\",\n  \"isBadRequest\": false,\n  \"status\": 422\n}"
+        "label": "price",
+        "code": "\"b-4: 3 EUR\""
+      },
+      {
+        "label": "status",
+        "code": "422"
       }
     ],
     "grpc-errors": [
       {
-        "label": "b-17",
-        "code": "{\n  \"error\": \"BikeRentedError\",\n  \"isBikeRentedError\": true,\n  \"isConflictError\": true,\n  \"message\": \"Bike b-17 is already rented\",\n  \"status\": 409,\n  \"bikeId\": \"b-17\",\n  \"since\": [\n    9,\n    30\n  ],\n  \"durationKind\": \"expected\"\n}"
+        "label": "message",
+        "code": "\"Bike b-17 is already rented\""
       },
       {
-        "label": "b-99",
-        "code": "{\n  \"error\": \"NotFoundError\",\n  \"isBikeRentedError\": false,\n  \"isConflictError\": false,\n  \"message\": \"No such bike\",\n  \"status\": 404,\n  \"bikeId\": \"b-99\",\n  \"durationKind\": \"expected\"\n}"
+        "label": "since",
+        "code": "[\n  9,\n  30\n]"
       },
       {
-        "label": "b-0",
-        "code": "{\n  \"error\": \"InternalServerError\",\n  \"isBikeRentedError\": false,\n  \"isConflictError\": false,\n  \"message\": \"Internal error\",\n  \"status\": 500,\n  \"durationKind\": \"expected\"\n}"
+        "label": "missing",
+        "code": "\"b-99\""
+      },
+      {
+        "label": "error",
+        "code": "\"InternalServerError\""
+      },
+      {
+        "label": "message",
+        "code": "\"Internal error\""
       }
     ],
     "grpc-deadlines": [
       {
-        "label": "the deadline passed",
-        "code": "{\n  \"error\": \"GrpcClientTimeoutError\",\n  \"status\": 504,\n  \"path\": \"/velo.pricing.v1.PricingService/Price\",\n  \"timeoutMs\": 100,\n  \"hasDurationMs\": true,\n  \"isTimeout\": true\n}"
+        "label": "timed out",
+        "code": "100"
       },
       {
-        "label": "the caller gave up",
-        "code": "{\n  \"error\": \"GrpcClientCanceledError\",\n  \"status\": null,\n  \"path\": \"/velo.pricing.v1.PricingService/Price\",\n  \"timeoutMs\": null,\n  \"hasDurationMs\": true,\n  \"isCanceled\": true\n}"
+        "label": "handler",
+        "code": "\"its signal aborted\""
       },
       {
-        "label": "the handler saw",
-        "code": "[\n  \"its signal aborted\",\n  \"its signal aborted\"\n]"
+        "label": "canceled",
+        "code": "\"/velo.pricing.v1.PricingService/Price\""
       },
       {
-        "label": "nobody listens",
-        "code": "{\n  \"error\": \"GrpcClientNetworkError\",\n  \"status\": 502,\n  \"path\": \"/velo.pricing.v1.PricingService/Price\",\n  \"timeoutMs\": null,\n  \"hasDurationMs\": true,\n  \"isNetwork\": true\n}"
+        "label": "handler",
+        "code": "\"its signal aborted\""
+      },
+      {
+        "label": "unreachable",
+        "code": "502"
       }
     ],
     "grpc-cross-library": [
@@ -116,42 +144,26 @@
         "code": "{\n  \"tech\": \"grpc-js\",\n  \"area\": \"grpc-server\",\n  \"health\": true,\n  \"reflection\": false\n}"
       },
       {
-        "label": "a 64-bit number",
-        "code": "{\n  \"odometerMeters\": \"9007199254740993\",\n  \"isBigint\": true\n}"
+        "label": "odometerMeters",
+        "code": "\"9007199254740993\""
       },
       {
-        "label": "an error between the libraries",
-        "code": "{\n  \"error\": \"NotFoundError\",\n  \"bikeId\": \"b-2\"\n}"
+        "label": "missing",
+        "code": "\"b-2\""
       }
     ],
     "grpc-server-options": [
       {
-        "label": "port 70000",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-options\",\n  \"option\": \"port\",\n  \"message\": \"port must be at most 65535\"\n}"
+        "label": "message",
+        "code": "\"port must be at most 65535\""
       },
       {
-        "label": "drainTimeoutMs 1.5",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-options\",\n  \"option\": \"drainTimeoutMs\",\n  \"message\": \"drainTimeoutMs must be a whole number of at least 0\"\n}"
+        "label": "message",
+        "code": "\"Metadata keys are lower case, never -bin or grpc- ones: 'Client-Name'\""
       },
       {
-        "label": "idleTimeoutMs -1",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-options\",\n  \"option\": \"idleTimeoutMs\",\n  \"message\": \"idleTimeoutMs must be a whole number of at least 0\"\n}"
-      },
-      {
-        "label": "client timeoutMs 0",
-        "code": "{\n  \"code\": \"leyyo.grpc.client.invalid-options\",\n  \"option\": \"timeoutMs\",\n  \"message\": \"timeoutMs must be a positive whole number of milliseconds\"\n}"
-      },
-      {
-        "label": "an upper-case metadata key",
-        "code": "{\n  \"code\": \"leyyo.grpc.client.invalid-metadata\",\n  \"option\": null,\n  \"message\": \"Metadata keys are lower case, never -bin or grpc- ones: 'Client-Name'\"\n}"
-      },
-      {
-        "label": "a warnMs of -5",
-        "code": "{\n  \"code\": \"leyyo.grpc.client.invalid-options\",\n  \"option\": \"warnMs\",\n  \"message\": \"warnMs must be a positive whole number of milliseconds\"\n}"
-      },
-      {
-        "label": "the defaults",
-        "code": "{\n  \"port\": 50052,\n  \"host\": \"0.0.0.0\",\n  \"maxReceiveMessageBytes\": 4194304,\n  \"maxSendMessageBytes\": 4194304,\n  \"drainTimeoutMs\": 10000,\n  \"health\": true,\n  \"reflection\": false,\n  \"isBaggageTrusted\": null\n}"
+        "label": "defaults",
+        "code": "{\n  \"port\": 50052,\n  \"host\": \"0.0.0.0\",\n  \"maxReceiveMessageBytes\": 4194304,\n  \"maxSendMessageBytes\": 4194304,\n  \"drainTimeoutMs\": 10000,\n  \"health\": true,\n  \"reflection\": false\n}"
       }
     ],
     "grpc-health": [
@@ -188,28 +200,8 @@
     ],
     "grpc-tls": [
       {
-        "label": "a server without its certificate",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-tls\",\n  \"message\": \"The TLS options of a gRPC server: a server needs its certificate and key\"\n}"
-      },
-      {
-        "label": "a certificate without its key",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-tls\",\n  \"message\": \"The TLS options of a gRPC client: cert and key go together\"\n}"
-      },
-      {
-        "label": "serverName on a server",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-tls\",\n  \"message\": \"The TLS options of a gRPC server: serverName is an option of a client\"\n}"
-      },
-      {
-        "label": "isClientCertRequired on a client",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-tls\",\n  \"message\": \"The TLS options of a gRPC client: isClientCertRequired is an option of a server\"\n}"
-      },
-      {
-        "label": "mutual TLS without the CA",
-        "code": "{\n  \"code\": \"leyyo.grpc.invalid-tls\",\n  \"message\": \"The TLS options of a gRPC server: mutual TLS needs the ca of the client certificates\"\n}"
-      },
-      {
-        "label": "mutual TLS, both sides",
-        "code": "\"accepted\""
+        "label": "message",
+        "code": "\"The TLS options of a gRPC server: mutual TLS needs the ca of the client certificates\""
       }
     ],
     "grpc-timestamp": [
@@ -219,27 +211,15 @@
       },
       {
         "label": "back as DTO data",
-        "code": "{\n  \"startsAt\": \"2026-11-25T09:30:00.250Z\",\n  \"seats\": 2\n}"
+        "code": "{\n  \"startsAt\": new Date(\"2026-11-25T09:30:00.250Z\"),\n  \"seats\": 2\n}"
       },
       {
-        "label": "no date",
-        "code": "{\n  \"error\": \"TimestampInvalidError\",\n  \"params\": {\n    \"field\": \"startsAt\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
+        "label": "params",
+        "code": "{\n  \"field\": \"startsAt\",\n  \"message\": \"velo.booking.v1.SlotDto\",\n  \"$status\": 400\n}"
       },
       {
-        "label": "1.5 seats",
-        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
-      },
-      {
-        "label": "NaN seats",
-        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
-      },
-      {
-        "label": "\"two\" seats",
-        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"params\": {\n    \"field\": \"seats\",\n    \"message\": \"velo.booking.v1.SlotDto\",\n    \"$status\": 400\n  }\n}"
-      },
-      {
-        "label": "sent with 1.5 seats",
-        "code": "{\n  \"error\": \"IntegerInvalidError\",\n  \"isIntegerInvalid\": true,\n  \"message\": \"The field seats of velo.booking.v1.SlotDto is not a valid integer\"\n}"
+        "label": "message",
+        "code": "\"The field seats of velo.booking.v1.SlotDto is not a valid integer\""
       }
     ],
     "grpc-numbers": [
@@ -282,8 +262,20 @@
     ],
     "grpc-remote": [
       {
-        "label": "remotes",
-        "code": "{\n  \"bike-service.rental.svc.cluster.local:50052\": \"bike-service\",\n  \"pricing:50052\": \"pricing\",\n  \"10.0.4.7:50052\": null,\n  \"localhost:50052\": null,\n  \"[::1]:50052\": null,\n  \"10.0.4.7:50052 with remote 'stock-service'\": \"stock-service\"\n}"
+        "label": "a service of the cluster",
+        "code": "\"bike-service\""
+      },
+      {
+        "label": "a short name",
+        "code": "\"pricing\""
+      },
+      {
+        "label": "an address",
+        "code": "null"
+      },
+      {
+        "label": "an address, named",
+        "code": "\"stock-service\""
       }
     ],
     "grpc-bound": [
@@ -292,8 +284,8 @@
         "code": "{\n  \"status\": \"serving\"\n}"
       },
       {
-        "label": "the wire is theirs",
-        "code": "{\n  \"isTheGeneratedService\": true,\n  \"isBound\": true\n}"
+        "label": "isBound",
+        "code": "true"
       },
       {
         "label": "a .proto of it",

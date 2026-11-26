@@ -28,7 +28,7 @@ export const CONFIG_SECTIONS: readonly PiiSink[] = [
         id: 'config-define',
         title: 'The rental settings of a shop',
         intro:
-          '`envSource()` reads `process.env`; the example passes its own variables, as a test would.',
+          '`envSource()` reads `process.env`; the example passes its own variables, as a test would. The report has a line per key: the currency kept its default, the time zone came from `TZ`.',
         kind: 'run',
         logs: false,
         code: `import { Alias, Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
@@ -52,14 +52,10 @@ config.load({
   ],
 });
 const rentals = config.get(RentalsConfig);
-out('config.get(RentalsConfig)', { ...rentals, isFrozen: Object.isFrozen(rentals) });
-out(
-  'config.report()',
-  config
-    .report()
-    .filter((r) => r.section === 'velo.shop.RentalsConfig')
-    .map((r) => ({ key: r.key, status: r.status, source: r.source, alias: r.alias })),
-);`,
+out('rentals', rentals);
+
+const report = config.report().filter((line) => line.section === 'velo.shop.RentalsConfig');
+out('report', report);`,
       },
     ],
     nest: '`@nestjs/config`: `ConfigService.get<number>("RENTALS_MAX_HOURS")` gives a string unless a `validationSchema` (Joi) or a `validate` function casts it; the type parameter is not checked against the value. `registerAs` groups keys under a namespace.',
@@ -97,14 +93,11 @@ const values = new Map<string, unknown>([
 const server: ConfigSource = { name: 'server', keys: () => values.keys(), get: (key) => values.get(key) };
 
 config.load({ sources: [server, envSource({ env: { PRICING_LATE_FEE_EUR: '10' } })] });
-out('config.get(PricingConfig)', config.get(PricingConfig));
-out(
-  'where each came from',
-  config
-    .report()
-    .filter((r) => r.section === 'velo.shop.PricingConfig')
-    .map((r) => ({ key: r.key, source: r.source })),
-);`,
+const pricing = config.get(PricingConfig);
+out('pricing', pricing);
+
+const report = config.report().filter((line) => line.section === 'velo.shop.PricingConfig');
+out('report', report);`,
       },
     ],
     nest: '`ConfigModule.forRoot({ load: [() => ({ ... })] })` merges objects of your own; `envFilePath` reads `.env` files. Which source a value came from is not kept.',
@@ -119,8 +112,9 @@ out(
     examples: [
       {
         id: 'config-mistakes',
-        title: 'Three wrong values and a typo',
-        intro: 'The values of the previous load stay as they were.',
+        title: 'Three wrong values',
+        intro:
+          'The load is refused as a whole, and the values of the previous load stay as they were.',
         kind: 'run',
         logs: false,
         code: `import { config, ConfigLoadError, envSource } from '@leyyo/core';
@@ -134,13 +128,24 @@ try {
     ],
   });
 } catch (e) {
-  out('refused', (e as ConfigLoadError).items.map((i) => i.message));
+  const error = e as ConfigLoadError;
+  out('refused', error.items.map((item) => item.message));
 }
+
 const Rentals = config.classOf<{ maxHours: number }>('velo.shop.RentalsConfig');
-out('still loaded', { maxHours: config.get(Rentals).maxHours });
+out('maxHours', config.get(Rentals).maxHours);`,
+      },
+      {
+        id: 'config-mistakes-typo',
+        title: 'A typo in a key',
+        intro:
+          '`RENTALS_MAX_HOUR` has the prefix of a section but no field reads it; the load goes on and answers the warning.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, envSource } from '@leyyo/core';
 
 const warnings = config.load({ sources: [envSource({ env: { RENTALS_MAX_HOUR: '72' } })] });
-out('a typo', warnings);`,
+out('warnings', warnings);`,
       },
     ],
     nest: 'A Joi `validationSchema` with `abortEarly: false` lists every problem at the start; without a schema a missing or wrong key is found when the code reads it.',
@@ -154,8 +159,8 @@ out('a typo', warnings);`,
     examples: [
       {
         id: 'config-copies',
-        title: 'The live store and the archive, and the cache turned off',
-        intro: 'The fork keeps the fields with their rules and markers.',
+        title: 'The live store and the archive',
+        intro: 'The fork keeps the fields with their rules and markers, under its own prefix.',
         kind: 'run',
         logs: false,
         code: `import { Config, config, defineNamespace, envSource, Field, forkConfig } from '@leyyo/core';
@@ -169,23 +174,29 @@ class StoreConfig {
 }
 const ArchiveStoreConfig = forkConfig(StoreConfig, 'velo.shop.ArchiveStore', { prefix: 'ARCHIVE_STORE' });
 
+config.load({
+  sources: [envSource({ env: { STORE_HOST: 'db.velo.internal', ARCHIVE_STORE_HOST: 'archive.velo.internal' } })],
+});
+out('live', config.get(StoreConfig).host);
+out('archive', config.get(ArchiveStoreConfig).host);`,
+      },
+      {
+        id: 'config-copies-off',
+        title: 'The cache turned off',
+        intro: 'Nothing of the section is read; the code asks before it connects.',
+        kind: 'run',
+        logs: false,
+        code: `import { Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
 @Config(FQN, { prefix: 'CACHE', switchable: true })
 class CacheConfig {
   @Field('leyyo.core.PlainText') url = 'redis://localhost';
 }
 
-config.load({
-  sources: [
-    envSource({
-      env: { STORE_HOST: 'db.velo.internal', ARCHIVE_STORE_HOST: 'archive.velo.internal', CACHE: 'off' },
-    }),
-  ],
-});
-out('two stores', {
-  live: config.get(StoreConfig).host,
-  archive: config.get(ArchiveStoreConfig).host,
-});
-out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
+config.load({ sources: [envSource({ env: { CACHE: 'off' } })] });
+out('cache', config.isEnabled(CacheConfig));`,
       },
     ],
     nest: 'Two `registerAs` namespaces written out twice, or a factory that builds both from a prefix; turning a feature off is a key the code checks itself.',
@@ -200,12 +211,12 @@ out('the cache', { isEnabled: config.isEnabled(CacheConfig) });`,
     examples: [
       {
         id: 'config-secrets',
-        title: 'The key of the payment provider',
+        title: 'The key of the payment provider, not given',
         intro:
-          'Read by the payment service only, so the shop starts without it when payments are off.',
+          'The section is read by the payment service only, so the shop starts without the key when payments are off; reading it is what fails.',
         kind: 'run',
         logs: false,
-        code: `import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, redact, Secret } from '@leyyo/core';
+        code: `import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, Secret } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -220,21 +231,30 @@ config.load({ sources: [envSource({ env: {} })] });
 try {
   config.get(PaymentsConfig);
 } catch (e) {
-  out('read without the key', (e as ConfigLoadError).items.map((i) => i.message));
-}
+  const error = e as ConfigLoadError;
+  out('refused', error.items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'config-secrets-loaded',
+        title: 'The key given',
+        intro:
+          'The code reads `apiKey` as it is; a log line gets it masked, the report never shows it, and its key and that of the webhook are gone from the environment after the load.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, envSource, redact } from '@leyyo/core';
 
 const env: Record<string, string | undefined> = {
   PAYMENTS_API_KEY: 'pk_live_51Hc0ffee',
   PAYMENTS_WEBHOOK_URL: 'https://velo.example/hooks/payments',
   PAYMENTS_MERCHANT: 'velo-izmir',
 };
-const given = Object.keys(env);
 config.load({ sources: [envSource({ env })] });
-const payments = config.get(PaymentsConfig);
-out('the code reads', payments.apiKey.slice(0, 8) + '…');
-out('a log line gets', redact(payments));
-out('the report says', config.report().find((r) => r.key === 'PAYMENTS_API_KEY'));
-out('the environment after the load', Object.fromEntries(given.map((k) => [k, env[k] ?? 'removed'])));`,
+
+const Payments = config.classOf('velo.shop.PaymentsConfig');
+out('in a log line', redact(config.get(Payments)));
+out('report', config.report().find((line) => line.key === 'PAYMENTS_API_KEY'));
+out('environment', env);`,
       },
     ],
     nest: 'No secret marker: a key read from `ConfigService` is a plain string in logs and errors, and it stays in `process.env`.',
@@ -249,31 +269,53 @@ out('the environment after the load', Object.fromEntries(given.map((k) => [k, en
       {
         id: 'config-changes',
         title: 'The VAT rate changes, the deposit does not',
-        intro: 'The pricing section of the earlier example; only its VAT rate has a listener.',
+        intro:
+          'The pricing section of the earlier example; only its VAT rate has a listener, so the deposit of the same change is dropped. Applying the same values again ends `unchanged`.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
-import { CHANGE_AUDIT_LIMIT, ChangeOutcomeItems, configChanges } from '@leyyo/app-config';
+import { configChanges } from '@leyyo/app-config';
 
 const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.PricingConfig');
-const heard: string[] = [];
 config.onChange(Pricing, 'vatRate', (next, previous) => {
-  heard.push(\`vatRate \${String(previous)} → \${String(next)}\`);
+  out('vatRate changed', { previous, next });
 });
 
-const outcomes: Record<string, unknown> = {};
-for (const [label, values] of Object.entries({
-  'vat 21, deposit 100': { 'vat-rate': 21, deposit: 100 },
-  'the same again': { 'vat-rate': 21 },
-  "vat 'high'": { 'vat-rate': 'high' },
-})) {
-  const [result] = await configChanges.apply({ 'velo.pricing': values }, { actor: 'ops', reason: 'new tax law' });
-  outcomes[label] = { outcome: result?.outcome, error: result?.error?.name };
-}
-out('the outcomes', outcomes);
-out('now', { vatRate: config.get(Pricing).vatRate, depositEur: config.get(Pricing).depositEur, heard });
-out('the record', configChanges.audit.map((a) => ({ actor: a.actor, reason: a.reason, section: a.section, outcome: a.outcome, changes: a.changes })));
-out('the outcomes there are', { ChangeOutcomeItems, CHANGE_AUDIT_LIMIT });`,
+const [result] = await configChanges.apply(
+  { 'velo.pricing': { 'vat-rate': 21, deposit: 100 } },
+  { actor: 'ops', reason: 'new tax law' },
+);
+out('outcome', result?.outcome);
+out('vatRate', config.get(Pricing).vatRate);
+out('depositEur', config.get(Pricing).depositEur);`,
+      },
+      {
+        id: 'config-changes-refused',
+        title: 'A change with a wrong value',
+        intro: 'The whole change is refused; the VAT rate stays 21.',
+        kind: 'run',
+        logs: false,
+        code: `import { configChanges } from '@leyyo/app-config';
+
+const [result] = await configChanges.apply(
+  { 'velo.pricing': { 'vat-rate': 'high' } },
+  { actor: 'ops', reason: 'typo in the console' },
+);
+out('outcome', result?.outcome);
+out('error', result?.error?.name);`,
+      },
+      {
+        id: 'config-changes-audit',
+        title: 'Who changed what',
+        intro: 'Only the change that reached the values is in the record.',
+        kind: 'run',
+        logs: false,
+        code: `import { configChanges } from '@leyyo/app-config';
+
+const [change] = configChanges.audit;
+out('actor', change?.actor);
+out('reason', change?.reason);
+out('changes', change?.changes);`,
       },
     ],
     nest: '`ConfigService` values are read once at the start; a new value is a restart, or a watcher and a reload of your own.',
@@ -328,7 +370,7 @@ configServer.use({ client: 'config-server', environment: 'prod' });
         id: 'config-mounted-secrets',
         title: 'The database password, from /var/run/secrets',
         intro:
-          'A temporary folder stands for the mounted volume; the host and the pool come from the environment.',
+          'A temporary folder (`folder`) stands for the mounted volume; the host and the pool come from the environment.',
         kind: 'run',
         logs: false,
         code: `import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -345,10 +387,6 @@ class OrdersDbConfig {
   @Field('leyyo.core.Integer') poolMax = 10;
 }
 
-// The volume Kubernetes mounts: one file per key.
-const folder = mkdtempSync(join(tmpdir(), 'velo-secrets-'));
-writeFileSync(join(folder, 'ORDERS_DB_PASSWORD'), 's3cr3t-from-vault\\n');
-
 function secretFiles(path: string): ConfigSource {
   const cache = new Map<string, string>();
   return {
@@ -362,13 +400,18 @@ function secretFiles(path: string): ConfigSource {
   };
 }
 
-config.load({ sources: [envSource({ env: { ORDERS_DB_HOST: 'db.velo.internal', ORDERS_DB_POOL_MAX: '20' } }), secretFiles(folder)] });
-out('a log line gets', redact(config.get(OrdersDbConfig)));
-out(
-  'where each came from',
-  config.report().filter((r) => r.section === 'velo.shop.OrdersDbConfig').map((r) => ({ key: r.key, source: r.source, status: r.status })),
-);
-rmSync(folder, { recursive: true });`,
+// hide-start
+const folder = mkdtempSync(join(tmpdir(), 'velo-secrets-'));
+writeFileSync(join(folder, 'ORDERS_DB_PASSWORD'), 's3cr3t-from-vault\\n');
+// hide-end
+config.load({
+  sources: [envSource({ env: { ORDERS_DB_HOST: 'db.velo.internal', ORDERS_DB_POOL_MAX: '20' } }), secretFiles(folder)],
+});
+out('in a log line', redact(config.get(OrdersDbConfig)));
+
+const report = config.report().filter((line) => line.section === 'velo.shop.OrdersDbConfig');
+out('report', report);
+rmSync(folder, { recursive: true }); // hide`,
       },
     ],
     nest: 'A custom loader reads the files into the object `ConfigModule` merges; nothing marks the value as a secret or removes it afterwards.',
@@ -382,25 +425,32 @@ rmSync(folder, { recursive: true });`,
     examples: [
       {
         id: 'config-for-authors',
-        title: 'A JSON source, and the second instance of a driver',
-        intro: 'The store section of an earlier example stands for the config of a driver.',
+        title: 'A source that reads a JSON file',
+        intro: 'The file holds values by section; the source gives them as keys.',
         kind: 'run',
         logs: false,
-        code: `import { config, ConfigEngine, type ConfigSource, configOptionsOf, EnvironmentItems, flattenConfig, sourceSettings } from '@leyyo/core';
+        code: `import { type ConfigSource, flattenConfig } from '@leyyo/core';
 
 const file = { 'velo.pricing': { 'vat-rate': 20, deposit: 80 }, LOG_LEVEL: 'info' };
 const keys = flattenConfig(file);
-const jsonSource: ConfigSource = { name: 'pricing.json', keys: () => keys.keys(), get: (key) => keys.get(key) };
-out('flattenConfig', Object.fromEntries(keys));
-void jsonSource;
+const pricingFile: ConfigSource = { name: 'pricing.json', keys: () => keys.keys(), get: (key) => keys.get(key) };
 
-const Store = config.classOf('velo.shop.StoreConfig');
-const reports = sourceSettings.of('velo.shop.StoreConfig', Store, { area: 'store', name: 'reports' }, 'default');
-const section = 'section' in reports ? reports.section : undefined;
-out('the instance reports reads', section === undefined ? 'options' : { prefix: configOptionsOf(section)?.prefix, ownPrefix: configOptionsOf(Store)?.prefix });
-out('given options', 'options' in sourceSettings.of({ host: 'localhost' }, Store, { area: 'store', name: 'main' }, 'default'));
-out('no section', configOptionsOf(class Plain {}) ?? 'undefined');
-out('the engine', { isEngine: config instanceof ConfigEngine, environments: EnvironmentItems });`,
+out('keys', [...pricingFile.keys()]);`,
+      },
+      {
+        id: 'config-for-authors-instance',
+        title: 'The second instance of a driver',
+        intro:
+          'The store section of an earlier example stands for the config of a driver; the instance `reports` reads a fork of it under its own prefix.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, configOptionsOf, sourceSettings } from '@leyyo/core';
+
+const StoreConfig = config.classOf('velo.shop.StoreConfig');
+const reports = sourceSettings.of('velo.shop.StoreConfig', StoreConfig, { area: 'store', name: 'reports' }, 'default');
+if ('section' in reports) {
+  out('prefix', configOptionsOf(reports.section)?.prefix);
+}`,
       },
     ],
     nest: '`ConfigModule.forFeature(registerAs(...))` per module; a second instance of a driver is a second namespace written by hand.',

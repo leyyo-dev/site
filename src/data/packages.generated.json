@@ -2647,6 +2647,17 @@
             "pg-boss",
             "postgres"
           ]
+        },
+        {
+          "name": "@leyyo/queue-qstash",
+          "description": "Upstash QStash for @leyyo/queue: jobs published over its HTTP API and delivered to a route of @leyyo/server, their signatures checked",
+          "type": "x-be-component",
+          "tags": [
+            "queue",
+            "jobs",
+            "qstash",
+            "upstash"
+          ]
         }
       ]
     },
@@ -3276,6 +3287,17 @@
           "tags": [
             "sms",
             "clicksend",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-http",
+          "description": "@SmsReports: a route of @leyyo/server that takes the verified delivery reports of an SMS connection",
+          "type": "x-be-component",
+          "tags": [
+            "sms",
+            "delivery-report",
+            "webhook",
             "http"
           ]
         },
@@ -4082,6 +4104,15 @@
           ]
         },
         {
+          "name": "@leyyo/websocket-live",
+          "description": "Live on the Leyyo WebSocket server: calls of the HTTP routes up through the socket, record events down to the connections that subscribed",
+          "type": "x-be-component",
+          "tags": [
+            "websocket",
+            "live"
+          ]
+        },
+        {
           "name": "@leyyo/websocket-pubsub",
           "description": "Carries the broadcasts and room messages of the Leyyo WebSocket server to every pod, over @leyyo/pubsub",
           "type": "x-be-component",
@@ -4098,6 +4129,15 @@
             "websocket",
             "socket-io",
             "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/websocket-types",
+          "description": "Types of the Leyyo WebSocket server, for Node.js and front ends alike: the message contract of a service, and Live's http message and its answer, subscriptions, live events",
+          "type": "x-js-component",
+          "tags": [
+            "websocket",
+            "types"
           ]
         },
         {

@@ -24,26 +24,25 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
         id: 'dev-errors-reading',
         title: 'A provider with a name that is not kebab-case',
         intro:
-          'The text log of a developer machine prints the block under the line; the time is left out, and so is `where`, which here would point into the runner of the examples instead of an application.',
+          'The start catches it and logs it. The text log of a developer machine prints the block below; the time is left out, and so is `where`, which here would point into the runner of the examples instead of an application.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, logger, renderText } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
-const lines = logger.$testCapture();
+const lines = logger.$testCapture(); // hide
 try {
   StdoutWriterProvider.create('Shop_Log').attach();
 } catch (e) {
   const error = e as DeveloperError;
-  out('the error', { name: error.name, code: error.code, group: error.group, hasHint: 'hint' in error.params, hasFix: 'fix' in error.params, address: error.address });
-  out('an application key', { address: DeveloperError.addressOf('velo.shop.unknown-unit') ?? null });
+  out('code', error.code);
+  out('address', error.address);
   logger.named('velo.shop.Main').error('the start failed', error);
 }
+// hide-start
 const [record] = lines;
-out(
-  'in the text log',
-  record === undefined ? [] : renderText(record).slice(13).split('\\n').filter((l) => !l.trimStart().startsWith('where:')).slice(0, 5),
-);`,
+out('the text log', record === undefined ? [] : renderText(record).slice(13).split('\\n').filter((l) => !l.trimStart().startsWith('where:')).slice(0, 5));
+// hide-end`,
       },
     ],
     nest: 'An `Error` with a message, thrown wherever the framework found the mistake; what to change is looked up in the docs or an issue tracker.',
@@ -58,10 +57,11 @@ out(
       {
         id: 'dev-errors-answered',
         title: 'A handler that returns text where its output is a number',
-        intro: 'The caller’s answer, and the line the developer gets.',
+        intro:
+          'The caller gets a plain 500; the line the developer gets in the log (below) has the key, the message and the fix.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `import { type ErrorResponse, Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -82,10 +82,12 @@ class PriceController {
 
 const app = await testKit.app({ classes: [PriceController, HttpServerHost] });
 const answer = await app.inject({ method: 'GET', path: '/prices/b-17' });
-const { time, correlation, ...body } = answer.body as Record<string, unknown>;
-out('the caller gets', { status: answer.status, body });
+out('status', answer.status);
+out('body', (answer.body as ErrorResponse).message);
+// hide-start
 const logged = app.logs.find((l) => l.error?.name === 'leyyo.core.DeveloperError');
-out('the developer gets', { code: logged?.error?.code, message: logged?.error?.message, fix: String(logged?.error?.params?.['fix'] ?? '').split('\\n') });
+out('in the log', { code: logged?.error?.code, message: logged?.error?.message, fix: String(logged?.error?.params?.['fix'] ?? '').split('\\n') });
+// hide-end
 await app.stop();`,
       },
     ],
@@ -96,17 +98,18 @@ await app.stop();`,
     level: 'expert',
     label: 'Warnings, and silencing one on purpose',
     summary:
-      'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why. `developerWarnings.warn` reads the suppressions itself; a package that decides by other means whether to say something (a check that collects its findings into one report) asks `suppressions.reasonOf(key, { cls, member })`, the reason or `undefined`: a `@Suppress` on the class covers its members, one on a method only that method, and a subclass inherits them. In types: `suppressions` is a `Suppressions`, the target a `WarningTarget`, the options of one `@Suppress` a `SuppressOptions`, and `developerWarnings` a `DeveloperWarnings`.',
+      'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up; a key in another form is refused with `leyyo.core.warning.invalid-key`. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why. `developerWarnings.warn` reads the suppressions itself; a package that decides by other means whether to say something (a check that collects its findings into one report) asks `suppressions.reasonOf(key, { cls, member })`, the reason or `undefined`: a `@Suppress` on the class covers its members, one on a method only that method, and a subclass inherits them. In types: `suppressions` is a `Suppressions`, the target a `WarningTarget`, the options of one `@Suppress` a `SuppressOptions`, and `developerWarnings` a `DeveloperWarnings`.',
     examples: [
       {
         id: 'dev-errors-warnings',
         title: 'Two overriders that change nothing, one on purpose',
         intro:
-          'The warning of the core for an overrider that writes nothing. The silenced one is written at `debug` with its reason, a level that is off here.',
+          'The check of the core for an overrider that writes nothing, called by hand here. The second call is not logged again; the silenced one is written at `debug` with its reason, a level that is off here.',
         kind: 'run',
         logs: false,
-        code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress, suppressions } from '@leyyo/core';
+        code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress } from '@leyyo/core';
 
+const lines = logger.$testCapture(); // hide
 @Injectable()
 class FeeService {
   @Overridable() lateFee(minutes: number): number {
@@ -125,26 +128,42 @@ class SpringFees extends FeeService {}
 @Suppress('leyyo.core.override.empty', 'the winter deposit comes with the next release')
 class WinterDeposits extends DepositService {}
 
-const lines = logger.$testCapture();
-const warnOf = (cls: abstract new () => unknown, target: string) =>
-  developerWarnings.warn('leyyo.core.override.empty', \`\${cls.name} writes no member of \${target}\`, { hint: 'An overrider replaces its target everywhere.', fix: 'Write the members it should change.' }, { cls });
-warnOf(SpringFees, 'FeeService');
-warnOf(SpringFees, 'FeeService'); // the same key, place and message: not logged again
-warnOf(WinterDeposits, 'DepositService');
-out(
-  'what the log got',
-  lines.map((l) => ({ level: l.level, message: l.error?.message ?? l.message, key: l.error?.code ?? (l.error as { key?: string } | undefined)?.key, reason: l.fields?.['reason'] })),
-);
-try {
-  developerWarnings.warn('leyyo.core.Override-Empty', 'a key in the form of an error');
-} catch (e) {
-  out('a warning key that is not dot case', (e as { code: string }).code);
+const warnEmpty = (cls: abstract new () => unknown, target: string) =>
+  developerWarnings.warn(
+    'leyyo.core.override.empty',
+    \`\${cls.name} writes no member of \${target}\`,
+    { hint: 'An overrider replaces its target everywhere.', fix: 'Write the members it should change.' },
+    { cls },
+  );
+warnEmpty(SpringFees, 'FeeService');
+warnEmpty(SpringFees, 'FeeService'); // the same key, place and message: logged once
+warnEmpty(WinterDeposits, 'DepositService'); // silenced
+// hide-start
+out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, logger: name, message, error: { ...error, where: undefined } })));
+// hide-end`,
+      },
+      {
+        id: 'dev-errors-suppressions',
+        title: 'A report that leaves out what was silenced',
+        intro:
+          'A check that collects its findings asks for the reason itself; the `@Suppress` on the class covers its methods.',
+        kind: 'run',
+        logs: false,
+        code: `import { Suppress, suppressions } from '@leyyo/core';
+
+@Suppress('velo.reports.column.unused', 'the deposit column is filled from the next release on')
+class DepositReport {
+  deposit(): number {
+    return 0;
+  }
 }
-out('suppressions.reasonOf', {
-  WinterDeposits: suppressions.reasonOf('leyyo.core.override.empty', { cls: WinterDeposits }),
-  'WinterDeposits.deposit (the class covers it)': suppressions.reasonOf('leyyo.core.override.empty', { cls: WinterDeposits, member: 'deposit' }),
-  SpringFees: suppressions.reasonOf('leyyo.core.override.empty', { cls: SpringFees }) ?? 'undefined',
-});`,
+class FeeReport {}
+
+const silenced = suppressions.reasonOf('velo.reports.column.unused', { cls: DepositReport, member: 'deposit' });
+out('DepositReport.deposit', silenced);
+
+const reported = suppressions.reasonOf('velo.reports.column.unused', { cls: FeeReport });
+out('FeeReport', reported);`,
       },
     ],
     nest: 'A deprecation or a misconfiguration is a `Logger.warn` line, every time; silencing it means raising the level of its logger for everything else too.',
@@ -158,8 +177,9 @@ out('suppressions.reasonOf', {
     examples: [
       {
         id: 'dev-errors-todo',
-        title: 'A missing permission, on a laptop and on a server',
-        intro: 'A temporary folder stands for the project; `report` is what the packages call.',
+        title: 'A missing permission, on a laptop',
+        intro:
+          'What a package does with the problem; the laptop is set up with `IS_LOCAL=true`, and the work goes on. The head of the `.TODO.md` it wrote is below (the time left out).',
         kind: 'run',
         logs: false,
         code: `import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -167,23 +187,48 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { config, DeveloperError, developerTodos, envSource } from '@leyyo/core';
 
+// hide-start
+const project = mkdtempSync(join(tmpdir(), 'velo-shop-'));
+const home = process.cwd();
+process.chdir(project);
+config.load({ sources: [envSource({ env: { IS_LOCAL: 'true' } })] });
+// hide-end
 const problem = new DeveloperError('velo.shop.permission-missing', 'No permission rental:refund is defined', {
   permission: 'rental:refund',
   hint: 'A route asks for a permission that no role grants.',
   fix: 'Add rental:refund to a role of the IAM, or ask for another permission.',
 });
 
-const project = mkdtempSync(join(tmpdir(), 'velo-shop-'));
-const home = process.cwd();
-process.chdir(project);
-config.load({ sources: [envSource({ env: { IS_LOCAL: 'true' } })] });
-out('on a laptop', { written: developerTodos.report(problem) });
+out('on', developerTodos.isOn);
+if (!developerTodos.report(problem)) {
+  throw problem;
+}
+// hide-start
 out('.TODO.md', readFileSync(join(project, '.TODO.md'), 'utf8').split('\\n').filter((l) => l.trim() !== '' && !l.includes(' at ')).slice(0, 6).map((l) => l.replace(/\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z/, '<time>')));
-
-config.load({ sources: [envSource({ env: { IS_LOCAL: 'false', DEPLOY_ENV: 'production' } })] });
-out('on a server', { written: developerTodos.report(problem), thenTheCaller: 'throws it' });
 process.chdir(home);
-rmSync(project, { recursive: true });`,
+rmSync(project, { recursive: true });
+// hide-end`,
+      },
+      {
+        id: 'dev-errors-todo-server',
+        title: 'The same problem on a server',
+        intro: 'Nothing is written; `report` answers `false`, so the caller throws.',
+        kind: 'run',
+        logs: false,
+        code: `import { config, DeveloperError, developerTodos, envSource } from '@leyyo/core';
+
+config.load({ sources: [envSource({ env: { IS_LOCAL: 'false', DEPLOY_ENV: 'production' } })] }); // hide
+const problem = new DeveloperError('velo.shop.permission-missing', 'No permission rental:refund is defined', {
+  permission: 'rental:refund',
+});
+
+try {
+  if (!developerTodos.report(problem)) {
+    throw problem;
+  }
+} catch (e) {
+  out('thrown', (e as DeveloperError).code);
+}`,
       },
     ],
     nest: 'Nothing like it: a problem for the developer is a log line among the others.',
@@ -198,11 +243,13 @@ rmSync(project, { recursive: true });`,
       {
         id: 'dev-errors-own',
         title: 'A catalog package that guides its users',
-        intro: 'An error for a wrong unit name, and a warning for a unit nobody loads.',
+        intro:
+          'An error for a wrong unit name, and a warning (the log line below) for a unit nobody loads.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, developerWarnings, logger, setupError } from '@leyyo/core';
 
+const lines = logger.$testCapture(); // hide
 const UNITS = ['bikes', 'parts', 'accessories'];
 const unitOf = (name: string) => {
   if (!UNITS.includes(name)) {
@@ -215,21 +262,25 @@ const unitOf = (name: string) => {
   return name;
 };
 
-class AccessoryShelf {}
-const lines = logger.$testCapture();
 try {
   unitOf('accesories');
 } catch (e) {
   const error = e as DeveloperError;
-  out('an error', { name: error.name, code: error.code, message: error.message, fix: error.params['fix'] });
+  out('code', error.code);
+  out('message', error.message);
+  out('fix', error.params['fix']);
 }
+
+class AccessoryShelf {}
 developerWarnings.warn(
   'velo.catalog.unit.unused',
   'AccessoryShelf asks for no unit of the catalog',
   { hint: 'A shelf without a unit shows nothing.', fix: 'Give it a unit, or remove it.' },
   { cls: AccessoryShelf },
 );
-out('a warning', lines.map((l) => ({ level: l.level, message: l.error?.message, group: l.error?.group })));`,
+// hide-start
+out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, logger: name, message, error: { ...error, where: undefined } })));
+// hide-end`,
       },
     ],
     nest: 'An `Error` or a `ConfigurationError` of your own, with whatever message and fields you choose.',
@@ -245,37 +296,43 @@ out('a warning', lines.map((l) => ({ level: l.level, message: l.error?.message, 
       {
         id: 'dev-errors-late',
         title: 'The same mistake, before and after the start',
-        intro: 'A decorator that belongs in a `@Job` class, used outside one.',
+        intro:
+          'A decorator that belongs in a `@Job` class, used outside one, by a module loaded on demand. `registry.check()` is what the start runs, and what a load of a unit runs later.',
         kind: 'run',
         logs: false,
-        code: `import { Container, defineNamespace, Lifecycle, registry, Registry } from '@leyyo/core';
+        code: `import { Container, defineNamespace, DeveloperError, Lifecycle, registry, Registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 const jobDef = registry.define({ fqn: FQN.of('Job'), targets: ['class'] });
 const nightlyDef = registry.define({ fqn: FQN.of('Nightly'), targets: ['method'], requiresClass: [jobDef] });
 const Nightly = nightlyDef.factory(() => nightlyDef.decorate());
-// A class that uses @Nightly without @Job, as a lazy module might.
+
 const loadReport = () => {
   class Report {
     @Nightly() run() {}
   }
   registry.link(Report);
-  registry.check(); // what the start runs, and what a load of a unit runs later
-};
-const whatFails = () => {
-  try {
-    loadReport();
-    return 'nothing';
-  } catch (e) {
-    return { error: (e as Error).name, code: (e as { code: string }).code };
-  }
+  registry.check();
 };
 
-out('during the setup: the start stops', whatFails());
-const lifecycle = new Lifecycle({ container: new Container({ classes: [] }), registry: new Registry() });
-await lifecycle.start(); // the setup is over
-out('after the start: only that load fails', whatFails());
+try {
+  loadReport();
+} catch (e) {
+  const error = e as DeveloperError;
+  out('before the start', error.name);
+  out('code', error.code);
+}
+
+const lifecycle = new Lifecycle({ container: new Container({ classes: [] }), registry: new Registry() }); // hide
+await lifecycle.start();
+try {
+  loadReport();
+} catch (e) {
+  const error = e as DeveloperError;
+  out('after the start', error.name);
+  out('same code', error.code);
+}
 await lifecycle.stop();`,
       },
     ],

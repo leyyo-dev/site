@@ -2,68 +2,72 @@
   "outputs": {
     "rules-presets": [
       {
-        "label": "read",
+        "label": "bike",
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9\n}"
       },
       {
-        "label": "refused: ShopDto",
+        "label": "shop",
         "code": "[\n  \"$.name: Must be at least 3 characters\",\n  \"$.manager: Must be at least 2 characters\"\n]"
       },
       {
-        "label": "refused: ReviewDto",
+        "label": "review",
         "code": "[\n  \"$.author: Must be at most 40 characters\"\n]"
       }
     ],
     "rules-crud": [
       {
-        "label": "GET /bikes",
+        "label": "bikes",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
       {
-        "label": "GET /shops/s-1",
+        "label": "shop",
         "code": "{\n  \"id\": \"s-1\",\n  \"city\": \"izmir\"\n}"
       },
       {
-        "label": "a bike without a model",
+        "label": "without a model",
         "code": "422"
       }
     ],
     "rules-child-controller": [
       {
-        "label": "GET /rentals/r-1042/comments",
+        "label": "rental",
         "code": "{\n  \"on\": \"rental r-1042\",\n  \"comments\": [\n    \"Returned with a flat tyre\"\n  ]\n}"
       },
       {
-        "label": "GET /bikes/b-17/comments",
+        "label": "bike",
         "code": "{\n  \"on\": \"bike b-17\",\n  \"comments\": [\n    \"Brakes checked\",\n    \"New chain\"\n  ]\n}"
       },
       {
-        "label": "GET /shops/s-1/comments",
+        "label": "shop",
         "code": "{\n  \"on\": \"shop s-1\",\n  \"comments\": []\n}"
       },
       {
-        "label": "a comment too short, on any parent",
+        "label": "too short",
         "code": "422"
       }
     ],
     "rules-stacking": [
       {
-        "label": "GET /fleet",
+        "label": "fleet",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"inService\": true\n  }\n]"
       },
       {
-        "label": "GET /fleet/b-17/notes",
+        "label": "notes",
         "code": "[\n  \"Brakes checked\"\n]"
       },
       {
-        "label": "what FleetController is built on",
+        "label": "rules",
         "code": "[\n  \"velo.shop.List\",\n  \"velo.shop.Notes\"\n]"
       }
     ],
     "rules-package": [
       {
-        "label": "uses",
-        "code": "{\n  \"invoices, 10 MB of PDF\": \"accepted\",\n  \"contracts, 500 MB\": \"velo.rules.attachments.invalid-size\",\n  \"a rule that ignores its Base\": \"leyyo.core.rule.invalid-build\"\n}"
+        "label": "code",
+        "code": "\"velo.rules.attachments.invalid-size\""
+      },
+      {
+        "label": "fix",
+        "code": "\"Give maxSizeMb between 1 and 50, e.g. Attachments({ entity, maxSizeMb: 10, types }).\""
       }
     ]
   }

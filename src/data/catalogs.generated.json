@@ -4278,6 +4278,19 @@
       ]
     },
     {
+      "name": "SmsReportSignatureError",
+      "fqn": "leyyo.sms.SmsReportSignatureError",
+      "package": "@leyyo/sms",
+      "parent": "UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Delivery report for {{connection}} could not be verified ({{reason}})",
+      "params": [
+        "connection",
+        "reason"
+      ]
+    },
+    {
       "name": "SmsTimeoutError",
       "fqn": "leyyo.sms.SmsTimeoutError",
       "package": "@leyyo/sms",
@@ -4769,6 +4782,103 @@
       "message": "The WebSocket server {{server}} takes no connections",
       "params": [
         "server"
+      ]
+    },
+    {
+      "name": "InvalidLiveMessageError",
+      "fqn": "leyyo.websocket.live.InvalidLiveMessageError",
+      "package": "@leyyo/websocket-live",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The live message has no valid {{field}}",
+      "params": [
+        "field"
+      ]
+    },
+    {
+      "name": "LiveBodyNotAllowedError",
+      "fqn": "leyyo.websocket.live.LiveBodyNotAllowedError",
+      "package": "@leyyo/websocket-live",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "A {{method}} call carries no body",
+      "params": [
+        "method"
+      ]
+    },
+    {
+      "name": "LiveHeaderNotAllowedError",
+      "fqn": "leyyo.websocket.live.LiveHeaderNotAllowedError",
+      "package": "@leyyo/websocket-live",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "A call through the socket may not set the header {{header}}",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "name": "LiveHeadersTooLargeError",
+      "fqn": "leyyo.websocket.live.LiveHeadersTooLargeError",
+      "package": "@leyyo/websocket-live",
+      "parent": "RequestHeaderFieldsTooLargeError",
+      "status": 431,
+      "isInherited": true,
+      "message": "A call through the socket sets {{headers}} headers of {{bytes}} bytes; at most {{maxHeaders}} of {{maxBytes}} bytes",
+      "params": [
+        "headers",
+        "bytes",
+        "maxHeaders",
+        "maxBytes"
+      ]
+    },
+    {
+      "name": "LiveMediaTypeUnsupportedError",
+      "fqn": "leyyo.websocket.live.LiveMediaTypeUnsupportedError",
+      "package": "@leyyo/websocket-live",
+      "parent": "UnsupportedMediaTypeError",
+      "status": 415,
+      "isInherited": true,
+      "message": "A call through the socket carries JSON, not {{mediaType}}",
+      "params": [
+        "mediaType"
+      ]
+    },
+    {
+      "name": "LiveStreamNotAcceptableError",
+      "fqn": "leyyo.websocket.live.LiveStreamNotAcceptableError",
+      "package": "@leyyo/websocket-live",
+      "parent": "NotAcceptableError",
+      "status": 406,
+      "isInherited": true,
+      "message": "A call through the socket cannot answer with a stream",
+      "params": []
+    },
+    {
+      "name": "LiveSubscriptionForbiddenError",
+      "fqn": "leyyo.websocket.live.LiveSubscriptionForbiddenError",
+      "package": "@leyyo/websocket-live",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "The caller may not get the events of {{topic}}",
+      "params": [
+        "topic"
+      ]
+    },
+    {
+      "name": "LiveTopicNotFoundError",
+      "fqn": "leyyo.websocket.live.LiveTopicNotFoundError",
+      "package": "@leyyo/websocket-live",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "No live topic {{topic}}",
+      "params": [
+        "topic"
       ]
     },
     {
@@ -13697,6 +13807,13 @@
           "isSecret": false
         },
         {
+          "name": "shouldVerifyOffline",
+          "env": "PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "baseUrl",
           "env": "PAYMENT_PAYPAL_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -14860,6 +14977,106 @@
           "name": "heartbeatSeconds",
           "env": "QUEUE_PGBOSS_HEARTBEAT_SECONDS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "QueueQstashConfig",
+      "fqn": "leyyo.queue.qstash.QueueQstashConfig",
+      "package": "@leyyo/queue-qstash",
+      "isNamed": true,
+      "prefix": "QUEUE_QSTASH",
+      "fields": [
+        {
+          "name": "token",
+          "env": "QUEUE_QSTASH_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "currentSigningKey",
+          "env": "QUEUE_QSTASH_CURRENT_SIGNING_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "nextSigningKey",
+          "env": "QUEUE_QSTASH_NEXT_SIGNING_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "deliveryUrl",
+          "env": "QUEUE_QSTASH_DELIVERY_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "QUEUE_QSTASH_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "retries",
+          "env": "QUEUE_QSTASH_RETRIES",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "retryDelayMs",
+          "env": "QUEUE_QSTASH_RETRY_DELAY_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isBackoff",
+          "env": "QUEUE_QSTASH_IS_BACKOFF",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "jobTimeoutMs",
+          "env": "QUEUE_QSTASH_JOB_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "jobGraceMs",
+          "env": "QUEUE_QSTASH_JOB_GRACE_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "QUEUE_QSTASH_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "maxQueues",
+          "env": "QUEUE_QSTASH_MAX_QUEUES",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isBaggageTrusted",
+          "env": "QUEUE_QSTASH_IS_BAGGAGE_TRUSTED",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -16956,6 +17173,13 @@
           "isSecret": false
         },
         {
+          "name": "reportSecret",
+          "env": "SMS_INFOBIP_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
           "name": "from",
           "env": "SMS_INFOBIP_FROM",
           "type": "leyyo.core.PlainText | undefined",
@@ -17337,6 +17561,13 @@
           "isSecret": false
         },
         {
+          "name": "reportSecret",
+          "env": "SMS_SINCH_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
           "name": "from",
           "env": "SMS_SINCH_FROM",
           "type": "leyyo.core.PlainText | undefined",
@@ -17411,6 +17642,13 @@
         {
           "name": "baseUrl",
           "env": "SMS_TELNYX_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "publicKey",
+          "env": "SMS_TELNYX_PUBLIC_KEY",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
@@ -17716,6 +17954,13 @@
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_VONAGE_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
         },
         {
           "name": "from",
@@ -19673,10 +19918,90 @@
           "isSecret": false
         },
         {
+          "name": "authCloseCode",
+          "env": "WS_AUTH_CLOSE_CODE",
+          "type": "leyyo.core.Integer",
+          "initial": "1008",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "shouldCloseUnsecuredHandlers",
           "env": "WS_SHOULD_CLOSE_UNSECURED_HANDLERS",
           "type": "boolean",
           "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LiveConfig",
+      "fqn": "leyyo.websocket.live.LiveConfig",
+      "package": "@leyyo/websocket-live",
+      "prefix": "WS_LIVE",
+      "fields": [
+        {
+          "name": "callHeaders",
+          "env": "WS_LIVE_CALL_HEADERS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[\n    'accept',\n    'accept-language',\n    'if-match',\n    'if-none-match',\n    'if-modified-since',\n    'if-unmodified-since',\n    'idempotency-key',\n    'prefer',\n  ]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "callDeniedHeaders",
+          "env": "WS_LIVE_CALL_DENIED_HEADERS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "callMaxHeaders",
+          "env": "WS_LIVE_CALL_MAX_HEADERS",
+          "type": "leyyo.core.Integer",
+          "initial": "20",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "callMaxHeaderBytes",
+          "env": "WS_LIVE_CALL_MAX_HEADER_BYTES",
+          "type": "leyyo.core.Integer",
+          "initial": "8192",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "inheritedCookies",
+          "env": "WS_LIVE_INHERITED_COOKIES",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "expiryGraceMs",
+          "env": "WS_LIVE_EXPIRY_GRACE_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "5000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "bufferSize",
+          "env": "WS_LIVE_BUFFER_SIZE",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "bufferMs",
+          "env": "WS_LIVE_BUFFER_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "120_000",
           "isOptional": false,
           "isSecret": false
         }
@@ -22047,6 +22372,20 @@
       ]
     },
     {
+      "name": "SmsReportStatus",
+      "fqn": "leyyo.sms.SmsReportStatus",
+      "package": "@leyyo/sms",
+      "values": [
+        "queued",
+        "sent",
+        "delivered",
+        "failed",
+        "expired",
+        "rejected",
+        "unknown"
+      ]
+    },
+    {
       "name": "SmsSenderKind",
       "fqn": "leyyo.sms.SmsSenderKind",
       "package": "@leyyo/sms",
@@ -22267,8 +22606,27 @@
         "stripe",
         "github",
         "slack",
-        "shopify"
+        "shopify",
+        "qstash"
       ]
+    },
+    {
+      "name": "LiveHttpMethod",
+      "fqn": "leyyo.websocket.LiveHttpMethod",
+      "package": "@leyyo/websocket-live",
+      "values": []
+    },
+    {
+      "name": "LiveMessageType",
+      "fqn": "leyyo.websocket.LiveMessageType",
+      "package": "@leyyo/websocket-live",
+      "values": []
+    },
+    {
+      "name": "LiveRecordEvent",
+      "fqn": "leyyo.websocket.LiveRecordEvent",
+      "package": "@leyyo/websocket-live",
+      "values": []
     }
   ],
   "areas": [
@@ -33435,7 +33793,7 @@
       "package": "@leyyo/payment-paypal",
       "repo": "payment-mono",
       "source": "workspaces/paypal/src/config/paypal.config.ts",
-      "line": 32,
+      "line": 38,
       "prefix": "PAYMENT_PAYPAL"
     },
     {
@@ -33896,6 +34254,16 @@
       "line": 48,
       "parent": "SqlPostgresConfig",
       "prefix": "QUEUE_PGBOSS"
+    },
+    {
+      "fqn": "leyyo.queue.qstash.QueueQstashConfig",
+      "kind": "config",
+      "name": "QueueQstashConfig",
+      "package": "@leyyo/queue-qstash",
+      "repo": "queue-mono",
+      "source": "workspaces/qstash/src/config/qstash.config.ts",
+      "line": 35,
+      "prefix": "QUEUE_QSTASH"
     },
     {
       "fqn": "leyyo.queue.QueueAuthenticationError",
@@ -37569,6 +37937,18 @@
       "prefix": "SMS_CLICKSEND"
     },
     {
+      "fqn": "leyyo.sms.http.SmsReports",
+      "kind": "interceptor",
+      "name": "SmsReports",
+      "package": "@leyyo/sms-http",
+      "repo": "sms-mono",
+      "source": "workspaces/http/src/sms-reports.ts",
+      "line": 30,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
       "fqn": "leyyo.sms.huawei.SmsHuaweiConfig",
       "kind": "config",
       "name": "SmsHuaweiConfig",
@@ -37595,7 +37975,7 @@
       "package": "@leyyo/sms-infobip",
       "repo": "sms-mono",
       "source": "workspaces/infobip/src/config/infobip.config.ts",
-      "line": 30,
+      "line": 35,
       "prefix": "SMS_INFOBIP"
     },
     {
@@ -37657,7 +38037,7 @@
       "package": "@leyyo/sms-sinch",
       "repo": "sms-mono",
       "source": "workspaces/sinch/src/config/sinch.config.ts",
-      "line": 71,
+      "line": 76,
       "prefix": "SMS_SINCH"
     },
     {
@@ -37682,7 +38062,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 8,
       "values": [
         "gsm-7",
         "ucs-2"
@@ -37774,13 +38154,48 @@
       ]
     },
     {
+      "fqn": "leyyo.sms.SmsReportSignatureError",
+      "kind": "error",
+      "name": "SmsReportSignatureError",
+      "package": "@leyyo/sms",
+      "repo": "sms-mono",
+      "source": "workspaces/base/src/sms-report-signature.error.ts",
+      "line": 8,
+      "status": 401,
+      "isInherited": true,
+      "parent": "UnauthorizedError",
+      "message": "Delivery report for {{connection}} could not be verified ({{reason}})",
+      "params": [
+        "connection",
+        "reason"
+      ]
+    },
+    {
+      "fqn": "leyyo.sms.SmsReportStatus",
+      "kind": "literal",
+      "name": "SmsReportStatus",
+      "package": "@leyyo/sms",
+      "repo": "sms-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "queued",
+        "sent",
+        "delivered",
+        "failed",
+        "expired",
+        "rejected",
+        "unknown"
+      ]
+    },
+    {
       "fqn": "leyyo.sms.SmsSenderKind",
       "kind": "literal",
       "name": "SmsSenderKind",
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 9,
       "values": [
         "alphanumeric",
         "phone",
@@ -37828,7 +38243,7 @@
       "package": "@leyyo/sms-telnyx",
       "repo": "sms-mono",
       "source": "workspaces/telnyx/src/config/telnyx.config.ts",
-      "line": 40,
+      "line": 45,
       "prefix": "SMS_TELNYX"
     },
     {
@@ -37868,7 +38283,7 @@
       "package": "@leyyo/sms-vonage",
       "repo": "sms-mono",
       "source": "workspaces/vonage/src/config/vonage.config.ts",
-      "line": 39,
+      "line": 44,
       "prefix": "SMS_VONAGE"
     },
     {
@@ -39176,7 +39591,8 @@
         "stripe",
         "github",
         "slack",
-        "shopify"
+        "shopify",
+        "qstash"
       ]
     },
     {
@@ -39335,6 +39751,172 @@
       "params": []
     },
     {
+      "fqn": "leyyo.websocket.live.InvalidLiveMessageError",
+      "kind": "error",
+      "name": "InvalidLiveMessageError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/invalid-live-message.error.ts",
+      "line": 8,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The live message has no valid {{field}}",
+      "params": [
+        "field"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveBodyNotAllowedError",
+      "kind": "error",
+      "name": "LiveBodyNotAllowedError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-body-not-allowed.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "A {{method}} call carries no body",
+      "params": [
+        "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveConfig",
+      "kind": "config",
+      "name": "LiveConfig",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/config/live.config.ts",
+      "line": 8,
+      "prefix": "WS_LIVE"
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveHeaderNotAllowedError",
+      "kind": "error",
+      "name": "LiveHeaderNotAllowedError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-header-not-allowed.error.ts",
+      "line": 8,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "A call through the socket may not set the header {{header}}",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveHeadersTooLargeError",
+      "kind": "error",
+      "name": "LiveHeadersTooLargeError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-headers-too-large.error.ts",
+      "line": 8,
+      "status": 431,
+      "isInherited": true,
+      "parent": "RequestHeaderFieldsTooLargeError",
+      "message": "A call through the socket sets {{headers}} headers of {{bytes}} bytes; at most {{maxHeaders}} of {{maxBytes}} bytes",
+      "params": [
+        "headers",
+        "bytes",
+        "maxHeaders",
+        "maxBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveMediaTypeUnsupportedError",
+      "kind": "error",
+      "name": "LiveMediaTypeUnsupportedError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-media-type-unsupported.error.ts",
+      "line": 8,
+      "status": 415,
+      "isInherited": true,
+      "parent": "UnsupportedMediaTypeError",
+      "message": "A call through the socket carries JSON, not {{mediaType}}",
+      "params": [
+        "mediaType"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveStreamNotAcceptableError",
+      "kind": "error",
+      "name": "LiveStreamNotAcceptableError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-stream-not-acceptable.error.ts",
+      "line": 8,
+      "status": 406,
+      "isInherited": true,
+      "parent": "NotAcceptableError",
+      "message": "A call through the socket cannot answer with a stream",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveSubscriptionForbiddenError",
+      "kind": "error",
+      "name": "LiveSubscriptionForbiddenError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-subscription-forbidden.error.ts",
+      "line": 8,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "The caller may not get the events of {{topic}}",
+      "params": [
+        "topic"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.live.LiveTopicNotFoundError",
+      "kind": "error",
+      "name": "LiveTopicNotFoundError",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/errors/live-topic-not-found.error.ts",
+      "line": 5,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "No live topic {{topic}}",
+      "params": [
+        "topic"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.LiveHttpMethod",
+      "kind": "literal",
+      "name": "LiveHttpMethod",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/literals.ts",
+      "line": 11
+    },
+    {
+      "fqn": "leyyo.websocket.LiveMessageType",
+      "kind": "literal",
+      "name": "LiveMessageType",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/literals.ts",
+      "line": 10
+    },
+    {
+      "fqn": "leyyo.websocket.LiveRecordEvent",
+      "kind": "literal",
+      "name": "LiveRecordEvent",
+      "package": "@leyyo/websocket-live",
+      "repo": "websocket-mono",
+      "source": "workspaces/live/src/literals.ts",
+      "line": 12
+    },
+    {
       "fqn": "leyyo.websocket.MessageNotFoundError",
       "kind": "error",
       "name": "MessageNotFoundError",
@@ -39357,7 +39939,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 196,
+      "line": 201,
       "targets": [
         "method"
       ]
@@ -39369,7 +39951,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 192,
+      "line": 197,
       "targets": [
         "method"
       ]
@@ -39381,7 +39963,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 200,
+      "line": 205,
       "targets": [
         "method"
       ]
@@ -39393,7 +39975,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 171,
+      "line": 176,
       "targets": [
         "method"
       ]
@@ -39458,7 +40040,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/config/ws.config.ts",
-      "line": 18,
+      "line": 46,
       "prefix": "WS"
     },
     {
@@ -39468,7 +40050,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 163,
+      "line": 168,
       "targets": [
         "class"
       ]

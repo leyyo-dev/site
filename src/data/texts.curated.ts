@@ -12,20 +12,29 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-const FS = `import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+/** The imports of the stand-ins, hidden on the page. */
+const FS = `// hide-start
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';`;
+import { pathToFileURL } from 'node:url';
+import { packageGuard } from '@leyyo/core';
+// hide-end`;
 
-/** Writes the text files of a package and registers it, as its guard file does. */
-const PACKAGE = `function packageWith(name: string, files: Record<string, unknown>): string {
+/**
+ * Writes the text files of a package and registers it, as its guard file does; hidden on the page,
+ * where each intro says that `packageWith` stands for an installed package with these files.
+ */
+const PACKAGE = `// hide-start
+function packageWith(name: string, files: Record<string, unknown>): string {
   const dir = mkdtempSync(join(tmpdir(), 'velo-'));
   mkdirSync(join(dir, 'assets', 'i18n'), { recursive: true });
   for (const [language, roots] of Object.entries(files)) writeFileSync(join(dir, 'assets', 'i18n', \`\${language}.json\`), JSON.stringify(roots));
   packageGuard.register(name, pathToFileURL(join(dir, 'guard.js')).href); // src/guard.ts: packageGuard.register(name, import.meta.url)
   texts.load();
   return dir;
-}`;
+}
+// hide-end`;
 
 export const TEXTS_SECTIONS: readonly PiiSink[] = [
   {
@@ -39,11 +48,11 @@ export const TEXTS_SECTIONS: readonly PiiSink[] = [
       {
         id: 'texts-files',
         title: 'English and Turkish texts of a literal',
-        intro: 'The Turkish file holds only what is translated; `tr-TR` finds the `tr` texts.',
+        intro:
+          'The Turkish file holds only what is translated; `tr-TR` finds the `tr` texts, and German has no file. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageGuard } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 ${PACKAGE}
@@ -55,7 +64,7 @@ packageWith('@velo/rentals-texts', {
 out('en', texts.find('velo.rentals.BikeKind', 'cargo', { language: 'en' }));
 out('tr-TR', texts.find('velo.rentals.BikeKind', 'cargo', { language: 'tr-TR' }));
 out('tr, not translated yet', texts.find('velo.rentals.BikeKind', 'e-bike', { language: 'tr' }));
-out('de, no file', texts.find('velo.rentals.BikeKind', 'city', { language: 'de' }));`,
+out('de', texts.find('velo.rentals.BikeKind', 'city', { language: 'de' }));`,
       },
     ],
     nest: "`nestjs-i18n` with JSON files per language and keys chosen by hand (`t('bikes.cargo')`); nothing ties a key to the class or value it belongs to.",
@@ -71,11 +80,11 @@ out('de, no file', texts.find('velo.rentals.BikeKind', 'city', { language: 'de' 
       {
         id: 'texts-stereotypes',
         title: 'A literal with a hint, an entity and an error',
-        intro: 'Each root is an FQN; params are filled, a nested key is dotted.',
+        intro:
+          'Each root is an FQN; params are filled, a nested key is dotted, and a hint nobody wrote does not fall back to the label. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageGuard } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 ${PACKAGE}
@@ -87,11 +96,16 @@ packageWith('@velo/fleet-texts', {
     'velo.fleet.error': { BikeLockedError: 'Bike {{bikeId}} is locked by {{lockedBy}}' },
   },
 });
-out('a value of a literal', texts.find('velo.fleet.BikeState', 'parked', { language: 'en' }));
-out('its hint', texts.find('velo.fleet.BikeState', 'parked#hint', { language: 'en' }));
-out('a hint nobody wrote', texts.find('velo.fleet.BikeState', 'repair#hint', { language: 'en' }) ?? '(none: no fallback to the label)');
-out('a field and the meta of an entity', [texts.find('velo.fleet.Bike', 'station', { language: 'en' }), texts.find('velo.fleet.Bike', 'meta.plural', { language: 'en' })]);
-out('an error with its params', texts.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } }));`,
+const en = { language: 'en' };
+out('parked', texts.find('velo.fleet.BikeState', 'parked', en));
+out('parked hint', texts.find('velo.fleet.BikeState', 'parked#hint', en));
+out('repair hint', texts.find('velo.fleet.BikeState', 'repair#hint', en));
+out('station', texts.find('velo.fleet.Bike', 'station', en));
+out('plural', texts.find('velo.fleet.Bike', 'meta.plural', en));
+out(
+  'error',
+  texts.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } }),
+);`,
       },
     ],
     nest: 'Keys are strings chosen per call site; an error carries its message in code, translated (if at all) by a filter written for it.',
@@ -107,11 +121,11 @@ out('an error with its params', texts.find('velo.fleet.error', 'BikeLockedError'
         id: 'texts-errors',
         title: 'One error, two callers',
         intro:
-          'The application has a Turkish text for the error; the English one is the message of `@ErrorDef`.',
+          'The application has a Turkish text for the error; the English one is the message of `@ErrorDef`. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { callLanguage, ConflictError, defineNamespace, ErrorDef, errorTexts, packageGuard, runInScope } from '@leyyo/core';
+import { callLanguage, ConflictError, defineNamespace, ErrorDef, errorTexts, runInScope } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 const FQN = defineNamespace('velo.locks');
@@ -123,14 +137,15 @@ packageWith('@velo/locks-texts', { tr: { 'velo.locks.error': { BikeHeldError: '{
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is in another rental' })
 class BikeHeldError extends ConflictError {}
 
-const answers: Record<string, string> = {};
-for (const language of ['tr-TR', 'en-GB']) {
-  await runInScope('test', async () => {
-    callLanguage.set(language); // the caller packages set it from Accept-Language
-    answers[language] = errorTexts.localize(new BikeHeldError({ bikeId: 'b-17' }));
-  });
-}
-out('answers', answers);`,
+const error = new BikeHeldError({ bikeId: 'b-17' });
+await runInScope('test', async () => {
+  callLanguage.set('tr-TR'); // the caller packages set it from Accept-Language
+  out('tr-TR', errorTexts.localize(error));
+});
+await runInScope('test', async () => {
+  callLanguage.set('en-GB');
+  out('en-GB', errorTexts.localize(error));
+});`,
       },
     ],
     nest: 'An exception filter per project that looks up `nestjs-i18n` keys for the exceptions it knows.',
@@ -146,32 +161,36 @@ out('answers', answers);`,
       {
         id: 'texts-layers',
         title: 'One text, four layers',
-        intro: 'The package, the application, a text server, then a change while running.',
+        intro:
+          'The package, the application, a text server, then a change while running; each layer overrides only the texts it has. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files. A temporary folder (`app`) stands for the application’s `dist/assets`.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageAssets, packageGuard } from '@leyyo/core';
+import { packageAssets } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
 packageWith('@velo/stations-texts', { en: { 'velo.stations.State': { full: 'Full', closed: 'Closed', open: 'Open' } } });
-const read = () => ['full', 'closed', 'open'].map((k) => texts.find('velo.stations.State', k, { language: 'en' }));
-out('the package', read());
+const stateText = (key: string) => texts.find('velo.stations.State', key, { language: 'en' });
+out('package', stateText('full'));
 
+// hide-start
 const app = mkdtempSync(join(tmpdir(), 'velo-app-'));
 mkdirSync(join(app, 'i18n'));
 writeFileSync(join(app, 'i18n', 'en.json'), JSON.stringify({ 'velo.stations.State': { full: 'No free dock' } }));
-packageAssets.useAppDir(app); // the application's dist/assets
+// hide-end
+packageAssets.useAppDir(app); // the application's dist/assets: i18n/en.json has "full"
 texts.load();
-out('the application over it', read());
+out('application', stateText('full'));
 
 texts.useRemote({ name: 'text-server', load: async () => ({ en: { 'velo.stations.State': { closed: 'Closed for the night' } } }) });
 await texts.loadRemote();
-out('a text server over both', read());
+out('text server', stateText('closed'));
 
 texts.ota.apply('en', { 'velo.stations.State': { open: 'Open, docks free' } }, { actor: 'ops' });
-out('a change while running', read());`,
+out('while running', stateText('open'));
+out('untouched', stateText('full'));`,
       },
     ],
     nest: 'Translations are files of the application; a change needs a deploy, or a custom loader written for it.',
@@ -187,11 +206,11 @@ out('a change while running', read());`,
         id: 'texts-entries',
         title: 'A select box of bike kinds, half translated',
         intro:
-          'Without a chain the Turkish list lacks the value nobody translated; with one ending in English it is complete.',
+          'Without a chain the Turkish list lacks the value nobody translated; with one ending in English it is complete. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { callLanguage, packageGuard, runInScope } from '@leyyo/core';
+import { callLanguage, runInScope } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 ${PACKAGE}
@@ -200,13 +219,13 @@ packageWith('@velo/catalog-texts', {
   en: { 'velo.catalog.Frame': { small: 'Small', medium: 'Medium', large: 'Large' } },
   tr: { 'velo.catalog.Frame': { small: 'Küçük', medium: 'Orta' } },
 });
-out('languages with files', texts.languages);
+out('languages', texts.languages);
 await runInScope('test', async () => {
   callLanguage.set('tr');
-  out('entries in Turkish', texts.entries('velo.catalog.Frame'));
+  out('Turkish', texts.entries('velo.catalog.Frame'));
   texts.useFallback((language) => [language, 'en']);
-  out('with a chain ending in English', texts.entries('velo.catalog.Frame'));
-  texts.useFallback(undefined);
+  out('Turkish, then English', texts.entries('velo.catalog.Frame'));
+  texts.useFallback(undefined); // hide
 });`,
       },
     ],
@@ -223,26 +242,32 @@ await runInScope('test', async () => {
       {
         id: 'texts-checks',
         title: 'A text file that is not texts',
-        intro: 'A number where a text belongs is refused when the files are read.',
+        intro:
+          'A package whose `en.json` has a number where a text belongs; it is refused when the files are read, at the start of the application, which stops there (the folder of the package is shown as `<package>`). Once the file is fixed, the load passes.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageGuard } from '@leyyo/core';
+import { DeveloperError } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
+// hide-start
 const dir = mkdtempSync(join(tmpdir(), 'velo-'));
 const file = join(dir, 'assets', 'i18n', 'en.json');
 mkdirSync(join(dir, 'assets', 'i18n'), { recursive: true });
 writeFileSync(file, JSON.stringify({ 'velo.sizes.Size': { small: 'Small', large: 7 } }));
 packageGuard.register('@velo/sizes-texts', pathToFileURL(join(dir, 'guard.js')).href);
+// hide-end
 try {
-  texts.load(); // at the start of the application: it stops there
+  texts.load();
 } catch (e) {
-  out('refused', { error: (e as Error).name, message: (e as Error).message.replace(dir, '<package>') });
+  const error = e as DeveloperError;
+  out('name', error.name);
+  out('message', error.message.replace(dir, '<package>')); // hide
 }
+// hide-start
 writeFileSync(file, JSON.stringify({ 'velo.sizes.Size': { small: 'Small', large: 'Large' } }));
 texts.load();
-out('after the fix', texts.find('velo.sizes.Size', 'large', { language: 'en' }));`,
+// hide-end`,
       },
     ],
     nest: 'A missing key shows as the key itself in production.',
@@ -258,11 +283,10 @@ out('after the fix', texts.find('velo.sizes.Size', 'large', { language: 'en' }))
         id: 'texts-fallback',
         title: 'A legal wording over Brazilian over Portuguese',
         intro:
-          'Without a chain the legal wording falls back to its base language `pt`, past `pt-BR`; the chain finds each text where it is.',
+          'Without a chain the legal wording falls back to its base language `pt`, past `pt-BR`; the chain finds each text where it is. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageGuard } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
 
 ${PACKAGE}
@@ -273,11 +297,12 @@ packageWith('@velo/terms-texts', {
   'pt-BR': { 'velo.terms.Rental': { deposit: 'Caução' } },
   'pt-BR-x-legal': { 'velo.terms.Rental': { damage: 'Avaria' } },
 });
-const words = (language: string) => ['deposit', 'fee', 'damage'].map((k) => texts.find('velo.terms.Rental', k, { language }));
-out('without a chain', words('pt-BR-x-legal'));
+const termsIn = (language: string) => ['deposit', 'fee', 'damage'].map((key) => texts.find('velo.terms.Rental', key, { language }));
+out('without a chain', termsIn('pt-BR-x-legal'));
+
 texts.useFallback((language) => (language === 'pt-BR-x-legal' ? ['pt-BR-x-legal', 'pt-BR', 'pt', 'en'] : [language, 'en']));
-out('with the chain', words('pt-BR-x-legal'));
-texts.useFallback(undefined);`,
+out('with the chain', termsIn('pt-BR-x-legal'));
+texts.useFallback(undefined); // hide`,
       },
     ],
     nest: '`nestjs-i18n` falls back to one configured language.',

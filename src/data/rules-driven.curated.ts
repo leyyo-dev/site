@@ -48,13 +48,19 @@ class ReviewDto {
   @PersonName(40) author!: string;
 }
 
-out('read', parseInput<BikeDto>({ model: '  Trail Blazer  ', hourlyEur: '9' }, BikeDto));
-for (const [dto, body] of [[ShopDto, { name: 'Iz', manager: 'A' }], [ReviewDto, { headline: 'Great', author: 'x'.repeat(41) }]] as const) {
-  try {
-    parseInput(body, dto);
-  } catch (e) {
-    out(\`refused: \${dto.name}\`, (e as ValidationError).items.map((i) => \`\${String(i.params['path'])}: \${i.message}\`));
-  }
+const bike = parseInput<BikeDto>({ model: '  Trail Blazer  ', hourlyEur: '9' }, BikeDto);
+out('bike', bike);
+
+try {
+  parseInput({ name: 'Iz', manager: 'A' }, ShopDto);
+} catch (e) {
+  out('shop', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+}
+
+try {
+  parseInput({ headline: 'Great', author: 'x'.repeat(41) }, ReviewDto);
+} catch (e) {
+  out('review', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
 }`,
       },
     ],
@@ -127,9 +133,14 @@ class ShopController extends Crud({ entity: 'shop', dto: ShopDto }) {}
 const app = await testKit.app({ classes: [BikeController, ShopController, HttpServerHost] });
 await app.inject({ method: 'POST', path: '/bikes', body: { id: 'b-17', model: 'Trail Blazer', secret: 'dropped' } });
 await app.inject({ method: 'POST', path: '/shops', body: { id: 's-1', city: 'izmir' } });
-out('GET /bikes', (await app.inject({ method: 'GET', path: '/bikes' })).body);
-out('GET /shops/s-1', (await app.inject({ method: 'GET', path: '/shops/s-1' })).body);
-out('a bike without a model', (await app.inject({ method: 'POST', path: '/bikes', body: { id: 'b-18' } })).status);
+const bikes = await app.inject({ method: 'GET', path: '/bikes' });
+out('bikes', bikes.body);
+
+const shop = await app.inject({ method: 'GET', path: '/shops/s-1' });
+out('shop', shop.body);
+
+const noModel = await app.inject({ method: 'POST', path: '/bikes', body: { id: 'b-18' } });
+out('without a model', noModel.status);
 await app.stop();`,
       },
     ],
@@ -207,10 +218,17 @@ const post = (path: string, text: string) => app.inject({ method: 'POST', path, 
 await post('/rentals/r-1042/comments', 'Returned with a flat tyre');
 await post('/bikes/b-17/comments', 'Brakes checked');
 await post('/bikes/b-17/comments', 'New chain');
-out('GET /rentals/r-1042/comments', (await app.inject({ method: 'GET', path: '/rentals/r-1042/comments' })).body);
-out('GET /bikes/b-17/comments', (await app.inject({ method: 'GET', path: '/bikes/b-17/comments' })).body);
-out('GET /shops/s-1/comments', (await app.inject({ method: 'GET', path: '/shops/s-1/comments' })).body);
-out('a comment too short, on any parent', (await post('/shops/s-1/comments', 'ok')).status);
+const rental = await app.inject({ method: 'GET', path: '/rentals/r-1042/comments' });
+out('rental', rental.body);
+
+const bike = await app.inject({ method: 'GET', path: '/bikes/b-17/comments' });
+out('bike', bike.body);
+
+const shop = await app.inject({ method: 'GET', path: '/shops/s-1/comments' });
+out('shop', shop.body);
+
+const tooShort = await post('/shops/s-1/comments', 'ok');
+out('too short', tooShort.status);
 await app.stop();`,
       },
     ],
@@ -278,9 +296,13 @@ class FleetController extends rules(List({ items: () => bikes, item: FleetBikeVi
 }
 
 const app = await testKit.app({ classes: [FleetController, HttpServerHost] });
-out('GET /fleet', (await app.inject({ method: 'GET', path: '/fleet' })).body);
-out('GET /fleet/b-17/notes', (await app.inject({ method: 'GET', path: '/fleet/b-17/notes' })).body);
-out('what FleetController is built on', rulesOf(FleetController).map((r) => r.fqn));
+const fleet = await app.inject({ method: 'GET', path: '/fleet' });
+out('fleet', fleet.body);
+
+const notesOfB17 = await app.inject({ method: 'GET', path: '/fleet/b-17/notes' });
+out('notes', notesOfB17.body);
+
+out('rules', rulesOf(FleetController).map((rule) => rule.fqn));
 await app.stop();`,
       },
     ],
@@ -296,7 +318,8 @@ await app.stop();`,
       {
         id: 'rules-package',
         title: 'Attachments, with limits checked when the rule is used',
-        intro: 'A rule of the company package; two uses, one of them wrong.',
+        intro:
+          'A rule of the company package; two uses, one of them wrong. A rule whose class does not extend its `Base` fails the same way, with `leyyo.core.rule.invalid-build`.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, defineRule, DeveloperError } from '@leyyo/core';
@@ -325,21 +348,16 @@ const Attachments = defineRule(FQN.of('Attachments'), (o: AttachmentOptions, Bas
   }
   return AttachmentsApi;
 });
-const Broken = defineRule(FQN.of('Broken'), () => class NotOnBase {});
 
-const codeOf = (use: () => unknown) => {
-  try {
-    use();
-    return 'accepted';
-  } catch (e) {
-    return (e as DeveloperError).code;
-  }
-};
-out('uses', {
-  'invoices, 10 MB of PDF': codeOf(() => Attachments({ entity: 'invoice', maxSizeMb: 10, types: ['application/pdf'] })),
-  'contracts, 500 MB': codeOf(() => Attachments({ entity: 'contract', maxSizeMb: 500, types: ['application/pdf'] })),
-  'a rule that ignores its Base': codeOf(() => Broken()),
-});`,
+// An application of the company
+Attachments({ entity: 'invoice', maxSizeMb: 10, types: ['application/pdf'] }); // accepted
+try {
+  Attachments({ entity: 'contract', maxSizeMb: 500, types: ['application/pdf'] });
+} catch (e) {
+  const error = e as DeveloperError;
+  out('code', error.code);
+  out('fix', error.params['fix']);
+}`,
       },
     ],
     nest: 'A shared library of base controllers and decorators, checked by code review; a wrong option is found by a call.',

@@ -4,7 +4,8 @@
  * fails, the order of hooks of one stage, the shutdown on `SIGTERM` and tasks run with the
  * application's connections and nothing serving (`leyyo run`); an extension of the lifecycle. Each example's code is shown as it
  * is written here and run as it is by `npm run examples:generate lifecycle`
- * (`commands/examples.cjs`); its outputs go into `lifecycle.generated.json`.
+ * (`commands/examples.cjs`); its outputs go into `lifecycle.generated.json`. The page draws them
+ * `natural` (`src/components/natural.ts`): each `out('label', expr);` is shown as `console.log(expr);`.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -23,20 +24,21 @@ export const LIFECYCLE_SECTIONS: readonly PiiSink[] = [
       {
         id: 'lifecycle-hooks',
         title: 'A database, a repository on it and a consumer',
-        intro: 'Each hook writes down what it did; nothing else orders them.',
+        intro:
+          'Each hook writes into `journal` what it did; the classes are listed in no particular order, and nothing else orders them.',
         kind: 'run',
         logs: false,
         code: `import { Container, Inject, Injectable, Lifecycle, OnBootstrap, OnDrain, OnReady, OnShutdown, Registry } from '@leyyo/core';
 
-const steps: string[] = [];
+const journal: string[] = [];
 
 @Injectable()
 class Database {
   @OnBootstrap() connect() {
-    steps.push('Database: connected');
+    journal.push('Database: connected');
   }
   @OnShutdown() close() {
-    steps.push('Database: closed');
+    journal.push('Database: closed');
   }
 }
 
@@ -44,10 +46,10 @@ class Database {
 class RentalRepo {
   @Inject(Database) accessor db!: Database;
   @OnBootstrap() warm() {
-    steps.push('RentalRepo: cache warmed');
+    journal.push('RentalRepo: cache warmed');
   }
   @OnShutdown() flush() {
-    steps.push('RentalRepo: cache flushed');
+    journal.push('RentalRepo: cache flushed');
   }
 }
 
@@ -55,10 +57,10 @@ class RentalRepo {
 class ReturnConsumer {
   @Inject(RentalRepo) accessor rentals!: RentalRepo;
   @OnReady() subscribe() {
-    steps.push('ReturnConsumer: listening');
+    journal.push('ReturnConsumer: listening');
   }
   @OnDrain() pause() {
-    steps.push('ReturnConsumer: takes nothing new');
+    journal.push('ReturnConsumer: takes nothing new');
   }
 }
 
@@ -67,9 +69,10 @@ const lifecycle = new Lifecycle({
   registry: new Registry(),
 });
 await lifecycle.start();
-steps.push('--- running ---');
+out('journal', journal);
+
 await lifecycle.stop();
-out('what happened', steps);`,
+out('journal', journal);`,
       },
     ],
     nest: '`onModuleInit`, `onApplicationBootstrap`, `beforeApplicationShutdown`, `onModuleDestroy`, in the order of the modules; a provider’s order inside a module follows its constructor parameters, and the shutdown hooks need `enableShutdownHooks()`.',
@@ -79,25 +82,25 @@ out('what happened', steps);`,
     level: 'expert',
     label: 'A hook that fails or hangs',
     summary:
-      'Every hook has a time limit (10 seconds by default, `timeoutMs` per hook), and the whole stop has one (`LIFECYCLE_STOP_TIMEOUT_MS`). A bootstrap hook that fails or hangs fails the start, and what had opened is closed again, so a half-started service never serves. At the stop, a hook that fails is logged and the others still run: one broken close never keeps the rest open.',
+      'Every hook has a time limit (10 seconds by default, `timeoutMs` per hook), and the whole stop has one (`LIFECYCLE_STOP_TIMEOUT_MS`). A bootstrap hook that fails or hangs fails the start (a hook past its limit is a `LifecycleTimeoutError`), and what had opened is closed again, so a half-started service never serves. At the stop, a hook that fails is logged and the others still run: one broken close never keeps the rest open.',
     examples: [
       {
         id: 'lifecycle-failures',
-        title: 'A search index that never answers, a cache that fails to close',
-        intro: 'Two applications: one that can not start, one that stops with a failing hook.',
+        title: 'A search index that never answers',
+        intro: 'The database had opened; it is closed again before the start fails.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Injectable, Lifecycle, logger, OnBootstrap, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { BaseError, Container, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
 
-const steps: string[] = [];
+const journal: string[] = [];
 
 @Injectable()
 class Database {
   @OnBootstrap() connect() {
-    steps.push('Database: connected');
+    journal.push('database connected');
   }
   @OnShutdown() close() {
-    steps.push('Database: closed');
+    journal.push('database closed');
   }
 }
 
@@ -108,34 +111,58 @@ class SearchIndex {
   }
 }
 
-const first = new Lifecycle({
+const lifecycle = new Lifecycle({
   container: new Container({ classes: [Database, SearchIndex] }),
   registry: new Registry(),
 });
-const failed = await first.start().then(
-  () => 'started',
-  (e: unknown) => (e as { name: string }).name,
-);
-out('a start that hangs', { result: failed, steps: [...steps] });
 
-steps.length = 0;
+try {
+  await lifecycle.start();
+} catch (e) {
+  out('error', (e as BaseError).name);
+}
+out('journal', journal);`,
+      },
+      {
+        id: 'lifecycle-failures-stop',
+        title: 'A cache that fails to close',
+        intro: 'The failure is logged; the database still closes.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, Injectable, Lifecycle, logger, OnBootstrap, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
+
+const journal: string[] = [];
+
+@Injectable()
+class Database {
+  @OnBootstrap() connect() {
+    journal.push('database connected');
+  }
+  @OnShutdown() close() {
+    journal.push('database closed');
+  }
+}
+
 @Injectable()
 class PriceCache {
   @OnShutdown() close() {
     throw new ServiceUnavailableError('The cache did not answer');
   }
 }
-const second = new Lifecycle({
+
+const lifecycle = new Lifecycle({
   container: new Container({ classes: [Database, PriceCache] }),
   registry: new Registry(),
 });
-await second.start();
-const lines = logger.$testCapture();
-await second.stop();
-out('a stop with a failing hook', {
-  steps,
-  logged: lines.filter((l) => l.level === 'error').map((l) => ({ message: l.message, error: l.error?.name })),
-});`,
+await lifecycle.start();
+const lines = logger.$testCapture(); // hide
+
+await lifecycle.stop();
+out('journal', journal);
+// hide-start
+const failed = lines.find((l) => l.level === 'error');
+out('log (error)', { message: failed?.message, error: failed?.error?.name });
+// hide-end`,
       },
     ],
     nest: 'No time limit of a hook: a hook that never resolves keeps the start or the stop waiting; a hook that throws at the stop ends the shutdown there.',
@@ -146,53 +173,51 @@ out('a stop with a failing hook', {
     level: 'expert',
     label: 'The stage at any moment, and a start that fails',
     summary:
-      '`lifecycle.state` tells the stage at any moment, and every hook sees its own: `bootstrap`, `ready`, `draining`, `shutdown`. The start ends in `running`. A start that fails in any stage before `running` closes what it had opened, and only that: a class whose bootstrap hook never ran is not closed; the lifecycle ends in `failed`; a failed or stopped lifecycle never starts again, a new process does.',
+      '`lifecycle.state` tells the stage at any moment, and every hook sees its own: `bootstrap`, `ready`, `draining`, `shutdown`. The start ends in `running`. Before the start it is `define`; after the stop, `shutdown`. A start that fails in any stage before `running` closes what it had opened, and only that: a class whose bootstrap hook never ran is not closed; the start throws the `LifecycleHookError` of the hook and the lifecycle ends in `failed`; a failed or stopped lifecycle never starts again, a new process does.',
     examples: [
       {
         id: 'stages-run',
-        title: 'A start and a stop, and a start that fails',
-        intro:
-          'In the second application the payment provider does not answer at bootstrap, after the cache opened and before the search index could.',
+        title: 'A start and a stop',
+        intro: 'What a health endpoint or a test reads.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Inject, Injectable, Lifecycle, OnBootstrap, OnDrain, OnReady, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
-
-const seen: string[] = [];
-let lifecycle: Lifecycle;
+        code: `import { Container, Injectable, Lifecycle, OnReady, Registry } from '@leyyo/core';
 
 @Injectable()
 class Shop {
-  @OnBootstrap() open() {
-    seen.push(\`@OnBootstrap sees \${lifecycle.state}\`);
-  }
-  @OnReady() serve() {
-    seen.push(\`@OnReady sees \${lifecycle.state}\`);
-  }
-  @OnDrain() finish() {
-    seen.push(\`@OnDrain sees \${lifecycle.state}\`);
-  }
-  @OnShutdown() close() {
-    seen.push(\`@OnShutdown sees \${lifecycle.state}\`);
-  }
+  @OnReady() serve() {}
 }
 
-lifecycle = new Lifecycle({ container: new Container({ classes: [Shop] }), registry: new Registry() });
-seen.push(\`before the start: \${lifecycle.state}\`);
+const lifecycle = new Lifecycle({ container: new Container({ classes: [Shop] }), registry: new Registry() });
+out('state', lifecycle.state);
+
 await lifecycle.start();
-seen.push(\`after the start: \${lifecycle.state}\`);
+out('state', lifecycle.state);
+
 await lifecycle.stop();
-seen.push(\`after the stop: \${lifecycle.state}\`);
-out('one application', seen);
+out('state', lifecycle.state);`,
+      },
+      {
+        id: 'stages-run-failed',
+        title: 'A start that fails in bootstrap',
+        intro:
+          'The payment provider does not answer, after the cache opened and before the search index could; only the cache is closed again.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, Container, Inject, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
+
+const journal: string[] = [];
 
 @Injectable()
 class Cache {
   @OnBootstrap() open() {
-    seen.push('Cache: opened');
+    journal.push('cache opened');
   }
   @OnShutdown() close() {
-    seen.push('Cache: closed again');
+    journal.push('cache closed');
   }
 }
+
 @Injectable()
 class Payments {
   @Inject(Cache) accessor cache!: Cache;
@@ -200,23 +225,27 @@ class Payments {
     throw new ServiceUnavailableError('The payment provider did not answer');
   }
 }
+
 @Injectable()
 class Search {
   @Inject(Payments) accessor payments!: Payments;
   @OnBootstrap() open() {
-    seen.push('Search: opened');
+    journal.push('search opened');
   }
   @OnShutdown() close() {
-    seen.push('Search: closed again');
+    journal.push('search closed');
   }
 }
-seen.length = 0;
-const second = new Lifecycle({ container: new Container({ classes: [Cache, Payments, Search] }), registry: new Registry() });
-const failed = await second.start().then(
-  () => 'started',
-  (e: unknown) => (e as { name: string }).name,
-);
-out('a start that fails in bootstrap', { error: failed, state: second.state, steps: seen });`,
+
+const lifecycle = new Lifecycle({ container: new Container({ classes: [Cache, Payments, Search] }), registry: new Registry() });
+
+try {
+  await lifecycle.start();
+} catch (e) {
+  out('error', (e as BaseError).name);
+}
+out('state', lifecycle.state);
+out('journal', journal);`,
       },
     ],
     nest: '`app.init()` and `app.close()`; there is no state to read, and a failed start leaves what it had opened to the process exit.',
@@ -236,18 +265,18 @@ out('a start that fails in bootstrap', { error: failed, state: second.state, ste
         logs: false,
         code: `import { Container, Injectable, Lifecycle, OnReady, Registry } from '@leyyo/core';
 
-const steps: string[] = [];
+const journal: string[] = [];
 
 @Injectable()
 class HttpServer {
   @OnReady() listen() {
-    steps.push('HttpServer: listening');
+    journal.push('HttpServer: listening');
   }
 }
 @Injectable()
 class AdminRoutes {
   @OnReady({ before: [HttpServer] }) add() {
-    steps.push('AdminRoutes: routes added');
+    journal.push('AdminRoutes: routes added');
   }
 }
 
@@ -256,8 +285,8 @@ const lifecycle = new Lifecycle({
   registry: new Registry(),
 });
 await lifecycle.start();
-await lifecycle.stop();
-out('the ready stage', steps);`,
+await lifecycle.stop(); // hide
+out('journal', journal);`,
       },
     ],
     nest: 'The order of the modules decides; inside one, the order the providers were listed in.',
@@ -268,33 +297,33 @@ out('the ready stage', steps);`,
     level: 'expert',
     label: 'Tasks: the connections, and nothing serving',
     summary:
-      'Some work needs the application’s config and connections but is not the application serving: creating indexes, replaying dead letters, a one-off migration. A package or the application defines it as a task; `leyyo run <task> [args]` starts the application for it: the bootstrap hooks open the connections, no server listens and no consumer takes messages, the task runs, and everything closes again. Packages bring their own (`entity.schema`); `leyyo run` alone lists them.',
+      'Some work needs the application’s config and connections but is not the application serving: creating indexes, replaying dead letters, a one-off migration. A package or the application defines it as a task; `leyyo run <task> [args]` starts the application for it: the bootstrap hooks open the connections, no server listens and no consumer takes messages, the task runs, and everything closes again. Packages bring their own (`entity.schema`, `core.schema`); `leyyo run` alone lists them with their descriptions (`tasks.list()`).',
     examples: [
       {
         id: 'lifecycle-tasks',
         title: 'Rebuilding the search index of one city',
         intro:
-          '`$testRequest` is what a test calls; `leyyo run velo.shop.reindex izmir` gives the same request through `LEYYO_TASK`, and its process exits when the task ends.',
+          'Started as `leyyo run velo.shop.reindex izmir`, which asks for the task through `LEYYO_TASK` (a test asks with `tasks.$testRequest`); the process exits when the task ends. The API never listens.',
         kind: 'run',
         logs: false,
         code: `import { Container, Injectable, Lifecycle, OnBootstrap, OnReady, OnShutdown, Registry, tasks } from '@leyyo/core';
 
-const steps: string[] = [];
+const journal: string[] = [];
 
 @Injectable()
 class SearchIndex {
   @OnBootstrap() connect() {
-    steps.push('SearchIndex: connected');
+    journal.push('SearchIndex: connected');
   }
   @OnShutdown() close() {
-    steps.push('SearchIndex: closed');
+    journal.push('SearchIndex: closed');
   }
 }
 
 @Injectable()
 class RentalApi {
   @OnReady() listen() {
-    steps.push('RentalApi: listening'); // never in a task run
+    journal.push('RentalApi: listening'); // never in a task run
   }
 }
 
@@ -302,19 +331,20 @@ tasks.define({
   name: 'velo.shop.reindex',
   description: 'Rebuilds the search index of the bikes of a city.',
   async run(args) {
-    steps.push(\`task: reindexed the bikes of \${args[0] ?? 'every city'}\`);
+    journal.push(\`task: reindexed the bikes of \${args[0] ?? 'every city'}\`);
   },
 });
 
-tasks.$testRequest('velo.shop.reindex', ['izmir']);
+tasks.$testRequest('velo.shop.reindex', ['izmir']); // hide
 const lifecycle = new Lifecycle({
   container: new Container({ classes: [SearchIndex, RentalApi] }),
   registry: new Registry(),
 });
 await lifecycle.start();
-tasks.$testReset();
-out('the run', steps);
-out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.description })));`,
+tasks.$testReset(); // hide
+out('journal', journal);
+
+out('tasks', tasks.list().map((t) => t.name));`,
       },
     ],
     nest: '`NestFactory.createApplicationContext(AppModule)` in a script of your own: every module starts, the hooks of the consumers too unless you leave them out by hand.',
@@ -325,7 +355,7 @@ out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.d
     level: 'expert',
     label: 'Shutting down on SIGTERM, in Kubernetes',
     summary:
-      'With `@leyyo/app-infra`, a `SIGTERM` (Kubernetes replacing a pod) or `SIGINT` (the two of `SHUTDOWN_SIGNALS`, on which `InfraHost` listens once the service is ready) starts the shutdown: the readiness probe fails at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own.',
+      'With `@leyyo/app-infra`, a `SIGTERM` (Kubernetes replacing a pod) or `SIGINT` (the two of `SHUTDOWN_SIGNALS`, on which `InfraHost` listens once the service is ready) starts the shutdown: the readiness probe fails at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. `shutdown.isRunning` is `true` from then on. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own.',
     examples: [
       {
         id: 'lifecycle-shutdown',
@@ -338,21 +368,19 @@ out('leyyo run lists', tasks.list().map((t) => ({ name: t.name, description: t.d
 import { shutdown } from '@leyyo/app-infra';
 
 config.load({ sources: [envSource({ env: { INFRA_DRAIN_DELAY_MS: '50' } })] }); // a short delay for the page; the force exit stays 10 s
-const lines = logger.$testCapture();
+const lines = logger.$testCapture(); // hide
 
 shutdown.need('velo.shop.ExportJob', 40_000); // what the job says it needs to finish
-out(
-  'warned at start',
-  lines.filter((l) => l.level === 'warn').map((l) => ({ message: l.message, owner: l.fields?.['owner'], fix: l.error?.params?.['fix'] ?? l.fields?.['fix'] })),
-);
+// hide-start
+const warning = lines.find((l) => l.level === 'warn');
+out('log (warn)', { message: warning?.message, owner: warning?.fields?.['owner'], fix: warning?.error?.params?.['fix'] ?? warning?.fields?.['fix'] });
+// hide-end
 
-const steps: string[] = [];
-const started = Date.now();
-const code = await shutdown.run('SIGTERM', async () => {
-  steps.push(\`the lifecycle stops after the drain delay: \${Date.now() - started >= 50 ? 'yes' : 'no'}\`);
+const exitCode = await shutdown.run('SIGTERM', async () => {
+  // readiness failed and the drain delay passed: the lifecycle stops here
   return [];
 });
-out('the shutdown', { isRunning: shutdown.isRunning, steps, exitCode: code });`,
+out('exitCode', exitCode);`,
       },
       {
         id: 'lifecycle-kubernetes',
@@ -391,7 +419,7 @@ spec:
         logs: false,
         code: `import { Container, Injectable, Lifecycle, lifecycleExtensions, OnShutdown, Registry } from '@leyyo/core';
 
-const steps: string[] = [];
+const journal: string[] = [];
 const marked = new Set<new () => object>();
 const Nightly = () => (value: new () => object, _context: ClassDecoratorContext) => {
   marked.add(value);
@@ -400,12 +428,12 @@ const Nightly = () => (value: new () => object, _context: ClassDecoratorContext)
 lifecycleExtensions.add({
   name: 'velo.shop.NightlyJobs',
   async bootstrap() {
-    steps.push('extension: bootstrap, before the instances');
+    journal.push('extension: bootstrap, before the instances');
   },
   attach(container) {
     const jobs = [...marked].filter((cls) => container.has(cls)).map((cls) => cls.name);
-    steps.push(\`extension: scheduled \${jobs.join(', ')}\`);
-    return () => steps.push('extension: unscheduled');
+    journal.push(\`extension: scheduled \${jobs.join(', ')}\`);
+    return () => journal.push('extension: unscheduled');
   },
 });
 
@@ -413,7 +441,7 @@ lifecycleExtensions.add({
 @Injectable()
 class StockReport {
   @OnShutdown() close() {
-    steps.push('StockReport: closed');
+    journal.push('StockReport: closed');
   }
 }
 @Injectable()
@@ -421,9 +449,10 @@ class RentalApi {}
 
 const lifecycle = new Lifecycle({ container: new Container({ classes: [StockReport, RentalApi] }), registry: new Registry() });
 await lifecycle.start();
-steps.push('--- running ---');
+out('journal', journal);
+
 await lifecycle.stop();
-out('what happened', steps);`,
+out('journal', journal);`,
       },
     ],
     nest: '`DiscoveryService` of `@nestjs/core` finds the providers with a metadata key in `onModuleInit` of a module of your own; removing what it set up is `onModuleDestroy`.',
@@ -433,53 +462,77 @@ out('what happened', steps);`,
     level: 'guru',
     label: 'The process: who it is, its environment, and the end of its setup',
     summary:
-      'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo). `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset. With neither, `deployEnv` of `CommonConfig` is `development`, which only a developer machine may leave so: in a Kubernetes pod (`KUBERNETES_SERVICE_HOST`, which Kubernetes sets in every pod) the start fails with the developer error `leyyo.core.environment.unset`, since a pod running as `development` without saying so would make the entity schema at start and loosen the development checks. Every deployment sets `DEPLOY_ENV` (in its env or its ConfigMap). The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key). A test that starts a second application in one process sets it back with `$testResetSetup()`.',
+      'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo). `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset, `undefined` with neither. With neither, `deployEnv` of `CommonConfig` is `development`, which only a developer machine may leave so: in a Kubernetes pod (`KUBERNETES_SERVICE_HOST`, which Kubernetes sets in every pod) the start fails with the developer error `leyyo.core.environment.unset`, since a pod running as `development` without saying so would make the entity schema at start and loosen the development checks. With `DEPLOY_ENV` set the pod starts; every deployment sets it (in its env or its ConfigMap). The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key). A test that starts a second application in one process sets it back with `$testResetSetup()`.',
     examples: [
       {
         id: 'lifecycle-process',
-        title: 'The project of a package, the environment, the setup before and after',
+        title: 'The project group of a service',
         intro:
           'A package.json in a folder of its own, as an application outside a monorepo has it.',
         kind: 'run',
         logs: false,
-        code: `import { $testResetSetup, deployEnvironment, type DeveloperError, isSetupDone, readProject, setupError } from '@leyyo/core';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+        code: `import { readProject } from '@leyyo/core';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'velo-'));
 writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: '@velo/rental-service', leyyo: { project: 'rental' } }));
-out('the project group', readProject(dir));
 
-out('the environment', {
-  'DEPLOY_ENV=staging, NODE_ENV=production': deployEnvironment({ DEPLOY_ENV: 'staging', NODE_ENV: 'production' }),
-  'DEPLOY_ENV= (blank), NODE_ENV=production': deployEnvironment({ DEPLOY_ENV: ' ', NODE_ENV: 'production' }),
-  'neither': deployEnvironment({}) ?? null,
-});
+out('project', readProject(dir));`,
+      },
+      {
+        id: 'lifecycle-process-env',
+        title: 'The environment of a deploy',
+        intro: 'A blank `DEPLOY_ENV` does not hide `NODE_ENV`.',
+        kind: 'run',
+        logs: false,
+        code: `import { deployEnvironment } from '@leyyo/core';
 
-const startInPod = async (env: Record<string, string>) => {
-  try {
-    const pod = await testKit.app({ classes: [], config: { KUBERNETES_SERVICE_HOST: '10.0.0.1', ...env } });
-    await pod.stop();
-    return 'started';
-  } catch (e) {
-    return (e as DeveloperError).code;
-  }
-};
-out('a start in a pod', { neither: await startInPod({}), 'DEPLOY_ENV=production': await startInPod({ DEPLOY_ENV: 'production' }) });
+out('environment', deployEnvironment({ DEPLOY_ENV: 'staging', NODE_ENV: 'production' }));
+out('environment', deployEnvironment({ DEPLOY_ENV: ' ', NODE_ENV: 'production' }));`,
+      },
+      {
+        id: 'lifecycle-process-pod',
+        title: 'A pod deployed without DEPLOY_ENV',
+        intro: '`KUBERNETES_SERVICE_HOST` is what Kubernetes sets in the pod.',
+        kind: 'run',
+        logs: false,
+        code: `import { type DeveloperError } from '@leyyo/core';
+import { testKit } from '@leyyo/test';
+
+try {
+  const pod = await testKit.app({ classes: [], config: { KUBERNETES_SERVICE_HOST: '10.0.0.1' } });
+  await pod.stop(); // hide
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}`,
+      },
+      {
+        id: 'lifecycle-process-setup',
+        title: 'A setup rule broken before and after the start',
+        intro:
+          'What a package throws when a rule of its setup is broken: before `running` it stops the start, after it only the work that loaded the code.',
+        kind: 'run',
+        logs: false,
+        code: `import { $testResetSetup, isSetupDone, setupError } from '@leyyo/core';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
 
 @Controller({ path: '/desk' })
 class DeskController {}
 
-$testResetSetup();
-const before = { isSetupDone: isSetupDone(), error: setupError('velo.shop.bad-unit', 'A unit is broken').name };
+$testResetSetup(); // hide
+out('isSetupDone', isSetupDone());
+out('error', setupError('velo.shop.bad-unit', 'A unit is broken').name);
+
 const app = await testKit.app({ classes: [DeskController, HttpServerHost] });
-const after = { isSetupDone: isSetupDone(), error: setupError('velo.shop.bad-unit', 'A unit is broken').name };
+out('isSetupDone', isSetupDone());
+out('error', setupError('velo.shop.bad-unit', 'A unit is broken').name);
+// hide-start
 await app.stop();
 $testResetSetup();
-out('the setup', { before, after });`,
+// hide-end`,
       },
     ],
     nest: 'Nest reads no package.json and has no notion of a project group or of the end of the setup; `NODE_ENV` is read by your own config module.',

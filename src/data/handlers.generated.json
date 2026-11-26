@@ -2,103 +2,149 @@
   "outputs": {
     "handlers-route": [
       {
-        "label": "a good body",
-        "code": "{\n  \"status\": 201,\n  \"body\": {\n    \"id\": \"r-1042\",\n    \"totalEur\": 27\n  }\n}"
+        "label": "status",
+        "code": "201"
       },
       {
-        "label": "a bad body",
-        "code": "{\n  \"status\": 422,\n  \"paths\": [\n    \"$.hours\",\n    \"$.bikeId\"\n  ]\n}"
+        "label": "body",
+        "code": "{\n  \"id\": \"r-1042\",\n  \"totalEur\": 27\n}"
+      }
+    ],
+    "handlers-route-invalid": [
+      {
+        "label": "status",
+        "code": "422"
+      },
+      {
+        "label": "problems",
+        "code": "[\n  \"Expected leyyo.core.Integer at $.hours, got string\",\n  \"Must be at least 3 characters\"\n]"
       }
     ],
     "handlers-middleware": [
       {
-        "label": "three calls",
-        "code": "{\n  \"izmir, 3 hours\": {\n    \"status\": 204,\n    \"steps\": [\n      \"enricher: shop\",\n      \"check: open\",\n      \"check of the input: hours\",\n      \"interceptor: before\",\n      \"handler: izmir\",\n      \"interceptor: after\"\n    ]\n  },\n  \"berlin, 3 hours\": {\n    \"status\": 403,\n    \"message\": \"The shop is closed\",\n    \"steps\": [\n      \"enricher: shop\",\n      \"check: open\"\n    ]\n  },\n  \"izmir, 12 hours\": {\n    \"status\": 403,\n    \"message\": \"Rentals of this shop are at most 8 hours\",\n    \"steps\": [\n      \"enricher: shop\",\n      \"check: open\",\n      \"check of the input: hours\"\n    ]\n  }\n}"
+        "label": "status",
+        "code": "204"
+      },
+      {
+        "label": "trace",
+        "code": "[\n  \"enricher: shop\",\n  \"check: open\",\n  \"check of the input: hours\",\n  \"interceptor: before\",\n  \"handler: izmir\",\n  \"interceptor: after\"\n]"
+      },
+      {
+        "label": "status",
+        "code": "403"
+      },
+      {
+        "label": "message",
+        "code": "\"The shop is closed\""
+      },
+      {
+        "label": "message",
+        "code": "\"Rentals of this shop are at most 8 hours\""
       }
     ],
     "handlers-time": [
       {
-        "label": "/prices/live",
-        "code": "{\n  \"status\": 504,\n  \"body\": \"InternalError\"\n}"
+        "label": "status",
+        "code": "504"
       },
       {
-        "label": "/prices/report",
-        "code": "{\n  \"status\": 204,\n  \"logged\": {\n    \"level\": \"warn\",\n    \"message\": \"handler finished\",\n    \"target\": \"PricesController.report\"\n  }\n}"
+        "label": "error",
+        "code": "\"InternalError\""
+      }
+    ],
+    "handlers-time-duration": [
+      {
+        "label": "logged",
+        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"handler finished\",\n  \"target\": \"PriceReportController.report\"\n}"
       }
     ],
     "handlers-streams": [
       {
-        "label": "NDJSON",
-        "code": "{\n  \"type\": \"application/x-ndjson; charset=utf-8\",\n  \"body\": \"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\"\n}"
+        "label": "contentType",
+        "code": "\"application/x-ndjson; charset=utf-8\""
       },
       {
-        "label": "server-sent events",
-        "code": "{\n  \"type\": \"text/event-stream; charset=utf-8\",\n  \"body\": \"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\"\n}"
+        "label": "body",
+        "code": "\"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\""
+      },
+      {
+        "label": "contentType",
+        "code": "\"text/event-stream; charset=utf-8\""
+      },
+      {
+        "label": "body",
+        "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\""
       }
     ],
     "handlers-transport": [
       {
-        "label": "the plan",
-        "code": "{\n  \"context\": \"sms\",\n  \"keyword\": \"RENT\"\n}"
+        "label": "context",
+        "code": "\"sms\""
       },
       {
-        "label": "a middleware of other contexts",
-        "code": "\"leyyo.core.middleware.wrong-context\""
-      },
-      {
-        "label": "\"RENT b-17\"",
+        "label": "reply",
         "code": "{\n  \"text\": \"Bike b-17 is yours for an hour\"\n}"
-      },
-      {
-        "label": "\"R\"",
-        "code": "{\n  \"error\": \"ValidationError\",\n  \"paths\": [\n    \"$.body\"\n  ]\n}"
       }
     ],
     "handlers-transport-tools": [
       {
         "label": "hosts",
-        "code": "{\n  \"RentalTexts\": \"velo.sms.TextHandler\",\n  \"Helper\": null\n}"
+        "code": "[\n  \"RentalTexts\"\n]"
       },
       {
-        "label": "a middleware definition",
-        "code": "{\n  \"isMiddlewareDef\": true,\n  \"kind\": \"check\",\n  \"stage\": \"request\",\n  \"failure\": \"ForbiddenError\",\n  \"hasCallback\": false\n}"
-      },
+        "label": "decorator",
+        "code": "\"velo.sms.TextHandler\""
+      }
+    ],
+    "handlers-transport-tools-durations": [
       {
-        "label": "merged limits",
+        "label": "limits",
         "code": "{\n  \"expectedMs\": 100,\n  \"warnMs\": 400\n}"
       },
       {
-        "label": "classified",
-        "code": "[\n  \"50 ms: expected\",\n  \"250 ms: info\",\n  \"900 ms: warn\"\n]"
+        "label": "250 ms",
+        "code": "\"info\""
       },
       {
-        "label": "limits out of order",
-        "code": "\"leyyo.core.duration.invalid-limits\""
+        "label": "900 ms",
+        "code": "\"warn\""
+      }
+    ],
+    "handlers-transport-tools-time": [
+      {
+        "label": "grace",
+        "code": "1000"
       },
       {
         "label": "grace",
-        "code": "{\n  \"of 10 s\": 1000,\n  \"of 60 s\": 3000\n}"
+        "code": "3000"
       },
       {
-        "label": "outlasts",
-        "code": "{\n  \"a 5 ms job, 50 ms limit\": false,\n  \"a 50 ms job, 5 ms limit\": true\n}"
+        "label": "isStillRunning",
+        "code": "true"
       }
     ],
     "handlers-author-options": [
       {
-        "label": "streamed input",
-        "code": "{\n  \"ok\": {\n    \"km\": 42\n  },\n  \"aBadItem\": {\n    \"status\": 422,\n    \"name\": \"ValidationError\"\n  },\n  \"notAStream\": {\n    \"status\": 500\n  }\n}"
+        "label": "total",
+        "code": "{\n  \"km\": 42\n}"
       },
       {
-        "label": "tags",
-        "code": "{\n  \"TYPED_BY_SCHEMA_TAG\": \"typed-by-schema\",\n  \"ANSWERS_RESULT_TAG\": \"answers-result\"\n}"
+        "label": "status",
+        "code": "422"
       },
       {
-        "label": "typed by schema",
+        "label": "error",
+        "code": "\"ValidationError\""
+      }
+    ],
+    "handlers-author-options-tags": [
+      {
+        "label": "total",
         "code": "{\n  \"bikeId\": \"b-17\",\n  \"km\": 120\n}"
       },
       {
-        "label": "answered by the middleware",
+        "label": "export",
         "code": "\"file of {\\\"rows\\\":2}\""
       }
     ]

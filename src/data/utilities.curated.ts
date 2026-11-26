@@ -564,8 +564,8 @@ class StoreTimeoutError extends BaseError {}
 class StoreUnavailableError extends ServiceUnavailableError {}
 const classes = { authentication: StoreAuthenticationError, query: StoreQueryError, timeout: StoreTimeoutError, unavailable: StoreUnavailableError };
 
-class ErrorReply extends Error {}
-class TimeoutError extends Error {}
+class ErrorReply extends Error {} // hide
+class TimeoutError extends Error {} // hide
 
 const wrongPassword = new ErrorReply('WRONGPASS invalid username-password pair');
 const wrongType = new ErrorReply('WRONGTYPE Operation against a key');

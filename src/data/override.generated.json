@@ -2,38 +2,38 @@
   "outputs": {
     "override-replace": [
       {
-        "label": "the package’s checkout",
+        "label": "quote",
         "code": "\"32.4 EUR incl. VAT\""
       },
       {
-        "label": "asked for PriceService",
-        "code": "\"MyPriceService\""
-      },
-      {
-        "label": "overridesOf()",
-        "code": "[\n  {\n    \"target\": \"PriceService\",\n    \"overrider\": \"MyPriceService\",\n    \"members\": [\n      \"hourly\",\n      \"currency\"\n    ]\n  }\n]"
+        "label": "overrides",
+        "code": "[\n  \"MyPriceService overrides PriceService: hourly, currency\"\n]"
       }
     ],
     "override-mistakes": [
       {
-        "label": "refused",
-        "code": "{\n  \"writes deposit()\": \"leyyo.core.override.not-overridable\",\n  \"does not extend\": \"leyyo.core.override.not-extending\",\n  \"the first one\": \"defined\",\n  \"a second one\": \"leyyo.core.override.twice\"\n}"
+        "label": "error",
+        "code": "\"NoDeposit.deposit overrides BookingRules.deposit, which is not @Overridable\""
       }
     ],
     "override-start": [
       {
-        "label": "info: overrides",
+        "label": "log (info): overrides",
         "code": "[\n  {\n    \"target\": \"StockService\",\n    \"overrider\": \"MyStockService\",\n    \"members\": []\n  }\n]"
       },
       {
-        "label": "warn: developer warning",
+        "label": "log (warn): developer warning",
         "code": "{\n  \"code\": \"leyyo.core.override.empty\",\n  \"message\": \"MyStockService writes no member of StockService\",\n  \"fix\": \"Write again the @Overridable members of StockService that MyStockService should change, or remove @Overrider(StockService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on MyStockService.\"\n}"
       }
     ],
     "override-fork": [
       {
-        "label": "the stores",
-        "code": "{\n  \"live\": [\n    \"b-18\"\n  ],\n  \"archive\": [\n    \"b-17\"\n  ],\n  \"isBikeStore\": true,\n  \"name\": \"ArchiveStore\"\n}"
+        "label": "live",
+        "code": "[\n  \"b-18\"\n]"
+      },
+      {
+        "label": "archive",
+        "code": "[\n  \"b-17\"\n]"
       }
     ]
   }

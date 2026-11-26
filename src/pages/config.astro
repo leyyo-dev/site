@@ -71,7 +71,7 @@ const COMMON_NOTES: Readonly<Record<string, string>> = {
     example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={CONFIG_SECTIONS} outputs={outputs} page="config">
+  <PartedSections sections={CONFIG_SECTIONS} outputs={outputs} page="config" natural>
     <p>
       A service reads its config once, at the start, from the environment, files and a config
       server, into typed sections that every part of the code reads the same way. Every key is cast

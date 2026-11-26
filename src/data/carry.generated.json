@@ -2,21 +2,19 @@
   "outputs": {
     "carry-id": [
       {
-        "label": "sent by the caller",
+        "label": "correlationId",
         "code": "\"c-7f3a91\""
-      },
+      }
+    ],
+    "carry-id-refused": [
       {
-        "label": "sent nothing",
-        "code": "\"a new UUID\""
-      },
-      {
-        "label": "sent a script",
-        "code": "\"a new UUID\""
+        "label": "given",
+        "code": "undefined"
       }
     ],
     "carry-back": [
       {
-        "label": "the error answer",
+        "label": "answer",
         "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"No rental r-1042\",\n  \"params\": {\n    \"$status\": 404\n  },\n  \"correlation\": \"c-7f3a91\",\n  \"services\": [\n    \"rentals\"\n  ]\n}"
       },
       {
@@ -26,34 +24,34 @@
     ],
     "carry-out": [
       {
-        "label": "the request headers",
+        "label": "headers",
         "code": "{\n  \"accept\": \"application/json\",\n  \"Correlation-Id\": \"c-7f3a91\",\n  \"baggage\": \"velo.shop.CarryContext.tenant=%22izmir%22\"\n}"
       }
     ],
     "carry-messages": [
       {
-        "label": "in the consumer",
-        "code": "{\n  \"id\": \"c-7f3a91\",\n  \"header\": \"c-7f3a91\"\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"Bike returned, billing the ride\",\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"c-7f3a91\"\n  }\n}"
       }
     ],
     "carry-caller": [
       {
-        "label": "the baggage, by field",
-        "code": "{\n  \"language\": \"tr\",\n  \"browser\": \"Firefox\",\n  \"country\": \"TR\",\n  \"appName\": \"velo-app\"\n}"
+        "label": "headers",
+        "code": "{\n  \"baggage\": \"leyyo.caller.Caller.language=%22tr%22,leyyo.caller.Caller.browser=%22Firefox%22,leyyo.caller.Caller.country=%22TR%22,leyyo.caller.Caller.appName=%22velo-app%22\"\n}"
       }
     ],
     "carry-credential": [
       {
-        "label": "read to pass it on",
-        "code": "\"eyJhbGciOiJS…\""
+        "label": "authorization",
+        "code": "\"Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1LWVtbWEifQ.c2ln\""
       },
       {
-        "label": "a snapshot of the context",
+        "label": "snapshot",
         "code": "{\n  \"leyyo.core.AuthScheme\": \"jwt\",\n  \"leyyo.core.AuthToken\": \"***\"\n}"
       },
       {
-        "label": "the outgoing headers",
-        "code": "[]"
+        "label": "headers",
+        "code": "{}"
       }
     ]
   }

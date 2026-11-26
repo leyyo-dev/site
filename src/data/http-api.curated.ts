@@ -67,12 +67,13 @@ class BikesController {
 }
 
 const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
-const short = (body: unknown) => {
-  const list = body as HttpList<BikeView>;
-  return { items: list.items.map((b) => b.id), pagination: list.pagination };
-};
-out('GET ?limit=2&offset=1', short((await app.inject({ method: 'GET', path: '/bikes?limit=2&offset=1' })).body));
-out('GET ?limit=500', short((await app.inject({ method: 'GET', path: '/bikes?limit=500' })).body));
+
+const page = await app.inject({ method: 'GET', path: '/bikes?limit=2&offset=1' });
+out('page', page.body);
+
+const capped = await app.inject({ method: 'GET', path: '/bikes?limit=500' });
+out('pagination', (capped.body as HttpList<BikeView>).pagination);
+
 const filtered = await app.inject({
   method: 'POST',
   path: '/bikes/filter?limit=10',
@@ -82,14 +83,16 @@ const filtered = await app.inject({
     orderBy: [{ name: 'hourlyEur', direction: 'asc' }],
   },
 });
-out('POST /filter: trail, at least 8, cheapest first', short(filtered.body));
+out('trail bikes from 8 EUR, cheapest first', filtered.body);
+
 const refused = await app.inject({
   method: 'POST',
   path: '/bikes/filter',
   body: { where: [{ name: 'frameNo', op: 'eq', values: ['x'] }] },
 });
-out('a field the list does not allow', { status: refused.status, params: (refused.body as { params: unknown }).params });
-await app.stop();`,
+out('status', refused.status);
+out('params', (refused.body as { params: unknown }).params);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Paging, filters and their checks are code of your own per controller; `@Query() limit` arrives as a string unless a pipe casts it.',
@@ -99,17 +102,16 @@ await app.stop();`,
     level: 'expert',
     label: 'Versions, by media type',
     summary:
-      'A route that changes in a way old clients can not take gets a new version beside the old one: the same method and path, another method with `@Version(2)`. The version travels in the media types, never in the path: `Accept: application/json; version=2` for the answer, `Content-Type` for the body. No version is version 1, so clients written before stay as they are. The versions of one method and path share one route of the provider, and `mediaVersion.pick` of `@leyyo/common-http` chooses the method: the body’s version wins when `Content-Type` names one (the route must have it, else 415 `UnsupportedVersionError`, and an `Accept` that names versions must take it, else 406); without one it is the best version of `Accept` the route has (by `q`, then as written; `q=0` refuses a version), else 406 `UnacceptableVersionError`. Both answer like any error of the route, through its filters and in the caller’s language. Only the media types the server writes carry a version of ours (`application/json`, `+json`, NDJSON, `text/event-stream`): the `version` of Prometheus’ `text/plain; version=0.0.4` is that format’s own. The answer names its version in its `Content-Type` (`mediaVersion.of(type, 2)`), except version 1, so old answers stay byte for byte, and says `Vary: Accept`, so a cache keeps one answer per version. Versions may name their path parameters otherwise (`/:id`, `/:bikeId`): they are matched by position.',
+      'A route that changes in a way old clients can not take gets a new version beside the old one: the same method and path, another method with `@Version(2)`. The version travels in the media types, never in the path: `Accept: application/json; version=2` for the answer, `Content-Type` for the body. No version is version 1, so clients written before stay as they are. The versions of one method and path share one route of the provider, and `mediaVersion.pick` of `@leyyo/common-http` chooses the method: the body’s version wins when `Content-Type` names one (the route must have it, else 415 `UnsupportedVersionError`, and an `Accept` that names versions must take it, else 406); without one it is the best version of `Accept` the route has (by `q`, then as written; `q=0` refuses a version), else 406 `UnacceptableVersionError`: a client that asks for version 3 of a route with 1 and 2, or sends a body of version 2 while its `Accept` takes version 1 only. Both answer like any error of the route, through its filters and in the caller’s language. Only the media types the server writes carry a version of ours (`application/json`, `+json`, NDJSON, `text/event-stream`): the `version` of Prometheus’ `text/plain; version=0.0.4` is that format’s own. The answer names its version in its `Content-Type` (`mediaVersion.of(type, 2)`), except version 1 (`mediaVersion.of(type, 1)` gives the type as it is), so old answers stay byte for byte, and says `Vary: Accept`, so a cache keeps one answer per version. Versions may name their path parameters otherwise (`/:id`, `/:bikeId`): they are matched by position.',
     examples: [
       {
         id: 'http-api-versions',
         title: 'A bike, before and after its price became an object',
-        intro:
-          'Three clients ask for the same path; then `mediaVersion` answers the cases a body adds, as the server asks it.',
+        intro: 'Three clients ask for the same path.',
         kind: 'run',
         logs: false,
         code: `import { Field, Output } from '@leyyo/core';
-import { Get, mediaVersion, Version } from '@leyyo/common-http';
+import { Get, Version } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -133,48 +135,53 @@ class BikesController {
   @Get('/b-1')
   @Output(BikeV1)
   one(): BikeV1 {
-    return Object.assign(new BikeV1(), { model: 'Trail Blazer', hourlyEur: 9 });
+    return { model: 'Trail Blazer', hourlyEur: 9 };
   }
+
   @Get('/b-1')
   @Version(2)
   @Output(BikeV2)
   oneV2(): BikeV2 {
-    return Object.assign(new BikeV2(), {
-      model: 'Trail Blazer',
-      hourly: Object.assign(new Price(), { amount: 9, currency: 'EUR' }),
-    });
+    return { model: 'Trail Blazer', hourly: { amount: 9, currency: 'EUR' } };
   }
 }
 
 const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
-const result: Record<string, unknown> = {};
-for (const accept of [undefined, 'application/json; version=2', 'application/json; version=3']) {
-  const answer = await app.inject({ method: 'GET', path: '/bikes/b-1', headers: accept === undefined ? {} : { accept } });
-  result[accept ?? 'no Accept'] = {
-    status: answer.status,
-    vary: answer.headers['Vary'],
-    body: answer.status < 400 ? answer.body : (answer.body as { name: string }).name,
-  };
-}
-out('three clients', result);
 
-// The choice itself, as the server makes it for a route with versions 1 and 2.
-const choose = (accept?: string, contentType?: string) => {
-  try {
-    return mediaVersion.pick({ method: 'PUT', path: '/bikes/:bikeId', versions: [1, 2], accept, contentType });
-  } catch (e) {
-    return (e as Error).constructor.name;
-  }
-};
-out('mediaVersion.pick', {
-  'Accept: version=2;q=0.5, version=1': choose('application/json; version=2;q=0.5, application/json'),
-  'body version 2, Accept names none': choose(undefined, 'application/json; version=2'),
-  'body version 3': choose(undefined, 'application/json; version=3'),
-  'body version 2, Accept version 1 only': choose('application/json; version=1', 'application/json; version=2'),
-  'Prometheus text, version 0.0.4': choose('text/plain; version=0.0.4'),
-});
-out('mediaVersion.of', [mediaVersion.of('application/json; charset=utf-8', 1), mediaVersion.of('application/json; charset=utf-8', 2)]);
-await app.stop();`,
+const old = await app.inject({ method: 'GET', path: '/bikes/b-1' });
+out('an old client', old.body);
+out('Vary', old.headers['Vary']);
+
+const current = await app.inject({ method: 'GET', path: '/bikes/b-1', headers: { accept: 'application/json; version=2' } });
+out('a client of version 2', current.body);
+
+const future = await app.inject({ method: 'GET', path: '/bikes/b-1', headers: { accept: 'application/json; version=3' } });
+out('status', future.status);
+out('error', (future.body as { name: string }).name);
+await app.stop(); // hide`,
+      },
+
+      {
+        id: 'http-api-versions-pick',
+        title: 'The version the server picks',
+        intro: '`mediaVersion` answers as the server asks it, for a route with versions 1 and 2.',
+        kind: 'run',
+        logs: false,
+        code: `import { mediaVersion } from '@leyyo/common-http';
+
+const route = { method: 'PUT', path: '/bikes/:bikeId', versions: [1, 2] } as const;
+
+out('weighted Accept', mediaVersion.pick({ ...route, accept: 'application/json; version=2;q=0.5, application/json' }));
+out('body of version 2', mediaVersion.pick({ ...route, contentType: 'application/json; version=2' }));
+out('Prometheus text', mediaVersion.pick({ ...route, accept: 'text/plain; version=0.0.4' }));
+
+try {
+  mediaVersion.pick({ ...route, contentType: 'application/json; version=3' });
+} catch (e) {
+  out('body of version 3', (e as Error).name);
+}
+
+out('Content-Type of version 2', mediaVersion.of('application/json; charset=utf-8', 2));`,
       },
     ],
     nest: "`app.enableVersioning({ type: VersioningType.MEDIA_TYPE, key: 'v=' })` with `@Version('2')`; a request without a version reaches no versioned route unless a default version is set.",
@@ -184,7 +191,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Uploaded files',
     summary:
-      'A field marked `@Upload` takes a file of a multipart request, checked before the handler runs: too large is 413, a media type it does not take is 422. The handler gets it in the shape of the web’s `File` (name, type, size, the bytes or a stream), the same shape the typed client sends. A browser’s `File` and Node’s global `File` already have that shape; `isHttpFile(value)` of `@leyyo/common-http` tells whether a value has it (a name, a type, a size, `arrayBuffer()` and `stream()`), which is what the type `leyyo.http.HttpFile` checks. A file never goes into a log, only what describes it.',
+      'A field marked `@Upload` takes a file of a multipart request, checked before the handler runs: too large is 413 (`UploadTooLargeError`), a media type it does not take is 422 (`UploadTypeError`, a PDF here). The handler gets it in the shape of the web’s `File` (name, type, size, the bytes or a stream), the same shape the typed client sends. A browser’s `File` and Node’s global `File` already have that shape; `isHttpFile(value)` of `@leyyo/common-http` tells whether a value has it (a name, a type, a size, `arrayBuffer()` and `stream()`), which is what the type `leyyo.http.HttpFile` checks. A file never goes into a log, only what describes it.',
     examples: [
       {
         id: 'http-api-files',
@@ -198,13 +205,17 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-const seen: unknown[] = [];
-
 class ReturnPhotoDto {
   @Body() @Field('leyyo.core.PlainText') note!: string;
   @Upload({ maxSizeBytes: 1024, types: ['image/png', 'image/jpeg'] })
   @Field('leyyo.http.HttpFile')
   photo!: HttpFile;
+}
+class PhotoView {
+  @Field('leyyo.core.PlainText') note!: string;
+  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText') type!: string;
+  @Field('leyyo.core.Integer') size!: number;
 }
 
 @Controller({ path: '/returns' })
@@ -212,26 +223,24 @@ class ReturnPhotoDto {
 class ReturnsController {
   @Post('/r-1042/photo')
   @Input(ReturnPhotoDto)
-  @Output('undefined')
-  attach(input: ReturnPhotoDto): void {
-    seen.push({ note: input.note, name: input.photo.name, type: input.photo.type, size: input.photo.size });
+  @Output(PhotoView)
+  attach(input: ReturnPhotoDto): PhotoView {
+    const { name, type, size } = input.photo;
+    return { note: input.note, name, type, size };
   }
 }
 
 const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] });
-const send = (file: File) =>
-  app.inject({ method: 'POST', path: '/returns/r-1042/photo', body: { note: 'scratch on the frame' }, files: { photo: [file] } });
-const result: Record<string, unknown> = {};
-for (const [label, file] of Object.entries({
-  'a small PNG': new File([new Uint8Array(200)], 'frame.png', { type: 'image/png' }),
-  'a large PNG': new File([new Uint8Array(5000)], 'frame.png', { type: 'image/png' }),
-  'a PDF': new File([new Uint8Array(200)], 'frame.pdf', { type: 'application/pdf' }),
-})) {
-  const answer = await send(file);
-  result[label] = answer.status < 400 ? { status: answer.status, handlerGot: seen.at(-1) } : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
-}
-out('three uploads', result);
-await app.stop();`,
+const upload = (photo: File) =>
+  app.inject({ method: 'POST', path: '/returns/r-1042/photo', body: { note: 'scratch on the frame' }, files: { photo: [photo] } });
+
+const small = await upload(new File([new Uint8Array(200)], 'frame.png', { type: 'image/png' }));
+out('photo', small.body);
+
+const large = await upload(new File([new Uint8Array(5000)], 'frame.png', { type: 'image/png' }));
+out('status', large.status);
+out('error', (large.body as { name: string }).name);
+await app.stop(); // hide`,
       },
     ],
     nest: "`@UseInterceptors(FileInterceptor('photo'))` with `@UploadedFile(new ParseFilePipe({ validators: [...] }))`, on Express with multer.",
@@ -245,19 +254,16 @@ await app.stop();`,
     examples: [
       {
         id: 'http-api-answer-control',
-        title: 'Metrics as text, a session cookie, and a manual that is a link or a file',
-        intro: 'One controller; each call shows only what the handler changed.',
+        title: 'Metrics as text and a session cookie',
+        intro:
+          'The handlers set the content type, the status, a header and a cookie on the answer.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
-import { Get, Path, Post } from '@leyyo/common-http';
+        code: `import { NoInput, Output, type HandlerContext } from '@leyyo/core';
+import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
-import { Controller, HTTP_RESPONSE, httpDownload, httpRedirect, HttpServerHost } from '@leyyo/server';
+import { Controller, HTTP_RESPONSE, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
-
-class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
-}
 
 @Controller({ path: '/shop' })
 @Public() // open on purpose; a route without security is closed in production
@@ -269,6 +275,7 @@ class ShopController {
     ctx.find(HTTP_RESPONSE)?.setContentType('text/plain; version=0.0.4; charset=utf-8');
     return 'rentals_open 4\\n';
   }
+
   @Post('/sessions')
   @NoInput()
   @Output('undefined')
@@ -278,6 +285,40 @@ class ShopController {
     answer?.setHeader('Cache-Control', 'no-store');
     answer?.setCookie('session', 's-7f3a', { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 3600 });
   }
+}
+
+const app = await testKit.app({ classes: [ShopController, HttpServerHost] });
+
+const metrics = await app.inject({ method: 'GET', path: '/shop/metrics' });
+out('Content-Type', metrics.contentType);
+out('metrics', metrics.body);
+
+const session = await app.inject({ method: 'POST', path: '/shop/sessions' });
+out('status', session.status);
+out('Cache-Control', session.headers['Cache-Control']);
+out('Set-Cookie', session.headers['Set-Cookie']);
+await app.stop(); // hide`,
+      },
+
+      {
+        id: 'http-api-answer-control-manual',
+        title: 'A manual that is a link or a file',
+        intro: 'The maker’s manual is a redirect; Velo’s own is a download.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
+import { Get, Path } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, httpDownload, httpRedirect, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+@Controller({ path: '/shop' })
+@Public() // open on purpose; a route without security is closed in production
+class ManualController {
   @Get('/bikes/:bikeId/manual')
   @Input(BikeIdDto)
   @Output('string')
@@ -291,21 +332,16 @@ class ShopController {
   }
 }
 
-const app = await testKit.app({ classes: [ShopController, HttpServerHost] });
-const show = async (method: 'GET' | 'POST', path: string, headers: readonly string[]) => {
-  const answer = await app.inject({ method, path });
-  return {
-    status: answer.status,
-    ...(answer.contentType === undefined ? {} : { contentType: answer.contentType }),
-    ...Object.fromEntries(headers.map((h) => [h, answer.headers[h]])),
-    ...(answer.body === undefined || answer.body === '' ? {} : { body: answer.body }),
-  };
-};
-out('GET /shop/metrics', await show('GET', '/shop/metrics', []));
-out('POST /shop/sessions', await show('POST', '/shop/sessions', ['Cache-Control', 'Set-Cookie']));
-out('GET /shop/bikes/b-1/manual', await show('GET', '/shop/bikes/b-1/manual', ['Location']));
-out('GET /shop/bikes/b-2/manual', await show('GET', '/shop/bikes/b-2/manual', ['Content-Disposition']));
-await app.stop();`,
+const app = await testKit.app({ classes: [ManualController, HttpServerHost] });
+
+const link = await app.inject({ method: 'GET', path: '/shop/bikes/b-1/manual' });
+out('status', link.status);
+out('Location', link.headers['Location']);
+
+const file = await app.inject({ method: 'GET', path: '/shop/bikes/b-2/manual' });
+out('Content-Disposition', file.headers['Content-Disposition']);
+out('manual', file.body);
+await app.stop(); // hide`,
       },
     ],
     nest: '`@Res({ passthrough: true })` gives the framework’s own response (`res.status()`, `res.cookie()`, `res.redirect()`), so the handler is tied to Express or Fastify; `@HttpCode` and `@Header` for fixed values.',
@@ -432,7 +468,7 @@ for (const route of routesOf(BikeController)) {
     level: 'expert',
     label: 'Routes checked once, when the table is built',
     summary:
-      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in.",
+      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same.",
     examples: [
       {
         id: 'http-api-route-checks',
@@ -510,21 +546,21 @@ const app = await testKit.app({
   // A developer machine: the route without security only warns (production closes it).
   config: { DEPLOY_ENV: 'development' },
 });
-out(
-  'the warnings of the start',
-  app.logs
-    .filter((l) => l.error?.code?.startsWith('leyyo.server.route') === true)
-    .map((l) => ({ code: l.error?.code, route: l.error?.params?.['route'] }))
-    .filter((w) => w.route === undefined || /^(GET|POST|DELETE) \\/(catalog|stock|returns)/.test(String(w.route))),
-);
-const answers: Record<string, unknown> = {};
-for (const call of ['GET /catalog/categories/all', 'GET /catalog/categories/gravel', 'GET /catalog/brands/velo', 'GET /stock/b-17', 'POST /returns/b-17', 'DELETE /returns/b-17']) {
-  const [method, path] = call.split(' ') as ['GET' | 'POST' | 'DELETE', string];
-  const answer = await app.inject({ method, path });
-  answers[call] = answer.status < 400 ? (answer.status === 204 ? 204 : answer.body) : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
-}
-out('what each route answers', answers);
-await app.stop();`,
+const warnings = app.logs.filter((l) => l.level === 'warn').map((l) => l.error?.code);
+out('warnings', warnings);
+
+const all = await app.inject({ method: 'GET', path: '/catalog/categories/all' });
+out('all', all.body);
+
+const gravel = await app.inject({ method: 'GET', path: '/catalog/categories/gravel' });
+out('gravel', gravel.body);
+
+const brand = await app.inject({ method: 'GET', path: '/catalog/brands/velo' });
+out('brand', brand.status);
+
+const cancel = await app.inject({ method: 'DELETE', path: '/returns/b-17' });
+out('cancel', cancel.status);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Express routes in the order they were added: `/categories/:category` written first swallows `/categories/all`. A duplicate, an unread parameter or a forgotten guard is found by a call, not at the start.',
@@ -578,16 +614,23 @@ class ReturnController {
 }
 
 const app = await testKit.app({ classes: [RentalController, ReturnController, HttpServerHost] });
-const shown = async (path: string) => {
-  const answer = await app.inject({ method: 'POST', path });
-  const raw = typeof answer.body === 'string' ? (JSON.parse(answer.body) as Record<string, unknown>) : (answer.body as Record<string, unknown>);
-  const { time, correlation, instance, ...body } = raw;
-  return { status: answer.status, statusText: answer.statusText, contentType: answer.contentType, body };
-};
-out('the standard answer', await shown('/rentals/r-1042/close'));
-out('with the filter of the controller: the status only', await shown('/returns/r-1042'));
-out('with problemJsonFilter on the route', await shown('/returns/r-1042/v2'));
-await app.stop();`,
+
+const standard = await app.inject({ method: 'POST', path: '/rentals/r-1042/close' });
+const error = standard.body as { name: string; message: string; params: object };
+out('status', standard.status);
+out('statusText', standard.statusText);
+out('name', error.name);
+out('params', error.params);
+
+const locked = await app.inject({ method: 'POST', path: '/returns/r-1042' });
+out('status', locked.status);
+
+const problem = await app.inject({ method: 'POST', path: '/returns/r-1042/v2' });
+const document = JSON.parse(String(problem.body)) as { type: string; status: number; detail: string };
+out('Content-Type', problem.contentType);
+out('type', document.type);
+out('detail', document.detail);
+await app.stop(); // hide`,
       },
     ],
     nest: 'An exception filter (`@Catch`) per type or a global one; the body is `{ statusCode, message, error }` unless you write another.',
@@ -597,7 +640,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Redirects and downloads',
     summary:
-      'What a route answers besides JSON is said on the route. `@Redirect` sends the call elsewhere after the handler (303 after a `POST`, 302 after a `GET`), only to a path of this site unless it says `isExternal`, so an address taken from the input never leads a user away. `@Download` names the file and its media type, from the result or fixed; the name goes into `Content-Disposition`, non-ASCII names too. Static files, compression, `ETag`, CORS and the security headers are options of the server (`.http({ ... })`), the same on every provider.',
+      'What a route answers besides JSON is said on the route. `@Redirect` sends the call elsewhere after the handler (303 after a `POST`, 302 after a `GET`; the answer has no body), only to a path of this site unless it says `isExternal`, so an address taken from the input never leads a user away. `@Download` names the file and its media type, from the result or fixed; the name goes into `Content-Disposition`, non-ASCII names too. Static files, compression, `ETag`, CORS and the security headers are options of the server (`.http({ ... })`), the same on every provider.',
     examples: [
       {
         id: 'http-api-answers',
@@ -637,10 +680,13 @@ class ReturnController {
 
 const app = await testKit.app({ classes: [ReturnController, HttpServerHost] });
 const created = await app.inject({ method: 'POST', path: '/returns' });
-out('after the POST', { status: created.status, location: created.headers['Location'], body: created.body ?? null });
+out('status', created.status);
+out('Location', created.headers['Location']);
+
 const receipt = await app.inject({ method: 'GET', path: '/returns/rt-88/receipt' });
-out('the receipt', { status: receipt.status, contentType: receipt.contentType, disposition: receipt.headers['Content-Disposition'] });
-await app.stop();`,
+out('Content-Type', receipt.contentType);
+out('Content-Disposition', receipt.headers['Content-Disposition']);
+await app.stop(); // hide`,
       },
     ],
     nest: '`@Redirect()` takes any address; `StreamableFile` with `@Header` for the file name, the encoding of a non-ASCII name by hand.',
@@ -681,11 +727,14 @@ class StationController {
 }
 
 const app = await testKit.app({ classes: [StationController, HttpServerHost] });
-for (const accept of [undefined, 'text/event-stream']) {
-  const answer = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks', headers: accept === undefined ? {} : { accept } });
-  out(accept ?? 'no Accept', { status: answer.status, contentType: answer.contentType, body: answer.body });
-}
-await app.stop();`,
+const lines = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks' });
+out('Content-Type', lines.contentType);
+out('lines', lines.body);
+
+const events = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks', headers: { accept: 'text/event-stream' } });
+out('Content-Type', events.contentType);
+out('events', events.body);
+await app.stop(); // hide`,
       },
     ],
     nest: '`@Sse()` returns an `Observable` of `MessageEvent`s; NDJSON, backpressure and a client that stops reading are left to your own code.',
@@ -696,7 +745,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Bodies, forms and odd requests',
     summary:
-      'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`//`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`), and the input pipeline drops the keys the type does not declare. Next to the parsed `body`, the request (`HttpRequest`, `ctx.find(HTTP_REQUEST)`) keeps `rawBody` since 2.0.34: the bytes of a JSON, url-encoded, text or binary body exactly as the client sent them, as a `Uint8Array` (a view of the bytes already read, never a copy), on every provider of a Node.js server and of a function platform. It is what a signature over the body covers, which parsing and writing the body again would break: `@VerifyWebhook` of `@leyyo/webhook-receiver` checks webhooks over it (`/webhook-receivers/#verify`). Never parse it again for the input; `body` is that. A multipart form has none, its parts are streamed. The in-memory server of tests (`MemoryHttpProvider`, `app.inject` of `@leyyo/test`) has it since 2.0.36: `inject({ rawBody })` takes the bytes as a string (UTF-8) or a `Uint8Array`, and without a `body` it is the body too, parsed as JSON when the `content-type` names JSON, else kept as text; without `rawBody` the bytes are made from `body` as a client would send them (a string as it is, any other value as JSON). So a test of a signed route signs the bytes it injects.',
+      'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`/bikes//b-17`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`; the form’s prototype stays `Object.prototype`), and the input pipeline drops the keys the type does not declare. Next to the parsed `body`, the request (`HttpRequest`, `ctx.find(HTTP_REQUEST)`) keeps `rawBody` since 2.0.34: the bytes of a JSON, url-encoded, text or binary body exactly as the client sent them, as a `Uint8Array` (a view of the bytes already read, never a copy), on every provider of a Node.js server and of a function platform. It is what a signature over the body covers, which parsing and writing the body again would break: `@VerifyWebhook` of `@leyyo/webhook-receiver` checks webhooks over it (`/webhook-receivers/#verify`). Never parse it again for the input; `body` is that. A multipart form has none, its parts are streamed. The in-memory server of tests (`MemoryHttpProvider`, `app.inject` of `@leyyo/test`) has it since 2.0.36: `inject({ rawBody })` takes the bytes as a string (UTF-8) or a `Uint8Array`, and without a `body` it is the body too, parsed as JSON when the `content-type` names JSON, else kept as text; without `rawBody` the bytes are made from `body` as a client would send them (a string as it is, any other value as JSON). So a test of a signed route signs the bytes it injects.',
     examples: [
       {
         id: 'http-api-bodies',
@@ -724,16 +773,20 @@ class BikeController {
 }
 
 const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
-const answers: Record<string, unknown> = {};
-for (const path of ['/bikes/b-17', '/bikes/%2e%2e/leyyo/metrics', '/bikes//b-17', '/bikes/b-17\\\\x']) {
-  const answer = await app.inject({ method: 'GET', path });
-  answers[path] = answer.status < 400 ? answer.body : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
-}
-out('the targets', answers);
+
+const bike = await app.inject({ method: 'GET', path: '/bikes/b-17' });
+out('bike', bike.body);
+
+const escape = await app.inject({ method: 'GET', path: '/bikes/%2e%2e/leyyo/metrics' });
+out('status', escape.status);
+out('error', (escape.body as { name: string }).name);
+
 const form = parseForm('size=M&size=L&__proto__=x&note=helmet%20%26%20lock');
-out('a url-encoded form', { form, sizes: form['size'], isOwnProto: Object.hasOwn(form, '__proto__'), prototypeUntouched: Object.getPrototypeOf(form) === Object.prototype });
-out('a query', parseQuery('station=kadikoy&tag=a&tag=b&toString=1'));
-await app.stop();`,
+out('form', form);
+
+const query = parseQuery('station=kadikoy&tag=a&tag=b&toString=1');
+out('query', query);
+await app.stop(); // hide`,
       },
     ],
     nest: 'The parsers of Express (`body-parser`, multer) or of Fastify, each with its own limits, its own reading of `__proto__` and its own resolution of `..` in a path.',
@@ -743,7 +796,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Routes off for maintenance',
     summary:
-      'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; it is on again at `until`, or when the hub sends `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
+      'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; the other routes answer as before; it is on again at `until`, or when the hub sends `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
     examples: [
       {
         id: 'http-api-maintenance',
@@ -771,19 +824,22 @@ class RentalController {
 
 const app = await testKit.app({ classes: [RentalController, HttpServerHost] });
 httpMaintenance.$testApply('on', { method: 'POST', path: '/rentals', reason: 'payment provider migration', until: '2099-01-01T06:00:00Z' });
-const shown = async (method: 'GET' | 'POST') => {
-  const answer = await app.inject({ method, path: '/rentals' });
-  if (answer.status < 400) return { status: answer.status, body: answer.body };
-  const error = answer.body as { name: string; params: Record<string, unknown> };
-  return { status: answer.status, name: error.name, params: error.params, hasRetryAfter: answer.headers['Retry-After'] !== undefined };
-};
-out('POST /rentals', await shown('POST'));
-out('GET /rentals', await shown('GET'));
-out('find', httpMaintenance.find({ method: 'POST', path: '/rentals' })?.reason);
+
+const refused = await app.inject({ method: 'POST', path: '/rentals' });
+const error = refused.body as { name: string; params: Record<string, unknown> };
+out('status', refused.status);
+out('error', error.name);
+out('params', error.params);
+
+const list = await app.inject({ method: 'GET', path: '/rentals' });
+out('rentals', list.body);
+out('reason', httpMaintenance.find({ method: 'POST', path: '/rentals' })?.reason);
+
 httpMaintenance.$testApply('off', { method: 'POST', path: '/rentals' });
-out('POST /rentals, after maintenance-off', await shown('POST'));
-httpMaintenance.$testReset();
-await app.stop();`,
+const opened = await app.inject({ method: 'POST', path: '/rentals' });
+out('status', opened.status);
+httpMaintenance.$testReset(); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'A maintenance mode is code of your own: a guard or a middleware that reads a flag from a store, per service.',
@@ -794,7 +850,7 @@ await app.stop();`,
     level: 'expert',
     label: 'What the server measures and writes',
     summary:
-      'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request: method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before.',
+      'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request (`http request`): method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before.',
     examples: [
       {
         id: 'http-api-observing',
@@ -830,11 +886,13 @@ const app = await testKit.app({
   config: { SERVER_SHOULD_LOG_ACCESS: true },
 });
 const answer = await app.inject({ method: 'GET', path: '/rentals-api/bikes/b-17?station=kadikoy', headers: { 'correlation-id': 'c-1' } });
-out('the handler saw', answer.body);
-const line = app.logs.find((l) => l.logger === 'leyyo.http.Access');
-const { durationMs, ...fields } = (line?.fields ?? {}) as Record<string, unknown>;
-out('the access line', { level: line?.level, logger: line?.logger, message: line?.message, ...fields });
-await app.stop();`,
+out('call', answer.body);
+
+const access = app.logs.find((l) => l.logger === 'leyyo.http.Access');
+out('message', access?.message);
+out('route', access?.fields?.['route']);
+out('status', access?.fields?.['status']);
+await app.stop(); // hide`,
         logs: false,
       },
     ],
@@ -897,8 +955,6 @@ class RentalPages {
 import { HttpServerHost, httpServer } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
-const received: unknown[] = [];
-
 @Injectable()
 class PaymentWebhookHost {
   @OnBootstrap({ before: [HttpServerHost] }) mount() {
@@ -908,7 +964,8 @@ class PaymentWebhookHost {
       owner: PaymentWebhookHost,
       acceptsUploads: false,
       handle: async (request) => {
-        received.push({ body: request.body, signature: request.headers['webhook-signature'] });
+        out('signature', request.headers['webhook-signature']);
+        out('event', request.body);
         return { status: 202, headers: {}, body: { accepted: true } };
       },
     });
@@ -922,9 +979,9 @@ const answer = await app.inject({
   headers: { 'webhook-signature': 'v1,abc' },
   body: { type: 'payment.paid', rentalId: 'r-1042' },
 });
-out('the answer', { status: answer.status, body: answer.body });
-out('what the package got', received);
-await app.stop();`,
+out('status', answer.status);
+out('answer', answer.body);
+await app.stop(); // hide`,
       },
     ],
     nest: '`app.getHttpAdapter().post(...)` on the framework, outside the pipeline: no filters, no CORS of the application, nothing that checks it.',

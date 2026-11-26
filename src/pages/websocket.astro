@@ -3,8 +3,8 @@
  * The WebSocket page (`/websocket/`): `@leyyo/websocket` and the workspaces of leyyo/websocket-mono,
  * in four parts: what it is (the packages, the setup, the options, the environment keys, the wire,
  * the close codes, the members, the errors), getting started (handlers, connections and rooms,
- * Socket.IO), in production (authentication, the relay across pods, limits, contexts, shutdown,
- * health and metrics) and extending (a provider of your own, tests). The examples are in
+ * Socket.IO), in production (authentication, Live: calls up and record events down, the relay
+ * across pods, limits, contexts, shutdown, health and metrics) and extending (a provider of your own, tests). The examples are in
  * `src/data/websocket.curated.ts`; their outputs are in `src/data/websocket.generated.json`; the
  * keys and the errors come from `src/data/catalogs.generated.json`.
  */
@@ -31,7 +31,15 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/websocket',
-    what: 'the `ws` area (`WsProvider`, `WsSetup`), `@WsController`, `@OnMessage`, `@OnConnect`, `@OnAuthenticate`, `@OnDisconnect`, `WS_CONNECTION`, `wsServer`, `WsServerHost`, `wsCall`, `wsMetrics`, `WsConfig`',
+    what: 'the `ws` area (`WsProvider`, `WsSetup`), `@WsController`, `@OnMessage`, `@OnConnect`, `@OnAuthenticate`, `@OnDisconnect`, `WS_CONNECTION`, `wsServer`, `WsServerHost`, `wsCall`, `wsMetrics`, `WsConfig`; the plugs of `.ws({ plugs })` (`WsPlug`, `WsPlugCatalog`, since 2.0.20)',
+  },
+  {
+    pkg: '@leyyo/websocket-live',
+    what: '`wsLive({ calls, events })` (`WsLive`, `WsLiveOptions`, `WsLiveEvents`, `WsLiveTopic`, `WsLivePermission`): HTTP calls up and record events down over one connection; `LiveConfig`, its errors',
+  },
+  {
+    pkg: '@leyyo/websocket-types',
+    what: 'the shapes of Live for front ends, types and literal lists only, no runtime dependencies: `LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveEvent`, `LiveResync`, `LiveMessageTypeItems`, `LiveRecordEventItems`, ...',
   },
   {
     pkg: '@leyyo/websocket/testing/suite',
@@ -79,6 +87,16 @@ const WIRE = [
     io: 'an `auth` event with an acknowledgement',
   },
   {
+    what: 'a Live call',
+    ws: '`{ "type": "http", "id": "7", "data": { "method": "GET", "path": "/rentals-api/rentals/r-1" } }`, answered `{ "type": "http", "replyTo": "7", "data": { status, headers, body } }`',
+    io: 'an `http` event with an acknowledgement',
+  },
+  {
+    what: 'a Live event',
+    ws: '`{ "type": "rental.record-updated", "data": { "id": "r-1", "revision": 8 }, "position": "8@r-1" }`',
+    io: 'an event of that name; the `position` is its second argument',
+  },
+  {
     what: 'close codes',
     ws: 'yes',
     io: 'no: the client only sees that the connection closed',
@@ -90,7 +108,11 @@ const CLOSE_CODES = [
   { code: '1001', when: 'the server drains (a deploy, a scale-down)' },
   {
     code: '1008',
-    when: 'a failing `@OnConnect`, more than `maxMessagesInFlight` messages, `authentication timeout`, `credentials expired`',
+    when: 'a failing `@OnConnect`, more than `maxMessagesInFlight` messages; by default also the closes of credentials below',
+  },
+  {
+    code: 'WS_AUTH_CLOSE_CODE',
+    when: 'the closes of credentials: `authentication timeout`, `credentials expired`, `unauthenticated call` of Live; 1008 by default, or a code of 3000-4999 the service picks (4401 by custom)',
   },
   { code: '1009', when: 'a message over `maxPayloadBytes`' },
   { code: '1011', when: 'the library reported an error on the socket' },
@@ -110,6 +132,8 @@ const keys = catalogs.configs
   );
 if (keys.length === 0) throw new TypeError('websocket keys: WsConfig is not in the catalog');
 const KEY_TEXT: Record<string, string> = {
+  WS_AUTH_CLOSE_CODE:
+    'the close code of a connection closed for its credentials; 1008, or 3000-4999; `authCloseCode` of `.ws(...)` wins',
   WS_AUTH_TIMEOUT_MS:
     'a connection that has not authenticated within it is closed (1008); `0` waits without end; `authTimeoutMs` of `.ws(...)` wins',
   WS_IS_AUTH_REQUIRED:
@@ -120,6 +144,45 @@ const KEY_TEXT: Record<string, string> = {
   WS_RELAY_IS_UNSIGNED_ALLOWED:
     '`true` lets a relay start without a key, unsigned, with a developer warning; `isUnsignedAllowed` of `pubsubRelay` wins',
 };
+/** The settings of Live (`LiveConfig` of `@leyyo/websocket-live`); lists are separated by `;`. */
+const LIVE_KEYS = [
+  {
+    env: 'WS_LIVE_CALL_HEADERS',
+    initial: 'the list of bulk',
+    what: 'the headers a call may set itself',
+  },
+  { env: 'WS_LIVE_CALL_DENIED_HEADERS', initial: 'none', what: 'more headers no call may set' },
+  {
+    env: 'WS_LIVE_CALL_MAX_HEADERS',
+    initial: '20',
+    what: 'the most headers of a call (431 beyond)',
+  },
+  {
+    env: 'WS_LIVE_CALL_MAX_HEADER_BYTES',
+    initial: '8192',
+    what: 'the most bytes of a call’s headers (431 beyond)',
+  },
+  {
+    env: 'WS_LIVE_INHERITED_COOKIES',
+    initial: 'none',
+    what: 'the upgrade’s cookies the calls get, by name',
+  },
+  {
+    env: 'WS_LIVE_EXPIRY_GRACE_MS',
+    initial: '5000',
+    what: 'how long the running calls may answer after the token expired',
+  },
+  {
+    env: 'WS_LIVE_BUFFER_SIZE',
+    initial: '100',
+    what: 'the most events of a room the buffer keeps',
+  },
+  {
+    env: 'WS_LIVE_BUFFER_MS',
+    initial: '120000',
+    what: 'how long the buffer keeps an event; `0` keeps none',
+  },
+];
 const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/websocket'));
 const providers = catalogs.areas.find((a) => a.area === 'ws')?.providers ?? [];
 ---
@@ -140,7 +203,7 @@ const providers = catalogs.areas.find((a) => a.area === 'ws')?.providers ?? [];
     not a dependency of the packages.
   </p>
 
-  <PartedSections sections={WEBSOCKET_SECTIONS} outputs={outputs} page="websocket">
+  <PartedSections sections={WEBSOCKET_SECTIONS} outputs={outputs} page="websocket" natural>
     <p>
       <code>@leyyo/websocket</code> serves WebSocket messages with the same machinery as HTTP
       routes: a controller class, one handler per message type, <code>@Input</code> and{' '}
@@ -151,14 +214,17 @@ const providers = catalogs.areas.find((a) => a.area === 'ws')?.providers ?? [];
       <a href="/providers/">provider</a> of the <code>ws</code> area: plain WebSocket frames with
       the ws library, or Socket.IO; the handlers, rooms, limits and errors are Leyyo’s and the same
       on both. A relay over <a href="/pubsub/">pub/sub</a> carries broadcasts and room messages to
-      every pod, signed. The server joins the <a href="/lifecycle/">lifecycle</a>: it mounts when
-      the application is ready and drains its sockets when it stops.
+      every pod, signed. Live, a plug of the server, carries HTTP calls from the client and thin
+      record events to it over the same connection. The server joins the{' '}
+      <a href="/lifecycle/">lifecycle</a>: it mounts when the application is ready and drains its
+      sockets when it stops.
     </p>
 
     <h3 id="install">Install</h3>
     <pre><code>npm install @leyyo/core @leyyo/server @leyyo/server-node @leyyo/websocket @leyyo/websocket-ws
 npm install @leyyo/websocket-socketio                                  # Socket.IO instead of ws
-npm install @leyyo/pubsub @leyyo/pubsub-redis @leyyo/websocket-pubsub  # rooms across pods</code></pre>
+npm install @leyyo/pubsub @leyyo/pubsub-redis @leyyo/websocket-pubsub  # rooms across pods
+npm install @leyyo/common-http @leyyo/websocket-live @leyyo/websocket-types  # Live: calls up, events down</code></pre>
     <p class="ly-small">
       Any HTTP provider that can upgrade works: node, express or fastify. The providers re-export
       their library, so an application never installs ws or Socket.IO itself. Each package registers
@@ -263,6 +329,30 @@ await lifecycle.start(); // the socket is at /rentals/ws`}</code></pre>
                   x.isCode ? <code>{x.text}</code> : x.text,
                 )}
               </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="live-keys">The settings of Live</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LIVE_KEYS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.env}</code>
+              </td>
+              <td>{k.initial}</td>
+              <td>{inline(k.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
           ))}
         </tbody>

@@ -64,12 +64,9 @@ class BikeApi {
 class BikeGrpc extends BikeApi {
   override async getBike(input: BikeIdDto, ctx?: HandlerContext): Promise<BikeDto> {
     const call = ctx?.get(GRPC_CALL);
-    out('in the handler', {
-      path: call?.path,
-      clientName: call?.metadata['client-name'],
-      hasDeadline: call?.deadline !== undefined,
-      callFields: { service: grpcCall.service, method: grpcCall.method, type: grpcCall.type },
-    });
+    out('path', call?.path);
+    out('client-name', call?.metadata['client-name']);
+    out('call', \`\${grpcCall.type} \${grpcCall.service}/\${grpcCall.method}\`);
     return Object.assign(new BikeDto(), { id: input.bikeId, model: 'city', perHourEur: 4 });
   }
 }
@@ -89,9 +86,9 @@ const bikes = GrpcClient.create('bikes')
   .options({ metadata: { 'client-name': 'billing' } })
   .attach();
 const bike = await bikes.asContract(BikeApi).getBike(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
-out('the answer', bike);
+out('bike', bike);
 
-bikes.close();
+bikes.close(); // hide
 await grpcServer.close();`,
       },
     ],
@@ -158,7 +155,9 @@ class RentalApi {
 }
 
 const files = grpcContract.files(RentalApi);
-out('the paths', { protoPath: files.protoPath, numbersPath: files.numbersPath, numbersName: files.numbersName });
+out('protoPath', files.protoPath);
+out('numbersPath', files.numbersPath);
+out('numbersName', files.numbersName);
 out('the .proto', files.proto.split('\\n'));
 out('the numbers module', files.numbers.split('\\n').slice(0, 12));`,
       },
@@ -225,7 +224,7 @@ export class BikeGrpc {
     principles: ['timeouts'],
     label: 'Clients and the pool',
     summary:
-      "`GrpcClient.create(name)` sets up a client of one target service: `.service(BikeService)` (the generated service) or `.contract(BikeApi)` (a code-first contract), `.target('bike-service:50052')` (`host:port`, an IPv6 host in brackets, never a scheme or a path), `.options(...)` (deadline, metadata, TLS, thresholds), `.attach()`. Each setup method is called once (`leyyo.grpc.client.repeated-option`); a setup left without `.attach()` is attached at the start. The client joins the pool `grpcClients` by its name (`main` without one), so other code finds it with `grpcClients.get('bikes')` (`leyyo.grpc.client.not-found` when it is missing) or `find`. The channel opens at the first call and `GrpcClientHost` closes it at shutdown. `call` answers once; `callServerStream`, `callClientStream` and `callBidiStream` take and give `AsyncIterable`s; `asContract(BikeApi)` gives the contract's methods, taking and giving DTO data. Every call carries a deadline: its `timeoutMs`, else the client's, else the provider's; with none at all the call is the developer error `leyyo.grpc.client.missing-timeout`.",
+      "`GrpcClient.create(name)` sets up a client of one target service: `.service(BikeService)` (the generated service) or `.contract(BikeApi)` (a code-first contract), `.target('bike-service:50052')` (`host:port`, an IPv6 host in brackets, never a scheme or a path), `.options(...)` (deadline, metadata, TLS, thresholds), `.attach()`. Each setup method is called once (`leyyo.grpc.client.repeated-option`); a setup left without `.attach()` is attached at the start. The client joins the pool `grpcClients` by its name (`main` without one), so other code finds it with `grpcClients.get('bikes')` (`leyyo.grpc.client.not-found` when it is missing) or `find`. A method the service does not have is `leyyo.grpc.client.unknown-method`, a target with a scheme (`http://maps:50052`) `leyyo.grpc.client.invalid-target`, a second client of the same name `leyyo.grpc.client.duplicate-name`. The channel opens at the first call and `GrpcClientHost` closes it at shutdown. `call` answers once; `callServerStream`, `callClientStream` and `callBidiStream` take and give `AsyncIterable`s; `asContract(BikeApi)` gives the contract's methods, taking and giving DTO data. Every call carries a deadline: its `timeoutMs`, else the client's, else the provider's; with none at all the call is the developer error `leyyo.grpc.client.missing-timeout`.",
     examples: [
       {
         id: 'grpc-clients',
@@ -284,25 +283,22 @@ GrpcClient.create('stations')
 
 // Elsewhere, by name.
 const stations = grpcClients.get('stations');
-out('the client', { name: stations.name, service: stations.service.typeName, remote: stations.remote ?? null });
-out('call', await stations.call('getDocks', { stationId: 'harbour' }));
-out('asContract', await stations.asContract(StationApi).getDocks(Object.assign(new StationIdDto(), { stationId: 'park' })));
-out('the pool', grpcClients.list().map((c) => c.name));
+out('service', stations.service.typeName);
 
-for (const [what, run] of [
-  ['an unknown name', () => grpcClients.get('payments')],
-  ['a method it does not have', () => stations.call('getDock' as never, {} as never)],
-  ['a target with a scheme', () => GrpcClient.create('maps').contract(StationApi).target('http://maps:50052').attach()],
-  ['the same name again', () => GrpcClient.create('stations').contract(StationApi).target('stations:50052').attach()],
-] as const) {
-  try {
-    await run();
-  } catch (e) {
-    out(what, (e as DeveloperError).code);
-  }
+const harbour = await stations.call('getDocks', { stationId: 'harbour' });
+out('harbour', harbour);
+
+const park = await stations.asContract(StationApi).getDocks(Object.assign(new StationIdDto(), { stationId: 'park' }));
+out('park', park);
+out('clients', grpcClients.list().map((c) => c.name));
+
+try {
+  grpcClients.get('payments');
+} catch (e) {
+  out('code', (e as DeveloperError).code);
 }
 
-stations.close();
+stations.close(); // hide
 await grpcServer.close();`,
       },
     ],
@@ -313,7 +309,7 @@ await grpcServer.close();`,
     level: 'beginner',
     label: 'Streams',
     summary:
-      "The four kinds of methods are plain async code. A server-streaming or bidi handler returns its messages as an `AsyncIterable` (an `async function*`); a client-streaming or bidi handler takes the requests as an `AsyncIterable`. Messages are pulled one by one, as the provider can write them (back pressure), and each goes through the output pipeline (`@Output` is the type of one item). The middleware runs once per call, not per message, and the call is logged once, when its stream ends. On the client a stream's messages come as they arrive and its error is thrown after them, while iterating; leaving the loop early cancels the call. In a contract the stream is said with `@Rpc({ stream: 'server' | 'client' | 'bidi' })`, and `@Input` and `@Output` are the type of one message: a code-first client-streaming or bidi handler takes its requests as an `AsyncIterable` of DTOs, each one checked and converted by `@Input` as the handler reads it, so a request that breaks its DTO fails the call with the same `BadRequestError` a unary request gets (a bidi method has answered the requests before it by then). A proto-first stream is checked against the protovalidate rules of its message instead (see Requests checked against protovalidate rules).",
+      "The four kinds of methods are plain async code. A server-streaming or bidi handler returns its messages as an `AsyncIterable` (an `async function*`); a client-streaming or bidi handler takes the requests as an `AsyncIterable`. Messages are pulled one by one, as the provider can write them (back pressure), and each goes through the output pipeline (`@Output` is the type of one item). The middleware runs once per call, not per message, and the call is logged once, when its stream ends. On the client a stream's messages come as they arrive and its error is thrown after them, while iterating; leaving the loop early cancels the call. In a contract the stream is said with `@Rpc({ stream: 'server' | 'client' | 'bidi' })`, and `@Input` and `@Output` are the type of one message: a code-first client-streaming or bidi handler takes its requests as an `AsyncIterable` of DTOs, each one checked and converted by `@Input` as the handler reads it, so a request that breaks its DTO fails the call with the same `ValidationError` (422, `INVALID_ARGUMENT`) a unary request gets (a bidi method has answered the requests before it by then); the handler gets each request as an instance of its DTO class. A proto-first stream is checked against the protovalidate rules of its message instead (see Requests checked against protovalidate rules).",
     examples: [
       {
         id: 'grpc-streams',
@@ -352,8 +348,6 @@ class DockApi {
   }
 }
 
-let isStopped = false;
-
 @GrpcController(DockApi)
 class DockGrpc extends DockApi {
   override async *watchFree(_input: StationIdDto, ctx?: HandlerContext): AsyncIterable<FreeDto> {
@@ -364,7 +358,7 @@ class DockGrpc extends DockApi {
         await new Promise((resolve) => setTimeout(resolve, 5));
       }
     } finally {
-      isStopped = true; // runs when the client leaves its loop
+      out('handler', 'stopped'); // runs when the client leaves its loop
     }
   }
 }
@@ -375,15 +369,14 @@ grpcServer.mount({ controllers: [DockGrpc] });
 const address = await grpcServer.listen();
 const docks = GrpcClient.create('docks').contract(DockApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 
-const seen: number[] = [];
+let seen = 0;
 for await (const change of docks.asContract(DockApi).watchFree(Object.assign(new StationIdDto(), { stationId: 'harbour' }))) {
-  seen.push(change.free);
-  if (seen.length === 2) break; // cancels the call
+  out('free', change.free);
+  if (++seen === 2) break; // cancels the call
 }
-await new Promise((resolve) => setTimeout(resolve, 50));
-out('server stream', { seen, isHandlerStopped: isStopped });
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
-docks.close();
+docks.close(); // hide
 await grpcServer.close();`,
       },
       {
@@ -393,7 +386,7 @@ await grpcServer.close();`,
           'Both handlers read DTOs, checked one by one; the last bidi run sends a request without a bike id.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, Field, Input, Output } from '@leyyo/core';
+        code: `import { Field, Input, Output, ValidationError } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -435,14 +428,11 @@ class ReturnApi {
   }
 }
 
-const seenAsDto: boolean[] = [];
-
 @GrpcController(ReturnApi)
 class ReturnGrpc extends ReturnApi {
   override async returnBikes(inputs: AsyncIterable<ReturnDto>): Promise<ReturnedDto> {
     const returned = Object.assign(new ReturnedDto(), { count: 0, minutes: 0 });
     for await (const bike of inputs) {
-      seenAsDto.push(bike instanceof ReturnDto);
       returned.count += 1;
       returned.minutes += bike.minutes;
     }
@@ -467,16 +457,18 @@ const address = await grpcServer.listen();
 const station = GrpcClient.create('returns').contract(ReturnApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 const api = station.asContract(ReturnApi);
 
-out('client stream', { returned: await api.returnBikes(returns(['b-1', 20], ['b-2', 35], ['b-3', 5])), seenAsDto });
+const returned = await api.returnBikes(returns(['b-1', 20], ['b-2', 35], ['b-3', 5]));
+out('returned', returned);
 
-const prices: string[] = [];
 try {
-  for await (const price of api.price(returns(['b-4', 20], ['', 15]))) prices.push(\`\${price.bikeId}: \${price.priceEur} EUR\`);
+  for await (const price of api.price(returns(['b-4', 20], ['', 15]))) {
+    out('price', \`\${price.bikeId}: \${price.priceEur} EUR\`);
+  }
 } catch (e) {
-  out('bidi with a broken request', { prices, error: (e as BadRequestError).name, isBadRequest: e instanceof BadRequestError, status: (e as BadRequestError).params['$status'] });
+  if (e instanceof ValidationError) out('status', e.params['$status']);
 }
 
-station.close();
+station.close(); // hide
 await grpcServer.close();`,
       },
       {
@@ -534,7 +526,7 @@ chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContrac
     principles: ['fail-fast'],
     label: 'Errors across the wire',
     summary:
-      "An error a handler throws reaches the caller as its class. gRPC's status code is a wire field, derived from the error's HTTP status and never chosen per case (the table below); the error itself travels in `grpc-status-details-bin` as a `google.rpc.Status` whose details are `google.rpc.ErrorInfo`: `reason` is the error's name as `toPublicJSON` gives it (the FQN, `velo.rental.BikeRentedError`, for a class that has one), `domain` is `leyyo`, `metadata` its params (strings as they are, every other value as JSON, their keys listed under `$json`); a `MultipleError` adds one `ErrorInfo` per item, with the item's message under `$message`. Other languages read the name the standard way. A Leyyo client revives the class by its name when the class is known in its process and fits the call's code: an instance of the HTTP error class of the status, or a class whose own status maps to the same gRPC code (400 and 422 both travel as `INVALID_ARGUMENT`, so a `ValidationError` stays a `ValidationError`), with `durationMs` and `durationKind` added to its params; otherwise it throws the HTTP error class of the status (`NOT_FOUND` → `NotFoundError`, `UNAVAILABLE` → `ServiceUnavailableError`, ...). A developer error or an error nobody expected goes out as `INTERNAL` without its details, as on HTTP.",
+      "An error a handler throws reaches the caller as its class. gRPC's status code is a wire field, derived from the error's HTTP status and never chosen per case (the table below); the error itself travels in `grpc-status-details-bin` as a `google.rpc.Status` whose details are `google.rpc.ErrorInfo`: `reason` is the error's name as `toPublicJSON` gives it (the FQN, `velo.rental.BikeRentedError`, for a class that has one), `domain` is `leyyo`, `metadata` its params (strings as they are, every other value as JSON, their keys listed under `$json`); a `MultipleError` adds one `ErrorInfo` per item, with the item's message under `$message`. Other languages read the name the standard way. A Leyyo client revives the class by its name when the class is known in its process and fits the call's code: an instance of the HTTP error class of the status, or a class whose own status maps to the same gRPC code (400 and 422 both travel as `INVALID_ARGUMENT`, so a `ValidationError` stays a `ValidationError`), with `durationMs` and `durationKind` added to its params (so `BikeRentedError` is caught as itself, and as the `ConflictError` it extends); otherwise it throws the HTTP error class of the status (`NOT_FOUND` → `NotFoundError`, `UNAVAILABLE` → `ServiceUnavailableError`, ...). A developer error or an error nobody expected goes out as `INTERNAL` without its details, as on HTTP.",
     examples: [
       {
         id: 'grpc-errors',
@@ -593,25 +585,31 @@ grpcServer.mount({ controllers: [RentGrpc] });
 const address = await grpcServer.listen();
 const rentals = GrpcClient.create('rentals').contract(RentApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 
-for (const bikeId of ['b-17', 'b-99', 'b-0']) {
-  try {
-    await rentals.asContract(RentApi).rent(Object.assign(new RentDto(), { bikeId }));
-  } catch (e) {
-    const error = e as ConflictError;
-    out(bikeId, {
-      error: error.name,
-      isBikeRentedError: e instanceof BikeRentedError,
-      isConflictError: e instanceof ConflictError,
-      message: error.message,
-      status: error.params['$status'],
-      bikeId: error.params['bikeId'],
-      since: error.params['since'],
-      durationKind: error.params['durationKind'],
-    });
+const rent = (bikeId: string) => rentals.asContract(RentApi).rent(Object.assign(new RentDto(), { bikeId }));
+
+try {
+  await rent('b-17');
+} catch (e) {
+  if (e instanceof BikeRentedError) {
+    out('message', e.message);
+    out('since', e.params['since']);
   }
 }
 
-await grpcServer.close();`,
+try {
+  await rent('b-99');
+} catch (e) {
+  if (e instanceof NotFoundError) out('missing', e.params['bikeId']);
+}
+
+try {
+  await rent('b-0');
+} catch (e) {
+  out('error', (e as Error).name);
+  out('message', (e as Error).message);
+}
+
+await grpcServer.close(); // hide`,
       },
     ],
     nest: '`throw new RpcException({ code: status.ALREADY_EXISTS, message })` with a status chosen by hand at every throw; the client gets a `ServiceError` with a code and a string, and tells errors apart by parsing them. Rich details (`google.rpc.Status`) are wired by hand.',
@@ -668,7 +666,7 @@ class PricingGrpc extends PricingApi {
   override async price(_input: AskDto, ctx?: HandlerContext): Promise<PriceDto> {
     const call = ctx?.get(GRPC_CALL);
     await new Promise((resolve) => call?.signal.addEventListener('abort', resolve, { once: true }));
-    aborted.push(call?.signal.aborted === true ? 'its signal aborted' : 'never aborted');
+    out('handler', call?.signal.aborted === true ? 'its signal aborted' : 'never aborted');
     return Object.assign(new PriceDto(), { eur: 0 });
   }
 }
@@ -680,37 +678,28 @@ const address = await grpcServer.listen();
 const pricing = GrpcClient.create('pricing').contract(PricingApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 const ask = { minutes: 30 };
 
-const shown = (e: unknown) => ({
-  error: (e as BaseError).name,
-  status: (e as BaseError).params['$status'] ?? null,
-  path: (e as BaseError).params['path'],
-  timeoutMs: (e as BaseError).params['timeoutMs'] ?? null,
-  hasDurationMs: typeof (e as BaseError).params['durationMs'] === 'number',
-});
-
 try {
   await pricing.call('price', ask, { timeoutMs: 100 });
 } catch (e) {
-  out('the deadline passed', { ...shown(e), isTimeout: e instanceof GrpcClientTimeoutError });
+  if (e instanceof GrpcClientTimeoutError) out('timed out', e.params['timeoutMs']);
 }
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
 const giveUp = new AbortController();
 setTimeout(() => giveUp.abort(), 50);
 try {
   await pricing.call('price', ask, { signal: giveUp.signal });
 } catch (e) {
-  out('the caller gave up', { ...shown(e), isCanceled: e instanceof GrpcClientCanceledError });
+  if (e instanceof GrpcClientCanceledError) out('canceled', e.params['path']);
 }
-
-await new Promise((resolve) => setTimeout(resolve, 50));
-out('the handler saw', aborted);
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
 await grpcServer.close();
 const gone = GrpcClient.create('gone').contract(PricingApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 try {
   await gone.call('price', ask, { timeoutMs: 2_000 });
 } catch (e) {
-  out('nobody listens', { ...shown(e), isNetwork: e instanceof GrpcClientNetworkError });
+  if (e instanceof GrpcClientNetworkError) out('unreachable', e.params['$status']);
 }`,
       },
       {
@@ -798,13 +787,14 @@ out('the server', { tech: server.tech, area: server.area, health: server.health,
 
 const fleet = GrpcClient.create('fleet').contract(FleetApi).target(\`127.0.0.1:\${address?.port}\`).attach().asContract(FleetApi);
 const bike = await fleet.getBike(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
-out('a 64-bit number', { odometerMeters: String(bike.odometerMeters), isBigint: typeof bike.odometerMeters === 'bigint' });
+out('odometerMeters', bike.odometerMeters.toString());
+
 try {
   await fleet.getBike(Object.assign(new BikeIdDto(), { bikeId: 'b-2' }));
 } catch (e) {
-  out('an error between the libraries', { error: (e as Error).name, bikeId: (e as NotFoundError).params['bikeId'] });
+  if (e instanceof NotFoundError) out('missing', e.params['bikeId']);
 }
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: 'The gRPC transport is built on `@grpc/grpc-js` and `@grpc/proto-loader`; there is no other server. A Connect-ES server is a separate program outside Nest’s model.',
@@ -815,7 +805,7 @@ await grpcServer.close();`,
     principles: ['fail-fast'],
     label: 'The options of the server and the client',
     summary:
-      '`.grpc(...)` is the same on every server provider (the table of the options below) and is checked when the provider is attached: a port above 65535, a fraction or a negative number is the developer error `leyyo.grpc.invalid-options` with the `option` that is wrong. A request above `maxReceiveMessageBytes` (4 MiB) is answered `RESOURCE_EXHAUSTED`. `.client(...)` of a client provider gives the defaults of every `GrpcClient`: `timeoutMs` and `durationThreshold`; `.options(...)` of a client and the options of a call override them, the nearest one wins. A timeout or a threshold that is not a positive whole number is `leyyo.grpc.client.invalid-options`, metadata with an upper-case or a binary (`-bin`) key `leyyo.grpc.client.invalid-metadata`.',
+      '`.grpc(...)` is the same on every server provider (the table of the options below) and is checked when the provider is attached: a port above 65535, a fraction or a negative number (`drainTimeoutMs: 1.5`, `idleTimeoutMs: -1` of the Connect server) is the developer error `leyyo.grpc.invalid-options` with the `option` that is wrong. A request above `maxReceiveMessageBytes` (4 MiB) is answered `RESOURCE_EXHAUSTED`. `.client(...)` of a client provider gives the defaults of every `GrpcClient`: `timeoutMs` and `durationThreshold`; `.options(...)` of a client and the options of a call override them, the nearest one wins. A timeout or a threshold that is not a positive whole number is `leyyo.grpc.client.invalid-options`, metadata with an upper-case or a binary (`-bin`) key `leyyo.grpc.client.invalid-metadata`.',
     examples: [
       {
         id: 'grpc-server-options',
@@ -829,25 +819,20 @@ import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connec
 import { GrpcJsServerProvider } from '@leyyo/grpc-grpcjs';
 import { Health } from '@leyyo/grpc';
 
-const tries = [
-  ['port 70000', () => GrpcJsServerProvider.create().grpc({ port: 70_000 }).attach()],
-  ['drainTimeoutMs 1.5', () => GrpcJsServerProvider.create().grpc({ drainTimeoutMs: 1.5 }).attach()],
-  ['idleTimeoutMs -1', () => ConnectServerProvider.create().connect({ idleTimeoutMs: -1 }).attach()],
-  ['client timeoutMs 0', () => ConnectClientProvider.create().client({ timeoutMs: 0 }).attach()],
-  ['an upper-case metadata key', () => GrpcClient.create('a').service(Health).target('a:50052').options({ metadata: { 'Client-Name': 'x' } })],
-  ['a warnMs of -5', () => GrpcClient.create('b').service(Health).target('b:50052').options({ durationThreshold: { warnMs: -5 } })],
-] as const;
-for (const [what, run] of tries) {
-  try {
-    run();
-  } catch (e) {
-    const error = e as DeveloperError;
-    out(what, { code: error.code, option: error.params['option'] ?? null, message: error.message });
-  }
+try {
+  GrpcJsServerProvider.create().grpc({ port: 70_000 }).attach();
+} catch (e) {
+  out('message', (e as DeveloperError).message);
+}
+
+try {
+  GrpcClient.create('stock').service(Health).target('stock:50052').options({ metadata: { 'Client-Name': 'rentals' } });
+} catch (e) {
+  out('message', (e as DeveloperError).message);
 }
 
 const server = GrpcJsServerProvider.create().attach();
-out('the defaults', {
+out('defaults', {
   port: server.port,
   host: server.host,
   maxReceiveMessageBytes: server.maxReceiveMessageBytes,
@@ -855,9 +840,9 @@ out('the defaults', {
   drainTimeoutMs: server.drainTimeoutMs,
   health: server.health,
   reflection: server.reflection,
-  isBaggageTrusted: server.isBaggageTrusted ?? null,
+  isBaggageTrusted: server.isBaggageTrusted,
 });
-provider.$testClear('grpc-server');`,
+provider.$testClear('grpc-server'); // hide`,
       },
     ],
     nest: 'The options of `@grpc/grpc-js` are passed as they are (`channelOptions`, `maxReceiveMessageLength`) and checked by grpc-js when the server binds, if at all; the port is part of the `url` string.',
@@ -1040,7 +1025,7 @@ GrpcClient.create('maps')
     principles: ['secure-by-default'],
     label: 'TLS and mutual TLS',
     summary:
-      "Inside the cluster calls are plaintext; a mesh or an Ingress adds TLS. A call that leaves it gives the client `tls`: `true` checks the server against the system's CAs; options (`GrpcTls`) give own CAs (`ca`), a client certificate for mutual TLS (`cert` and `key`) or the name the server certificate carries (`serverName`). A server that takes calls from outside (no Ingress or mesh ends TLS before it) gives `.grpc({ tls: { cert, key } })`, and `ca` with `isClientCertRequired: true` for mutual TLS. Every value is PEM text from a secret, never a file path in code. `grpcTlsTool.check(tls, side)` runs when the server is attached and when the client's options are given; a wrong combination is the developer error `leyyo.grpc.invalid-tls`.",
+      "Inside the cluster calls are plaintext; a mesh or an Ingress adds TLS. A call that leaves it gives the client `tls`: `true` checks the server against the system's CAs; options (`GrpcTls`) give own CAs (`ca`), a client certificate for mutual TLS (`cert` and `key`) or the name the server certificate carries (`serverName`). A server that takes calls from outside (no Ingress or mesh ends TLS before it) gives `.grpc({ tls: { cert, key } })`, and `ca` with `isClientCertRequired: true` for mutual TLS. Every value is PEM text from a secret, never a file path in code. `grpcTlsTool.check(tls, side)` runs when the server is attached and when the client's options are given; a wrong combination is the developer error `leyyo.grpc.invalid-tls`, with a message that names it: a server without its certificate and key, a certificate without its key, `serverName` on a server, `isClientCertRequired` on a client, mutual TLS without the `ca` of the client certificates.",
     examples: [
       {
         id: 'grpc-tls',
@@ -1053,23 +1038,16 @@ import { grpcTlsTool } from '@leyyo/grpc';
 import type { GrpcTls } from '@leyyo/grpc';
 
 const pem = '-----BEGIN CERTIFICATE-----\\n...';
-const cases: [string, GrpcTls, 'client' | 'server'][] = [
-  ['a server without its certificate', { ca: pem }, 'server'],
-  ['a certificate without its key', { cert: pem }, 'client'],
-  ['serverName on a server', { cert: pem, key: pem, serverName: 'pricing' }, 'server'],
-  ['isClientCertRequired on a client', { isClientCertRequired: true }, 'client'],
-  ['mutual TLS without the CA', { cert: pem, key: pem, isClientCertRequired: true }, 'server'],
-];
-for (const [what, tls, side] of cases) {
-  try {
-    grpcTlsTool.check(tls, side);
-  } catch (e) {
-    out(what, { code: (e as DeveloperError).code, message: (e as DeveloperError).message });
-  }
-}
-grpcTlsTool.check({ cert: pem, key: pem, ca: pem, isClientCertRequired: true }, 'server');
-grpcTlsTool.check({ ca: pem, cert: pem, key: pem, serverName: 'payments.example.com' }, 'client');
-out('mutual TLS, both sides', 'accepted');`,
+const server: GrpcTls = { cert: pem, key: pem, ca: pem, isClientCertRequired: true };
+const client: GrpcTls = { ca: pem, cert: pem, key: pem, serverName: 'payments.example.com' };
+grpcTlsTool.check(server, 'server'); // mutual TLS, both sides: accepted
+grpcTlsTool.check(client, 'client');
+
+try {
+  grpcTlsTool.check({ cert: pem, key: pem, isClientCertRequired: true }, 'server');
+} catch (e) {
+  out('message', (e as DeveloperError).message);
+}`,
       },
       {
         id: 'grpc-tls-setup',
@@ -1154,19 +1132,10 @@ const schema = view.service.method['book']!.input;
 const message = view.fromPlain(schema, { startsAt: '2026-11-25T09:30:00.250Z', seats: 2 });
 out('as the wire holds it', (message as unknown as { startsAt: { seconds: bigint; nanos: number } }).startsAt.nanos);
 out('back as DTO data', view.toPlain(message));
-const broken: [string, Record<string, unknown>][] = [
-  ['no date', { startsAt: 'next tuesday' }],
-  ['1.5 seats', { seats: 1.5 }],
-  ['NaN seats', { seats: Number.NaN }],
-  ['"two" seats', { seats: 'two' }],
-];
-for (const [what, plain] of broken) {
-  try {
-    view.fromPlain(schema, plain);
-  } catch (e) {
-    const error = e as TimestampInvalidError | IntegerInvalidError;
-    out(what, { error: error.name, params: error.params });
-  }
+try {
+  view.fromPlain(schema, { startsAt: 'next tuesday' });
+} catch (e) {
+  if (e instanceof TimestampInvalidError) out('params', e.params);
 }
 
 ConnectClientProvider.create().client({ timeoutMs: 1_000 }).attach();
@@ -1174,7 +1143,7 @@ const slots = GrpcClient.create('slots').contract(SlotApi).target('127.0.0.1:1')
 try {
   await slots.asContract(SlotApi).book(Object.assign(new SlotDto(), { startsAt: new Date('2026-11-25T09:30:00Z'), seats: 1.5 }));
 } catch (e) {
-  out('sent with 1.5 seats', { error: (e as IntegerInvalidError).name, isIntegerInvalid: e instanceof IntegerInvalidError, message: (e as IntegerInvalidError).message });
+  if (e instanceof IntegerInvalidError) out('message', e.message);
 }`,
       },
     ],
@@ -1453,14 +1422,10 @@ ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
 const remoteOf = (name: string, target: string, remote?: string) =>
   GrpcClient.create(name).service(Health).target(target).options(remote === undefined ? {} : { remote }).attach().remote ?? null;
 
-out('remotes', {
-  'bike-service.rental.svc.cluster.local:50052': remoteOf('a', 'bike-service.rental.svc.cluster.local:50052'),
-  'pricing:50052': remoteOf('b', 'pricing:50052'),
-  '10.0.4.7:50052': remoteOf('c', '10.0.4.7:50052'),
-  'localhost:50052': remoteOf('d', 'localhost:50052'),
-  '[::1]:50052': remoteOf('e', '[::1]:50052'),
-  "10.0.4.7:50052 with remote 'stock-service'": remoteOf('f', '10.0.4.7:50052', 'stock-service'),
-});`,
+out('a service of the cluster', remoteOf('a', 'bike-service.rental.svc.cluster.local:50052'));
+out('a short name', remoteOf('b', 'pricing:50052'));
+out('an address', remoteOf('c', '10.0.4.7:50052'));
+out('an address, named', remoteOf('f', '10.0.4.7:50052', 'stock-service'));`,
       },
     ],
     nest: 'No such report; a service map comes from tracing, after the calls happened.',
@@ -1470,7 +1435,7 @@ out('remotes', {
     level: 'guru',
     label: 'A contract of another .proto',
     summary:
-      "A service written by another team or in another language is called, or served, with DTOs too: a contract bound to its generated service, `@GrpcApi('velo.rental.v1.BikeService', { service: BikeService })`, takes its messages as they are, so the wire is the other side's, and its DTOs become those messages and back: 64-bit integers are `integer` numbers, `Timestamp` a `date`, an enum a literal without its prefix (`BIKE_STATE_ON_HOLD` → `on-hold`), each member of a `oneof` an optional field, `bytes` a `Uint8Array`. It needs no numbers and has no `.proto` of its own (`grpcContract.files` of it is `leyyo.grpc.contract.bound`), and its name must be the service's (`leyyo.grpc.contract.other-service`). The protovalidate rules of the other `.proto` still hold on the server. `leyyo generate grpc-api Bike --from-proto proto/velo/rental/v1/bike_service.proto --service-from gen/velo/rental/v1/bike_service_pb.ts` writes it: a DTO per message, a literal per enum and the contract, read from the `.proto` with `buf build`; generate the service first with `leyyo proto`.",
+      "A service written by another team or in another language is called, or served, with DTOs too: a contract bound to its generated service, `@GrpcApi('velo.rental.v1.BikeService', { service: BikeService })`, takes its messages as they are (`grpcContract.viewOf(HealthApi).service` is the generated `Health` itself, `isBound` is `true`), so the wire is the other side's, and its DTOs become those messages and back: 64-bit integers are `integer` numbers, `Timestamp` a `date`, an enum a literal without its prefix (`BIKE_STATE_ON_HOLD` → `on-hold`), each member of a `oneof` an optional field, `bytes` a `Uint8Array`. It needs no numbers and has no `.proto` of its own (`grpcContract.files` of it is `leyyo.grpc.contract.bound`), and its name must be the service's (`leyyo.grpc.contract.other-service`). The protovalidate rules of the other `.proto` still hold on the server. `leyyo generate grpc-api Bike --from-proto proto/velo/rental/v1/bike_service.proto --service-from gen/velo/rental/v1/bike_service_pb.ts` writes it: a DTO per message, a literal per enum and the contract, read from the `.proto` with `buf build`; generate the service first with `leyyo proto`.",
     examples: [
       {
         id: 'grpc-bound',
@@ -1506,7 +1471,7 @@ const address = await grpcServer.listen();
 
 const health = GrpcClient.create('health').contract(HealthApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 out('as DTO data', await health.asContract(HealthApi).check(Object.assign(new CheckDto(), { service: '' })));
-out('the wire is theirs', { isTheGeneratedService: grpcContract.viewOf(HealthApi).service === Health, isBound: grpcContract.viewOf(HealthApi).isBound });
+out('isBound', grpcContract.viewOf(HealthApi).isBound);
 try {
   grpcContract.files(HealthApi);
 } catch (e) {

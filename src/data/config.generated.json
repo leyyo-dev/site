@@ -2,22 +2,22 @@
   "outputs": {
     "config-define": [
       {
-        "label": "config.get(RentalsConfig)",
-        "code": "{\n  \"maxHours\": 72,\n  \"currency\": \"EUR\",\n  \"cities\": [\n    \"izmir\",\n    \"berlin\"\n  ],\n  \"timeZone\": \"Europe/Istanbul\",\n  \"isFrozen\": true\n}"
+        "label": "rentals",
+        "code": "{\n  \"maxHours\": 72,\n  \"currency\": \"EUR\",\n  \"cities\": [\n    \"izmir\",\n    \"berlin\"\n  ],\n  \"timeZone\": \"Europe/Istanbul\"\n}"
       },
       {
-        "label": "config.report()",
-        "code": "[\n  {\n    \"key\": \"RENTALS_MAX_HOURS\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_CURRENCY\",\n    \"status\": \"default\"\n  },\n  {\n    \"key\": \"RENTALS_CITIES\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_TIME_ZONE\",\n    \"status\": \"filled\",\n    \"source\": \"env\",\n    \"alias\": \"TZ\"\n  }\n]"
+        "label": "report",
+        "code": "[\n  {\n    \"key\": \"RENTALS_MAX_HOURS\",\n    \"section\": \"velo.shop.RentalsConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_CURRENCY\",\n    \"section\": \"velo.shop.RentalsConfig\",\n    \"status\": \"default\"\n  },\n  {\n    \"key\": \"RENTALS_CITIES\",\n    \"section\": \"velo.shop.RentalsConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"RENTALS_TIME_ZONE\",\n    \"section\": \"velo.shop.RentalsConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\",\n    \"alias\": \"TZ\"\n  }\n]"
       }
     ],
     "config-sources": [
       {
-        "label": "config.get(PricingConfig)",
+        "label": "pricing",
         "code": "{\n  \"vatRate\": 20,\n  \"depositEur\": 80,\n  \"lateFeeEur\": 10\n}"
       },
       {
-        "label": "where each came from",
-        "code": "[\n  {\n    \"key\": \"velo.pricing.vat-rate\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"velo.pricing.deposit\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"PRICING_LATE_FEE_EUR\",\n    \"source\": \"env\"\n  }\n]"
+        "label": "report",
+        "code": "[\n  {\n    \"key\": \"velo.pricing.vat-rate\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"velo.pricing.deposit\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"PRICING_LATE_FEE_EUR\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  }\n]"
       }
     ],
     "config-mistakes": [
@@ -26,94 +26,114 @@
         "code": "[\n  \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n  \"RENTALS_MAX_HOURS: Must be at most 168\",\n  \"PRICING_VAT_RATE: Expected leyyo.core.Integer at $.vatRate, got string\"\n]"
       },
       {
-        "label": "still loaded",
-        "code": "{\n  \"maxHours\": 48\n}"
-      },
+        "label": "maxHours",
+        "code": "48"
+      }
+    ],
+    "config-mistakes-typo": [
       {
-        "label": "a typo",
+        "label": "warnings",
         "code": "[\n  \"RENTALS_MAX_HOUR (env) matches no config field\"\n]"
       }
     ],
     "config-copies": [
       {
-        "label": "two stores",
-        "code": "{\n  \"live\": \"db.velo.internal\",\n  \"archive\": \"archive.velo.internal\"\n}"
+        "label": "live",
+        "code": "\"db.velo.internal\""
       },
       {
-        "label": "the cache",
-        "code": "{\n  \"isEnabled\": false\n}"
+        "label": "archive",
+        "code": "\"archive.velo.internal\""
+      }
+    ],
+    "config-copies-off": [
+      {
+        "label": "cache",
+        "code": "false"
       }
     ],
     "config-secrets": [
       {
-        "label": "read without the key",
+        "label": "refused",
         "code": "[\n  \"PAYMENTS_API_KEY: Expected leyyo.core.PlainText at $.apiKey, got undefined\"\n]"
-      },
+      }
+    ],
+    "config-secrets-loaded": [
       {
-        "label": "the code reads",
-        "code": "\"pk_live_…\""
-      },
-      {
-        "label": "a log line gets",
+        "label": "in a log line",
         "code": "{\n  \"apiKey\": \"***\",\n  \"merchant\": \"velo-izmir\",\n  \"webhookUrl\": \"https://velo.example/hooks/payments\"\n}"
       },
       {
-        "label": "the report says",
+        "label": "report",
         "code": "{\n  \"key\": \"PAYMENTS_API_KEY\",\n  \"section\": \"velo.shop.PaymentsConfig\",\n  \"status\": \"removed\",\n  \"source\": \"env\"\n}"
       },
       {
-        "label": "the environment after the load",
-        "code": "{\n  \"PAYMENTS_API_KEY\": \"removed\",\n  \"PAYMENTS_WEBHOOK_URL\": \"removed\",\n  \"PAYMENTS_MERCHANT\": \"velo-izmir\"\n}"
+        "label": "environment",
+        "code": "{\n  \"PAYMENTS_MERCHANT\": \"velo-izmir\"\n}"
       }
     ],
     "config-changes": [
       {
-        "label": "the outcomes",
-        "code": "{\n  \"vat 21, deposit 100\": {\n    \"outcome\": \"applied\"\n  },\n  \"the same again\": {\n    \"outcome\": \"unchanged\"\n  },\n  \"vat 'high'\": {\n    \"outcome\": \"refused\",\n    \"error\": \"ConfigChangeRefusedError\"\n  }\n}"
+        "label": "vatRate changed",
+        "code": "{\n  \"previous\": 18,\n  \"next\": 21\n}"
       },
       {
-        "label": "now",
-        "code": "{\n  \"vatRate\": 21,\n  \"depositEur\": 50,\n  \"heard\": [\n    \"vatRate 18 → 21\"\n  ]\n}"
+        "label": "outcome",
+        "code": "\"applied\""
       },
       {
-        "label": "the record",
-        "code": "[\n  {\n    \"actor\": \"ops\",\n    \"reason\": \"new tax law\",\n    \"section\": \"velo.pricing\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"vatRate\": {\n        \"previous\": 18,\n        \"next\": 21\n      }\n    }\n  }\n]"
+        "label": "vatRate",
+        "code": "21"
       },
       {
-        "label": "the outcomes there are",
-        "code": "{\n  \"ChangeOutcomeItems\": [\n    \"applied\",\n    \"unchanged\",\n    \"refused\",\n    \"rolled-back\"\n  ],\n  \"CHANGE_AUDIT_LIMIT\": 1000\n}"
+        "label": "depositEur",
+        "code": "50"
+      }
+    ],
+    "config-changes-refused": [
+      {
+        "label": "outcome",
+        "code": "\"refused\""
+      },
+      {
+        "label": "error",
+        "code": "\"ConfigChangeRefusedError\""
+      }
+    ],
+    "config-changes-audit": [
+      {
+        "label": "actor",
+        "code": "\"ops\""
+      },
+      {
+        "label": "reason",
+        "code": "\"new tax law\""
+      },
+      {
+        "label": "changes",
+        "code": "{\n  \"vatRate\": {\n    \"previous\": 18,\n    \"next\": 21\n  }\n}"
       }
     ],
     "config-mounted-secrets": [
       {
-        "label": "a log line gets",
+        "label": "in a log line",
         "code": "{\n  \"host\": \"db.velo.internal\",\n  \"password\": \"***\",\n  \"poolMax\": 20\n}"
       },
       {
-        "label": "where each came from",
-        "code": "[\n  {\n    \"key\": \"ORDERS_DB_HOST\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  },\n  {\n    \"key\": \"ORDERS_DB_PASSWORD\",\n    \"source\": \"secret-files\",\n    \"status\": \"removed\"\n  },\n  {\n    \"key\": \"ORDERS_DB_POOL_MAX\",\n    \"source\": \"env\",\n    \"status\": \"filled\"\n  }\n]"
+        "label": "report",
+        "code": "[\n  {\n    \"key\": \"ORDERS_DB_HOST\",\n    \"section\": \"velo.shop.OrdersDbConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  },\n  {\n    \"key\": \"ORDERS_DB_PASSWORD\",\n    \"section\": \"velo.shop.OrdersDbConfig\",\n    \"status\": \"removed\",\n    \"source\": \"secret-files\"\n  },\n  {\n    \"key\": \"ORDERS_DB_POOL_MAX\",\n    \"section\": \"velo.shop.OrdersDbConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  }\n]"
       }
     ],
     "config-for-authors": [
       {
-        "label": "flattenConfig",
-        "code": "{\n  \"velo.pricing.vat-rate\": 20,\n  \"velo.pricing.deposit\": 80,\n  \"LOG_LEVEL\": \"info\"\n}"
-      },
+        "label": "keys",
+        "code": "[\n  \"velo.pricing.vat-rate\",\n  \"velo.pricing.deposit\",\n  \"LOG_LEVEL\"\n]"
+      }
+    ],
+    "config-for-authors-instance": [
       {
-        "label": "the instance reports reads",
-        "code": "{\n  \"prefix\": \"STORE_REPORTS\",\n  \"ownPrefix\": \"STORE\"\n}"
-      },
-      {
-        "label": "given options",
-        "code": "true"
-      },
-      {
-        "label": "no section",
-        "code": "\"undefined\""
-      },
-      {
-        "label": "the engine",
-        "code": "{\n  \"isEngine\": true,\n  \"environments\": [\n    \"production\",\n    \"development\",\n    \"staging\",\n    \"test\"\n  ]\n}"
+        "label": "prefix",
+        "code": "\"STORE_REPORTS\""
       }
     ]
   }

@@ -3,7 +3,8 @@
  * allows it (`@Overridable`, `@Overrider`), what the start says about it, the mistakes found as the
  * class is defined, and a second copy of a class (`fork`). Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate override` (`commands/examples.cjs`);
- * its outputs go into `override.generated.json`.
+ * its outputs go into `override.generated.json`. The page draws them `natural`
+ * (`src/components/natural.ts`): each `out('label', expr);` is shown as `console.log(expr);`.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -16,7 +17,7 @@ export const OVERRIDE_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-o'],
     label: 'Replacing a class of a library',
     summary:
-      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too. Nothing else changes: no module, no provider list, no option of the library.',
+      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too: asked for `PriceService`, the container answers a `MyPriceService`. `overridesOf()` lists every override of the process, with its target, its overrider and the members it writes. Nothing else changes: no module, no provider list, no option of the library.',
     examples: [
       {
         id: 'override-replace',
@@ -57,13 +58,13 @@ class MyPriceService extends PriceService {
 }
 
 const container = new Container({ classes: [PriceService, Checkout] });
-out('the package’s checkout', container.get(Checkout).quote('Trail Blazer', 3));
-out('asked for PriceService', container.get(PriceService).constructor.name);
-out(
-  'overridesOf()',
-  overridesOf().map((o) => ({ target: o.target.name, overrider: o.overrider.name, members: o.members })),
-);
-void MyPriceService;`,
+const checkout = container.get(Checkout);
+
+const quote = checkout.quote('Trail Blazer', 3);
+out('quote', quote);
+
+const overrides = overridesOf().map((o) => \`\${o.overrider.name} overrides \${o.target.name}: \${o.members.join(', ')}\`);
+out('overrides', overrides);`,
       },
     ],
     nest: 'A provider is replaced in the module that declares it (`{ provide: PriceService, useClass: MyPriceService }`); a module of the package that declares its own `PriceService` keeps the original, unless the package offers a `forRoot` option for it. Nothing says which members a replacement may change.',
@@ -73,16 +74,17 @@ void MyPriceService;`,
     principles: ['fail-fast'],
     label: 'What the library did not allow',
     summary:
-      'The library’s marks are checked as the overrider is defined: a member without `@Overridable`, a class that does not extend the target and a second overrider of one class are developer errors at once, not a behavior that changes quietly at the next update of the library.',
+      'The library’s marks are checked as the overrider is defined: a member without `@Overridable` (`leyyo.core.override.not-overridable`), a class that does not extend the target (`leyyo.core.override.not-extending`) and a second overrider of one class (`leyyo.core.override.twice`) are developer errors at once, not a behavior that changes quietly at the next update of the library.',
     examples: [
       {
         id: 'override-mistakes',
-        title: 'Three overriders that never load',
-        intro: 'Each one fails as its class is defined.',
+        title: 'A member the library keeps for itself',
+        intro: 'The deposit is not `@Overridable`; the overrider fails as its class is defined.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, Overridable, Overrider } from '@leyyo/core';
 
+// the package
 class BookingRules {
   @Overridable() maxHours() {
     return 48;
@@ -92,53 +94,17 @@ class BookingRules {
   }
 }
 
-const codeOf = (define: () => unknown) => {
-  try {
-    define();
-    return 'defined';
-  } catch (e) {
-    return (e as DeveloperError).code;
+// the application
+try {
+  @Overrider(BookingRules)
+  class NoDeposit extends BookingRules {
+    override deposit() {
+      return 0;
+    }
   }
-};
-
-out('refused', {
-  'writes deposit()': codeOf(() => {
-    @Overrider(BookingRules)
-    class NoDeposit extends BookingRules {
-      override deposit() {
-        return 0;
-      }
-    }
-    return NoDeposit;
-  }),
-  'does not extend': codeOf(() => {
-    @Overrider(BookingRules)
-    class Standalone {
-      maxHours() {
-        return 72;
-      }
-    }
-    return Standalone;
-  }),
-  'the first one': codeOf(() => {
-    @Overrider(BookingRules)
-    class LongRentals extends BookingRules {
-      override maxHours() {
-        return 72;
-      }
-    }
-    return LongRentals;
-  }),
-  'a second one': codeOf(() => {
-    @Overrider(BookingRules)
-    class WeekRentals extends BookingRules {
-      override maxHours() {
-        return 168;
-      }
-    }
-    return WeekRentals;
-  }),
-});`,
+} catch (e) {
+  out('error', (e as DeveloperError).message);
+}`,
       },
     ],
     nest: 'Any provider can be replaced by any class with the same methods, or none: a wrong replacement fails when a method is called.',
@@ -152,8 +118,7 @@ out('refused', {
       {
         id: 'override-start',
         title: 'A replacement that writes nothing',
-        intro:
-          'Of the lines the start logs, the two on overrides; `$testCapture` is how a test reads them.',
+        intro: 'Of the lines the start logs, the two on overrides.',
         kind: 'run',
         logs: false,
         code: `import { Container, Injectable, Lifecycle, logger, Overridable, Overrider, Registry } from '@leyyo/core';
@@ -168,19 +133,19 @@ class StockService {
 @Overrider(StockService)
 class MyStockService extends StockService {}
 
-const lines = logger.$testCapture();
+const lines = logger.$testCapture(); // hide
 const lifecycle = new Lifecycle({
   container: new Container({ classes: [StockService] }),
   registry: new Registry(),
 });
 await lifecycle.start();
+// hide-start
 await lifecycle.stop();
-
 const listed = lines.find((l) => l.message === 'overrides')?.fields?.['overrides'] as { target: string }[];
-out('info: overrides', listed.filter((o) => o.target === 'StockService'));
+out('log (info): overrides', listed.filter((o) => o.target === 'StockService'));
 const warning = lines.find((l) => l.error?.code === 'leyyo.core.override.empty')?.error;
-out('warn: developer warning', { code: warning?.code, message: warning?.message, fix: warning?.params?.['fix'] });
-void MyStockService;`,
+out('log (warn): developer warning', { code: warning?.code, message: warning?.message, fix: warning?.params?.['fix'] });
+// hide-end`,
       },
     ],
     nest: 'Nothing is logged about a replaced provider.',
@@ -189,7 +154,7 @@ void MyStockService;`,
     id: 'fork',
     label: 'A second copy, beside the first',
     summary:
-      'An overrider replaces a class; `fork(Base, fqn)` adds another one beside it: a subclass with its own FQN and its own instance, with the scope and eagerness of the base. Two stores, two clients of one kind, each injected by its own key.',
+      'An overrider replaces a class; `fork(Base, fqn)` adds another one beside it: a subclass of the base (an `instanceof` it) named after the last part of its FQN (`ArchiveStore`), with its own instance, with the scope and eagerness of the base. Two stores, two clients of one kind, each injected by its own key.',
     examples: [
       {
         id: 'override-fork',
@@ -217,14 +182,13 @@ class Retirement {
 }
 
 const container = new Container({ classes: [BikeStore, ArchiveStore, Retirement] });
-container.get(BikeStore).ids.push('b-17', 'b-18');
+const live = container.get(BikeStore);
+const archive = container.get(ArchiveStore);
+live.ids.push('b-17', 'b-18');
+
 container.get(Retirement).retire('b-17');
-out('the stores', {
-  live: container.get(BikeStore).ids,
-  archive: container.get(ArchiveStore).ids,
-  isBikeStore: container.get(ArchiveStore) instanceof BikeStore,
-  name: ArchiveStore.name,
-});`,
+out('live', live.ids);
+out('archive', archive.ids);`,
       },
     ],
     nest: 'A second provider with a token of its own and `useClass` or `useFactory`; the class is the same, so its injection needs `@Inject(TOKEN)` with a string or a symbol.',

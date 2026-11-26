@@ -119,6 +119,14 @@ const PAGES = {
   'address-guard': { curated: 'address-guard.curated.ts', sections: 'ADDRESS_GUARD_SECTIONS', noun: 'address guard', isolate: true },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
 };
+/**
+ * The tags of `taggedOf` in a recorded value; `runPage` writes them as `undefined` and
+ * `new Date("…")`. `undefined` is kept where JSON would write `null` (the value itself, an item
+ * of an array); a property whose value is `undefined` is left out, as JSON does, so an object
+ * shows only the fields it has.
+ */
+const UNDEFINED_TAG = '\\u0000undefined';
+const DATE_TAG = '\\u0000date:';
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
 
 /** The imports of an example and its body without them. */
@@ -165,11 +173,24 @@ function runModule(examples) {
     '  return JSON.parse(JSON.stringify(value ?? null));',
     '}',
     '',
+    // An output keeps what JSON loses: `undefined` and a `Date` become tagged strings, which
+    // `runPage` writes as `undefined` and `new Date("…")` (`src/components/natural.ts` reads them).
+    'function taggedOf(value: unknown): unknown {',
+    '  const text = JSON.stringify(value, function (this: Record<string, unknown>, key: string, v: unknown) {',
+    '    const raw = this[key];',
+    `    if (raw instanceof Date && !Number.isNaN(raw.getTime())) return '${DATE_TAG}' + raw.toISOString();`,
+    `    const isItem = Array.isArray(this) || (key === '' && Object.keys(this).length === 1);`,
+    `    if (v === undefined && isItem) return '${UNDEFINED_TAG}';`,
+    '    return v;',
+    '  });',
+    '  return text === undefined ? null : JSON.parse(text);',
+    '}',
+    '',
     'async function record(id: string, run: (out: (label: string, value: unknown) => void) => unknown): Promise<void> {',
     '  const outputs: { label: string; value: unknown }[] = [];',
     '  const captured = logger.$testCapture();',
     '  try {',
-    '    await run((label, value) => outputs.push({ label, value: plainOf(value) }));',
+    '    await run((label, value) => outputs.push({ label, value: taggedOf(value) }));',
     '    for (const line of captured) {',
     '      const { time: _time, ...rest } = line as unknown as Record<string, unknown>;',
     '      outputs.push({ label: `log line (${String(rest.level)})`, value: plainOf(rest) });',
@@ -203,7 +224,7 @@ function lineOf(value) {
   }
   if (out.error !== undefined) {
     // The stack points into the run's own temporary file; a reader learns nothing from it.
-    const { stack: _stack, ...error } = out.error;
+    const { stack: _stack, where: _where, ...error } = out.error;
     out.error = error;
   }
   return out;
@@ -255,11 +276,11 @@ async function runPage(id, isCheck, raw = {}) {
       problems.push(`${e.id}: the example failed:\n${r?.error ?? 'not run'}`);
       continue;
     }
-    if (r.outputs.length === 0) {
-      problems.push(`${e.id}: the example gave no output (no out(...) and no log line)`);
+    const shown = e.logs === false ? r.outputs.filter((o) => !o.label.startsWith('log line')) : r.outputs;
+    if (shown.length === 0) {
+      problems.push(`${e.id}: the example gave no output (no out(...) and no log line shown)`);
       continue;
     }
-    const shown = e.logs === false ? r.outputs.filter((o) => !o.label.startsWith('log line')) : r.outputs;
     out[e.id] = shown.map((o) => ({
       label: o.label,
       // A class of an example has no FQN (in an application the build gives it one), so the core
@@ -268,7 +289,10 @@ async function runPage(id, isCheck, raw = {}) {
         o.label.startsWith('log line') ? lineOf(o.value) : o.value,
         null,
         2,
-      ).replace(/\b([A-Z]\w*)\$\d+\b/g, '$1'),
+      )
+        .replace(/\b([A-Z]\w*)\$\d+\b/g, '$1')
+        .replace(/"\\u0000undefined"/g, 'undefined')
+        .replace(/"\\u0000date:([^"]*)"/g, 'new Date("$1")'),
     }));
   }
   if (problems.length > 0) return fail(problems);

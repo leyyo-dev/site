@@ -2,80 +2,116 @@
   "outputs": {
     "dtos-basics": [
       {
-        "label": "read",
-        "code": "{\n  \"startsAtIsDate\": true,\n  \"hours\": 3,\n  \"currency\": \"EUR\",\n  \"isLineDto\": true\n}"
-      },
+        "label": "rental",
+        "code": "{\n  \"startsAt\": new Date(\"2026-11-21T10:00:00.000Z\"),\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ],\n  \"currency\": \"EUR\"\n}"
+      }
+    ],
+    "dtos-basics-refused": [
       {
-        "label": "every problem, with its path",
+        "label": "refused",
         "code": "[\n  \"$.startsAt: Expected date at $.startsAt, got string\",\n  \"$.lines[0].bikeId: Must be at least 2 characters\",\n  \"$.lines[0].hours: Must be at most 72\"\n]"
-      },
+      }
+    ],
+    "dtos-basics-answer": [
       {
-        "label": "the answer",
-        "code": "{\n  \"startsAt\": \"2026-11-21T10:00:00.000Z\",\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ],\n  \"currency\": \"EUR\"\n}"
+        "label": "body",
+        "code": "{\n  \"startsAt\": \"2026-11-21T10:00:00.000Z\",\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ]\n}"
       }
     ],
     "dtos-views": [
       {
-        "label": "a rider gets",
+        "label": "rider",
         "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9\n}"
       },
       {
-        "label": "the staff gets",
+        "label": "staff",
         "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9,\n  \"kmSinceService\": 412,\n  \"lastRider\": \"ada\"\n}"
       }
     ],
     "dtos-mapped": [
       {
-        "label": "an update with one field",
-        "code": "{\n  \"read\": {\n    \"email\": \"ADA@velo.example\"\n  },\n  \"logged\": {\n    \"email\": \"A***@velo.example\"\n  }\n}"
+        "label": "update",
+        "code": "{\n  \"email\": \"ADA@velo.example\"\n}"
       },
       {
-        "label": "the rule of name still holds",
-        "code": "[\n  \"$.name\"\n]"
-      },
+        "label": "in a log line",
+        "code": "{\n  \"email\": \"A***@velo.example\"\n}"
+      }
+    ],
+    "dtos-mapped-replace": [
       {
-        "label": "a replace sends every field",
+        "label": "missing",
         "code": "[\n  \"$.name\",\n  \"$.role\"\n]"
-      },
+      }
+    ],
+    "dtos-mapped-signup": [
       {
-        "label": "a sign-up cannot choose its role",
-        "code": "[\n  \"name\",\n  \"email\"\n]"
-      },
-      {
-        "label": "a field that is not there",
-        "code": "\"leyyo.core.dto.unknown-field\""
+        "label": "signUp",
+        "code": "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@velo.example\"\n}"
       }
     ],
     "dtos-extra": [
       {
-        "label": "default: dropped, id ignored",
+        "label": "review",
         "code": "{\n  \"stars\": 5\n}"
       },
       {
-        "label": "@Strict: refused",
+        "label": "mode",
+        "code": "undefined"
+      }
+    ],
+    "dtos-extra-strict": [
+      {
+        "label": "refused",
         "code": "[\n  \"Expected nothing at $.isVerified, got boolean\"\n]"
       },
       {
-        "label": "@AllowExtraProperties: kept",
-        "code": "{\n  \"stars\": 5,\n  \"isVerified\": true\n}"
-      },
+        "label": "mode",
+        "code": "\"reject\""
+      }
+    ],
+    "dtos-extra-allow": [
       {
-        "label": "what each DTO says",
-        "code": "{\n  \"modes\": [\n    \"strip\",\n    \"allow\",\n    \"reject\"\n  ],\n  \"ReviewDto\": \"nothing: the application decides\",\n  \"StrictReviewDto\": \"reject\",\n  \"ForwardedReviewDto\": \"allow\"\n}"
+        "label": "forwarded",
+        "code": "{\n  \"stars\": 5,\n  \"isVerified\": true\n}"
       }
     ],
     "dtos-reflection": [
       {
-        "label": "what fieldsOf says",
-        "code": "[\n  {\n    \"name\": \"id\",\n    \"type\": \"leyyo.core.PlainText | undefined\",\n    \"exclude\": false,\n    \"serverSet\": true\n  },\n  {\n    \"name\": \"name\",\n    \"type\": \"leyyo.core.PlainText\",\n    \"exclude\": false,\n    \"serverSet\": false\n  },\n  {\n    \"name\": \"rentals\",\n    \"type\": \"leyyo.core.Integer\",\n    \"exclude\": false,\n    \"serverSet\": false\n  },\n  {\n    \"name\": \"passwordHash\",\n    \"type\": \"leyyo.core.PlainText\",\n    \"exclude\": true,\n    \"serverSet\": false\n  }\n]"
+        "label": "header",
+        "code": "\"id,name,rentals\""
       },
       {
-        "label": "genericsOf(RiderPage)",
-        "code": "{\n  \"params\": [\n    \"T\"\n  ],\n  \"bound\": {\n    \"M\": \"leyyo.core.PlainText\"\n  },\n  \"isShape\": false\n}"
+        "label": "row",
+        "code": "\"r-1,Ada,12\""
+      }
+    ],
+    "dtos-reflection-fields": [
+      {
+        "label": "id",
+        "code": "\"leyyo.core.PlainText | undefined\""
       },
       {
-        "label": "the export",
-        "code": "[\n  \"id,name,rentals\",\n  \"r-1,Ada,12\"\n]"
+        "label": "set by the server",
+        "code": "true"
+      },
+      {
+        "label": "lateMinutes",
+        "code": "\"leyyo.core.Integer\""
+      }
+    ],
+    "dtos-reflection-generics": [
+      {
+        "label": "params",
+        "code": "[\n  \"T\"\n]"
+      },
+      {
+        "label": "M",
+        "code": "\"leyyo.core.PlainText\""
+      },
+      {
+        "label": "shape",
+        "code": "false"
       }
     ]
   }

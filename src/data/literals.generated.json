@@ -2,60 +2,114 @@
   "outputs": {
     "literals-use": [
       {
-        "label": "sent → read",
-        "code": "{\n  \"cargo\": \"cargo\",\n  \"CARGO\": \"cargo\",\n  \"e-bike\": \"electric\",\n  \"tandem\": [\n    \"Expected one of city, cargo, electric at $.kind (velo.shop.BikeKind)\"\n  ]\n}"
+        "label": "kind",
+        "code": "\"cargo\""
       },
       {
-        "label": "a value from a file",
-        "code": "{\n  \"isBikeKind\": false,\n  \"every\": [\n    \"city\",\n    \"cargo\",\n    \"electric\"\n  ]\n}"
+        "label": "kind",
+        "code": "\"electric\""
+      }
+    ],
+    "literals-use-refused": [
+      {
+        "label": "refused",
+        "code": "[\n  \"Expected one of city, cargo, electric at $.kind (velo.shop.BikeKind)\"\n]"
       }
     ],
     "literals-checks": [
       {
-        "label": "the error of the call",
-        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"item\": \"ChoiceMismatchError\",\n  \"isChoiceMismatch\": true,\n  \"params\": {\n    \"allowed\": [\n      \"izmir\",\n      \"istanbul\",\n      \"ankara\",\n      \"berlin\",\n      \"hamburg\",\n      \"munich\",\n      \"paris\",\n      \"lyon\",\n      \"madrid\",\n      \"lisbon\",\n      \"…\"\n    ],\n    \"path\": \"$.city\",\n    \"expected\": \"velo.shop.ShopCity\",\n    \"actual\": \"string\",\n    \"$status\": 422\n  }\n}"
-      },
+        "label": "params",
+        "code": "{\n  \"allowed\": [\n    \"izmir\",\n    \"istanbul\",\n    \"ankara\",\n    \"berlin\",\n    \"hamburg\",\n    \"munich\",\n    \"paris\",\n    \"lyon\",\n    \"madrid\",\n    \"lisbon\",\n    \"…\"\n  ],\n  \"path\": \"$.city\",\n  \"expected\": \"velo.shop.ShopCity\",\n  \"actual\": \"string\",\n  \"$status\": 422\n}"
+      }
+    ],
+    "literals-checks-narrow": [
       {
-        "label": "a header narrowed",
-        "code": "{\n  \"value\": \"porto\",\n  \"isShopCity\": true\n}"
+        "label": "city",
+        "code": "\"porto\""
       }
     ],
     "literals-texts": [
       {
-        "label": "the check",
-        "code": "{\n  \"fqn\": \"velo.shop.BikeKind\",\n  \"missingInEn\": [\n    \"electric\"\n  ],\n  \"missingInTr\": []\n}"
+        "label": "fqn",
+        "code": "\"velo.shop.BikeKind\""
       },
       {
-        "label": "what a screen shows for cargo",
-        "code": "{\n  \"en\": \"Cargo\",\n  \"tr\": \"Kargo\"\n}"
+        "label": "missing in en",
+        "code": "[\n  \"electric\"\n]"
+      },
+      {
+        "label": "missing in tr",
+        "code": "[]"
       }
     ],
     "literals-platform": [
       {
-        "label": "the lists",
-        "code": "{\n  \"leyyo.core.Environment\": [\n    \"production\",\n    \"development\",\n    \"staging\",\n    \"test\"\n  ],\n  \"leyyo.core.ExtraMode\": [\n    \"strip\",\n    \"allow\",\n    \"reject\"\n  ],\n  \"leyyo.core.ConfigKeyCase\": [\n    \"as-is\",\n    \"kebab\",\n    \"snake\",\n    \"upper-snake\"\n  ],\n  \"leyyo.config.ChangeOutcome\": [\n    \"applied\",\n    \"unchanged\",\n    \"refused\",\n    \"rolled-back\"\n  ],\n  \"leyyo.core.LanguageCode\": \"183 codes, aa, ab, ae, af, ...\"\n}"
+        "label": "environments",
+        "code": "[\n  \"production\",\n  \"development\",\n  \"staging\",\n  \"test\"\n]"
       },
       {
-        "label": "language TR",
+        "label": "fqn",
+        "code": "\"leyyo.core.Environment\""
+      },
+      {
+        "label": "extra modes",
+        "code": "[\n  \"strip\",\n  \"allow\",\n  \"reject\"\n]"
+      },
+      {
+        "label": "key cases",
+        "code": "[\n  \"as-is\",\n  \"kebab\",\n  \"snake\",\n  \"upper-snake\"\n]"
+      },
+      {
+        "label": "change outcomes",
+        "code": "\"leyyo.config.ChangeOutcome\""
+      },
+      {
+        "label": "language codes",
+        "code": "183"
+      }
+    ],
+    "literals-platform-language": [
+      {
+        "label": "language",
         "code": "\"tr\""
       },
       {
-        "label": "language iw",
+        "label": "refused",
         "code": "[\n  \"ChoiceMismatchError\"\n]"
+      }
+    ],
+    "literals-platform-tags": [
+      {
+        "label": "TR-tr",
+        "code": "\"tr-TR\""
       },
       {
-        "label": "canonical",
-        "code": "{\n  \"TR-tr\": \"tr-TR\",\n  \"en-latn-us\": \"en-Latn-US\",\n  \"tr_TR\": \"undefined\"\n}"
+        "label": "en-latn-us",
+        "code": "\"en-Latn-US\""
       },
       {
-        "label": "rangesOf",
+        "label": "tr_TR",
+        "code": "undefined"
+      },
+      {
+        "label": "accepted",
         "code": "[\n  {\n    \"tag\": \"tr-TR\",\n    \"q\": 1\n  },\n  {\n    \"tag\": \"en-GB\",\n    \"q\": 0.8\n  },\n  {\n    \"tag\": \"en\",\n    \"q\": 0.8\n  }\n]"
       }
     ],
     "literals-enum": [
       {
-        "label": "sent → read",
-        "code": "{\n  \"paid\": \"paid\",\n  \"Paid\": \"paid\",\n  \"PAID\": \"paid\",\n  \"settled\": \"paid\",\n  \"charged\": [\n    \"ChoiceMismatchError\"\n  ]\n}"
+        "label": "status",
+        "code": "\"paid\""
+      },
+      {
+        "label": "status",
+        "code": "\"paid\""
+      }
+    ],
+    "literals-enum-refused": [
+      {
+        "label": "refused",
+        "code": "[\n  \"ChoiceMismatchError\"\n]"
       }
     ]
   }

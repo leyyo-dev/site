@@ -2,15 +2,11 @@
   "outputs": {
     "hub-start": [
       {
-        "label": "what went up",
-        "code": "[\n  {\n    \"channel\": \"logger.declared\",\n    \"data\": {\n      \"service\": \"rentals\"\n    }\n  }\n]"
+        "label": "sent: logger.declared",
+        "code": "{\n  \"service\": \"rentals\",\n  \"loggers\": [\n    \"velo.shop.PriceService\"\n  ]\n}"
       },
       {
-        "label": "the loggers it declared, of its own",
-        "code": "[\n  \"velo.shop.PriceService\"\n]"
-      },
-      {
-        "label": "what it listens to, and how",
+        "label": "listens to",
         "code": "{\n  \"logger.levels-changed\": \"broadcast\",\n  \"errors.watch-changed\": \"broadcast\"\n}"
       }
     ],
@@ -24,80 +20,138 @@
         "code": "{\n  \"level\": \"debug\",\n  \"matchedBy\": \"velo.shop.PriceService\",\n  \"source\": \"ota\"\n}"
       },
       {
-        "label": "written before it applied",
-        "code": "[\n  {\n    \"logger\": \"leyyo.audit.hub\",\n    \"level\": \"warn\",\n    \"tags\": [\n      \"audit\"\n    ],\n    \"message\": \"log levels change from the hub\",\n    \"reason\": \"ticket 4711\"\n  },\n  {\n    \"logger\": \"leyyo.audit.LogLevels\",\n    \"level\": \"warn\",\n    \"tags\": [\n      \"audit\"\n    ],\n    \"message\": \"log levels changed\",\n    \"reason\": \"ticket 4711\"\n  }\n]"
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.hub\",\n  \"message\": \"log levels change from the hub\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"kind\": \"a change\",\n    \"version\": 1,\n    \"levels\": {\n      \"velo.shop.PriceService\": \"debug\"\n    },\n    \"reason\": \"ticket 4711\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.LogLevels\",\n  \"message\": \"log levels changed\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"source\": \"ota\",\n    \"actor\": \"hub\",\n    \"reason\": \"ticket 4711\",\n    \"changes\": {\n      \"velo.shop.PriceService\": \"debug\"\n    }\n  }\n}"
       }
     ],
     "hub-signatures": [
       {
-        "label": "six messages",
-        "code": "{\n  \"unsigned\": \"dropped: unsigned\",\n  \"changed after signing\": \"dropped: bad-signature\",\n  \"signed for another channel\": \"dropped (its reason was logged a moment ago: one line a minute per reason)\",\n  \"signed with another key\": \"dropped: unknown-key\",\n  \"signed\": \"applied: PriceService is trace\",\n  \"the same again\": \"dropped: replayed\"\n}"
+        "label": "level",
+        "code": "\"debug\""
+      },
+      {
+        "label": "level",
+        "code": "\"trace\""
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Hub\",\n  \"message\": \"a hub message without a valid signature is dropped\",\n  \"fields\": {\n    \"channel\": \"logger.levels-changed\",\n    \"reason\": \"unsigned\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Hub\",\n  \"message\": \"a hub message without a valid signature is dropped\",\n  \"fields\": {\n    \"channel\": \"logger.levels-changed\",\n    \"reason\": \"bad-signature\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Hub\",\n  \"message\": \"a hub message without a valid signature is dropped\",\n  \"fields\": {\n    \"channel\": \"logger.levels-changed\",\n    \"reason\": \"unknown-key\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.hub\",\n  \"message\": \"log levels change from the hub\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"kind\": \"a change\",\n    \"version\": 2,\n    \"levels\": {\n      \"velo.shop.PriceService\": \"trace\"\n    },\n    \"reason\": \"ticket 4712\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.LogLevels\",\n  \"message\": \"log levels changed\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"source\": \"ota\",\n    \"actor\": \"hub\",\n    \"reason\": \"ticket 4712\",\n    \"changes\": {\n      \"velo.shop.PriceService\": \"trace\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Hub\",\n  \"message\": \"a hub message without a valid signature is dropped\",\n  \"fields\": {\n    \"channel\": \"logger.levels-changed\",\n    \"reason\": \"replayed\"\n  }\n}"
       }
     ],
     "hub-watched": [
       {
-        "label": "what went up",
-        "code": "[\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-1 is taken\",\n    \"hasFirstAt\": false\n  },\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-50 is taken\",\n    \"count\": 49,\n    \"hasFirstAt\": true\n  }\n]"
+        "label": "sent: errors.raised",
+        "code": "[\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-1 is taken\"\n  },\n  {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-50 is taken\",\n    \"count\": 49\n  }\n]"
       }
     ],
     "hub-own-area": [
       {
-        "label": "at start",
-        "code": "{\n  \"table\": {\n    \"version\": 3,\n    \"rows\": 240\n  },\n  \"declared\": [\n    {\n      \"channel\": \"prices.declared\",\n      \"currencies\": [\n        \"EUR\",\n        \"TRY\"\n      ]\n    }\n  ]\n}"
+        "label": "table",
+        "code": "{\n  \"version\": 3,\n  \"rows\": 240\n}"
       },
       {
-        "label": "after a change, and an older one",
+        "label": "sent",
+        "code": "[\n  \"prices.declared\"\n]"
+      },
+      {
+        "label": "table",
         "code": "{\n  \"version\": 4,\n  \"rows\": 250\n}"
       }
     ],
     "hub-replies": [
       {
-        "label": "sent",
-        "code": "{\n  \"found\": {\n    \"isOk\": true,\n    \"data\": {\n      \"version\": 4,\n      \"rows\": 250\n    }\n  },\n  \"missing\": {\n    \"isOk\": false,\n    \"error\": {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No price table for TRY\",\n      \"params\": {\n        \"$status\": 404\n      }\n    }\n  },\n  \"broken\": {\n    \"isOk\": false,\n    \"error\": {\n      \"name\": \"leyyo.core.InternalServerError\",\n      \"message\": \"Internal Server Error\",\n      \"params\": {\n        \"$status\": 500\n      }\n    }\n  }\n}"
+        "label": "found",
+        "code": "{\n  \"isOk\": true,\n  \"data\": {\n    \"version\": 4,\n    \"rows\": 250\n  }\n}"
       },
       {
-        "label": "received",
-        "code": "{\n  \"found\": {\n    \"version\": 4,\n    \"rows\": 250\n  },\n  \"missing\": {\n    \"isNotFound\": true,\n    \"message\": \"No price table for TRY\"\n  },\n  \"isReply\": [\n    true,\n    false\n  ]\n}"
+        "label": "missing",
+        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"No price table for TRY\",\n    \"params\": {\n      \"$status\": 404\n    }\n  }\n}"
+      },
+      {
+        "label": "broken",
+        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.InternalServerError\",\n    \"message\": \"Internal Server Error\",\n    \"params\": {\n      \"$status\": 500\n    }\n  }\n}"
+      }
+    ],
+    "hub-replies-unwrap": [
+      {
+        "label": "table",
+        "code": "{\n  \"version\": 4,\n  \"rows\": 250\n}"
+      },
+      {
+        "label": "error",
+        "code": "\"No price table for TRY\""
+      },
+      {
+        "label": "isReply",
+        "code": "false"
       }
     ],
     "hub-reports": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"cache\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\",\n    \"fields\": [\n      \"prefix\"\n    ]\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
-      },
+        "label": "heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"cache\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"prefix\": \"bikes\"\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ],
+    "hub-reports-digest": [
       {
-        "label": "a hook, not a transport",
-        "code": "false"
-      },
-      {
-        "label": "a password, as it goes up",
+        "label": "digest",
         "code": "{\n  \"algorithm\": \"hmac-sha256\",\n  \"keyId\": \"k-2026\",\n  \"value\": \"23d85f6488825bf78b085021397c43cdc63c2b820550f62be2f724204ce64853\"\n}"
-      },
-      {
-        "label": "the words of an endpoint",
-        "code": "{\n  \"MessagingRoleItems\": [\n    \"reader\",\n    \"writer\"\n  ],\n  \"MessagingKindItems\": [\n    \"declared\",\n    \"observed\",\n    \"assigned\",\n    \"paused\",\n    \"resumed\"\n  ],\n  \"CallRoleItems\": [\n    \"server\",\n    \"client\"\n  ],\n  \"CallKindItems\": [\n    \"declared\",\n    \"observed\"\n  ]\n}"
       }
     ],
     "hub-policies": [
       {
-        "label": "read either way",
-        "code": "{\n  \"name\": \"orders.order-created\",\n  \"plain\": null\n}"
+        "label": "name",
+        "code": "\"orders.order-created\""
       },
       {
-        "label": "who may",
-        "code": "{\n  \"order-service writes\": true,\n  \"import-service writes\": true,\n  \"billing-service reads\": true,\n  \"stock-service reads\": false\n}"
+        "label": "import-service writes",
+        "code": "true"
       },
       {
-        "label": "a reader declared outside the policy",
+        "label": "stock-service reads",
+        "code": "false"
+      },
+      {
+        "label": "error",
         "code": "\"leyyo.core.messaging.not-allowed\""
+      }
+    ],
+    "hub-policies-commands": [
+      {
+        "label": "every reader of the topic",
+        "code": "true"
       },
       {
-        "label": "does the command name the reader",
-        "code": "{\n  \"every reader of the topic\": true,\n  \"another group\": false\n}"
+        "label": "another group",
+        "code": "false"
       },
       {
-        "label": "a pause that holds it",
-        "code": "null"
+        "label": "pause",
+        "code": "undefined"
       }
     ]
   }

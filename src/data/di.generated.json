@@ -2,50 +2,76 @@
   "outputs": {
     "di-basics": [
       {
-        "label": "a quote",
+        "label": "quote",
         "code": "{\n  \"bike\": \"Trail Blazer 29\",\n  \"total\": 27\n}"
       }
     ],
     "di-keys": [
       {
-        "label": "injected",
-        "code": "{\n  \"payment\": \"charged 42 EUR by card\",\n  \"opening\": \"09:00 Europe/Istanbul\"\n}"
+        "label": "charge",
+        "code": "\"charged 42 EUR by card\""
+      },
+      {
+        "label": "opening",
+        "code": "\"09:00 Europe/Istanbul\""
       }
     ],
     "di-scopes": [
       {
-        "label": "two calls",
-        "code": "[\n  \"#1 book b-17\",\n  \"#1 again the same transaction\",\n  \"#1 commit\",\n  \"#1 release\",\n  \"#2 book b-0\",\n  \"#2 rollback\",\n  \"#2 release\"\n]"
+        "label": "journal",
+        "code": "[\n  \"insert rental of b-17\",\n  \"update bike b-17 set status = 'rented'\",\n  \"commit\",\n  \"release\"\n]"
+      }
+    ],
+    "di-scopes-fail": [
+      {
+        "label": "error",
+        "code": "\"No bike b-0\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"insert rental of b-0\",\n  \"rollback\",\n  \"release\"\n]"
       }
     ],
     "di-cycles": [
       {
-        "label": "returned",
+        "label": "invoice",
         "code": "\"invoice for 3 hours\""
       }
     ],
     "di-mistakes": [
       {
-        "label": "the start fails",
-        "code": "{\n  \"code\": \"leyyo.core.di.no-provider\",\n  \"message\": \"No provider for Token(velo.shop.StockUrl), required by the @Inject accessor StockClient.url\",\n  \"fix\": \"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\"\n}"
+        "label": "message",
+        "code": "\"No provider for Token(velo.shop.StockUrl), required by the @Inject accessor StockClient.url\""
+      },
+      {
+        "label": "fix",
+        "code": "\"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\""
       }
     ],
     "di-authors": [
       {
-        "label": "init",
-        "code": "{\n  \"code\": \"leyyo.core.di.cycle\",\n  \"chain\": [\n    \"Token(velo.shop.Prices)\",\n    \"Token(velo.shop.Stock)\",\n    \"Token(velo.shop.Prices)\"\n  ]\n}"
+        "label": "delivered",
+        "code": "\"invoice queued for o-311\""
+      }
+    ],
+    "di-authors-cycle": [
+      {
+        "label": "error",
+        "code": "\"leyyo.core.di.cycle\""
       },
       {
-        "label": "groups, dependencies first",
+        "label": "chain",
+        "code": "[\n  \"Token(velo.shop.Prices)\",\n  \"Token(velo.shop.Stock)\",\n  \"Token(velo.shop.Prices)\"\n]"
+      }
+    ],
+    "di-authors-graph": [
+      {
+        "label": "groups",
         "code": "[\n  [\n    \"stock\"\n  ],\n  [\n    \"orders\",\n    \"billing\"\n  ],\n  [\n    \"api\"\n  ]\n]"
       },
       {
-        "label": "the cycle",
+        "label": "cycle",
         "code": "[\n  \"orders\",\n  \"billing\",\n  \"orders\"\n]"
-      },
-      {
-        "label": "owners",
-        "code": "{\n  \"fromItsContainer\": true,\n  \"madeWithNew\": true,\n  \"isLazy\": true\n}"
       }
     ]
   }

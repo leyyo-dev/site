@@ -17,7 +17,7 @@
       },
       {
         "label": "for an SDK client without a source",
-        "code": "null"
+        "code": "undefined"
       },
       {
         "label": "signed",

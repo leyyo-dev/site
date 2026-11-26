@@ -109,7 +109,7 @@
     "payments-drivers": [
       {
         "label": "checkout",
-        "code": "{\n  \"id\": \"cs_test_1\",\n  \"url\": \"https://checkout.stripe.com/c/pay/cs_test_1\",\n  \"expiresAt\": \"2026-01-01T00:00:00.000Z\"\n}"
+        "code": "{\n  \"id\": \"cs_test_1\",\n  \"url\": \"https://checkout.stripe.com/c/pay/cs_test_1\",\n  \"expiresAt\": new Date(\"2026-01-01T00:00:00.000Z\")\n}"
       },
       {
         "label": "what Stripe got",

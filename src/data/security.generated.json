@@ -2,91 +2,207 @@
   "outputs": {
     "security-jwt": [
       {
-        "label": "the answers",
-        "code": "{\n  \"no token\": \"401 leyyo.core.UnauthorizedError\",\n  \"a good token\": {\n    \"status\": 204,\n    \"userId\": \"ada\",\n    \"clientId\": \"velo-web\"\n  },\n  \"expired an hour ago\": \"401 leyyo.security.TokenExpiredError\",\n  \"made for the invoices service\": \"401 leyyo.security.TokenInvalidError\",\n  \"signed with another secret\": \"401 leyyo.security.TokenInvalidError\",\n  \"the good token in the query\": \"401 leyyo.core.UnauthorizedError\"\n}"
+        "label": "caller",
+        "code": "{\n  \"userId\": \"ada\",\n  \"clientId\": \"velo-web\"\n}"
+      },
+      {
+        "label": "status",
+        "code": "401"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.UnauthorizedError\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.TokenExpiredError\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.TokenInvalidError\""
       }
     ],
     "security-provider": [
       {
-        "label": "the provider of each area",
+        "label": "providers",
         "code": "{\n  \"security\": \"plain\",\n  \"http-server\": \"memory\"\n}"
       },
       {
-        "label": "the answers",
-        "code": "{\n  \"no token\": \"401 leyyo.core.UnauthorizedError\",\n  \"a wrong token\": \"401 leyyo.security.CredentialsInvalidError\",\n  \"the desk token\": {\n    \"status\": 204,\n    \"claims\": {\n      \"sub\": \"desk-izmir\"\n    }\n  }\n}"
+        "label": "claims",
+        "code": "{\n  \"sub\": \"desk-izmir\"\n}"
+      },
+      {
+        "label": "status",
+        "code": "401"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.CredentialsInvalidError\""
       }
     ],
     "security-permissions": [
       {
-        "label": "the answers",
-        "code": "{\n  \"ada (rental:cancel) cancels\": 204,\n  \"bob (glo:cancel) cancels\": 204,\n  \"cem (rental:see) cancels\": \"403 leyyo.core.ForbiddenError\",\n  \"no token, the prices\": 204\n}"
+        "label": "ada",
+        "code": "204"
+      },
+      {
+        "label": "cem",
+        "code": "403"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.ForbiddenError\""
       }
     ],
     "security-roles": [
       {
-        "label": "the answers",
-        "code": "{\n  \"eda retires\": 204,\n  \"can retires\": \"403 leyyo.core.ForbiddenError\",\n  \"ali retires\": \"403 leyyo.core.ForbiddenError\",\n  \"ece retires\": \"403 leyyo.core.ForbiddenError\",\n  \"eda repairs\": \"403 leyyo.core.ForbiddenError\",\n  \"can repairs\": \"403 leyyo.core.ForbiddenError\",\n  \"ali repairs\": 204,\n  \"ece repairs\": \"403 leyyo.core.ForbiddenError\"\n}"
+        "label": "eda retires",
+        "code": "204"
+      },
+      {
+        "label": "can retires",
+        "code": "403"
+      },
+      {
+        "label": "ali repairs",
+        "code": "204"
+      },
+      {
+        "label": "ece repairs",
+        "code": "403"
       }
     ],
     "security-no-authentication": [
       {
-        "label": "the start",
-        "code": "{\n  \"error\": \"leyyo.security.auth.no-authentication\",\n  \"where\": \"FleetController.bikes\",\n  \"rule\": \"leyyo.security.RequireScope\"\n}"
+        "label": "code",
+        "code": "\"leyyo.security.auth.no-authentication\""
+      },
+      {
+        "label": "where",
+        "code": "\"FleetController.bikes\""
+      },
+      {
+        "label": "rule",
+        "code": "\"leyyo.security.RequireScope\""
       }
     ],
     "security-unsecured": [
       {
-        "label": "no environment stated",
-        "code": "{\n  \"/prices/bikes\": 500,\n  \"/prices/scooters\": 204,\n  \"logged\": [\n    \"warn: DEPLOY_ENV is not set: the security checks act as in production\",\n    \"warn: leyyo.server.route.unsecured\",\n    \"error: leyyo.http.unsecured-route\"\n  ]\n}"
+        "label": "bikes",
+        "code": "500"
       },
       {
-        "label": "DEPLOY_ENV development",
-        "code": "{\n  \"/prices/bikes\": 204,\n  \"/prices/scooters\": 204,\n  \"logged\": [\n    \"warn: leyyo.server.route.unsecured\"\n  ]\n}"
+        "label": "scooters",
+        "code": "204"
+      },
+      {
+        "label": "bikes",
+        "code": "204"
       }
     ],
     "security-claims": [
       {
-        "label": "the answers",
-        "code": "{\n  \"gold, mfa\": 204,\n  \"silver, mfa\": \"403 leyyo.security.ClaimRequiredError\",\n  \"gold, password only\": \"403 leyyo.security.AuthMethodRequiredError\",\n  \"a service\": \"403 leyyo.security.MachineTokenDeniedError\"\n}"
+        "label": "gold, MFA",
+        "code": "204"
+      },
+      {
+        "label": "silver, MFA",
+        "code": "\"leyyo.security.ClaimRequiredError\""
+      },
+      {
+        "label": "gold, password only",
+        "code": "\"leyyo.security.AuthMethodRequiredError\""
+      },
+      {
+        "label": "a service",
+        "code": "\"leyyo.security.MachineTokenDeniedError\""
       }
     ],
     "security-claims-test": [
       {
-        "label": "an async claim test",
-        "code": "\"leyyo.security.claim.async-test\""
+        "label": "loose",
+        "code": "403"
       },
       {
-        "label": "licences AM and B",
-        "code": "{\n  \"/scooters/loose\": \"403 leyyo.security.ClaimRequiredError\",\n  \"/scooters/strict\": 204\n}"
+        "label": "error",
+        "code": "\"leyyo.security.ClaimRequiredError\""
+      },
+      {
+        "label": "strict",
+        "code": "204"
+      }
+    ],
+    "security-claims-test-async": [
+      {
+        "label": "code",
+        "code": "\"leyyo.security.claim.async-test\""
       }
     ],
     "security-token-checks": [
       {
-        "label": "the answers",
-        "code": "{\n  \"bikes, with fleet.read\": 204,\n  \"bikes, without the scope\": \"403 leyyo.core.ForbiddenError\",\n  \"bikes, from an unknown client\": \"403 leyyo.security.ClientNotAllowedError\",\n  \"a payout, signed in strongly a minute ago\": 204,\n  \"a payout, signed in an hour ago\": \"403 leyyo.security.AuthTooOldError\",\n  \"a payout, by a support agent for ada\": \"403 leyyo.security.DelegationDeniedError\",\n  \"a payout, from the partner issuer\": \"401 leyyo.core.UnauthorizedError\",\n  \"a sync, by the billing service\": 204,\n  \"a sync, by ada\": \"403 leyyo.security.UserTokenDeniedError\"\n}"
+        "label": "bikes",
+        "code": "204"
+      },
+      {
+        "label": "bikes, unknown client",
+        "code": "\"leyyo.security.ClientNotAllowedError\""
+      },
+      {
+        "label": "payout",
+        "code": "204"
+      },
+      {
+        "label": "payout, signed in an hour ago",
+        "code": "\"leyyo.security.AuthTooOldError\""
+      },
+      {
+        "label": "payout, by a support agent",
+        "code": "\"leyyo.security.DelegationDeniedError\""
+      },
+      {
+        "label": "sync, by ada",
+        "code": "\"leyyo.security.UserTokenDeniedError\""
       }
     ],
     "security-gates": [
       {
-        "label": "the answers",
-        "code": "{\n  \"at 10, MFA five minutes ago\": 204,\n  \"at 10, a password only\": {\n    \"status\": 403,\n    \"error\": \"leyyo.security.GateClosedError\",\n    \"gate\": \"mfa-recent\"\n  },\n  \"at 22, MFA five minutes ago\": {\n    \"status\": 403,\n    \"error\": \"leyyo.security.GateClosedError\",\n    \"gate\": \"work-hours\"\n  }\n}"
+        "label": "at 10, with MFA",
+        "code": "204"
       },
       {
-        "label": "the gates of the process",
+        "label": "at 10, a password only",
+        "code": "\"mfa-recent\""
+      },
+      {
+        "label": "status",
+        "code": "403"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.GateClosedError\""
+      },
+      {
+        "label": "gate",
+        "code": "\"work-hours\""
+      },
+      {
+        "label": "gates",
         "code": "[\n  \"mfa-recent\",\n  \"work-hours\"\n]"
       }
     ],
     "security-gates-sync": [
       {
-        "label": "the start, with an async @GateHandler",
+        "label": "code",
         "code": "\"leyyo.security.gate.async\""
-      },
+      }
+    ],
+    "security-gates-sync-cast": [
       {
-        "label": "a gate that answers 1",
+        "label": "one-bike",
         "code": "false"
       },
       {
-        "label": "a gate that answers a promise, when it is asked",
+        "label": "code",
         "code": "\"leyyo.security.gate.async\""
       }
     ],
@@ -100,72 +216,120 @@
         "code": "[\n  \"r-1\",\n  \"r-2\",\n  \"r-3\"\n]"
       },
       {
-        "label": "may update",
-        "code": "{\n  \"ada, her open rental\": true,\n  \"ada, her closed rental\": false,\n  \"the desk, a closed rental\": false\n}"
+        "label": "ada updates her open rental",
+        "code": "true"
       },
       {
-        "label": "ada updates bob’s",
-        "code": "{\n  \"error\": \"PolicyDeniedError\",\n  \"params\": {\n    \"action\": \"update\",\n    \"policy\": \"RentalPolicy\",\n    \"$status\": 403\n  }\n}"
+        "label": "ada updates her closed rental",
+        "code": "false"
+      },
+      {
+        "label": "the desk deletes a closed rental",
+        "code": "false"
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"action\": \"update\",\n  \"policy\": \"RentalPolicy\",\n  \"$status\": 403\n}"
       }
     ],
     "security-authorize": [
       {
-        "label": "ada lists the trips",
+        "label": "trips",
         "code": "[\n  \"t-1\",\n  \"t-3\"\n]"
       },
       {
-        "label": "ada reads bob’s trip",
-        "code": "\"403 leyyo.security.PolicyDeniedError\""
+        "label": "status",
+        "code": "403"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.PolicyDeniedError\""
       }
     ],
     "security-record-rules": [
       {
-        "label": "the markers of Task",
+        "label": "markers",
         "code": "{\n  \"owner\": \"createdBy\",\n  \"parent\": \"projectId\",\n  \"classification\": \"level\",\n  \"boundaries\": {\n    \"location\": \"branchId\"\n  },\n  \"contains\": []\n}"
       },
       {
-        "label": "Project may contain",
+        "label": "Project contains",
         "code": "[\n  \"Task\"\n]"
       },
       {
-        "label": "the conditions for ada",
+        "label": "conditions",
         "code": "[\n  {\n    \"or\": [\n      [\n        {\n          \"path\": \"createdBy\",\n          \"op\": \"eq\",\n          \"values\": [\n            \"ada\"\n          ]\n        }\n      ],\n      [\n        {\n          \"or\": [\n            [\n              {\n                \"path\": \"_auth.allowTokens\",\n                \"op\": \"undefined\"\n              }\n            ],\n            [\n              {\n                \"path\": \"_auth.allowTokens\",\n                \"op\": \"empty-array\"\n              }\n            ],\n            [\n              {\n                \"path\": \"_auth.allowTokens\",\n                \"op\": \"intersects\",\n                \"values\": [\n                  \"mechanic~kadikoy\"\n                ]\n              }\n            ],\n            [\n              {\n                \"path\": \"_auth.inheritLineage\",\n                \"op\": \"intersects\",\n                \"values\": [\n                  \"p-12\"\n                ]\n              }\n            ]\n          ]\n        },\n        {\n          \"or\": [\n            [\n              {\n                \"path\": \"_auth.denyTokens\",\n                \"op\": \"undefined\"\n              }\n            ],\n            [\n              {\n                \"path\": \"_auth.denyTokens\",\n                \"op\": \"not-intersects\",\n                \"values\": [\n                  \"mechanic~kadikoy\"\n                ]\n              }\n            ]\n          ]\n        }\n      ]\n    ]\n  },\n  {\n    \"path\": \"level\",\n    \"op\": \"in\",\n    \"values\": [\n      \"public\",\n      \"internal\"\n    ]\n  },\n  {\n    \"path\": \"branchId\",\n    \"op\": \"in\",\n    \"values\": [\n      \"bo.kadikoy\"\n    ]\n  }\n]"
       },
       {
-        "label": "the conditions for auditor",
-        "code": "\"no conditions: every record\""
+        "label": "conditions",
+        "code": "undefined"
       }
     ],
     "security-record-app-wide": [
       {
-        "label": "the start",
-        "code": "{\n  \"error\": \"leyyo.security.record.no-applier\",\n  \"where\": \"the app pipeline\",\n  \"fix\": \"Install the package of your store at startup: securityEntity.install() of @leyyo/security-entity.\"\n}"
+        "label": "code",
+        "code": "\"leyyo.security.record.no-applier\""
+      },
+      {
+        "label": "fix",
+        "code": "\"Install the package of your store at startup: securityEntity.install() of @leyyo/security-entity.\""
       }
     ],
     "security-fields": [
       {
-        "label": "fin gets",
+        "label": "fin",
         "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"incomeEur\": 4210\n}"
       },
       {
-        "label": "ada gets",
+        "label": "ada",
         "code": "{\n  \"model\": \"Trail Blazer 29\"\n}"
       }
     ],
     "security-field-writes": [
       {
-        "label": "each reads",
-        "code": "{\n  \"fin\": {\n    \"name\": \"Deniz\",\n    \"payEur\": 2400,\n    \"note\": \"Prefers e-bikes\"\n  },\n  \"maya\": {\n    \"name\": \"Deniz\",\n    \"note\": \"Prefers e-bikes\",\n    \"shift\": \"mornings\"\n  },\n  \"ozan\": {\n    \"name\": \"Deniz\"\n  }\n}"
+        "label": "fin reads",
+        "code": "{\n  \"name\": \"Deniz\",\n  \"payEur\": 2400,\n  \"note\": \"Prefers e-bikes\"\n}"
       },
       {
-        "label": "the changes",
-        "code": "{\n  \"maya raises the pay\": \"403 leyyo.security.FieldAccessDeniedError\",\n  \"fin raises the pay\": 2600\n}"
+        "label": "maya reads",
+        "code": "{\n  \"name\": \"Deniz\",\n  \"note\": \"Prefers e-bikes\",\n  \"shift\": \"mornings\"\n}"
+      },
+      {
+        "label": "ozan reads",
+        "code": "{\n  \"name\": \"Deniz\"\n}"
+      },
+      {
+        "label": "maya raises the pay",
+        "code": "\"leyyo.security.FieldAccessDeniedError\""
+      },
+      {
+        "label": "fin raises the pay",
+        "code": "2600"
       }
     ],
     "security-schemes": [
       {
-        "label": "the answers",
-        "code": "{\n  \"a known key\": {\n    \"status\": 204,\n    \"clientId\": \"bikemap\"\n  },\n  \"an unknown key\": \"401 leyyo.security.CredentialsInvalidError\",\n  \"the reporting tool\": {\n    \"status\": 204,\n    \"userId\": \"reports\"\n  },\n  \"a key and a token\": \"400 leyyo.security.MultipleCredentialsError\",\n  \"nothing\": \"401 leyyo.core.UnauthorizedError\",\n  \"WWW-Authenticate of the 401\": \"Bearer, Basic realm=\\\"api\\\", charset=\\\"UTF-8\\\"\"\n}"
+        "label": "a partner",
+        "code": "{\n  \"clientId\": \"bikemap\"\n}"
+      },
+      {
+        "label": "the reporting tool",
+        "code": "{\n  \"userId\": \"reports\"\n}"
+      },
+      {
+        "label": "status",
+        "code": "400"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.security.MultipleCredentialsError\""
+      },
+      {
+        "label": "status",
+        "code": "401"
+      },
+      {
+        "label": "WWW-Authenticate",
+        "code": "\"Bearer, Basic realm=\\\"api\\\", charset=\\\"UTF-8\\\"\""
       }
     ]
   }

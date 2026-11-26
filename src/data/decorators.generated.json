@@ -2,104 +2,126 @@
   "outputs": {
     "decorators-define": [
       {
-        "label": "classes with @Audited",
+        "label": "audited",
         "code": "[\n  \"RentalService\",\n  \"InvoiceService\"\n]"
       },
       {
-        "label": "what RentalService carries",
+        "label": "carried",
         "code": "[\n  {\n    \"fqn\": \"velo.shop.Audited\",\n    \"options\": {\n      \"retainDays\": 90\n    }\n  }\n]"
-      },
-      {
-        "label": "a wrong option",
-        "code": "\"velo.shop.audited.invalid-days\""
       }
     ],
     "decorators-clear": [
       {
-        "label": "inherited",
+        "label": "stub",
         "code": "[\n  \"velo.shop.Traced\",\n  \"velo.shop.AuditedBase\"\n]"
       },
       {
-        "label": "with @ClearProto({ tags: [audit] })",
+        "label": "quiet",
         "code": "[\n  \"velo.shop.Traced\",\n  \"leyyo.core.ClearProto\"\n]"
       }
     ],
     "decorators-instances": [
       {
-        "label": "allowed",
-        "code": "{\n  \"base\": \"EUR\",\n  \"slug\": \"trail-blazer\",\n  \"money\": 5\n}"
+        "label": "base",
+        "code": "\"EUR\""
       },
       {
-        "label": "refused",
-        "code": "{\n  \"new Currencies()\": \"leyyo.core.class.static\",\n  \"new SlugToolImpl() again\": \"leyyo.core.class.singleton\",\n  \"new Discount(1)\": \"leyyo.core.class.final\"\n}"
+        "label": "slug",
+        "code": "\"trail-blazer\""
+      },
+      {
+        "label": "amount",
+        "code": "5"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.class.singleton\""
       }
     ],
     "decorators-rules-of-use": [
       {
-        "label": "uses",
-        "code": "{\n  \"on a method of a @Job\": \"accepted\",\n  \"on a class\": \"leyyo.core.decorator.invalid-target\",\n  \"twice on one method\": \"leyyo.core.decorator.repeated\",\n  \"the alias, on a method of a @Job\": \"accepted\"\n}"
-      },
-      {
-        "label": "a method of a class without @Job",
+        "label": "error",
         "code": "\"leyyo.core.decorator.requires-class\""
       }
     ],
     "decorators-method-interceptors": [
       {
-        "label": "the answer",
+        "label": "answer",
         "code": "\"reserved B-17\""
       },
       {
-        "label": "in order",
-        "code": "[\n  \"call reserve(b-17)\",\n  \"retry StockClient.reserve after try 1\",\n  \"call reserve(b-17)\"\n]"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"calling\",\n  \"fields\": {\n    \"method\": \"reserve\",\n    \"args\": [\n      \"b-17\"\n    ]\n  }\n}"
       },
       {
-        "label": "a wrong option, as the class is defined",
-        "code": "\"velo.shop.retried.invalid-times\""
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"retrying\",\n  \"fields\": {\n    \"method\": \"StockClient.reserve\",\n    \"attempt\": 1\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"calling\",\n  \"fields\": {\n    \"method\": \"reserve\",\n    \"args\": [\n      \"b-17\"\n    ]\n  }\n}"
       }
     ],
     "decorators-own-work": [
       {
-        "label": "the method still answers",
+        "label": "quote",
         "code": "27"
       },
       {
-        "label": "what @Timed measured",
-        "code": "[\n  \"price.quote: measured\"\n]"
+        "label": "quote",
+        "code": "45"
       },
       {
-        "label": "what onApply heard",
+        "label": "calls",
+        "code": "{\n  \"price.quote\": 2\n}"
+      },
+      {
+        "label": "index",
         "code": "[\n  \"quote as price.quote\",\n  \"refund as price.refund\"\n]"
       },
       {
-        "label": "every decorator tagged metrics",
-        "code": "[\n  \"velo.shop.Timed\"\n]"
+        "label": "metrics",
+        "code": "[\n  \"velo.shop.Counted\"\n]"
       }
     ],
     "decorators-authors": [
       {
-        "label": "a definition",
-        "code": "{\n  \"isDef\": true,\n  \"category\": \"velo-report\",\n  \"aliasRoot\": \"velo.shop.Report\",\n  \"aliasIsA\": true\n}"
+        "label": "category",
+        "code": "\"velo-report\""
       },
       {
-        "label": "built in",
-        "code": "{\n  \"categories\": 13,\n  \"contexts\": 10\n}"
+        "label": "root",
+        "code": "\"velo.shop.Report\""
       },
       {
-        "label": "an unknown category",
-        "code": "\"leyyo.core.decorator.unknown-category\""
+        "label": "isA",
+        "code": "true"
+      }
+    ],
+    "decorators-authors-builtin": [
+      {
+        "label": "categories",
+        "code": "[\n  \"system\",\n  \"marker\",\n  \"di\",\n  \"lifecycle\",\n  \"host\",\n  \"endpoint\",\n  \"field\",\n  \"pipe\",\n  \"validator\",\n  \"middleware\",\n  \"method-interceptor\",\n  \"policy\",\n  \"doc\"\n]"
       },
+      {
+        "label": "contexts",
+        "code": "[\n  \"http\",\n  \"graphql\",\n  \"ws\",\n  \"grpc\",\n  \"mqtt\",\n  \"event\",\n  \"cron\",\n  \"cli\",\n  \"http-client\",\n  \"event-publisher\"\n]"
+      }
+    ],
+    "decorators-authors-order": [
       {
         "label": "ordered",
         "code": "[\n  \"load\",\n  \"stock\",\n  \"price\",\n  \"answer\"\n]"
+      }
+    ],
+    "decorators-authors-replaced": [
+      {
+        "label": "forward",
+        "code": "\"GuardedDesk\""
       },
       {
-        "label": "a cycle",
-        "code": "\"Order constraints form a cycle: stock → price (velo.Price), price → stock (velo.Stock)\""
-      },
-      {
-        "label": "replaced",
-        "code": "{\n  \"forward\": \"GuardedDesk\",\n  \"original\": \"Desk\"\n}"
+        "label": "original",
+        "code": "\"Desk\""
       }
     ]
   }

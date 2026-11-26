@@ -3,7 +3,8 @@
  * dependencies without modules, typed keys and providers, the lifetimes of an instance, cycles and
  * the mistakes the start finds. Each example's code is shown as it is written here and run as it
  * is by `npm run examples:generate di` (`commands/examples.cjs`); its outputs go into
- * `di.generated.json`.
+ * `di.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -52,7 +53,10 @@ class RentalService {
 }
 
 const container = new Container({ classes: [BikeRepo, PriceList, RentalService] });
-out('a quote', container.get(RentalService).quote('b-17', 3));`,
+const rentals = container.get(RentalService);
+
+const quote = rentals.quote('b-17', 3);
+out('quote', quote);`,
       },
     ],
     nest: 'Every class goes into the `providers` of a module, the module that uses it imports the module that exports it, and constructor parameters are resolved by `emitDecoratorMetadata`.',
@@ -100,7 +104,8 @@ container.provide(OPENING, {
   deps: [TIME_ZONE],
 });
 const checkout = container.get(Checkout);
-out('injected', { payment: checkout.payments.charge(42), opening: checkout.opening });`,
+out('charge', checkout.payments.charge(42));
+out('opening', checkout.opening);`,
       },
     ],
     nest: "String or symbol tokens with `@Inject('NAME')`: the type at the injection is whatever the parameter says, unchecked against what was provided.",
@@ -115,24 +120,25 @@ out('injected', { payment: checkout.payments.charge(42), opening: checkout.openi
         id: 'di-scopes',
         title: 'A transaction per call',
         intro:
-          'A call-scoped class has the ends of a call: `complete` after a success, `fail` after a failure, `release` after both. A transport runs every request or message as a call; other work runs as one with `callRunner.run`.',
+          'A transport runs every request or message as a call; other work runs as one with `callRunner.run`. Both reads of `this.tx` in one call get the same transaction.',
         kind: 'run',
-        code: `import { callRunner, Container, Inject, Injectable, NotFoundError } from '@leyyo/core';
+        code: `import { callRunner, Container, Inject, Injectable } from '@leyyo/core';
 
-const steps: string[] = [];
-let opened = 0;
+const journal: string[] = [];
 
 @Injectable({ scope: 'call' })
 class Transaction {
-  readonly id = ++opened;
+  execute(sql: string) {
+    journal.push(sql);
+  }
   complete() {
-    steps.push(\`#\${this.id} commit\`);
+    journal.push('commit');
   }
   fail() {
-    steps.push(\`#\${this.id} rollback\`);
+    journal.push('rollback');
   }
   release() {
-    steps.push(\`#\${this.id} release\`);
+    journal.push('release');
   }
 }
 
@@ -141,19 +147,59 @@ class RentalService {
   @Inject(Transaction) accessor tx!: Transaction;
 
   book(bikeId: string) {
-    steps.push(\`#\${this.tx.id} book \${bikeId}\`);
-    if (bikeId === 'b-0') {
-      throw new NotFoundError('No bike b-0');
-    }
-    steps.push(\`#\${this.tx.id} again the same transaction\`);
+    this.tx.execute(\`insert rental of \${bikeId}\`);
+    this.tx.execute(\`update bike \${bikeId} set status = 'rented'\`);
   }
 }
 
-const container = new Container({ classes: [Transaction, RentalService] });
-const rentals = container.get(RentalService);
+const rentals = new Container({ classes: [Transaction, RentalService] }).get(RentalService);
 await callRunner.run('http', () => rentals.book('b-17'));
-await callRunner.run('http', () => rentals.book('b-0')).catch(() => undefined);
-out('two calls', steps);`,
+
+out('journal', journal);`,
+      },
+      {
+        id: 'di-scopes-fail',
+        title: 'A call that fails',
+        intro: 'The error reaches the caller; the transaction rolls back and is released.',
+        kind: 'run',
+        code: `import { callRunner, Container, Inject, Injectable, NotFoundError } from '@leyyo/core';
+
+const journal: string[] = [];
+
+@Injectable({ scope: 'call' })
+class Transaction {
+  execute(sql: string) {
+    journal.push(sql);
+  }
+  complete() {
+    journal.push('commit');
+  }
+  fail() {
+    journal.push('rollback');
+  }
+  release() {
+    journal.push('release');
+  }
+}
+
+@Injectable()
+class RentalService {
+  @Inject(Transaction) accessor tx!: Transaction;
+
+  book(bikeId: string) {
+    this.tx.execute(\`insert rental of \${bikeId}\`);
+    throw new NotFoundError(\`No bike \${bikeId}\`);
+  }
+}
+
+const rentals = new Container({ classes: [Transaction, RentalService] }).get(RentalService);
+try {
+  await callRunner.run('http', () => rentals.book('b-0'));
+} catch (e) {
+  out('error', (e as NotFoundError).message);
+}
+
+out('journal', journal);`,
       },
     ],
     nest: '`Scope.REQUEST` makes the class and every class that depends on it request-scoped: the whole chain is built again for each request.',
@@ -191,7 +237,10 @@ class InvoiceDesk {
 }
 
 const container = new Container({ classes: [RentalDesk, InvoiceDesk] });
-out('returned', container.get(RentalDesk).returnBike('r-1042'));`,
+const desk = container.get(RentalDesk);
+
+const invoice = desk.returnBike('r-1042');
+out('invoice', invoice);`,
       },
     ],
     nest: '`forwardRef(() => Class)` on both sides of a constructor cycle, and on the modules when the cycle crosses them.',
@@ -201,7 +250,7 @@ out('returned', container.get(RentalDesk).returnBike('r-1042'));`,
     principles: ['fail-fast'],
     label: 'A missing provider stops the start',
     summary:
-      'An accessor is read on first use, but the start checks every accessor the created instances reach: a key nobody provides fails the start, naming the class, the accessor and the call that fixes it, not the first request that needs it.',
+      'An accessor is read on first use, but the start checks every accessor the created instances reach: a key nobody provides fails the start with the `DeveloperError` `leyyo.core.di.no-provider`, naming the class, the accessor and the call that fixes it, not the first request that needs it.',
     examples: [
       {
         id: 'di-mistakes',
@@ -226,11 +275,8 @@ try {
   container.lock();
 } catch (e) {
   const error = e as DeveloperError;
-  out('the start fails', {
-    code: error.code,
-    message: error.message,
-    fix: error.params['fix'],
-  });
+  out('message', error.message);
+  out('fix', error.params['fix']);
 }`,
       },
     ],
@@ -245,34 +291,75 @@ try {
     examples: [
       {
         id: 'di-authors',
-        title: 'A cycle of factories, the graph helpers and the owner of an instance',
-        intro: 'Edges point from a node to what it needs.',
+        title: 'A host that takes its handler from the application',
+        intro:
+          'The host asks the container that made it, so two applications in one process (two tests) each get their own handler.',
         kind: 'run',
         logs: false,
-        code: `import { container, containerOf, Container, cycleIn, defineNamespace, DeveloperError, Injectable, isLazyRef, lazyRef, stronglyConnected, token } from '@leyyo/core';
+        code: `import { Container, containerOf, Injectable } from '@leyyo/core';
+
+@Injectable()
+class OrderPlacedHandler {
+  handle(orderId: string) {
+    return \`invoice queued for \${orderId}\`;
+  }
+}
+
+@Injectable()
+class BrokerHost {
+  deliver(orderId: string) {
+    return containerOf(this).get(OrderPlacedHandler).handle(orderId);
+  }
+}
+
+const app = new Container({ classes: [OrderPlacedHandler, BrokerHost] });
+const delivered = app.get(BrokerHost).deliver('o-311');
+out('delivered', delivered);`,
+      },
+      {
+        id: 'di-authors-cycle',
+        title: 'Two factories that need each other',
+        intro: 'The error names the chain, so the key to drop from the deps is plain to see.',
+        kind: 'run',
+        logs: false,
+        code: `import { Container, defineNamespace, DeveloperError, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 const PRICES = token<string>(FQN.of('Prices'));
 const STOCK = token<string>(FQN.of('Stock'));
-const local = new Container();
-local.provide(PRICES, { useFactory: async (stock: string) => \`prices for \${stock}\`, deps: [STOCK] });
-local.provide(STOCK, { useFactory: async (prices: string) => \`stock for \${prices}\`, deps: [PRICES] });
-await local.init().catch((e: DeveloperError) => out('init', { code: e.code, chain: e.params['chain'] }));
 
-const needs: Record<string, string[]> = { api: ['orders'], orders: ['stock', 'billing'], billing: ['orders'], stock: [] };
-const groups = stronglyConnected(Object.keys(needs), (n) => needs[n]);
-out('groups, dependencies first', groups);
-out('the cycle', groups.map((g) => cycleIn(g, (n) => needs[n])).find((c) => c !== undefined));
+const container = new Container();
+container.provide(PRICES, { useFactory: async (stock: string) => \`prices for \${stock}\`, deps: [STOCK] });
+container.provide(STOCK, { useFactory: async (prices: string) => \`stock for \${prices}\`, deps: [PRICES] });
 
-@Injectable()
-class Desk {}
-const own = new Container({ classes: [Desk] });
-out('owners', {
-  fromItsContainer: containerOf(own.get(Desk)) === own,
-  madeWithNew: containerOf(new Desk()) === container,
-  isLazy: isLazyRef(lazyRef(() => Desk)),
-});`,
+try {
+  await container.init();
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+  out('chain', (e as DeveloperError).params['chain']);
+}`,
+      },
+      {
+        id: 'di-authors-graph',
+        title: 'The order of the services of a release',
+        intro: 'Edges point from a node to what it needs.',
+        kind: 'run',
+        logs: false,
+        code: `import { cycleIn, stronglyConnected } from '@leyyo/core';
+
+const needs: Record<string, string[]> = {
+  api: ['orders'],
+  orders: ['stock', 'billing'],
+  billing: ['orders'],
+  stock: [],
+};
+
+const groups = stronglyConnected(Object.keys(needs), (service) => needs[service]);
+out('groups', groups);
+
+const cycle = cycleIn(['orders', 'billing'], (service) => needs[service]);
+out('cycle', cycle);`,
       },
     ],
     nest: '`ModuleRef` gives the module of an injected class; a cycle of providers fails with "Nest can\'t resolve dependencies" or an undefined argument, and Nest has no helper for the graph of your own.',

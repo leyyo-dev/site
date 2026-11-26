@@ -27,7 +27,7 @@ export const WEBSOCKET_SECTIONS: readonly PiiSink[] = [
         id: 'websocket-first-socket',
         title: 'The battery of a bike, over a socket',
         intro:
-          '`main.ts` attaches the two providers; `HttpServerHost` and `WsServerHost` mount and listen when the application starts, done by hand here. The client is the ws library’s own.',
+          '`main.ts` attaches the two providers; `HttpServerHost` and `WsServerHost` mount and listen when the application starts, done by hand here. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, NotFoundError, Output } from '@leyyo/core';
@@ -51,7 +51,7 @@ class BikeSocket {
   @Output(Bike)
   one(input: BikeId): Bike {
     if (input.bikeId !== 'b-17') throw new NotFoundError({ entity: 'bike', id: input.bikeId });
-    return Object.assign(new Bike(), { id: 'b-17', batteryPercent: 82 });
+    return { id: 'b-17', batteryPercent: 82 };
   }
 }
 
@@ -60,29 +60,64 @@ WsLibProvider.create().ws({ path: '/ws' }).attach();
 httpServer.mount({ controllers: [] });
 wsServer.mount({ controllers: [BikeSocket] });
 const { port } = await http.listen();
+out('types', wsServer.types);
 
-const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`);
-const frames: { type: string; replyTo?: string; data: Record<string, unknown> }[] = [];
-socket.on('message', (raw) => frames.push(JSON.parse(String(raw))));
-await new Promise((resolve) => socket.once('open', resolve));
-socket.send(JSON.stringify({ type: 'bikes.one', id: '1', data: { bikeId: 'b-17' } }));
-socket.send(JSON.stringify({ type: 'bikes.one', id: '2', data: { bikeId: 'b-99' } }));
-socket.send(JSON.stringify({ type: 'bikes.one', id: '3', data: { bikeId: { nested: true } } }));
-socket.send(JSON.stringify({ type: 'bikes.nothing', id: '4', data: {} }));
-socket.send(JSON.stringify({ type: 'ping', id: '5', data: 'are you there?' }));
-socket.send('not a frame');
-for (let i = 0; i < 400 && frames.length < 6; i++) await new Promise((r) => setTimeout(r, 5));
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const client = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
 
-const shown = frames.map(({ data, ...frame }) => {
-  if (frame.type !== 'error') return { ...frame, data };
-  const { name, message, params } = data;
-  return { ...frame, data: { name, message, params } };
-});
-out('the frames that came back', shown.sort((a, b) => String(a.replyTo).localeCompare(String(b.replyTo))));
-out('the message types of the server', wsServer.types);
-socket.close();
-await wsServer.close();
-await httpServer.close();`,
+const bike = await client.ask('bikes.one', { bikeId: 'b-17' });
+out('answer', bike);
+
+const missing = await client.ask('bikes.one', { bikeId: 'b-99' });
+out('type', missing.type);
+out('error', missing.data.name);
+
+const invalid = await client.ask('bikes.one', { bikeId: { nested: true } });
+out('error', invalid.data.name);
+
+const unknown = await client.ask('bikes.nothing', {});
+out('error', unknown.data.name);
+
+const ping = await client.ask('ping', 'are you there?');
+out('ping', ping);
+
+client.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
       },
     ],
     nest: 'A `@WebSocketGateway()` with `@SubscribeMessage` on `@nestjs/platform-ws` or `platform-socket.io`; platform-ws expects `{ event, data }`, an error must be a `WsException` or becomes a generic `Internal server error`, and the answer’s shape is left to the team.',
@@ -98,7 +133,7 @@ await httpServer.close();`,
         id: 'websocket-connections',
         title: 'A rider’s room, and a price change for everyone',
         intro:
-          'Each rider joins the room `riders.<id>` when the connection opens; the user comes from the query here, from the token in a real service (below).',
+          'Each rider joins the room `riders.<id>` when the connection opens; the user comes from the query here, from the token in a real service (below). A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
         code: `import { asl, defineNamespace, NoInput, token, type HandlerContext } from '@leyyo/core';
@@ -110,8 +145,6 @@ import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 const FQN = defineNamespace('velo.rentals');
 
 const RIDER = token<string>(FQN.of('Rider'));
-const joined: string[] = [];
-const left: string[] = [];
 
 @WsController()
 class RiderSocket {
@@ -122,12 +155,11 @@ class RiderSocket {
     const rider = connection.handshake.query['rider'] ?? 'anonymous';
     asl.set(RIDER, rider); // reaches every message of the connection
     connection.join(\`riders.\${rider}\`);
-    joined.push(rider);
   }
 
   @OnDisconnect()
   disconnected(): void {
-    left.push(asl.get(RIDER));
+    out('left', asl.get(RIDER));
   }
 }
 
@@ -136,31 +168,59 @@ WsLibProvider.create().ws({ path: '/ws' }).attach();
 httpServer.mount({ controllers: [] });
 wsServer.mount({ controllers: [RiderSocket] });
 const { port } = await http.listen();
-const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
 
-const received: Record<string, string[]> = { 'u-42': [], 'u-7': [] };
-const sockets = Object.keys(received).map((rider) => {
-  const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws?rider=\${rider}\`);
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
   socket.on('message', (raw) => {
-    const { type, data } = JSON.parse(String(raw));
-    received[rider].push(\`\${type} \${JSON.stringify(data)}\`);
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
   });
-  return socket;
-});
-await until(() => joined.length === 2);
-await new Promise((r) => setTimeout(r, 20));
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const ada = await connect(\`ws://127.0.0.1:\${port}/rentals/ws?rider=u-42\`);
+const cem = await connect(\`ws://127.0.0.1:\${port}/rentals/ws?rider=u-7\`);
+await new Promise((r) => setTimeout(r, 30)); // hide
 out('open connections', wsServer.size);
 
 await wsServer.toRoom('riders.u-42', 'rentals.rental-ended', { rentalId: 'r-1', costCents: 800 });
 await wsServer.broadcast('prices.price-changed', { perHourCents: 450 });
-await until(() => received['u-42'].length === 2 && received['u-7'].length === 1);
-out('what each rider got', received);
+await ada.until(2); // hide
+await cem.until(1); // hide
+out('ada got', ada.pushed);
+out('cem got', cem.pushed);
 
-for (const socket of sockets) socket.close();
-await until(() => left.length === 2);
-out('left', left.sort());
-await wsServer.close();
-await httpServer.close();`,
+ada.close();
+await new Promise((r) => setTimeout(r, 30)); // hide
+cem.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
       },
     ],
     nest: '`handleConnection` and `handleDisconnect` of the gateway; rooms exist only on Socket.IO (`client.join`), so code that uses them does not run on platform-ws, and the user is kept on the socket object or in nestjs-cls by hand.',
@@ -207,13 +267,13 @@ socket.on('prices.price-changed', (data) => render(data));`,
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Authentication after the upgrade',
     summary:
-      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`; otherwise the first error is the answer and the connection keeps what it had. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (1008, `authentication timeout`). Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (1008, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired.",
+      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`; otherwise the first error is the answer and the connection keeps what it had. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (`authentication timeout`) with the close code of credentials, `WS_AUTH_CLOSE_CODE` (`authCloseCode` of `.ws(...)`, which wins; since 2.0.20): 1008 (policy violation) by default, so no client of today sees another code, or a code of 3000-4999 the service picks (4401 by custom) so its clients tell a token problem from any other close; any other value fails the setup (`leyyo.websocket.invalid-auth-close-code`). The rider above stays connected meanwhile. Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (`WS_AUTH_CLOSE_CODE`, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired.",
     examples: [
       {
         id: 'websocket-authentication',
         title: 'A rider signs in on the socket',
         intro:
-          '`Token` stands for `@Authenticate()` of `@leyyo/security`: it reads the credentials of the message and writes the claims. The second client never signs in.',
+          '`Token` stands for `@Authenticate()` of `@leyyo/security`: it reads the credentials of the message and writes the claims. The second client never signs in. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
         code: `import { AUTH_CLAIMS, CALL_REQUEST, defineCheck, defineNamespace, NoInput, Output, UnauthorizedError, type HandlerContext } from '@leyyo/core';
@@ -260,41 +320,479 @@ WsLibProvider.create().ws({ path: '/ws', isAuthRequired: true, authTimeoutMs: 30
 httpServer.mount({ controllers: [] });
 wsServer.mount({ controllers: [RentalSocket] });
 const { port } = await http.listen();
-const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
 
-const open = async () => {
-  const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`);
-  const answers = new Map<string, unknown>();
-  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`)));
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
   socket.on('message', (raw) => {
-    const frame = JSON.parse(String(raw));
-    answers.set(frame.replyTo, frame.type === 'error' ? { error: frame.data.name, status: frame.data.params?.$status } : frame.data);
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
   });
   await new Promise((resolve) => socket.once('open', resolve));
-  const ask = async (id: string, type: string, data: unknown) => {
-    socket.send(JSON.stringify({ type, id, data }));
-    await until(() => answers.has(id));
-    return answers.get(id);
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
   };
-  return { socket, ask, closed };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
 };
+// hide-end
+const rider = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
 
-const rider = await open();
-out('before auth', await rider.ask('1', 'rentals.mine', {}));
-out('a wrong token', await rider.ask('2', 'auth', { authorization: 'Bearer stolen' }));
-out('the right token', await rider.ask('3', 'auth', { authorization: 'Bearer rider-u-42' }));
-out('after auth', await rider.ask('4', 'rentals.mine', {}));
-out('a cookie is not taken', await rider.ask('5', 'auth', { cookie: 'session=1' }));
+const early = await rider.ask('rentals.mine');
+out('before auth', early.data.name);
 
-const silent = await open();
-out('a client that never signs in', await silent.closed);
-out('the rider is still connected', rider.socket.readyState === WebSocket.OPEN);
-rider.socket.close();
-await wsServer.close();
-await httpServer.close();`,
+const stolen = await rider.ask('auth', { authorization: 'Bearer stolen' });
+out('a wrong token', stolen.data.name);
+
+const signedIn = await rider.ask('auth', { authorization: 'Bearer rider-u-42' });
+out('auth', signedIn.data);
+
+const rentals = await rider.ask('rentals.mine');
+out('rentals', rentals.data);
+
+const cookie = await rider.ask('auth', { cookie: 'session=1' });
+out('a cookie', cookie.data.name);
+
+const silent = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
+out('closed', await silent.closed);
+
+rider.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
       },
     ],
     nest: 'Nothing is prescribed: a gateway reads a token from the handshake in `handleConnection` (on plain ws from the query string) and a guard checks each message; a connection that never authenticates stays open, and pushes keep reaching it after its token expired.',
+  },
+  {
+    id: 'live-calls',
+    level: 'expert',
+    principles: ['single-source', 'secure-by-default'],
+    label: 'Live: HTTP calls over the socket',
+    summary:
+      "`@leyyo/websocket-live` (2.0.1) carries one way of working over one connection, in two directions: the client calls the service’s HTTP routes through the socket (up), and the service tells it which records changed (down), so a screen stays in step without polling. It is a plug of the server, not a provider: `.ws({ plugs: [wsLive({ calls, events })] })` (the base package takes `plugs` since 2.0.20; a server without them runs no plug code), each direction on its own (`leyyo.websocket.live.nothing-on` with neither), one server per plug (`leyyo.websocket.live.mounted`), and an `@OnAuthenticate` handler required (`leyyo.websocket.live.no-authenticate` at mount), since both directions run as the connection’s caller. Its types (`http`, `subscribe`, `unsubscribe`; `resync` goes down only) are reserved only where it is plugged in. With `calls: true` an `http` message, `{ type: 'http', id, data: { method, path, headers?, body? } }`, is answered `{ status, headers, body }` with `replyTo`; `id` is required (`InvalidLiveMessageError` otherwise) and `path` is the route as HTTP sees it, context path and query included. The call runs through `httpServer.dispatch` of `@leyyo/server`: the route’s input pipeline, middleware, security and rate limiters run as for a request (a limiter counts each call), and an error is the standard error body with its status. The caller is the connection, never the message: the call gets the connection’s request headers with the credentials of its `auth` message, and a message may set only the headers a bulk entry may set. Both share `virtualCallHeaders` of `@leyyo/common-http` (2.0.56): `WS_LIVE_CALL_HEADERS` (by default `accept`, `accept-language`, the conditional `if-*` headers, `idempotency-key`, `prefer`), never `authorization`, `cookie`, `dpop`, `host`, the forwarding or trace headers (400 `LiveHeaderNotAllowedError`; a list naming one fails the mount, `leyyo.websocket.live.header-not-allowable`), at most `WS_LIVE_CALL_MAX_HEADERS` (20) and `WS_LIVE_CALL_MAX_HEADER_BYTES` (8192; 431 `LiveHeadersTooLargeError`); the upgrade’s cookies reach a call only by `WS_LIVE_INHERITED_COOKIES`. The answer keeps the result headers bulk keeps, in lower case, never `set-cookie`. Refused before the route: a body on `GET`, `HEAD` or `OPTIONS` (400 `LiveBodyNotAllowedError`), a `content-type` that is not JSON (415 `LiveMediaTypeUnsupportedError`), an `accept` of a stream or a route that answers with one (406 `LiveStreamNotAcceptableError`: streams stay on HTTP), Leyyo’s own endpoints under `/leyyo/` (404). No token, no connection: a connection that sends `http` before its `auth` passed is closed unanswered with `WS_AUTH_CLOSE_CODE` (reason `unauthenticated call`), and the `@Public` routes are not reachable without a token either; open calls go over HTTP. At the token’s expiry no new message is taken and the running calls get `WS_LIVE_EXPIRY_GRACE_MS` (5000) before the close. Each call gets a correlation id of its own; the connection’s id stays in `connectionId` of `wsCall`. The gateway does not see these calls: its per-route rate limits, address lists and access logs do not apply, so a service that relies on them does the same in its own middleware.",
+    examples: [
+      {
+        id: 'websocket-live-calls',
+        title: 'A rental fetched over the socket',
+        intro:
+          'The same route serves HTTP and the socket; the service picked 4401 as its close code of credentials. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
+        kind: 'run',
+        logs: false,
+        code: `import { AUTH_CLAIMS, CALL_REQUEST, defineCheck, defineNamespace, Field, Input, NoInput, Output, UnauthorizedError, type HandlerContext } from '@leyyo/core';
+import { Get, Path } from '@leyyo/common-http';
+import { Controller, httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { OnAuthenticate, WsController, wsServer } from '@leyyo/websocket';
+import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
+import { wsLive } from '@leyyo/websocket-live';
+
+const FQN = defineNamespace('velo.rentals');
+
+// Stands for @Authenticate() of @leyyo/security, on the socket and on the routes.
+const tokenDef = defineCheck({
+  fqn: FQN.of('Token'),
+  contexts: ['ws', 'http'],
+  failure: UnauthorizedError,
+  callback: (ctx: HandlerContext) => {
+    const header = ctx.find(CALL_REQUEST)?.headers['authorization'];
+    if (header !== 'Bearer rider-u-42') return false;
+    ctx.set(AUTH_CLAIMS, { sub: 'u-42' });
+    return true;
+  },
+});
+const Token = tokenDef.factory(() => tokenDef.decorate());
+
+@WsController()
+class RentalSocket {
+  @OnAuthenticate()
+  @Token()
+  @NoInput()
+  authenticated(): void {}
+}
+
+class RentalRef {
+  @Path() @Field('leyyo.core.PlainText') rentalId!: string;
+}
+class RentalView {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText') riderId!: string;
+}
+
+@Controller({ path: '/rentals' })
+@Token()
+class RentalController {
+  @Get('/:rentalId')
+  @Input(RentalRef)
+  @Output(RentalView)
+  one(input: RentalRef, ctx: HandlerContext): RentalView {
+    return { id: input.rentalId, bikeId: 'b-17', riderId: String(ctx.get(AUTH_CLAIMS)['sub']) };
+  }
+}
+
+const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals-api' }).attach();
+WsLibProvider.create()
+  .ws({ path: '/ws', authCloseCode: 4401, plugs: [wsLive({ calls: true })] })
+  .attach();
+httpServer.mount({ controllers: [RentalController] });
+wsServer.mount({ controllers: [RentalSocket] });
+const { port } = await http.listen();
+const url = \`ws://127.0.0.1:\${port}/rentals-api/ws\`;
+
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const rider = await connect(url);
+await rider.ask('auth', { authorization: 'Bearer rider-u-42' });
+
+const rental = await rider.ask('http', { method: 'GET', path: '/rentals-api/rentals/r-1', headers: { 'accept-language': 'tr' } });
+out('status', rental.data.status);
+out('body', rental.data.body);
+
+const spoofed = await rider.ask('http', { method: 'GET', path: '/rentals-api/rentals/r-1', headers: { authorization: 'Bearer someone-else' } });
+out('status', spoofed.data.status);
+out('error', spoofed.data.body.name);
+
+const stranger = await connect(url);
+stranger.send({ type: 'http', id: '1', data: { method: 'GET', path: '/rentals-api/rentals/r-1' } });
+out('closed', await stranger.closed);
+
+rider.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
+      },
+    ],
+    nest: 'A gateway handler is another thing than a controller route: the same use case is written twice (a `@SubscribeMessage` and a `@Get`), with its own pipes and guards on each, or the client keeps both a socket and an HTTP client.',
+  },
+  {
+    id: 'live-events',
+    level: 'expert',
+    principles: ['least-privilege'],
+    label: 'Live: record events down the socket',
+    summary:
+      "With `events`, Live sends the lifecycle events of records to the connections that subscribed to them. An event is thin: `{ type: '<entity>.record-updated', data: { id, revision }, position }`, nothing of the record and no list of changed fields, so it leaks nothing a call would not show; the client fetches what it shows with a call, whose route applies the record and field rules, and skips an event whose revision is not newer than its own. The names are the entity’s lifecycle topics of leyyo/entity-mono (`record-created`, `record-updated`, `record-trashed`, `record-recovered`, `record-removed`, `LiveRecordEventItems` of `@leyyo/websocket-types`), so an event has one name on the broker and on the socket; a service may add topics of its own of the same form. Only the topics declared on the plug are taken from the hub (`hub.need('websocket', topic)`, every pod, as each pod has its own connections; the application gives the hub its broker’s topics) and may be subscribed; Live reads the data of an entity event (`id`, `revision`, `isolation`) without importing `@leyyo/entity`, and drops an event of another shape or without a value of the topic’s isolation. `{ type: 'subscribe', id, data: { topics, since? } }` and `unsubscribe` (`{ topics }`) both answer `{ topics }`; all topics of one `subscribe` are taken, or none. A subscription is a room per topic and isolation, so a connection gets only its own tenant’s events (`isolationOf` reads the caller’s values in the connection’s context; an isolated topic without it is `leyyo.websocket.live.no-isolation-reader`). Each topic declares the permission a subscriber needs, asked of `permissionCheck.has` of `@leyyo/core` in the connection’s context: a caller without it, or without a value of the topic’s isolation, is refused 403 (`LiveSubscriptionForbiddenError`), an undeclared topic 404 (`LiveTopicNotFoundError`), a connection that has not authenticated 401 (`UnauthenticatedConnectionError`). Without a security hook every caller may, as everywhere in Leyyo. No silent gaps: every event carries a `position` (opaque; send it back as `since`, one for every topic or one per topic). A client that connects again subscribes with `since` and gets the events after it from a short buffer per room, or `resync` (`{ topic }`) when the buffer no longer reaches back, and then loads its screen again. The buffer is memory per pod, bounded by `WS_LIVE_BUFFER_SIZE` (100 per room) and `WS_LIVE_BUFFER_MS` (2 minutes, `0` keeps none); every pod hears the same events, so a client may resume on any pod, and losing the buffer only costs a `resync`. An event heard twice (a broker delivering again) is sent once. `wsLive(...).catalog` lists what the plug takes and sends with the JSON Schemas of their data, each topic with its permission and isolation; the AsyncAPI document writes it on the `ws` channel, and the server reports the types and topics as call endpoints of its path. A front end takes the shapes from `@leyyo/websocket-types` (2.0.0, types and literal lists only, no runtime dependencies): `LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveUnsubscribe`, `LiveTopics`, `LiveEvent`, `LiveEventData`, `LiveResync`, and the literals `LiveHttpMethod` (`LiveHttpMethodItems`: `GET`, `HEAD`, `OPTIONS`, `POST`, `PUT`, `PATCH`, `DELETE`), `LiveMessageType` (`LiveMessageTypeItems`: `http`, `subscribe`, `unsubscribe`, `resync`) and `LiveRecordEvent` (`LiveRecordEventItems`), which `@leyyo/websocket-live` registers (`leyyo.websocket.LiveMessageType`, ...). On Socket.IO a live event’s `position` comes as the event’s second argument.",
+    examples: [
+      {
+        id: 'websocket-live-events',
+        title: 'Rentals of Istanbul, live',
+        intro:
+          'A stand-in for the broker (hidden) hands the hub the lifecycle events of rentals, as `hub.useTopics(brokerHubTopics(broker))` does, and `permissionCheck` reads the permissions the token check loaded. Ada may list rentals, Bob may not; the event of an Izmir rental never reaches Ada. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
+        kind: 'run',
+        logs: false,
+        code: `import { asl, AUTH_CLAIMS, CALL_REQUEST, defineCheck, defineNamespace, hub, NoInput, permissionCheck, PERMISSIONS, token, UnauthorizedError, type HandlerContext, type HubTopics } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { OnAuthenticate, WsController, wsServer } from '@leyyo/websocket';
+import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
+import { wsLive } from '@leyyo/websocket-live';
+
+const FQN = defineNamespace('velo.rentals');
+const TENANT = token<string>(FQN.of('Tenant'));
+
+// Stands for @Authenticate() and @LoadPermissions() of @leyyo/security: "Bearer <user>.<tenant>".
+const tokenDef = defineCheck({
+  fqn: FQN.of('Token'),
+  contexts: ['ws'],
+  failure: UnauthorizedError,
+  callback: (ctx: HandlerContext) => {
+    const [user, tenant] = (ctx.find(CALL_REQUEST)?.headers['authorization'] ?? '').replace('Bearer ', '').split('.');
+    if (user === undefined || tenant === undefined) return false;
+    ctx.set(AUTH_CLAIMS, { sub: user });
+    asl.set(TENANT, tenant);
+    asl.set(PERMISSIONS, user === 'ada' ? ['list:velo.rentals.Rental'] : []);
+    return true;
+  },
+});
+const Token = tokenDef.factory(() => tokenDef.decorate());
+
+@WsController()
+class RentalSocket {
+  @OnAuthenticate()
+  @Token()
+  @NoInput()
+  authenticated(): void {}
+}
+
+// hide-start
+permissionCheck.use((action, resource) => (asl.find(PERMISSIONS) ?? []).includes(\`\${action}:\${resource ?? ''}\`));
+let publish: (topic: string, data: unknown) => Promise<void> = () => Promise.resolve();
+const broker: HubTopics = {
+  subscribe: (_topics, handler) => {
+    publish = (topic, data) => handler(topic, undefined, data);
+    return Promise.resolve(() => Promise.resolve());
+  },
+};
+// hide-end
+const permission = { action: 'list', resource: 'velo.rentals.Rental' };
+const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals-api' }).attach();
+WsLibProvider.create()
+  .ws({
+    path: '/ws',
+    plugs: [
+      wsLive({
+        events: {
+          topics: {
+            'rental.record-updated': { permission, isolation: ['tenant'] },
+            'rental.record-removed': { permission, isolation: ['tenant'] },
+          },
+          isolationOf: () => ({ tenant: asl.find(TENANT) }),
+        },
+      }),
+    ],
+  })
+  .attach();
+hub.useTopics(broker); // brokerHubTopics(broker) of the service's broker
+httpServer.mount({ controllers: [] });
+wsServer.mount({ controllers: [RentalSocket] });
+await hub.start();
+await hub.whenSynced();
+const { port } = await http.listen();
+const url = \`ws://127.0.0.1:\${port}/rentals-api/ws\`;
+
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const ada = await connect(url);
+await ada.ask('auth', { authorization: 'Bearer ada.istanbul' });
+const subscribed = await ada.ask('subscribe', { topics: ['rental.record-updated'] });
+out('subscribed', subscribed.data);
+
+// The outbox of the rentals service publishes the lifecycle event of a record.
+await publish('rental.record-updated', { entity: 'velo.rentals.Rental', id: 'r-1', revision: 8, isolation: { tenant: 'istanbul' } });
+await publish('rental.record-updated', { entity: 'velo.rentals.Rental', id: 'r-5', revision: 2, isolation: { tenant: 'izmir' } });
+await ada.until(1); // hide
+out('event', ada.pushed[0]);
+
+const bob = await connect(url);
+await bob.ask('auth', { authorization: 'Bearer bob.istanbul' });
+const refused = await bob.ask('subscribe', { topics: ['rental.record-updated'] });
+out('error', refused.data.name);
+out('params', refused.data.params);
+
+ada.close(); // hide
+bob.close(); // hide
+await wsServer.close(); // hide
+await hub.stop(); // hide
+await httpServer.close(); // hide`,
+      },
+      {
+        id: 'websocket-live-resume',
+        title: 'A phone back from a lift',
+        intro:
+          'The phone saw `8@r-1` before it lost its network; the buffer still has the updates after it, but not the removals, which it asks with a position the buffer no longer knows.',
+        kind: 'run',
+        logs: false,
+        code: `import { asl, AUTH_CLAIMS, CALL_REQUEST, defineCheck, defineNamespace, hub, NoInput, permissionCheck, PERMISSIONS, token, UnauthorizedError, type HandlerContext, type HubTopics } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { OnAuthenticate, WsController, wsServer } from '@leyyo/websocket';
+import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
+import { wsLive } from '@leyyo/websocket-live';
+
+const FQN = defineNamespace('velo.rentals');
+const TENANT = token<string>(FQN.of('Tenant'));
+
+// Stands for @Authenticate() and @LoadPermissions() of @leyyo/security: "Bearer <user>.<tenant>".
+const tokenDef = defineCheck({
+  fqn: FQN.of('Token'),
+  contexts: ['ws'],
+  failure: UnauthorizedError,
+  callback: (ctx: HandlerContext) => {
+    const [user, tenant] = (ctx.find(CALL_REQUEST)?.headers['authorization'] ?? '').replace('Bearer ', '').split('.');
+    if (user === undefined || tenant === undefined) return false;
+    ctx.set(AUTH_CLAIMS, { sub: user });
+    asl.set(TENANT, tenant);
+    asl.set(PERMISSIONS, user === 'ada' ? ['list:velo.rentals.Rental'] : []);
+    return true;
+  },
+});
+const Token = tokenDef.factory(() => tokenDef.decorate());
+
+@WsController()
+class RentalSocket {
+  @OnAuthenticate()
+  @Token()
+  @NoInput()
+  authenticated(): void {}
+}
+
+// hide-start
+permissionCheck.use((action, resource) => (asl.find(PERMISSIONS) ?? []).includes(\`\${action}:\${resource ?? ''}\`));
+let publish: (topic: string, data: unknown) => Promise<void> = () => Promise.resolve();
+const broker: HubTopics = {
+  subscribe: (_topics, handler) => {
+    publish = (topic, data) => handler(topic, undefined, data);
+    return Promise.resolve(() => Promise.resolve());
+  },
+};
+// hide-end
+const permission = { action: 'list', resource: 'velo.rentals.Rental' };
+const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals-api' }).attach();
+WsLibProvider.create()
+  .ws({
+    path: '/ws',
+    plugs: [
+      wsLive({
+        events: {
+          topics: {
+            'rental.record-updated': { permission, isolation: ['tenant'] },
+            'rental.record-removed': { permission, isolation: ['tenant'] },
+          },
+          isolationOf: () => ({ tenant: asl.find(TENANT) }),
+        },
+      }),
+    ],
+  })
+  .attach();
+hub.useTopics(broker); // brokerHubTopics(broker) of the service's broker
+httpServer.mount({ controllers: [] });
+wsServer.mount({ controllers: [RentalSocket] });
+await hub.start();
+await hub.whenSynced();
+const { port } = await http.listen();
+const url = \`ws://127.0.0.1:\${port}/rentals-api/ws\`;
+
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+// Events of the minutes the phone was offline.
+const record = (id: string, revision: number) => ({ entity: 'velo.rentals.Rental', id, revision, isolation: { tenant: 'istanbul' } });
+await publish('rental.record-updated', record('r-1', 8)); // the last one the phone saw
+await publish('rental.record-updated', record('r-2', 3));
+await publish('rental.record-removed', record('r-1', 9));
+
+const phone = await connect(url);
+await phone.ask('auth', { authorization: 'Bearer ada.istanbul' });
+await phone.ask('subscribe', {
+  topics: ['rental.record-updated', 'rental.record-removed'],
+  since: { 'rental.record-updated': '8@r-1', 'rental.record-removed': 'gone' },
+});
+await phone.until(2); // hide
+out('after the reconnect', phone.pushed);
+
+phone.close(); // hide
+await wsServer.close(); // hide
+await hub.stop(); // hide
+await httpServer.close(); // hide`,
+      },
+    ],
+    nest: 'Nothing is built in; Socket.IO’s connection state recovery replays packets only on the same server and adapter, and the events a gateway sends are filtered per receiver by hand.',
   },
   {
     id: 'relay',
@@ -306,13 +804,12 @@ await httpServer.close();`,
     examples: [
       {
         id: 'websocket-relay',
-        title: 'A signed relay, and a message someone else published',
+        title: 'A price change from one pod reaches a browser on another',
         intro:
-          'One pod on the memory pub/sub: its own broadcast comes back through the relay; an unsigned message on the service’s channel reaches nobody. The key comes from the config, as `WS_RELAY_KEY` would.',
+          'The memory pub/sub of `@leyyo/pubsub/testing` stands for the pub/sub every pod shares. The second message is published on the relay’s channel without a signature, as an outsider could. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { PubsubHost, pubsubs } from '@leyyo/pubsub';
+        code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
@@ -327,10 +824,9 @@ const app = await testKit.app({
   config: { WS_RELAY_KEY: 'k'.repeat(40) },
   setup: () => void PubsubMemory.configure({}).attach(),
 });
-const until = async (check: () => boolean) => { for (let i = 0; i < 400 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 const relay = pubsubRelay();
-out('the channel', relay.channel);
+out('channel', relay.channel);
 const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals' }).attach();
 WsLibProvider.create().ws({ path: '/ws', relay }).attach();
 httpServer.mount({ controllers: [] });
@@ -338,26 +834,54 @@ wsServer.mount({ controllers: [] });
 await wsServer.connectRelay();
 const { port } = await http.listen();
 
-const got: string[] = [];
-const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`);
-socket.on('message', (raw) => got.push(String(raw)));
-await new Promise((resolve) => socket.once('open', resolve));
-await new Promise((r) => setTimeout(r, 20));
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const browser = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
+await new Promise((r) => setTimeout(r, 20)); // hide
 
 await wsServer.broadcast('prices.price-changed', { perHourCents: 450 });
-await until(() => got.length === 1);
+await browser.until(1); // hide
 await pubsubs.get().publish(relay.channel, { data: { type: 'prices.price-changed', data: { perHourCents: 0 } } });
-await new Promise((r) => setTimeout(r, 50));
-out('what the browser got', got);
-try {
-  await wsServer.broadcast('Prices', {});
-} catch (e) {
-  out('a type the pods would drop', (e as DeveloperError).code);
-}
-socket.close();
-await wsServer.close();
-await httpServer.close();
-await app.stop();`,
+await new Promise((r) => setTimeout(r, 50)); // hide
+out('the browser got', browser.pushed);
+
+browser.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide
+await app.stop(); // hide`,
       },
       {
         id: 'websocket-relay-setup',
@@ -391,8 +915,9 @@ await wsServer.toRoom(\`riders.\${rental.riderId}\`, 'rentals.rental-ended', ren
     examples: [
       {
         id: 'websocket-limits',
-        title: 'A page of another site, a large frame, a flood',
-        intro: 'Small limits, so the example stays short.',
+        title: 'An origin, a large frame and a flood',
+        intro:
+          'Each client meets one limit. Small helpers (hidden) wait for the upgrade’s outcome and for the close code.',
         kind: 'run',
         logs: false,
         code: `import { NoInput, Output } from '@leyyo/core';
@@ -421,6 +946,7 @@ wsServer.mount({ controllers: [SlowSocket] });
 const { port } = await http.listen();
 const url = \`ws://127.0.0.1:\${port}/rentals/ws\`;
 
+// hide-start
 const outcome = (socket: InstanceType<typeof WebSocket>) =>
   new Promise<string>((resolve) => {
     socket.on('unexpected-response', (_request, response) => resolve(\`refused with \${response.statusCode}\`));
@@ -428,29 +954,24 @@ const outcome = (socket: InstanceType<typeof WebSocket>) =>
     socket.on('error', () => undefined);
   });
 const closeOf = (socket: InstanceType<typeof WebSocket>) => new Promise<number>((resolve) => socket.on('close', (code) => resolve(code)));
-
+// hide-end
 out('Origin https://evil.example', await outcome(new WebSocket(url, { origin: 'https://evil.example' })));
+
 const app = new WebSocket(url, { origin: 'https://app.velo.example' });
 out('Origin https://app.velo.example', await outcome(app));
-app.close();
+app.close(); // hide
 
 const large = new WebSocket(url);
-await outcome(large);
+await outcome(large); // hide
 large.send(JSON.stringify({ type: 'reports.build', data: 'x'.repeat(1_000) }));
 out('a frame over 256 bytes', await closeOf(large));
 
 const flood = new WebSocket(url);
-await outcome(flood);
+await outcome(flood); // hide
 for (let i = 1; i <= 3; i++) flood.send(JSON.stringify({ type: 'reports.build', id: String(i) }));
 out('three messages, two may run', await closeOf(flood));
-
-try {
-  WsLibProvider.create('second').ws({ path: 'Live' }).attach();
-} catch (e) {
-  out('a path that is not kebab-case', (e as { code: string }).code);
-}
-await wsServer.close();
-await httpServer.close();`,
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
       },
     ],
     nest: 'Payload size is a library option (`maxPayload`, `maxHttpBufferSize`); limits on handlers in flight and on buffered bytes are not there, and the origin check is Socket.IO’s `cors` or code in `handleConnection`.',
@@ -461,24 +982,32 @@ await httpServer.close();`,
     principles: ['single-source'],
     label: 'Contexts, correlation and language',
     summary:
-      "A connection runs in a context of kind `ws`, opened at the upgrade with the correlation id of the upgrade’s headers (or a new one) and the trace of its `traceparent`; each message runs in a fork of it (`asl.fork('ws', ...)`), with the connection’s values and an id of its own. The call fields of `wsCall` (`WsCallFields`, after the OpenTelemetry conventions) are in every log line: `wsCall.path` (the mounted path, `url.path`) and `wsCall.connectionId`, written by the connection, and `wsCall.event`, the type of the running message, written only for a type that has a handler; none is propagated. The upgrade request is `CALL_REQUEST` of every message, in the handler context, so a caller middleware reads its headers for every message. The W3C `baggage` header sets context fields only from a trusted caller: `isBaggageTrusted` of `.ws(...)` when set, else `PROPAGATION_TRUSTED_KINDS` of `@leyyo/core` (none by default). An answer names the locale of its texts in `language` (`{ data, language }`, a frame of the ws provider next to `data`) only when it carries such texts: an error whose message the error texts wrote, or data of a message whose middleware set a language (`@CallerLanguage` of `@leyyo/caller-language` from the upgrade’s `Accept-Language`). A type no handler takes runs the application’s `ws` enrichers (`pipeline.use(...)`, or the `pipeline` of `wsServer.mount`) before its `MessageNotFoundError`, which then comes in the same language.",
+      "A connection runs in a context of kind `ws`, opened at the upgrade with the correlation id of the upgrade’s headers (or a new one) and the trace of its `traceparent`; each message runs in a fork of it (`asl.fork('ws', ...)`), with the connection’s values and an id of its own. The call fields of `wsCall` (`WsCallFields`, after the OpenTelemetry conventions) are in every log line: `wsCall.path` (the mounted path, `url.path`) and `wsCall.connectionId` (the `id` of `WS_CONNECTION`), written by the connection, and `wsCall.event`, the type of the running message, written only for a type that has a handler; none is propagated. Every message of a connection sees the same values. The connection itself is in the handler context (`WS_CONNECTION`), never in the async local storage. The upgrade request is `CALL_REQUEST` of every message, in the handler context, so a caller middleware reads its headers for every message. The W3C `baggage` header sets context fields only from a trusted caller: `isBaggageTrusted` of `.ws(...)` when set, else `PROPAGATION_TRUSTED_KINDS` of `@leyyo/core` (none by default). An answer names the locale of its texts in `language` (`{ data, language }`, a frame of the ws provider next to `data`) only when it carries such texts: an error whose message the error texts wrote, or data of a message whose middleware set a language (`@CallerLanguage` of `@leyyo/caller-language` from the upgrade’s `Accept-Language`). A type no handler takes runs the application’s `ws` enrichers (`pipeline.use(...)`, or the `pipeline` of `wsServer.mount`) before its `MessageNotFoundError`, which then comes in the same language.",
     examples: [
       {
         id: 'websocket-contexts',
-        title: 'What a message knows about itself',
+        title: 'What a message sees of its call',
         intro:
-          'The upgrade carries `correlation-id: c-7f3a91`; the ids the server made are compared, not shown.',
+          'The upgrade carried a correlation id and a user agent. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
-        code: `import { asl, CALL_REQUEST, defineNamespace, NoInput, Output, token, type HandlerContext } from '@leyyo/core';
+        code: `import { asl, CALL_REQUEST, defineNamespace, Field, NoInput, Output, token, type HandlerContext } from '@leyyo/core';
 import { httpServer } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
-import { OnConnect, OnMessage, WS_CONNECTION, wsCall, WsController, wsServer } from '@leyyo/websocket';
+import { OnConnect, OnMessage, wsCall, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
 const FQN = defineNamespace('velo.rentals');
 
 const RIDER = token<string>(FQN.of('Rider'));
+
+class CallView {
+  @Field('leyyo.core.PlainText | undefined') correlationId?: string;
+  @Field('leyyo.core.PlainText') rider!: string;
+  @Field('leyyo.core.PlainText') path!: string;
+  @Field('leyyo.core.PlainText') event!: string;
+  @Field('leyyo.core.PlainText | undefined') userAgent?: string;
+}
 
 @WsController()
 class TraceSocket {
@@ -490,16 +1019,14 @@ class TraceSocket {
 
   @OnMessage('debug.context')
   @NoInput()
-  @Output('Record<string, unknown>')
-  context(_input: undefined, ctx: HandlerContext): Record<string, unknown> {
+  @Output(CallView)
+  context(_input: undefined, ctx: HandlerContext): CallView {
     return {
       correlationId: asl.correlationId,
       rider: asl.get(RIDER),
       path: wsCall.path,
       event: wsCall.event,
-      isConnectionId: wsCall.connectionId === ctx.get(WS_CONNECTION).id,
       userAgent: ctx.get(CALL_REQUEST).headers['user-agent'],
-      isConnectionInAsl: asl.find(WS_CONNECTION) !== undefined,
     };
   }
 }
@@ -510,20 +1037,48 @@ httpServer.mount({ controllers: [] });
 wsServer.mount({ controllers: [TraceSocket] });
 const { port } = await http.listen();
 
-const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`, {
-  headers: { 'correlation-id': 'c-7f3a91', 'user-agent': 'velo-app/3.2' },
-});
-const answers: unknown[] = [];
-socket.on('message', (raw) => answers.push(JSON.parse(String(raw)).data));
-await new Promise((resolve) => socket.once('open', resolve));
-socket.send(JSON.stringify({ type: 'debug.context', id: '1' }));
-socket.send(JSON.stringify({ type: 'debug.context', id: '2' }));
-for (let i = 0; i < 400 && answers.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
-out('the first message', answers[0]);
-out('the second sees the same', JSON.stringify(answers[0]) === JSON.stringify(answers[1]));
-socket.close();
-await wsServer.close();
-await httpServer.close();`,
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const client = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`, { headers: { 'correlation-id': 'c-7f3a91', 'user-agent': 'velo-app/3.2' } });
+const answer = await client.ask('debug.context');
+out('context', answer.data);
+
+client.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
       },
     ],
     nest: 'The socket object is passed around; correlation ids and async local storage (nestjs-cls) are set up by hand per message.',
@@ -538,8 +1093,8 @@ await httpServer.close();`,
     examples: [
       {
         id: 'websocket-shutdown',
-        title: 'A deploy stops the pod while a report is built',
-        intro: 'The handler still running finishes and answers; then the client sees 1001.',
+        title: 'A report still being built when the pod drains',
+        intro: 'The handler logs its steps; the client logs what it got.',
         kind: 'run',
         logs: false,
         code: `import { NoInput, Output } from '@leyyo/core';
@@ -548,23 +1103,21 @@ import { NodeHttpProvider } from '@leyyo/server-node';
 import { OnDisconnect, OnMessage, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
-const steps: string[] = [];
-
 @WsController()
 class ReportSocket {
   @OnMessage('reports.build')
   @NoInput()
   @Output('string')
   async build(): Promise<string> {
-    steps.push('handler started');
+    out('step', 'handler started');
     await new Promise((r) => setTimeout(r, 100));
-    steps.push('handler finished');
+    out('step', 'handler finished');
     return 'report ready';
   }
 
   @OnDisconnect()
   disconnected(): void {
-    steps.push('@OnDisconnect');
+    out('step', '@OnDisconnect');
   }
 }
 
@@ -575,16 +1128,16 @@ wsServer.mount({ controllers: [ReportSocket] });
 const { port } = await http.listen();
 
 const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`);
-socket.on('message', (raw) => steps.push(\`client got \${JSON.parse(String(raw)).data}\`));
+socket.on('message', (raw) => out('step', \`client got \${JSON.parse(String(raw)).data}\`));
 const closed = new Promise<number>((resolve) => socket.on('close', (code) => resolve(code)));
-await new Promise((resolve) => socket.once('open', resolve));
+await new Promise((resolve) => socket.once('open', resolve)); // hide
 socket.send(JSON.stringify({ type: 'reports.build', id: '1' }));
-await new Promise((r) => setTimeout(r, 30));
-steps.push('drain');
+await new Promise((r) => setTimeout(r, 30)); // hide
+
+out('step', 'drain');
 await wsServer.close();
-steps.push(\`client closed with \${await closed}\`);
-out('in order', steps);
-await httpServer.close();`,
+out('step', \`client closed with \${await closed}\`);
+await httpServer.close(); // hide`,
       },
     ],
     nest: '`enableShutdownHooks` closes the gateway’s server; open connections are cut and handlers still running are not awaited.',
@@ -599,8 +1152,9 @@ await httpServer.close();`,
     examples: [
       {
         id: 'websocket-operations',
-        title: 'The check before and after the mount, and two messages counted',
-        intro: '`testTool.infra().plug()` stands for `@leyyo/app-infra`.',
+        title: 'Readiness and metrics of the fleet socket',
+        intro:
+          '`testTool.infra()` stands for `@leyyo/app-infra` and keeps what the metrics took. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`), and keeps what the server sends unasked (`pushed`).',
         kind: 'run',
         logs: false,
         code: `import { NoInput, Output } from '@leyyo/core';
@@ -623,7 +1177,7 @@ class FleetSocket {
 const infra = testTool.infra().plug(); // stands for @leyyo/app-infra
 const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals' }).attach();
 const ws = WsLibProvider.create().ws({ path: '/ws' }).attach(); // its name is its technology, ws-lib
-const check = () => {
+const readiness = () => {
   try {
     wsServer.assertReady(ws.name);
     return 'up';
@@ -631,26 +1185,60 @@ const check = () => {
     return (e as Error).name;
   }
 };
-out(\`websocket-\${ws.name} before the mount\`, check());
+out('before the mount', readiness());
 httpServer.mount({ controllers: [] });
 wsServer.mount({ controllers: [FleetSocket] });
 const { port } = await http.listen();
-out(\`websocket-\${ws.name} after the mount\`, check());
+out('after the mount', readiness());
 
-const socket = new WebSocket(\`ws://127.0.0.1:\${port}/rentals/ws\`);
-const answers: unknown[] = [];
-socket.on('message', (raw) => answers.push(JSON.parse(String(raw)).type));
-await new Promise((resolve) => socket.once('open', resolve));
-socket.send(JSON.stringify({ type: 'fleet.count', id: '1' }));
-socket.send(JSON.stringify({ type: 'fleet.random', id: '2' }));
-for (let i = 0; i < 400 && answers.length < 2; i++) await new Promise((r) => setTimeout(r, 5));
-socket.close();
-await new Promise((r) => setTimeout(r, 30));
-out('websocket_messages_total', infra.metrics.get('websocket_messages_total')?.calls.map((c) => c.labels).sort((a, b) => String(a['type']).localeCompare(String(b['type']))));
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+const client = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
+await client.ask('fleet.count');
+await client.ask('fleet.random');
+client.close();
+await new Promise((r) => setTimeout(r, 30)); // hide
+
+const messages = infra.metrics.get('websocket_messages_total')?.calls.map((c) => c.labels);
+out('websocket_messages_total', messages?.sort((a, b) => String(a['type']).localeCompare(String(b['type']))));
 out('websocket_connections', infra.metrics.get('websocket_connections')?.calls.map((c) => ({ op: c.op, labels: c.labels })));
+
 await wsServer.close();
-out('while closed', check());
-await httpServer.close();`,
+out('while closed', readiness());
+await httpServer.close(); // hide`,
       },
     ],
     nest: 'No list of gateway events at runtime beyond `DiscoveryService`; metrics come from a community package and code per gateway.',
@@ -661,7 +1249,7 @@ await httpServer.close();`,
     principles: ['solid-o', 'solid-d'],
     label: 'A provider of your own',
     summary:
-      'A provider of the `ws` area extends `WsProvider` (one per process; the area requires an `http-server` provider): it sets `library` (the `tech` of its call endpoints) and `native`, passes its technology, name and the `WsOptions` of `.ws(...)` to the base, which checks them and keeps `path`, `maxPayloadBytes`, `pingIntervalMs`, `credentialHeaders`, `relay`, `isBaggageTrusted`, `maxMessagesInFlight`, `maxBufferedBytes`, `closeTimeoutMs`, `drainTimeoutMs`, and reads `authTimeoutMs` and `isAuthRequired` from the setup or `WsConfig`. It writes two methods. `start(http, fullPath, sessions)` registers the upgrade of `fullPath` with `http.addUpgrade({ path, handle })` (an HTTP provider that cannot upgrade refuses it) and, for each connection, calls `sessions.open(socket, handshake)` with a `WsSocket` (`send(type, data)`, `close(code?, reason?)`) and the `WsHandshake` (`handshakeOf(request)` builds it from a Node request); the `WsSession` it gets back takes each message, `receive({ type, data, answer? })` (a `WsInbound`; `answer` gets a `WsAnswer`, `{ data }` or `{ error }`, with `language` when given), and `closed(code, reason)`. `close()` stops taking connections; the server has closed the open ones by then. The provider checks the origin (`isOriginAllowed`), the payload size and the buffered bytes; handlers, contexts, rooms, limits in flight and errors are the server’s. Its setup is a `WsSetup` (or a subclass with the library’s own method, as `WsLibSetup` and `SocketIoSetup` are), created with a `ProviderFactory`. The shared tests of `@leyyo/websocket/testing/suite` check a provider against a real port (below).',
+      'A provider of the `ws` area extends `WsProvider` (one per process; the area requires an `http-server` provider): it sets `library` (the `tech` of its call endpoints) and `native`, passes its technology, name and the `WsOptions` of `.ws(...)` to the base, which checks them and keeps `path`, `maxPayloadBytes`, `pingIntervalMs`, `credentialHeaders`, `relay`, `isBaggageTrusted`, `maxMessagesInFlight`, `maxBufferedBytes`, `closeTimeoutMs`, `drainTimeoutMs`, and reads `authTimeoutMs` and `isAuthRequired` from the setup or `WsConfig`. It writes two methods. `start(http, fullPath, sessions)` registers the upgrade of `fullPath` with `http.addUpgrade({ path, handle })` (an HTTP provider that cannot upgrade refuses it) and, for each connection, calls `sessions.open(socket, handshake)` with a `WsSocket` (`send(type, data)`, `close(code?, reason?)`) and the `WsHandshake` (`handshakeOf(request)` builds it from a Node request); the `WsSession` it gets back takes each message, `receive({ type, data, answer? })` (a `WsInbound`; `answer` gets a `WsAnswer`, `{ data }` or `{ error }`, with `language` when given), and `closed(code, reason)`. `close()` stops taking connections; the server has closed the open ones by then. The provider checks the origin (`isOriginAllowed`), the payload size and the buffered bytes; handlers, contexts, rooms, limits in flight and errors are the server’s. Its setup is a `WsSetup` (or a subclass with the library’s own method, as `WsLibSetup` and `SocketIoSetup` are), created with a `ProviderFactory`. The shared tests of `@leyyo/websocket/testing/suite` check a provider against a real port (below). A package that takes messages of its own types beside the handlers is a plug instead (`WsPlug`, given in `.ws({ plugs })`), as Live is: it names its `types` (dotted kebab-case, taken by nothing else, `leyyo.websocket.plug-type-taken` otherwise) and an optional `expiryGraceMs`; `mount(host)` gets a `WsPlugHost` (`label`, `hasAuthenticate`, `authCloseCode`, and `deliver(room, type, data, fields)` to the room’s connections of this pod); `receive(message)` gets each `WsPlugMessage` (`type`, `data`, `isAsking`, `answer(...)`, and its `connection`, a `WsPlugConnection` with the caller’s `request`) in the connection’s context, before the check of `isAuthRequired`; `close()` runs when the server closes. Its optional `catalog` (`WsPlugCatalog`: `takes` and `sends`, each a `WsPlugMessageSpec` with `type`, `summary`, `payload`, `reply`, `isTopic`, `details`) is plain JSON that the AsyncAPI document reads from the provider. `WsSocket.send` and `WsConnection.send` take envelope fields (`WsSendFields`: `position`), which the ws provider writes into the frame and Socket.IO gives as the event’s second argument.',
     examples: [
       {
         id: 'websocket-own-provider',
@@ -727,13 +1315,15 @@ const session = provider.sessions!.open(
 const ask = (type: string, data: unknown) =>
   new Promise<WsAnswer>((resolve) => session.receive({ type, data, answer: resolve }));
 await new Promise((r) => setTimeout(r, 10));
-out('bikes.lock b-17', await ask('bikes.lock', { bikeId: 'b-17' }));
+out('locked', await ask('bikes.lock', { bikeId: 'b-17' }));
+
 const missing = await ask('bikes.lock', { bikeId: 'b-99' });
-out('bikes.lock b-99', 'error' in missing ? { name: missing.error.name, params: missing.error.params } : missing);
+if ('error' in missing) out('error', missing.error.name);
+
 await wsServer.broadcast('fleet.changed', { bikes: 120 });
-out('pushed to the connection', pushed);
+out('pushed', pushed);
 session.closed(1000, '');
-await wsServer.close();`,
+await wsServer.close(); // hide`,
       },
     ],
     nest: 'A custom `WebSocketAdapter` (`create`, `bindClientConnect`, `bindMessageHandlers`, `close`), which also decides the message shape.',
@@ -805,6 +1395,16 @@ export const WS_OPTIONS = [
     name: 'authTimeoutMs',
     value: '`WS_AUTH_TIMEOUT_MS`, 0',
     what: 'a connection not authenticated within it is closed (1008); 0 waits without end',
+  },
+  {
+    name: 'authCloseCode',
+    value: '`WS_AUTH_CLOSE_CODE`, 1008',
+    what: 'the close code of a connection closed for its credentials (the auth deadline, the expiry, a Live call before `auth`); 1008 or 3000-4999',
+  },
+  {
+    name: 'plugs',
+    value: 'none',
+    what: 'packages that take messages of their own types beside the handlers (`WsPlug`): Live of `@leyyo/websocket-live`',
   },
   {
     name: 'isBaggageTrusted',
@@ -895,6 +1495,43 @@ export const WS_DEV_ERRORS = [
     when: 'an HTTP provider that cannot upgrade (functions, memory), at mount',
   },
   { key: 'leyyo.websocket.duplicate-message', when: 'one message type on two handlers, at mount' },
+  {
+    key: 'leyyo.websocket.invalid-auth-close-code',
+    when: 'an `authCloseCode` or `WS_AUTH_CLOSE_CODE` other than 1008 or 3000-4999',
+  },
+  {
+    key: 'leyyo.websocket.plug-type-taken',
+    when: 'a type of a plug that a handler or another plug takes, at mount',
+  },
+  {
+    key: 'leyyo.websocket.live.nothing-on',
+    when: '`wsLive({})` with neither `calls` nor `events`',
+  },
+  { key: 'leyyo.websocket.live.mounted', when: 'one `wsLive(...)` plugged into a second server' },
+  {
+    key: 'leyyo.websocket.live.no-authenticate',
+    when: 'Live on a server without an `@OnAuthenticate` handler, at mount',
+  },
+  {
+    key: 'leyyo.websocket.live.header-not-allowable',
+    when: '`WS_LIVE_CALL_HEADERS` naming a header no call may set (`authorization`, `cookie`, ...), at mount',
+  },
+  {
+    key: 'leyyo.websocket.live.no-topics',
+    when: '`events` without a topic',
+  },
+  {
+    key: 'leyyo.websocket.live.invalid-topic',
+    when: 'a topic that is not dotted kebab-case `<domain>.<event>`, or an isolation name that is no field name',
+  },
+  {
+    key: 'leyyo.websocket.live.invalid-permission',
+    when: 'a topic whose permission has an empty `action`',
+  },
+  {
+    key: 'leyyo.websocket.live.no-isolation-reader',
+    when: 'a topic with `isolation` and no `isolationOf` on the plug',
+  },
   {
     key: 'leyyo.websocket.no-authenticate',
     when: '`isAuthRequired` or `authTimeoutMs` without an `@OnAuthenticate` handler, at mount',

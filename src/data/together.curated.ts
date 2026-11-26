@@ -6,7 +6,8 @@
  * The test kit (`remote: true`) points the remote at the application's own in-memory server.
  * Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate together` (`commands/examples.cjs`); its outputs go into
- * `together.generated.json`.
+ * `together.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -20,7 +21,7 @@ export const TOGETHER_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'One contract, two ends',
     summary:
-      'The contract names the routes, their inputs, outputs and errors once. The rentals service serves it with a controller that extends it and writes the bodies; the shop calls it with a remote that extends it and writes nothing. What the controller returns arrives at the shop as the same DTO class; what it throws, as the same error class; what the server’s input pipeline refuses comes back as the same `ValidationError`, with the paths of its items. A change of the contract is a type error at both ends, and the contract lives in the types package of the service, which both depend on.',
+      'The contract names the routes, their inputs, outputs and errors once. The rentals service serves it with a controller that extends it and writes the bodies; the shop calls it with a remote that extends it and writes nothing. What the controller returns arrives at the shop as the same DTO class; what it throws, as the same error class; what the server’s input pipeline refuses comes back as the same `ValidationError`, with the paths of its items. So `current` of an unknown bike throws a `NotFoundError` at the shop with the params the service gave (entity `bike`, id `b-99`, 404), and a bike id too short for `@MinLength(3)` a `ValidationError` whose item is at `$.bikeId` (422). A change of the contract is a type error at both ends, and the contract lives in the types package of the service, which both depend on.',
     examples: [
       {
         id: 'together-one-contract',
@@ -29,7 +30,7 @@ export const TOGETHER_SECTIONS: readonly PiiSink[] = [
           'In production the remote reaches the other service over the network; here the test kit sends it to the in-memory server of the same application.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, NotFoundError, Output, ValidationError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post, Throws } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -100,29 +101,21 @@ const app = await testKit.app({
   remote: true,
 });
 const bikes = app.get(BikeRemote);
-const outcome = async (call: () => Promise<RentalDto>) => {
-  try {
-    const rental = await call();
-    return { isRentalDto: rental instanceof RentalDto, rental };
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown>; items?: { params: Record<string, unknown> }[] };
-    return {
-      error: error.constructor.name,
-      isSameClass: e instanceof BikeTakenError || e instanceof NotFoundError || e instanceof ValidationError,
-      // The time of the call is left out.
-      params: Object.fromEntries(Object.entries(error.params).filter(([k]) => !k.startsWith('duration'))),
-      ...(error.items === undefined ? {} : { paths: error.items.map((i) => i.params['path']) }),
-    };
+
+const rental = await bikes.current(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
+out('rental', rental);
+
+const booked = await bikes.book(Object.assign(new BookDto(), { bikeId: 'b-21', hours: 3 }));
+out('booked', booked);
+
+try {
+  await bikes.book(Object.assign(new BookDto(), { bikeId: 'b-17', hours: 2 }));
+} catch (e) {
+  if (e instanceof BikeTakenError) {
+    out('error', e.message);
   }
-};
-out('the shop calls', {
-  'current(b-17)': await outcome(() => bikes.current(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }))),
-  'current(b-99)': await outcome(() => bikes.current(Object.assign(new BikeIdDto(), { bikeId: 'b-99' }))),
-  'book(b-21, 3 hours)': await outcome(() => bikes.book(Object.assign(new BookDto(), { bikeId: 'b-21', hours: 3 }))),
-  'book(b-17)': await outcome(() => bikes.book(Object.assign(new BookDto(), { bikeId: 'b-17', hours: 2 }))),
-  'current(b)': await outcome(() => bikes.current(Object.assign(new BikeIdDto(), { bikeId: 'b' }))),
-});
-await app.stop();`,
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'A controller and a client have nothing in common: the client is written from the controller by hand or generated from the OpenAPI document, and an error reaches the caller as a status and a body.',
@@ -207,9 +200,14 @@ class OldShop extends OldRentalApi {}
 
 const app = await testKit.app({ classes: [RentalController, NewShop, OldShop, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
 const id = Object.assign(new RentalIdDto(), { rentalId: 'r-1042' });
-out('the shop on the new contract', { v1: await app.get(NewShop).one(id), v2: await app.get(NewShop).oneV2(id) });
-out('the shop on the old contract', await app.get(OldShop).one(id));
-await app.stop();`,
+
+const newShop = app.get(NewShop);
+out('v2', await newShop.oneV2(id));
+out('v1', await newShop.one(id));
+
+const oldShop = app.get(OldShop);
+out('old', await oldShop.one(id));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A version in the path or a header with `@Version` on the controller; the client is written again by hand or generated again from the OpenAPI document.',
@@ -220,7 +218,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Time limits, one at each end',
     summary:
-      'Each end keeps its own limit, because each pays for a different wait. The caller limits how long it waits for the answer: `timeoutMs` of `@Remote`, or `@Timeout` of `@leyyo/http` on one route (the method written again with `return contract(input)`); past it the call fails with `HttpClientTimeoutError` (504) and the caller goes on. The service limits how long its handler may run (`@Timeout` of the core on the controller), so a call nobody waits for any more does not hold a connection for ever. A caller’s limit is shorter than the service’s, never longer.',
+      'Each end keeps its own limit, because each pays for a different wait. The caller limits how long it waits for the answer: `timeoutMs` of `@Remote`, or `@Timeout` of `@leyyo/http` on one route (the method written again with `return contract(input)`); past it the call fails with `HttpClientTimeoutError` (504) and the caller goes on, well before the service would have answered. The service limits how long its handler may run (`@Timeout` of the core on the controller), so a call nobody waits for any more does not hold a connection for ever. A caller’s limit is shorter than the service’s, never longer.',
     examples: [
       {
         id: 'together-limits',
@@ -228,7 +226,7 @@ await app.stop();`,
         intro: 'The service takes 300 ms; the shop waits 50 ms for this route, 1 s for the others.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `import { BaseError, Field, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Remote, Timeout } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -268,15 +266,17 @@ class ReportRemote extends ReportApi {
 }
 
 const app = await testKit.app({ classes: [ReportController, ReportRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
-const started = Date.now();
+
 try {
   await app.get(ReportRemote).daily(Object.assign(new ShopIdDto(), { shopId: 'izmir' }));
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('the shop', { error: error.name, status: error.params['$status'], gaveUpWithin: Date.now() - started < 250 ? 'well before the service answered' : 'too late' });
+  out('error', (e as BaseError).name);
+  out('status', (e as BaseError).params['$status']);
 }
+// hide-start
 await new Promise((resolve) => setTimeout(resolve, 350));
-await app.stop();`,
+await app.stop();
+// hide-end`,
       },
     ],
     nest: 'The timeout of the HTTP client (axios `timeout`) and an interceptor of your own on the server; nothing ties them to the route.',
@@ -324,7 +324,8 @@ export class RentalsRemote extends RentalApi {}`,
       {
         id: 'together-stream',
         title: 'The returns of a shop, as they happen',
-        intro: 'Three events; the shop reads them as `ReturnEvent` instances.',
+        intro:
+          'Three events; the shop reads them as `ReturnEvent` instances, then connects again after the second.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
@@ -366,16 +367,20 @@ class ReturnController extends ReturnApi {
 class ReturnRemote extends ReturnApi {}
 
 const app = await testKit.app({ classes: [ReturnController, ReturnRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
-const read = async (lastEventId?: string) => {
-  const events: unknown[] = [];
-  for await (const event of app.get(ReturnRemote).feed(Object.assign(new FeedQuery(), { lastEventId }))) {
-    events.push({ isReturnEvent: event instanceof ReturnEvent, seq: event.seq, bikeId: event.bikeId });
-  }
-  return events;
-};
-out('from the start', await read());
-out('again, after event 2', await read('2'));
-await app.stop();`,
+const returns = app.get(ReturnRemote);
+
+const events: ReturnEvent[] = [];
+for await (const event of returns.feed(new FeedQuery())) {
+  events.push(event);
+}
+out('events', events);
+
+const missed: ReturnEvent[] = [];
+for await (const event of returns.feed(Object.assign(new FeedQuery(), { lastEventId: '2' }))) {
+  missed.push(event);
+}
+out('missed', missed);
+await app.stop(); // hide`,
       },
     ],
     nest: '`@Sse()` returns an `Observable` of `MessageEvent`s on the server; the client is an `EventSource` or a library of your own, untyped.',

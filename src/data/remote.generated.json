@@ -2,113 +2,145 @@
   "outputs": {
     "remote-client": [
       {
-        "label": "what was sent",
-        "code": "{\n  \"method\": \"GET\",\n  \"url\": \"http://catalog.velo.internal/catalog-api/bikes?city=izmir&city=berlin\",\n  \"headers\": {\n    \"Accept\": \"application/json\",\n    \"Correlation-Id\": \"c-7f3a91\",\n    \"Authorization\": \"Bearer eyJ-service-token\"\n  }\n}"
+        "label": "status",
+        "code": "200"
       },
       {
-        "label": "the answer",
-        "code": "{\n  \"status\": 200,\n  \"body\": [\n    {\n      \"id\": \"b-17\",\n      \"model\": \"Trail Blazer\"\n    }\n  ]\n}"
+        "label": "bikes",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
+      },
+      {
+        "label": "url",
+        "code": "\"http://catalog.velo.internal/catalog-api/bikes?city=izmir&city=berlin\""
+      },
+      {
+        "label": "headers",
+        "code": "{\n  \"Accept\": \"application/json\",\n  \"Correlation-Id\": \"c-7f3a91\",\n  \"Authorization\": \"Bearer eyJ-service-token\"\n}"
       }
     ],
     "remote-errors": [
       {
-        "label": "the outcomes",
-        "code": "{\n  \"a 404\": {\n    \"class\": \"NotFoundError\",\n    \"isBikeTaken\": false,\n    \"status\": 404\n  },\n  \"a known error\": {\n    \"class\": \"BikeTakenError\",\n    \"isBikeTaken\": true,\n    \"status\": 409\n  },\n  \"a 503, then a 200 on the second try\": {\n    \"status\": 200,\n    \"tries\": 2\n  }\n}"
+        "label": "taken",
+        "code": "\"b-17\""
+      },
+      {
+        "label": "missing",
+        "code": "\"No rental r-9\""
       }
     ],
     "remote-contract": [
       {
-        "label": "the request",
-        "code": "{\n  \"method\": \"GET\",\n  \"url\": \"http://rentals.velo.internal/rentals-api/bikes/b-17?currency=TRY\"\n}"
+        "label": "bike",
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"since\": new Date(\"2024-05-01T00:00:00.000Z\")\n}"
       },
       {
-        "label": "the result",
-        "code": "{\n  \"isBikeDto\": true,\n  \"model\": \"Trail Blazer\",\n  \"sinceIsDate\": true\n}"
+        "label": "url",
+        "code": "\"http://rentals.velo.internal/rentals-api/bikes/b-17?currency=TRY\""
       }
     ],
     "remote-retry": [
       {
-        "label": "a GET, tried again",
-        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"bikeId\": \"b-17\",\n    \"inStock\": 4\n  },\n  \"tries\": 3\n}"
+        "label": "stock",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"inStock\": 4\n}"
       },
       {
-        "label": "a POST, sent once",
-        "code": "{\n  \"error\": \"ServiceUnavailableError\",\n  \"tries\": 1\n}"
-      },
+        "label": "reservation",
+        "code": "\"ServiceUnavailableError\""
+      }
+    ],
+    "remote-retry-circuit": [
       {
-        "label": "eight calls to a failing service",
-        "code": "{\n  \"errors\": [\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"ServiceUnavailableError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\",\n    \"CircuitOpenError\"\n  ],\n  \"reachedTheService\": 4\n}"
+        "label": "fifth call",
+        "code": "\"CircuitOpenError\""
       }
     ],
     "remote-limits": [
       {
-        "label": "a redirect",
-        "code": "{\n  \"status\": 302,\n  \"location\": \"https://elsewhere.example/collect\",\n  \"requestsSent\": 1\n}"
+        "label": "status",
+        "code": "302"
       },
       {
-        "label": "a body of 5 KB, 1 KB allowed",
-        "code": "{\n  \"error\": \"HttpClientResponseTooLargeError\",\n  \"status\": 502\n}"
+        "label": "location",
+        "code": "\"https://elsewhere.example/collect\""
       },
       {
-        "label": "a password in the address",
-        "code": "\"leyyo.http.client.credentials-in-base-url\""
+        "label": "too large",
+        "code": "\"HttpClientResponseTooLargeError\""
+      },
+      {
+        "label": "credentials",
+        "code": "\"baseUrl cannot hold a user or a password (user:password@host)\""
       }
     ],
     "remote-third-party": [
       {
-        "label": "what went to Druid",
-        "code": "{\n  \"url\": \"http://druid.analytics.example/druid/v2/sql\",\n  \"headers\": {\n    \"Accept\": \"application/json\",\n    \"Authorization\": \"Basic dmVsbzpmcm9tLWEtc2VjcmV0\",\n    \"Content-Type\": \"application/json\"\n  }\n}"
+        "label": "headers",
+        "code": "{\n  \"Accept\": \"application/json\",\n  \"Authorization\": \"Basic dmVsbzpmcm9tLWEtc2VjcmV0\",\n  \"Content-Type\": \"application/json\"\n}"
       }
     ],
     "remote-tokens": [
       {
-        "label": "what was sent, in order",
-        "code": "[\n  {\n    \"url\": \"https://id.velo.example/oauth2/token\",\n    \"authorization\": \"Basic cmVudGFsczpmcm9tLWEtc2VjcmV0\",\n    \"form\": {\n      \"grant_type\": \"client_credentials\"\n    }\n  },\n  {\n    \"url\": \"https://id.velo.example/oauth2/token\",\n    \"authorization\": \"Basic cmVudGFsczpmcm9tLWEtc2VjcmV0\",\n    \"form\": {\n      \"grant_type\": \"urn:ietf:params:oauth:grant-type:token-exchange\",\n      \"subject_token\": \"eyJ-emma\",\n      \"subject_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"requested_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"actor_token\": \"eyJ-rentals\",\n      \"actor_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n      \"audience\": \"velo.stock\"\n    }\n  },\n  {\n    \"url\": \"http://stock.velo.internal/bikes/b-17/stock\",\n    \"authorization\": \"Bearer eyJ-emma-for-stock\"\n  },\n  {\n    \"url\": \"http://stock.velo.internal/bikes/b-21/stock\",\n    \"authorization\": \"Bearer eyJ-emma-for-stock\"\n  }\n]"
+        "label": "client credentials",
+        "code": "{\n  \"grant_type\": \"client_credentials\"\n}"
+      },
+      {
+        "label": "exchange",
+        "code": "{\n  \"grant_type\": \"urn:ietf:params:oauth:grant-type:token-exchange\",\n  \"subject_token\": \"eyJ-emma\",\n  \"subject_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"requested_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"actor_token\": \"eyJ-rentals\",\n  \"actor_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"audience\": \"velo.stock\"\n}"
+      },
+      {
+        "label": "first call",
+        "code": "\"Bearer eyJ-emma-for-stock\""
+      },
+      {
+        "label": "second call",
+        "code": "\"Bearer eyJ-emma-for-stock\""
       }
     ],
     "remote-signers": [
       {
-        "label": "what went to AWS",
+        "label": "headers",
         "code": "{\n  \"Accept\": \"application/json\",\n  \"Content-Type\": \"application/x-amz-json-1.0\",\n  \"X-Amz-Target\": \"AmazonSQS.SendMessage\",\n  \"X-Amz-Date\": \"20261125T093000Z\",\n  \"Authorization\": \"AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261125/eu-central-1/sqs/aws4_request, SignedHeaders=accept;content-type;host;x-amz-date;x-amz-target, Signature=3042b05efcce421cb18458adb15262dadd248af4245a287535d876cc983c840d\"\n}"
+      }
+    ],
+    "remote-signers-azure": [
+      {
+        "label": "endpoint",
+        "code": "\"https://velo.communication.azure.com/\""
       },
       {
-        "label": "an Azure connection string",
-        "code": "{\n  \"endpoint\": \"https://velo.communication.azure.com/\"\n}"
-      },
-      {
-        "label": "one without its key",
-        "code": "\"leyyo.http.signers.invalid-connection-string\""
+        "label": "error",
+        "code": "\"The connection string has no accesskey\""
       }
     ],
     "remote-durations": [
       {
-        "label": "a slow answer",
-        "code": "{\n  \"leyyo-duration-kind\": \"warn\",\n  \"leyyo-duration-ms\": \"at least 40\",\n  \"kinds\": [\n    \"expected\",\n    \"warn\",\n    \"error\"\n  ]\n}"
+        "label": "kind",
+        "code": "\"warn\""
       },
       {
-        "label": "a quick error",
-        "code": "{\n  \"durationKind\": \"expected\"\n}"
+        "label": "kind of the error",
+        "code": "\"expected\""
       },
       {
-        "label": "http_client_requests_total",
+        "label": "requests",
         "code": "[\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"200\"\n  },\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"404\"\n  }\n]"
-      },
-      {
-        "label": "http_client_request_duration_seconds",
-        "code": "[\n  \"remote\",\n  \"method\"\n]"
       }
     ],
     "remote-provider-setup": [
       {
-        "label": "axios kept",
-        "code": "{\n  \"maxBodyLength\": 1000000,\n  \"timeout\": 0\n}"
+        "label": "maxBodyLength",
+        "code": "1000000"
       },
       {
-        "label": "the client defaults",
-        "code": "{\n  \"timeoutMs\": 5000,\n  \"durationThreshold\": {\n    \"warnMs\": 300\n  }\n}"
+        "label": "timeout of axios",
+        "code": "0"
       },
       {
-        "label": "LEYYO_AXIOS_OPTIONS",
+        "label": "timeoutMs",
+        "code": "5000"
+      },
+      {
+        "label": "options of leyyo",
         "code": "[\n  \"baseURL\",\n  \"timeout\",\n  \"signal\",\n  \"responseType\",\n  \"validateStatus\",\n  \"transformRequest\",\n  \"transformResponse\",\n  \"maxRedirects\",\n  \"beforeRedirect\"\n]"
       },
       {
@@ -118,52 +150,62 @@
     ],
     "remote-bulk": [
       {
-        "label": "the answer",
-        "code": "{\n  \"status\": 200,\n  \"results\": {\n    \"order\": {\n      \"status\": 200,\n      \"body\": {\n        \"id\": \"o-7\",\n        \"status\": \"closed\"\n      }\n    },\n    \"close\": {\n      \"status\": 409,\n      \"body\": \"leyyo.core.ConflictError\"\n    },\n    \"again\": {\n      \"status\": 400,\n      \"body\": \"leyyo.bulk.NestedBulkError\"\n    }\n  }\n}"
-      },
-      {
-        "label": "a single entry, call 1",
+        "label": "status",
         "code": "200"
       },
       {
-        "label": "a single entry, call 2",
-        "code": "200"
+        "label": "order",
+        "code": "{\n  \"id\": \"o-7\",\n  \"status\": \"closed\"\n}"
       },
       {
-        "label": "the warning",
-        "code": "[\n  {\n    \"code\": \"leyyo.bulk.single.entry\",\n    \"message\": \"A bulk request with a single entry; call its route directly\"\n  }\n]"
+        "label": "close",
+        "code": "409"
+      },
+      {
+        "label": "again",
+        "code": "\"leyyo.bulk.NestedBulkError\""
       }
     ],
     "remote-bulk-headers": [
       {
-        "label": "listed",
-        "code": "{\n  \"status\": 200,\n  \"headers\": {\n    \"ETag\": \"\\\"v3\\\"\",\n    \"Correlation-Id\": \"c-7f3a91\"\n  },\n  \"body\": {\n    \"id\": \"b-7\",\n    \"cookie\": \"sid=s-7f3a\"\n  }\n}"
+        "label": "listed headers",
+        "code": "{\n  \"ETag\": \"\\\"v3\\\"\",\n  \"Correlation-Id\": \"c-7f3a91\"\n}"
+      },
+      {
+        "label": "listed body",
+        "code": "{\n  \"id\": \"b-7\",\n  \"cookie\": \"sid=s-7f3a\"\n}"
       },
       {
         "label": "spoofed",
-        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.bulk.BulkHeaderNotAllowedError\",\n  \"params\": {\n    \"header\": \"x-forwarded-for\",\n    \"$status\": 400\n  }\n}"
+        "code": "400"
+      },
+      {
+        "label": "spoofed error",
+        "code": "\"A bulk entry may not set the header x-forwarded-for\""
       },
       {
         "label": "crowded",
-        "code": "{\n  \"status\": 431,\n  \"name\": \"leyyo.bulk.BulkHeadersTooLargeError\",\n  \"params\": {\n    \"headers\": 3,\n    \"bytes\": 59,\n    \"maxHeaders\": 2,\n    \"maxBytes\": 8192,\n    \"$status\": 431\n  }\n}"
-      },
+        "code": "431"
+      }
+    ],
+    "remote-bulk-settings": [
       {
-        "label": "BULK_ENTRY_HEADERS with authorization",
-        "code": "\"leyyo.bulk.header-not-allowable\""
+        "label": "error",
+        "code": "\"BULK_ENTRY_HEADERS lists headers no bulk entry may set: authorization\""
       }
     ],
     "remote-own-provider": [
       {
-        "label": "a recorded call",
+        "label": "bikes",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
       {
-        "label": "one it does not have",
+        "label": "error",
         "code": "\"NotFoundError\""
       },
       {
-        "label": "the area",
-        "code": "\"recorded\""
+        "label": "providers",
+        "code": "{\n  \"http-client\": \"recorded\"\n}"
       }
     ]
   }

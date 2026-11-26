@@ -21,17 +21,13 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'dtos-basics',
-        title: 'A rental, read from a form and answered',
+        title: 'A rental, read from a form',
         intro:
-          'Everything came as text, as a form or a query sends it; the handler’s record has one field too many.',
+          'Everything came as text, as a form or a query sends it: the start becomes a `Date`, the hours a number, each line a `LineDto`, and the currency takes its default.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Input, Output, parseInput, ValidationError } from '@leyyo/core';
-import { Post } from '@leyyo/common-http';
+        code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
 import { Max, Min, MinLength } from '@leyyo/rule-validator';
-import { Public } from '@leyyo/security';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -47,28 +43,66 @@ class RentalDto {
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
 }
 
-const read = parseInput<RentalDto>({ startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: '3' }] }, RentalDto);
-out('read', { startsAtIsDate: read.startsAt instanceof Date, hours: read.lines[0]?.hours, currency: read.currency, isLineDto: read.lines[0] instanceof LineDto });
+const rental = parseInput<RentalDto>(
+  { startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: '3' }] },
+  RentalDto,
+);
+out('rental', rental);`,
+      },
+      {
+        id: 'dtos-basics-refused',
+        title: 'A form with three mistakes',
+        intro: 'Every problem is collected with its path, down to the lines.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+
+class BookingDto {
+  @Field('date') startsAt!: Date;
+  @Field('List<velo.shop.RentalLine>') lines!: unknown[];
+}
 
 try {
-  parseInput({ startsAt: 'tomorrow', lines: [{ bikeId: 'b', hours: '100' }] }, RentalDto);
+  parseInput({ startsAt: 'tomorrow', lines: [{ bikeId: 'b', hours: '100' }] }, BookingDto);
 } catch (e) {
-  out('every problem, with its path', (e as ValidationError).items.map((i) => \`\${String(i.params['path'])}: \${i.message}\`));
+  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+}`,
+      },
+      {
+        id: 'dtos-basics-answer',
+        title: 'An answer with one field too many',
+        intro: 'The handler’s record carries a risk score; only the declared fields leave.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Input, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+class BookingDto {
+  @Field('date') startsAt!: Date;
+  @Field('List<velo.shop.RentalLine>') lines!: unknown[];
 }
 
 @Controller({ path: '/rentals' })
 @Public()
 class RentalsController {
   @Post()
-  @Input(RentalDto)
-  @Output(RentalDto)
-  create(input: RentalDto): RentalDto {
+  @Input(BookingDto)
+  @Output(BookingDto)
+  create(input: BookingDto): BookingDto {
     return Object.assign(input, { internalRiskScore: 0.82 }); // never leaves
   }
 }
+
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
-const answer = await app.inject({ method: 'POST', path: '/rentals', body: { startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: 3 }] } });
-out('the answer', answer.body);
+const answer = await app.inject({
+  method: 'POST',
+  path: '/rentals',
+  body: { startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: 3 }] },
+});
+out('body', answer.body);
 await app.stop();`,
       },
     ],
@@ -131,8 +165,11 @@ class BikesController {
 }
 
 const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
-out('a rider gets', (await app.inject({ method: 'GET', path: '/bikes/b-17' })).body);
-out('the staff gets', (await app.inject({ method: 'GET', path: '/bikes/b-17', headers: { role: 'staff' } })).body);
+const rider = await app.inject({ method: 'GET', path: '/bikes/b-17' });
+out('rider', rider.body);
+
+const staff = await app.inject({ method: 'GET', path: '/bikes/b-17', headers: { role: 'staff' } });
+out('staff', staff.body);
 await app.stop();`,
       },
     ],
@@ -143,15 +180,16 @@ await app.stop();`,
     level: 'beginner',
     label: 'DTOs made from others',
     summary:
-      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A field name that is not in the base fails as the class is defined.',
+      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`).',
     examples: [
       {
         id: 'dtos-mapped',
-        title: 'Create, update and a public sign-up',
-        intro: 'The rules of `CreateRiderDto` hold in the DTOs made from it.',
+        title: 'An update with one field',
+        intro:
+          "The e-mail keeps its type (its domain written in lower case) and its `@Pii` mask; the rule of `name` still holds, so `{ name: 'A' }` is refused at `$.name`.",
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field, OmitType, parseInput, PartialType, Pii, PickType, redact, RequiredType, ValidationError } from '@leyyo/core';
+        code: `import { Field, parseInput, PartialType, Pii, redact } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
@@ -160,27 +198,51 @@ class CreateRiderDto {
   @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
 }
 class UpdateRiderDto extends PartialType(CreateRiderDto) {}
-class SignUpDto extends OmitType(CreateRiderDto, ['role']) {}
-class ReplaceRiderDto extends RequiredType(UpdateRiderDto) {} // a partial keeps no defaults, so role is asked too
 
 const update = parseInput<UpdateRiderDto>({ email: 'ADA@Velo.Example' }, UpdateRiderDto);
-out('an update with one field', { read: update, logged: redact(update) });
-try {
-  parseInput({ name: 'A' }, UpdateRiderDto);
-} catch (e) {
-  out('the rule of name still holds', (e as ValidationError).items.map((i) => i.params['path']));
+out('update', update);
+out('in a log line', redact(update));`,
+      },
+      {
+        id: 'dtos-mapped-replace',
+        title: 'A replace that sends one field',
+        intro: 'A partial keeps no defaults, so `RequiredType` asks for `role` too.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, PartialType, Pii, RequiredType, ValidationError } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+
+class CreateRiderDto {
+  @Field('leyyo.core.PlainText') @MinLength(2) name!: string;
+  @Field('leyyo.core.Email') @Pii() email!: string;
+  @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
 }
+class ReplaceRiderDto extends RequiredType(PartialType(CreateRiderDto)) {}
+
 try {
   parseInput({ email: 'ada@velo.example' }, ReplaceRiderDto);
 } catch (e) {
-  out('a replace sends every field', (e as ValidationError).items.map((i) => i.params['path']));
-}
-out('a sign-up cannot choose its role', Object.keys(parseInput<SignUpDto>({ name: 'Ada', email: 'ada@velo.example', role: 'staff' }, SignUpDto)));
-try {
-  PickType(CreateRiderDto, ['nickname' as 'name']);
-} catch (e) {
-  out('a field that is not there', (e as DeveloperError).code);
+  out('missing', (e as ValidationError).items.map((item) => item.params['path']));
 }`,
+      },
+      {
+        id: 'dtos-mapped-signup',
+        title: 'A public sign-up',
+        intro: 'The sign-up leaves out `role`, so a caller cannot choose it.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, OmitType, parseInput, Pii } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+
+class CreateRiderDto {
+  @Field('leyyo.core.PlainText') @MinLength(2) name!: string;
+  @Field('leyyo.core.Email') @Pii() email!: string;
+  @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
+}
+class SignUpDto extends OmitType(CreateRiderDto, ['role']) {}
+
+const signUp = parseInput<SignUpDto>({ name: 'Ada', email: 'ada@velo.example', role: 'staff' }, SignUpDto);
+out('signUp', signUp);`,
       },
     ],
     nest: '`PartialType`, `PickType`, `OmitType` and `IntersectionType` of `@nestjs/mapped-types` (or `@nestjs/swagger`), with the decorators of class-validator carried over.',
@@ -196,38 +258,56 @@ try {
       {
         id: 'dtos-extra',
         title: 'A client that sends more than it should',
-        intro: 'The same body to three DTOs.',
+        intro:
+          'The unknown field is dropped and the forged id ignored; the DTO says no mode of its own, so the application’s applies.',
         kind: 'run',
         logs: false,
-        code: `import { AllowExtraProperties, ExtraModeItems, extraModeOf, Field, parseInput, ServerSet, Strict, ValidationError } from '@leyyo/core';
+        code: `import { extraModeOf, Field, parseInput, ServerSet } from '@leyyo/core';
 
 class ReviewDto {
   @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
   @Field('leyyo.core.Integer') stars!: number;
 }
+
+const review = parseInput({ id: 'rev-forged', stars: '5', isVerified: true }, ReviewDto);
+out('review', review);
+out('mode', extraModeOf(ReviewDto));`,
+      },
+      {
+        id: 'dtos-extra-strict',
+        title: 'An API where a typo must be seen',
+        intro: '`@Strict` is the `reject` mode.',
+        kind: 'run',
+        logs: false,
+        code: `import { extraModeOf, Field, parseInput, Strict, ValidationError } from '@leyyo/core';
+
 @Strict()
 class StrictReviewDto {
   @Field('leyyo.core.Integer') stars!: number;
 }
+
+try {
+  parseInput({ stars: 5, isVerified: true }, StrictReviewDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}
+out('mode', extraModeOf(StrictReviewDto));`,
+      },
+      {
+        id: 'dtos-extra-allow',
+        title: 'A review passed on to another service',
+        intro: '`@AllowExtraProperties` is the `allow` mode.',
+        kind: 'run',
+        logs: false,
+        code: `import { AllowExtraProperties, Field, parseInput } from '@leyyo/core';
+
 @AllowExtraProperties()
 class ForwardedReviewDto {
   @Field('leyyo.core.Integer') stars!: number;
 }
 
-const body = { id: 'rev-forged', stars: '5', isVerified: true };
-out('default: dropped, id ignored', parseInput(body, ReviewDto));
-try {
-  parseInput({ stars: 5, isVerified: true }, StrictReviewDto);
-} catch (e) {
-  out('@Strict: refused', (e as ValidationError).items.map((i) => i.message));
-}
-out('@AllowExtraProperties: kept', parseInput({ stars: 5, isVerified: true }, ForwardedReviewDto));
-out('what each DTO says', {
-  modes: ExtraModeItems,
-  ReviewDto: extraModeOf(ReviewDto) ?? 'nothing: the application decides',
-  StrictReviewDto: extraModeOf(StrictReviewDto),
-  ForwardedReviewDto: extraModeOf(ForwardedReviewDto),
-});`,
+const forwarded = parseInput({ stars: 5, isVerified: true }, ForwardedReviewDto);
+out('forwarded', forwarded);`,
       },
     ],
     nest: '`ValidationPipe({ whitelist: true })` drops them, `forbidNonWhitelisted: true` refuses them, per application; a field the server sets is a second DTO without it.',
@@ -245,7 +325,7 @@ out('what each DTO says', {
         intro: 'The header and a row, from the fields themselves; the excluded field never shows.',
         kind: 'run',
         logs: false,
-        code: `import { Dto, Exclude, Field, fieldsOf, formatType, genericsOf, isShape, ServerSet } from '@leyyo/core';
+        code: `import { Exclude, Field, fieldsOf, ServerSet } from '@leyyo/core';
 
 class RiderDto {
   @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
@@ -254,12 +334,40 @@ class RiderDto {
   @Field('leyyo.core.PlainText') @Exclude() passwordHash!: string;
 }
 
-const fields = fieldsOf(RiderDto);
-out('what fieldsOf says', fields.map((f) => ({ name: f.name, type: formatType(f.node), exclude: f.exclude, serverSet: f.serverSet })));
+const columns = fieldsOf(RiderDto)
+  .filter((field) => !field.exclude)
+  .map((field) => field.name as keyof RiderDto);
+const rider = Object.assign(new RiderDto(), { id: 'r-1', name: 'Ada', rentals: 12, passwordHash: '$argon2id$...' });
 
-const written = fields.filter((f) => !f.exclude);
-const toCsv = (rows: readonly RiderDto[]) =>
-  [written.map((f) => f.name).join(','), ...rows.map((r) => written.map((f) => String(r[f.name as keyof RiderDto] ?? '')).join(','))].join('\\n');
+out('header', columns.join(','));
+out('row', columns.map((column) => String(rider[column] ?? '')).join(','));`,
+      },
+      {
+        id: 'dtos-reflection-fields',
+        title: 'What a schema writer reads of a field',
+        intro: 'The type of each field as a node, and whether the server sets it.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, fieldsOf, formatType, ServerSet } from '@leyyo/core';
+
+class ReturnDto {
+  @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
+  @Field('leyyo.core.Integer') lateMinutes!: number;
+}
+
+const [id, lateMinutes] = fieldsOf(ReturnDto);
+out('id', id === undefined ? undefined : formatType(id.node));
+out('set by the server', id?.serverSet);
+out('lateMinutes', lateMinutes === undefined ? undefined : formatType(lateMinutes.node));`,
+      },
+      {
+        id: 'dtos-reflection-generics',
+        title: 'The parameters of a page',
+        intro: '`RiderPage` fixed `M`; a use must still give `T`.',
+        kind: 'run',
+        logs: false,
+        code: `import { Dto, Field, formatType, genericsOf, isShape } from '@leyyo/core';
+
 @Dto({ params: ['T', 'M'] })
 class PageDto<T, M> {
   @Field('T[]') items!: T[];
@@ -267,9 +375,12 @@ class PageDto<T, M> {
 }
 @Dto({ bind: { M: 'leyyo.core.PlainText' } })
 class RiderPage<T> extends PageDto<T, string> {}
+
 const generics = genericsOf(RiderPage);
-out('genericsOf(RiderPage)', { params: generics.params, bound: Object.fromEntries([...generics.bound].map(([k, v]) => [k, formatType(v)])), isShape: isShape(RiderPage) });
-out('the export', toCsv([Object.assign(new RiderDto(), { id: 'r-1', name: 'Ada', rentals: 12, passwordHash: '$argon2id$...' })]).split('\\n'));`,
+out('params', generics.params);
+const meta = generics.bound.get('M');
+out('M', meta === undefined ? undefined : formatType(meta));
+out('shape', isShape(RiderPage));`,
       },
     ],
     nest: 'The metadata of class-validator (`getMetadataStorage`) and of `@nestjs/swagger`, two stores to read, neither public API.',

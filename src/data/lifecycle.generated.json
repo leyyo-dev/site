@@ -2,78 +2,136 @@
   "outputs": {
     "lifecycle-hooks": [
       {
-        "label": "what happened",
-        "code": "[\n  \"Database: connected\",\n  \"RentalRepo: cache warmed\",\n  \"ReturnConsumer: listening\",\n  \"--- running ---\",\n  \"ReturnConsumer: takes nothing new\",\n  \"RentalRepo: cache flushed\",\n  \"Database: closed\"\n]"
+        "label": "journal",
+        "code": "[\n  \"Database: connected\",\n  \"RentalRepo: cache warmed\",\n  \"ReturnConsumer: listening\"\n]"
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"Database: connected\",\n  \"RentalRepo: cache warmed\",\n  \"ReturnConsumer: listening\",\n  \"ReturnConsumer: takes nothing new\",\n  \"RentalRepo: cache flushed\",\n  \"Database: closed\"\n]"
       }
     ],
     "lifecycle-failures": [
       {
-        "label": "a start that hangs",
-        "code": "{\n  \"result\": \"LifecycleTimeoutError\",\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ]\n}"
+        "label": "error",
+        "code": "\"LifecycleTimeoutError\""
       },
       {
-        "label": "a stop with a failing hook",
-        "code": "{\n  \"steps\": [\n    \"Database: connected\",\n    \"Database: closed\"\n  ],\n  \"logged\": [\n    {\n      \"message\": \"lifecycle hook failed\",\n      \"error\": \"leyyo.core.LifecycleHookError\"\n    }\n  ]\n}"
+        "label": "journal",
+        "code": "[\n  \"database connected\",\n  \"database closed\"\n]"
+      }
+    ],
+    "lifecycle-failures-stop": [
+      {
+        "label": "journal",
+        "code": "[\n  \"database connected\",\n  \"database closed\"\n]"
+      },
+      {
+        "label": "log (error)",
+        "code": "{\n  \"message\": \"lifecycle hook failed\",\n  \"error\": \"leyyo.core.LifecycleHookError\"\n}"
       }
     ],
     "stages-run": [
       {
-        "label": "one application",
-        "code": "[\n  \"before the start: define\",\n  \"@OnBootstrap sees bootstrap\",\n  \"@OnReady sees ready\",\n  \"after the start: running\",\n  \"@OnDrain sees draining\",\n  \"@OnShutdown sees shutdown\",\n  \"after the stop: shutdown\"\n]"
+        "label": "state",
+        "code": "\"define\""
       },
       {
-        "label": "a start that fails in bootstrap",
-        "code": "{\n  \"error\": \"LifecycleHookError\",\n  \"state\": \"failed\",\n  \"steps\": [\n    \"Cache: opened\",\n    \"Cache: closed again\"\n  ]\n}"
+        "label": "state",
+        "code": "\"running\""
+      },
+      {
+        "label": "state",
+        "code": "\"shutdown\""
+      }
+    ],
+    "stages-run-failed": [
+      {
+        "label": "error",
+        "code": "\"LifecycleHookError\""
+      },
+      {
+        "label": "state",
+        "code": "\"failed\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"cache opened\",\n  \"cache closed\"\n]"
       }
     ],
     "lifecycle-order": [
       {
-        "label": "the ready stage",
+        "label": "journal",
         "code": "[\n  \"AdminRoutes: routes added\",\n  \"HttpServer: listening\"\n]"
       }
     ],
     "lifecycle-tasks": [
       {
-        "label": "the run",
+        "label": "journal",
         "code": "[\n  \"SearchIndex: connected\",\n  \"task: reindexed the bikes of izmir\",\n  \"SearchIndex: closed\"\n]"
       },
       {
-        "label": "leyyo run lists",
-        "code": "[\n  {\n    \"name\": \"core.schema\",\n    \"description\": \"Makes the collections, tables and indexes of every package that keeps data\"\n  },\n  {\n    \"name\": \"velo.shop.reindex\",\n    \"description\": \"Rebuilds the search index of the bikes of a city.\"\n  }\n]"
+        "label": "tasks",
+        "code": "[\n  \"core.schema\",\n  \"velo.shop.reindex\"\n]"
       }
     ],
     "lifecycle-shutdown": [
       {
-        "label": "warned at start",
-        "code": "[\n  {\n    \"message\": \"a drain takes longer than the force exit allows\",\n    \"owner\": \"velo.shop.ExportJob\",\n    \"fix\": \"Set INFRA_FORCE_EXIT_AFTER_MS=45000 and the Kubernetes terminationGracePeriodSeconds above 46, or shorten the drain of velo.shop.ExportJob.\"\n  }\n]"
+        "label": "log (warn)",
+        "code": "{\n  \"message\": \"a drain takes longer than the force exit allows\",\n  \"owner\": \"velo.shop.ExportJob\",\n  \"fix\": \"Set INFRA_FORCE_EXIT_AFTER_MS=45000 and the Kubernetes terminationGracePeriodSeconds above 46, or shorten the drain of velo.shop.ExportJob.\"\n}"
       },
       {
-        "label": "the shutdown",
-        "code": "{\n  \"isRunning\": true,\n  \"steps\": [\n    \"the lifecycle stops after the drain delay: yes\"\n  ],\n  \"exitCode\": 0\n}"
+        "label": "exitCode",
+        "code": "0"
       }
     ],
     "lifecycle-extensions": [
       {
-        "label": "what happened",
-        "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\",\n  \"--- running ---\",\n  \"extension: unscheduled\",\n  \"StockReport: closed\"\n]"
+        "label": "journal",
+        "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\"\n]"
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\",\n  \"extension: unscheduled\",\n  \"StockReport: closed\"\n]"
       }
     ],
     "lifecycle-process": [
       {
-        "label": "the project group",
+        "label": "project",
         "code": "\"rental\""
+      }
+    ],
+    "lifecycle-process-env": [
+      {
+        "label": "environment",
+        "code": "\"staging\""
       },
       {
-        "label": "the environment",
-        "code": "{\n  \"DEPLOY_ENV=staging, NODE_ENV=production\": \"staging\",\n  \"DEPLOY_ENV= (blank), NODE_ENV=production\": \"production\",\n  \"neither\": null\n}"
+        "label": "environment",
+        "code": "\"production\""
+      }
+    ],
+    "lifecycle-process-pod": [
+      {
+        "label": "error",
+        "code": "\"leyyo.core.environment.unset\""
+      }
+    ],
+    "lifecycle-process-setup": [
+      {
+        "label": "isSetupDone",
+        "code": "false"
       },
       {
-        "label": "a start in a pod",
-        "code": "{\n  \"neither\": \"leyyo.core.environment.unset\",\n  \"DEPLOY_ENV=production\": \"started\"\n}"
+        "label": "error",
+        "code": "\"DeveloperError\""
       },
       {
-        "label": "the setup",
-        "code": "{\n  \"before\": {\n    \"isSetupDone\": false,\n    \"error\": \"DeveloperError\"\n  },\n  \"after\": {\n    \"isSetupDone\": true,\n    \"error\": \"LateSetupError\"\n  }\n}"
+        "label": "isSetupDone",
+        "code": "true"
+      },
+      {
+        "label": "error",
+        "code": "\"LateSetupError\""
       }
     ]
   }

@@ -1,7 +1,7 @@
 ---
 /**
  * The API documents page, in four parts: what it is (OpenAPI and AsyncAPI from the code), getting
- * started (the routes, the events, serving), in production (doc decorators, what the validators
+ * started (the routes, the events, serving), in production (the messages of the WebSocket server, doc decorators, what the validators
  * say, generic DTOs, samples, errors) and the guru part (without starting the service, upstream).
  * The examples are in `src/data/api-docs.curated.ts`; their outputs are in
  * `src/data/api-docs.generated.json`.
@@ -31,7 +31,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={API_DOCS_SECTIONS} outputs={outputs} page="api-docs">
+  <PartedSections sections={API_DOCS_SECTIONS} outputs={outputs} page="api-docs" natural>
     <p>
       The contracts, controllers, listeners and producers of a service already say what it offers:
       the routes with their inputs and answers, the events with their payloads, the rules on every

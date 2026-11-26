@@ -47,7 +47,14 @@ const shownOf = (
   e: PiiExample,
 ): { code: string; outputs: { label: string; code: string; lang: string }[] } => {
   const boxes = outputsOf(e);
-  if (e.kind !== 'run' || !natural) return { code: e.code, outputs: boxes };
+  if (e.kind !== 'run') return { code: e.code, outputs: boxes };
+  if (!natural) {
+    // A recorded `Date` (`new Date("…")`) is shown as its JSON string, as before natural.ts.
+    return {
+      code: e.code,
+      outputs: boxes.map((o) => ({ ...o, code: exampleDisplay.plain(o.code) })),
+    };
+  }
   const shown = exampleDisplay.of(e.code, boxes);
   return { code: shown.code, outputs: shown.outputs.map((o) => ({ ...o, lang: 'json' })) };
 };

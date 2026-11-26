@@ -2550,6 +2550,27 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the health check, the websocket_* metrics and the call endpoints',
   },
   {
+    a: '/websocket/#live-calls',
+    b: '/remote-client/#bulk',
+    about:
+      'Live calls and bulk entries share the header rules of virtual calls (virtualCallHeaders)',
+  },
+  {
+    a: '/websocket/#live-events',
+    b: '/entity/#events',
+    about: 'the lifecycle topics of the outbox, sent to the screens as thin events',
+  },
+  {
+    a: '/websocket/#live-events',
+    b: '/api-docs/#websocket',
+    about: 'the topics and messages of Live in the AsyncAPI document',
+  },
+  {
+    a: '/api-docs/#websocket',
+    b: '/websocket/#authentication',
+    about: 'the auth message written as a receive with its reply',
+  },
+  {
     a: '/websocket/#contexts',
     b: '/call-context/#fields',
     about: 'a context per connection, a fork per message',

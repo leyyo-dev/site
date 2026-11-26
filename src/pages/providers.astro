@@ -68,7 +68,7 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
     <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={PROVIDERS_SECTIONS} outputs={outputs} page="providers">
+  <PartedSections sections={PROVIDERS_SECTIONS} outputs={outputs} page="providers" natural>
     <p>
       The code of a service says what it does: answer a route, read a cache, send a mail. Which web
       framework answers, which HTTP library calls out, where the log lines go and which Redis holds

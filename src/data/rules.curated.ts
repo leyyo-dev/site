@@ -21,8 +21,9 @@ export const RULES_SECTIONS: readonly PiiSink[] = [
         id: 'rules-validator',
         title: 'A frame size between two bounds',
         intro:
-          'The FQN is also the key of the message in other languages; its params fill `{{min}}` and `{{max}}`.',
+          'The FQN is also the key of the message in other languages; its params fill `{{min}}` and `{{max}}`. A wrong use, `FrameSize({ min: 62, max: 44 })`, fails at once with `velo.shop.frame-size.invalid-range`.',
         kind: 'run',
+        logs: false,
         code: `import { defineNamespace, DeveloperError, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -47,15 +48,7 @@ class BikeDto {
 try {
   parseInput({ frameCm: 70, sizesInStock: [52, 40] }, BikeDto);
 } catch (e) {
-  out(
-    'refused',
-    (e as ValidationError).items.map((i) => ({ path: i.params['path'], message: i.message })),
-  );
-}
-try {
-  FrameSize({ min: 62, max: 44 });
-} catch (e) {
-  out('a wrong use', (e as DeveloperError).code);
+  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
 }`,
       },
     ],
@@ -69,31 +62,50 @@ try {
     examples: [
       {
         id: 'rules-outside',
-        title: 'A search term and the tags of a query',
-        intro: 'The paths are the ones a DTO would report.',
+        title: 'A search term read by hand',
+        intro: 'The path is the one a DTO would report; an empty term passes.',
         kind: 'run',
         logs: false,
-        code: `import { checkRule, DeveloperError, formatType, parseType, ruleOf, scopeNodeOf } from '@leyyo/core';
-import { MaxLength, MinLength } from '@leyyo/rule-validator';
-import { Lowercase } from '@leyyo/rule-pipe';
+        code: `import { checkRule } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
 
-out('a term', checkRule(MinLength(3), 'ab', { path: '$.query' }).map((v) => ({ message: v.message, path: v.params['path'] })));
-out('the tags', checkRule(MaxLength.items(8), ['city', 'electric-cargo'], { path: '$.tags' }).map((v) => v.params['path']));
-out('empty passes', checkRule(MinLength(3), undefined).length);
-try {
-  checkRule(Lowercase(), 'X');
-} catch (e) {
-  out('a pipe', (e as DeveloperError).code);
-}
+const query = 'ab'; // from the query string
+const violations = checkRule(MinLength(3), query, { path: '$.query' });
+out('violations', violations.map((violation) => \`\${String(violation.params['path'])}: \${violation.message}\`));`,
+      },
+      {
+        id: 'rules-outside-items',
+        title: 'The tags of a query',
+        intro: 'A scoped rule answers one violation per broken item.',
+        kind: 'run',
+        logs: false,
+        code: `import { checkRule } from '@leyyo/core';
+import { MaxLength } from '@leyyo/rule-validator';
+
+const tags = ['city', 'electric-cargo'];
+const violations = checkRule(MaxLength.items(8), tags, { path: '$.tags' });
+out('paths', violations.map((violation) => violation.params['path']));`,
+      },
+      {
+        id: 'rules-outside-tools',
+        title: 'What a tool reads of a rule',
+        intro:
+          'The rule of a decorator, and the part of a map field each scope sees; a map has no items.',
+        kind: 'run',
+        logs: false,
+        code: `import { formatType, parseType, ruleOf, scopeNodeOf } from '@leyyo/core';
+import { MaxLength } from '@leyyo/rule-validator';
 
 const rule = ruleOf(MaxLength.items(8));
-out('ruleOf', { kind: rule?.kind, fqn: rule?.spec.fqn, options: rule?.options, scope: rule?.scope });
+out('kind', rule?.kind);
+out('fqn', rule?.spec.fqn);
+out('options', rule?.options);
+out('scope', rule?.scope);
+
 const field = parseType('Map<leyyo.core.PlainText, leyyo.core.Integer[]> | undefined');
-out('scopeNodeOf', {
-  keys: formatType(scopeNodeOf(field, 'keys') ?? parseType('never')),
-  values: formatType(scopeNodeOf(field, 'values') ?? parseType('never')),
-  items: scopeNodeOf(field, 'items') ?? 'no items: a map is no list',
-});`,
+const values = scopeNodeOf(field, 'values');
+out('values', values === undefined ? undefined : formatType(values));
+out('items', scopeNodeOf(field, 'items'));`,
       },
     ],
     nest: 'class-validator validates objects only; a single value needs `isLength`, `isEmail`... of `validator.js` called by hand, with messages of your own.',
@@ -107,8 +119,10 @@ out('scopeNodeOf', {
       {
         id: 'rules-pipe',
         title: 'A plate written any way, a price rounded on the way out',
-        intro: '`transform(value, "response")` is what a transport runs on an answer.',
+        intro:
+          'The handler gets the plate as the input pipe left it and computes the price; `transform(value, "response")` is what a transport runs on the answer, and the log copy has no note.',
         kind: 'run',
+        logs: false,
         code: `import { defineNamespace, definePipe, Field, parseInput, redact, REMOVE, transform } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -134,10 +148,10 @@ class RentalDto {
 }
 
 const rental = parseInput<RentalDto>({ plate: '35 vl-1042', total: 0, note: 'Rider said the lock code is 4711' }, RentalDto);
-rental.total = 27 / 7;
-out('the handler gets', { plate: rental.plate, total: rental.total, note: rental.note });
-out('the caller gets', transform(rental, 'response'));
-out('a log line gets', redact(rental));`,
+rental.total = 27 / 7; // 27 EUR over 7 days
+out('rental', rental);
+out('answer', transform(rental, 'response'));
+out('in a log line', redact(rental));`,
       },
     ],
     nest: 'class-transformer `@Transform(({ value }) => ...)` on the way in, and on the way out after `ClassSerializerInterceptor`, the two told apart by `toClassOnly` / `toPlainOnly`; nothing for log copies.',
@@ -150,11 +164,12 @@ out('a log line gets', redact(rental));`,
     examples: [
       {
         id: 'rules-format',
-        title: 'Frame numbers',
+        title: 'Frame numbers from a request and from a file',
         intro:
-          'The field names the format by its FQN; the pipe runs before the validator, as on every field of it.',
+          'The field names the format by its FQN; the pipe runs before the validator, as on every field of it, and `parse` does the same for a value read from a file.',
         kind: 'run',
-        code: `import { defineFormat, defineNamespace, definePipe, defineValidator, Field, formatOf, formatPrimitiveOf, listFormats, parseInput, ValidationError } from '@leyyo/core';
+        logs: false,
+        code: `import { defineFormat, defineNamespace, definePipe, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -176,20 +191,32 @@ class BikeDto {
   @Field('velo.shop.FrameNo') frameNo!: string;
 }
 
-out('from a request', parseInput<BikeDto>({ frameNo: ' wb1042337 ' }, BikeDto).frameNo);
-out('from a file', frameNo.parse('kc0007711'));
-out('is it one?', { canonical: frameNo.is('KC0007711'), lowerCase: frameNo.is('kc0007711') });
+const bike = parseInput<BikeDto>({ frameNo: ' wb1042337 ' }, BikeDto);
+out('request', bike.frameNo);
+out('file', frameNo.parse('kc0007711'));
+
+// is() checks the one written form, without the pipe
+out('canonical', frameNo.is('KC0007711'));
+out('lower case', frameNo.is('kc0007711'));
+
 try {
   frameNo.parse('WB-1042');
 } catch (e) {
-  out('refused', (e as ValidationError).items.map((i) => i.message));
-}
-out('what a tool reads', {
-  frameNo: formatOf('velo.shop.FrameNo'),
-  integer: formatPrimitiveOf('leyyo.core.Integer'),
-  notAFormat: formatPrimitiveOf('velo.shop.Bike') ?? 'undefined',
-  'the newest format': listFormats().at(-1)?.fqn,
-});`,
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'rules-format-tools',
+        title: 'What a schema writer reads of a format',
+        intro: 'The format of the example above, a format of the core, and a name that is none.',
+        kind: 'run',
+        logs: false,
+        code: `import { formatOf, formatPrimitiveOf, listFormats } from '@leyyo/core';
+
+out('FrameNo', formatOf('velo.shop.FrameNo'));
+out('Integer', formatPrimitiveOf('leyyo.core.Integer'));
+out('Bike', formatPrimitiveOf('velo.shop.Bike'));
+out('newest', listFormats().at(-1)?.fqn);`,
       },
     ],
     nest: 'A custom class-validator decorator checks the value; its one form is a `@Transform` written next to it on every field, and code that reads a file calls neither.',
@@ -202,10 +229,12 @@ out('what a tool reads', {
     examples: [
       {
         id: 'rules-when',
-        title: 'A tax number when a company signs up',
-        intro: 'One DTO for both steps; the groups say which rules a step adds.',
+        title: 'A name when a customer is created',
+        intro:
+          'One DTO for both steps; the group set says which rules a step adds, and gives an FQN for each step.',
         kind: 'run',
-        code: `import { defineGroup, defineNamespace, Field, Groups, parseInput, RuleSet, ruleSets, ValidateIf, ValidationError } from '@leyyo/core';
+        logs: false,
+        code: `import { defineGroup, defineNamespace, Field, Groups, parseInput, ValidateIf, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
@@ -221,20 +250,40 @@ class CustomerDto {
   taxNo?: string;
 }
 
-const pathsOf = (input: object, groups?: string[]) => {
-  try {
-    parseInput(input, CustomerDto, { groups });
-    return 'passed';
-  } catch (e) {
-    return (e as ValidationError).items.map((i) => i.params['path']);
-  }
-};
-out('checked', {
-  'person, update': pathsOf({ kind: 'person', name: 'Al' }, ['update']),
-  'person, create': pathsOf({ kind: 'person', name: 'Al' }, ['create']),
-  'company, update': pathsOf({ kind: 'company', taxNo: '123' }, ['update']),
-});
-out('the set', { isRuleSet: Step instanceof RuleSet, keys: Step.keys, create: Step.keyFqn('create'), unbound: ruleSets.unboundUses });`,
+const updated = parseInput<CustomerDto>({ kind: 'person', name: 'Al' }, CustomerDto, { groups: ['update'] });
+out('update', updated.name);
+
+try {
+  parseInput({ kind: 'person', name: 'Al' }, CustomerDto, { groups: ['create'] });
+} catch (e) {
+  out('create', (e as ValidationError).items.map((item) => item.params['path']));
+}
+
+out('steps', Step.keys);
+out('create step', Step.keyFqn('create'));`,
+      },
+      {
+        id: 'rules-when-company',
+        title: 'A tax number only for a company',
+        intro: '`@ValidateIf` reads the whole input; a person needs no tax number.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidateIf, ValidationError } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+
+class SignUpDto {
+  @Field("'person' | 'company'") kind!: 'person' | 'company';
+  @Field('leyyo.core.PlainText | undefined')
+  @ValidateIf((input) => input['kind'] === 'company')
+  @MinLength(10)
+  taxNo?: string;
+}
+
+try {
+  parseInput({ kind: 'company', taxNo: '123' }, SignUpDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.params['path']));
+}`,
       },
     ],
     nest: 'class-validator `groups: [...]` on each decorator, unchecked strings, and `@ValidateIf((o) => ...)`; a group name with a typo matches nothing and checks nothing.',
@@ -248,8 +297,9 @@ out('the set', { isRuleSet: Step instanceof RuleSet, keys: Step.keys, create: St
       {
         id: 'rules-class',
         title: 'An email or a phone, and a return after the pick-up',
-        intro: 'The violation of a class rule has the path of the object itself.',
+        intro: 'Both rules are broken; their violations have the path of the object itself, `$`.',
         kind: 'run',
+        logs: false,
         code: `import { classRulesOf, defineNamespace, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
 import { RequiresAny } from '@leyyo/rule-validator';
 
@@ -277,12 +327,9 @@ class BookingDto {
 try {
   parseInput({ pickUpAt: '2026-11-21T10:00:00Z', returnAt: '2026-11-21T09:00:00Z' }, BookingDto);
 } catch (e) {
-  out(
-    'refused',
-    (e as ValidationError).items.map((i) => ({ rule: i.params['rule'], path: i.params['path'] })),
-  );
+  out('refused', (e as ValidationError).items.map((item) => item.message));
 }
-out('classRulesOf(BookingDto)', classRulesOf(BookingDto).map((r) => r.spec.fqn));`,
+out('class rules', classRulesOf(BookingDto).map((rule) => rule.spec.fqn));`,
       },
     ],
     nest: 'class-validator has no rule on a class: a decorator on one field reads the others through `args.object`, so the error lands on that field.',
@@ -298,6 +345,7 @@ out('classRulesOf(BookingDto)', classRulesOf(BookingDto).map((r) => r.spec.fqn))
         title: 'The longest rental, from the settings',
         intro: 'The object stands for a settings section that the hub changes on every pod.',
         kind: 'run',
+        logs: false,
         code: `import { dynamic, Field, parseInput, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 
@@ -307,16 +355,15 @@ class RentalDto {
   @Field('leyyo.core.Integer') @Max(dynamic(() => rentalSettings.maxHours)) hours!: number;
 }
 
-const check = () => {
-  try {
-    return parseInput<RentalDto>({ hours: 60 }, RentalDto).hours;
-  } catch (e) {
-    return (e as ValidationError).items.map((i) => i.message);
-  }
-};
-out('48 hours at most', check());
-rentalSettings.maxHours = 72;
-out('72 hours at most', check());`,
+try {
+  parseInput<RentalDto>({ hours: 60 }, RentalDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}
+
+rentalSettings.maxHours = 72; // the hub changed the setting
+const rental = parseInput<RentalDto>({ hours: 60 }, RentalDto);
+out('hours', rental.hours);`,
       },
     ],
     nest: 'The options of a class-validator decorator are fixed when the class is defined; a limit that changes is checked by hand in the service.',

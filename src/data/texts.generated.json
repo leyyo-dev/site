@@ -11,81 +11,93 @@
       },
       {
         "label": "tr, not translated yet",
-        "code": "null"
+        "code": "undefined"
       },
       {
-        "label": "de, no file",
-        "code": "null"
+        "label": "de",
+        "code": "undefined"
       }
     ],
     "texts-stereotypes": [
       {
-        "label": "a value of a literal",
+        "label": "parked",
         "code": "\"Parked\""
       },
       {
-        "label": "its hint",
+        "label": "parked hint",
         "code": "\"Locked at a station, free to rent\""
       },
       {
-        "label": "a hint nobody wrote",
-        "code": "\"(none: no fallback to the label)\""
+        "label": "repair hint",
+        "code": "undefined"
       },
       {
-        "label": "a field and the meta of an entity",
-        "code": "[\n  \"Station\",\n  \"Bikes\"\n]"
+        "label": "station",
+        "code": "\"Station\""
       },
       {
-        "label": "an error with its params",
+        "label": "plural",
+        "code": "\"Bikes\""
+      },
+      {
+        "label": "error",
         "code": "\"Bike b-17 is locked by r-41\""
       }
     ],
     "texts-errors": [
       {
-        "label": "answers",
-        "code": "{\n  \"tr-TR\": \"b-17 başka bir kiralamada\",\n  \"en-GB\": \"Bike b-17 is in another rental\"\n}"
+        "label": "tr-TR",
+        "code": "\"b-17 başka bir kiralamada\""
+      },
+      {
+        "label": "en-GB",
+        "code": "\"Bike b-17 is in another rental\""
       }
     ],
     "texts-layers": [
       {
-        "label": "the package",
-        "code": "[\n  \"Full\",\n  \"Closed\",\n  \"Open\"\n]"
+        "label": "package",
+        "code": "\"Full\""
       },
       {
-        "label": "the application over it",
-        "code": "[\n  \"No free dock\",\n  \"Closed\",\n  \"Open\"\n]"
+        "label": "application",
+        "code": "\"No free dock\""
       },
       {
-        "label": "a text server over both",
-        "code": "[\n  \"No free dock\",\n  \"Closed for the night\",\n  \"Open\"\n]"
+        "label": "text server",
+        "code": "\"Closed for the night\""
       },
       {
-        "label": "a change while running",
-        "code": "[\n  \"No free dock\",\n  \"Closed for the night\",\n  \"Open, docks free\"\n]"
+        "label": "while running",
+        "code": "\"Open, docks free\""
+      },
+      {
+        "label": "untouched",
+        "code": "\"No free dock\""
       }
     ],
     "texts-entries": [
       {
-        "label": "languages with files",
+        "label": "languages",
         "code": "[\n  \"en\",\n  \"tr\"\n]"
       },
       {
-        "label": "entries in Turkish",
+        "label": "Turkish",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\"\n}"
       },
       {
-        "label": "with a chain ending in English",
+        "label": "Turkish, then English",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\",\n  \"large\": \"Large\"\n}"
       }
     ],
     "texts-checks": [
       {
-        "label": "refused",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"<package>/assets/i18n/en.json: velo.sizes.Size.large is not a text\"\n}"
+        "label": "name",
+        "code": "\"DeveloperError\""
       },
       {
-        "label": "after the fix",
-        "code": "\"Large\""
+        "label": "message",
+        "code": "\"<package>/assets/i18n/en.json: velo.sizes.Size.large is not a text\""
       }
     ],
     "texts-fallback": [

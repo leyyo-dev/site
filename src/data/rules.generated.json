@@ -3,102 +3,142 @@
     "rules-validator": [
       {
         "label": "refused",
-        "code": "[\n  {\n    \"path\": \"$.frameCm\",\n    \"message\": \"Must be a frame size from 44 to 62 cm\"\n  },\n  {\n    \"path\": \"$.sizesInStock[1]\",\n    \"message\": \"Must be a frame size from 44 to 62 cm\"\n  }\n]"
-      },
-      {
-        "label": "a wrong use",
-        "code": "\"velo.shop.frame-size.invalid-range\""
+        "code": "[\n  \"$.frameCm: Must be a frame size from 44 to 62 cm\",\n  \"$.sizesInStock[1]: Must be a frame size from 44 to 62 cm\"\n]"
       }
     ],
     "rules-outside": [
       {
-        "label": "a term",
-        "code": "[\n  {\n    \"message\": \"Must be at least 3 characters\",\n    \"path\": \"$.query\"\n  }\n]"
-      },
+        "label": "violations",
+        "code": "[\n  \"$.query: Must be at least 3 characters\"\n]"
+      }
+    ],
+    "rules-outside-items": [
       {
-        "label": "the tags",
+        "label": "paths",
         "code": "[\n  \"$.tags[1]\"\n]"
+      }
+    ],
+    "rules-outside-tools": [
+      {
+        "label": "kind",
+        "code": "\"validator\""
       },
       {
-        "label": "empty passes",
-        "code": "0"
+        "label": "fqn",
+        "code": "\"leyyo.rule.MaxLength\""
       },
       {
-        "label": "a pipe",
-        "code": "\"leyyo.core.rule.not-validator\""
+        "label": "options",
+        "code": "8"
       },
       {
-        "label": "ruleOf",
-        "code": "{\n  \"kind\": \"validator\",\n  \"fqn\": \"leyyo.rule.MaxLength\",\n  \"options\": 8,\n  \"scope\": \"items\"\n}"
+        "label": "scope",
+        "code": "\"items\""
       },
       {
-        "label": "scopeNodeOf",
-        "code": "{\n  \"keys\": \"leyyo.core.PlainText\",\n  \"values\": \"leyyo.core.Integer[]\",\n  \"items\": \"no items: a map is no list\"\n}"
+        "label": "values",
+        "code": "\"leyyo.core.Integer[]\""
+      },
+      {
+        "label": "items",
+        "code": "undefined"
       }
     ],
     "rules-pipe": [
       {
-        "label": "the handler gets",
+        "label": "rental",
         "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857,\n  \"note\": \"Rider said the lock code is 4711\"\n}"
       },
       {
-        "label": "the caller gets",
+        "label": "answer",
         "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.86,\n  \"note\": \"Rider said the lock code is 4711\"\n}"
       },
       {
-        "label": "a log line gets",
+        "label": "in a log line",
         "code": "{\n  \"plate\": \"35VL1042\",\n  \"total\": 3.857142857142857\n}"
       }
     ],
     "rules-format": [
       {
-        "label": "from a request",
+        "label": "request",
         "code": "\"WB1042337\""
       },
       {
-        "label": "from a file",
+        "label": "file",
         "code": "\"KC0007711\""
       },
       {
-        "label": "is it one?",
-        "code": "{\n  \"canonical\": true,\n  \"lowerCase\": false\n}"
+        "label": "canonical",
+        "code": "true"
+      },
+      {
+        "label": "lower case",
+        "code": "false"
       },
       {
         "label": "refused",
         "code": "[\n  \"Must be a frame number: two letters and seven digits\"\n]"
+      }
+    ],
+    "rules-format-tools": [
+      {
+        "label": "FrameNo",
+        "code": "{\n  \"fqn\": \"velo.shop.FrameNo\",\n  \"primitive\": \"string\"\n}"
       },
       {
-        "label": "what a tool reads",
-        "code": "{\n  \"frameNo\": {\n    \"fqn\": \"velo.shop.FrameNo\",\n    \"primitive\": \"string\"\n  },\n  \"integer\": \"number\",\n  \"notAFormat\": \"undefined\",\n  \"the newest format\": \"velo.shop.FrameNo\"\n}"
+        "label": "Integer",
+        "code": "\"number\""
+      },
+      {
+        "label": "Bike",
+        "code": "undefined"
+      },
+      {
+        "label": "newest",
+        "code": "\"velo.shop.FrameNo\""
       }
     ],
     "rules-when": [
       {
-        "label": "checked",
-        "code": "{\n  \"person, update\": \"passed\",\n  \"person, create\": [\n    \"$.name\"\n  ],\n  \"company, update\": [\n    \"$.taxNo\"\n  ]\n}"
+        "label": "update",
+        "code": "\"Al\""
       },
       {
-        "label": "the set",
-        "code": "{\n  \"isRuleSet\": true,\n  \"keys\": [\n    \"create\",\n    \"update\"\n  ],\n  \"create\": \"velo.shop.Step.create\",\n  \"unbound\": []\n}"
+        "label": "create",
+        "code": "[\n  \"$.name\"\n]"
+      },
+      {
+        "label": "steps",
+        "code": "[\n  \"create\",\n  \"update\"\n]"
+      },
+      {
+        "label": "create step",
+        "code": "\"velo.shop.Step.create\""
+      }
+    ],
+    "rules-when-company": [
+      {
+        "label": "refused",
+        "code": "[\n  \"$.taxNo\"\n]"
       }
     ],
     "rules-class": [
       {
         "label": "refused",
-        "code": "[\n  {\n    \"rule\": \"velo.shop.ReturnAfterPickUp\",\n    \"path\": \"$\"\n  },\n  {\n    \"rule\": \"leyyo.rule.RequiresAny\",\n    \"path\": \"$\"\n  }\n]"
+        "code": "[\n  \"The return must be after the pick-up\",\n  \"Must have one of the keys email, phone\"\n]"
       },
       {
-        "label": "classRulesOf(BookingDto)",
+        "label": "class rules",
         "code": "[\n  \"velo.shop.ReturnAfterPickUp\",\n  \"leyyo.rule.RequiresAny\"\n]"
       }
     ],
     "rules-dynamic": [
       {
-        "label": "48 hours at most",
+        "label": "refused",
         "code": "[\n  \"Must be at most 48\"\n]"
       },
       {
-        "label": "72 hours at most",
+        "label": "hours",
         "code": "60"
       }
     ]

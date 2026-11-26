@@ -22,10 +22,10 @@ export const ERRORS_SECTIONS: readonly PiiSink[] = [
         id: 'errors-define',
         title: 'A bike someone else already rented',
         intro:
-          'The handler throws; the transport answers. `FQN` is defined in the script here; in a package it comes from `src/namespace.ts`.',
+          'The handler throws; the transport answers. `FQN` is defined in the script here; in a package it comes from `src/namespace.ts`. The body also carries the time and the correlation id of the call, and `services`, the services it passed through (`rentals` here).',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -51,8 +51,11 @@ class RentalsController {
 
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
 const answer = await app.inject({ method: 'POST', path: '/rentals' });
-const { time: _time, correlation: _correlation, ...body } = answer.body as Record<string, unknown>;
-out('the answer', { status: answer.status, body });
+const body = answer.body as ErrorResponse;
+out('status', answer.status);
+out('name', body.name);
+out('message', body.message);
+out('params', body.params);
 await app.stop();`,
       },
     ],
@@ -68,10 +71,11 @@ await app.stop();`,
       {
         id: 'errors-texts',
         title: 'The same error in Turkish, German and English',
-        intro: '`MapErrorTextSource` stands for the files; `de` has no text of this error.',
+        intro:
+          '`MapErrorTextSource` stands for the files. `de` has no text of this error, so a German caller gets the English one, and `Content-Language` says `en`.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts, MapErrorTextSource } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse, errorTexts, MapErrorTextSource } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
@@ -100,25 +104,26 @@ class ReturnsController {
 }
 
 const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] });
-const result: Record<string, unknown> = {};
-for (const language of ['tr-TR', 'de', 'en']) {
-  const answer = await app.inject({ method: 'POST', path: '/returns', headers: { 'accept-language': language } });
-  result[language] = {
-    message: (answer.body as { message: string }).message,
-    'Content-Language': answer.headers['Content-Language'],
-  };
-}
-out('the answers', result);
+const returnBike = (language: string) =>
+  app.inject({ method: 'POST', path: '/returns', headers: { 'accept-language': language } });
+
+const turkish = await returnBike('tr-TR');
+out('tr-TR', (turkish.body as ErrorResponse).message);
+out('tr-TR language', turkish.headers['Content-Language']);
+
+const german = await returnBike('de');
+out('de', (german.body as ErrorResponse).message);
+out('de language', german.headers['Content-Language']);
 await app.stop();`,
       },
       {
         id: 'errors-localize',
         title: 'The text of an error for a mail, outside an answer',
         intro:
-          'A job that mails a refused return reads the text itself; the second template uses a param the error does not have.',
+          'A job that mails a refused return reads the text itself. The Turkish text is found by the FQN for `tr-TR`; the German one by the class name, and it names a `reason` the error does not have; French has no text.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, formatErrorText, localizeError, MapErrorTextSource } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, localizeError, MapErrorTextSource } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -130,11 +135,22 @@ const texts = new MapErrorTextSource({
   de: { ReturnRefusedError: 'Rückgabe von {{bikes}} an {{dock}} abgelehnt ({{reason}})' },
 });
 const error = new ReturnRefusedError({ bikes: ['b-17', 'b-18'], dock: 'Alsancak-3' });
-out('the message (English)', error.message);
-out('by the FQN, tr-TR falls back to tr', localizeError(error, 'tr-TR', texts));
-out('by the class name, a place without a param stays', localizeError(error, 'de', texts));
-out('no text in fr: the message', localizeError(error, 'fr', texts));
-out('formatErrorText alone', formatErrorText('{{dock}}: {{slots}}', { dock: 'Konak-1', slots: { free: 2, total: 12 } }));`,
+out('English', error.message);
+out('Turkish', localizeError(error, 'tr-TR', texts));
+out('German', localizeError(error, 'de', texts));
+out('French', localizeError(error, 'fr', texts));`,
+      },
+      {
+        id: 'errors-format',
+        title: 'A template filled by hand',
+        intro: 'The filling alone, with an object param written as JSON.',
+        kind: 'run',
+        logs: false,
+        code: `import { formatErrorText } from '@leyyo/core';
+
+const slots = { free: 2, total: 12 };
+const line = formatErrorText('{{dock}}: {{slots}}', { dock: 'Konak-1', slots });
+out('line', line);`,
       },
     ],
     nest: 'An exception filter of your own translates the message, with nestjs-i18n or another library, for each kind of answer.',
@@ -149,31 +165,34 @@ out('formatErrorText alone', formatErrorText('{{dock}}: {{slots}}', { dock: 'Kon
       {
         id: 'errors-wrap',
         title: 'The payment provider is down',
-        intro: 'The provider’s error carries the request it failed on, with the card token.',
+        intro:
+          'The provider’s client fails with an error that carries the request, card token included (a stand-in throws it here). `params` is what an answer and a log line may carry; `sensitive` is never written, and the JSON of the error holds no card token.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { ServiceUnavailableError } from '@leyyo/core';
 
+// hide-start
 class ProviderError extends Error {
   constructor(readonly request: { cardToken: string; amount: number }) {
     super('connect ETIMEDOUT 52.18.0.7:443');
   }
 }
-
-let wrapped: ServiceUnavailableError | undefined;
+const kestrelPay = {
+  charge(request: { cardToken: string; amount: number }): Promise<void> {
+    return Promise.reject(new ProviderError(request));
+  },
+};
+// hide-end
 try {
-  throw new ProviderError({ cardToken: 'tok_4242_visa', amount: 27 });
+  await kestrelPay.charge({ cardToken: 'tok_4242_visa', amount: 27 });
 } catch (e) {
-  wrapped = ServiceUnavailableError.from(e, 'The payment provider did not answer', {
+  const error = ServiceUnavailableError.from(e, 'The payment provider did not answer', {
     provider: 'kestrel-pay',
     $sensitive: { merchantKey: 'mk_live_9' },
   });
-}
-out('params, sent and logged', wrapped?.params);
-out('sensitive, never logged', wrapped?.sensitive);
-out('in JSON', JSON.stringify(wrapped).includes('tok_4242') ? 'the card token leaked' : 'no card token');
-const ours = new NotFoundError('No rental r-9');
-out('cast keeps ours', BaseError.cast(ours) === ours);`,
+  out('params', error.params);
+  out('sensitive', error.sensitive);
+}`,
       },
     ],
     nest: 'A caught error is rethrown as an `HttpException`, or passed on as it is; what it carries reaches the log through its message and its own fields.',
@@ -188,10 +207,10 @@ out('cast keeps ours', BaseError.cast(ours) === ours);`,
       {
         id: 'errors-developer',
         title: 'A route that reads a config section nobody defined',
-        intro: 'The same mistake seen by the caller and by the developer.',
+        intro:
+          'The caller gets a plain 500; the log line below has the key, the message, the hint and the fix (and `where`, the file and line of the call, left out here).',
         kind: 'run',
-        logs: false,
-        code: `import { config, DeveloperError, logger } from '@leyyo/core';
+        code: `import { config, type ErrorResponse, logger } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
@@ -209,13 +228,14 @@ class PricesController {
 }
 
 const app = await testKit.app({ classes: [PricesController, HttpServerHost] });
-const lines = logger.$testCapture();
+const lines = logger.$testCapture(); // hide
 const answer = await app.inject({ method: 'GET', path: '/prices' });
-const { time: _time, correlation: _correlation, ...body } = answer.body as Record<string, unknown>;
-out('the caller gets', { status: answer.status, body });
-const logged = lines.find((l) => l.error?.code !== undefined)?.error;
-out('the log has', { code: logged?.code, message: logged?.message, fix: logged?.params?.['fix'] });
-void DeveloperError;
+const body = answer.body as ErrorResponse;
+out('status', answer.status);
+out('name', body.name);
+out('message', body.message);
+const line = lines.find((l) => l.level === 'error'); // hide
+out('log line (error)', { ...line, error: { ...line?.error, where: undefined } }); // hide
 await app.stop();`,
       },
     ],
@@ -234,35 +254,43 @@ await app.stop();`,
         intro: 'The JSON stands for the answer the HTTP client got.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, errorServices, PaymentRequiredError, reviveError } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorServices, reviveError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 @ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' })
 class SeatTakenError extends ConflictError {}
 
-const known = reviveError({
+const error = reviveError({
   name: 'velo.shop.SeatTakenError',
   message: 'Seat 4 of tour t-9 is taken',
   params: { seat: 4, tourId: 't-9', $status: 409 },
   time: 0,
   services: ['tours-service', 'rentals-service'],
 });
-out('a class the shop knows', {
-  isSeatTaken: known instanceof SeatTakenError,
-  params: known.params,
-  services: errorServices.find(known),
-});
-const unknown = reviveError({
+if (error instanceof SeatTakenError) {
+  out('params', error.params);
+  out('services', errorServices.find(error));
+}`,
+      },
+      {
+        id: 'errors-services-unknown',
+        title: 'An error class the shop does not know',
+        intro:
+          'The billing service answers a 402 of its own class; the shop gets a `PaymentRequiredError` that keeps the name and the params.',
+        kind: 'run',
+        logs: false,
+        code: `import { PaymentRequiredError, reviveError } from '@leyyo/core';
+
+const error = reviveError({
   name: 'velo.billing.CardExpiredError',
   message: 'The card expired',
   params: { $status: 402 },
 });
-out('a class it does not know', {
-  name: unknown.name,
-  isPaymentRequired: unknown instanceof PaymentRequiredError,
-  status: unknown.params['$status'],
-});`,
+if (error instanceof PaymentRequiredError) {
+  out('name', error.name);
+  out('message', error.message);
+}`,
       },
     ],
     nest: 'An HTTP client gets a status and a body; turning them back into an exception class is code of your own.',
@@ -278,26 +306,28 @@ out('a class it does not know', {
         id: 'errors-multiple',
         title: 'An import of bikes, row by row',
         intro:
-          'Three imports: the same failure twice, two kinds of client failure, and one that hit the database.',
+          'Two rows are refused for different client reasons, so the answer is a 400 with both. Two refusals of one kind would answer 409; a row that hit the database, 500.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 @ErrorDef(FQN, { message: 'Frame {{frame}} is in use' })
 class FrameTakenError extends ConflictError {}
 
-const summary = (error: MultipleError) => {
-  const { name, params, items } = error.toPublicJSON();
-  return { name, status: params['$status'], items: items?.map((i) => \`\${i.name}: \${i.message}\`) };
-};
-out('two rows, one kind', summary(MultipleError.of([new FrameTakenError({ frame: 'TRK-1' }), new FrameTakenError({ frame: 'TRK-2' })])));
-out(
-  'a conflict and a missing model',
-  summary(MultipleError.of([new FrameTakenError({ frame: 'TRK-3' }), MultipleError.of([new NotFoundError({ entity: 'model', id: 'm-9' })])])),
-);
-out('one row hit the database', summary(MultipleError.of([new FrameTakenError({ frame: 'TRK-4' }), new ServiceUnavailableError('The database did not answer')])));`,
+// Collected while the rows were imported; the import went on after each.
+const refused: BaseError[] = [
+  new FrameTakenError({ frame: 'TRK-3' }),
+  new NotFoundError({ entity: 'model', id: 'm-9' }),
+];
+
+const result = toErrorResult(MultipleError.of(refused));
+if (!result.ok) {
+  out('status', result.status);
+  out('name', result.body.name);
+  out('items', result.body.items);
+}`,
       },
     ],
     nest: 'Nothing built in: a list of errors is a body you design, with the status chosen by hand.',
@@ -312,34 +342,61 @@ out('one row hit the database', summary(MultipleError.of([new FrameTakenError({ 
       {
         id: 'errors-groups',
         title: 'Billing errors, as a group of their own',
-        intro: 'The group of the class, of a subclass, and of one error that says another.',
+        intro:
+          'The group is defined once at startup; a subclass inherits it, and one error of another class may say it with `$group`. A plain 503 stays in `connection`.',
         kind: 'run',
         logs: false,
-        code: `import { BUILTIN_ERROR_GROUPS, ConflictError, defineErrorGroup, defineNamespace, ErrorDef, InvalidValueError, isErrorGroup, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+        code: `import { ConflictError, defineErrorGroup, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-out('built in', BUILTIN_ERROR_GROUPS);
-out('billing before', isErrorGroup('billing'));
 defineErrorGroup('billing');
-out('billing after', isErrorGroup('billing'));
 
 @ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' })
 class InvoiceLockedError extends ConflictError {}
 @ErrorDef(FQN, { message: 'Credit note {{no}} is locked' })
 class CreditNoteLockedError extends InvoiceLockedError {}
 
-out('groups', {
-  InvoiceLockedError: new InvoiceLockedError({ no: 'INV-7' }).group,
-  'CreditNoteLockedError (inherited)': new CreditNoteLockedError({ no: 'CN-2' }).group,
-  'the bank did not answer': new ServiceUnavailableError('The bank did not answer', { $group: 'billing' }).group,
-  'a plain 503': new ServiceUnavailableError('The cache did not answer').group,
-});
-out('in the JSON of a log line', new InvoiceLockedError({ no: 'INV-7' }).toJSON().group);
+const creditNote = new CreditNoteLockedError({ no: 'CN-2' });
+out('credit note', creditNote.group);
 
-const invalid = new InvalidValueError({ field: 'tariff', value: 'hourly+' });
-const answer = toErrorResult(invalid);
-out('InvalidValueError', { message: invalid.message, group: invalid.group, answered: answer.ok ? undefined : { status: answer.status, name: answer.body.name } });`,
+const bankDown = new ServiceUnavailableError('The bank did not answer', { $group: 'billing' });
+out('bank down', bankDown.group);
+
+const cacheDown = new ServiceUnavailableError('The cache did not answer');
+out('cache down', cacheDown.group);`,
+      },
+      {
+        id: 'errors-groups-config',
+        title: 'A group named in a config',
+        intro:
+          'A package that takes a group from its config checks the name first; `fleet` was never defined.',
+        kind: 'run',
+        logs: false,
+        code: `import { BUILTIN_ERROR_GROUPS, isErrorGroup } from '@leyyo/core';
+
+const alertGroup = 'fleet'; // read from the config
+out('known', isErrorGroup(alertGroup));
+out('built in', BUILTIN_ERROR_GROUPS);`,
+      },
+      {
+        id: 'errors-groups-invalid',
+        title: 'A value that does not fit, inside the code',
+        intro:
+          'An `InvalidValueError` has no status, so a caller who meets it gets the hidden 500.',
+        kind: 'run',
+        logs: false,
+        code: `import { InvalidValueError, toErrorResult } from '@leyyo/core';
+
+const error = new InvalidValueError({ field: 'tariff', value: 'hourly+' });
+out('message', error.message);
+out('group', error.group);
+
+const result = toErrorResult(error);
+if (!result.ok) {
+  out('status', result.status);
+  out('name', result.body.name);
+}`,
       },
     ],
     nest: 'No groups: a filter or an alert lists the exception classes it cares about.',
@@ -354,17 +411,15 @@ out('InvalidValueError', { message: invalid.message, group: invalid.group, answe
     examples: [
       {
         id: 'errors-everywhere',
-        title: 'A taken bike, over HTTP, GraphQL and gRPC',
+        title: 'A taken bike over HTTP',
         intro:
-          'One error class; the body `toErrorResult` makes, then what each transport answers with it. Times and correlation ids are left out.',
+          'The route throws; the answer has the status of the class, its FQN as the status text, and the body `toErrorResult` made (with the time, the correlation id and the services too).',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, toErrorResult } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { graphqlErrors } from '@leyyo/graphql';
-import { grpcStatus } from '@leyyo/grpc';
 import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.rentals');
@@ -381,26 +436,54 @@ class BikeController {
 }
 
 const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
-const error = new BikeTakenError({ bikeId: 'b-17' });
-const result = toErrorResult(error);
-if (!result.ok) {
-  const { time, ...body } = result.body;
-  out('the body every transport takes (toErrorResult)', { status: result.status, body });
-}
+const answer = await app.inject({ method: 'POST', path: '/bikes/b-17/rent' });
+const body = answer.body as ErrorResponse;
+out('status', answer.status);
+out('statusText', answer.statusText);
+out('name', body.name);
+out('params', body.params);
+await app.stop();`,
+      },
+      {
+        id: 'errors-everywhere-graphql',
+        title: 'A full tour in a GraphQL answer',
+        intro: 'What a resolver that throws an error answers: the fields go into `extensions`.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
+import { graphqlErrors } from '@leyyo/graphql';
 
-const http = await app.inject({ method: 'POST', path: '/bikes/b-17/rent' });
-const { time, correlation, ...httpBody } = http.body as Record<string, unknown>;
-out('HTTP', { status: http.status, statusText: http.statusText, body: httpBody });
+const FQN = defineNamespace('velo.tours');
 
-const gql = graphqlErrors.from(error);
-out('GraphQL error', { message: gql.message, extensions: gql.extensions });
+@ErrorDef(FQN, { message: 'Tour {{tourId}} is full' })
+class TourFullError extends ConflictError {}
 
+const error = graphqlErrors.from(new TourFullError({ tourId: 't-9' }));
+out('message', error.message);
+out('extensions', error.extensions);`,
+      },
+      {
+        id: 'errors-everywhere-grpc',
+        title: 'A taken dock slot over gRPC',
+        intro:
+          'The status of the answer, as the gRPC server sends it (`ALREADY_EXISTS` for a 409, with a `google.rpc.ErrorInfo` and a `google.rpc.LocalizedMessage` in its details), and the error a gRPC client reads back.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, defineNamespace, ErrorDef, toErrorResult } from '@leyyo/core';
+import { grpcStatus } from '@leyyo/grpc';
+
+const FQN = defineNamespace('velo.stations');
+
+@ErrorDef(FQN, { message: 'Slot {{slot}} of {{dock}} is taken' })
+class SlotTakenError extends ConflictError {}
+
+const result = toErrorResult(new SlotTakenError({ dock: 'Konak-1', slot: 4 }));
 if (!result.ok) {
   const failure = grpcStatus.failureOf(result.body, result.status, 'en');
-  out('gRPC failure', { code: failure.code, codeName: grpcStatus.nameOf(failure.code), message: failure.message, details: failure.details.map((d) => d.type) });
-  out('read back by a gRPC client', grpcStatus.errorOf(failure));
-}
-await app.stop();`,
+  out('code', grpcStatus.nameOf(failure.code));
+  out('message', failure.message);
+  out('read back', grpcStatus.errorOf(failure));
+}`,
       },
     ],
     nest: 'Each transport has its own exception layer: `HttpException` and filters for HTTP, `WsException` for gateways, `RpcException` for microservices, and GraphQL formats errors its own way; the same error answers in three shapes unless you write the mapping.',
@@ -425,8 +508,10 @@ await app.stop();`,
       {
         id: 'errors-hidden',
         title: 'Two 503s: one hidden, one shown',
-        intro: 'The answers a caller gets; the token given as `$sensitive` is in neither.',
+        intro:
+          'Both are 503s. The bank being down is hidden, and the token given as `$sensitive` is not in the answer; the pause is shown with its params.',
         kind: 'run',
+        logs: false,
         code: `import { defineNamespace, ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.payments');
@@ -436,19 +521,23 @@ class BankDownError extends ServiceUnavailableError {}
 @ErrorDef(FQN, { message: 'Payments are paused until {{until}}', isShown: true })
 class PaymentsPausedError extends ServiceUnavailableError {}
 
-for (const error of [new BankDownError({ bank: 'ziraat', $sensitive: { token: 'tk_live_91' } }), new PaymentsPausedError({ until: '03:00' })]) {
-  const result = toErrorResult(error);
-  if (!result.ok) {
-    const { time, ...body } = result.body;
-    out(\`answer of \${error.name}\`, { status: result.status, body });
-  }
+const bankDown = toErrorResult(new BankDownError({ bank: 'ziraat', $sensitive: { token: 'tk_live_91' } }));
+if (!bankDown.ok) {
+  out('bank down', bankDown.body.message);
+  out('bank down params', bankDown.body.params);
+}
+
+const paused = toErrorResult(new PaymentsPausedError({ until: '03:00' }));
+if (!paused.ok) {
+  out('paused', paused.body.message);
+  out('paused params', paused.body.params);
 }`,
       },
       {
         id: 'errors-masked-params',
         title: 'Personal data in the params of a shown error',
         intro:
-          'The params of an answer pass the masking of a log line: a token is masked by its key at once; an e-mail and a phone number once the application names their keys (`LOG_PII_KEYS`, `logger.addPiiKeys`), or the field is `@Pii`.',
+          'The params of an answer pass the masking of a log line. An e-mail, a phone number and a token are masked by their keys out of the box; a key of the application’s own (`licenseNo`) once it is named (`LOG_PII_KEYS`, `logger.addPiiKeys`), or its field is `@Pii`.',
         kind: 'run',
         logs: false,
         code: `import { ConflictError, defineNamespace, ErrorDef, logger, toErrorResult } from '@leyyo/core';
@@ -458,13 +547,20 @@ const FQN = defineNamespace('velo.accounts');
 @ErrorDef(FQN, { message: 'The address is taken' })
 class EmailTakenError extends ConflictError {}
 
-const paramsOf = () => {
-  const result = toErrorResult(new EmailTakenError({ email: 'ayse.kaya@example.com', phone: '+90 532 111 22 33', token: 'tk_live_91', plan: 'weekly' }));
-  return result.ok ? undefined : result.body.params;
-};
-out('params of the answer', paramsOf());
-logger.addPiiKeys(['email', 'phone']); // or LOG_PII_KEYS=email,phone
-out('after the application names its keys', paramsOf());`,
+logger.addPiiKeys(['licenseNo']); // or LOG_PII_KEYS=licenseNo
+
+const result = toErrorResult(
+  new EmailTakenError({
+    email: 'ayse.kaya@example.com',
+    phone: '+90 532 111 22 33',
+    token: 'tk_live_91',
+    licenseNo: 'TR-35-889201',
+    plan: 'weekly',
+  }),
+);
+if (!result.ok) {
+  out('params', result.body.params);
+}`,
       },
     ],
     nest: 'Exceptions that are not `HttpException` answer 500 `Internal server error`; an `HttpException` answers what it carries, so leaking is a matter of discipline.',
@@ -480,9 +576,10 @@ out('after the application names its keys', paramsOf());`,
       {
         id: 'errors-logged',
         title: 'Logged, then logged again by a caller',
-        intro: 'The same error twice: the full line, then the short one.',
+        intro:
+          'The same error twice: the full line, then the short one. Code that passes errors on reads the mark under `ERROR_LOGGED` to see who logged it.',
         kind: 'run',
-        code: `import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, logger } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, type ErrorLoggedMark, logger } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -493,8 +590,10 @@ const log = logger.named('velo.rentals.Returns');
 const error = new RentalOverdueError({ rentalId: 'r-41', hours: 30 });
 log.error('the return was refused', error);
 logger.named('velo.rentals.Api').error('the call failed', error); // a caller that logs it again
-const mark = (error as unknown as Record<symbol, { logger?: string; count: number } | undefined>)[ERROR_LOGGED];
-out('ERROR_LOGGED', { logger: mark?.logger, count: mark?.count, isEnumerable: Object.getOwnPropertyDescriptor(error, ERROR_LOGGED)?.enumerable });`,
+
+const mark = Reflect.get(error, ERROR_LOGGED) as ErrorLoggedMark | undefined;
+out('logged by', mark?.logger);
+out('lines', mark?.count);`,
       },
       {
         id: 'errors-uncaught',
@@ -535,18 +634,20 @@ const FQN = defineNamespace('velo.rentals');
 @ErrorDef(FQN, { message: 'Dock {{dock}} is full' })
 class DockFullError extends ConflictError {}
 
-const heard = new Map<string, number>();
-setErrorWatcher((error) => void heard.set(error.name, (heard.get(error.name) ?? 0) + 1));
+const counts: Record<string, number> = {};
+setErrorWatcher((error) => {
+  counts[error.name] = (counts[error.name] ?? 0) + 1;
+});
 
 try {
   throw new DockFullError({ dock: 'd-3' });
 } catch {
   // handled: the caller tries the next dock
 }
-new DockFullError({ dock: 'd-4' });
 ServiceUnavailableError.from(new Error('connect ECONNREFUSED 10.0.0.7:6379'), 'The cache did not answer');
-setErrorWatcher(undefined);
-out('heard', Object.fromEntries(heard));`,
+
+out('counts', counts);
+setErrorWatcher(undefined);`,
       },
     ],
     nest: 'No counterpart: an exception filter sees only what reaches it, and only on the transport it is bound to.',
@@ -560,28 +661,45 @@ out('heard', Object.fromEntries(heard));`,
     examples: [
       {
         id: 'errors-classes',
-        title: 'The class of a status, and a class revived',
+        title: 'The class of a status a client got',
         intro:
-          'A status a client got, and an error whose class this service knows and one it does not.',
+          'A client of a service that sends no body maps the status to a class; 418 has none, so it falls back to `HttpError`.',
         kind: 'run',
         logs: false,
-        code: `import { checkRevivable, ConflictError, defineNamespace, ErrorDef, HTTP_ERROR_CLASSES, httpErrorRegistry, reviveError } from '@leyyo/core';
+        code: `import { HttpError, httpErrorRegistry } from '@leyyo/core';
+
+const tooMany = httpErrorRegistry.find(429) ?? HttpError;
+out('429', tooMany.name);
+
+const teapot = httpErrorRegistry.find(418) ?? HttpError;
+out('418', teapot.name);`,
+      },
+      {
+        id: 'errors-classes-list',
+        title: 'Every status that has a class',
+        intro: '`HTTP_ERROR_CLASSES` holds 39 classes: 28 client statuses and 11 server statuses.',
+        kind: 'run',
+        logs: false,
+        code: `import { HTTP_ERROR_CLASSES } from '@leyyo/core';
+
+const serverStatuses = [...HTTP_ERROR_CLASSES.keys()].filter((status) => status >= 500);
+out('5xx', serverStatuses);`,
+      },
+      {
+        id: 'errors-classes-revivable',
+        title: 'A test that a class survives the trip',
+        intro: 'An empty list: nothing keeps the class from being revived as itself.',
+        kind: 'run',
+        logs: false,
+        code: `import { checkRevivable, ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.rentals');
 
-out('statuses', Object.fromEntries([404, 409, 418, 422, 429, 503].map((s) => [s, httpErrorRegistry.find(s)?.name ?? 'none'])));
-out('HTTP_ERROR_CLASSES', { classes: HTTP_ERROR_CLASSES.size, '4xx': [...HTTP_ERROR_CLASSES.keys()].filter((s) => s < 500).length, '5xx': [...HTTP_ERROR_CLASSES.keys()].filter((s) => s >= 500).join(' ') });
-
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} has no helmet' })
 class HelmetMissingError extends ConflictError {}
-out('checkRevivable', checkRevivable(new HelmetMissingError({ bikeId: 'b-17' })));
 
-const known = reviveError({ name: 'velo.rentals.HelmetMissingError', message: 'Bike b-17 has no helmet', params: { bikeId: 'b-17', $status: 409 } });
-const unknown = reviveError({ name: 'velo.billing.CardExpiredError', message: 'The card expired', params: { $status: 409 } });
-out('revived', {
-  known: { class: known.constructor.name, isHelmetMissing: known instanceof HelmetMissingError, params: known.params },
-  unknown: { class: unknown.constructor.name, name: unknown.name, isConflict: unknown instanceof ConflictError },
-});`,
+const problems = checkRevivable(new HelmetMissingError({ bikeId: 'b-17' }));
+out('problems', problems);`,
       },
     ],
     nest: '`HttpException` subclasses for common statuses (`NotFoundException`, `ConflictException`, ...); none carry an FQN, and a client never gets the class back.',
@@ -595,35 +713,77 @@ out('revived', {
     examples: [
       {
         id: 'errors-inside',
-        title: 'A driver failure, checked, wrapped, and wrapped again',
+        title: 'A driver failure, checked and wrapped',
         intro:
-          'An error built by `createError` (the `out` in its constructor never runs), then the network check on what the driver threw, the fields moved to `sensitive`, and `from` on an error that is of the class already.',
+          'What `fetch` throws when the fleet service refuses the connection: a `TypeError` with the socket’s error as its cause. The fields of the socket’s error (`code`, `address`) move to `sensitive`, and the stack ends with `Caused by: Error: connect ECONNREFUSED 10.0.0.7:7120`.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, createError, defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.fleet');
 
 @ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' })
-class FleetDownError extends ServiceUnavailableError {
+class FleetDownError extends ServiceUnavailableError {}
+
+// hide-start
+const fleetClient = {
+  listBikes(): Promise<string[]> {
+    const socket = Object.assign(new Error('connect ECONNREFUSED 10.0.0.7:7120'), { code: 'ECONNREFUSED', address: '10.0.0.7' });
+    return Promise.reject(new TypeError('fetch failed', { cause: socket }));
+  },
+};
+// hide-end
+try {
+  await fleetClient.listBikes();
+} catch (e) {
+  out('code', networkErrors.codeOf(e));
+  if (networkErrors.isNetwork(e)) {
+    const error = FleetDownError.from(e, undefined, { region: 'aegean' });
+    out('message', error.message);
+    out('params', error.params);
+  }
+}`,
+      },
+      {
+        id: 'errors-inside-again',
+        title: 'Wrapping an error that is of the class already',
+        intro:
+          'A caller wraps what it caught in `BaseError`; the error already is one, so `from` gives it back as it is, without the new message and params.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.billing');
+
+@ErrorDef(FQN, { message: 'The invoice service of {{region}} did not answer' })
+class InvoiceServiceDownError extends ServiceUnavailableError {}
+
+const caught = new InvoiceServiceDownError({ region: 'aegean' });
+const error = BaseError.from(caught, 'Starting the rental failed', { rentalId: 'r-41' });
+out('message', error.message);
+out('params', error.params);`,
+      },
+      {
+        id: 'errors-inside-create',
+        title: 'An error built from data',
+        intro:
+          'A codec builds the error with `createError`: a real `MapServiceDownError`, its message filled from the class, though its constructor never ran.',
+        kind: 'run',
+        logs: false,
+        code: `import { createError, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.maps');
+
+@ErrorDef(FQN, { message: 'The map service of {{region}} did not answer' })
+class MapServiceDownError extends ServiceUnavailableError {
   constructor(region: string) {
     super({ region });
-    out('the constructor ran for', region);
   }
 }
-const built = createError(FleetDownError, undefined, { region: 'aegean' });
-out('createError: no constructor', { isFleetDown: built instanceof FleetDownError, message: built.message, params: built.params });
 
-// What a driver throws: Node's error of a refused socket, or fetch failing with it as its cause.
-const socket = Object.assign(new Error('connect ECONNREFUSED 10.0.0.7:7120'), { code: 'ECONNREFUSED', address: '10.0.0.7' });
-const fetchFailed = new TypeError('fetch failed', { cause: socket });
-out('network failures', { socket: networkErrors.isNetwork(socket), fetchFailed: networkErrors.codeOf(fetchFailed), plain: networkErrors.isNetwork(new Error('no rows')) });
-
-const down = networkErrors.isNetwork(socket) ? FleetDownError.from(socket, undefined, { service: 'fleet', region: 'aegean' }) : socket;
-out('wrapped', { class: down.constructor.name, params: (down as FleetDownError).params, sensitiveKeys: Object.keys((down as FleetDownError).sensitive) });
-out('the stack names the causes', (down as FleetDownError).stack?.split('\\n').filter((l) => l.startsWith('Caused by')));
-const again = BaseError.from(down, 'Starting the rental failed', { rentalId: 'r-41' });
-out('from on an error of the class already gives it back', { same: again === down, params: (again as FleetDownError).params });`,
+const error = createError(MapServiceDownError, undefined, { region: 'aegean' });
+out('message', error.message);
+out('params', error.params);`,
       },
     ],
     nest: 'An exception is a class like any other: fields, initializers, a `cause` if you pass one; nothing carries it across a service.',

@@ -25,16 +25,25 @@ export const TEXT_TOOLS_SECTIONS: readonly PiiSink[] = [
         logs: false,
         code: `import { slug } from '@leyyo/text-slug';
 
-const names = ['Trail Blazer Pro', 'Şehir Bisikleti Ölçü 28"', 'Velo İstanbul — Kadıköy', 'Cargo 2 + Kids Seat', '5 € & 3%', 'Rent @ 9₺/hour', '¿?!'];
-out('created', Object.fromEntries(names.map((n) => [n, slug.create(n)])));
-out('is', {
-  'trail-blazer-pro': slug.is('trail-blazer-pro'),
-  'Trail-Blazer': slug.is('Trail-Blazer'),
-  'trail--blazer': slug.is('trail--blazer'),
-  '-trail': slug.is('-trail'),
-  'trail_blazer': slug.is('trail_blazer'),
-  '42': slug.is(42),
-});`,
+out('model', slug.create('Trail Blazer Pro'));
+out('Turkish', slug.create('Şehir Bisikleti Ölçü 28"'));
+out('shop', slug.create('Velo İstanbul — Kadıköy'));
+out('plus', slug.create('Cargo 2 + Kids Seat'));
+out('price', slug.create('Rent @ 9₺/hour'));
+out('symbols only', slug.create('¿?!'));`,
+      },
+      {
+        id: 'text-slugs-is',
+        title: 'A slug from a route',
+        intro:
+          'Checked before the shop looks it up; a dash at either end, an underscore and a value that is not a text are no slug either.',
+        kind: 'run',
+        logs: false,
+        code: `import { slug } from '@leyyo/text-slug';
+
+out('trail-blazer-pro', slug.is('trail-blazer-pro'));
+out('Trail-Blazer', slug.is('Trail-Blazer'));
+out('trail--blazer', slug.is('trail--blazer'));`,
       },
     ],
     nest: '`slugify` or `@sindresorhus/slugify` installed in each service, with a table of its own for Turkish letters and currency signs.',
@@ -50,15 +59,40 @@ out('is', {
       {
         id: 'text-cases',
         title: 'One name in every case',
-        intro: 'An event name of the rentals service, converted, checked and detected.',
+        intro: 'An event name of the rentals service, in each of the fourteen cases.',
         kind: 'run',
         logs: false,
         code: `import { CaseTypeItems, textCase } from '@leyyo/text-case';
 
-out('to', Object.fromEntries(CaseTypeItems.map((type) => [type, textCase.to('rental ended late', type)])));
-out('aliases', { header: textCase.to('content type', 'header'), dash: textCase.to('Rental Ended', 'dash'), screaming: textCase.to('maxRetryCount', 'screaming') });
-out('is', { 'rental-ended in kebab': textCase.is('rental-ended', 'kebab'), 'rentalEnded in kebab': textCase.is('rentalEnded', 'kebab'), 'empty text': textCase.is('', 'kebab'), 'a number': textCase.is(42, 'kebab') });
-out('detect', { 'rental-ended': textCase.detect('rental-ended'), RENTAL_ENDED: textCase.detect('RENTAL_ENDED'), rental: textCase.detect('rental'), 'Rental ended!': textCase.detect('Rental ended!') });`,
+const cases = Object.fromEntries(CaseTypeItems.map((type) => [type, textCase.to('rental ended late', type)]));
+out('cases', cases);`,
+      },
+      {
+        id: 'text-cases-aliases',
+        title: 'Aliases of the cases',
+        intro: 'An alias is taken wherever a name is.',
+        kind: 'run',
+        logs: false,
+        code: `import { textCase } from '@leyyo/text-case';
+
+out('header', textCase.to('content type', 'header'));
+out('dash', textCase.to('Rental Ended', 'dash'));
+out('screaming', textCase.to('maxRetryCount', 'screaming'));`,
+      },
+      {
+        id: 'text-cases-detect',
+        title: 'The case of a name already written',
+        intro:
+          '`is` and `detect` on event names a partner sent; an empty text is in no case, and `rental` is in seven.',
+        kind: 'run',
+        logs: false,
+        code: `import { textCase } from '@leyyo/text-case';
+
+out('rental-ended is kebab', textCase.is('rental-ended', 'kebab'));
+out('rentalEnded is kebab', textCase.is('rentalEnded', 'kebab'));
+out('RENTAL_ENDED', textCase.detect('RENTAL_ENDED'));
+out('rental', textCase.detect('rental'));
+out('Rental ended!', textCase.detect('Rental ended!'));`,
       },
     ],
     nest: '`change-case` to convert; a regular expression written per case to check one, and every team names the cases its own way.',
@@ -77,7 +111,7 @@ out('detect', { 'rental-ended': textCase.detect('rental-ended'), RENTAL_ENDED: t
         intro: 'The pipes turn the fields; the validators check what is left.',
         kind: 'run',
         logs: false,
-        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { Field, parseInput } from '@leyyo/core';
 import { IsCase, ToCase } from '@leyyo/text-case';
 import { IsSlug, ToSlug } from '@leyyo/text-slug';
 
@@ -87,11 +121,27 @@ class BikeModelDto {
   @Field('leyyo.core.PlainText') @IsCase('dash') family!: string;
 }
 
-out('turned', parseInput<BikeModelDto>({ slug: 'Trail Blazer Pro', code: 'TrailBlazer_PRO', family: 'mountain-bikes' }, BikeModelDto));
+const model = parseInput<BikeModelDto>({ slug: 'Trail Blazer Pro', code: 'TrailBlazer_PRO', family: 'mountain-bikes' }, BikeModelDto);
+out('model', model);`,
+      },
+      {
+        id: 'text-dto-fields-refused',
+        title: 'A family name in the wrong case',
+        intro:
+          '`@IsCase` only checks; the message names the case by its name, though the field says `dash`.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { IsCase } from '@leyyo/text-case';
+
+class BikeFamilyDto {
+  @Field('leyyo.core.PlainText') @IsCase('dash') family!: string;
+}
+
 try {
-  parseInput<BikeModelDto>({ slug: 'Trail Blazer', code: 'x', family: 'MountainBikes' }, BikeModelDto);
+  parseInput<BikeFamilyDto>({ family: 'MountainBikes' }, BikeFamilyDto);
 } catch (e) {
-  out('refused', { error: (e as Error).name, items: (e as ValidationError).items.map((i) => ({ path: i.path, message: i.message })) });
+  out('refused', (e as ValidationError).items.map((item) => \`\${item.path}: \${item.message}\`));
 }`,
       },
     ],
@@ -111,19 +161,33 @@ try {
         intro: 'The value came from outside the types.',
         kind: 'run',
         logs: false,
-        code: `import { textCase, ToCase, type CaseType } from '@leyyo/text-case';
+        code: `import { DeveloperError } from '@leyyo/core';
+import { textCase, type CaseType } from '@leyyo/text-case';
 
 const fromConfig = 'dotted' as CaseType;
-for (const [what, call] of [
-  ['textCase.to', () => textCase.to('rental ended', fromConfig)],
-  ['@ToCase', () => ToCase(fromConfig)],
-] as const) {
-  try {
-    call();
-  } catch (e) {
-    const { hint: _hint, fix, ...params } = (e as { params: Record<string, unknown> }).params;
-    out(what, { error: (e as Error).name, message: (e as Error).message, params, fix });
-  }
+try {
+  textCase.to('rental ended', fromConfig);
+} catch (e) {
+  const error = e as DeveloperError;
+  out('code', error.code);
+  out('message', error.message);
+  out('fix', error.params['fix']);
+}`,
+      },
+      {
+        id: 'text-unknown-case-pipe',
+        title: 'The same case on a field',
+        intro: 'The decorator fails when it is made, so the class fails as it is defined.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { ToCase, type CaseType } from '@leyyo/text-case';
+
+const fromConfig = 'dotted' as CaseType;
+try {
+  ToCase(fromConfig);
+} catch (e) {
+  out('fix', (e as DeveloperError).params['fix']);
 }`,
       },
     ],
@@ -139,7 +203,8 @@ for (const [what, call] of [
       {
         id: 'text-options',
         title: 'Slugs for a German shop, and other shapes',
-        intro: 'What a slug of other options gives, and what `slug.is` says of it.',
+        intro:
+          'What a slug of other options gives. `slug.is` checks the default shape only, so it says `false` of the underscored one.',
         kind: 'run',
         logs: false,
         code: `import { textCase } from '@leyyo/text-case';
@@ -147,11 +212,14 @@ import { slug } from '@leyyo/text-slug';
 
 const german = { customReplacements: [['ü', 'ue'], ['ö', 'oe'], ['ß', 'ss']] as [string, string][] };
 out('German', slug.create('Grüne Straße Fahrräder', german));
-out('the default', slug.create('Grüne Straße Fahrräder'));
+out('default', slug.create('Grüne Straße Fahrräder'));
+
 const underscored = slug.create('Trail Blazer Pro', { separator: '_' });
-out('another separator', { slug: underscored, is: slug.is(underscored) });
-out('kept capitals', slug.create('Trail Blazer PRO', { lowercase: false, decamelize: false }));
-out('kept characters', slug.create('size #28 / M', { preserveCharacters: ['#'] }));
+out('underscored', underscored);
+out('is a slug', slug.is(underscored));
+
+out('capitals kept', slug.create('Trail Blazer PRO', { lowercase: false, decamelize: false }));
+out('# kept', slug.create('size #28 / M', { preserveCharacters: ['#'] }));
 out('numbers apart', textCase.to('bike28inch', 'kebab', { separateNumbers: true }));`,
       },
     ],
@@ -167,16 +235,21 @@ out('numbers apart', textCase.to('bike28inch', 'kebab', { separateNumbers: true 
       {
         id: 'text-libraries',
         title: 'The libraries, and what Leyyo adds',
-        intro: 'The same names through the library and through `slug.create`.',
+        intro:
+          'The same name through the library and through `slug.create`, unique slugs in one run, and `change-case` as it is.',
         kind: 'run',
         logs: false,
         code: `import { changeCase } from '@leyyo/text-case';
 import { slug, slugify, slugifyWithCounter } from '@leyyo/text-slug';
 
-out('slugify', { 'Ölçü 5 €': slugify('Ölçü 5 €'), 'with slug.create': slug.create('Ölçü 5 €') });
+out('slugify', slugify('Ölçü 5 €'));
+out('slug.create', slug.create('Ölçü 5 €'));
+
 const unique = slugifyWithCounter();
-out('slugifyWithCounter', ['City Bike', 'City Bike', 'city-bike', 'Cargo'].map((n) => unique(n)));
-out('changeCase', { dotCase: changeCase.dotCase('rentalEnded'), split: changeCase.split('rentalEnded2026') });`,
+out('unique', ['City Bike', 'City Bike', 'city-bike', 'Cargo'].map((name) => unique(name)));
+
+out('dotCase', changeCase.dotCase('rentalEnded'));
+out('split', changeCase.split('rentalEnded2026'));`,
       },
     ],
     nest: 'Each service installs the libraries it needs and wraps them in its own helpers; versions drift between services.',

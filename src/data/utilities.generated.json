@@ -21,15 +21,15 @@
     "utilities-dates": [
       {
         "label": "expires",
-        "code": "\"2026-02-28T10:00:00.000Z\""
+        "code": "new Date(\"2026-02-28T10:00:00.000Z\")"
       },
       {
         "label": "month starts",
-        "code": "\"2026-01-01T00:00:00.000Z\""
+        "code": "new Date(\"2026-01-01T00:00:00.000Z\")"
       },
       {
         "label": "month ends",
-        "code": "\"2026-01-31T23:59:59.999Z\""
+        "code": "new Date(\"2026-01-31T23:59:59.999Z\")"
       },
       {
         "label": "day of week",
@@ -37,7 +37,7 @@
       },
       {
         "label": "due back",
-        "code": "\"2026-01-31T12:00:00.000Z\""
+        "code": "new Date(\"2026-01-31T12:00:00.000Z\")"
       }
     ],
     "utilities-dates-relative": [
@@ -47,7 +47,7 @@
       },
       {
         "label": "next pickup slot",
-        "code": "\"2026-05-15T00:00:00.000Z\""
+        "code": "new Date(\"2026-05-15T00:00:00.000Z\")"
       }
     ],
     "utilities-collections": [

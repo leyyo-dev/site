@@ -2,52 +2,56 @@
   "outputs": {
     "graphql-resolvers": [
       {
-        "label": "the bikes",
+        "label": "bikes",
         "code": "{\n  \"bikes\": [\n    {\n      \"id\": \"b-17\",\n      \"model\": \"Velo City\",\n      \"dayRate\": 27.5\n    },\n    {\n      \"id\": \"b-42\",\n      \"model\": \"Velo Trail\",\n      \"dayRate\": 24.2\n    }\n  ]\n}"
       },
       {
-        "label": "one bike",
+        "label": "trail",
         "code": "{\n  \"bike\": {\n    \"model\": \"Velo Trail\"\n  }\n}"
       },
       {
-        "label": "a mutation with variables",
+        "label": "renamed",
         "code": "{\n  \"renameBike\": {\n    \"id\": \"b-17\",\n    \"model\": \"Velo City Plus\"\n  }\n}"
       },
       {
-        "label": "an argument missing",
+        "label": "errors",
         "code": "[\n  \"Argument \\\"Query.bike(id:)\\\" of type \\\"String!\\\" is required, but it was not provided.\"\n]"
       }
     ],
     "graphql-schema": [
       {
-        "label": "the SDL, without the built-in @defer and @stream",
+        "label": "sdl",
         "code": "[\n  \"type Query {\",\n  \"  rentals(status: RentalStatus, limit: Float! = 20): [Rental!]\",\n  \"}\",\n  \"\\\"\\\"\\\"A rental of one bike by one rider\\\"\\\"\\\"\",\n  \"type Rental {\",\n  \"  id: String!\",\n  \"  status: RentalStatus!\",\n  \"  startedAt: DateTime!\",\n  \"  endedAt: DateTime\",\n  \"  priceEur: Float!\",\n  \"  meters: Float!\",\n  \"  \\\"\\\"\\\"Value 1 to 65535\\\"\\\"\\\"\",\n  \"  dockPort: Int!\",\n  \"  ledgerNo: Long!\",\n  \"  \\\"\\\"\\\"Format email\\\"\\\"\\\"\",\n  \"  riderEmail: Email!\",\n  \"  isPaid: Boolean!\",\n  \"  price: Float @deprecated(reason: \\\"Use priceEur\\\")\",\n  \"}\",\n  \"enum RentalStatus {\",\n  \"  BOOKED\",\n  \"  IN_PROGRESS\",\n  \"  RETURNED\",\n  \"}\",\n  \"\\\"\\\"\\\"An ISO 8601 time in UTC, e.g. 2026-11-06T09:30:00.000Z\\\"\\\"\\\"\",\n  \"scalar DateTime\",\n  \"\\\"\\\"\\\"\",\n  \"An integer beyond 32 bits, sent as its decimal text, e.g. \\\"9007199254740993\\\"\",\n  \"\\\"\\\"\\\"\",\n  \"scalar Long\",\n  \"\\\"\\\"\\\"An email address: a local part, @ and a domain in lower case\\\"\\\"\\\"\",\n  \"scalar Email @specifiedBy(url: \\\"https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2\\\")\",\n  \"type Mutation {\",\n  \"  returnRental(id: String!): Rental\",\n  \"}\"\n]"
       }
     ],
     "graphql-http": [
       {
-        "label": "POST",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/graphql-response+json; charset=utf-8\",\n  \"body\": {\n    \"data\": {\n      \"stations\": [\n        {\n          \"name\": \"Kadıköy Pier\",\n          \"freeDocks\": 4\n        },\n        {\n          \"name\": \"Moda Park\",\n          \"freeDocks\": 0\n        }\n      ]\n    }\n  }\n}"
+        "label": "Content-Type",
+        "code": "\"application/graphql-response+json; charset=utf-8\""
       },
       {
-        "label": "GET, a query",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/graphql-response+json; charset=utf-8\",\n  \"body\": {\n    \"data\": {\n      \"stations\": [\n        {\n          \"name\": \"Kadıköy Pier\"\n        },\n        {\n          \"name\": \"Moda Park\"\n        }\n      ]\n    }\n  }\n}"
+        "label": "answer",
+        "code": "{\n  \"data\": {\n    \"stations\": [\n      {\n        \"name\": \"Kadıköy Pier\",\n        \"freeDocks\": 4\n      },\n      {\n        \"name\": \"Moda Park\",\n        \"freeDocks\": 0\n      }\n    ]\n  }\n}"
       },
       {
-        "label": "GET, a mutation",
-        "code": "{\n  \"status\": 405,\n  \"contentType\": \"application/graphql-response+json; charset=utf-8\",\n  \"body\": {\n    \"errors\": [\n      {\n        \"message\": \"A mutation is sent with POST\",\n        \"extensions\": {\n          \"name\": \"leyyo.graphql.MutationOverGetError\",\n          \"status\": 405,\n          \"params\": {\n            \"$status\": 405\n          }\n        }\n      }\n    ]\n  },\n  \"allow\": \"POST\"\n}"
+        "label": "answer",
+        "code": "{\n  \"data\": {\n    \"stations\": [\n      {\n        \"name\": \"Kadıköy Pier\"\n      },\n      {\n        \"name\": \"Moda Park\"\n      }\n    ]\n  }\n}"
       },
       {
-        "label": "a form body",
-        "code": "{\n  \"status\": 415,\n  \"contentType\": \"application/graphql-response+json; charset=utf-8\",\n  \"body\": {\n    \"errors\": [\n      {\n        \"message\": \"A POST sends its operation as application/json\",\n        \"extensions\": {\n          \"name\": \"leyyo.core.UnsupportedMediaTypeError\",\n          \"status\": 415,\n          \"params\": {\n            \"contentType\": \"application/x-www-form-urlencoded\",\n            \"$status\": 415\n          }\n        }\n      }\n    ]\n  }\n}"
+        "label": "status",
+        "code": "405"
       },
       {
-        "label": "no query",
-        "code": "{\n  \"status\": 400,\n  \"contentType\": \"application/graphql-response+json; charset=utf-8\",\n  \"body\": {\n    \"errors\": [\n      {\n        \"message\": \"The query of the request must be a text\",\n        \"extensions\": {\n          \"name\": \"leyyo.graphql.OperationInvalidError\",\n          \"status\": 400,\n          \"params\": {\n            \"field\": \"query\",\n            \"expected\": \"a text\",\n            \"$status\": 400\n          }\n        }\n      }\n    ]\n  }\n}"
+        "label": "Allow",
+        "code": "\"POST\""
       },
       {
-        "label": "an older client",
-        "code": "{\n  \"status\": 200,\n  \"contentType\": \"application/json; charset=utf-8\",\n  \"body\": {\n    \"errors\": [\n      {\n        \"message\": \"Cannot query field \\\"nothing\\\" on type \\\"Query\\\".\",\n        \"locations\": [\n          {\n            \"line\": 1,\n            \"column\": 3\n          }\n        ]\n      }\n    ]\n  }\n}"
+        "label": "errors",
+        "code": "[\n  {\n    \"message\": \"A mutation is sent with POST\",\n    \"extensions\": {\n      \"name\": \"leyyo.graphql.MutationOverGetError\",\n      \"status\": 405,\n      \"params\": {\n        \"$status\": 405\n      }\n    }\n  }\n]"
+      },
+      {
+        "label": "Content-Type",
+        "code": "\"application/json; charset=utf-8\""
       }
     ],
     "graphql-errors": [
@@ -57,7 +61,7 @@
       },
       {
         "label": "errors",
-        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"status\": 404,\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\",\n      \"$status\": 404\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"InternalError\",\n    \"status\": 500,\n    \"params\": {}\n  }\n]"
+        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\",\n      \"$status\": 404\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"InternalError\",\n    \"params\": {}\n  }\n]"
       },
       {
         "label": "in Turkish",
@@ -70,26 +74,62 @@
     ],
     "graphql-batch": [
       {
-        "label": "the first three",
-        "code": "[\n  {\n    \"id\": \"r-1\",\n    \"bike\": \"bike of r-1\",\n    \"rider\": {\n      \"name\": \"Ada\"\n    }\n  },\n  {\n    \"id\": \"r-2\",\n    \"bike\": \"bike of r-2\",\n    \"rider\": {\n      \"name\": \"Alan\"\n    }\n  },\n  {\n    \"id\": \"r-3\",\n    \"bike\": \"bike of r-3\",\n    \"rider\": {\n      \"name\": \"Grace\"\n    }\n  }\n]"
+        "label": "riders asked",
+        "code": "[\n  \"p-1\",\n  \"p-2\",\n  \"p-3\"\n]"
       },
       {
-        "label": "calls",
-        "code": "{\n  \"rider\": 1,\n  \"bike\": 10,\n  \"ridersAsked\": [\n    [\n      \"p-1\",\n      \"p-2\",\n      \"p-3\"\n    ]\n  ]\n}"
+        "label": "the first three",
+        "code": "[\n  {\n    \"id\": \"r-1\",\n    \"bike\": \"bike of r-1\",\n    \"rider\": {\n      \"name\": \"Ada\"\n    }\n  },\n  {\n    \"id\": \"r-2\",\n    \"bike\": \"bike of r-2\",\n    \"rider\": {\n      \"name\": \"Alan\"\n    }\n  },\n  {\n    \"id\": \"r-3\",\n    \"bike\": \"bike of r-3\",\n    \"rider\": {\n      \"name\": \"Grace\"\n    }\n  }\n]"
       }
     ],
     "graphql-middleware": [
       {
-        "label": "the dashboard of ada",
-        "code": "{\n  \"data\": {\n    \"me\": \"ada\",\n    \"openRentals\": 1,\n    \"stations\": [\n      \"Kadıköy Pier\",\n      \"Moda Park\"\n    ]\n  },\n  \"seen\": [\n    \"identify query Dashboard\",\n    \"guard\",\n    \"resolve Query.me\",\n    \"resolve Query.openRentals\",\n    \"resolve Query.stations\"\n  ]\n}"
+        "label": "identify",
+        "code": "\"query Dashboard\""
       },
       {
-        "label": "a stranger",
-        "code": "{\n  \"data\": null,\n  \"error\": \"leyyo.core.ForbiddenError\",\n  \"seen\": [\n    \"identify query Dashboard\",\n    \"guard\"\n  ]\n}"
+        "label": "guard",
+        "code": "\"ada\""
       },
       {
-        "label": "only @Public resolvers",
-        "code": "{\n  \"data\": {\n    \"stations\": [\n      \"Kadıköy Pier\",\n      \"Moda Park\"\n    ]\n  },\n  \"seen\": [\n    \"identify query -\",\n    \"resolve Query.stations\"\n  ]\n}"
+        "label": "resolve",
+        "code": "\"Query.me\""
+      },
+      {
+        "label": "resolve",
+        "code": "\"Query.openRentals\""
+      },
+      {
+        "label": "resolve",
+        "code": "\"Query.stations\""
+      },
+      {
+        "label": "dashboard",
+        "code": "{\n  \"me\": \"ada\",\n  \"openRentals\": 1,\n  \"stations\": [\n    \"Kadıköy Pier\",\n    \"Moda Park\"\n  ]\n}"
+      },
+      {
+        "label": "identify",
+        "code": "\"query Dashboard\""
+      },
+      {
+        "label": "guard",
+        "code": "\"nobody\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.ForbiddenError\""
+      },
+      {
+        "label": "identify",
+        "code": "\"query -\""
+      },
+      {
+        "label": "resolve",
+        "code": "\"Query.stations\""
+      },
+      {
+        "label": "stations",
+        "code": "{\n  \"stations\": [\n    \"Kadıköy Pier\",\n    \"Moda Park\"\n  ]\n}"
       }
     ],
     "graphql-limits": [
@@ -99,33 +139,33 @@
       },
       {
         "label": "four levels",
-        "code": "{\n  \"data\": null,\n  \"message\": \"The operation is 4 fields deep; at most 3 are allowed\",\n  \"name\": \"leyyo.graphql.QueryTooDeepError\",\n  \"params\": {\n    \"depth\": 4,\n    \"maxDepth\": 3,\n    \"$status\": 400\n  }\n}"
+        "code": "\"The operation is 4 fields deep; at most 3 are allowed\""
       },
       {
         "label": "seven fields",
-        "code": "{\n  \"data\": null,\n  \"message\": \"The operation asks for 7 fields; at most 6 are allowed\",\n  \"name\": \"leyyo.graphql.QueryTooLargeError\",\n  \"params\": {\n    \"fields\": 7,\n    \"maxFields\": 6,\n    \"$status\": 400\n  }\n}"
+        "code": "\"The operation asks for 7 fields; at most 6 are allowed\""
       },
       {
         "label": "introspection",
-        "code": "{\n  \"data\": null,\n  \"message\": \"Introspection is off\",\n  \"name\": \"leyyo.graphql.IntrospectionOffError\",\n  \"params\": {\n    \"$status\": 400\n  }\n}"
+        "code": "\"Introspection is off\""
       },
       {
         "label": "a long text",
-        "code": "{\n  \"data\": null,\n  \"message\": \"The operation has more than 40 tokens\",\n  \"name\": \"leyyo.graphql.QueryTooLongError\",\n  \"params\": {\n    \"maxTokens\": 40,\n    \"$status\": 400\n  }\n}"
+        "code": "\"The operation has more than 40 tokens\""
       },
       {
-        "label": "introspection turned on",
+        "label": "introspection on",
         "code": "{\n  \"__schema\": {\n    \"queryType\": {\n      \"name\": \"Query\"\n    }\n  }\n}"
       }
     ],
     "graphql-enums": [
       {
-        "label": "the client gets",
-        "code": "{\n  \"statuses\": [\n    \"IN_PROGRESS\",\n    \"RETURNED\"\n  ]\n}"
+        "label": "the resolver gets",
+        "code": "\"in-progress\""
       },
       {
-        "label": "the resolver got",
-        "code": "[\n  \"in-progress\"\n]"
+        "label": "the client gets",
+        "code": "{\n  \"statuses\": [\n    \"IN_PROGRESS\",\n    \"RETURNED\"\n  ]\n}"
       },
       {
         "label": "from",
@@ -136,26 +176,26 @@
         "code": "[\n  \"in-progress\",\n  \"returned\"\n]"
       },
       {
-        "label": "refused",
-        "code": "\"leyyo.graphql.enum.invalid-value\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.graphql.enum.name-clash\""
-      },
-      {
-        "label": "refused",
-        "code": "{\n  \"name\": \"UnknownEnumNameError\",\n  \"message\": \"LOST is not a value of the enum\"\n}"
+        "label": "error",
+        "code": "\"LOST is not a value of the enum\""
       }
     ],
     "graphql-field-rules": [
       {
-        "label": "a mechanic asks",
-        "code": "{\n  \"data\": {\n    \"mechanics\": [\n      {\n        \"name\": \"Selin\",\n        \"hourlyWageEur\": null\n      },\n      {\n        \"name\": \"Murat\",\n        \"hourlyWageEur\": null\n      }\n    ]\n  },\n  \"resolverRan\": []\n}"
+        "label": "a mechanic",
+        "code": "{\n  \"mechanics\": [\n    {\n      \"name\": \"Selin\",\n      \"hourlyWageEur\": null\n    },\n    {\n      \"name\": \"Murat\",\n      \"hourlyWageEur\": null\n    }\n  ]\n}"
       },
       {
-        "label": "a fleet manager asks",
-        "code": "{\n  \"data\": {\n    \"mechanics\": [\n      {\n        \"name\": \"Selin\",\n        \"hourlyWageEur\": 31\n      },\n      {\n        \"name\": \"Murat\",\n        \"hourlyWageEur\": 27\n      }\n    ]\n  },\n  \"resolverRan\": [\n    \"Selin\",\n    \"Murat\"\n  ]\n}"
+        "label": "resolved for",
+        "code": "\"Selin\""
+      },
+      {
+        "label": "resolved for",
+        "code": "\"Murat\""
+      },
+      {
+        "label": "a fleet manager",
+        "code": "{\n  \"mechanics\": [\n    {\n      \"name\": \"Selin\",\n      \"hourlyWageEur\": 31\n    },\n    {\n      \"name\": \"Murat\",\n      \"hourlyWageEur\": 27\n    }\n  ]\n}"
       },
       {
         "label": "the type",
@@ -164,19 +204,31 @@
     ],
     "graphql-subscriptions": [
       {
-        "label": "three events, then the client completes",
-        "code": "[\n  {\n    \"dockChanged\": {\n      \"freeDocks\": 3\n    }\n  },\n  {\n    \"dockChanged\": {\n      \"freeDocks\": 2\n    }\n  },\n  {\n    \"dockChanged\": {\n      \"freeDocks\": 1\n    }\n  }\n]"
-      },
-      {
-        "label": "the first event only",
+        "label": "event",
         "code": "{\n  \"dockChanged\": {\n    \"freeDocks\": 3\n  }\n}"
       },
       {
-        "label": "the sources",
-        "code": "[\n  \"source of s-moda ended, signal aborted: true\",\n  \"source of s-pier ended, signal aborted: true\"\n]"
+        "label": "event",
+        "code": "{\n  \"dockChanged\": {\n    \"freeDocks\": 2\n  }\n}"
       },
       {
-        "label": "execute refuses it",
+        "label": "event",
+        "code": "{\n  \"dockChanged\": {\n    \"freeDocks\": 1\n  }\n}"
+      },
+      {
+        "label": "source ended",
+        "code": "\"s-moda, signal aborted: true\""
+      },
+      {
+        "label": "first event",
+        "code": "{\n  \"dockChanged\": {\n    \"freeDocks\": 3\n  }\n}"
+      },
+      {
+        "label": "source ended",
+        "code": "\"s-pier, signal aborted: true\""
+      },
+      {
+        "label": "execute",
         "code": "[\n  \"A subscription runs over WebSocket (graphql-transport-ws), not over HTTP\"\n]"
       }
     ],
@@ -214,10 +266,6 @@
         "code": "{\n  \"_entities\": [\n    {\n      \"id\": \"b-17\",\n      \"dayRate\": 27.5\n    },\n    {\n      \"id\": \"b-42\",\n      \"dayRate\": 24.2\n    }\n  ]\n}"
       },
       {
-        "label": "_service answers the same SDL",
-        "code": "true"
-      },
-      {
         "label": "without federation",
         "code": "[\n  \"Cannot query field \\\"_service\\\" on type \\\"Query\\\".\"\n]"
       }
@@ -232,8 +280,16 @@
         "code": "{\n  \"brands\": [\n    {\n      \"id\": \"br-1\",\n      \"name\": \"Velo\",\n      \"country\": \"TR\"\n    }\n  ],\n  \"search\": [\n    {\n      \"__typename\": \"Bike\",\n      \"model\": \"Velo City\"\n    },\n    {\n      \"__typename\": \"Part\",\n      \"sku\": \"chain-11\"\n    }\n  ]\n}"
       },
       {
-        "label": "the markers",
-        "code": "{\n  \"pairIsInterface\": true,\n  \"brandPairIsInterface\": false,\n  \"brandPairIsValue\": true,\n  \"bikeIsValue\": false,\n  \"unionName\": \"SearchResult\"\n}"
+        "label": "PairDto is an interface",
+        "code": "true"
+      },
+      {
+        "label": "BrandPairDto is a value type",
+        "code": "true"
+      },
+      {
+        "label": "the union of Part and Bike",
+        "code": "\"SearchResult\""
       }
     ],
     "graphql-sdl": [
@@ -250,8 +306,20 @@
         "code": "[\n  {\n    \"type\": \"FIELD_REMOVED\",\n    \"description\": \"Field Stock.branch was removed.\"\n  }\n]"
       },
       {
-        "label": "scalars back",
-        "code": "{\n  \"String\": \"string\",\n  \"Int\": \"leyyo.core.Integer\",\n  \"Float\": \"number\",\n  \"ID\": \"leyyo.core.PlainText | leyyo.core.Integer\",\n  \"DateTime\": \"date\",\n  \"Long\": \"bigint\",\n  \"JSON\": \"unknown\",\n  \"Email\": \"leyyo.core.Email\",\n  \"Money\": null\n}"
+        "label": "ID",
+        "code": "\"leyyo.core.PlainText | leyyo.core.Integer\""
+      },
+      {
+        "label": "DateTime",
+        "code": "\"date\""
+      },
+      {
+        "label": "Email",
+        "code": "\"leyyo.core.Email\""
+      },
+      {
+        "label": "Money",
+        "code": "undefined"
       }
     ],
     "graphql-extending": [
@@ -260,20 +328,28 @@
         "code": "{\n  \"_version\": \"4.2.0\",\n  \"bikes\": [\n    {\n      \"id\": \"b-17\"\n    }\n  ]\n}"
       },
       {
-        "label": "origins",
-        "code": "{\n  \"bike\": true,\n  \"bikeId\": \"id\",\n  \"bikes\": {\n    \"host\": true,\n    \"member\": \"bikes\"\n  }\n}"
+        "label": "Bike comes from",
+        "code": "\"BikeDto\""
       },
       {
-        "label": "the endpoints",
+        "label": "Bike.id comes from",
+        "code": "\"id\""
+      },
+      {
+        "label": "Query.bikes comes from",
+        "code": "\"bikes\""
+      },
+      {
+        "label": "endpoints",
         "code": "[\n  {\n    \"kind\": \"query\",\n    \"name\": \"bikes\",\n    \"member\": \"bikes\",\n    \"isBatch\": false\n  }\n]"
       },
       {
-        "label": "the type of the resolver",
-        "code": "true"
+        "label": "type of the resolver",
+        "code": "\"BikeDto\""
       },
       {
         "label": "resolvers of the process",
-        "code": "2"
+        "code": "[\n  \"BikeResolver\",\n  \"VersionResolver\"\n]"
       }
     ]
   }

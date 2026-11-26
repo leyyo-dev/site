@@ -23,41 +23,40 @@ export const ADDRESS_GUARD_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A client for URLs a user gave',
     summary:
-      'A service that calls URLs its users registered (a webhook, an import from a link, an avatar fetched from an address) calls whatever host its pod can reach: the metadata service of the cloud at `169.254.169.254`, which hands out the pod’s credentials, the services of the cluster, `localhost`. That is server-side request forgery (SSRF). `addressGuard` of an `HttpClient` connects only to public addresses: `addressGuard: true` guards every host, `{ allowHosts }` (`AddressGuardOptions`) lets chosen names through; it is off by default. An IP written in the URL is checked before the request is handed to the library, so nothing is sent. A refused request fails with `HttpClientAddressRefusedError`: 403 (`ForbiddenError`), the `host` and the `address` in its params, and never tried again, also with a `retry` on the client, since another try reaches the same address. The guard covers the connection, not the URL: an `HttpClient` takes no query in its `baseUrl`, and redirects are never followed by any provider, so a 3xx of the receiver cannot lead the request elsewhere.',
+      'A service that calls URLs its users registered (a webhook, an import from a link, an avatar fetched from an address) calls whatever host its pod can reach: the metadata service of the cloud at `169.254.169.254`, which hands out the pod’s credentials, the services of the cluster, `localhost`. That is server-side request forgery (SSRF). `addressGuard` of an `HttpClient` connects only to public addresses: `addressGuard: true` guards every host, `{ allowHosts }` (`AddressGuardOptions`) lets chosen names through; it is off by default. An IP written in the URL is checked before the request is handed to the library, so nothing is sent. A refused request fails with `HttpClientAddressRefusedError`: 403 (`ForbiddenError`), the `host` of the URL and the `address` refused in its params (for `http://[::1]:9090` the host is `[::1]`, the address `::1`). It never reaches the receiver and is never tried again, also with a `retry` on the client, since another try reaches the same address. The guard covers the connection, not the URL: an `HttpClient` takes no query in its `baseUrl`, and redirects are never followed by any provider, so a 3xx of the receiver cannot lead the request elsewhere.',
     examples: [
       {
         id: 'address-guard-guard',
-        title: 'Three URLs a rider pasted into Velo’s import',
+        title: 'Velo’s import of rides from a link',
         intro:
-          'The memory provider stands for the receivers; it counts what reached it. The client tries three times, but a refused address is tried once.',
+          'A rider pastes the address of a CSV file; the import fetches it with a guarded client. The memory provider of `@leyyo/http/testing` (hidden) stands for the receivers.',
         kind: 'run',
         logs: false,
-        code: `import { ForbiddenError } from '@leyyo/core';
-import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
+        code: `import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
 import { MemoryHttpClientProvider } from '@leyyo/http/testing';
 
-let reached = 0;
+// hide-start
 MemoryHttpClientProvider.create()
   .client({ timeoutMs: 1000 })
-  .handle(() => {
-    reached++;
-    return { status: 200, headers: {}, body: new Uint8Array() };
-  })
+  .handle(() => ({ status: 200, headers: {}, body: new Uint8Array() }))
   .attach();
-const fetchOf = async (url: string): Promise<unknown> => {
+// hide-end
+async function importRides(url: string): Promise<number> {
   const client = new HttpClient({ baseUrl: url, addressGuard: true, retry: { times: 3 } });
-  try {
-    return (await client.get('')).status;
-  } catch (e) {
-    const error = e as HttpClientAddressRefusedError;
-    return { error: error.name, isForbidden: error instanceof ForbiddenError, message: error.message, host: error.params['host'], address: error.params['address'] };
-  }
-};
-out('the metadata service of the cloud', await fetchOf('http://169.254.169.254/latest/meta-data'));
-out('a service of the cluster', await fetchOf('http://10.0.4.17:8080/admin'));
-out('the pod itself, over IPv6', await fetchOf('http://[::1]:9090/metrics'));
-out('a public address', await fetchOf('https://8.8.8.8/rides.csv'));
-out('requests that reached a receiver', reached);`,
+  const reply = await client.get('');
+  return reply.status;
+}
+
+try {
+  await importRides('http://169.254.169.254/latest/meta-data');
+} catch (e) {
+  if (!(e instanceof HttpClientAddressRefusedError)) throw e;
+  out('message', e.message);
+  out('address', e.params['address']);
+}
+
+const status = await importRides('https://8.8.8.8/rides.csv');
+out('status', status);`,
       },
     ],
     nest: 'Nothing built in: an `HttpService` calls any address; a check of the URL written by hand, which a host name resolving to `127.0.0.1` passes.',
@@ -72,23 +71,19 @@ out('requests that reached a receiver', reached);`,
     examples: [
       {
         id: 'address-guard-refused',
-        title: 'Addresses, public or not',
+        title: 'Checking an address of your own',
         intro:
-          'Every range once, and the spellings that hide an IPv4 address in an IPv6 one: compatible (`::127.0.0.1`, `::a00:1` is `10.0.0.1`), mapped, translated (`::ffff:0:a00:1`), and an address of `::/8` that carries nothing (`::2`).',
+          'A form that takes the IP of a station’s controller refuses one the service could not call.',
         kind: 'run',
         logs: false,
         code: `import { addressGuard } from '@leyyo/http';
 
-const addresses = [
-  '8.8.8.8', '1.1.1.1', '2606:4700:4700::1111', '2a00:1450:4001::1',
-  '0.0.0.0', '10.1.2.3', '100.64.0.1', '127.0.0.1', '169.254.169.254', '172.20.0.5', '192.0.0.8', '192.0.2.1', '192.88.99.1',
-  '192.168.1.1', '198.18.0.1', '198.51.100.7', '203.0.113.9', '224.0.0.1', '255.255.255.255',
-  '::', '::1', '::127.0.0.1', '::a00:1', '::2', '::ffff:127.0.0.1', '::ffff:8.8.8.8', '::ffff:0:a00:1',
-  '64:ff9b::808:808', '100::1', '2001:db8::1', '2002:808:808::1', 'fd12:3456::1', 'fe80::1', 'fec0::1', 'ff02::1',
-  'metadata.google.internal', '',
-];
-out('public', addresses.filter((a) => addressGuard.isPublic(a)));
-out('refused', addresses.filter((a) => !addressGuard.isPublic(a)));`,
+out('public', addressGuard.isPublic('8.8.8.8'));
+out('cloud metadata', addressGuard.isPublic('169.254.169.254'));
+out('carrier-grade NAT', addressGuard.isPublic('100.64.0.1'));
+out('private IPv6', addressGuard.isPublic('fd12:3456::1'));
+out('IPv4 mapped in IPv6', addressGuard.isPublic('::ffff:8.8.8.8'));
+out('a host name', addressGuard.isPublic('metadata.google.internal'));`,
       },
     ],
     nest: 'A list of private ranges kept by hand, usually without the IPv6 ones and without IPv4 mapped in IPv6.',
@@ -103,40 +98,38 @@ out('refused', addresses.filter((a) => !addressGuard.isPublic(a)));`,
     examples: [
       {
         id: 'address-guard-dns',
-        title: 'A receiver at localhost, through undici',
+        title: 'A receiver at localhost',
         intro:
-          'A server of the example listens on the loopback address; the guarded client is refused when `localhost` resolves, before it connects, and passes once the name is allowed. Then the lookup itself.',
+          'A server of the example listens on the loopback address (hidden). The guarded client is refused when `localhost` resolves, before it connects, so the server never sees the request; with the name in `allowHosts` it passes.',
         kind: 'run',
         logs: false,
         code: `import { lookup } from 'node:dns/promises';
 import { createServer } from 'node:http';
-import { addressGuard, HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
+import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
 import { UndiciProvider } from '@leyyo/http-undici';
 
-let hits = 0;
-const server = createServer((_req, res) => {
-  hits++;
-  res.end('ok');
-});
-const loopback = (await lookup('localhost')).address; // where localhost resolves first: 127.0.0.1 or ::1
+// hide-start
+const server = createServer((_req, res) => res.end('ok'));
+const loopback = (await lookup('localhost')).address;
 await new Promise<void>((done) => server.listen(0, loopback, done));
 const port = (server.address() as { port: number }).port;
-const undici = UndiciProvider.create().client({ timeoutMs: 2000 }).attach();
+// hide-end
+const http = UndiciProvider.create().client({ timeoutMs: 2000 }).attach();
 
-const guarded = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: true });
-const error = (await guarded.get('/hook').catch((e: unknown) => e)) as HttpClientAddressRefusedError;
-out('the guarded request', { error: error.name, host: error.params['host'], isAddressPublic: addressGuard.isPublic(String(error.params['address'])) });
-out('requests the server got', hits);
-const trusted = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: { allowHosts: ['LOCALHOST'] } });
-out('with localhost in allowHosts', { status: (await trusted.get('/hook')).status, requestsTheServerGot: hits });
+const hooks = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: true });
+try {
+  await hooks.post('/hook', { type: 'rentals.rental-ended' });
+} catch (e) {
+  if (!(e instanceof HttpClientAddressRefusedError)) throw e;
+  out('refused host', e.params['host']);
+}
 
-const viaLookup = await new Promise<unknown>((done) => {
-  addressGuard.lookupOf({})('localhost', {}, (e) => done(e === null ? 'resolved' : (e as Error).name));
-});
-out('the lookup alone', viaLookup);
-out('one lookup per set of allowHosts', addressGuard.lookupOf({ allowHosts: ['a', 'B'] }) === addressGuard.lookupOf({ allowHosts: ['b', 'A'] }));
-await undici.close();
-server.close();`,
+const trusted = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: { allowHosts: ['localhost'] } });
+const reply = await trusted.post('/hook', { type: 'rentals.rental-ended' });
+out('status', reply.status);
+
+await http.close(); // hide
+server.close(); // hide`,
       },
     ],
     nest: 'A check of the URL’s host before the call, then a second lookup by the HTTP library when it connects: the window that DNS rebinding uses.',
@@ -147,33 +140,40 @@ server.close();`,
     level: 'expert',
     label: 'Hosts you trust',
     summary:
-      'Some receivers are inside on purpose: a service of the same company behind the cluster’s DNS, a mock receiver in a staging environment. `addressGuard: { allowHosts: [...] }` lets exactly those host names through without a check, compared without case; every other host is still guarded. An IP is allowed by writing it (`10.0.4.17`): it is that one address, not its network. An IPv6 address may be written with or without the brackets a URL puts around it, so `::1` and `[::1]` are the same entry (2.0.31; before, only `[::1]` matched). Keep the list in the config of the environment, short, and of names you own: a name of the list resolving to anything is trusted. The webhooks sender takes it from `allowHosts` of its settings.',
+      'Some receivers are inside on purpose: a service of the same company behind the cluster’s DNS, a mock receiver in a staging environment. `addressGuard: { allowHosts: [...] }` lets exactly those host names through without a check, compared without case; every other host is still guarded. An IP is allowed by writing it (`10.0.4.17`): it is that one address, not its network. An IPv6 address may be written with or without the brackets a URL puts around it, so `::1` and `[::1]` are the same entry (2.0.31; before, only `[::1]` matched); another address of the same network, or another private IPv6 address, is still refused. Keep the list in the config of the environment, short, and of names you own: a name of the list resolving to anything is trusted. The webhooks sender takes it from `allowHosts` of its settings.',
     examples: [
       {
         id: 'address-guard-allow-hosts',
-        title: 'Velo’s staging receiver',
-        intro: 'The memory provider again; only the IP check runs, as nothing connects.',
+        title: 'Velo’s staging receivers',
+        intro:
+          'The list comes from the config of the staging environment. The memory provider (hidden) stands for the receivers; only the IP check runs, as nothing connects.',
         kind: 'run',
         logs: false,
         code: `import { HttpClient } from '@leyyo/http';
 import { MemoryHttpClientProvider } from '@leyyo/http/testing';
 
+// hide-start
 MemoryHttpClientProvider.create()
   .client({ timeoutMs: 1000 })
   .handle(() => ({ status: 204, headers: {}, body: new Uint8Array() }))
   .attach();
-const call = async (url: string, allowHosts: string[]): Promise<unknown> => {
-  try {
-    return (await new HttpClient({ baseUrl: url, addressGuard: { allowHosts } }).post('', { type: 'rentals.rental-ended' })).status;
-  } catch (e) {
-    return (e as Error).name;
-  }
-};
-out('an allowed IP', await call('http://10.0.4.17:8080/hooks', ['10.0.4.17']));
-out('another IP of the same network', await call('http://10.0.4.18:8080/hooks', ['10.0.4.17']));
-out('IPv6 written without brackets', await call('http://[::1]:8080/hooks', ['::1']));
-out('IPv6 written as the URL holds it', await call('http://[::1]:8080/hooks', ['[::1]']));
-out('another private IPv6 address', await call('http://[fd12::1]:8080/hooks', ['::1']));`,
+// hide-end
+const allowHosts = ['10.0.4.17', '::1'];
+
+async function notify(url: string): Promise<number> {
+  const client = new HttpClient({ baseUrl: url, addressGuard: { allowHosts } });
+  const reply = await client.post('', { type: 'rentals.rental-ended' });
+  return reply.status;
+}
+
+out('staging receiver', await notify('http://10.0.4.17:8080/hooks'));
+out('receiver on the pod', await notify('http://[::1]:8080/hooks'));
+
+try {
+  await notify('http://10.0.4.18:8080/hooks');
+} catch (e) {
+  out('the next address', (e as Error).message);
+}`,
       },
     ],
     nest: 'An exception list next to the hand-written check, often matched with `includes` on the whole URL.',
@@ -188,37 +188,23 @@ out('another private IPv6 address', await call('http://[fd12::1]:8080/hooks', ['
     examples: [
       {
         id: 'address-guard-providers',
-        title: 'Each provider, and what it does with a guarded request',
+        title: 'A guarded client on fetch',
         intro:
-          'Attached one at a time; the guarded request goes to a public IP, so only the provider’s support decides.',
+          'A service attached the fetch provider and then turned the guard on; the request stops before anything is sent.',
         kind: 'run',
         logs: false,
-        code: `import { connect } from 'node:net';
-import { provider } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { HttpClient } from '@leyyo/http';
-import { AxiosProvider } from '@leyyo/http-axios';
+        code: `import { HttpClient } from '@leyyo/http';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { GotProvider } from '@leyyo/http-got';
-import { KyProvider } from '@leyyo/http-ky';
-import { SuperagentProvider } from '@leyyo/http-superagent';
-import { UndiciProvider } from '@leyyo/http-undici';
 
-const supports: Record<string, boolean> = {};
-for (const setup of [UndiciProvider.create(), AxiosProvider.create(), GotProvider.create(), SuperagentProvider.create(), FetchProvider.create(), KyProvider.create()]) {
-  const attached = setup.client({ timeoutMs: 1000 }).attach();
-  supports[attached.tech] = attached.supportsAddressGuard;
-  await attached.close();
-  provider.$testClear('http-client');
-}
-out('supportsAddressGuard', supports);
+const http = FetchProvider.create().client({ timeoutMs: 1000 }).attach();
+out('supportsAddressGuard', http.supportsAddressGuard);
 
-const guarded = () => new HttpClient({ baseUrl: 'https://8.8.8.8/hooks', addressGuard: true }).get('/a');
-FetchProvider.create().client({ timeoutMs: 1000 }).attach();
-out('a guarded request through fetch', await testTool.rejectionCodeOf(guarded()));
-provider.$testClear('http-client');
-UndiciProvider.create().undici({ connect: (options, done) => done(null, connect(Number(options.port))) }).client({ timeoutMs: 1000 }).attach();
-out('undici with a connector function', await testTool.rejectionCodeOf(guarded()));`,
+const hooks = new HttpClient({ baseUrl: 'https://8.8.8.8/hooks', addressGuard: true });
+try {
+  await hooks.get('/rides');
+} catch (e) {
+  out('error', (e as Error).message);
+}`,
       },
     ],
     nest: 'Whatever the chosen HTTP library allows; with `fetch` there is no hook for the address at all.',

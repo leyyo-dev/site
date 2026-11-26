@@ -65,7 +65,33 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'));
       {
         id: 'literals-use',
         title: 'Kinds as people write them',
-        intro: '`e-bike` is an extra spelling of `electric`.',
+        intro: 'Any case is the value; `e-bike` is an extra spelling of `electric`.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineLiteral, defineNamespace, Field, parseInput } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
+// leyyo-define:literal
+const ITEMS = ['city', 'cargo', 'electric'] as const;
+type BikeKind = (typeof ITEMS)[number];
+const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
+defineLiteral(BikeKindItems, FQN.of('BikeKind'), { alt: { 'e-bike': 'electric' } });
+
+class BikeDto {
+  @Field('velo.shop.BikeKind') kind!: BikeKind;
+}
+
+const cargo = parseInput<BikeDto>({ kind: 'CARGO' }, BikeDto);
+out('kind', cargo.kind);
+
+const ebike = parseInput<BikeDto>({ kind: 'e-bike' }, BikeDto);
+out('kind', ebike.kind);`,
+      },
+      {
+        id: 'literals-use-refused',
+        title: 'A kind the shop does not rent',
+        intro: 'The message names the values the field takes.',
         kind: 'run',
         logs: false,
         code: `import { defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
@@ -82,21 +108,12 @@ class BikeDto {
   @Field('velo.shop.BikeKind') kind!: BikeKind;
 }
 
-const read: Record<string, unknown> = {};
-for (const sent of ['cargo', 'CARGO', 'e-bike', 'tandem']) {
-  try {
-    read[sent] = parseInput<BikeDto>({ kind: sent }, BikeDto).kind;
-  } catch (e) {
-    read[sent] = (e as ValidationError).items.map((i) => i.message);
-  }
-}
-out('sent → read', read);
-
-const fromAFile = 'tandem';
-out('a value from a file', {
-  isBikeKind: (BikeKindItems as readonly string[]).includes(fromAFile),
-  every: BikeKindItems,
-});`,
+try {
+  parseInput<BikeDto>({ kind: 'tandem' }, BikeDto);
+} catch (e) {
+  const error = e as ValidationError;
+  out('refused', error.items.map((item) => item.message));
+}`,
       },
     ],
     nest: 'class-validator `@IsEnum(BikeKind)` or `@IsIn([...])`: the case must match, and another spelling is a transform of your own.',
@@ -111,7 +128,8 @@ out('a value from a file', {
       {
         id: 'literals-checks',
         title: 'A city the shop does not serve',
-        intro: 'Twelve cities; the error names ten and ends with `…`.',
+        intro:
+          'Twelve cities; the error of the call is a `ValidationError` (422), its item names ten and ends with `…`.',
         kind: 'run',
         logs: false,
         code: `import { ChoiceMismatchError, defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
@@ -132,19 +150,33 @@ try {
   parseInput({ city: 'oslo' }, BranchDto);
 } catch (e) {
   const [item] = (e as ValidationError).items;
-  out('the error of the call', {
-    error: (e as ValidationError).name,
-    status: (e as ValidationError).params['$status'],
-    item: item?.name,
-    isChoiceMismatch: item instanceof ChoiceMismatchError,
-    params: item?.params,
-  });
-}
+  if (item instanceof ChoiceMismatchError) {
+    out('params', item.params);
+  }
+}`,
+      },
+      {
+        id: 'literals-checks-narrow',
+        title: 'A city read from a header',
+        intro: 'A value from outside a DTO is narrowed, never cast.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineLiteral, defineNamespace } from '@leyyo/core';
 
-// A value from outside a DTO: narrowed, never cast.
+const FQN = defineNamespace('velo.shop');
+
+// leyyo-define:literal
+const ITEMS = ['izmir', 'istanbul', 'ankara', 'berlin', 'hamburg', 'munich', 'paris', 'lyon', 'madrid', 'lisbon', 'porto', 'rome'] as const;
+type ShopCity = (typeof ITEMS)[number];
+const ShopCityItems: readonly [ShopCity, ...ShopCity[]] = ITEMS;
+defineLiteral(ShopCityItems, FQN.of('ShopCity'));
+
 const isShopCity = (value: string): value is ShopCity => (ShopCityItems as readonly string[]).includes(value);
-const fromAHeader = 'Porto'.toLowerCase();
-out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeader) });`,
+
+const city = 'Porto'.toLowerCase(); // from the header
+if (isShopCity(city)) {
+  out('city', city);
+}`,
       },
     ],
     nest: '`@IsIn(cities)` answers 400 with the sentence `city must be one of the following values: ...`, every value listed, in a message the client has to parse.',
@@ -160,7 +192,7 @@ out('a header narrowed', { value: fromAHeader, isShopCity: isShopCity(fromAHeade
         id: 'literals-texts',
         title: 'A value added without its text',
         intro:
-          'What the generated test checks, run against a language file that missed `electric`.',
+          'What the generated test checks, run against an English file that missed `electric`.',
         kind: 'run',
         logs: false,
         code: `import { defineLiteral, defineNamespace, getFqn } from '@leyyo/core';
@@ -178,9 +210,10 @@ const en: Record<string, Record<string, string>> = { 'velo.shop.BikeKind': { cit
 const tr: Record<string, Record<string, string>> = { 'velo.shop.BikeKind': { city: 'Şehir', cargo: 'Kargo', electric: 'Elektrikli' } };
 
 const fqn = getFqn(BikeKindItems) ?? '';
-const missing = (file: typeof en) => BikeKindItems.filter((v) => file[fqn]?.[v] === undefined);
-out('the check', { fqn, missingInEn: missing(en), missingInTr: missing(tr) });
-out('what a screen shows for cargo', { en: en[fqn]?.['cargo'], tr: tr[fqn]?.['cargo'] });`,
+out('fqn', fqn);
+const missingIn = (file: typeof en) => BikeKindItems.filter((kind) => file[fqn]?.[kind] === undefined);
+out('missing in en', missingIn(en));
+out('missing in tr', missingIn(tr));`,
       },
     ],
     nest: 'The texts of an enum are a map of your own, in code or in a translation file, with nothing that keeps them next to the values.',
@@ -194,34 +227,57 @@ out('what a screen shows for cargo', { en: en[fqn]?.['cargo'], tr: tr[fqn]?.['ca
     examples: [
       {
         id: 'literals-platform',
-        title: 'The language of a rider, and what the platform lists',
-        intro: 'A field names a literal of the core by its FQN, like one of your own.',
+        title: 'What the platform lists',
+        intro: 'Each list has its FQN, so a front end finds its texts.',
         kind: 'run',
         logs: false,
-        code: `import { ConfigKeyCaseItems, EnvironmentItems, ExtraModeItems, Field, getFqn, LanguageCodeItems, languageTags, parseInput, ValidationError } from '@leyyo/core';
+        code: `import { ConfigKeyCaseItems, EnvironmentItems, ExtraModeItems, getFqn, LanguageCodeItems } from '@leyyo/core';
 import { ChangeOutcomeItems } from '@leyyo/app-config';
 
-out('the lists', {
-  [getFqn(EnvironmentItems) ?? '']: EnvironmentItems,
-  [getFqn(ExtraModeItems) ?? '']: ExtraModeItems,
-  [getFqn(ConfigKeyCaseItems) ?? '']: ConfigKeyCaseItems,
-  [getFqn(ChangeOutcomeItems) ?? '']: ChangeOutcomeItems,
-  [getFqn(LanguageCodeItems) ?? '']: \`\${LanguageCodeItems.length} codes, \${LanguageCodeItems.slice(0, 4).join(', ')}, ...\`,
-});
+out('environments', EnvironmentItems);
+out('fqn', getFqn(EnvironmentItems));
+out('extra modes', ExtraModeItems);
+out('key cases', ConfigKeyCaseItems);
+out('change outcomes', getFqn(ChangeOutcomeItems));
+out('language codes', LanguageCodeItems.length);`,
+      },
+      {
+        id: 'literals-platform-language',
+        title: 'The language of a rider',
+        intro:
+          'A field names a literal of the core by its FQN, like one of your own; `iw` is withdrawn, so it is refused with a `ChoiceMismatchError`.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
 
 class RiderDto {
   @Field('leyyo.core.LanguageCode') language!: string;
 }
-for (const language of ['TR', 'iw']) {
-  try {
-    out(\`language \${language}\`, parseInput<RiderDto>({ language }, RiderDto).language);
-  } catch (e) {
-    out(\`language \${language}\`, (e as ValidationError).items.map((i) => i.name));
-  }
-}
 
-out('canonical', Object.fromEntries(['TR-tr', 'en-latn-us', 'tr_TR'].map((t) => [t, languageTags.canonical(t) ?? 'undefined'])));
-out('rangesOf', languageTags.rangesOf('de;q=0, en-GB;q=0.8, tr-TR, *;q=0.5, fr;q=2, en;q=0.8'));`,
+const rider = parseInput<RiderDto>({ language: 'TR' }, RiderDto);
+out('language', rider.language);
+
+try {
+  parseInput<RiderDto>({ language: 'iw' }, RiderDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.name));
+}`,
+      },
+      {
+        id: 'literals-platform-tags',
+        title: 'Language tags from a header',
+        intro:
+          '`tr_TR` is not well formed; the `Accept-Language` value loses `*`, `q=0` and the weight `2`, which is no weight.',
+        kind: 'run',
+        logs: false,
+        code: `import { languageTags } from '@leyyo/core';
+
+out('TR-tr', languageTags.canonical('TR-tr'));
+out('en-latn-us', languageTags.canonical('en-latn-us'));
+out('tr_TR', languageTags.canonical('tr_TR'));
+
+const accepted = languageTags.rangesOf('de;q=0, en-GB;q=0.8, tr-TR, *;q=0.5, fr;q=2, en;q=0.8');
+out('accepted', accepted);`,
       },
     ],
     nest: 'No such lists: an environment is a string read from `process.env`, a language code a string checked by `@IsISO6391` of class-validator, and `Accept-Language` is read by a library of your choice.',
@@ -236,7 +292,36 @@ out('rangesOf', languageTags.rangesOf('de;q=0, en-GB;q=0.8, tr-TR, *;q=0.5, fr;q
       {
         id: 'literals-enum',
         title: 'The statuses of a payment provider',
-        intro: 'The enum is the provider’s; only its FQN and one extra spelling are yours.',
+        intro:
+          'The enum is the provider’s; only its FQN and one extra spelling are yours. `paid`, `Paid` and the key `Paid` are the same value.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineEnum, defineNamespace, Field, parseInput } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
+// From the provider's SDK: not yours to change.
+enum PaymentStatus {
+  Pending = 'pending',
+  Paid = 'paid',
+  Refunded = 'refunded',
+}
+defineEnum(PaymentStatus, FQN.of('PaymentStatus'), { alt: { settled: PaymentStatus.Paid } });
+
+class PaymentDto {
+  @Field('velo.shop.PaymentStatus') status!: PaymentStatus;
+}
+
+const loud = parseInput<PaymentDto>({ status: 'PAID' }, PaymentDto);
+out('status', loud.status);
+
+const settled = parseInput<PaymentDto>({ status: 'settled' }, PaymentDto);
+out('status', settled.status);`,
+      },
+      {
+        id: 'literals-enum-refused',
+        title: 'A status the enum does not have',
+        intro: 'Refused like a value outside a literal.',
         kind: 'run',
         logs: false,
         code: `import { defineEnum, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
@@ -255,15 +340,11 @@ class PaymentDto {
   @Field('velo.shop.PaymentStatus') status!: PaymentStatus;
 }
 
-const read: Record<string, unknown> = {};
-for (const sent of ['paid', 'Paid', 'PAID', 'settled', 'charged']) {
-  try {
-    read[sent] = parseInput<PaymentDto>({ status: sent }, PaymentDto).status;
-  } catch (e) {
-    read[sent] = (e as ValidationError).items.map((i) => i.name);
-  }
-}
-out('sent → read', read);`,
+try {
+  parseInput<PaymentDto>({ status: 'charged' }, PaymentDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.name));
+}`,
       },
     ],
     nest: '`@IsEnum(PaymentStatus)` takes the values only, in their exact case; a key or another spelling is a transform of your own.',

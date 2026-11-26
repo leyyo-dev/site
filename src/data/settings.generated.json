@@ -2,74 +2,104 @@
   "outputs": {
     "settings-define": [
       {
-        "label": "the defaults in code",
-        "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 5,\n  \"remindBeforeMinutes\": [\n    60,\n    15\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 30\n  }\n}"
-      },
-      {
-        "label": "with the application’s file",
-        "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 7,\n  \"remindBeforeMinutes\": [\n    30\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 25\n  },\n  \"isFrozen\": true\n}"
+        "label": "returns",
+        "code": "{\n  \"graceMinutes\": 15,\n  \"lateFeeEur\": 7,\n  \"remindBeforeMinutes\": [\n    30\n  ],\n  \"fees\": {\n    \"hour\": 5,\n    \"day\": 25\n  }\n}"
       }
     ],
     "settings-in-a-service": [
       {
-        "label": "at the start",
-        "code": "{\n  \"readWhereUsed\": 3,\n  \"keptAtStart\": 3\n}"
+        "label": "read where used",
+        "code": "5"
       },
       {
-        "label": "after the change",
-        "code": "{\n  \"readWhereUsed\": 5,\n  \"keptAtStart\": 3\n}"
+        "label": "the copy",
+        "code": "3"
       }
     ],
     "settings-changes": [
       {
-        "label": "the outcomes",
-        "code": "{\n  \"grace 30, fee 9, currency TRY\": {\n    \"outcome\": \"applied\"\n  },\n  \"the same again\": {\n    \"outcome\": \"unchanged\"\n  },\n  \"grace -5\": {\n    \"outcome\": \"refused\",\n    \"error\": \"ConfigChangeRefusedError\"\n  },\n  \"fee 80\": {\n    \"outcome\": \"rolled-back\",\n    \"error\": \"ConfigChangeRolledBackError\"\n  }\n}"
+        "label": "graceMinutes changed",
+        "code": "{\n  \"previous\": 15,\n  \"next\": 30\n}"
       },
       {
-        "label": "the listener heard",
-        "code": "[\n  \"graceMinutes 15 → 30\"\n]"
+        "label": "outcome",
+        "code": "\"applied\""
       },
       {
-        "label": "now",
+        "label": "deposit",
         "code": "{\n  \"graceMinutes\": 30,\n  \"lateFeeEur\": 9,\n  \"currency\": \"EUR\"\n}"
+      }
+    ],
+    "settings-changes-refused": [
+      {
+        "label": "outcome",
+        "code": "\"refused\""
+      },
+      {
+        "label": "error",
+        "code": "\"ConfigChangeRefusedError\""
+      }
+    ],
+    "settings-changes-rolled-back": [
+      {
+        "label": "outcome",
+        "code": "\"rolled-back\""
+      },
+      {
+        "label": "error",
+        "code": "\"ConfigChangeRolledBackError\""
       }
     ],
     "settings-audit": [
       {
-        "label": "what can change",
-        "code": "[\n  {\n    \"field\": \"graceMinutes\",\n    \"isSealed\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"lateFeeEur\",\n    \"isSealed\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"currency\",\n    \"isSealed\": true,\n    \"isOpen\": false\n  }\n]"
+        "label": "fields",
+        "code": "[\n  {\n    \"field\": \"graceMinutes\",\n    \"key\": \"graceMinutes\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"lateFeeEur\",\n    \"key\": \"lateFeeEur\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"currency\",\n    \"key\": \"currency\",\n    \"isSealed\": true,\n    \"isSecret\": false,\n    \"isOpen\": false\n  }\n]"
+      }
+    ],
+    "settings-audit-record": [
+      {
+        "label": "sections",
+        "code": "[\n  \"velo.shop.CartSettings\",\n  \"velo.shop.DepositSettings\",\n  \"velo.shop.DepositSettings\"\n]"
       },
       {
-        "label": "the record",
-        "code": "[\n  {\n    \"actor\": \"ops\",\n    \"reason\": \"spring season\",\n    \"section\": \"velo.shop.CartSettings\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"maxBikes\": {\n        \"previous\": 3,\n        \"next\": 5\n      }\n    }\n  },\n  {\n    \"actor\": \"ops\",\n    \"section\": \"velo.shop.DepositSettings\",\n    \"outcome\": \"applied\",\n    \"changes\": {\n      \"graceMinutes\": {\n        \"previous\": 15,\n        \"next\": 30\n      },\n      \"lateFeeEur\": {\n        \"previous\": 5,\n        \"next\": 9\n      }\n    }\n  },\n  {\n    \"actor\": \"ops\",\n    \"section\": \"velo.shop.DepositSettings\",\n    \"outcome\": \"rolled-back\",\n    \"changes\": {\n      \"lateFeeEur\": {\n        \"previous\": 9,\n        \"next\": 80\n      }\n    }\n  }\n]"
+        "label": "outcome",
+        "code": "\"rolled-back\""
+      },
+      {
+        "label": "changes",
+        "code": "{\n  \"lateFeeEur\": {\n    \"previous\": 9,\n    \"next\": 80\n  }\n}"
       }
     ],
     "settings-remote": [
       {
         "label": "before",
-        "code": "{\n  \"openingHour\": 9,\n  \"closingHour\": 19\n}"
-      },
-      {
-        "label": "asked",
-        "code": "[\n  \"GET /settings?service=rentals\"\n]"
+        "code": "19"
       },
       {
         "label": "after",
-        "code": "{\n  \"openingHour\": 9,\n  \"closingHour\": 21\n}"
+        "code": "21"
       }
     ],
     "settings-mistakes": [
       {
         "label": "refused",
         "code": "[\n  \"velo.shop.ReturnSettings.lateFeeEur: Expected leyyo.core.Integer at $.lateFeeEur, got string\",\n  \"velo.shop.ReturnSettings.graceMinutes: Must be at least 0\"\n]"
-      },
+      }
+    ],
+    "settings-mistakes-typo": [
       {
-        "label": "a typo",
+        "label": "warnings",
         "code": "[\n  \"settings velo.shop.ReturnSetings matches no @Settings class\"\n]"
+      }
+    ],
+    "settings-mistakes-default": [
+      {
+        "label": "code",
+        "code": "\"leyyo.core.settings.no-default\""
       },
       {
-        "label": "no default",
-        "code": "{\n  \"code\": \"leyyo.core.settings.no-default\",\n  \"fix\": \"Give the field its default: openingHour = <default>; in velo.shop.PickUpSettings.\"\n}"
+        "label": "fix",
+        "code": "\"Give the field its default: openingHour = <default>; in velo.shop.PickUpSettings.\""
       }
     ]
   }

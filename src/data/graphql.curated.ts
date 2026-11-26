@@ -97,15 +97,20 @@ class BikeResolver {
 }
 
 const runtime = graphqlEngine.create({ resolvers: [BikeResolver] });
-out('the bikes', (await runtime.execute({ query: '{ bikes { id model dayRate } }' })).data);
-out('one bike', (await runtime.execute({ query: '{ bike(id: "b-42") { model } }' })).data);
+const bikes = await runtime.execute({ query: '{ bikes { id model dayRate } }' });
+out('bikes', bikes.data);
+
+const trail = await runtime.execute({ query: '{ bike(id: "b-42") { model } }' });
+out('trail', trail.data);
+
 const renamed = await runtime.execute({
   query: 'mutation Rename($id: String!, $model: String!) { renameBike(id: $id, model: $model) { id model } }',
   variables: { id: 'b-17', model: 'Velo City Plus' },
 });
-out('a mutation with variables', renamed.data);
-const wrong = await runtime.execute({ query: '{ bike { model } }' });
-out('an argument missing', wrong.errors?.map((e) => e.message));`,
+out('renamed', renamed.data);
+
+const missing = await runtime.execute({ query: '{ bike { model } }' });
+out('errors', missing.errors?.map((e) => e.message));`,
       },
     ],
     nest: '`@Resolver(() => Bike)` with `@Query`, `@Mutation` and `@ResolveField` of `@nestjs/graphql`, `GraphQLModule.forRoot` with a driver (Apollo or Mercurius), `@Args` per argument, and the class-validator `ValidationPipe` for the input.',
@@ -183,7 +188,7 @@ class RentalResolver {
 }
 
 const sdl = printSchema(schemaBuilder.build([RentalResolver]));
-out('the SDL, without the built-in @defer and @stream', sdl.slice(sdl.indexOf('type Query')).split('\\n').filter((l) => l !== ''));`,
+out('sdl', sdl.slice(sdl.indexOf('type Query')).split('\\n').filter((l) => l !== ''));`,
       },
     ],
     nest: 'Code first with `@ObjectType`, `@InputType` and `@Field(() => Int)` on every field, besides the DTO’s own class-validator decorators; `Int` is chosen by hand, and a 64-bit integer needs a custom scalar of your own.',
@@ -242,34 +247,25 @@ class StationResolver {
 
 const memory = MemoryHttpProvider.create().http({ contextPath: 'rentals-api' }).attach();
 graphqlHttp.mount(graphqlEngine.create({ resolvers: [StationResolver] }));
-const shown = (reply: HttpReply): unknown => ({
-  status: reply.status,
-  contentType: reply.contentType,
-  body: JSON.parse(String(reply.body)),
-});
-
-out('POST', shown(await memory.inject({
+const posted = await memory.inject({
   method: 'POST',
   path: '/rentals-api/graphql',
   headers: { 'correlation-id': 'c-7f3a91' },
   body: { query: '{ stations { name freeDocks } }' },
-})));
-out('GET, a query', shown(await memory.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: '{ stations { name } }' } })));
+});
+out('Content-Type', posted.contentType);
+out('answer', JSON.parse(String(posted.body)));
+
+const asked = await memory.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: '{ stations { name } }' } });
+out('answer', JSON.parse(String(asked.body)));
+
 const overGet = await memory.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: 'mutation { closeStation(name: "Moda Park") }' } });
-out('GET, a mutation', { ...(shown(overGet) as object), allow: overGet.headers['Allow'] });
-out('a form body', shown(await memory.inject({
-  method: 'POST',
-  path: '/rentals-api/graphql',
-  headers: { 'content-type': 'application/x-www-form-urlencoded' },
-  body: { query: 'mutation { closeStation(name: "Moda Park") }' },
-})));
-out('no query', shown(await memory.inject({ method: 'POST', path: '/rentals-api/graphql', body: {} })));
-out('an older client', shown(await memory.inject({
-  method: 'POST',
-  path: '/rentals-api/graphql',
-  headers: { accept: 'application/json' },
-  body: { query: '{ nothing }' },
-})));`,
+out('status', overGet.status);
+out('Allow', overGet.headers['Allow']);
+out('errors', (JSON.parse(String(overGet.body)) as { errors: unknown[] }).errors);
+
+const older = await memory.inject({ method: 'POST', path: '/rentals-api/graphql', headers: { accept: 'application/json' }, body: { query: '{ nothing }' } });
+out('Content-Type', older.contentType);`,
       },
     ],
     nest: '`GraphQLModule.forRoot({ driver: ApolloDriver })` serves Apollo Server’s own endpoint; CSRF prevention, `GET` for queries and the media types are Apollo’s options, and a non-Apollo driver behaves otherwise.',
@@ -318,19 +314,10 @@ class RentalResolver {
   }
 }
 
-const shown = (errors: readonly { message: string; path?: readonly unknown[]; extensions: Record<string, unknown> }[] | undefined): unknown =>
-  errors?.map((e) => ({
-    message: e.message,
-    path: e.path,
-    name: e.extensions['name'],
-    status: e.extensions['status'],
-    params: e.extensions['params'],
-  }));
-
 const query = '{ rider rental fleetSize }';
 const english = await graphqlEngine.create({ resolvers: [RentalResolver] }).execute({ query });
 out('data', english.data);
-out('errors', shown(english.errors));
+out('errors', english.errors?.map((e) => ({ message: e.message, path: e.path, name: e.extensions['name'], params: e.extensions['params'] })));
 
 errorTexts.use(new MapErrorTextSource({ tr: { NotFoundError: '{{entity}} {{id}} bulunamadı' } }));
 const turkishDef = defineEnricher({ fqn: FQN.of('Turkish'), contexts: ['graphql'] });
@@ -341,7 +328,9 @@ const turkish = await graphqlEngine
   .create({ resolvers: [RentalResolver], pipeline: new PipelineSettings().use(turkishDef) })
   .execute({ query: '{ rental }' });
 out('in Turkish', turkish.errors?.map((e) => e.message));
-out('a syntax error', (await graphqlEngine.create({ resolvers: [RentalResolver] }).execute({ query: '{ rider' })).errors?.map((e) => e.message));`,
+
+const broken = await graphqlEngine.create({ resolvers: [RentalResolver] }).execute({ query: '{ rider' });
+out('a syntax error', broken.errors?.map((e) => e.message));`,
       },
     ],
     nest: 'Apollo’s `formatError` and an exception filter turn exceptions into GraphQL errors by hand; `extensions.code` is a code string (`NOT_FOUND`) that clients compare, and an internal message leaks unless the filter hides it.',
@@ -352,7 +341,7 @@ out('a syntax error', (await graphqlEngine.create({ resolvers: [RentalResolver] 
     principles: ['convention-over-configuration'],
     label: 'Batch fields instead of DataLoader',
     summary:
-      "N+1 is solved by the engine, not in the resolvers: `@GraphqlField({ isBatch: true })` is called once for all the parents an operation asks the field of, instead of once per parent. The method reads them with `graphqlEngine.parentsOf(ctx)` and returns one result per parent, in their order; its `@Output` is that list (`@Output('velo.people.RiderDto[]')`), the field’s type its item. Another `@Output` is the `DeveloperError` `leyyo.graphql.batch-output` when the class is read. The calls of one pass wait until the pass is over (a resolved promise, then `process.nextTick`, as DataLoader does) and run as one call: the method’s middleware runs once per batch. Calls with other arguments are batched apart. A batch that fails fails each of its fields with the same error; a list of another length is `leyyo.graphql.batch-length` (logged), and each field gets `InternalError`.",
+      "N+1 is solved by the engine, not in the resolvers: `@GraphqlField({ isBatch: true })` is called once for all the parents an operation asks the field of, instead of once per parent. The method reads them with `graphqlEngine.parentsOf(ctx)` and returns one result per parent, in their order; its `@Output` is that list (`@Output('velo.people.RiderDto[]')`), the field’s type its item. Another `@Output` is the `DeveloperError` `leyyo.graphql.batch-output` when the class is read. The calls of one pass wait until the pass is over (a resolved promise, then `process.nextTick`, as DataLoader does) and run as one call: the method’s middleware runs once per batch (below, `rider` runs once for ten rentals, with the three distinct ids, while the plain `bike` field runs ten times). Calls with other arguments are batched apart. A batch that fails fails each of its fields with the same error; a list of another length is `leyyo.graphql.batch-length` (logged), and each field gets `InternalError`.",
     examples: [
       {
         id: 'graphql-batch',
@@ -383,7 +372,6 @@ class RentalDto {
 }
 
 const riders = new Map([['p-1', 'Ada'], ['p-2', 'Alan'], ['p-3', 'Grace']]);
-const calls = { rider: 0, bike: 0, ridersAsked: [] as string[][] };
 
 @GraphqlResolver(RentalDto)
 class RentalResolver {
@@ -397,10 +385,9 @@ class RentalResolver {
   @Output('velo.people.RiderDto[]')
   @NoInput()
   rider(_input: undefined, ctx: HandlerContext): RiderDto[] {
-    calls.rider++;
     const rentals = graphqlEngine.parentsOf(ctx) as RentalDto[];
     const ids = [...new Set(rentals.map((r) => r.riderId))];
-    calls.ridersAsked.push(ids); // one query for the distinct ids
+    out('riders asked', ids); // one query for the distinct ids
     return rentals.map((r) => ({ id: r.riderId, name: riders.get(r.riderId) ?? '?' }));
   }
 
@@ -408,14 +395,12 @@ class RentalResolver {
   @Output('string')
   @NoInput()
   bike(_input: undefined, ctx: HandlerContext): string {
-    calls.bike++;
     return \`bike of \${(graphqlEngine.parentOf(ctx) as RentalDto).id}\`;
   }
 }
 
 const result = await graphqlEngine.create({ resolvers: [RentalResolver] }).execute({ query: '{ rentals { id bike rider { name } } }' });
-out('the first three', (result.data?.['rentals'] as unknown[]).slice(0, 3));
-out('calls', calls);`,
+out('the first three', (result.data?.['rentals'] as unknown[]).slice(0, 3));`,
       },
     ],
     nest: 'A DataLoader per request in a request-scoped provider, wired into the context by hand, and `@ResolveField` calls `loader.load(id)`; forgetting it is a silent N+1.',
@@ -445,16 +430,14 @@ config.load({ sources: [envSource({ env: {} })] });
 
 const TOKEN = token<string>(FQN.of('Token'));
 const RIDER = token<string>(FQN.of('Rider'));
-const seen: string[] = [];
-
 const identifyDef = defineEnricher({ fqn: FQN.of('Identify'), contexts: ['graphql'] });
 identifyDef.setCallback((ctx) => {
-  seen.push(\`identify \${graphqlCall.operationType} \${graphqlCall.operationName ?? '-'}\`);
+  out('identify', \`\${graphqlCall.operationType} \${graphqlCall.operationName ?? '-'}\`);
   ctx.set(RIDER, ctx.find(TOKEN) === 't-ada' ? 'ada' : 'nobody');
 });
 const guardDef = defineCheck({ fqn: FQN.of('Guard'), contexts: ['graphql'], tags: ['security'], failure: ForbiddenError });
 guardDef.setCallback(() => {
-  seen.push('guard');
+  out('guard', asl.find(RIDER));
   return asl.find(RIDER) !== 'nobody';
 });
 
@@ -463,14 +446,14 @@ class DashboardResolver {
   @GraphqlQuery()
   @Output('string')
   me(): string {
-    seen.push(\`resolve \${graphqlCall.field}\`);
+    out('resolve', graphqlCall.field);
     return asl.find(RIDER) ?? '?';
   }
 
   @GraphqlQuery()
   @Output('leyyo.core.Integer')
   openRentals(): number {
-    seen.push(\`resolve \${graphqlCall.field}\`);
+    out('resolve', graphqlCall.field);
     return 1;
   }
 
@@ -478,7 +461,7 @@ class DashboardResolver {
   @GraphqlQuery()
   @Output('string[]')
   stations(): string[] {
-    seen.push(\`resolve \${graphqlCall.field}\`);
+    out('resolve', graphqlCall.field);
     return ['Kadıköy Pier', 'Moda Park'];
   }
 }
@@ -490,11 +473,13 @@ const runtime = graphqlEngine.create({
 const withToken = (value: string) => (ctx: HandlerContext) => ctx.set(TOKEN, value);
 
 const dashboard = await runtime.execute({ query: 'query Dashboard { me openRentals stations }' }, withToken('t-ada'));
-out('the dashboard of ada', { data: dashboard.data, seen: seen.splice(0) });
+out('dashboard', dashboard.data);
+
 const stranger = await runtime.execute({ query: 'query Dashboard { me }' }, withToken('t-unknown'));
-out('a stranger', { data: stranger.data ?? null, error: stranger.errors?.[0]?.extensions['name'], seen: seen.splice(0) });
+out('error', stranger.errors?.[0]?.extensions['name']);
+
 const open = await runtime.execute({ query: '{ stations }' });
-out('only @Public resolvers', { data: open.data, seen: seen.splice(0) });`,
+out('stations', open.data);`,
       },
     ],
     nest: 'Guards and interceptors run per resolver call (`GqlExecutionContext`), so an app-wide guard runs again for every field resolver; `@Public` is a metadata key your guard reads by hand.',
@@ -549,22 +534,24 @@ class BikeResolver {
 const env = { GRAPHQL_MAX_DEPTH: '3', GRAPHQL_MAX_FIELDS: '6', GRAPHQL_MAX_TOKENS: '40', DEPLOY_ENV: 'production' };
 config.load({ sources: [envSource({ env })] });
 const runtime = graphqlEngine.create({ resolvers: [BikeResolver] });
-const tryIt = async (label: string, query: string): Promise<void> => {
-  const result = await runtime.execute({ query });
-  const error = result.errors?.[0];
-  out(label, error === undefined
-    ? result.data
-    : { data: result.data ?? null, message: error.message, name: error.extensions['name'] ?? null, params: error.extensions['params'] ?? null });
-};
+const three = await runtime.execute({ query: '{ bike { station { name } } }' });
+out('three levels', three.data);
 
-await tryIt('three levels', '{ bike { station { name } } }');
-await tryIt('four levels', '{ bike { station { city { name } } } }');
-await tryIt('seven fields', '{ bike { id a: id b: id c: id station { name } } }');
-await tryIt('introspection', '{ __schema { queryType { name } } }');
-await tryIt('a long text', \`{ bike { id } } \${'fragment F on Bike { id } '.repeat(5)}\`);
+const four = await runtime.execute({ query: '{ bike { station { city { name } } } }' });
+out('four levels', four.errors?.[0]?.message);
+
+const seven = await runtime.execute({ query: '{ bike { id a: id b: id c: id station { name } } }' });
+out('seven fields', seven.errors?.[0]?.message);
+
+const schema = await runtime.execute({ query: '{ __schema { queryType { name } } }' });
+out('introspection', schema.errors?.[0]?.message);
+
+const long = await runtime.execute({ query: \`{ bike { id } } \${'fragment F on Bike { id } '.repeat(5)}\` });
+out('a long text', long.errors?.[0]?.message);
 
 config.load({ sources: [envSource({ env: { ...env, GRAPHQL_INTROSPECTION: 'true' } })] });
-await tryIt('introspection turned on', '{ __schema { queryType { name } } }');`,
+const opened = await runtime.execute({ query: '{ __schema { queryType { name } } }' });
+out('introspection on', opened.data);`,
       },
     ],
     nest: 'No limits of its own: depth and complexity are community plugins (graphql-depth-limit, graphql-query-complexity) added as validation rules, and introspection is the driver’s `introspection` option.',
@@ -602,7 +589,6 @@ class RentalQueryDto {
   @Field('velo.rental.RentalStatus') status!: RentalStatus;
 }
 
-const received: string[] = [];
 
 @GraphqlResolver()
 class RentalResolver {
@@ -610,23 +596,21 @@ class RentalResolver {
   @Input(RentalQueryDto)
   @Output('velo.rental.RentalStatus[]')
   statuses(input: RentalQueryDto): RentalStatus[] {
-    received.push(input.status);
+    out('the resolver gets', input.status);
     return ['in-progress', 'returned'];
   }
 }
 
 const result = await graphqlEngine.create({ resolvers: [RentalResolver] }).execute({ query: '{ statuses(status: IN_PROGRESS) }' });
 out('the client gets', result.data);
-out('the resolver got', received);
 
 out('from', graphqlEnum.from('in-progress', '2fa', 'TR', 'SET NULL', 'always_on'));
 out('to', graphqlEnum.to(RentalStatusItems, 'IN_PROGRESS', 'RETURNED'));
-for (const call of [() => graphqlEnum.from('In Progress'), () => graphqlEnum.from('set-null', 'SET NULL'), () => graphqlEnum.to(RentalStatusItems, 'LOST')]) {
-  try {
-    call();
-  } catch (e) {
-    out('refused', e instanceof DeveloperError ? e.code : { name: (e as Error).name, message: (e as Error).message });
-  }
+
+try {
+  graphqlEnum.to(RentalStatusItems, 'LOST');
+} catch (e) {
+  out('error', (e as Error).message);
 }`,
       },
     ],
@@ -664,7 +648,6 @@ class MechanicDto {
   @CanView({ role: ['fleet-manager'] }) @Field('number | undefined') hourlyWageEur?: number;
 }
 
-const ran: string[] = [];
 
 @GraphqlResolver(MechanicDto)
 class MechanicResolver {
@@ -679,7 +662,7 @@ class MechanicResolver {
   @NoInput()
   hourlyWageEur(_input: undefined, ctx: HandlerContext): number {
     const mechanic = graphqlEngine.parentOf(ctx) as MechanicDto;
-    ran.push(mechanic.name);
+    out('resolved for', mechanic.name);
     return mechanic.name === 'Selin' ? 31 : 27;
   }
 }
@@ -687,8 +670,11 @@ class MechanicResolver {
 const runtime = graphqlEngine.create({ resolvers: [MechanicResolver] });
 const query = '{ mechanics { name hourlyWageEur } }';
 const asRoles = (roles: string[]) => (ctx: HandlerContext) => ctx.set(ROLES, roles);
-out('a mechanic asks', { data: (await runtime.execute({ query }, asRoles(['mechanic']))).data, resolverRan: ran.splice(0) });
-out('a fleet manager asks', { data: (await runtime.execute({ query }, asRoles(['fleet-manager']))).data, resolverRan: ran.splice(0) });
+const forMechanic = await runtime.execute({ query }, asRoles(['mechanic']));
+out('a mechanic', forMechanic.data);
+
+const forManager = await runtime.execute({ query }, asRoles(['fleet-manager']));
+out('a fleet manager', forManager.data);
 out('the type', printSchema(runtime.schema).split('\\n\\n').find((t) => t.startsWith('type Mechanic '))?.split('\\n'));`,
       },
     ],
@@ -727,7 +713,6 @@ class DockChangeDto {
   @Field('leyyo.core.Integer') freeDocks!: number;
 }
 
-const sourceLog: string[] = [];
 
 @GraphqlResolver()
 class DockResolver {
@@ -749,7 +734,7 @@ class DockResolver {
       // waits for a change that never comes, until the operation ends
       await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
     } finally {
-      sourceLog.push(\`source of \${input.stationId} ended, signal aborted: \${signal.aborted}\`);
+      out('source ended', \`\${input.stationId}, signal aborted: \${signal.aborted}\`);
     }
   }
 }
@@ -758,20 +743,20 @@ const runtime = graphqlEngine.create({ resolvers: [DockResolver] });
 const query = 'subscription { dockChanged(stationId: "s-moda") { freeDocks } }';
 
 const events = (await runtime.subscribe({ query })) as AsyncIterable<GraphqlPayload>;
-const seen: unknown[] = [];
+let count = 0;
 for await (const event of events) {
-  seen.push('data' in event ? event.data : event);
-  if (seen.length === 3) break; // the client completes
+  out('event', 'data' in event ? event.data : event);
+  if (++count === 3) break; // the client completes
 }
-out('three events, then the client completes', seen);
 
-const first = (await runtime.subscribe({ query: query.replace('s-moda', 's-pier') })) as AsyncIterable<GraphqlPayload>;
-for await (const event of first) {
-  out('the first event only', 'data' in event ? event.data : event);
+const once = (await runtime.subscribe({ query: query.replace('s-moda', 's-pier') })) as AsyncIterable<GraphqlPayload>;
+for await (const event of once) {
+  out('first event', 'data' in event ? event.data : event);
   break;
 }
-out('the sources', sourceLog);
-out('execute refuses it', (await runtime.execute({ query })).errors?.map((e) => e.message));`,
+
+const executed = await runtime.execute({ query });
+out('execute', executed.errors?.map((e) => e.message));`,
       },
     ],
     nest: '`@Subscription()` returning `pubSub.asyncIterableIterator(...)` of graphql-subscriptions; ending a source when the client leaves is the iterator’s own business, and nothing passes a signal to it.',
@@ -933,7 +918,7 @@ out('over HTTP', { contentType: reply.contentType, body: String(reply.body).spli
     principles: ['bounded-context'],
     label: 'A subgraph of Apollo Federation 2',
     summary:
-      'By default each service serves its own schema at `/{basic-name}/graphql` behind the gateway, which only routes, and a client that needs several services sends their requests through the gateway’s bulk (`POST /bulk`). Federation is opt-in: `@leyyo/graphql-federation` makes the service a subgraph of a supergraph that an existing router runs (Apollo Router, WunderGraph Cosmo, Hive Gateway); Leyyo builds no router. `graphqlFederation.enable()`, before the application starts, adds a schema extension to the engine, so every runtime made afterwards (also the one `GraphqlHttpHost` makes) answers `_service { sdl }` and, with entities, `_entities(representations:)`; it returns the function that turns it off, and a second call adds nothing. An entity is the type of a `@GraphqlResolver(Type)` with a `@GraphqlReference(keys?)` method: one `@key(fields:)` per key, `id` by default; each representation runs it with its key fields as the input, through the input pipeline, the resolver’s middleware and the output pipeline. A plain answer keeps the representation’s other fields (the `@external` ones a `@requires` asked for), so a field resolver reads them from its parent. A failing representation is `null` with its error; the others stay. A reference resolver is not a field of the schema: `_entities` answers the entity of its `@GraphqlResolver(Type)`, and its `@Output` only whitelists what it returns, so an output that is a key class of its own (`BikeKeyDto` below) has no type in the SDL, as intended; the router reads the answer as a `Bike`, its other fields coming from the representation or from the field resolvers. The router is a caller like any other: `_service` and `_entities` never skip the app’s security middleware, and the user’s token it forwards reaches the call context through the same middleware. The decorators are in the table below; a key naming a field the type lacks is `leyyo.graphql.federation.unknown-key-field`, a reference in a resolver without a type `reference-without-type`, a second reference of one type `reference-repeated`, an empty field set `empty-field-set`.',
+      'By default each service serves its own schema at `/{basic-name}/graphql` behind the gateway, which only routes, and a client that needs several services sends their requests through the gateway’s bulk (`POST /bulk`). Federation is opt-in: `@leyyo/graphql-federation` makes the service a subgraph of a supergraph that an existing router runs (Apollo Router, WunderGraph Cosmo, Hive Gateway); Leyyo builds no router. `graphqlFederation.enable()`, before the application starts, adds a schema extension to the engine, so every runtime made afterwards (also the one `GraphqlHttpHost` makes) answers `_service { sdl }` (the same SDL as `graphqlFederation.sdl(resolvers)`) and, with entities, `_entities(representations:)`; it returns the function that turns it off, and a second call adds nothing. An entity is the type of a `@GraphqlResolver(Type)` with a `@GraphqlReference(keys?)` method: one `@key(fields:)` per key, `id` by default; each representation runs it with its key fields as the input, through the input pipeline, the resolver’s middleware and the output pipeline. A plain answer keeps the representation’s other fields (the `@external` ones a `@requires` asked for), so a field resolver reads them from its parent. A failing representation is `null` with its error; the others stay. A reference resolver is not a field of the schema: `_entities` answers the entity of its `@GraphqlResolver(Type)`, and its `@Output` only whitelists what it returns, so an output that is a key class of its own (`BikeKeyDto` below) has no type in the SDL, as intended; the router reads the answer as a `Bike`, its other fields coming from the representation or from the field resolvers. The router is a caller like any other: `_service` and `_entities` never skip the app’s security middleware, and the user’s token it forwards reaches the call context through the same middleware. The decorators are in the table below; a key naming a field the type lacks is `leyyo.graphql.federation.unknown-key-field`, a reference in a resolver without a type `reference-without-type`, a second reference of one type `reference-repeated`, an empty field set `empty-field-set`.',
     examples: [
       {
         id: 'graphql-federation',
@@ -996,10 +981,10 @@ const entities = await runtime.execute({
   variables: { r: [{ __typename: 'Bike', id: 'b-17', weightGrams: 17_500 }, { __typename: 'Bike', id: 'b-42', weightGrams: 14_200 }] },
 });
 out('_entities', entities.data);
-const service = await runtime.execute({ query: '{ _service { sdl } }' });
-out('_service answers the same SDL', (service.data?.['_service'] as { sdl: string }).sdl === graphqlFederation.sdl([BikeResolver]));
 off();
-out('without federation', (await graphqlEngine.create({ resolvers: [BikeResolver] }).execute({ query: '{ _service { sdl } }' })).errors?.map((e) => e.message));`,
+
+const plain = await graphqlEngine.create({ resolvers: [BikeResolver] }).execute({ query: '{ _service { sdl } }' });
+out('without federation', plain.errors?.map((e) => e.message));`,
       },
       {
         id: 'graphql-composition',
@@ -1040,7 +1025,7 @@ test('a field two subgraphs resolve without @shareable is refused', () => {
     level: 'guru',
     label: 'Interfaces, unions, value types and given names',
     summary:
-      "`@GraphqlInterface()` on a DTO class makes its output type an interface (`PairDto` → `interface Pair`), and every output type whose class extends it implements it (`type BrandPair implements Pair`), so a client selects the shared fields with one fragment; it is not inherited, the subclass implements it. A field typed with the interface finds the type of a value by its class, else by its `__typename`; as an input the class is an ordinary input type. A union of object types told apart by `variants` of `@leyyo/core` is a GraphQL union named after its members (`BikeOrPart`), or as `graphqlUnions.name('SearchResult', [BikeDto, PartDto])` names it (`graphqlUnions.nameOf(members)` reads it back; one set of members has one name, else `leyyo.graphql.union-name-conflict`); members told apart by `variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto })` are found by the `__typename` of a plain value. `@GraphqlName('BikeFilter')` gives a type its name as it is, as an input too, for a schema that must keep its names (code made from an SDL). `@GraphqlValueType()` marks data without an identity of its own (a pair, a paging block), inherited by subclasses; `isGraphqlValueType(cls)` reads it, and the paging DTOs of `@leyyo/common-http` (`HttpPagination`, `HttpList` and every list bound to an item) are value types by their FQN. The base gives the marker no meaning; the federation package prints `@shareable` on each such object type, so two subgraphs may both answer `BrandPair`. `isGraphqlInterface(cls)` tells whether the class itself carries `@GraphqlInterface`.",
+      "`@GraphqlInterface()` on a DTO class makes its output type an interface (`PairDto` → `interface Pair`), and every output type whose class extends it implements it (`type BrandPair implements Pair`), so a client selects the shared fields with one fragment; it is not inherited, the subclass implements it. A field typed with the interface finds the type of a value by its class, else by its `__typename`; as an input the class is an ordinary input type. A union of object types told apart by `variants` of `@leyyo/core` is a GraphQL union named after its members (`BikeOrPart`), or as `graphqlUnions.name('SearchResult', [BikeDto, PartDto])` names it (`graphqlUnions.nameOf(members)` reads it back; one set of members has one name, else `leyyo.graphql.union-name-conflict`); members told apart by `variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto })` are found by the `__typename` of a plain value. `@GraphqlName('BikeFilter')` gives a type its name as it is, as an input too, for a schema that must keep its names (code made from an SDL). `@GraphqlValueType()` marks data without an identity of its own (a pair, a paging block), inherited by subclasses; `isGraphqlValueType(cls)` reads it, and the paging DTOs of `@leyyo/common-http` (`HttpPagination`, `HttpList` and every list bound to an item) are value types by their FQN. The base gives the marker no meaning; the federation package prints `@shareable` on each such object type, so two subgraphs may both answer `BrandPair`. `isGraphqlInterface(cls)` tells whether the class itself carries `@GraphqlInterface` (`BrandPairDto`, which implements it, does not; `BikeDto` is no value type).",
     examples: [
       {
         id: 'graphql-shapes',
@@ -1114,13 +1099,9 @@ const result = await runtime.execute({
   query: '{ brands { ... on Pair { id name } country } search(filter: { text: "velo" }) { __typename ... on Bike { model } ... on Part { sku } } }',
 });
 out('the answer', result.data);
-out('the markers', {
-  pairIsInterface: isGraphqlInterface(PairDto),
-  brandPairIsInterface: isGraphqlInterface(BrandPairDto),
-  brandPairIsValue: isGraphqlValueType(BrandPairDto),
-  bikeIsValue: isGraphqlValueType(BikeDto),
-  unionName: graphqlUnions.nameOf([PartDto, BikeDto]),
-});`,
+out('PairDto is an interface', isGraphqlInterface(PairDto));
+out('BrandPairDto is a value type', isGraphqlValueType(BrandPairDto));
+out('the union of Part and Bike', graphqlUnions.nameOf([PartDto, BikeDto]));`,
       },
     ],
     nest: '`@InterfaceType()` with `implements: () => [Pair]` and `createUnionType({ resolveType })` written by hand; `@shareable` is a `@Directive` string.',
@@ -1174,7 +1155,10 @@ out('read without checks', Object.keys(graphqlSdl.schemaOf(kept).getQueryType()?
 const dropped = 'type Stock { sku: String! count: Int! branch: String }\\ntype Query { stock: Stock }';
 out('dropped', graphqlSdl.breakingChanges(dropped, schema).map((c) => ({ type: c.type, description: c.description })));
 
-out('scalars back', Object.fromEntries(['String', 'Int', 'Float', 'ID', 'DateTime', 'Long', 'JSON', 'Email', 'Money'].map((s) => [s, graphqlScalars.typeOf(s) ?? null])));`,
+out('ID', graphqlScalars.typeOf('ID'));
+out('DateTime', graphqlScalars.typeOf('DateTime'));
+out('Email', graphqlScalars.typeOf('Email'));
+out('Money', graphqlScalars.typeOf('Money'));`,
       },
     ],
     nest: 'Schema first with `typePaths` and generated typings, or code first with `autoSchemaFile`; nothing compares the code with a published SDL, which is left to a registry check.',
@@ -1248,14 +1232,12 @@ remove();
 
 const bikeType = runtime.schema.getType('Bike') as GraphQLObjectType;
 const bikesField = runtime.schema.getQueryType()?.getFields()['bikes'];
-out('origins', {
-  bike: originOf(bikeType)?.class === BikeDto,
-  bikeId: originOf(bikeType.getFields()['id'] ?? { extensions: {} })?.field,
-  bikes: bikesField === undefined ? null : { host: originOf(bikesField)?.host === BikeResolver, member: originOf(bikesField)?.member },
-});
-out('the endpoints', resolversOf(BikeResolver).map((e) => ({ kind: e.kind, name: e.name, member: e.member, isBatch: e.isBatch })));
-out('the type of the resolver', resolverTypeOf(BikeResolver) === BikeDto);
-out('resolvers of the process', resolverClasses().length);`,
+out('Bike comes from', originOf(bikeType)?.class.name);
+out('Bike.id comes from', originOf(bikeType.getFields()['id'] ?? { extensions: {} })?.field);
+out('Query.bikes comes from', bikesField === undefined ? undefined : originOf(bikesField)?.member);
+out('endpoints', resolversOf(BikeResolver).map((e) => ({ kind: e.kind, name: e.name, member: e.member, isBatch: e.isBatch })));
+out('type of the resolver', resolverTypeOf(BikeResolver)?.name);
+out('resolvers of the process', resolverClasses().map((r) => r.name));`,
       },
     ],
     nest: '`transformSchema` of the GraphQL module and plugins of the driver (Apollo plugins, Mercurius hooks), each with its own context and lifecycle.',

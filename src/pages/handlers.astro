@@ -83,7 +83,7 @@ const TRANSPORTS = [
     the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={HANDLERS_SECTIONS} outputs={outputs} page="handlers">
+  <PartedSections sections={HANDLERS_SECTIONS} outputs={outputs} page="handlers" natural>
     <p>
       Every transport, HTTP or a broker or a schedule, runs its handlers through one pipeline,
       worked out once at the start: the middleware of the application, the class and the method in a

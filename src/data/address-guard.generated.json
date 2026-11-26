@@ -2,92 +2,76 @@
   "outputs": {
     "address-guard-guard": [
       {
-        "label": "the metadata service of the cloud",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"169.254.169.254 is not a public address (169.254.169.254)\",\n  \"host\": \"169.254.169.254\",\n  \"address\": \"169.254.169.254\"\n}"
+        "label": "message",
+        "code": "\"169.254.169.254 is not a public address (169.254.169.254)\""
       },
       {
-        "label": "a service of the cluster",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"10.0.4.17 is not a public address (10.0.4.17)\",\n  \"host\": \"10.0.4.17\",\n  \"address\": \"10.0.4.17\"\n}"
+        "label": "address",
+        "code": "\"169.254.169.254\""
       },
       {
-        "label": "the pod itself, over IPv6",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"[::1] is not a public address (::1)\",\n  \"host\": \"[::1]\",\n  \"address\": \"::1\"\n}"
-      },
-      {
-        "label": "a public address",
+        "label": "status",
         "code": "200"
-      },
-      {
-        "label": "requests that reached a receiver",
-        "code": "1"
       }
     ],
     "address-guard-refused": [
       {
         "label": "public",
-        "code": "[\n  \"8.8.8.8\",\n  \"1.1.1.1\",\n  \"2606:4700:4700::1111\",\n  \"2a00:1450:4001::1\"\n]"
+        "code": "true"
       },
       {
-        "label": "refused",
-        "code": "[\n  \"0.0.0.0\",\n  \"10.1.2.3\",\n  \"100.64.0.1\",\n  \"127.0.0.1\",\n  \"169.254.169.254\",\n  \"172.20.0.5\",\n  \"192.0.0.8\",\n  \"192.0.2.1\",\n  \"192.88.99.1\",\n  \"192.168.1.1\",\n  \"198.18.0.1\",\n  \"198.51.100.7\",\n  \"203.0.113.9\",\n  \"224.0.0.1\",\n  \"255.255.255.255\",\n  \"::\",\n  \"::1\",\n  \"::127.0.0.1\",\n  \"::a00:1\",\n  \"::2\",\n  \"::ffff:127.0.0.1\",\n  \"::ffff:8.8.8.8\",\n  \"::ffff:0:a00:1\",\n  \"64:ff9b::808:808\",\n  \"100::1\",\n  \"2001:db8::1\",\n  \"2002:808:808::1\",\n  \"fd12:3456::1\",\n  \"fe80::1\",\n  \"fec0::1\",\n  \"ff02::1\",\n  \"metadata.google.internal\",\n  \"\"\n]"
+        "label": "cloud metadata",
+        "code": "false"
+      },
+      {
+        "label": "carrier-grade NAT",
+        "code": "false"
+      },
+      {
+        "label": "private IPv6",
+        "code": "false"
+      },
+      {
+        "label": "IPv4 mapped in IPv6",
+        "code": "false"
+      },
+      {
+        "label": "a host name",
+        "code": "false"
       }
     ],
     "address-guard-dns": [
       {
-        "label": "the guarded request",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"host\": \"localhost\",\n  \"isAddressPublic\": false\n}"
+        "label": "refused host",
+        "code": "\"localhost\""
       },
       {
-        "label": "requests the server got",
-        "code": "0"
-      },
-      {
-        "label": "with localhost in allowHosts",
-        "code": "{\n  \"status\": 200,\n  \"requestsTheServerGot\": 1\n}"
-      },
-      {
-        "label": "the lookup alone",
-        "code": "\"HttpClientAddressRefusedError\""
-      },
-      {
-        "label": "one lookup per set of allowHosts",
-        "code": "true"
+        "label": "status",
+        "code": "200"
       }
     ],
     "address-guard-allow-hosts": [
       {
-        "label": "an allowed IP",
+        "label": "staging receiver",
         "code": "204"
       },
       {
-        "label": "another IP of the same network",
-        "code": "\"HttpClientAddressRefusedError\""
-      },
-      {
-        "label": "IPv6 written without brackets",
+        "label": "receiver on the pod",
         "code": "204"
       },
       {
-        "label": "IPv6 written as the URL holds it",
-        "code": "204"
-      },
-      {
-        "label": "another private IPv6 address",
-        "code": "\"HttpClientAddressRefusedError\""
+        "label": "the next address",
+        "code": "\"10.0.4.18 is not a public address (10.0.4.18)\""
       }
     ],
     "address-guard-providers": [
       {
         "label": "supportsAddressGuard",
-        "code": "{\n  \"undici\": true,\n  \"axios\": true,\n  \"got\": true,\n  \"superagent\": true,\n  \"fetch\": false,\n  \"ky\": false\n}"
+        "code": "false"
       },
       {
-        "label": "a guarded request through fetch",
-        "code": "\"leyyo.http.client.address-guard-unsupported\""
-      },
-      {
-        "label": "undici with a connector function",
-        "code": "\"leyyo.http.undici.address-guard-connector\""
+        "label": "error",
+        "code": "\"The fetch provider cannot guard the addresses of a request\""
       }
     ]
   }

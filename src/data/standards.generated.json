@@ -2172,6 +2172,10 @@
         {
           "name": "server",
           "repo": "server-mono"
+        },
+        {
+          "name": "websocket-types",
+          "repo": "websocket-mono"
         }
       ],
       "group": "http",

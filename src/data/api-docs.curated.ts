@@ -24,7 +24,8 @@ export const API_DOCS_SECTIONS: readonly PiiSink[] = [
       {
         id: 'api-docs-openapi',
         title: 'Two routes of a rentals contract',
-        intro: 'The paths and one operation as the document writes them.',
+        intro:
+          'The contract and its controller as the service has them; the document is built from them in the process.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
@@ -63,12 +64,13 @@ class RentalApi {
 @Controller()
 class RentalController extends RentalApi {}
 
-const doc = OpenApiProvider.create('rentals').doc({ title: 'Rentals', version: '1.4.0' }).attach().document([RentalController]) as Record<string, any>;
-out('openapi and info', { openapi: doc.openapi, info: doc.info });
-out('paths', Object.fromEntries(Object.entries(doc.paths).map(([p, ops]) => [p, Object.keys(ops as object)])));
-const one = doc.paths['/rentals/{rentalId}'].get;
-out('GET /rentals/{rentalId}', { parameters: one.parameters.map((x: any) => ({ name: x.name, in: x.in, required: x.required, schema: x.schema })), responses: Object.keys(one.responses) });
-out('the answer of POST /rentals', Object.keys(doc.paths['/rentals'].post.responses));
+const openapi = OpenApiProvider.create('rentals').doc({ title: 'Rentals', version: '1.4.0' }).attach();
+const doc = openapi.document([RentalController]) as Record<string, any>;
+
+out('version', doc.openapi);
+out('info', doc.info);
+out('parameters of GET /rentals/{rentalId}', doc.paths['/rentals/{rentalId}'].get.parameters);
+out('answers of POST /rentals', Object.keys(doc.paths['/rentals'].post.responses));
 out('schemas', Object.keys(doc.components.schemas));`,
       },
     ],
@@ -85,7 +87,7 @@ out('schemas', Object.keys(doc.components.schemas));`,
       {
         id: 'api-docs-asyncapi',
         title: 'A producer and a listener of one topic',
-        intro: 'The channel, the two operations and the message.',
+        intro: 'The rentals service sends `rentals.rental-started`; its billing listener reads it.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, Input } from '@leyyo/core';
@@ -113,19 +115,62 @@ class InvoiceListener {
   async started(data: RentalStartedDto): Promise<void> {}
 }
 
-const doc = AsyncApiProvider.create('rental-events')
+const asyncapi = AsyncApiProvider.create('rental-events')
   .doc({ title: 'Rentals events', version: '1.4.0' })
   .asyncapi({ service: 'rentals-service', protocols: { broker: 'kafka' } })
-  .attach()
-  .document([RentalEventsProducer, InvoiceListener]) as Record<string, any>;
-out('asyncapi', doc.asyncapi);
-out('channels', Object.fromEntries(Object.entries(doc.channels).map(([k, c]: [string, any]) => [k, { address: c.address, messages: Object.keys(c.messages ?? {}) }])));
-out('operations', Object.fromEntries(Object.entries(doc.operations).map(([k, o]: [string, any]) => [k, { action: o.action, group: o['x-leyyo-group'], bindings: o.bindings }])));
-const message: any = Object.values(doc.components.messages)[0];
-out('the message', { name: message.name, headers: Object.keys(message.headers?.properties ?? {}), payload: message.payload });`,
+  .attach();
+const doc = asyncapi.document([RentalEventsProducer, InvoiceListener]) as Record<string, any>;
+
+out('version', doc.asyncapi);
+out('operations', Object.keys(doc.operations));
+out('the listener', doc.operations['InvoiceListener.started']);
+out('headers of the message', Object.keys(doc.components.messages['rentals.rental-started'].headers.properties));`,
       },
     ],
     nest: '`@nestjs/microservices` has no AsyncAPI document; community packages read their own decorators at run time.',
+  },
+  {
+    id: 'websocket',
+    level: 'expert',
+    label: 'The messages of the WebSocket server',
+    summary:
+      'The `ws` area has one channel, `ws`, at the path of the `ws` provider: an `@OnMessage` type is a `receive` operation. Since 2.0.9 of `@leyyo/doc-asyncapi` the channel also carries the `auth` message, a `receive` with its `reply` (`true`), when a controller has an `@OnAuthenticate` handler (named in `x-leyyo-handlers`); without one the server takes no `auth` message and the document writes none. The plugs of the `ws` provider that give a `catalog` are written on the same channel; Live of `@leyyo/websocket-live` is one: a `receive` per type it takes (`live.http`, `live.subscribe`, `live.unsubscribe`, each with a `reply`), a `send` per topic and notice it sends (`live.rental.record-updated`, `live.resync`). `x-leyyo-plug` names the plug, `x-leyyo-topic` marks a topic clients subscribe to, and the topic’s `permission` and `isolation` are `x-leyyo-permission` and `x-leyyo-isolation`; the payloads are the JSON Schemas of the catalog, with samples like every message. The catalog is read from `plugs` of the provider in the registry (`provider.list()` of `@leyyo/core`), so neither package imports the other. The plugs are given in the application’s setup, so `leyyo asyncapi`, which attaches no provider, writes `auth` and the `@OnMessage` types but not them.',
+    examples: [
+      {
+        id: 'api-docs-websocket',
+        title: 'Live events of rentals, for the front-end team',
+        intro:
+          'The socket of the rentals service with Live on: calls up, `rental.record-updated` down to the riders of the same tenant.',
+        kind: 'run',
+        logs: false,
+        code: `import { OnAuthenticate, WsController } from '@leyyo/websocket';
+import { WsLibProvider } from '@leyyo/websocket-ws';
+import { wsLive } from '@leyyo/websocket-live';
+import { AsyncApiProvider } from '@leyyo/doc-asyncapi';
+
+@WsController()
+class RentalSocket {
+  @OnAuthenticate()
+  authenticated(): void {}
+}
+
+const live = wsLive({
+  calls: true,
+  events: {
+    topics: {
+      'rental.record-updated': { permission: { action: 'list', resource: 'velo.rentals.Rental' }, isolation: ['tenant'] },
+    },
+    isolationOf: () => ({ tenant: 'istanbul' }),
+  },
+});
+WsLibProvider.create().ws({ path: '/ws', plugs: [live] }).attach();
+
+const doc = AsyncApiProvider.create('rentals-live').attach().document([RentalSocket]) as Record<string, any>;
+out('operations', Object.keys(doc.operations));
+out('the topic', doc.operations['live.rental.record-updated']);`,
+      },
+    ],
+    nest: 'Nothing reads a gateway’s events; nestjs-asyncapi needs a decorator per message, written a second time.',
   },
   {
     id: 'serving',
@@ -166,9 +211,9 @@ const app = await testKit.app({
   setup: () => void OpenApiProvider.create().doc({ title: 'Rentals', version: '1.4.0' }).attach(),
 });
 const answer = await app.inject({ method: 'GET', path: '/infra/openapi.json' });
-const doc = answer.body as Record<string, any>;
-out('GET /infra/openapi.json', { status: answer.status, title: doc.info.title, statusRoute: doc.paths['/status'] !== undefined });
-await app.stop();`,
+out('status', answer.status);
+out('paths', Object.keys((answer.body as Record<string, any>).paths));
+await app.stop(); // hide`,
       },
     ],
     nest: '`SwaggerModule.setup(path, app, document)` serves the document and its UI on a path of its own, outside the application’s guards unless they are added.',
@@ -217,9 +262,11 @@ class BikeApi {
 class BikeController extends BikeApi {}
 
 const doc = OpenApiProvider.create('fleet').attach().document([BikeController]) as Record<string, any>;
-const op = doc.paths['/bikes/{bikeId}'].get;
-out('the operation', { summary: op.summary, tags: op.tags, operationId: op.operationId });
-out('the schema of BikeDto', doc.components.schemas['velo.fleet.Bike']);`,
+const operation = doc.paths['/bikes/{bikeId}'].get;
+out('summary', operation.summary);
+out('tags', operation.tags);
+out('operationId', operation.operationId);
+out('BikeDto', doc.components.schemas['velo.fleet.Bike']);`,
       },
     ],
     nest: '`@ApiProperty({ description, example, deprecated })` on every field, `@ApiOperation({ summary })` and `@ApiTags` on routes.',
@@ -255,7 +302,8 @@ class SignUpDto {
   @Secret() @MinLength(12) @Field('leyyo.core.PlainText') password!: string;
 }
 
-out('schemaOf(SignUpDto)', schemaOf(SignUpDto));`,
+const schema = schemaOf(SignUpDto);
+out('schema', schema);`,
       },
     ],
     nest: 'class-validator rules do not reach the Swagger schema: they are written again in `@ApiProperty({ minLength, minimum })`, or read by `class-validator-jsonschema`, which knows only its own decorators.',
@@ -313,14 +361,12 @@ class RentalListApi {
 class RentalListController extends RentalListApi {}
 
 const doc = OpenApiProvider.create('lists').openapi({ samples: false }).attach().document([RentalListController]) as Record<string, any>;
-const answerOf = (path: string) => doc.paths[path].get.responses['200'].content['application/json'].schema;
-out('the answers', { list: answerOf('/rentals'), open: answerOf('/rentals/open'), feed: answerOf('/rentals/feed') });
 const schemas = doc.components.schemas;
+
+out('answer of GET /rentals', doc.paths['/rentals'].get.responses['200'].content['application/json'].schema);
 out('definitions', Object.keys(schemas));
-const listName = Object.keys(schemas).find((k) => k.startsWith('leyyo.http.HttpList_'))!;
-out(listName, schemas[listName]);
-const sliceName = Object.keys(schemas).find((k) => k.startsWith('velo.rentals.Slice_'))!;
-out(sliceName, schemas[sliceName]);`,
+out('HttpList of RentalRow', schemas['leyyo.http.HttpList_velo.rentals.RentalRow']);
+out('Slice of RentalRow', schemas['velo.rentals.Slice_velo.rentals.RentalRow']);`,
       },
     ],
     nest: 'Generics are lost at run time: a paginated answer needs a hand-written class per type, or `ApiExtraModels` and `getSchemaPath` with `allOf` written for each route.',
@@ -330,12 +376,12 @@ out(sliceName, schemas[sliceName]);`,
     level: 'expert',
     label: 'Samples that never change',
     summary:
-      "Every parameter, request body and JSON answer of the OpenAPI document, and every message of the AsyncAPI document, has an `example`, made by `SampleBuilder` of `@leyyo/doc` from the schema: the developer’s `@Example` first, then the samples of the validators and types, then the standard formats (`email`, `uuid`, `date-time`; reserved names such as `example.com` only), then the type within its limits. The value looks random but is seeded with its place, so a document built twice is the same and a diff shows only real changes. `sampleOf(Dto)` gives one in a call, for tests and mock servers; `{ seed: 'random' }` gives new ones.",
+      "Every parameter, request body and JSON answer of the OpenAPI document, and every message of the AsyncAPI document, has an `example`, made by `SampleBuilder` of `@leyyo/doc` from the schema: the developer’s `@Example` first, then the samples of the validators and types, then the standard formats (`email`, `uuid`, `date-time`; reserved names such as `example.com` only), then the type within its limits. The value looks random but is seeded with its place, so a document built twice is the same and a diff shows only real changes. `sampleOf(Dto)` gives one in a call, for tests and mock servers, the same on every call; `sampleOf(Dto, { seed: 'random' })` gives new ones, still within the limits and with the `@Example` values.",
     examples: [
       {
         id: 'api-docs-samples',
-        title: 'The same sample twice, then a random one',
-        intro: 'A DTO with an e-mail, a bounded number and an example.',
+        title: 'A sample booking for a mock server',
+        intro: 'An e-mail, a bounded number and an example; the same values on every call.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
@@ -351,11 +397,8 @@ class BookingDto {
   @Example('b-17') @Field('leyyo.core.PlainText') bike!: string;
 }
 
-const first = sampleOf(BookingDto);
-out('sampleOf(BookingDto)', first);
-out('the same on every call', JSON.stringify(sampleOf(BookingDto)) === JSON.stringify(first));
-const random = sampleOf(BookingDto, { seed: 'random' });
-out('a random one keeps the limits', { hoursInRange: random.hours >= 1 && random.hours <= 12, bike: random.bike });`,
+const booking = sampleOf(BookingDto);
+out('booking', booking);`,
       },
     ],
     nest: 'Examples are written by hand in `@ApiProperty({ example })`; nothing makes them from the rules.',
@@ -411,7 +454,7 @@ const doc = OpenApiProvider.create('times').attach().document([RentalTimeControl
 const answers = doc.paths['/rentals/{rentalId}/extend'].post.responses;
 out('statuses', Object.keys(answers));
 out('409', answers['409'].description);
-out('the error body', doc.components.schemas['leyyo.http.Error']);`,
+out('error body', doc.components.schemas['leyyo.http.Error']);`,
       },
     ],
     nest: '`@ApiResponse({ status: 409 })` per route by hand; the body is `{ statusCode, message, error }` and tells two conflicts apart only by the message.',

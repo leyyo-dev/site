@@ -2,125 +2,129 @@
   "outputs": {
     "asl-fields": [
       {
-        "label": "read in the call",
+        "label": "context",
         "code": "{\n  \"tenant\": \"izmir\",\n  \"branch\": 5,\n  \"locale\": \"en\"\n}"
       },
       {
-        "label": "read outside a call",
-        "code": "{\n  \"tenant\": null,\n  \"isActive\": false\n}"
+        "label": "isActive",
+        "code": "false"
       }
     ],
     "asl-follows": [
       {
-        "label": "two calls at once",
-        "code": "{\n  \"izmir\": \"prices of izmir\",\n  \"berlin\": \"prices of berlin\"\n}"
+        "label": "izmir",
+        "code": "\"prices of izmir\""
+      },
+      {
+        "label": "berlin",
+        "code": "\"prices of berlin\""
       }
     ],
     "asl-rules": [
       {
-        "label": "setOnce, a second time",
+        "label": "error",
         "code": "\"leyyo.core.asl.set-once\""
-      },
-      {
-        "label": "kinds: [event], in an http call",
-        "code": "\"leyyo.core.asl.wrong-kind\""
-      },
-      {
-        "label": "an Integer given a text",
-        "code": "\"leyyo.core.asl.invalid-value\""
       }
     ],
     "asl-memo": [
       {
-        "label": "in one call",
-        "code": "{\n  \"loads\": 1,\n  \"isSame\": true\n}"
+        "label": "permissions",
+        "code": "[\n  \"rentals.book\",\n  \"rentals.cancel\"\n]"
       },
       {
-        "label": "after a second call",
-        "code": "{\n  \"loads\": 2\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"permissions loaded\",\n  \"context\": {\n    \"kind\": \"http\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"message\": \"permissions loaded\",\n  \"context\": {\n    \"kind\": \"http\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "asl-across": [
       {
-        "label": "the outgoing headers",
+        "label": "headers",
         "code": "{\n  \"baggage\": \"velo.shop.TravelContext.locale=%22tr%22,velo.shop.TravelContext.tenant=%22izmir%22\"\n}"
+      }
+    ],
+    "asl-across-inbound": [
+      {
+        "label": "locale",
+        "code": "\"tr\""
       },
       {
-        "label": "from an untrusted caller",
-        "code": "{\n  \"locale\": null,\n  \"tenant\": null\n}"
-      },
-      {
-        "label": "from a trusted caller, then set here",
-        "code": "{\n  \"locale\": \"tr\",\n  \"tenant\": \"berlin\"\n}"
+        "label": "tenant",
+        "code": "\"berlin\""
       }
     ],
     "asl-call-fields": [
       {
-        "label": "in the handler",
-        "code": "{\n  \"handler\": \"BikesController.find\",\n  \"attributes\": {\n    \"code.function.name\": \"BikesController.find\",\n    \"http.request.method\": \"GET\",\n    \"http.route\": \"/bikes/:bikeId\",\n    \"url.path\": \"/bikes/b-17\"\n  },\n  \"cliCommand\": null\n}"
-      },
-      {
-        "label": "fields that name an attribute",
-        "code": "[\n  \"code.function.name\",\n  \"error.type\",\n  \"messaging.system\",\n  \"messaging.destination.name\",\n  \"messaging.consumer.group.name\",\n  \"messaging.message.id\"\n]"
+        "label": "attributes",
+        "code": "{\n  \"code.function.name\": \"BikesController.find\",\n  \"http.request.method\": \"GET\",\n  \"http.route\": \"/bikes/:bikeId\",\n  \"url.path\": \"/bikes/b-17\"\n}"
       }
     ],
     "asl-call-source": [
       {
-        "label": "GET /bikes/b-17",
+        "label": "GET",
         "code": "{\n  \"source\": \"/bikes/:bikeId\"\n}"
       },
       {
-        "label": "PUT /bikes/b-17",
+        "label": "PUT",
         "code": "{\n  \"source\": \"PUT /bikes/:bikeId\"\n}"
-      },
+      }
+    ],
+    "asl-call-source-job": [
       {
-        "label": "a run of the job",
+        "label": "result",
         "code": "{\n  \"source\": \"velo.fleet.BatteryCheckScheduler\"\n}"
-      },
-      {
-        "label": "outside a call",
-        "code": "null"
       }
     ],
     "asl-call-scope": [
       {
-        "label": "the call answers",
+        "label": "answer",
+        "code": "\"booked\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"insert rental of b-17\",\n  \"commit\",\n  \"back to the pool\"\n]"
+      }
+    ],
+    "asl-call-scope-fail": [
+      {
+        "label": "error",
         "code": "\"Audit store is full\""
       },
       {
-        "label": "in order",
+        "label": "journal",
         "code": "[\n  \"connection: insert rental of b-17\",\n  \"audit: booked b-17\",\n  \"connection: commit\",\n  \"audit: dropped (Audit store is full)\",\n  \"audit: released\",\n  \"connection: back to the pool\"\n]"
       }
     ],
     "asl-call-scope-mistakes": [
       {
-        "label": "a singleton taking it with inject()",
-        "code": "{\n  \"code\": \"leyyo.core.di.call-scope-captured\",\n  \"fix\": \"In ReportService, replace inject() or the factory dep with an accessor that reads the current call's instance:\\n@Inject(UnitOfWork) accessor dep!: UnitOfWork;\"\n}"
+        "label": "error",
+        "code": "\"leyyo.core.di.call-scope-captured\""
       },
       {
-        "label": "read outside a call",
-        "code": "{\n  \"code\": \"leyyo.core.di.call-scope-outside-call\",\n  \"fix\": \"Read UnitOfWork only while a handler runs, through @Inject(UnitOfWork) accessor dep!: UnitOfWork; or give it the singleton scope if it holds nothing of a call.\"\n}"
+        "label": "fix",
+        "code": "\"In ReportService, replace inject() or the factory dep with an accessor that reads the current call's instance:\\n@Inject(UnitOfWork) accessor dep!: UnitOfWork;\""
       }
     ],
     "asl-authors": [
       {
-        "label": "the plugged-in scope is asl",
-        "code": "true"
-      },
-      {
-        "label": "izmir arrives as",
+        "label": "tenant",
         "code": "\"izmir\""
       },
       {
-        "label": "atlantis arrives as",
-        "code": "null"
+        "label": "tenant",
+        "code": "undefined"
+      }
+    ],
+    "asl-authors-fork": [
+      {
+        "label": "in the message",
+        "code": "{\n  \"kind\": \"ws\",\n  \"tenant\": \"berlin\"\n}"
       },
       {
-        "label": "in the fork",
-        "code": "{\n  \"kind\": \"ws\",\n  \"tenant\": \"berlin\",\n  \"path\": 2\n}"
-      },
-      {
-        "label": "the parent keeps",
+        "label": "the connection",
         "code": "{\n  \"kind\": \"http\",\n  \"tenant\": \"izmir\"\n}"
       }
     ]

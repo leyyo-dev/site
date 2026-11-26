@@ -2,34 +2,50 @@
   "outputs": {
     "together-one-contract": [
       {
-        "label": "the shop calls",
-        "code": "{\n  \"current(b-17)\": {\n    \"isRentalDto\": true,\n    \"rental\": {\n      \"id\": \"r-1042\",\n      \"totalEur\": 27\n    }\n  },\n  \"current(b-99)\": {\n    \"error\": \"NotFoundError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"entity\": \"bike\",\n      \"id\": \"b-99\",\n      \"$status\": 404\n    }\n  },\n  \"book(b-21, 3 hours)\": {\n    \"isRentalDto\": true,\n    \"rental\": {\n      \"id\": \"r-1043\",\n      \"totalEur\": 27\n    }\n  },\n  \"book(b-17)\": {\n    \"error\": \"BikeTakenError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"$status\": 409\n    }\n  },\n  \"current(b)\": {\n    \"error\": \"ValidationError\",\n    \"isSameClass\": true,\n    \"params\": {\n      \"type\": \"BikeIdDto\",\n      \"$status\": 422\n    },\n    \"paths\": [\n      \"$.bikeId\"\n    ]\n  }\n}"
+        "label": "rental",
+        "code": "{\n  \"id\": \"r-1042\",\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "booked",
+        "code": "{\n  \"id\": \"r-1043\",\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "error",
+        "code": "\"Bike b-17 is taken\""
       }
     ],
     "together-versions": [
       {
-        "label": "the shop on the new contract",
-        "code": "{\n  \"v1\": {\n    \"totalEur\": 27\n  },\n  \"v2\": {\n    \"total\": {\n      \"amount\": 27,\n      \"currency\": \"EUR\"\n    }\n  }\n}"
+        "label": "v2",
+        "code": "{\n  \"total\": {\n    \"amount\": 27,\n    \"currency\": \"EUR\"\n  }\n}"
       },
       {
-        "label": "the shop on the old contract",
+        "label": "v1",
+        "code": "{\n  \"totalEur\": 27\n}"
+      },
+      {
+        "label": "old",
         "code": "{\n  \"totalEur\": 27\n}"
       }
     ],
     "together-limits": [
       {
-        "label": "the shop",
-        "code": "{\n  \"error\": \"HttpClientTimeoutError\",\n  \"status\": 504,\n  \"gaveUpWithin\": \"well before the service answered\"\n}"
+        "label": "error",
+        "code": "\"HttpClientTimeoutError\""
+      },
+      {
+        "label": "status",
+        "code": "504"
       }
     ],
     "together-stream": [
       {
-        "label": "from the start",
-        "code": "[\n  {\n    \"isReturnEvent\": true,\n    \"seq\": 1,\n    \"bikeId\": \"b-17\"\n  },\n  {\n    \"isReturnEvent\": true,\n    \"seq\": 2,\n    \"bikeId\": \"b-21\"\n  },\n  {\n    \"isReturnEvent\": true,\n    \"seq\": 3,\n    \"bikeId\": \"b-04\"\n  }\n]"
+        "label": "events",
+        "code": "[\n  {\n    \"seq\": 1,\n    \"bikeId\": \"b-17\"\n  },\n  {\n    \"seq\": 2,\n    \"bikeId\": \"b-21\"\n  },\n  {\n    \"seq\": 3,\n    \"bikeId\": \"b-04\"\n  }\n]"
       },
       {
-        "label": "again, after event 2",
-        "code": "[\n  {\n    \"isReturnEvent\": true,\n    \"seq\": 3,\n    \"bikeId\": \"b-04\"\n  }\n]"
+        "label": "missed",
+        "code": "[\n  {\n    \"seq\": 3,\n    \"bikeId\": \"b-04\"\n  }\n]"
       }
     ]
   }

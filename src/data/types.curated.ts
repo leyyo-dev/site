@@ -21,9 +21,11 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
       {
         id: 'types-expressions',
         title: 'A rental plan, as JSON sends it',
-        intro: '`parseInput` is the input pipeline every transport runs on a body.',
+        intro:
+          '`parseInput` is the input pipeline every transport runs on a body. Numbers sent as text are cast, the object of `stock` becomes a `Map`, and the empty note is taken.',
         kind: 'run',
-        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+        logs: false,
+        code: `import { Field, parseInput } from '@leyyo/core';
 
 class RentalPlan {
   @Field("'hourly' | 'daily'") kind!: 'hourly' | 'daily';
@@ -45,20 +47,32 @@ const plan = parseInput<RentalPlan>(
   },
   RentalPlan,
 );
-out('cast', {
-  maxHours: plan.maxHours,
-  stock: { isMap: plan.stock instanceof Map, izmir: plan.stock.get('izmir') },
-  openHours: plan.openHours,
-  note: plan.note,
-});
+out('maxHours', plan.maxHours);
+out('izmir', plan.stock.get('izmir'));
+out('openHours', plan.openHours);
+out('note', plan.note);`,
+      },
+      {
+        id: 'types-expressions-refused',
+        title: 'A plan with four wrong values',
+        intro: 'Every wrong place is named at once.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+
+class RentalPlan {
+  @Field("'hourly' | 'daily'") kind!: 'hourly' | 'daily';
+  @Field('leyyo.core.Integer | null') maxHours!: number | null;
+  @Field('List<leyyo.core.PlainText>') extras!: string[];
+  @Field('Map<leyyo.core.PlainText, leyyo.core.Integer>') stock!: Map<string, number>;
+  @Field('[leyyo.core.Integer, leyyo.core.Integer]') openHours!: [number, number];
+  @Field("leyyo.core.PlainText | ''") note!: string;
+}
 
 try {
   parseInput({ kind: 'weekly', maxHours: 1.5, extras: [''], stock: {}, openHours: ['9'], note: '' }, RentalPlan);
 } catch (e) {
-  out(
-    'refused',
-    (e as ValidationError).items.map((i) => (i as { params: { path: string } }).params.path),
-  );
+  out('refused', (e as ValidationError).items.map((item) => item.message));
 }`,
       },
     ],
@@ -74,9 +88,35 @@ try {
       {
         id: 'types-generics',
         title: 'One page DTO for every list',
+        intro: 'The items become `BikeDto`s and the total a number.',
+        kind: 'run',
+        logs: false,
+        code: `import { Dto, Field, generic, parseInput } from '@leyyo/core';
+
+class BikeDto {
+  @Field('leyyo.core.PlainText') model!: string;
+}
+
+@Dto({ params: ['T'] })
+class PageDto<T> {
+  @Field('T[]') items!: T[];
+  @Field('leyyo.core.Integer') total = 0;
+}
+
+const page = parseInput<PageDto<BikeDto>>(
+  { items: [{ model: 'Trail Blazer' }], total: '1' },
+  generic(PageDto, BikeDto),
+);
+out('items', page.items);
+out('total', page.total);`,
+      },
+      {
+        id: 'types-generics-bound',
+        title: 'A page bound to bikes once',
         intro: 'The validators of the item type run at their path in the page.',
         kind: 'run',
-        code: `import { Dto, Field, generic, parseInput, ValidationError } from '@leyyo/core';
+        logs: false,
+        code: `import { Dto, Field, parseInput, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class BikeDto {
@@ -92,18 +132,10 @@ class PageDto<T> {
 @Dto({ bind: { T: BikeDto } })
 class BikePage extends PageDto<BikeDto> {}
 
-const page = parseInput<PageDto<BikeDto>>(
-  { items: [{ model: 'Trail Blazer' }], total: '1' },
-  generic(PageDto, BikeDto),
-);
-out('a page of bikes', {
-  isBike: page.items[0] instanceof BikeDto,
-  total: page.total,
-});
 try {
   parseInput({ items: [{ model: 'TB' }] }, BikePage);
 } catch (e) {
-  out('refused', (e as ValidationError).items.map((i) => (i as { params: unknown }).params));
+  out('refused', (e as ValidationError).items.map((item) => item.params));
 }`,
       },
     ],
@@ -119,8 +151,10 @@ try {
       {
         id: 'types-unions',
         title: 'A bike or a cargo bike',
-        intro: 'The value of `type` picks the class; a value of neither fails at its path.',
+        intro:
+          'The value of `type` picks the class, so the bike is a `CargoBike` with its load cast. A cargo bike without its load fails at `$.bike.loadKg`, and a type of neither at `$.bike.type`.',
         kind: 'run',
+        logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -142,19 +176,14 @@ class RentalRequest {
 }
 
 const request = parseInput<RentalRequest>({ bike: { type: 'cargo', loadKg: '80' } }, RentalRequest);
-out('picked', {
-  isCargoBike: request.bike instanceof CargoBike,
-  loadKg: (request.bike as CargoBike).loadKg,
-});
-for (const bike of [{ type: 'cargo' }, { type: 'tandem' }]) {
-  try {
-    parseInput({ bike }, RentalRequest);
-  } catch (e) {
-    out(
-      \`refused: \${bike.type}\`,
-      (e as ValidationError).items.map((i) => (i as { params: { path: string } }).params.path),
-    );
-  }
+if (request.bike instanceof CargoBike) {
+  out('loadKg', request.bike.loadKg);
+}
+
+try {
+  parseInput({ bike: { type: 'tandem' } }, RentalRequest);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
 }`,
       },
     ],
@@ -169,28 +198,58 @@ for (const bike of [{ type: 'cargo' }, { type: 'tandem' }]) {
     examples: [
       {
         id: 'types-checks',
-        title: 'Two mistakes, and the names that are always there',
-        intro: '`parseType` is what `@Field` runs on its expression.',
+        title: 'A type with a missing bracket',
+        intro: '`parseType` is what `@Field` runs on its expression; the error says where.',
         kind: 'run',
         logs: false,
-        code: `import { BUILTIN_TYPES, DeveloperError, formatPrimitiveOf, formatType, parseType, resolveType, unionMembers } from '@leyyo/core';
+        code: `import { parseType } from '@leyyo/core';
 
-const codeOf = (run: () => unknown) => {
-  try {
-    run();
-    return 'accepted';
-  } catch (e) {
-    return { name: (e as Error).name, code: (e as DeveloperError).code, message: (e as Error).message };
-  }
-};
-out('a syntax error', codeOf(() => parseType('List<leyyo.core.Integer')));
-out('a name nobody defines', codeOf(() => resolveType('velo.shop.FrameSise')));
-out('printed back', formatType(parseType("Map<string, 'city' | 'cargo'>[] | null")));
-out(
-  'a member inside another',
-  unionMembers.heldOf(parseType('string | leyyo.core.Email | leyyo.core.Url'), formatPrimitiveOf),
-);
-out('the built-in names', BUILTIN_TYPES);`,
+try {
+  parseType('List<leyyo.core.Integer');
+} catch (e) {
+  const error = e as Error;
+  out('name', error.name);
+  out('message', error.message);
+}`,
+      },
+      {
+        id: 'types-checks-unknown',
+        title: 'A name nobody defines',
+        intro: 'A typo in an FQN, found at its first use.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, resolveType } from '@leyyo/core';
+
+try {
+  resolveType('velo.shop.FrameSise');
+} catch (e) {
+  const error = e as DeveloperError;
+  out('code', error.code);
+  out('message', error.message);
+}`,
+      },
+      {
+        id: 'types-checks-held',
+        title: 'A member inside another',
+        intro:
+          'What a schema writer asks before it writes a union: every email is a string first, so the email member would never be picked.',
+        kind: 'run',
+        logs: false,
+        code: `import { formatPrimitiveOf, parseType, unionMembers } from '@leyyo/core';
+
+const contact = parseType('string | leyyo.core.Email | leyyo.core.Url');
+const held = unionMembers.heldOf(contact, formatPrimitiveOf);
+out('held', held);`,
+      },
+      {
+        id: 'types-checks-builtin',
+        title: 'The names that are always there',
+        intro: 'What a type expression may name before any package defines more.',
+        kind: 'run',
+        logs: false,
+        code: `import { BUILTIN_TYPES } from '@leyyo/core';
+
+out('built in', BUILTIN_TYPES);`,
       },
     ],
     nest: 'Types are TypeScript only; at run time a decorator per rule says what to check, and a misspelt `@Type(() => ...)` is a reference error at load.',
@@ -204,32 +263,74 @@ out('the built-in names', BUILTIN_TYPES);`,
     examples: [
       {
         id: 'types-in-code',
-        title: 'A rental imported from a spreadsheet',
+        title: 'Extras of a rental, from a spreadsheet',
         intro: 'Each cell arrives as text; the same expressions as on a field.',
         kind: 'run',
         logs: false,
-        code: `import { assertType, cast, FALSE_WORDS, isType, parseBoolean, parseNumber, TRUE_WORDS, tryCast, type TypeCheckError } from '@leyyo/core';
+        code: `import { cast } from '@leyyo/core';
 
-const extras = cast<Map<string, boolean>>({ helmet: 'yes', lock: 'Off', basket: '1' }, 'Map<leyyo.core.PlainText, boolean>');
-out('cast', { isMap: extras instanceof Map, extras: Object.fromEntries(extras) });
+const cells = { helmet: 'yes', lock: 'Off', basket: '1' };
+const extras = cast<Map<string, boolean>>(cells, 'Map<leyyo.core.PlainText, boolean>');
+out('helmet', extras.get('helmet'));
+out('extras', Object.fromEntries(extras));`,
+      },
+      {
+        id: 'types-in-code-try',
+        title: 'Opening hours from a row that may be wrong',
+        intro: '`tryCast` gives the error back; the import goes on with the next row.',
+        kind: 'run',
+        logs: false,
+        code: `import { tryCast } from '@leyyo/core';
 
 const row = tryCast<[number, number]>(['9', 'noon'], '[leyyo.core.Integer, leyyo.core.Integer]');
-out('tryCast', row.ok ? row.value : row.error.items.map((i) => i.message));
-const exact = tryCast('12', 'leyyo.core.Integer', { strict: true });
-out('strict', exact.ok ? exact.value : exact.error.items.map((i) => i.message));
+if (!row.ok) {
+  out('skipped', row.error.items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'types-in-code-strict',
+        title: 'Exact types only',
+        intro: 'With `strict: true` a numeric text is no integer.',
+        kind: 'run',
+        logs: false,
+        code: `import { tryCast } from '@leyyo/core';
 
-out('isType', { 'the number 12': isType(12, 'leyyo.core.Integer'), "the text '12'": isType('12', 'leyyo.core.Integer') });
+const hours = tryCast('12', 'leyyo.core.Integer', { strict: true });
+if (!hours.ok) {
+  out('refused', hours.error.items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'types-in-code-check',
+        title: 'Checking without converting',
+        intro: 'A stock count that a cache gave back.',
+        kind: 'run',
+        logs: false,
+        code: `import { assertType, isType, type TypeCheckError } from '@leyyo/core';
+
+out('12', isType(12, 'leyyo.core.Integer'));
+out("'12'", isType('12', 'leyyo.core.Integer'));
+
 try {
   assertType({ izmir: 7, berlin: '3' }, 'Record<leyyo.core.PlainText, leyyo.core.Integer>');
 } catch (e) {
-  out('assertType', (e as TypeCheckError).items.map((i) => i.message));
-}
+  out('stock', (e as TypeCheckError).items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'types-in-code-words',
+        title: 'Yes, no and numbers, as people type them',
+        intro: 'What they do not know is `undefined`, never a guess.',
+        kind: 'run',
+        logs: false,
+        code: `import { parseBoolean, parseNumber } from '@leyyo/core';
 
-out('the words', { TRUE_WORDS, FALSE_WORDS });
-const read = (parse: (v: unknown) => unknown, values: unknown[]) =>
-  Object.fromEntries(values.map((v) => [typeof v === 'string' ? \`'\${v}'\` : String(v), String(parse(v))]));
-out('parseBoolean', read(parseBoolean, [' YES ', 'off', -1, '2', '']));
-out('parseNumber', read(parseNumber, [' 42 ', '1e3', '0x10', '', true]));`,
+out("' YES '", parseBoolean(' YES '));
+out("'off'", parseBoolean('off'));
+out("'2'", parseBoolean('2'));
+out("' 42 '", parseNumber(' 42 '));
+out("'1e3'", parseNumber('1e3'));
+out("'0x10'", parseNumber('0x10'));`,
       },
     ],
     nest: 'class-transformer `plainToInstance` and class-validator `validate`, on a class written for the purpose; a single value or a tuple has no class. `@Transform` writes the boolean words by hand.',
@@ -244,10 +345,11 @@ out('parseNumber', read(parseNumber, [' 42 ', '1e3', '0x10', '', true]));`,
       {
         id: 'types-own-type',
         title: 'The frame number of a bike',
-        intro: 'Three letters, a dash, six digits; written upper-case whatever came.',
+        intro:
+          'Three letters, a dash, six digits; written upper-case whatever came, and masked in logs by its type, with no `@Pii`.',
         kind: 'run',
         logs: false,
-        code: `import { defineType, Field, parseInput, redact, resolveType, ValidationError, type WalkContext } from '@leyyo/core';
+        code: `import { defineType, Field, parseInput, redact, resolveType, type WalkContext } from '@leyyo/core';
 
 const PATTERN = /^[A-Z]{3}-\\d{6}$/;
 defineType({
@@ -261,19 +363,33 @@ defineType({
 });
 
 class BikeDto {
-  @Field('velo.shop.FrameNumber') frame!: string; // masked in logs by its type, no @Pii needed
+  @Field('velo.shop.FrameNumber') frame!: string;
   @Field('List<velo.shop.FrameNumber>') spares!: string[];
 }
 
 const bike = parseInput<BikeDto>({ frame: ' trk-004217', spares: ['TRK-000001'] }, BikeDto);
-out('read', bike);
+out('bike', bike);
 out('in a log line', redact(bike));
-try {
-  parseInput({ frame: 'TRK-42', spares: ['x'] }, BikeDto);
-} catch (e) {
-  out('refused', (e as ValidationError).items.map((i) => i.params['path']));
+out('schema', resolveType('velo.shop.FrameNumber').properties?.['json-schema']);`,
+      },
+      {
+        id: 'types-own-type-refused',
+        title: 'Frame numbers that do not fit',
+        intro: 'The type of the example above, on another DTO.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+
+class RepairDto {
+  @Field('velo.shop.FrameNumber') frame!: string;
+  @Field('List<velo.shop.FrameNumber>') parts!: string[];
 }
-out('its schema', resolveType('velo.shop.FrameNumber').properties?.['json-schema']);`,
+
+try {
+  parseInput({ frame: 'TRK-42', parts: ['x'] }, RepairDto);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.params['path']));
+}`,
       },
     ],
     nest: 'A class-validator constraint (`registerDecorator`) checks it; masking and the OpenAPI schema are written apart, by hand, per use.',
@@ -291,35 +407,63 @@ out('its schema', resolveType('velo.shop.FrameNumber').properties?.['json-schema
         intro: 'Built in code, printed as a field would write them.',
         kind: 'run',
         logs: false,
-        code: `import { asType, cast, classNode, classOfNode, cloneTagged, defineNamespace, formatPath, formatType, Fqn, getTypeTag, intersectionType, isPlainObject, kindOf, literalType, parseType, refType, substituteType, tagType, tupleType, TYPE_TAG, unionType } from '@leyyo/core';
-
-const FQN = defineNamespace('velo.shop');
+        code: `import { formatType, literalType, parseType, refType, substituteType, tupleType, unionType } from '@leyyo/core';
 
 const status = unionType(literalType('open'), literalType('closed'));
 const hours = refType('Map', refType('string'), tupleType(refType('leyyo.core.Integer'), status));
-out('built', formatType(hours));
-out('parsed back the same', JSON.stringify(parseType(formatType(hours))) === JSON.stringify(hours));
-out('one member', formatType(unionType(refType('string'))));
-out('both', formatType(intersectionType(refType('velo.shop.Bike'), refType('velo.shop.Insured'))));
-out('T filled', formatType(substituteType(parseType('Map<string, T[]> | T'), new Map([['T', refType('velo.shop.Bike')]]))));
+out('hours', formatType(hours));
+
+const page = parseType('Map<string, T[]> | T');
+const bikes = substituteType(page, new Map([['T', refType('velo.shop.Bike')]]));
+out('bikes', formatType(bikes));`,
+      },
+      {
+        id: 'types-trees-class',
+        title: 'A class as a node',
+        intro: 'Named by its FQN, and found again from the node.',
+        kind: 'run',
+        logs: false,
+        code: `import { classNode, classOfNode, defineNamespace, formatType, Fqn } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 @Fqn(FQN)
 class Dock {}
-out('a class as a node', { node: formatType(classNode(Dock)), back: classOfNode(classNode(Dock)) === Dock });
+
+const node = classNode(Dock);
+out('node', formatType(node));
+out('class', classOfNode(node)?.name);`,
+      },
+      {
+        id: 'types-trees-tags',
+        title: 'The tag a cast leaves on a list',
+        intro: 'JSON never shows it; a copy made with `cloneTagged` keeps it, a spread loses it.',
+        kind: 'run',
+        logs: false,
+        code: `import { cast, cloneTagged, formatType, getTypeTag } from '@leyyo/core';
 
 const tags = cast<string[]>(['a', 'b', 'a'], 'List<leyyo.core.PlainText>');
-out('a cast list', { json: JSON.stringify(tags), tag: formatType(getTypeTag(tags) ?? refType('none')), shown: Object.keys(tags), hasTag: TYPE_TAG in tags });
-out('a copy', { cloned: formatType(getTypeTag(cloneTagged(tags)) ?? refType('none')), spread: getTypeTag([...tags]) ?? 'no tag' });
-const frozen = Object.freeze({ izmir: 7 });
-tagType(frozen, parseType('Record<string, leyyo.core.Integer>'));
-out('frozen, tagged aside', formatType(getTypeTag(frozen) ?? refType('none')));
-out('asType', formatType(getTypeTag(asType([], parseType('Set<string>'))) ?? refType('none')));
+out('json', JSON.stringify(tags));
 
-out('for messages', {
-  path: formatPath(['docks', 2, 'slots', { key: 0 }, 'bike id']),
-  kinds: [null, [], {}, new Date(0), Number.NaN, 'x'].map(kindOf),
-  isPlainObject: { literal: isPlainObject({}), noProto: isPlainObject(Object.create(null)), date: isPlainObject(new Date(0)) },
-});`,
+const tag = getTypeTag(tags);
+out('tag', tag === undefined ? undefined : formatType(tag));
+
+const copy = getTypeTag(cloneTagged(tags));
+out('copy', copy === undefined ? undefined : formatType(copy));
+out('spread', getTypeTag([...tags]));`,
+      },
+      {
+        id: 'types-trees-messages',
+        title: 'The parts of a message of your own type',
+        intro: 'A path, and the kind of a value instead of the value itself.',
+        kind: 'run',
+        logs: false,
+        code: `import { formatPath, isPlainObject, kindOf } from '@leyyo/core';
+
+out('path', formatPath(['docks', 2, 'slots', { key: 0 }, 'bike id']));
+out('kinds', [null, [], {}, new Date(0), Number.NaN, 'x'].map(kindOf));
+out('plain', isPlainObject(Object.create(null)));
+out('date', isPlainObject(new Date(0)));`,
       },
     ],
     nest: 'Types are erased: `Reflect.getMetadata("design:type")` gives `Array` or `Object` for a field, without its items, and a generator reads the TypeScript sources instead.',

@@ -3,7 +3,8 @@
  * flow and the values of the caller, from the call that starts it through outgoing HTTP calls and
  * messages, and back in log lines and error answers. Each example's code is shown as it is written
  * here and run as it is by `npm run examples:generate carry` (`commands/examples.cjs`); its outputs
- * go into `carry.generated.json`.
+ * go into `carry.generated.json`. The page draws them `natural` (`src/components/natural.ts`):
+ * each `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -15,29 +16,35 @@ export const CARRY_SECTIONS: readonly PiiSink[] = [
     id: 'id',
     label: 'One id for the whole flow',
     summary:
-      'A call starts with the correlation id its caller sent (`Correlation-Id`), or with a new one. A value that is not an id (spaces, a script, 200 characters) is never taken: the call gets a new id, so a caller can not write into the logs through it.',
+      'A call starts with the correlation id its caller sent (`Correlation-Id`, read with `correlation.fromHeaders`), or with a new UUID when the caller sent none. A value that is not an id (spaces, a script, 200 characters) is never taken: the call gets a new id, so a caller can not write into the logs through it.',
     examples: [
       {
         id: 'carry-id',
-        title: 'Given, new, or refused',
+        title: 'The id the caller sent',
         intro:
-          'A server reads the header as the call starts (`correlation.fromHeaders`); every transport of leyyo does it the same way.',
+          'A server reads the header as the call starts; every transport of leyyo does it the same way, so this is only written by a transport of your own.',
         kind: 'run',
         code: `import { asl, correlation } from '@leyyo/core';
 
-const idOf = (headers: Record<string, string>): string | undefined =>
-  asl.run('http', () => {
-    const given = correlation.fromHeaders(headers);
-    if (given !== undefined) {
-      asl.setCorrelationId(given);
-    }
-    return asl.correlationId;
-  });
-const isUuid = (id: string | undefined) => /^[0-9a-f-]{36}$/.test(id ?? '');
+const headers = { 'correlation-id': 'c-7f3a91' };
 
-out('sent by the caller', idOf({ 'correlation-id': 'c-7f3a91' }));
-out('sent nothing', isUuid(idOf({})) ? 'a new UUID' : idOf({}));
-out('sent a script', isUuid(idOf({ 'Correlation-Id': '<script>x</script>' })) ? 'a new UUID' : 'taken');`,
+asl.run('http', () => {
+  const given = correlation.fromHeaders(headers);
+  if (given !== undefined) {
+    asl.setCorrelationId(given);
+  }
+  out('correlationId', asl.correlationId);
+});`,
+      },
+      {
+        id: 'carry-id-refused',
+        title: 'A header that is not an id',
+        intro: 'Nothing is taken; the call keeps the new UUID it started with.',
+        kind: 'run',
+        code: `import { correlation } from '@leyyo/core';
+
+const given = correlation.fromHeaders({ 'Correlation-Id': '<script>x</script>' });
+out('given', given);`,
       },
     ],
     nest: 'No correlation id of its own: an interceptor or a middleware of your own reads a header, keeps it (nestjs-cls), checks it and writes it on.',
@@ -60,11 +67,10 @@ asl.run(
   'http',
   () => {
     logger.info('Rental looked up', { rentalId: 'r-1042' });
-    const { time: _time, ...body } = toErrorResult(
-      new NotFoundError('No rental r-1042'),
-      asl.correlationId,
-    ).body;
-    out('the error answer', body);
+
+    const answer = toErrorResult(new NotFoundError('No rental r-1042'), asl.correlationId);
+    Reflect.deleteProperty(answer.body as object, 'time'); // hide
+    out('answer', answer.body);
   },
   { correlationId: 'c-7f3a91' },
 );`,
@@ -101,7 +107,7 @@ asl.run(
   },
   { correlationId: 'c-7f3a91' },
 );
-out('the request headers', headers);`,
+out('headers', headers);`,
       },
     ],
     nest: '`HttpModule` (axios) sends what you give it: the id and other values go into every request through an interceptor of your own.',
@@ -116,28 +122,27 @@ out('the request headers', headers);`,
         id: 'carry-messages',
         title: 'Published in a call, consumed with its id',
         intro:
-          'A broker in memory, as tests use it; Kafka, RabbitMQ and the others behave the same.',
+          'A broker in memory, as tests use it; Kafka, RabbitMQ and the others behave the same. The consumer’s log line carries the id of the call that published.',
         kind: 'run',
-        code: `import { asl } from '@leyyo/core';
+        code: `import { asl, logger } from '@leyyo/core';
 import { BrokerMemory } from '@leyyo/broker/testing';
 
 const broker = BrokerMemory.create('shop').configure({}).attach();
 await broker.connect();
-const seen: unknown[] = [];
+
 await broker.subscribe({
   topics: 'rentals.bike-returned',
   purpose: 'billing',
-  handler: async (message) => {
-    seen.push({ id: asl.correlationId, header: message.headers['correlation-id'] });
+  handler: async () => {
+    logger.info('Bike returned, billing the ride');
   },
 });
 
 await asl.run('http', () => broker.publish('rentals.bike-returned', { data: { bikeId: 'b-17' } }), {
   correlationId: 'c-7f3a91',
 });
-await broker.drain();
-out('in the consumer', seen[0]);
-await broker.close();`,
+await broker.drain(); // hide
+await broker.close(); // hide`,
       },
     ],
     nest: 'The microservice transports of Nest carry the data of a message; an id travels only if you put it into every message and read it back in every handler.',
@@ -170,18 +175,8 @@ asl.run('http', () => {
   });
   propagation.toHeaders(headers);
 });
-out(
-  'the baggage, by field',
-  Object.fromEntries(
-    headers.baggage
-      .split(',')
-      .map((entry) => entry.split('='))
-      .map(([key, value]) => [
-        key.replace('leyyo.caller.Caller.', ''),
-        JSON.parse(decodeURIComponent(value)),
-      ]),
-  ),
-);`,
+
+out('headers', headers);`,
       },
     ],
     nest: 'Who calls is read again in every service: each one parses the user agent and the headers on its own, or the values go along in headers of your own.',
@@ -195,21 +190,28 @@ out(
     examples: [
       {
         id: 'carry-credential',
-        title: 'In the context, in a snapshot, in the outgoing headers',
-        intro: 'A test sets it as `@Authenticate` of `@leyyo/security` would.',
+        title: 'Passed on, masked, never in the headers',
+        intro:
+          'The first two lines are what `@Authenticate` of `@leyyo/security` does for a verified caller.',
         kind: 'run',
         logs: false,
         code: `import { asl, AUTH_SCHEME, AUTH_TOKEN, callScope, propagation } from '@leyyo/core';
 
 const headers: Record<string, string> = {};
+
 asl.run('http', () => {
   asl.set(AUTH_SCHEME, 'jwt');
   asl.set(AUTH_TOKEN, 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1LWVtbWEifQ.c2ln');
-  out('read to pass it on', callScope()?.find(AUTH_TOKEN)?.slice(0, 12) + '…');
-  out('a snapshot of the context', (asl.snapshot() as { values: unknown }).values);
+
+  const token = callScope()?.find(AUTH_TOKEN);
+  out('authorization', \`Bearer \${token}\`);
+
+  out('snapshot', asl.snapshot().values);
+
   propagation.toHeaders(headers);
 });
-out('the outgoing headers', Object.keys(headers));`,
+
+out('headers', headers);`,
       },
     ],
     nest: 'The token stays in `request.headers.authorization`; passing it on means reading the request in every service that calls another, and keeping it out of the logs is up to you.',

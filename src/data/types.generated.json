@@ -2,19 +2,39 @@
   "outputs": {
     "types-expressions": [
       {
-        "label": "cast",
-        "code": "{\n  \"maxHours\": 12,\n  \"stock\": {\n    \"isMap\": true,\n    \"izmir\": 7\n  },\n  \"openHours\": [\n    9,\n    18\n  ],\n  \"note\": \"\"\n}"
+        "label": "maxHours",
+        "code": "12"
       },
       {
+        "label": "izmir",
+        "code": "7"
+      },
+      {
+        "label": "openHours",
+        "code": "[\n  9,\n  18\n]"
+      },
+      {
+        "label": "note",
+        "code": "\"\""
+      }
+    ],
+    "types-expressions-refused": [
+      {
         "label": "refused",
-        "code": "[\n  \"$.kind\",\n  \"$.maxHours\",\n  \"$.extras[0]\",\n  \"$.openHours\"\n]"
+        "code": "[\n  \"Expected 'hourly' | 'daily' at $.kind, got string\",\n  \"Expected leyyo.core.Integer | null at $.maxHours, got number\",\n  \"Expected leyyo.core.PlainText at $.extras[0], got string\",\n  \"Expected [leyyo.core.Integer, leyyo.core.Integer] at $.openHours, got array\"\n]"
       }
     ],
     "types-generics": [
       {
-        "label": "a page of bikes",
-        "code": "{\n  \"isBike\": true,\n  \"total\": 1\n}"
+        "label": "items",
+        "code": "[\n  {\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
+      {
+        "label": "total",
+        "code": "1"
+      }
+    ],
+    "types-generics-bound": [
       {
         "label": "refused",
         "code": "[\n  {\n    \"min\": 3,\n    \"path\": \"$.items[0].model\",\n    \"rule\": \"leyyo.rule.MinLength\",\n    \"$status\": 422\n  }\n]"
@@ -22,77 +42,111 @@
     ],
     "types-unions": [
       {
-        "label": "picked",
-        "code": "{\n  \"isCargoBike\": true,\n  \"loadKg\": 80\n}"
+        "label": "loadKg",
+        "code": "80"
       },
       {
-        "label": "refused: cargo",
-        "code": "[\n  \"$.bike.loadKg\"\n]"
-      },
-      {
-        "label": "refused: tandem",
-        "code": "[\n  \"$.bike.type\"\n]"
+        "label": "refused",
+        "code": "[\n  \"Expected velo.shop.CityBike | velo.shop.CargoBike at $.bike.type, got string\"\n]"
       }
     ],
     "types-checks": [
       {
-        "label": "a syntax error",
-        "code": "{\n  \"name\": \"TypeSyntaxError\",\n  \"message\": \"Invalid type expression at column 24: expected \\\">\\\" but found the end\"\n}"
+        "label": "name",
+        "code": "\"TypeSyntaxError\""
       },
       {
-        "label": "a name nobody defines",
-        "code": "{\n  \"name\": \"DeveloperError\",\n  \"code\": \"leyyo.core.type.unknown\",\n  \"message\": \"Unknown type \\\"velo.shop.FrameSise\\\"\"\n}"
+        "label": "message",
+        "code": "\"Invalid type expression at column 24: expected \\\">\\\" but found the end\""
+      }
+    ],
+    "types-checks-unknown": [
+      {
+        "label": "code",
+        "code": "\"leyyo.core.type.unknown\""
       },
       {
-        "label": "printed back",
-        "code": "\"Map<string, 'city' | 'cargo'>[] | null\""
-      },
+        "label": "message",
+        "code": "\"Unknown type \\\"velo.shop.FrameSise\\\"\""
+      }
+    ],
+    "types-checks-held": [
       {
-        "label": "a member inside another",
+        "label": "held",
         "code": "{\n  \"member\": \"leyyo.core.Email\",\n  \"holder\": \"string\",\n  \"union\": \"string | leyyo.core.Email | leyyo.core.Url\",\n  \"reason\": \"format\",\n  \"rest\": \"leyyo.core.Email | leyyo.core.Url\"\n}"
-      },
+      }
+    ],
+    "types-checks-builtin": [
       {
-        "label": "the built-in names",
+        "label": "built in",
         "code": "[\n  \"unknown\",\n  \"any\",\n  \"undefined\",\n  \"string\",\n  \"leyyo.core.PlainText\",\n  \"number\",\n  \"leyyo.core.Integer\",\n  \"boolean\",\n  \"bigint\",\n  \"date\",\n  \"symbol\",\n  \"object\",\n  \"Array\",\n  \"List\",\n  \"Set\",\n  \"Map\",\n  \"Record\"\n]"
       }
     ],
     "types-in-code": [
       {
-        "label": "cast",
-        "code": "{\n  \"isMap\": true,\n  \"extras\": {\n    \"helmet\": true,\n    \"lock\": false,\n    \"basket\": true\n  }\n}"
+        "label": "helmet",
+        "code": "true"
       },
       {
-        "label": "tryCast",
+        "label": "extras",
+        "code": "{\n  \"helmet\": true,\n  \"lock\": false,\n  \"basket\": true\n}"
+      }
+    ],
+    "types-in-code-try": [
+      {
+        "label": "skipped",
         "code": "[\n  \"Expected leyyo.core.Integer at $[1], got string\"\n]"
-      },
+      }
+    ],
+    "types-in-code-strict": [
       {
-        "label": "strict",
+        "label": "refused",
         "code": "[\n  \"Expected leyyo.core.Integer at $, got string\"\n]"
+      }
+    ],
+    "types-in-code-check": [
+      {
+        "label": "12",
+        "code": "true"
       },
       {
-        "label": "isType",
-        "code": "{\n  \"the number 12\": true,\n  \"the text '12'\": false\n}"
+        "label": "'12'",
+        "code": "false"
       },
       {
-        "label": "assertType",
+        "label": "stock",
         "code": "[\n  \"Expected leyyo.core.Integer at $.berlin, got string\"\n]"
+      }
+    ],
+    "types-in-code-words": [
+      {
+        "label": "' YES '",
+        "code": "true"
       },
       {
-        "label": "the words",
-        "code": "{\n  \"TRUE_WORDS\": [\n    \"1\",\n    \"true\",\n    \"t\",\n    \"yes\",\n    \"y\",\n    \"on\"\n  ],\n  \"FALSE_WORDS\": [\n    \"0\",\n    \"-1\",\n    \"false\",\n    \"f\",\n    \"no\",\n    \"n\",\n    \"off\"\n  ]\n}"
+        "label": "'off'",
+        "code": "false"
       },
       {
-        "label": "parseBoolean",
-        "code": "{\n  \"' YES '\": \"true\",\n  \"'off'\": \"false\",\n  \"-1\": \"false\",\n  \"'2'\": \"undefined\",\n  \"''\": \"undefined\"\n}"
+        "label": "'2'",
+        "code": "undefined"
       },
       {
-        "label": "parseNumber",
-        "code": "{\n  \"' 42 '\": \"42\",\n  \"'1e3'\": \"1000\",\n  \"'0x10'\": \"undefined\",\n  \"''\": \"undefined\",\n  \"true\": \"1\"\n}"
+        "label": "' 42 '",
+        "code": "42"
+      },
+      {
+        "label": "'1e3'",
+        "code": "1000"
+      },
+      {
+        "label": "'0x10'",
+        "code": "undefined"
       }
     ],
     "types-own-type": [
       {
-        "label": "read",
+        "label": "bike",
         "code": "{\n  \"frame\": \"TRK-004217\",\n  \"spares\": [\n    \"TRK-000001\"\n  ]\n}"
       },
       {
@@ -100,58 +154,70 @@
         "code": "{\n  \"frame\": \"***-**4217\",\n  \"spares\": [\n    \"***-**0001\"\n  ]\n}"
       },
       {
-        "label": "refused",
-        "code": "[\n  \"$.frame\",\n  \"$.spares[0]\"\n]"
-      },
-      {
-        "label": "its schema",
+        "label": "schema",
         "code": "{\n  \"type\": \"string\",\n  \"pattern\": \"^[A-Z]{3}-\\\\d{6}$\"\n}"
+      }
+    ],
+    "types-own-type-refused": [
+      {
+        "label": "refused",
+        "code": "[\n  \"$.frame\",\n  \"$.parts[0]\"\n]"
       }
     ],
     "types-trees": [
       {
-        "label": "built",
+        "label": "hours",
         "code": "\"Map<string, [leyyo.core.Integer, 'open' | 'closed']>\""
       },
       {
-        "label": "parsed back the same",
+        "label": "bikes",
+        "code": "\"Map<string, velo.shop.Bike[]> | velo.shop.Bike\""
+      }
+    ],
+    "types-trees-class": [
+      {
+        "label": "node",
+        "code": "\"velo.shop.Dock\""
+      },
+      {
+        "label": "class",
+        "code": "\"Dock\""
+      }
+    ],
+    "types-trees-tags": [
+      {
+        "label": "json",
+        "code": "\"[\\\"a\\\",\\\"b\\\",\\\"a\\\"]\""
+      },
+      {
+        "label": "tag",
+        "code": "\"List<leyyo.core.PlainText>\""
+      },
+      {
+        "label": "copy",
+        "code": "\"List<leyyo.core.PlainText>\""
+      },
+      {
+        "label": "spread",
+        "code": "undefined"
+      }
+    ],
+    "types-trees-messages": [
+      {
+        "label": "path",
+        "code": "\"$.docks[2].slots(k:0)[\\\"bike id\\\"]\""
+      },
+      {
+        "label": "kinds",
+        "code": "[\n  \"null\",\n  \"array\",\n  \"object\",\n  \"Date\",\n  \"NaN\",\n  \"string\"\n]"
+      },
+      {
+        "label": "plain",
         "code": "true"
       },
       {
-        "label": "one member",
-        "code": "\"string\""
-      },
-      {
-        "label": "both",
-        "code": "\"velo.shop.Bike & velo.shop.Insured\""
-      },
-      {
-        "label": "T filled",
-        "code": "\"Map<string, velo.shop.Bike[]> | velo.shop.Bike\""
-      },
-      {
-        "label": "a class as a node",
-        "code": "{\n  \"node\": \"velo.shop.Dock\",\n  \"back\": true\n}"
-      },
-      {
-        "label": "a cast list",
-        "code": "{\n  \"json\": \"[\\\"a\\\",\\\"b\\\",\\\"a\\\"]\",\n  \"tag\": \"List<leyyo.core.PlainText>\",\n  \"shown\": [\n    \"0\",\n    \"1\",\n    \"2\"\n  ],\n  \"hasTag\": true\n}"
-      },
-      {
-        "label": "a copy",
-        "code": "{\n  \"cloned\": \"List<leyyo.core.PlainText>\",\n  \"spread\": \"no tag\"\n}"
-      },
-      {
-        "label": "frozen, tagged aside",
-        "code": "\"Record<string, leyyo.core.Integer>\""
-      },
-      {
-        "label": "asType",
-        "code": "\"Set<string>\""
-      },
-      {
-        "label": "for messages",
-        "code": "{\n  \"path\": \"$.docks[2].slots(k:0)[\\\"bike id\\\"]\",\n  \"kinds\": [\n    \"null\",\n    \"array\",\n    \"object\",\n    \"Date\",\n    \"NaN\",\n    \"string\"\n  ],\n  \"isPlainObject\": {\n    \"literal\": true,\n    \"noProto\": true,\n    \"date\": false\n  }\n}"
+        "label": "date",
+        "code": "false"
       }
     ]
   }

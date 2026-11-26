@@ -2,97 +2,103 @@
   "outputs": {
     "providers-areas": [
       {
-        "label": "before",
+        "label": "report",
         "code": "{}"
       },
       {
-        "label": "after",
+        "label": "report",
         "code": "{\n  \"log-writer\": \"stdout\"\n}"
-      },
-      {
-        "label": "a second writer",
-        "code": "\"leyyo.core.provider.already-defined\""
       }
     ],
     "providers-native": [
       {
-        "label": "the provider",
-        "code": "{\n  \"area\": \"http-server\",\n  \"tech\": \"fastify\",\n  \"name\": \"fastify\",\n  \"label\": \"fastify\"\n}"
+        "label": "server",
+        "code": "{\n  \"area\": \"http-server\",\n  \"tech\": \"fastify\",\n  \"label\": \"fastify\"\n}"
       },
       {
-        "label": "Fastify itself, on native",
-        "code": "{\n  \"isFastify\": true\n}"
-      },
-      {
-        "label": "what the start prints",
+        "label": "report",
         "code": "{\n  \"http-server\": \"fastify\"\n}"
       }
     ],
     "providers-connections": [
       {
-        "label": "started without it",
+        "label": "sessions",
         "code": "{\n  \"isRequired\": false,\n  \"isUp\": false\n}"
       },
       {
-        "label": "a read while it is down",
-        "code": "{\n  \"error\": \"CacheUnavailableError\",\n  \"isQuick\": true\n}"
-      },
+        "label": "error",
+        "code": "\"CacheUnavailableError\""
+      }
+    ],
+    "providers-connections-required": [
       {
-        "label": "a required one",
+        "label": "error",
         "code": "\"LifecycleHookError\""
       }
     ],
     "providers-network": [
       {
-        "label": "what the table finds",
-        "code": "{\n  \"code\": \"ECONNREFUSED\",\n  \"isNetwork\": true\n}"
+        "label": "code",
+        "code": "\"ECONNREFUSED\""
       },
       {
-        "label": "what the caller gets",
-        "code": "{\n  \"name\": \"ServiceUnavailableError\",\n  \"status\": 503\n}"
+        "label": "status",
+        "code": "503"
       }
     ],
     "providers-refused": [
       {
-        "label": "refused",
-        "code": "{\n  \"attached in a constructor\": \"leyyo.core.pool.attach-in-construction\",\n  \"a name that is not kebab-case\": \"leyyo.core.provider.invalid-name\",\n  \"a setup method called twice\": \"leyyo.core.provider.repeated-option\",\n  \"a second server of the http-server area\": \"leyyo.core.provider.already-defined\",\n  \"a provider asked for by a name nobody attached\": \"leyyo.core.provider.missing\"\n}"
+        "label": "error",
+        "code": "\"leyyo.core.pool.attach-in-construction\""
+      },
+      {
+        "label": "fix",
+        "code": "\"Attach the provider \\\"mail-log\\\" once in the application's startup code, and let the injectable read it by name (the pool's get('mail-log') or its inject decorator).\""
       }
     ],
     "providers-own-area": [
       {
-        "label": "attached, in order",
+        "label": "attached",
         "code": "[\n  \"console-sms\",\n  \"console-sms:marketing\"\n]"
       },
       {
-        "label": "the report",
+        "label": "report",
         "code": "\"console-sms, console-sms:marketing\""
       },
       {
+        "label": "receipt",
+        "code": "\"m-1\""
+      },
+      {
         "label": "sent",
-        "code": "{\n  \"receipt\": \"m-1\",\n  \"byDefault\": [\n    \"VELO -> +90 555 010 2030: Your bike b-17 is ready\"\n  ],\n  \"byMarketing\": [\n    \"VELO-NEWS -> +90 555 010 2030: Spring rentals: 20% off\"\n  ]\n}"
+        "code": "[\n  \"VELO-NEWS -> +90 555 010 2030: Spring rentals: 20% off\"\n]"
       }
     ],
     "providers-own-connection": [
       {
-        "label": "after the start",
-        "code": "{\n  \"isRequired\": false,\n  \"isUp\": false,\n  \"opens\": 1,\n  \"users\": [\n    \"SmsService\"\n  ]\n}"
+        "label": "gateway",
+        "code": "{\n  \"isRequired\": false,\n  \"isUp\": false,\n  \"users\": [\n    \"SmsService\"\n  ]\n}"
       },
       {
-        "label": "an operation meanwhile",
+        "label": "error",
         "code": "\"ServiceUnavailableError\""
       },
       {
-        "label": "when the server is back",
-        "code": "{\n  \"isUp\": true,\n  \"opens\": 2,\n  \"triedAgainWithin\": \"a second\"\n}"
+        "label": "isUp",
+        "code": "true"
       }
     ],
     "providers-own-pool": [
       {
-        "label": "the setup",
-        "code": "{\n  \"sender once, attached by the application\": \"accepted\",\n  \"sender after the attach\": \"leyyo.core.setup.attached\",\n  \"sender twice\": \"leyyo.core.setup.repeated-option\",\n  \"attached in a constructor\": \"leyyo.core.pool.attach-in-construction\"\n}"
+        "label": "error",
+        "code": "\"leyyo.core.setup.attached\""
       },
       {
-        "label": "the fix",
+        "label": "error",
+        "code": "\"leyyo.core.setup.repeated-option\""
+      },
+      {
+        "label": "fix",
         "code": "\"Pass everything in one .sender(...) call on the \\\"news\\\" setup; for a second connection create another setup, e.g. SmsGateway.named('other-name').sender(...).\""
       }
     ]

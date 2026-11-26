@@ -23,7 +23,7 @@ export const OBSERVABILITY_SECTIONS: readonly PiiSink[] = [
         id: 'observability-health',
         title: 'A database that answers and a mail service that does not',
         intro:
-          'The mail check is not critical: the shop rents bikes without it. The example runs as a developer machine, which sees the whole report.',
+          'The mail check is not critical: the shop rents bikes without it, so the service is `DEGRADED` and still ready. The example runs as a developer machine, which sees the whole report (production answers `{ status }` only).',
         kind: 'run',
         logs: false,
         code: `import { healthChecks, ServiceUnavailableError } from '@leyyo/core';
@@ -42,21 +42,17 @@ healthChecks.register({
 
 const app = await testKit.app({
   classes: [InfraController, InfraHost, HttpServerHost],
-  // A developer machine: every call sees the whole report (production answers \`{ status }\` only).
   config: { DEPLOY_ENV: 'development' },
 });
 const live = await app.inject({ method: 'GET', path: '/infra/live' });
-out('/infra/live', { status: live.status, body: live.body });
+out('live', live.body);
+
 const ready = await app.inject({ method: 'GET', path: '/infra/ready' });
 const report = ready.body as { status: string; components: Record<string, { status: string; critical: boolean }> };
-out('/infra/ready', {
-  status: ready.status,
-  service: report.status,
-  // The time of the report and of each check are left out.
-  components: Object.fromEntries(
-    Object.entries(report.components).map(([name, c]) => [name, { status: c.status, critical: c.critical }]),
-  ),
-});
+out('ready', ready.status);
+out('service', report.status);
+out('sql-rentals', report.components['sql-rentals']?.status);
+out('mail', report.components['mail']?.status);
 await app.stop();`,
       },
     ],
@@ -72,7 +68,8 @@ await app.stop();`,
       {
         id: 'observability-metrics',
         title: 'Rentals booked, by kind of bike',
-        intro: 'Only the lines of the two metrics are shown; the endpoint has many more.',
+        intro:
+          'Two rentals, then the lines of the counter and of the requests on the endpoint, which has many more.',
         kind: 'run',
         logs: false,
         code: `import { metricFactory } from '@leyyo/core';
@@ -103,13 +100,11 @@ const app = await testKit.app({
 });
 await app.inject({ method: 'POST', path: '/rentals' });
 await app.inject({ method: 'POST', path: '/rentals' });
+
 const metrics = await app.inject({ method: 'GET', path: '/infra/metrics' });
-out(
-  '/infra/metrics',
-  String(metrics.body)
-    .split('\\n')
-    .filter((l) => l.startsWith('rentals_booked_total') || (l.startsWith('http_server_requests_total') && l.includes('/rentals"'))),
-);
+const lines = String(metrics.body).split('\\n');
+out('booked', lines.filter((line) => line.startsWith('rentals_booked_total')));
+out('requests', lines.filter((line) => line.startsWith('http_server_requests_total') && line.includes('/rentals"')));
 await app.stop();`,
       },
     ],
@@ -125,7 +120,8 @@ await app.stop();`,
       {
         id: 'observability-traces',
         title: 'A call on the trace of the shop’s front end',
-        intro: 'The `traceparent` header stands for the front end that called.',
+        intro:
+          'The `traceparent` header stands for the front end that called; an in-memory exporter stands for the Collector. The booking joins the caller’s trace; the close fails with a 404, recorded on its span as `error.type`, and the span stays `UNSET` (code 0), not failed: only a 5xx is the service’s failure.',
         kind: 'run',
         logs: false,
         code: `import { InMemorySpanExporter } from '@opentelemetry/sdk-trace';
@@ -149,24 +145,26 @@ class RentalsController {
 }
 
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
+// hide-start
 const exporter = new InMemorySpanExporter();
 const otel = new OtelHost();
 otel.open(exporter, { isImmediate: true });
-
-const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
-await app.inject({ method: 'POST', path: '/rentals', headers: { traceparent: \`00-\${traceId}-00f067aa0ba902b7-01\` } });
+// hide-end
+await app.inject({
+  method: 'POST',
+  path: '/rentals',
+  headers: { traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' },
+});
 await app.inject({ method: 'POST', path: '/rentals/close' });
-out(
-  'the spans',
-  exporter.getFinishedSpans().map((s) => ({
-    name: s.name,
-    isOnTheCallersTrace: s.spanContext().traceId === traceId,
-    status: s.status.code === 2 ? 'error' : 'ok',
-    route: s.attributes['http.route'],
-    errorType: s.attributes['error.type'],
-  })),
-);
+
+const [booking, closing] = exporter.getFinishedSpans();
+out('booking', booking?.name);
+out('trace', booking?.spanContext().traceId);
+out('closing', closing?.attributes['error.type']);
+out('status', closing?.status.code);
+// hide-start
 await otel.stop();
+// hide-end
 await app.stop();`,
       },
     ],
@@ -182,28 +180,53 @@ await app.stop();`,
     examples: [
       {
         id: 'observability-access',
-        title: 'A scraper without the token, then with it, and the info of the pod',
+        title: 'A scraper without the token, then with it',
         intro: 'The deploy says production and sets a token; the scraper is Prometheus.',
         kind: 'run',
         logs: false,
-        code: `import { HttpServerHost } from '@leyyo/server';
+        code: `import { type ErrorResponse } from '@leyyo/core';
+import { HttpServerHost } from '@leyyo/server';
 import { InfraController, InfraHost, InfraMetricsController } from '@leyyo/app-infra';
 import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [InfraController, InfraMetricsController, InfraHost, HttpServerHost],
-  config: { DEPLOY_ENV: 'production', INFRA_METRICS_TOKEN: 'scrape-secret-of-the-cluster', POD_NAMESPACE: 'velo-rentals', NODE_NAME: 'node-eu-1' },
+  config: { DEPLOY_ENV: 'production', INFRA_METRICS_TOKEN: 'scrape-secret-of-the-cluster' },
 });
-const without = await app.inject({ method: 'GET', path: '/infra/metrics' });
-const withToken = await app.inject({ method: 'GET', path: '/infra/metrics', headers: { authorization: 'Bearer scrape-secret-of-the-cluster' } });
-out('/infra/metrics', {
-  withoutToken: { status: without.status, error: (without.body as { name?: string }).name, challenge: without.headers['WWW-Authenticate'] },
-  withToken: { status: withToken.status, lines: String(withToken.body).split('\\n').length > 10 ? 'the metrics' : withToken.body },
+const refused = await app.inject({ method: 'GET', path: '/infra/metrics' });
+out('without', refused.status);
+out('error', (refused.body as ErrorResponse).name);
+out('challenge', refused.headers['WWW-Authenticate']);
+
+const scraped = await app.inject({
+  method: 'GET',
+  path: '/infra/metrics',
+  headers: { authorization: 'Bearer scrape-secret-of-the-cluster' },
+});
+out('with the token', scraped.status);
+await app.stop();`,
+      },
+      {
+        id: 'observability-access-info',
+        title: 'The info of the pod',
+        intro:
+          'The name of the node and the namespace come from the Deployment (`NODE_NAME`, `POD_NAMESPACE`); the times, versions and ids of the pod are left out.',
+        kind: 'run',
+        logs: false,
+        code: `import { HttpServerHost } from '@leyyo/server';
+import { InfraController, InfraHost } from '@leyyo/app-infra';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [InfraController, InfraHost, HttpServerHost],
+  config: { DEPLOY_ENV: 'production', POD_NAMESPACE: 'velo-rentals', NODE_NAME: 'node-eu-1' },
 });
 const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as Record<string, unknown>;
-// What changes from run to run is left out.
-const { startedAt, uptimeSeconds, version, coreVersion, dependencies, pod, hostname, buildTime, commit, ...rest } = info;
-out('/infra/info', rest);
+out('name', info['name']);
+out('stage', info['stage']);
+out('environment', info['environment']);
+out('node', info['node']);
+out('namespace', info['namespace']);
 await app.stop();`,
       },
     ],
@@ -218,18 +241,19 @@ await app.stop();`,
     examples: [
       {
         id: 'observability-statuses',
-        title: 'The same application under the three settings',
+        title: 'The versions an application resolved',
         intro:
-          'A made-up application in a temporary folder: its package.json and the lock file npm wrote.',
+          'A made-up application in a temporary folder, with its package.json (`@leyyo/core` `^2.0.0`, `pg` `^8.13.0`) and the lock file npm wrote; with `declared` the answer would be those ranges, with `none` it has no `dependencies`.',
         kind: 'run',
         logs: false,
         code: `import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { HttpServerHost } from '@leyyo/server';
-import { ComponentStatusItems, HealthStatusItems, InfoDependenciesItems, InfraController, InfraHost, serviceDependencies, ServiceStageItems } from '@leyyo/app-infra';
+import { InfraController, InfraHost, serviceDependencies } from '@leyyo/app-infra';
 import { testKit } from '@leyyo/test';
 
+// hide-start
 const root = mkdtempSync(join(tmpdir(), 'rentals-'));
 mkdirSync(join(root, 'dist'));
 writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'rentals', dependencies: { '@leyyo/core': '^2.0.0', pg: '^8.13.0' } }));
@@ -237,21 +261,17 @@ writeFileSync(
   join(root, 'package-lock.json'),
   JSON.stringify({ packages: { 'node_modules/@leyyo/core': { version: '2.0.41' }, 'node_modules/pg': { version: '8.16.3' } } }),
 );
-
-const shown: Record<string, unknown> = {};
-let stage: unknown;
-for (const mode of InfoDependenciesItems) {
-  serviceDependencies.$testReset(join(root, 'dist', 'main.js')); // as if node dist/main.js ran there
-  const app = await testKit.app({ classes: [InfraController, InfraHost, HttpServerHost], config: { INFRA_INFO_DEPENDENCIES: mode } });
-  const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as { stage?: string; dependencies?: unknown };
-  shown[mode] = info.dependencies ?? 'not shown';
-  stage = info.stage;
-  await app.stop();
-}
-out('INFRA_INFO_DEPENDENCIES', shown);
-out('the stage of a started service', stage);
-out('the words', { service: HealthStatusItems, check: ComponentStatusItems, stage: ServiceStageItems });
-rmSync(root, { recursive: true });`,
+serviceDependencies.$testReset(join(root, 'dist', 'main.js')); // as if node dist/main.js ran there
+// hide-end
+const app = await testKit.app({
+  classes: [InfraController, InfraHost, HttpServerHost],
+  config: { INFRA_INFO_DEPENDENCIES: 'resolved' },
+});
+const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as Record<string, unknown>;
+out('dependencies', info['dependencies']);
+out('stage', info['stage']);
+await app.stop();
+rmSync(root, { recursive: true }); // hide`,
       },
     ],
     nest: 'Terminus answers `ok`, `error` or `shutting_down` and lists its indicators; an info endpoint with versions is a controller of your own.',
@@ -305,7 +325,7 @@ rmSync(root, { recursive: true });`,
         id: 'observability-tracer',
         title: 'The rentals service calls the stock service, sampled by its caller',
         intro:
-          'Two calls under `parentbased_always_off`: one from a front end that sampled its trace, one with no trace. The fake stands for the stock service.',
+          'Two calls under `parentbased_always_off`: one from a front end that sampled its trace, one with no trace. The fake stands for the stock service, an in-memory exporter for the Collector. Only the sampled call is recorded; the `traceparent` sent on keeps the caller’s trace with the span of the call as its parent (its id is random, so it is shown as `<span>`), sampled (`01`); the other call starts a new trace and sends `00`.',
         kind: 'run',
         logs: false,
         code: `import { InMemorySpanExporter } from '@opentelemetry/sdk-trace';
@@ -314,7 +334,7 @@ import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { HttpClient } from '@leyyo/http';
 import { FakeHttpClientProvider } from '@leyyo/http/testing';
-import { OtelHost, otelInstrumentations, OtelSamplerItems } from '@leyyo/app-otel';
+import { OtelHost, otelInstrumentations } from '@leyyo/app-otel';
 import { testKit } from '@leyyo/test';
 import { Public } from '@leyyo/security';
 
@@ -331,23 +351,27 @@ class RentalsController {
 }
 
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost], config: { OTEL_TRACES_SAMPLER: 'parentbased_always_off' } });
+// hide-start
 const exporter = new InMemorySpanExporter();
 const otel = new OtelHost();
 otel.open(exporter, { isImmediate: true });
+// hide-end
+out('tracing', tracing.isOn);
+out('instrumented', otelInstrumentations.isRegistered);
 
-const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
-await app.inject({ method: 'POST', path: '/rentals', headers: { traceparent: \`00-\${traceId}-00f067aa0ba902b7-01\` } });
-await app.inject({ method: 'POST', path: '/rentals' });
-const spans = exporter.getFinishedSpans();
-const sent = fake.sent.map((r) => (r.headers['traceparent'] ?? '').split('-'));
-out('what the host set up', { isTracing: tracing.isOn, areLibrariesInstrumented: otelInstrumentations.isRegistered });
-out('spans recorded', spans.map((s) => ({ name: s.name, isOnTheCallersTrace: s.spanContext().traceId === traceId })));
-out('traceparent sent to the stock service', {
-  sampledCaller: { isSameTrace: sent[0]?.[1] === traceId, parentIsTheCallSpan: sent[0]?.[2] === spans[0]?.spanContext().spanId, flags: sent[0]?.[3] },
-  noCaller: { flags: sent[1]?.[3] },
+await app.inject({
+  method: 'POST',
+  path: '/rentals',
+  headers: { traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' },
 });
-out('OtelSamplerItems', OtelSamplerItems);
+await app.inject({ method: 'POST', path: '/rentals' });
+out('recorded', exporter.getFinishedSpans().map((span) => span.name));
+// hide-start
+const [first, second] = fake.sent.map((r) => (r.headers['traceparent'] ?? '').replace(/-[0-9a-f]{16}-/, '-<span>-'));
+out('traceparent of the sampled call', first);
+out('traceparent of the other call', second?.replace(/^00-[0-9a-f]{32}-/, '00-<new trace>-'));
 await otel.stop();
+// hide-end
 await app.stop();`,
       },
     ],
@@ -363,7 +387,8 @@ await app.stop();`,
       {
         id: 'observability-package-parts',
         title: 'A scheduler package: its check, its part of the info',
-        intro: 'The connection is optional and down; the check is not critical.',
+        intro:
+          'The connection is optional and down; the check is not critical, so the service is `DEGRADED`. The example runs as a developer machine, which sees the whole report.',
         kind: 'run',
         logs: false,
         code: `import { connections, healthChecks, ServiceUnavailableError } from '@leyyo/core';
@@ -373,7 +398,6 @@ import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [InfraController, InfraHost, HttpServerHost],
-  // A developer machine: every call sees the whole report (production answers \`{ status }\` only).
   config: { DEPLOY_ENV: 'development' },
 });
 
@@ -392,11 +416,15 @@ healthChecks.register({ name: 'scheduler-jobs', critical: false, connection: sto
 serviceInfoReader.addPart('scheduler', () => ({ jobs: ['NightlyReport', 'StockSync'] }));
 
 const ready = (await app.inject({ method: 'GET', path: '/infra/ready' })).body as { status: string; components: Record<string, Record<string, unknown>> };
-const { time, durationMs, ...check } = ready.components['scheduler-jobs'] ?? {};
-out('/infra/ready', { status: ready.status, 'scheduler-jobs': check });
+const check = ready.components['scheduler-jobs'];
+out('service', ready.status);
+out('status', check?.['status']);
+out('required', check?.['required']);
+out('usedBy', check?.['usedBy']);
+
 const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as { parts?: Record<string, unknown> };
-out('/infra/info, its part', info.parts?.['scheduler']);
-connections.stop('scheduler');
+out('scheduler', info.parts?.['scheduler']);
+connections.stop('scheduler'); // hide
 await app.stop();`,
       },
     ],
