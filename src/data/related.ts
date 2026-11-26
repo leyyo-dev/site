@@ -43,6 +43,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/test-kit/': 'Testing',
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
+  '/trade-offs/': 'Deliberate trade-offs',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
   '/state-machines/': 'State machines',
@@ -117,6 +118,61 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/trade-offs/',
+    b: '/types/#expressions',
+    about: 'types at run time need a build step: `leyyo gen` and `leyyo fill`',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/websocket/#authentication',
+    about: 'a refused WebSocket closes with 1008, and no credential in a URL',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/cqrs/#queue-replies',
+    about: 'the reply of a command instead of request-reply over a broker',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/test-kit/#vitest',
+    about: 'one application per process; Vitest keeps the test files apart',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/scheduler/#stores',
+    about: 'repeating jobs in the scheduler, one run per tick across pods',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/orm/#connect',
+    about: 'relational models through the ORM adapters, not the entity layer',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/brokers/#connect',
+    about: 'no request-reply over a broker: answers go over HTTP `@Remote`',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/dependency-injection/#basics',
+    about: 'no constructor injection and no modules, and why',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/graphql/#federation',
+    about: 'a subgraph, but no GraphQL router of its own',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/business-rules/#taken-values',
+    about: 'no asynchronous field rules: the write is the check',
+  },
+  {
+    a: '/trade-offs/',
+    b: '/measured-vs-nestjs/',
+    about: 'what leyyo leaves out, next to what was measured',
+  },
   {
     a: '/measured-vs-nestjs/',
     b: '/dtos/#basics',

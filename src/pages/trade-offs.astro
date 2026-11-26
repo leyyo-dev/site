@@ -1,0 +1,108 @@
+---
+/**
+ * "Deliberate trade-offs" (`/trade-offs/`): what leyyo does not do, or can not do, next to NestJS,
+ * each with the same five answers. The data is `src/data/trade-offs.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { partsOf } from '../components/inline';
+import { TRADE_OFF_GROUPS } from '../data/trade-offs';
+
+const ROWS = [
+  ['nest', 'NestJS'],
+  ['leyyo', 'leyyo instead'],
+  ['why', 'Why'],
+  ['cost', 'What it costs'],
+  ['instead', 'If you need it'],
+] as const;
+const count = TRADE_OFF_GROUPS.reduce((n, g) => n + g.items.length, 0);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Deliberate trade-offs',
+    description: `${count} things leyyo does not do, or can not do, next to NestJS: what NestJS does, what leyyo does instead, why, what it costs, and what to use when you need it.`,
+  }}
+  headings={TRADE_OFF_GROUPS.flatMap((g) => [
+    { depth: 2, slug: g.id, text: g.label },
+    ...g.items.map((i) => ({ depth: 3, slug: i.id, text: i.title })),
+  ])}
+>
+  <p>
+    Every framework leaves things out. These are leyyo’s, next to what NestJS does: some are limits
+    of the language or the browser, some are choices, and some are the price of the design. Each one
+    answers the same five questions, so you can judge it for your project. Where NestJS’s way works
+    well, the item says so.
+  </p>
+
+  {TRADE_OFF_GROUPS.map((g) => (
+    <section>
+      <h2 id={g.id}>{g.label}</h2>
+      <p>{g.intro}</p>
+      {g.items.map((i) => (
+        <article class="ly-to" id={i.id}>
+          <h3>{i.title}</h3>
+          <dl class="ly-to-rows">
+            {ROWS.map(([key, label]) => (
+              <>
+                <dt>{label}</dt>
+                <dd>{partsOf(i[key]).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</dd>
+              </>
+            ))}
+          </dl>
+          <p class="ly-to-more">
+            <a href={i.href}>The leyyo side, in its guide</a>
+          </p>
+        </article>
+      ))}
+    </section>
+  ))}
+
+  <p class="ly-note">
+    NestJS is a project of its own authors; leyyo is not affiliated with it. Checked against NestJS
+    12.6 and the leyyo packages of 2026-11-27.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-to {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+  }
+  .ly-to h3 {
+    margin-top: 0;
+  }
+  .ly-to-rows {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.35rem 0.9rem;
+    margin: 0.6rem 0 0;
+  }
+  .ly-to-rows dt {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+    padding-top: 0.15rem;
+  }
+  .ly-to-rows dd {
+    margin: 0;
+  }
+  .ly-to-more {
+    margin: 0.6rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  @media (max-width: 40rem) {
+    .ly-to-rows {
+      grid-template-columns: 1fr;
+    }
+    .ly-to-rows dd {
+      margin-bottom: 0.4rem;
+    }
+  }
+</style>
