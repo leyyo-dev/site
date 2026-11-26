@@ -4,8 +4,10 @@
  * comparison), the builder, `Either`, HTML, utility types, masked ids (cloak), error envelopes,
  * remote services and the classification of node-redis errors. The examples run as they are
  * shown, one process each (`npm run examples:generate utilities`, `isolate`); their outputs go
- * into `utilities.generated.json`. Random values (UUIDs, shuffled patterns) are printed only by
- * what is always true of them.
+ * into `utilities.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);` with a short value in a `// →` comment, so
+ * an example is written as an application's code, one scenario each, never printing a random value.
+ * Edge cases and misuse errors are told in the summary, not printed.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -23,28 +25,17 @@ export const UTILITIES_SECTIONS: readonly PiiSink[] = [
       {
         id: 'utilities-uuid',
         title: 'Keys of rentals',
-        intro:
-          'The UUIDs are new on every run, so the example prints only what is always true of them.',
+        intro: 'A v7 key for a new rental, and a key a caller sent checked before it is used.',
         kind: 'run',
         logs: false,
         code: `import { uuidTool } from '@leyyo/util-uuid';
 
-const keys = [uuidTool.v7(), uuidTool.v7(), uuidTool.v7()];
-out('v7', {
-  versions: keys.map((k) => uuidTool.versionOf(k)),
-  sortedAsCreated: [...keys].sort().join() === keys.join(),
-  length: keys[0]?.length,
-});
-out('v4', uuidTool.versionOf(uuidTool.v4()));
-out('isValid', {
-  upperCase: uuidTool.isValid('019A3B1E-7C2F-7D41-9E0A-5B6C7D8E9F10'),
-  nil: uuidTool.isValid(uuidTool.nil),
-  max: uuidTool.isValid(uuidTool.max),
-  text: uuidTool.isValid('b-17'),
-  number: uuidTool.isValid(17),
-});
-out('versionOf a text', String(uuidTool.versionOf('b-17')));
-out('nil and max', { nil: uuidTool.nil, max: uuidTool.max });`,
+const rentalId = uuidTool.v7();
+out('version', uuidTool.versionOf(rentalId));
+
+out('valid', uuidTool.isValid('019A3B1E-7C2F-7D41-9E0A-5B6C7D8E9F10'));
+out('not a UUID', uuidTool.isValid('b-17'));
+out('nil', uuidTool.nil);`,
       },
     ],
     nest: 'The `uuid` package or `crypto.randomUUID()` (v4 only) in each service.',
@@ -54,46 +45,40 @@ out('nil and max', { nil: uuidTool.nil, max: uuidTool.max });`,
     level: 'beginner',
     label: 'Dates in UTC',
     summary:
-      "`dateTool` of `@leyyo/util-date` does date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. A date is a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601); an ISO text without an offset (`2026-01-31T10:00`) is UTC, not local time. Every answer is a new `Date`. `add` and `subtract` move by a whole `amount` of a `TimeUnit` (`year` … `millisecond`; a week is an ISO week, Monday first), and a month keeps its day inside the month: Jan 31 plus a month is Feb 28 (or 29). `startOf` and `endOf` give the first and the last millisecond of the unit that holds a date. `part` reads a `DatePart`: months, quarters and days count from 1, `day-of-week` is ISO (1 Monday … 7 Sunday), `week` the ISO week (1–53), `week-of-month` the day of the month divided by 7, rounded up. A `RelativeTime` (`{ amount, unit, edge? }`) points at a time measured from now or from `from`: `resolve` gives it, `isAfter` and `isBefore` compare a date with it; `edge: ['start', 'day']` moves the moment to the start of its day first (`['end', 'day']` to its last millisecond); an edge other than `start` or `end` fails instead of being taken as `end`. The names are those of the date validators (`@After`, `@Before`, `@InRange`). A date that cannot be read, an amount that is not a whole number, an unknown unit, part or edge, or an answer past the range of a `Date` is a `DeveloperError`.",
+      "`dateTool` of `@leyyo/util-date` does date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. A date is a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601); an ISO text without an offset (`2026-01-31T10:00`) is UTC, not local time. Every answer is a new `Date`. `add` and `subtract` move by a whole `amount` of a `TimeUnit` (`year` … `millisecond`; a week is an ISO week, Monday first), and a month keeps its day inside the month: Jan 31 plus a month is Feb 28 (or 29). `startOf` and `endOf` give the first and the last millisecond of the unit that holds a date. `part` reads a `DatePart`: months, quarters and days count from 1, `day-of-week` is ISO (1 Monday … 7 Sunday), `week` the ISO week (1–53), `week-of-month` the day of the month divided by 7, rounded up. A `RelativeTime` (`{ amount, unit, edge? }`) points at a time measured from now or from `from`: `resolve` gives it, `isAfter` and `isBefore` compare a date with it; `edge: ['start', 'day']` moves the moment to the start of its day first (`['end', 'day']` to its last millisecond); an edge other than `start` or `end` fails instead of being taken as `end`. The names are those of the date validators (`@After`, `@Before`, `@InRange`); the values are listed in `TimeUnitItems`, `DatePartItems` and `TimeEdgeItems`. A date that cannot be read, an amount that is not a whole number, an unknown unit, part or edge, or an answer past the range of a `Date` is a `DeveloperError`.",
     examples: [
       {
         id: 'utilities-dates',
         title: 'A monthly rental pass',
-        intro: 'Every date is fixed, so the answers are the same on every run.',
+        intro: 'A pass bought on the last day of January.',
         kind: 'run',
         logs: false,
-        code: `import { dateTool, DatePartItems, TimeEdgeItems, TimeUnitItems, type RelativeTime } from '@leyyo/util-date';
+        code: `import { dateTool } from '@leyyo/util-date';
 
-const iso = (d: Date): string => d.toISOString();
-out('a month after Jan 31', iso(dateTool.add('2026-01-31T10:00:00Z', 1, 'month')));
-out('without an offset it is UTC', iso(dateTool.add('2026-01-31T10:00', 2, 'hour')));
-out('two days back', iso(dateTool.subtract(Date.UTC(2026, 2, 1), 2, 'day')));
-const thursday = '2026-05-14T15:42:17Z';
-out('the week and the month of a Thursday', {
-  weekStarts: iso(dateTool.startOf(thursday, 'week')),
-  monthEnds: iso(dateTool.endOf(thursday, 'month')),
-});
-out('its parts', {
-  dayOfWeek: dateTool.part(thursday, 'day-of-week'),
-  week: dateTool.part(thursday, 'week'),
-  weekOfMonth: dateTool.part(thursday, 'week-of-month'),
-  monthOfQuarter: dateTool.part(thursday, 'month-of-quarter'),
-  dayOfYear: dateTool.part(thursday, 'day-of-year'),
-});
-const tomorrow = { amount: 1, unit: 'day', edge: ['start', 'day'] } as const;
-out('tomorrow at 00:00, from that Thursday', iso(dateTool.resolve(tomorrow, thursday)));
-const thirtyDaysAgo = { amount: -30, unit: 'day' } as const;
-out('a pass bought on Apr 1, older than 30 days?', dateTool.isBefore('2026-04-01T09:00:00Z', thirtyDaysAgo, thursday));
-out('the lists', { units: TimeUnitItems, parts: DatePartItems.length, edges: TimeEdgeItems });
+const bought = '2026-01-31T10:00:00Z';
+out('expires', dateTool.add(bought, 1, 'month'));
+out('month starts', dateTool.startOf(bought, 'month'));
+out('month ends', dateTool.endOf(bought, 'month'));
+out('day of week', dateTool.part(bought, 'day-of-week'));
 
-const middle = { amount: 1, unit: 'day', edge: ['middle', 'day'] } as unknown as RelativeTime; // e.g. read from a file
-for (const wrong of [() => dateTool.add(thursday, 1.5, 'day'), () => dateTool.add('next week', 1, 'day'), () => dateTool.add(thursday, 1e9, 'year'), () => dateTool.resolve(middle, thursday)]) {
-  try {
-    wrong();
-  } catch (e) {
-    out('refused', (e as Error & { code: string }).code);
-  }
-}`,
+const pickup = '2026-01-31T10:00'; // no offset: read as UTC
+out('due back', dateTool.add(pickup, 2, 'hour'));`,
+      },
+      {
+        id: 'utilities-dates-relative',
+        title: 'Passes older than 30 days',
+        intro:
+          'The same `RelativeTime` a date validator takes. The moment is fixed here; a service leaves `from` out and gets the current time.',
+        kind: 'run',
+        logs: false,
+        code: `import { dateTool, type RelativeTime } from '@leyyo/util-date';
+
+const now = '2026-05-14T15:42:17Z';
+const thirtyDaysAgo: RelativeTime = { amount: -30, unit: 'day' };
+const startOfTomorrow: RelativeTime = { amount: 1, unit: 'day', edge: ['start', 'day'] };
+
+out('expired', dateTool.isBefore('2026-04-01T09:00:00Z', thirtyDaysAgo, now));
+out('next pickup slot', dateTool.resolve(startOfTomorrow, now));`,
       },
     ],
     nest: 'date-fns, Day.js or Luxon used directly, in the time zone of the process unless each call says otherwise.',
@@ -107,33 +92,54 @@ for (const wrong of [() => dateTool.add(thursday, 1.5, 'day'), () => dateTool.ad
     examples: [
       {
         id: 'utilities-collections',
-        title: 'Bikes of a station',
-        intro: 'Plain objects, compared by a `by`.',
+        title: 'Free bikes of a station',
+        intro: 'The docked bikes, without the double reading and without the reserved ones.',
         kind: 'run',
         logs: false,
         code: `import { collection } from '@leyyo/util-collection';
 
-const byId = (b: { id: string }): string => b.id;
+const byId = (bike: { id: string }): string => bike.id;
 const docked = [{ id: 'b-17' }, { id: 'b-03' }, { id: 'b-17' }, { id: 'b-42' }];
 const reserved = [{ id: 'b-42' }];
-out('unique', collection.unique(docked, byId));
-out('isDuplicated', collection.isDuplicated(docked, byId));
-out('free', collection.difference(collection.unique(docked, byId), reserved, byId));
-out('union', collection.union([[1, 2], [2, 3], [3, 4]]));
-out('includesAny / includesEvery', {
-  any: collection.includesAny(['b-17', 'b-03'], ['b-03', 'b-99']),
-  every: collection.includesEvery(['b-17', 'b-03'], ['b-03', 'b-99']),
-});
-const loaded = [{ id: 'b-42', km: 120 }, { id: 'b-03', km: 8 }, { id: 'b-17', km: 64 }];
-out('orderByKeys', collection.orderByKeys(loaded, ['b-17', 'b-03', 'b-42'], byId).map(byId));
-out('toMap', [...collection.toMap(loaded, byId).keys()]);
-out('sort, naturally', collection.sort([undefined, 'b', 10, 'B', 2n, Number.NaN, 'a', 1]).map(String));
-out('sort, Turkish', collection.sort(['Zeynep', 'Çağla', 'Can', 'Ömer', 'Oya'], { collator: new Intl.Collator('tr') }));
+
+const free = collection.difference(collection.unique(docked, byId), reserved, byId);
+out('free', free);`,
+      },
+      {
+        id: 'utilities-collections-order',
+        title: 'Bikes loaded by their ids',
+        intro: 'The database answers in its own order; the page wants the order it asked for.',
+        kind: 'run',
+        logs: false,
+        code: `import { collection } from '@leyyo/util-collection';
+
+const ids = ['b-17', 'b-03', 'b-42'];
+const rows = [{ id: 'b-42', km: 120 }, { id: 'b-03', km: 8 }, { id: 'b-17', km: 64 }];
+
+const bikes = collection.orderByKeys(rows, ids, (row) => row.id);
+out('bikes', bikes);`,
+      },
+      {
+        id: 'utilities-collections-sort',
+        title: 'Riders in Turkish order',
+        intro: 'A collator for the language of the list; without one, texts sort by code point.',
+        kind: 'run',
+        logs: false,
+        code: `import { collection } from '@leyyo/util-collection';
+
+const riders = ['Zeynep', 'Çağla', 'Can', 'Ömer', 'Oya'];
+out('sorted', collection.sort(riders, { collator: new Intl.Collator('tr') }));`,
+      },
+      {
+        id: 'utilities-collections-get',
+        title: 'A value deep in a ride',
+        intro: 'A path, as a config or a filter names it.',
+        kind: 'run',
+        logs: false,
+        code: `import { collection } from '@leyyo/util-collection';
+
 const ride = { bike: { id: 'b-17', parts: [{ name: 'chain', km: 900 }] } };
-out('get', { chain: collection.get(ride, 'bike.parts[0].name'), missing: String(collection.get(ride, 'bike.parts[3].name')) });
-out('sortKeys', collection.sortKeys({ station: 'kadikoy', bike: { id: 'b-17', battery: 80 } }));
-out('shuffle keeps the items', collection.sort(collection.shuffle([3, 1, 2])));
-out('the input stays', docked.length);`,
+out('first part', collection.get(ride, 'bike.parts[0].name'));`,
       },
     ],
     nest: 'lodash or es-toolkit called directly, the key and the order written at every call.',
@@ -159,43 +165,47 @@ out('the input stays', docked.length);`,
 class Bike {
   constructor(readonly frameNo: string, readonly model: string, readonly battery: number) {}
 }
-class EBike extends Bike {}
 
 const fleet = [new Bike('VX-1', 'Trail', 80), new Bike('VX-2', 'City', 60), new Bike('VX-1', 'Trail', 15)];
-out('unique', collection.unique(fleet).map((b) => b.frameNo));
-out('sort', collection.sort(fleet).map((b) => b.model));
-out('isEqual by the key', collection.isEqual(new Bike('VX-1', 'Trail', 80), new Bike('VX-1', 'Trail', 15)));
-out('a subclass inherits the key', collection.unique([new EBike('VX-9', 'Cargo', 90), new EBike('VX-9', 'Cargo', 10)]).length);
-out('bikes and e-bikes sort together', collection.sort([new EBike('VX-9', 'Cargo', 90), ...fleet, new EBike('VX-7', 'Alpine', 50)]).map((b) => b.model));
+
+out('frame numbers', collection.unique(fleet).map((bike) => bike.frameNo));
+out('models', collection.sort(fleet).map((bike) => bike.model));
+out('same bike', collection.isEqual(fleet[0], fleet[2]));`,
+      },
+      {
+        id: 'utilities-item-keys-subclass',
+        title: 'Rental bikes, fullest battery first',
+        intro: 'A subclass keeps the key of its parent and brings an order of its own.',
+        kind: 'run',
+        logs: false,
+        code: `import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
+
+@ItemKey('frameNo')
+@ItemOrder('model')
+class Bike {
+  constructor(readonly frameNo: string, readonly model: string, readonly battery: number) {}
+}
 
 @ItemOrder((a: Bike, b: Bike) => b.battery - a.battery)
 class RentalBike extends Bike {}
+
 const rentals = [new RentalBike('VX-4', 'Urban', 30), new RentalBike('VX-5', 'Urban', 95)];
-out('a subclass with its own order', {
-  amongItsOwn: collection.sort(rentals).map((b) => b.battery),
-  withOtherBikes: collection.sort([...rentals, new Bike('VX-6', 'Mountain', 70)]).map((b) => \`\${b.model} \${b.battery}\`),
-});
+out('batteries', collection.sort(rentals).map((bike) => bike.battery));`,
+      },
+      {
+        id: 'utilities-item-keys-deep',
+        title: 'Search filters sent twice',
+        intro: 'The same filter with its keys in another order is the same filter.',
+        kind: 'run',
+        logs: false,
+        code: `import { collection } from '@leyyo/util-collection';
 
-class Station {
-  constructor(readonly name: string) {}
-}
-out('isEqual', {
-  fieldByField: collection.isEqual(new Station('kadikoy'), new Station('kadikoy')),
-  byReference: collection.isEqual(new Station('kadikoy'), new Station('kadikoy'), { shouldCompareInstancesByReference: true }),
-  bigint: collection.isEqual({ km: 5 }, { km: 5n }, { shouldMatchBigint: true }),
-  compare: collection.isEqual({ at: 'kadikoy ' }, { at: 'kadikoy' }, {
-    compare: (a, b) => (typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : undefined),
-  }),
-});
-out('deepKey', collection.unique([{ a: 1, b: [1] }, { b: [1], a: 1 }, { a: 2 }], collection.deepKey()));
-
-try {
-  @ItemKey('')
-  class Wrong {}
-  out('defined', Wrong.name);
-} catch (e) {
-  out('refused', (e as Error & { code: string }).code);
-}`,
+const filters = [
+  { city: 'Istanbul', tags: ['e-bike'] },
+  { tags: ['e-bike'], city: 'Istanbul' },
+  { city: 'Izmir' },
+];
+out('distinct', collection.unique(filters, collection.deepKey()));`,
       },
     ],
     nest: 'A key function passed to every call (`uniqBy`, `sortBy` of lodash); nothing on the class says what makes two instances the same.',
@@ -210,7 +220,24 @@ try {
       {
         id: 'utilities-builder',
         title: 'A rental, set field by field',
-        intro: 'An interface and a class, a callback and a chain used after it ended.',
+        intro: 'A class with its defaults; the chain sets the rest.',
+        kind: 'run',
+        logs: false,
+        code: `import { builder } from '@leyyo/util-builder';
+
+class Rental {
+  bikeId = '';
+  hours = 1;
+  status = 'open';
+}
+
+const rental = builder.build(Rental, { status: 'paid' }).bikeId('b-17').hours(3).$finalize();
+out('rental', rental);`,
+      },
+      {
+        id: 'utilities-builder-interface',
+        title: 'A rider, for an interface',
+        intro: 'No class: the chain fills a plain object.',
         kind: 'run',
         logs: false,
         code: `import { builder } from '@leyyo/util-builder';
@@ -219,39 +246,34 @@ interface Rider {
   name: string;
   city: string;
 }
-out('an interface', builder.build<Rider>({ city: 'Istanbul' }).name('Emma').$finalize());
+
+const rider = builder.build<Rider>({ city: 'Istanbul' }).name('Emma').$finalize();
+out('rider', rider);
+
+const guest = builder.retrieve<Rider>((chain) => chain.name('Kerem').city('Izmir'));
+out('guest', guest);`,
+      },
+      {
+        id: 'utilities-builder-callback',
+        title: 'Saved when the chain ends',
+        intro: '`$callback` runs once, with the finished value.',
+        kind: 'run',
+        logs: false,
+        code: `import { builder } from '@leyyo/util-builder';
 
 class Rental {
   bikeId = '';
   hours = 1;
-  status = 'open';
 }
-const set: string[] = [];
-let finished: Rental | undefined;
-const chain = builder
-  .build(Rental, { status: 'paid' })
-  .$setItem((key) => set.push(String(key)))
-  .$callback((value) => (finished = value))
-  .bikeId('b-17')
-  .hours(3);
-const rental = chain.$finalize();
-out('a class', { isRental: rental instanceof Rental, ...rental, set, isCallbackCalled: finished === rental });
-out('retrieve', builder.retrieve<Rider>((b) => b.name('Kerem').city('Izmir')));
-out('from pairs', builder.build<Rider>([['name', 'Lena']]).$finalize());
-out('JSON.stringify of a chain calls no setter', JSON.stringify(builder.build<Rider>().name('Ada')));
-const posted = JSON.parse('{"__proto__": {"isAdmin": true}, "bikeId": "b-03"}') as Partial<Rental>;
-const fromBody = builder.build(Rental, posted).hours(2).$finalize();
-out('a __proto__ key of the defaults', {
-  isRental: fromBody instanceof Rental,
-  isAdmin: String((fromBody as Rental & { isAdmin?: boolean }).isAdmin),
-  isOwnKey: Object.hasOwn(fromBody, '__proto__'),
-  bikeId: fromBody.bikeId,
-});
-try {
-  chain.hours(5);
-} catch (e) {
-  out('after $finalize', (e as Error & { code: string }).code);
-}`,
+
+const saved: Rental[] = [];
+builder
+  .build(Rental)
+  .$callback((rental) => saved.push(rental))
+  .bikeId('b-03')
+  .hours(2)
+  .$finalize();
+out('saved', saved);`,
       },
     ],
     nest: 'A builder class written by hand per DTO, or a library such as builder-pattern.',
@@ -272,14 +294,21 @@ try {
         code: `import { NotFoundError } from '@leyyo/core';
 import { Either } from '@leyyo/util-either';
 
-const find = (id: string): Either<{ id: string }, NotFoundError> =>
-  id === 'b-17' ? Either.first({ id }) : Either.second(new NotFoundError('no such bike', { id }));
+interface Bike {
+  id: string;
+}
 
-const found = find('b-17');
-const missing = find('b-99');
-out('found', { status: found.status, isFirst: found.isFirst, first: found.first, second: String(found.second) });
-out('missing', { status: missing.status, isSecond: missing.isSecond, error: missing.second?.name });
-out('fold', { found: found.fold(), missing: Object.keys(missing.fold()) });`,
+function findBike(id: string): Either<Bike, NotFoundError> {
+  return id === 'b-17' ? Either.first({ id }) : Either.second(new NotFoundError('no such bike', { id }));
+}
+
+const found = findBike('b-17');
+out('found', found.first);
+out('fold', found.fold());
+
+const missing = findBike('b-99');
+out('status', missing.status);
+out('error', missing.second?.name);`,
       },
     ],
     nest: 'No such type in the framework; fp-ts, neverthrow or a union written by hand.',
@@ -300,15 +329,21 @@ out('fold', { found: found.fold(), missing: Object.keys(missing.fold()) });`,
         code: `import { htmlTool } from '@leyyo/util-html';
 
 const review = '<p onclick="steal()">Great <b class="x">bike</b> &amp; route</p><script>alert(1)</script>';
-out('hasTags', {
-  review: htmlTool.hasTags(review),
-  comparison: htmlTool.hasTags('battery < 20 %'),
-  comment: htmlTool.hasTags('<!-- none -->'),
-});
-out('strip', htmlTool.strip(review));
-out('strip, b allowed', htmlTool.strip(review, { allowedTags: ['b'] }));
-out('strip, a with href', htmlTool.strip('<a href="https://velo.example" target="_blank">map</a>', { allowedTags: ['a'], allowedAttributes: { a: ['href'] } }));
-out('escaped', htmlTool.strip('Tom & Jerry <3 "fast" bikes'));`,
+
+out('has tags', htmlTool.hasTags(review));
+out('stored', htmlTool.strip(review));
+out('bold kept', htmlTool.strip(review, { allowedTags: ['b'] }));`,
+      },
+      {
+        id: 'utilities-html-link',
+        title: 'A link in a station note',
+        intro: 'A link stays, with its address only.',
+        kind: 'run',
+        logs: false,
+        code: `import { htmlTool } from '@leyyo/util-html';
+
+const note = '<a href="https://velo.example/map" target="_blank" onclick="track()">map</a>';
+out('stored', htmlTool.strip(note, { allowedTags: ['a'], allowedAttributes: { a: ['href'] } }));`,
       },
     ],
     nest: 'sanitize-html or DOMPurify called directly, with its options at each call.',
@@ -359,48 +394,40 @@ interface PricingOptions {
     level: 'expert',
     label: 'Masked ids',
     summary:
-      "`cloak` of `@leyyo/util-cloak` shows the incremental integer ids a service uses inside (database sequences) in another form outside, so they cannot be counted or guessed. Each kind takes its alphabet in a shuffled order, the pattern: `integer` (`0-9`), `hex`, `lower`, `upper`, `letter` (`a-zA-Z`), `base36`, `base62`, `uuid` (`0-9a-f`, always 32 digits, with hyphens unless `hasHyphens: false`; id 0 is the nil UUID) and `custom` (2 to 62 distinct characters of `0-9a-zA-Z`); the kinds are `CloakKindItems`, their type `CloakKind`. Every kind but `uuid` takes `minLength` (1 to 32, 1 by default) and pads shorter ids. The pattern is the secret: anyone who knows it reads the ids, so this is obfuscation, not encryption. `cloak.random(kind)` (`random('custom', length)`) makes one, once, to be kept in a `@Secret` field of the config; one made at start would change the ids on every start and every pod. Each entity gets its own pattern, and the codecs are made after the config is loaded. `encode(id)` takes a non-negative integer up to `Number.MAX_SAFE_INTEGER` or a `bigint` whose masked form fits 64 characters (below 2^128 for a UUID). `decode(text)` answers a `number`, `decodeBigint(text)` a `bigint`; both answer `undefined` for a text this codec did not write (an unknown character, another spelling of the same id, over 64 characters, and for `decode` an id above the safe range), so a caller answers it like a missing record. A codec logged, inspected or serialized shows only `kind`, `base` and `minLength`; the pattern never goes into the params of its errors either. The masked ids are those of the legacy `@leyyo/mask-id` for the same pattern and minimum length.",
+      "`cloak` of `@leyyo/util-cloak` shows the incremental integer ids a service uses inside (database sequences) in another form outside, so they cannot be counted or guessed. Each kind takes its alphabet in a shuffled order, the pattern: `integer` (`0-9`), `hex`, `lower`, `upper`, `letter` (`a-zA-Z`), `base36`, `base62`, `uuid` (`0-9a-f`, always 32 digits, with hyphens unless `hasHyphens: false`; id 0 is the nil UUID) and `custom` (2 to 62 distinct characters of `0-9a-zA-Z`); the kinds are `CloakKindItems`, their type `CloakKind`. Every kind but `uuid` takes `minLength` (1 to 32, 1 by default) and pads shorter ids. The pattern is the secret: anyone who knows it reads the ids, so this is obfuscation, not encryption. `cloak.random(kind)` (`random('custom', length)`) makes one, once, to be kept in a `@Secret` field of the config; one made at start would change the ids on every start and every pod. Each entity gets its own pattern, and the codecs are made after the config is loaded. `encode(id)` takes a non-negative integer up to `Number.MAX_SAFE_INTEGER` or a `bigint` whose masked form fits 64 characters (below 2^128 for a UUID). `decode(text)` answers a `number`, `decodeBigint(text)` a `bigint`; both answer `undefined` for a text this codec did not write (an unknown character, another spelling of the same id, over 64 characters, and for `decode` an id above the safe range), so a caller answers it like a missing record (a `NotFoundError`, as `orderIdOf` below does). A codec logged, inspected or serialized shows only `kind`, `base` and `minLength`; the pattern never goes into the params of its errors either. The masked ids are those of the legacy `@leyyo/mask-id` for the same pattern and minimum length.",
     examples: [
       {
         id: 'utilities-cloak',
         title: 'Order numbers a rider cannot count',
         intro:
-          'The pattern is written here to make the output fixed; a service reads it from its config. `random` is printed only by what is always true of it.',
+          'The pattern is written here to keep the output fixed; a service reads it from a `@Secret` field of its config.',
         kind: 'run',
         logs: false,
         code: `import { NotFoundError } from '@leyyo/core';
-import { cloak, CloakKindItems } from '@leyyo/util-cloak';
+import { cloak } from '@leyyo/util-cloak';
 
-const orders = cloak.base62('FrEJBMHLo90QGuzv7RsCYf2qSWkOex4yw8Uita1PhgX3K6d5ZDIVcpAlmTnjNb', { minLength: 10 });
-const masked = orders.encode(567);
-out('encode and decode', { masked, decoded: orders.decode(masked), big: orders.decodeBigint(masked)?.toString() });
-out('a text it did not write', { typo: String(orders.decode('9CfSe8PdAx')), padded: String(orders.decode(\`F\${masked}\`)) });
+const orderIds = cloak.base62('FrEJBMHLo90QGuzv7RsCYf2qSWkOex4yw8Uita1PhgX3K6d5ZDIVcpAlmTnjNb', { minLength: 10 });
 
-const findOrder = (orderId: string): number => {
-  const id = orders.decode(orderId);
+out('in the response', orderIds.encode(567));
+out('logged', orderIds);
+
+function orderIdOf(param: string): number {
+  const id = orderIds.decode(param);
   if (id === undefined) throw new NotFoundError('no such order', { entity: 'order' });
   return id;
-};
-try {
-  findOrder('not-an-order');
-} catch (e) {
-  out('answered like a missing record', (e as Error).name);
 }
+out('from the path', orderIdOf('9CfSe8PdAr'));`,
+      },
+      {
+        id: 'utilities-cloak-uuid',
+        title: 'Receipt numbers as UUIDs',
+        intro: 'The `uuid` kind writes an id in the shape of a UUID.',
+        kind: 'run',
+        logs: false,
+        code: `import { cloak } from '@leyyo/util-cloak';
 
-const receipts = cloak.uuid(cloak.random('uuid'));
-out('uuid kind', { zero: receipts.encode(0), roundTrip: receipts.decode(receipts.encode(99)) });
-const pattern = cloak.random('base62');
-out('random base62', { length: pattern.length, distinct: new Set(pattern).size });
-out('a codec shows', JSON.stringify(orders));
-out('the kinds', CloakKindItems);
-
-for (const wrong of [() => cloak.integer('0123'), () => cloak.integer('0123456788'), () => orders.encode(-1), () => cloak.random('custom', 99)]) {
-  try {
-    wrong();
-  } catch (e) {
-    out('refused', (e as Error & { code: string }).code);
-  }
-}`,
+const receiptIds = cloak.uuid('3f9a0c7e1b52d846');
+out('receipt', receiptIds.encode(99));`,
       },
     ],
     nest: 'hashids or sqids called directly, with the salt or alphabet passed around by hand.',
@@ -414,40 +441,62 @@ for (const wrong of [() => cloak.integer('0123'), () => cloak.integer('012345678
     examples: [
       {
         id: 'utilities-enveloper',
-        title: 'Optional work around a rental',
+        title: 'A discount that may not load',
         intro:
-          'A forked enveloper, so the shared one keeps its settings; `log: false` keeps the example quiet.',
+          'The rental goes on without the discount; the error is logged once, where it was swallowed.',
+        kind: 'run',
+        code: `import { ServiceUnavailableError } from '@leyyo/core';
+import { enveloper } from '@leyyo/util-enveloper';
+
+function loadDiscount(riderId: string): number {
+  throw new ServiceUnavailableError('the pricing service is down', { riderId });
+}
+
+const discount = enveloper.swallow(() => loadDiscount('r-7'), { fallback: 0 });
+out('discount', discount);`,
+      },
+      {
+        id: 'utilities-enveloper-propagate',
+        title: 'What a repository lets through',
+        intro:
+          'A forked enveloper for the rentals: a missing record is no error, a conflict goes up as it is, anything else becomes a `ServiceUnavailableError`.',
         kind: 'run',
         logs: false,
         code: `import { BaseError, ConflictError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
 import { enveloper } from '@leyyo/util-enveloper';
 
-const rentals = enveloper.fork({ log: false, ignored: [NotFoundError], known: [ConflictError], onOther: (e) => ServiceUnavailableError.from(e) });
-const fail = (error: unknown) => (): never => { throw error; };
+const rentals = enveloper.fork({
+  ignored: [NotFoundError],
+  known: [ConflictError],
+  onOther: (e) => ServiceUnavailableError.from(e),
+});
 
-out('swallow', rentals.swallow(fail(new TypeError('rates are down')), { fallback: 1 }));
-out('handle', rentals.handle(fail(new TypeError('no price')), () => 4));
-out('ignore', String(rentals.ignore(fail(new TypeError('cache is down')))));
-out('swallowAsync', await rentals.swallowAsync(async () => { throw new TypeError('slow'); }, { fallback: 'later' }));
-
-for (const error of [new NotFoundError('no rental'), new ConflictError('already returned'), new TypeError('a bug')]) {
-  try {
-    out(\`propagate \${error.name}\`, rentals.propagate(fail(error), { fallback: 'none' }));
-  } catch (e) {
-    out(\`propagate \${error.name}\`, { thrown: (e as Error).name });
-  }
+function findLastRide(riderId: string): string {
+  throw new NotFoundError('no ride yet', { riderId });
+}
+function chargeRide(rideId: string): number {
+  throw new TypeError(\`no price for \${rideId}\`);
 }
 
-const parsed = rentals.either(() => JSON.parse('{"bikeId":"b-17"}') as unknown);
-const broken = rentals.either(() => JSON.parse('{bikeId') as unknown);
-out('either', { parsed: parsed.first, broken: broken.status, isBaseError: broken.second instanceof BaseError });
-out('the shared one keeps its settings', { log: enveloper.options.log, ignored: enveloper.options.ignored.length });
+out('last ride', rentals.propagate(() => findLastRide('r-7'), { fallback: 'none' }));
 
 try {
-  rentals.either(async () => 'later');
+  rentals.propagate(() => chargeRide('ride-42'));
 } catch (e) {
-  out('either with a promise', (e as Error & { code: string }).code);
+  out('error', (e as BaseError).name);
 }`,
+      },
+      {
+        id: 'utilities-enveloper-either',
+        title: 'A body that may not parse',
+        intro: 'The answer or the error, as a value; the error is cast to a `BaseError`.',
+        kind: 'run',
+        logs: false,
+        code: `import { enveloper } from '@leyyo/util-enveloper';
+
+const body = enveloper.either(() => JSON.parse('{bikeId') as { bikeId: string });
+out('status', body.status);
+out('error', body.second?.name);`,
       },
     ],
     nest: 'try / catch at each call, or an exception filter for handlers only.',
@@ -458,26 +507,23 @@ try {
     principles: ['single-source', 'timeouts'],
     label: 'Remote services, defined once',
     summary:
-      '`@RemoteService(options)` of `@leyyo/util-remote` defines a service this one calls, once, on an empty class named after it; the class’s FQN names the service everywhere (logs, the hub, its circuit). Every client of it takes these values unless it gives its own: `@Remote(Cls)` and `new HttpClient({ service: Cls })` of `@leyyo/http`. `baseUrl` is the HTTP address, a string or a function read when the first client is made (after the config is loaded); `remote` is its name on the hub, lowercase kebab-case; `token` a `TokenProvider` (`() => string | undefined | Promise<…>`) for every call, none for a third party; `timeoutMs` the time limit of every call, a whole number above 0; `retry` the options of `@leyyo/util-retry` (each transport decides which calls may repeat) and `circuit` those of `@leyyo/util-circuit`, one circuit named after the FQN whatever client calls it. `remoteServices.get(cls)` gives the definition (`RemoteServiceDef`: the options, `fqn` and `cls`) and throws `leyyo.util.remote.not-a-service` for a class without it; `find(cls)` answers `undefined` instead; `baseUrlOf(cls)` reads the address. Wrong options fail as the class is defined: `leyyo.util.remote.invalid-options`, and the checks of the retry and circuit packages.',
+      '`@RemoteService(options)` of `@leyyo/util-remote` defines a service this one calls, once, on an empty class named after it; the class’s FQN names the service everywhere (logs, the hub, its circuit). Every client of it takes these values unless it gives its own: `@Remote(Cls)` and `new HttpClient({ service: Cls })` of `@leyyo/http`. `baseUrl` is the HTTP address, a string or a function read when the first client is made (after the config is loaded); `remote` is its name on the hub, lowercase kebab-case; `token` a `TokenProvider` (`() => string | undefined | Promise<…>`) for every call, none for a third party; `timeoutMs` the time limit of every call, a whole number above 0; `retry` the options of `@leyyo/util-retry` (each transport decides which calls may repeat) and `circuit` those of `@leyyo/util-circuit`, one circuit named after the FQN whatever client calls it. `remoteServices.get(cls)` gives the definition (`RemoteServiceDef`: the options, `fqn` and `cls`) and throws `leyyo.util.remote.not-a-service` for a class without it; `find(cls)` answers `undefined` instead; `baseUrlOf(cls)` reads the address. Wrong options fail as the class is defined: `leyyo.util.remote.invalid-options` (a `remote` that is not kebab-case, a `timeoutMs` of 0, ...), and the checks of the retry and circuit packages (`leyyo.util.retry.invalid-options`, `leyyo.util.circuit.invalid-options`); `remoteServices.check(options)` runs the same checks on options without a class.',
     examples: [
       {
         id: 'utilities-remote',
         title: 'The stock service of Velo',
-        intro: 'The address is read when it is asked for, as a client does at its creation.',
+        intro: 'Defined once; every client of the stock service takes these values.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { RemoteService, remoteServices } from '@leyyo/util-remote';
 
 const FQN = defineNamespace('velo.stock');
+const config = { stockUrl: 'http://stock-service:8040/stock-service' }; // loaded at start
 
-let reads = 0;
 @Fqn(FQN)
 @RemoteService({
-  baseUrl: () => {
-    reads++;
-    return 'http://stock-service:8040/stock-service';
-  },
+  baseUrl: () => config.stockUrl,
   remote: 'stock-service',
   token: async () => 'a-token-of-the-identity-provider',
   timeoutMs: 3000,
@@ -486,24 +532,11 @@ let reads = 0;
 })
 class StockService {}
 
-const def = remoteServices.get(StockService);
-out('the definition', { fqn: def.fqn, isClass: def.cls === StockService, remote: def.remote, timeoutMs: def.timeoutMs, retry: def.retry, circuit: def.circuit, reads });
-out('baseUrlOf', { url: remoteServices.baseUrlOf(StockService), reads });
-
-class NotAService {}
-out('find', String(remoteServices.find(NotAService)));
-const codeOf = (work: () => unknown): unknown => {
-  try {
-    return work();
-  } catch (e) {
-    return (e as DeveloperError).code;
-  }
-};
-out('get', codeOf(() => remoteServices.get(NotAService)));
-out('remote: Stock_Service', codeOf(() => remoteServices.check({ remote: 'Stock_Service' })));
-out('timeoutMs: 0', codeOf(() => remoteServices.check({ timeoutMs: 0 })));
-out('retry: { times: -1 }', codeOf(() => remoteServices.check({ retry: { times: -1 } })));
-out('circuit: { failureRate: 2 }', codeOf(() => remoteServices.check({ circuit: { failureRate: 2 } })));`,
+const stock = remoteServices.get(StockService);
+out('fqn', stock.fqn);
+out('timeoutMs', stock.timeoutMs);
+out('retry', stock.retry);
+out('baseUrl', remoteServices.baseUrlOf(StockService));`,
       },
     ],
     nest: 'Each module registers its own HttpModule with the address, the timeout and the token; nothing ties the clients of one service together.',
@@ -517,9 +550,9 @@ out('circuit: { failureRate: 2 }', codeOf(() => remoteServices.check({ circuit: 
     examples: [
       {
         id: 'utilities-redis',
-        title: 'The classes of a Redis driver of Velo',
+        title: 'The errors of a Redis driver of Velo',
         intro:
-          'Stand-ins named like node-redis’s error classes; a driver passes the real ones through as they are.',
+          'The driver maps each kind to its own class. `ErrorReply` and `TimeoutError` stand in for the classes of node-redis, which a driver gets as they are.',
         kind: 'run',
         logs: false,
         code: `import { BaseError, ServiceUnavailableError } from '@leyyo/core';
@@ -533,30 +566,16 @@ const classes = { authentication: StoreAuthenticationError, query: StoreQueryErr
 
 class ErrorReply extends Error {}
 class TimeoutError extends Error {}
-class ClientClosedError extends Error {}
-class MultiErrorReply extends Error {
-  constructor(readonly replies: unknown[]) {
-    super('EXECABORT');
-  }
-}
+
+const wrongPassword = new ErrorReply('WRONGPASS invalid username-password pair');
+const wrongType = new ErrorReply('WRONGTYPE Operation against a key');
+const slow = new TimeoutError('Command timeout');
 const refused = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:6379'), { code: 'ECONNREFUSED' });
 
-const cases: Record<string, unknown> = {
-  'WRONGPASS': new ErrorReply('WRONGPASS invalid username-password pair'),
-  'OOM, no quota class': new ErrorReply('OOM command not allowed'),
-  'WRONGTYPE': new ErrorReply('WRONGTYPE Operation against a key'),
-  'a transaction': new MultiErrorReply(['OK', new ErrorReply('NOPERM no rights')]),
-  'a command timeout': new TimeoutError('Command timeout'),
-  'a closed client': new ClientClosedError('The client is closed'),
-  'ECONNREFUSED': refused,
-  'a plain error': new Error('something else'),
-  'not an error': 'oops',
-};
-const kinds: Record<string, string> = {};
-for (const [name, e] of Object.entries(cases)) {
-  kinds[name] = redisErrors.classOf(e, classes)?.name ?? 'undefined';
-}
-out('classOf', kinds);`,
+out('wrong password', redisErrors.classOf(wrongPassword, classes)?.name);
+out('wrong type', redisErrors.classOf(wrongType, classes)?.name);
+out('timeout', redisErrors.classOf(slow, classes)?.name);
+out('refused', redisErrors.classOf(refused, classes)?.name);`,
       },
     ],
     nest: 'Each module reads the errors of its Redis client by hand, or leaves them as they are.',

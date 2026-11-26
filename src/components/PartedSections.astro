@@ -15,9 +15,11 @@ interface Props {
   readonly outputs: Readonly<Record<string, readonly { label: string; code: string }[]>>;
   /** The page id of `commands/examples.cjs`. */
   readonly page: string;
+  /** Whether run examples are shown as an application's code (`ExampleSection`, `natural.ts`). */
+  readonly natural?: boolean;
 }
 
-const { sections, outputs, page } = Astro.props;
+const { sections, outputs, page, natural = false } = Astro.props;
 const parts = LEVELS.map((level) => ({
   part: LEVEL_PARTS[level],
   sections: sections.filter((s) => s.level === level),
@@ -56,7 +58,7 @@ for (const s of sections) {
     <p class="ly-part-lead">{p.part.reader}</p>
     {p.sections.map((s) => (
       <>
-        <ExampleSection section={s} outputs={outputs} page={page} depth={3} />
+        <ExampleSection section={s} outputs={outputs} page={page} depth={3} natural={natural} />
         {afters.has(s.id) && <Fragment set:html={afters.get(s.id)} />}
       </>
     ))}

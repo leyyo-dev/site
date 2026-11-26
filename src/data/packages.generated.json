@@ -2425,6 +2425,16 @@
           ]
         },
         {
+          "name": "@leyyo/payment-http",
+          "description": "@PaymentWebhook: a route of @leyyo/server that takes the verified notifications of a payment connection, with the answer its provider requires",
+          "type": "x-be-component",
+          "tags": [
+            "payment",
+            "webhook",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/payment-iyzico",
           "description": "The iyzico driver of the Leyyo payment providers: the Checkout Form, payments, cancels, refunds and signed webhooks through HttpClient of @leyyo/http with its IYZWSv2 request signer, without the SDK",
           "type": "x-be-component",
@@ -3170,6 +3180,26 @@
             "cloud-run",
             "serverless",
             "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-link-document",
+          "description": "The marks of signed links made for one use on a store of @leyyo/document, for signedLinks of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "signed-links",
+            "document"
+          ]
+        },
+        {
+          "name": "@leyyo/server-link-sql",
+          "description": "The marks of signed links made for one use on a SQL connection of @leyyo/sql (the table signed_link_uses), for signedLinks of @leyyo/server",
+          "type": "x-be-component",
+          "tags": [
+            "http",
+            "signed-links",
+            "sql"
           ]
         },
         {

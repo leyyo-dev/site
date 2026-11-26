@@ -9,6 +9,7 @@ import Kind from './Kind.astro';
 import { Code } from '@astrojs/starlight/components';
 import type { PiiExample, PiiSink } from '../data/pii.curated';
 import { partsOf } from './inline';
+import { exampleDisplay } from './natural';
 import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
 
@@ -20,9 +21,14 @@ interface Props {
   readonly page: string;
   /** The heading level of the section: 3 on a page split into parts, 2 otherwise. */
   readonly depth?: 2 | 3;
+  /**
+   * Whether run examples are shown as an application's code (`natural.ts`): `out('label', expr);`
+   * as `console.log(expr);` with the value in a `// →` comment when it fits on the line.
+   */
+  readonly natural?: boolean;
 }
 
-const { section, outputs, page, depth = 2 } = Astro.props;
+const { section, outputs, page, depth = 2, natural = false } = Astro.props;
 const Heading = depth === 3 ? 'h3' : 'h2';
 
 /** The output boxes of an example: the run's outputs, or the result written for a quote. */
@@ -35,35 +41,52 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
   if (list === undefined) throw new TypeError(`${e.id}: run npm run examples:generate ${page}`);
   return list.map((o) => ({ ...o, lang: 'json' }));
 };
+
+/** An example as the page shows it: its code and its output boxes. */
+const shownOf = (
+  e: PiiExample,
+): { code: string; outputs: { label: string; code: string; lang: string }[] } => {
+  const boxes = outputsOf(e);
+  if (e.kind !== 'run' || !natural) return { code: e.code, outputs: boxes };
+  const shown = exampleDisplay.of(e.code, boxes);
+  return { code: shown.code, outputs: shown.outputs.map((o) => ({ ...o, lang: 'json' })) };
+};
 ---
 
 <section>
   <Heading id={section.id}>{section.label}</Heading>
   <PrincipleBadges ids={section.principles ?? []} />
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
-  {section.examples.map((e) => (
-    <article class="ly-xcard" id={e.id}>
-      <p class="ly-xtitle">{e.title}</p>
-      <p class="ly-xintro">
-        {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
-      </p>
-      <div class="ly-xgrid">
-        <div class="ly-xbox">
-          <p class="ly-xbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
-          {e.source !== undefined && <p class="ly-xbox-note">{e.source}</p>}
-          <Code code={e.code} lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'} />
+  {section.examples
+    .map((e) => ({ e, shown: shownOf(e) }))
+    .map(({ e, shown }) => (
+      <article class="ly-xcard" id={e.id}>
+        <p class="ly-xtitle">{e.title}</p>
+        <p class="ly-xintro">
+          {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+        </p>
+        <div class:list={['ly-xgrid', { 'ly-xgrid-one': natural && shown.outputs.length === 0 }]}>
+          <div class="ly-xbox">
+            <p class="ly-xbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
+            {e.source !== undefined && <p class="ly-xbox-note">{e.source}</p>}
+            <Code
+              code={shown.code}
+              lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'}
+            />
+          </div>
+          {(!natural || shown.outputs.length > 0) && (
+            <div class="ly-xbox">
+              {shown.outputs.map((o) => (
+                <>
+                  <p class="ly-xbox-title">{o.label}</p>
+                  <Code code={o.code} lang={o.lang} />
+                </>
+              ))}
+            </div>
+          )}
         </div>
-        <div class="ly-xbox">
-          {outputsOf(e).map((o) => (
-            <>
-              <p class="ly-xbox-title">{o.label}</p>
-              <Code code={o.code} lang={o.lang} />
-            </>
-          ))}
-        </div>
-      </div>
-    </article>
-  ))}
+      </article>
+    ))}
   <p class="ly-xnest">
     <Kind kind="alternative" name="NestJS 12.6" />{' '}
     {partsOf(section.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
@@ -93,6 +116,9 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 0.75rem;
+  }
+  .ly-xgrid-one {
+    grid-template-columns: minmax(0, 1fr);
   }
   @media (max-width: 50rem) {
     .ly-xgrid {

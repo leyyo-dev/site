@@ -84,6 +84,28 @@
         "code": "\"PaymentSignatureError\""
       }
     ],
+    "payments-webhook-route": [
+      {
+        "label": "a signed notification",
+        "code": "\"204\""
+      },
+      {
+        "label": "a byte of it changed",
+        "code": "\"401 leyyo.payment.PaymentSignatureError\""
+      },
+      {
+        "label": "PayTR",
+        "code": "{\n  \"answer\": \"200 OK\",\n  \"contentType\": \"text/plain; charset=utf-8\"\n}"
+      },
+      {
+        "label": "PayTR, hashed with another key",
+        "code": "\"401 leyyo.payment.PaymentSignatureError\""
+      },
+      {
+        "label": "the handlers saw",
+        "code": "[\n  \"payment.succeeded memory-1 succeeded\",\n  \"paytr.success R1002 succeeded\"\n]"
+      }
+    ],
     "payments-drivers": [
       {
         "label": "checkout",

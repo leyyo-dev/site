@@ -1,0 +1,156 @@
+{
+  "outputs": {
+    "webhook-receivers-verify": [
+      {
+        "label": "a signed call",
+        "code": "\"204\""
+      },
+      {
+        "label": "the body changed on the way",
+        "code": "\"401 leyyo.webhook.signature.WebhookSignatureInvalidError\""
+      },
+      {
+        "label": "without its signature",
+        "code": "\"401 leyyo.webhook.signature.WebhookHeaderAbsentError\""
+      },
+      {
+        "label": "signed an hour ago",
+        "code": "\"401 leyyo.webhook.signature.WebhookTimestampStaleError\""
+      },
+      {
+        "label": "the parsed body, written again",
+        "code": "\"401 leyyo.webhook.signature.WebhookSignatureInvalidError\""
+      },
+      {
+        "label": "the handler saw",
+        "code": "[\n  {\n    \"type\": \"rentals.rental-ended\",\n    \"data\": {\n      \"rentalId\": \"r-1001\"\n    }\n  }\n]"
+      }
+    ],
+    "webhook-receivers-secrets": [
+      {
+        "label": "before: Velo signs with the old secret",
+        "code": "\"204\""
+      },
+      {
+        "label": "during: a call signed with the old one",
+        "code": "\"204\""
+      },
+      {
+        "label": "during: a call signed with both",
+        "code": "\"204\""
+      },
+      {
+        "label": "after: a late call signed with the old one",
+        "code": "\"401 leyyo.webhook.signature.WebhookSignatureInvalidError\""
+      },
+      {
+        "label": "after: a call signed with the new one",
+        "code": "\"204\""
+      }
+    ],
+    "webhook-receivers-once": [
+      {
+        "label": "the first try",
+        "code": "\"204\""
+      },
+      {
+        "label": "the same message again",
+        "code": "\"204\""
+      },
+      {
+        "label": "the same id on another route",
+        "code": "\"204\""
+      },
+      {
+        "label": "a try while the first still runs",
+        "code": "\"409 leyyo.webhook.receiver.WebhookInProgressError\""
+      },
+      {
+        "label": "the first try, finished",
+        "code": "\"204\""
+      },
+      {
+        "label": "a handler that fails",
+        "code": "\"503 InternalError\""
+      },
+      {
+        "label": "the next try of the sender",
+        "code": "\"204\""
+      },
+      {
+        "label": "the handlers ran",
+        "code": "[\n  \"rental-ended\",\n  \"rental-started\",\n  \"damage-reported\",\n  \"refund-requested\",\n  \"refund-requested\"\n]"
+      }
+    ],
+    "webhook-receivers-stores": [
+      {
+        "label": "what the store was asked",
+        "code": "[\n  \"claim standard:/hooks/velo:msg_1 for 900000 ms: claimed\",\n  \"complete standard:/hooks/velo:msg_1, kept 604800000 ms\",\n  \"claim standard:/hooks/velo:msg_1 for 900000 ms: done\"\n]"
+      },
+      {
+        "label": "the handlers ran",
+        "code": "3"
+      },
+      {
+        "label": "WEBHOOK_KEEP_MS, the default of keepMs",
+        "code": "86400000"
+      },
+      {
+        "label": "WEBHOOK_RUNNING_MS, the default of runningMs",
+        "code": "300000"
+      },
+      {
+        "label": "WebhookIdStateItems",
+        "code": "[\n  \"claimed\",\n  \"running\",\n  \"done\"\n]"
+      }
+    ],
+    "webhook-receivers-schemes": [
+      {
+        "label": "github",
+        "code": "\"204\""
+      },
+      {
+        "label": "github, delivered again",
+        "code": "\"204\""
+      },
+      {
+        "label": "github, another body under that signature",
+        "code": "\"401 leyyo.webhook.signature.WebhookSignatureInvalidError\""
+      },
+      {
+        "label": "stripe",
+        "code": "\"204\""
+      },
+      {
+        "label": "stripe, delivered again",
+        "code": "\"204\""
+      },
+      {
+        "label": "the handlers ran",
+        "code": "[\n  \"github opened\",\n  \"stripe evt_1\",\n  \"stripe evt_1\"\n]"
+      }
+    ],
+    "webhook-receivers-mistakes": [
+      {
+        "label": "no secrets",
+        "code": "\"leyyo.webhook.receiver.no-secrets\""
+      },
+      {
+        "label": "one secret as a string",
+        "code": "\"leyyo.webhook.receiver.no-secrets\""
+      },
+      {
+        "label": "a scheme that does not exist",
+        "code": "\"leyyo.webhook.receiver.unknown-scheme\""
+      },
+      {
+        "label": "secrets that are all empty",
+        "code": "\"500 InternalError\""
+      },
+      {
+        "label": "the keys in the log",
+        "code": "[\n  \"leyyo.webhook.no-secret\"\n]"
+      }
+    ]
+  }
+}

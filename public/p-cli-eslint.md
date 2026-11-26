@@ -120,3 +120,12 @@ manifest reader on 2026-11-18, so each is reported once, by its ESLint rule id.
   `configs.recommended`, and warns to add it, so the editor and CI say the same.
 - The plugin not installed: one warning that says to install it; no other `leyyo/*` finding.
 - ESLint not installed (no `node_modules` yet): nothing from ESLint.
+
+## Signatures
+
+```ts
+interface LeyyoPlugin extends ESLint.Plugin {
+  readonly configs: { readonly recommended: Linter.Config[]; };
+}
+const default: LeyyoPlugin;
+```

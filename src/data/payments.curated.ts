@@ -196,7 +196,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Notifications, verified',
     summary:
-      '`verify({ headers, body })` takes a notification exactly as it came, the raw body before any JSON parsing, and answers its `PaymentEvent`s, or fails with `PaymentSignatureError` (401). The driver checks the provider’s signature (an HMAC compared in constant time, `paymentWebhookTool.isEqual`, its timestamp within `webhookToleranceMs`, 5 minutes) or asks the provider where it signs nothing (Mollie’s classic webhooks, PayPal’s verification API); nothing of a notification is trusted before that. An event has the provider’s `type`, the ids it carries (`paymentId`, `refundId`, `checkoutId`) and the `status`, `amount` and `reference` when it tells them; events may come twice, so one whose `id` was seen is dropped.',
+      "`verify({ headers, body })` takes a notification exactly as it came, the raw body before any JSON parsing, and answers its `PaymentEvent`s, or fails with `PaymentSignatureError` (401). The driver checks the provider’s signature (an HMAC compared in constant time with `webhookHmac.isEqual` of `@leyyo/webhook-signature`, its timestamp within `webhookToleranceMs`, 5 minutes) or asks the provider where it signs nothing (Mollie’s classic webhooks, PayPal’s verification API); nothing of a notification is trusted before that. An event has the provider’s `type`, the ids it carries (`paymentId`, `refundId`, `checkoutId`) and the `status`, `amount` and `reference` when it tells them; events may come twice, so one whose `id` was seen is dropped. A route of `@leyyo/server` takes them with `@PaymentWebhook(connection?)` of `@leyyo/payment-http` (the connection by its name in `payments`, `main` without one): it hands the raw body of the call (`HttpRequest.rawBody`, the bytes as they came) and its headers to the driver’s `verify` before the other checks and the input pipeline, so a forged or changed notification never reaches a validator or the handler (`PaymentSignatureError`, 401; a call without raw bytes, not over HTTP or a multipart form, is refused the same way). The handler reads the events with `ctx.get(PAYMENT_EVENTS)` and acts on each `id` once. A provider that takes one answer only, the `notificationAnswer` of its driver (PayTR’s plain text `OK`, without which the order stays in progress), gets it after the handler ran, whatever the handler returned; such a route declares `@Output('string')`, the others answer as they say (`@Status(204)`). The decorator is the route’s security (tag `security`, FQN `leyyo.payment.http.PaymentWebhook`); on an application that secures every route, put `@Public()` of `@leyyo/security` next to it. Signed webhooks of senders that are not payment providers are taken by `@VerifyWebhook` (`/webhook-receivers/#verify`).",
     examples: [
       {
         id: 'payments-notifications',
@@ -228,6 +228,79 @@ const signature = \`t=\${t},v1=\${createHmac('sha256', webhookSecret).update(\`\
 out('verified', (await payments.get().verify({ headers: { 'stripe-signature': signature }, body })).map(({ occurredAt, ...e }) => e));
 const tampered = body.replace('1050', '1');
 out('tampered', await payments.get().verify({ headers: { 'stripe-signature': signature }, body: tampered }).then(() => 'verified', (e: Error) => e.name));
+await app.stop();`,
+      },
+      {
+        id: 'payments-webhook-route',
+        title: 'The routes that take the notifications',
+        intro:
+          'The memory connection signs its notifications as a provider does; PayTR’s callback form is hashed with the store’s key and salt. Each call is sent with `app.inject` with the bytes of the body as they came (`rawBody`).',
+        kind: 'run',
+        logs: false,
+        code: `import { createHmac } from 'node:crypto';
+import { defineNamespace, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+import { HttpApi, Post, Status } from '@leyyo/common-http';
+import { PaymentHost, type PaymentEvent } from '@leyyo/payment';
+import { PaymentMemory } from '@leyyo/payment/testing';
+import { PAYMENT_EVENTS, PaymentWebhook } from '@leyyo/payment-http';
+import { PaymentPaytr } from '@leyyo/payment-paytr';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('shop.payments');
+const PAYTR = { merchantId: '100001', merchantKey: 'velo-key', merchantSalt: 'velo-salt' }; // from config in production
+const seen: string[] = [];
+const describe = (events: readonly PaymentEvent[]) => events.map((e) => \`\${e.type} \${e.paymentId} \${e.status}\`);
+
+@HttpApi('/payments')
+class PaymentNotificationApi {
+  @Post('/notifications')
+  @PaymentWebhook() // the main connection
+  @Input('unknown') @Output('undefined') @Status(204)
+  main(_input: unknown, ctx?: HandlerContext): Promise<void> {
+    seen.push(...describe(ctx?.get(PAYMENT_EVENTS) ?? [])); // act on each event.id once
+    return Promise.resolve();
+  }
+
+  @Post('/paytr/notifications')
+  @PaymentWebhook('paytr')
+  @Input('unknown') @Output('string') @Status(200)
+  paytr(_input: unknown, ctx?: HandlerContext): Promise<string> {
+    seen.push(...describe(ctx?.get(PAYMENT_EVENTS) ?? []));
+    return Promise.resolve('ignored'); // PayTR gets its OK whatever this is
+  }
+}
+
+@Fqn(FQN)
+@Controller()
+class PaymentNotificationController extends PaymentNotificationApi {}
+
+let memory!: PaymentMemory;
+const app = await testKit.app({
+  classes: [PaymentHost, PaymentNotificationController, HttpServerHost],
+  setup: () => {
+    memory = PaymentMemory.create().configure({}).attach();
+    PaymentPaytr.create('paytr').configure(PAYTR).attach();
+  },
+});
+const answerOf = (a: { status: number; body: unknown }) =>
+  a.status < 300 ? \`\${a.status} \${a.body === undefined ? '' : String(a.body)}\`.trim() : \`\${a.status} \${(a.body as { name: string }).name}\`;
+
+const paid = await memory.create({ amount: { value: 1050, currency: 'EUR' }, paymentMethod: 'memory-card', reference: 'R-1001' });
+const { headers, body } = memory.notificationOf(paid.id) as { headers: Record<string, string>; body: string };
+out('a signed notification', answerOf(await app.inject({ method: 'POST', path: '/payments/notifications', headers, rawBody: body })));
+out('a byte of it changed', answerOf(await app.inject({ method: 'POST', path: '/payments/notifications', headers, rawBody: body.replace('1050', '1') })));
+
+// PayTR's callback: a form, its hash the base64 HMAC of merchant_oid, salt, status and total.
+const callback = (oid: string, key = PAYTR.merchantKey) => new URLSearchParams({
+  merchant_oid: oid, status: 'success', total_amount: '1050', payment_type: 'card', currency: 'TL', payment_amount: '1050', test_mode: '1',
+  hash: createHmac('sha256', key).update(\`\${oid}\${PAYTR.merchantSalt}success1050\`).digest('base64'),
+}).toString();
+const form = { 'content-type': 'application/x-www-form-urlencoded' };
+const ok = await app.inject({ method: 'POST', path: '/payments/paytr/notifications', headers: form, rawBody: callback('R1002') });
+out('PayTR', { answer: answerOf(ok), contentType: ok.contentType });
+out('PayTR, hashed with another key', answerOf(await app.inject({ method: 'POST', path: '/payments/paytr/notifications', headers: form, rawBody: callback('R1003', 'other-key') })));
+out('the handlers saw', seen);
 await app.stop();`,
       },
     ],
@@ -355,7 +428,7 @@ out('versions and signatures', { adyen: PAYMENT_ADYEN_API_VERSION, square: PAYME
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A driver extends `PaymentBase` and implements the operations its provider has, listing them in `features`, with `errorClassOf(e)` mapping its provider’s codes first and `classOfStatus(status)` after. It gets every request checked and in its wire form (the amount with its exponent and decimal text, the items always there, the idempotency key), refuses what its provider cannot take before the call, and checks signatures with `paymentWebhookTool`. `paymentSuite` of `@leyyo/payment/testing/suite` is the behaviour every driver passes against a fake of its provider: the checks, the statuses, refunds and captures, idempotency, a notification and a tampered one.',
+      'A driver extends `PaymentBase` and implements the operations its provider has, listing them in `features`, with `errorClassOf(e)` mapping its provider’s codes first and `classOfStatus(status)` after. It gets every request checked and in its wire form (the amount with its exponent and decimal text, the items always there, the idempotency key), refuses what its provider cannot take before the call, and checks signatures with `webhookHmac` of `@leyyo/webhook-signature` (`hmac`, `isEqual` in constant time, `isFresh` for a timestamp), as every driver does since 0.1.9 (`/webhook-signatures/#provider-schemes`). `paymentWebhookTool` and its types `PaymentWebhookTool` and `PaymentHmacAlgorithm` are removed in 0.1.12; 0.1.9 still exports them as deprecated aliases of `webhookHmac`, `WebhookHmac` and `WebhookHmacAlgorithm`. `paymentSuite` of `@leyyo/payment/testing/suite` is the behaviour every driver passes against a fake of its provider: the checks, the statuses, refunds and captures, idempotency, a notification and a tampered one.',
     examples: [],
     nest: 'A service around the provider’s SDK.',
   },
@@ -507,10 +580,6 @@ export const PAYMENTS_TYPES: readonly { name: string; is: string }[] = [
     is: 'the type of `paymentCurrencyTool`: `findExponent`, `toDecimal`, `toMinor`, `rescale`',
   },
   {
-    name: 'PaymentWebhookTool',
-    is: 'the type of `paymentWebhookTool`: HMACs (`PaymentHmacAlgorithm`) compared in constant time, timestamps within the tolerance',
-  },
-  {
     name: 'PaymentSetup',
     is: 'what `PaymentX.configure(...)` answers: `.named(name)`, `.optional()`, `.hook(...)`, `.attach()`; one per driver',
   },
@@ -521,4 +590,20 @@ export const PAYMENTS_TYPES: readonly { name: string; is: string }[] = [
     is: 'the type of `paymentMetrics`; `PaymentOutcome` its `outcome` label',
   },
   { name: 'PaymentErrorClass', is: 'the classes `errorClassOf` of a driver answers' },
+];
+
+/** The members of `@leyyo/payment-http`, the route of notifications. */
+export const PAYMENTS_HTTP_MEMBERS: readonly { member: string; does: string }[] = [
+  {
+    member: '@PaymentWebhook(connection?)',
+    does: 'the decorator of a route of `@leyyo/server`: the raw body and the headers through `verify` of the connection (`main` without a name) before the other checks, then the handler, then the driver’s `notificationAnswer` when it has one; tag `security`, FQN `leyyo.payment.http.PaymentWebhook`',
+  },
+  {
+    member: 'PAYMENT_EVENTS',
+    does: 'the token of the verified `PaymentEvent`s of the call: `ctx.get(PAYMENT_EVENTS)` in the handler',
+  },
+  {
+    member: 'notificationAnswer',
+    does: 'of a driver (`PaymentBase`): the `{ contentType, body }` its provider requires as the answer, sent whatever the handler returned; PayTR’s `text/plain` `OK`, `undefined` for the others',
+  },
 ];

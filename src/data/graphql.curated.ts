@@ -36,7 +36,8 @@ import { GraphqlField, GraphqlMutation, GraphqlQuery, GraphqlResolver, graphqlEn
 
 const FQN = defineNamespace('velo.fleet');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class BikeDto {
@@ -209,7 +210,8 @@ import { MemoryHttpProvider, type HttpReply } from '@leyyo/server';
 
 const FQN = defineNamespace('velo.stations');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class StationDto {
@@ -292,7 +294,8 @@ import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.rental');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @GraphqlResolver()
 class RentalResolver {
@@ -364,7 +367,8 @@ import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@ley
 const PEOPLE = defineNamespace('velo.people');
 const RENTAL = defineNamespace('velo.rental');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(PEOPLE)
 class RiderDto {
@@ -422,7 +426,7 @@ out('calls', calls);`,
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Middleware, context and @Public',
     summary:
-      'Each operation runs in its own `graphql` context. The app’s middleware of the `graphql` context runs once per operation, not once per field: its enrichers, then its request checks, then its interceptors around the whole operation; a query of fifty fields authenticates once. Each resolver then runs only its own middleware (of its class and method), in an `asl.fork` of the operation’s context, so what the app’s middleware wrote (claims, language) is there and what a resolver writes stays in its fork. The app’s security middleware (a check tagged `security`) is left out only when every resolver the operation selects is `@Public` of `@leyyo/security`: its root fields and the field resolvers below them, in every fragment of the document; one private resolver and it runs. An app check of the `input` stage is refused at `create` (`leyyo.graphql.app-input-check`): an operation has no single input, so it goes on the resolvers. `graphqlCall` (`leyyo.graphql.GraphqlCall`) holds `operationType` and `operationName` (the OpenTelemetry `graphql.operation.*` attributes) for the operation and `field` (`Query.rentals`) in each resolver’s fork. `execute(request, prepare?, locals?)` takes the transport’s data: `prepare` writes into the handler context before the middleware, `locals` go with `setLocal` into the handler context of the operation and of every resolver (the HTTP request, which stays out of the shared context). The whole operation is measured and classified by the app’s duration limits (`onDuration` with target `graphql.{name or kind}`, else a log line); the app’s `@Timeout` wraps the operation, a resolver’s own `@Timeout` only its field.',
+      "Each operation runs in its own `graphql` context. The app’s middleware of the `graphql` context runs once per operation, not once per field: its enrichers, then its request checks, then its interceptors around the whole operation; a query of fifty fields authenticates once. Each resolver then runs only its own middleware (of its class and method), in an `asl.fork` of the operation’s context, so what the app’s middleware wrote (claims, language) is there and what a resolver writes stays in its fork. The app’s security middleware (a check tagged `security`) is left out only when every resolver the operation selects is `@Public` of `@leyyo/security`: its root fields and the field resolvers below them, in every fragment of the document; one private resolver and it runs. An app check of the `input` stage is refused at `create` (`leyyo.graphql.app-input-check`): an operation has no single input, so it goes on the resolvers. `graphqlCall` (`leyyo.graphql.GraphqlCall`) holds `operationType` and `operationName` (the OpenTelemetry `graphql.operation.*` attributes) for the operation and `field` (`Query.rentals`) in each resolver’s fork. `execute(request, prepare?, locals?)` takes the transport’s data: `prepare` writes into the handler context before the middleware, `locals` go with `setLocal` into the handler context of the operation and of every resolver (the HTTP request, which stays out of the shared context). The whole operation is measured and classified by the app’s duration limits (`onDuration` with target `graphql.{name or kind}`, else a log line); the app’s `@Timeout` wraps the operation, a resolver’s own `@Timeout` only its field. Every resolver says who may call it: a security middleware (a check tagged `security`, such as `@Authenticate()` of `@leyyo/security` on the method or its class, or an app-wide one of the `graphql` context) or `@Public()` for a field open to everyone. `graphqlEngine.create` warns of each resolver that says neither (`leyyo.graphql.resolver.unsecured`, also written to `.TODO.md` on a developer machine). In production and staging (`DEPLOY_ENV`, else `NODE_ENV`; an environment nobody states is production) such a resolver is closed too: its field answers the developer error `leyyo.graphql.unsecured-resolver`, a hidden 500 for the client, and the log names the field. A stated development or test environment keeps it open with the warning only; `GRAPHQL_SHOULD_CLOSE_UNSECURED_HANDLERS=false` keeps it open everywhere, and `@Suppress('leyyo.graphql.resolver.unsecured', reason)` on the resolver silences the warning and keeps it open. Leyyo’s own resolvers (an FQN starting with `leyyo.`) are not checked. The other examples of this page have no security, so they state `DEPLOY_ENV: 'development'`.",
     examples: [
       {
         id: 'graphql-middleware',
@@ -501,16 +505,18 @@ out('only @Public resolvers', { data: open.data, seen: seen.splice(0) });`,
     principles: ['secure-by-default', 'defense-in-depth', '12f-3'],
     label: 'Limits and introspection',
     summary:
-      '`GraphqlConfig` (`GRAPHQL_*`, table above) is read for every operation, so a change at run time counts. After validation and before any middleware or resolver, an operation deeper than `maxDepth` is refused with `QueryTooDeepError` (`depth`, `maxDepth`), one with more fields than `maxFields` (fragments expanded, aliases counted) with `QueryTooLargeError` (`fields`, `maxFields`), and a question for the schema (`__schema`, `__type`) while introspection is off with `IntrospectionOffError`; all three are 400 with no `data`. Introspection is on only with `IS_LOCAL` or `DEPLOY_ENV=development` unless `GRAPHQL_INTROSPECTION` says otherwise; `__typename` is always allowed. The schema’s own fields count against `maxFields` but not against `maxDepth`, so a client’s introspection query fits the depth. Each fragment is measured once and the walk stops at the first limit passed, so a document of many spreads costs no more than its size. `maxTokens` is checked while parsing: graphql-js stops at the token past the limit, and the operation is refused with `QueryTooLongError` (`maxTokens`, 400, no `data`) before it is parsed through; a text with a syntax error within the limit keeps graphql-js’s own `Syntax Error: ...` (no `extensions`). The operation reads the config, so it needs it loaded: the lifecycle does it at its `config` stage; a test or a script loads it (`config.load(...)`).',
+      '`GraphqlConfig` (`GRAPHQL_*`, table above) is read for every operation, so a change at run time counts. After validation and before any middleware or resolver, an operation deeper than `maxDepth` is refused with `QueryTooDeepError` (`depth`, `maxDepth`), one with more fields than `maxFields` (fragments expanded, aliases counted) with `QueryTooLargeError` (`fields`, `maxFields`), and a question for the schema (`__schema`, `__type`) while introspection is off with `IntrospectionOffError`; all three are 400 with no `data`. Introspection is on only with `IS_LOCAL` or in a stated development environment (`DEPLOY_ENV`, else `NODE_ENV`, is `development`; an environment nobody states is production) unless `GRAPHQL_INTROSPECTION` says otherwise; `__typename` is always allowed. The schema’s own fields count against `maxFields` but not against `maxDepth`, so a client’s introspection query fits the depth. Each fragment is measured once and the walk stops at the first limit passed, so a document of many spreads costs no more than its size. `maxTokens` is checked while parsing: graphql-js stops at the token past the limit, and the operation is refused with `QueryTooLongError` (`maxTokens`, 400, no `data`) before it is parsed through; a text with a syntax error within the limit keeps graphql-js’s own `Syntax Error: ...` (no `extensions`). The operation reads the config, so it needs it loaded: the lifecycle does it at its `config` stage; a test or a script loads it (`config.load(...)`).',
     examples: [
       {
         id: 'graphql-limits',
         title: 'A production service with tight limits',
-        intro: 'The limits are set low so short operations pass them.',
+        intro:
+          'The limits are set low so short operations pass them. The query is `@Public`: in production a resolver without security is closed.',
         kind: 'run',
         logs: false,
         code: `import { config, defineNamespace, envSource, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+import { Public } from '@leyyo/security';
 
 const GEO = defineNamespace('velo.geo');
 const FLEET = defineNamespace('velo.fleet');
@@ -533,6 +539,7 @@ class BikeDto {
 @GraphqlResolver()
 class BikeResolver {
   @GraphqlQuery()
+  @Public() // open on purpose: in production a resolver without security is closed
   @Output('velo.fleet.BikeDto')
   bike(): BikeDto {
     return { id: 'b-17', station: { name: 'Moda Park', city: { name: 'Istanbul' } } };
@@ -581,7 +588,8 @@ import { graphqlEnum, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyy
 
 const FQN = defineNamespace('velo.rental');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 // leyyo-define:literal
 const ITEMS = ['booked', 'in-progress', 'returned'] as const;
@@ -646,7 +654,8 @@ import { printSchema } from 'graphql';
 
 const FQN = defineNamespace('velo.workshop');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 fieldGuard.use(fieldAccess);
 
 @Fqn(FQN)
@@ -705,7 +714,8 @@ import { GRAPHQL_SIGNAL, GraphqlQuery, GraphqlResolver, GraphqlSubscription, gra
 
 const FQN = defineNamespace('velo.stations');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class StationIdDto {
@@ -789,7 +799,8 @@ import { NodeHttpProvider } from '@leyyo/server-node';
 
 const FQN = defineNamespace('velo.stations');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class StationIdDto {
@@ -870,7 +881,8 @@ import { MemoryHttpProvider } from '@leyyo/server';
 
 const FQN = defineNamespace('velo.stations');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class StationDto {
@@ -936,7 +948,8 @@ import { GraphqlExternal, GraphqlReference, GraphqlRequires, GraphqlTag, graphql
 
 const FQN = defineNamespace('velo.rental');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class BikeKeyDto {
@@ -1042,7 +1055,8 @@ import { printSchema } from 'graphql';
 
 const FQN = defineNamespace('velo.catalog');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @GraphqlValueType()
 @GraphqlInterface()
@@ -1186,7 +1200,8 @@ import { GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 
 const FQN = defineNamespace('velo.fleet');
 
-config.load({ sources: [envSource({ env: {} })] });
+// development: these resolvers have no security, which closes them in production and staging
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
 
 @Fqn(FQN)
 class BikeDto {

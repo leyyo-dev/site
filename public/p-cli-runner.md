@@ -215,3 +215,9 @@ The converter does not touch TypeORM, Mongoose or Prisma: their entities and rep
    package of the area (`@leyyo/sql-migrate`, `@leyyo/document-migrate`), run by
    `leyyo start --migrate`.
 5. Delete the region when the area serves the class, and run `leyyo doctor`: the item closes.
+
+## Signatures
+
+```ts
+function run(kind: 'one' | 'all', args?: readonly string[], pwd?: string): Promise<number>;
+```

@@ -25,10 +25,6 @@ const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
 
-/** How an application without a security layer silences the warning of its jobs. */
-const SUPPRESS =
-  '{ "leyyo.core.WarningSettings": { "suppress": { "leyyo.core.security.none": "jobs only, no routes" } } }';
-
 /** The developer errors of the four packages and of the delayed entry of sms, by package. */
 const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   {
@@ -163,16 +159,15 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
       <code>leyyo.delayed.entity.no-source</code> since 0.1.1.
     </p>
     <p class="ly-small">
-      A job's <code>run</code> is a handler no user calls, yet an application without a security
-      layer gets the warning{' '}
+      A job's <code>run</code> is a handler no user calls, so it never counts for the warning{' '}
       <Kind
         kind="error"
         name="leyyo.core.security.none"
         href={errorKeyTool.hrefOf('leyyo.core.security.none')}
       />{' '}
-      for it at start, as the examples of this page would. Until the core counts only the handlers a
-      caller can reach, such an application lists the key with its reason in its settings:{' '}
-      <code>{SUPPRESS}</code>.
+      of an application without a security layer: since <code>@leyyo/core</code> 2.0.101 the
+      handlers of events, cron, the CLI, HTTP clients and event publishers are left out of it, so an
+      application of jobs only needs no setting for it.
     </p>
   </PartedSections>
 

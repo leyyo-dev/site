@@ -129,6 +129,7 @@ export default defineConfig({
             { label: 'Webhook stores', link: '/webhook-stores/' },
             { label: 'Webhook routes', link: '/webhook-routes/' },
             { label: 'Webhook signatures', link: '/webhook-signatures/' },
+            { label: 'Receiving webhooks', link: '/webhook-receivers/' },
             { label: 'The address guard', link: '/address-guard/' },
           ],
         },

@@ -3,7 +3,8 @@
  * The webhook signatures page: `@leyyo/webhook-signature` of leyyo/webhook-mono. What it is (the
  * package, the members, the errors, the developer errors), getting started (signing a call,
  * checking one, replays and repeats), in production (rotation, asymmetric `v2a` signatures, the
- * keys of the sender, the schemes of single providers, the mistakes refused at once). The
+ * keys of the sender, the schemes of single providers with their table, the mistakes refused at
+ * once). The
  * examples are in `src/data/webhook-signatures.curated.ts`; their outputs are in
  * `src/data/webhook-signatures.generated.json`; the errors come from
  * `src/data/catalogs.generated.json`.
@@ -28,6 +29,40 @@ const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
 const errors = catalogs.errors.filter((e) => e.package === '@leyyo/webhook-signature');
+
+/** What each scheme of `webhookSchemes.verify` reads, signs and gives as the id. */
+const SCHEMES: readonly { scheme: string; header: string; signed: string; id: string }[] = [
+  {
+    scheme: 'standard',
+    header: '`webhook-signature: v1,<base64>` (and `v2a`), `webhook-timestamp`',
+    signed: '`{id}.{timestamp}.{body}`',
+    id: '`webhook-id`',
+  },
+  {
+    scheme: 'stripe',
+    header: '`Stripe-Signature: t=<seconds>,v1=<hex>`',
+    signed: '`{t}.{body}`',
+    id: 'none (the `id` of the event, in the body)',
+  },
+  {
+    scheme: 'github',
+    header: '`X-Hub-Signature-256: sha256=<hex>`',
+    signed: 'the body',
+    id: '`X-GitHub-Delivery`',
+  },
+  {
+    scheme: 'slack',
+    header: '`X-Slack-Signature: v0=<hex>`, `X-Slack-Request-Timestamp`',
+    signed: '`v0:{timestamp}:{body}`',
+    id: 'none',
+  },
+  {
+    scheme: 'shopify',
+    header: '`X-Shopify-Hmac-Sha256: <base64>`',
+    signed: 'the body',
+    id: '`X-Shopify-Webhook-Id`',
+  },
+];
 
 /** The versions of a signature, as the spec names them. */
 const VERSIONS: readonly { version: string; signs: string; keys: string; here: string }[] = [
@@ -55,7 +90,7 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
 <StarlightPage
   frontmatter={{
     title: 'Signing and verifying webhooks',
-    description: `How a ${line.label} service signs the webhooks it sends and checks the ones it receives by the Standard Webhooks spec: HMAC secrets with rotation, ed25519 key pairs bound to an endpoint, a time window against replays, repeats dropped by the message id, and the HMAC helpers of the providers’ own schemes.`,
+    description: `How a ${line.label} service signs the webhooks it sends and checks the ones it receives by the Standard Webhooks spec: HMAC secrets with rotation, ed25519 key pairs bound to an endpoint, a time window against replays, repeats dropped by the message id, and the schemes of Stripe, GitHub, Slack and Shopify.`,
   }}
   headings={partHeadings(WEBHOOK_SIGNATURES_SECTIONS)}
 >
@@ -81,8 +116,11 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
       HTTP of its own, so a receiver takes it without the sender. The sender of
       <Kind kind="package" name="@leyyo/webhook" /> builds on it; it sends every delivery through
       the
-      <a href="/address-guard/#webhooks">address guard</a>. The checks of the payment providers’ own
-      schemes are on <a href="/payments/#notifications">payments</a>.
+      <a href="/address-guard/#webhooks">address guard</a>. A route that receives webhooks checks
+      them with <code>@VerifyWebhook</code> of
+      <Kind kind="package" name="@leyyo/webhook-receiver" />, on
+      <a href="/webhook-receivers/#verify">receiving webhooks</a>. The checks of the payment
+      providers’ own schemes are on <a href="/payments/#notifications">payments</a>.
     </p>
 
     <h3 id="the-versions">The versions of a signature</h3>
@@ -199,11 +237,41 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
       are checked byte for byte by the package’s tests. A second copy of the package in one process
       stops at its import.
     </p>
+    <Fragment slot="after-provider-schemes">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Scheme</th>
+              <th>Headers</th>
+              <th>Signed content</th>
+              <th>Id</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SCHEMES.map((s) => (
+              <tr>
+                <td>
+                  <code>{s.scheme}</code>
+                </td>
+                <td>{inline(s.header).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(s.signed).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(s.id).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ly-small">
+        Each is an HMAC-SHA256 (<code>standard</code> may also carry ed25519 <code>v2a</code>
+        entries); a timestamp, where the scheme signs one, must lie within <code>toleranceMs</code>.
+      </p>
+    </Fragment>
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Standard Webhooks, Svix, Resend, Clerk and Stripe are projects and trademarks of their
-    own authors; leyyo is not affiliated with them.
+    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack and Shopify are projects
+    and trademarks of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

@@ -171,6 +171,20 @@
       ]
     },
     {
+      "name": "BrokerDeliveryLimitError",
+      "fqn": "leyyo.broker.BrokerDeliveryLimitError",
+      "package": "@leyyo/broker",
+      "parent": "LoopDetectedError",
+      "status": 508,
+      "isInherited": true,
+      "message": "A message of {{topic}} on broker {{broker}} came {{deliveries}} times without being handled",
+      "params": [
+        "topic",
+        "broker",
+        "deliveries"
+      ]
+    },
+    {
       "name": "BrokerMessageTooLargeError",
       "fqn": "leyyo.broker.BrokerMessageTooLargeError",
       "package": "@leyyo/broker",
@@ -3056,6 +3070,21 @@
       ]
     },
     {
+      "name": "PaymentCurrencyMismatchError",
+      "fqn": "leyyo.payment.PaymentCurrencyMismatchError",
+      "package": "@leyyo/payment",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Payment of {{connection}} is in {{paymentCurrency}}, not in {{currency}} ({{op}})",
+      "params": [
+        "connection",
+        "paymentCurrency",
+        "currency",
+        "op"
+      ]
+    },
+    {
       "name": "PaymentDeclinedError",
       "fqn": "leyyo.payment.PaymentDeclinedError",
       "package": "@leyyo/payment",
@@ -3089,6 +3118,19 @@
       "status": 404,
       "isInherited": true,
       "message": "Payment connection {{connection}} has no such payment ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PaymentOutcomeUnknownError",
+      "fqn": "leyyo.payment.PaymentOutcomeUnknownError",
+      "package": "@leyyo/payment",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "Payment connection {{connection}} broke before the answer; the outcome is not known ({{op}})",
       "params": [
         "connection",
         "op"
@@ -3503,6 +3545,19 @@
       "params": [
         "field",
         "value"
+      ]
+    },
+    {
+      "name": "JobControlConflictError",
+      "fqn": "leyyo.scheduler.JobControlConflictError",
+      "package": "@leyyo/scheduler",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The control of job {{job}} kept changing; the change was not written after {{tries}} tries",
+      "params": [
+        "job",
+        "tries"
       ]
     },
     {
@@ -4134,6 +4189,16 @@
       "status": 403,
       "isInherited": true,
       "message": "The link has no signature",
+      "params": []
+    },
+    {
+      "name": "UrlSignatureUsedError",
+      "fqn": "leyyo.http.UrlSignatureUsedError",
+      "package": "@leyyo/server",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "The link was used already",
       "params": []
     },
     {
@@ -10930,6 +10995,14 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "shouldCloseUnsecuredHandlers",
+          "env": "GRAPHQL_SHOULD_CLOSE_UNSECURED_HANDLERS",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10944,6 +11017,14 @@
           "env": "GRPC_SERVER_IS_BAGGAGE_TRUSTED",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldCloseUnsecuredHandlers",
+          "env": "GRPC_SERVER_SHOULD_CLOSE_UNSECURED_HANDLERS",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19590,6 +19671,14 @@
           "initial": "false",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "shouldCloseUnsecuredHandlers",
+          "env": "WS_SHOULD_CLOSE_UNSECURED_HANDLERS",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -20493,7 +20582,7 @@
         "ok",
         "retried",
         "dead-letter",
-        "dropped"
+        "kept"
       ]
     },
     {
@@ -22500,6 +22589,24 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.BrokerDeliveryLimitError",
+      "kind": "error",
+      "name": "BrokerDeliveryLimitError",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/errors/broker-delivery-limit.error.ts",
+      "line": 10,
+      "status": 508,
+      "isInherited": true,
+      "parent": "LoopDetectedError",
+      "message": "A message of {{topic}} on broker {{broker}} came {{deliveries}} times without being handled",
+      "params": [
+        "topic",
+        "broker",
+        "deliveries"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.BrokerMessageTooLargeError",
       "kind": "error",
       "name": "BrokerMessageTooLargeError",
@@ -22596,7 +22703,7 @@
         "ok",
         "retried",
         "dead-letter",
-        "dropped"
+        "kept"
       ]
     },
     {
@@ -29479,7 +29586,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/config/graphql.config.ts",
-      "line": 4,
+      "line": 7,
       "prefix": "GRAPHQL"
     },
     {
@@ -29793,7 +29900,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 123,
+      "line": 125,
       "targets": [
         "class"
       ]
@@ -29805,7 +29912,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 159,
+      "line": 161,
       "targets": [
         "method"
       ]
@@ -30212,7 +30319,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 126,
+      "line": 127,
       "targets": [
         "class"
       ]
@@ -30952,7 +31059,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/signed-url.ts",
-      "line": 347,
+      "line": 431,
       "contexts": [
         "http"
       ]
@@ -31163,6 +31270,20 @@
       "isInherited": true,
       "parent": "ForbiddenError",
       "message": "The link has no signature",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.http.UrlSignatureUsedError",
+      "kind": "error",
+      "name": "UrlSignatureUsedError",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/errors/url-signature-used.error.ts",
+      "line": 11,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "The link was used already",
       "params": []
     },
     {
@@ -32925,6 +33046,18 @@
       "prefix": "PAYMENT_CRAFTGATE"
     },
     {
+      "fqn": "leyyo.payment.http.PaymentWebhook",
+      "kind": "interceptor",
+      "name": "PaymentWebhook",
+      "package": "@leyyo/payment-http",
+      "repo": "payment-mono",
+      "source": "workspaces/http/src/payment-webhook.ts",
+      "line": 15,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
       "fqn": "leyyo.payment.InjectPayment",
       "kind": "decorator",
       "name": "InjectPayment",
@@ -33035,6 +33168,25 @@
       ]
     },
     {
+      "fqn": "leyyo.payment.PaymentCurrencyMismatchError",
+      "kind": "error",
+      "name": "PaymentCurrencyMismatchError",
+      "package": "@leyyo/payment",
+      "repo": "payment-mono",
+      "source": "workspaces/base/src/payment-currency-mismatch.error.ts",
+      "line": 10,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "Payment of {{connection}} is in {{paymentCurrency}}, not in {{currency}} ({{op}})",
+      "params": [
+        "connection",
+        "paymentCurrency",
+        "currency",
+        "op"
+      ]
+    },
+    {
       "fqn": "leyyo.payment.PaymentDeclinedError",
       "kind": "error",
       "name": "PaymentDeclinedError",
@@ -33100,6 +33252,23 @@
       "isInherited": true,
       "parent": "NotFoundError",
       "message": "Payment connection {{connection}} has no such payment ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payment.PaymentOutcomeUnknownError",
+      "kind": "error",
+      "name": "PaymentOutcomeUnknownError",
+      "package": "@leyyo/payment",
+      "repo": "payment-mono",
+      "source": "workspaces/base/src/payment-outcome-unknown.error.ts",
+      "line": 12,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "Payment connection {{connection}} broke before the answer; the outcome is not known ({{op}})",
       "params": [
         "connection",
         "op"
@@ -33215,7 +33384,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-timeout.error.ts",
-      "line": 9,
+      "line": 11,
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
@@ -36052,6 +36221,23 @@
         "scheduled",
         "unscheduled",
         "applied"
+      ]
+    },
+    {
+      "fqn": "leyyo.scheduler.JobControlConflictError",
+      "kind": "error",
+      "name": "JobControlConflictError",
+      "package": "@leyyo/scheduler",
+      "repo": "scheduler-mono",
+      "source": "workspaces/base/src/job-control-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The control of job {{job}} kept changing; the change was not written after {{tries}} tries",
+      "params": [
+        "job",
+        "tries"
       ]
     },
     {
@@ -38920,6 +39106,18 @@
       "path": "/webhooks"
     },
     {
+      "fqn": "leyyo.webhook.receiver.VerifyWebhook",
+      "kind": "interceptor",
+      "name": "VerifyWebhook",
+      "package": "@leyyo/webhook-receiver",
+      "repo": "webhook-mono",
+      "source": "workspaces/receiver/src/verify-webhook.ts",
+      "line": 121,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
       "fqn": "leyyo.webhook.receiver.WebhookIdState",
       "kind": "literal",
       "name": "WebhookIdState",
@@ -39010,18 +39208,6 @@
       "params": [
         "timestamp",
         "toleranceMs"
-      ]
-    },
-    {
-      "fqn": "leyyo.webhook.VerifyWebhook",
-      "kind": "interceptor",
-      "name": "VerifyWebhook",
-      "package": "@leyyo/webhook-receiver",
-      "repo": "webhook-mono",
-      "source": "workspaces/receiver/src/verify-webhook.ts",
-      "line": 113,
-      "contexts": [
-        "http"
       ]
     },
     {
@@ -39171,7 +39357,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 195,
+      "line": 196,
       "targets": [
         "method"
       ]
@@ -39183,7 +39369,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 191,
+      "line": 192,
       "targets": [
         "method"
       ]
@@ -39195,7 +39381,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 199,
+      "line": 200,
       "targets": [
         "method"
       ]
@@ -39207,7 +39393,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 170,
+      "line": 171,
       "targets": [
         "method"
       ]
@@ -39272,7 +39458,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/config/ws.config.ts",
-      "line": 13,
+      "line": 18,
       "prefix": "WS"
     },
     {
@@ -39282,7 +39468,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 162,
+      "line": 163,
       "targets": [
         "class"
       ]

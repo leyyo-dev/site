@@ -35,12 +35,11 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(UTILITIES_SECTIONS)}
 >
   <p>
-    The examples run as they are shown, against the published packages. The outputs come from
-    running each example with <code>npm run examples:generate</code>; random values (UUIDs, shuffled
-    patterns) are shown only by what is always true of them.
+    The examples run as they are shown, against the published packages. A<code>// →</code> comment
+    shows what a line printed when the examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={UTILITIES_SECTIONS} outputs={outputs} page="utilities">
+  <PartedSections sections={UTILITIES_SECTIONS} outputs={outputs} page="utilities" natural>
     <p>
       Each utility is a package of its own, <code>@leyyo/util-&lt;role&gt;</code>, so a service
       installs only what it uses; a package that wraps a library (<code>uuid</code>,

@@ -48,6 +48,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/delayed-jobs/': 'Delayed jobs',
   '/flow-engine/': 'Flow engine',
   '/webhook-signatures/': 'Signing and verifying webhooks',
+  '/webhook-receivers/': 'Receiving webhooks',
   '/address-guard/': 'URLs a user gave: the address guard',
   '/webhooks/': 'Sending webhooks',
   '/webhook-stores/': 'Webhook stores',
@@ -310,6 +311,52 @@ export const RELATIONS: readonly Relation[] = [
     a: '/webhook-signatures/#verify',
     b: '/http-server/#add-route',
     about: 'a webhook receiver a package adds, and the check of what it receives',
+  },
+  {
+    a: '/webhook-receivers/#verify',
+    b: '/webhook-signatures/#verify',
+    about: 'the check @VerifyWebhook runs on a route, and the same check by hand',
+  },
+  {
+    a: '/webhook-receivers/#verify',
+    b: '/http-server/#bodies',
+    about: 'HttpRequest.rawBody, the bytes of the body a signature covers',
+  },
+  {
+    a: '/webhook-receivers/#verify',
+    b: '/webhooks/#signing',
+    about: 'a route that receives the calls a sender of @leyyo/webhook signs',
+  },
+  {
+    a: '/webhook-receivers/#secrets',
+    b: '/webhook-signatures/#asymmetric',
+    about: 'a public key and the endpoint id in place of a shared secret',
+  },
+  {
+    a: '/webhook-receivers/#once',
+    b: '/webhook-signatures/#repeats',
+    about: 'each message once by its id, kept longer than the sender retries',
+  },
+  {
+    a: '/webhook-receivers/#schemes',
+    b: '/webhook-signatures/#provider-schemes',
+    about: 'the headers and signed content of Stripe, GitHub, Slack and Shopify',
+  },
+  {
+    a: '/webhook-receivers/#schemes',
+    b: '/payments/#notifications',
+    about: 'payment notifications are checked by their drivers, not by @VerifyWebhook',
+  },
+  {
+    a: '/payments/#notifications',
+    b: '/webhook-receivers/#verify',
+    about:
+      '@PaymentWebhook and @VerifyWebhook: a route verified over its raw body before anything reads it',
+  },
+  {
+    a: '/webhook-signatures/#provider-schemes',
+    b: '/payments/#own-driver',
+    about: 'a driver checks the signatures of its provider with webhookHmac',
   },
   {
     a: '/scanners/#events',
@@ -2617,6 +2664,16 @@ export const RELATIONS: readonly Relation[] = [
     a: '/translations/#http',
     b: '/remote-client/#client',
     about: 'the HttpClient the text reader runs on',
+  },
+  {
+    a: '/translations/#webhook',
+    b: '/webhooks/#emit',
+    about: 'text changes sent as messages of the webhook sender',
+  },
+  {
+    a: '/translations/#webhook',
+    b: '/webhook-receivers/#verify',
+    about: 'the text webhook checked by its signature before its body is read',
   },
   {
     a: '/translations/#testing',

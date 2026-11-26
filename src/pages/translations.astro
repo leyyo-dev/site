@@ -54,7 +54,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/i18n-webhook',
-    what: '`textWebhookApi`, `textWebhookAuth`; `/notifier`: `webhookTextNotifier` of a text server',
+    what: '`textWebhookApi`, `TEXT_CHANGE_TYPES`; `/notifier`: `webhookTextNotifier` of a text server, on `@leyyo/webhook`',
     side: 'both',
   },
   {
@@ -130,9 +130,8 @@ const ROUTES = [
   },
   {
     contract: 'TextChangeApi',
-    route:
-      'POST /leyyo/i18n/changes/catalogs, /leyyo/i18n/changes/resources, /leyyo/i18n/changes/bundles (a service)',
-    gives: '204; bodies `CatalogsChangeInput`, `ResourcesChangeInput`, `BundleChangeInput`',
+    route: 'POST /leyyo/i18n/changes (a service)',
+    gives: '204; body `TextChangeNoticeInput` (`type`, `timestamp`, `data`), signed',
   },
 ];
 
@@ -212,7 +211,8 @@ const errors = catalogs.errors.filter(
 npm install @leyyo/i18n-http @leyyo/http          # reading over HTTP
 npm install @leyyo/i18n-cache @leyyo/cache        # a cache shared by the pods
 npm install @leyyo/i18n-broker @leyyo/broker      # changes over a broker
-npm install @leyyo/i18n-webhook @leyyo/server     # changes over a webhook`}</code
+npm install @leyyo/i18n-webhook @leyyo/server @leyyo/webhook-receiver @leyyo/webhook-signature  # changes over a webhook
+npm install @leyyo/i18n-webhook @leyyo/webhook     # a text server that sends them`}</code
     ></pre>
     <p class="ly-small">
       Every package has its peers as peer dependencies, so the process holds one copy of each, and
@@ -330,11 +330,12 @@ await texts.loadRemote();`}</code
       the channels it takes: <code>TextReader</code> (with <code>TextQuery</code>, the variations of
       a read as sorted query values), <code>TextSender</code>, <code>TextSharedCache</code>. Of the
       channels: <code>TextHttpOptions</code> (<code>headers</code>) of <code>@leyyo/i18n-http</code>
-      ; <code>TextWebhookOptions</code>, <code>TextWebhookVerifier</code>,{' '}
-      <code>TextWebhookAuth</code> and, for a text server, <code>WebhookTextOptions</code> (
-      <code>client</code>, <code>catalogs</code>, <code>bundles</code>, <code>entities</code>,{' '}
-      <code>headers</code>) of <code>webhookTextNotifier</code> of <code>@leyyo/i18n-webhook</code>;{' '}
-      <code>TextPutTarget</code> of <code>serveTextPuts</code>.
+      ; <code>TextWebhookOptions</code> (<code>secrets</code>, <code>endpointId</code>,{' '}
+      <code>ids</code>, <code>onChange</code>), <code>TextChangeNotice</code> and, for a text
+      server, <code>WebhookTextOptions</code> of <code>webhookTextNotifier</code> (
+      <code>owner</code>, <code>endpointIds</code>, <code>catalogs</code>, <code>bundles</code>,{' '}
+      <code>entities</code>) of <code>@leyyo/i18n-webhook</code>; <code>TextForget</code> of{' '}
+      <code>textClient.forget</code>; <code>TextPutTarget</code> of <code>serveTextPuts</code>.
     </p>
     <p class="ly-small">
       The model of <code>@leyyo/i18n</code>: <code>TextCatalog</code>, <code>TextBundle</code>,{' '}

@@ -423,7 +423,7 @@ out('app mode: a read', await codeOf(() => textClient.resourcePlain('velo.shop.H
     principles: ['fail-fast'],
     label: 'Changes applied',
     summary:
-      'The text server tells of every change; a service hears it by broker or by webhook, which call `textClient.applyCatalogs`, `applyResources` and `applyBundle`. What is sent is produced without variations (the server does not know the reader’s criteria): the client keeps it as the read without variations and clears the other variations and languages of that catalog, which are read again on their next use. A removed catalog or resource comes as `{}` and is kept as missing. A server whose catalogs take from each other tells of every catalog a change reaches. Every change is checked first (`textCheck.catalogsChange`, `resourcesChange`, `bundleChange`): a malformed one fails with `InvalidTextError` and nothing of it is applied. `textClient.onChange(listener)` hears the names of the catalogs and bundles applied; a listener that fails is logged. `clientTextNotifier()` of `@leyyo/i18n-client/testing` applies a server’s changes to the client of the same process, with no broker or webhook between them.',
+      'The text server tells of every change; a service hears it by broker, which calls `textClient.applyCatalogs`, `applyResources` and `applyBundle`, or by webhook, which names only what changed and calls `textClient.forget` (below). What is sent is produced without variations (the server does not know the reader’s criteria): the client keeps it as the read without variations and clears the other variations and languages of that catalog, which are read again on their next use. A removed catalog or resource comes as `{}` and is kept as missing. A server whose catalogs take from each other tells of every catalog a change reaches. Every change is checked first (`textCheck.catalogsChange`, `resourcesChange`, `bundleChange`): a malformed one fails with `InvalidTextError` and nothing of it is applied. `textClient.onChange(listener)` hears the names of the catalogs and bundles applied; a listener that fails is logged. `clientTextNotifier()` of `@leyyo/i18n-client/testing` applies a server’s changes to the client of the same process, with no broker or webhook between them.',
     examples: [
       {
         id: 'translations-changes',
@@ -575,71 +575,91 @@ await broker.close();`,
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Changes over a webhook',
     summary:
-      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the routes a text server calls (`TextChangeApi`): `POST /leyyo/i18n/changes/catalogs` (`{ catalogs }`), `POST /leyyo/i18n/changes/resources` (`{ entity, values }`, the `server` mode only) and `POST /leyyo/i18n/changes/bundles` (`{ bundle, catalogs }`) under the service’s context path. They sit under `/leyyo/i18n/` on purpose: every route of an operation leyyo runs is `/leyyo/{area}/...` (`/leyyo/hooks`, `/leyyo/scheduler`, `/leyyo/cqrs`, `/leyyo/i18n`), the platform’s routes, not the application’s, so they never clash with its own. The text server is not part of leyyo; once one is built, leyyo ships a thin controller over an interface that server implements, on the same paths. It fails closed: it does not open without `auth` (`leyyo.i18n.webhook.no-auth`), a check of the request headers run in the `request` stage, before the body is read, so a caller without the key gets 401 and never a 422 that shows the shape of a change. `textWebhookAuth.apiKey(key, header?)` checks `Api-Key` in constant time (an empty key is `leyyo.i18n.webhook.empty-key`); any other check is a function of the headers (names in lower case). Then the change is checked (422 when it breaks the model), applied to `textClient` and given to `onCatalogs`, `onResources`, `onBundle`. The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
+      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the one route a text server calls (`TextChangeApi`): `POST /leyyo/i18n/changes` under the service’s context path. It sits under `/leyyo/i18n/` on purpose: every route of an operation leyyo runs is `/leyyo/{area}/...` (`/leyyo/hooks`, `/leyyo/scheduler`, `/leyyo/cqrs`, `/leyyo/i18n`), the platform’s routes, not the application’s, so they never clash with its own. The text server sends through `@leyyo/webhook` (`/webhooks/#emit`): `webhookTextNotifier({ owner, endpointIds?, catalogs?, bundles?, entities? })` of `@leyyo/i18n-webhook/notifier` is a `TextNotifier` that emits a message to the endpoints the service (`owner`) has there, every one that takes the type or only `endpointIds`, for the catalogs, bundles and resource entities it wants, and `@leyyo/webhook` keeps, signs (Standard Webhooks) and tries each message again until the service answers. A notice names what changed and carries no texts: `i18n.catalogs-changed` (`{ catalogs }`), `i18n.resources-changed` (`{ entity, keys }`, the `server` mode, at most 1,000 keys a message) and `i18n.bundle-changed` (`{ bundle }`), the types in `TEXT_CHANGE_TYPES`; a catalog wanted alone and through a bundle is named once. Names only, because `@leyyo/webhook` keeps no order and tries again, so a notice may come late or twice: the service clears what it names with `textClient.forget({ catalogs, bundles, resources })` (the local cache of the pod and the shared one; for a bundle, its list of catalogs) and reads the texts again from the server when they are next used, so a late notice never brings back older texts. It fails closed: it does not open without `secrets` (`leyyo.i18n.webhook.no-secrets`), the `whsec_` secret of the service’s endpoint at the text server (or public keys `whpk_` with `endpointId`), a list or a function read on every call. `@VerifyWebhook` of `@leyyo/webhook-receiver` (`/webhook-receivers/#verify`) checks the signature before the body is read, so a caller without it gets 401 and never a 422 that shows the shape of a notice. Then the data is checked by its type (`InvalidTextError`, 422, when it breaks the model); a type it does not know is taken (204) and ignored, so a newer server never fails it; a notice repeated with its `webhook-id` runs once (`ids`: a store of handled ids shared by the pods, the memory of the pod by default). After the clearing, `onChange` gets the `TextChangeNotice` (`kind` `catalogs`, `resources` or `bundle`, with the names). The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
     examples: [
       {
         id: 'translations-webhook',
         title: 'The text server calls the webhook of the rentals service',
-        intro: 'Three calls: without the key, with a broken change, and a real one.',
+        intro:
+          'The calls are signed as `@leyyo/webhook` signs them and sent with `app.inject` with the bytes of the body as they came (`rawBody`), as a provider sends them. Five calls: without a signature, with broken data, the notice, the same notice again, and a type of a newer server.',
         kind: 'run',
         logs: false,
         code: `import { textResolver, type TextDoc } from '@leyyo/i18n';
 import { textClient } from '@leyyo/i18n-client';
 import { textReaderOf } from '@leyyo/i18n-client/testing';
-import { textWebhookApi, textWebhookAuth } from '@leyyo/i18n-webhook';
+import { TEXT_CHANGE_TYPES, textWebhookApi, type TextChangeNotice } from '@leyyo/i18n-webhook';
 import { HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
+import { webhookSignature } from '@leyyo/webhook-signature';
 
 ${SERVER}
 
+// The secret of the service's endpoint at the text server; in production from config.
+const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 textClient.configure({ mode: 'server', reader });
 await textClient.catalogValues(['velo.rentals.BikeKind']);
-const handled: string[] = [];
+const heard: TextChangeNotice[] = [];
 const TextWebhook = textWebhookApi({
-  auth: textWebhookAuth.apiKey('k-2026-11'),
-  onCatalogs: (change) => void handled.push(Object.keys(change.catalogs).join(', ')),
+  secrets: () => [SECRET],
+  onChange: (notice) => void heard.push(notice),
 });
-
 const app = await testKit.app({ classes: [TextWebhook, HttpServerHost] });
-const change = { catalogs: { 'velo.rentals.BikeKind': { city: { en: 'City bike', tr: 'Kent bisikleti' } } } };
-const call = async (headers: Record<string, string>, body: unknown) => {
-  const answer = await app.inject({ method: 'POST', path: '/leyyo/i18n/changes/catalogs', headers, body });
-  return { status: answer.status, error: (answer.body as { name?: string } | undefined)?.name ?? '(none)' };
+
+// A call as a provider sends it: the bytes of the body as they came, parsed as JSON by the server.
+const post = async (body: string, headers: Record<string, string>): Promise<string> => {
+  const answer = await app.inject({
+    method: 'POST', path: '/leyyo/i18n/changes',
+    headers: { 'content-type': 'application/json', ...headers }, rawBody: body,
+  });
+  return answer.status < 300 ? String(answer.status) : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
 };
-out('no key', await call({}, change));
-out('a broken change', await call({ 'api-key': 'k-2026-11' }, { catalogs: { 'velo.rentals.BikeKind': { city: { en: 7 } } } }));
-out('the change', await call({ 'api-key': 'k-2026-11' }, change));
-out('the handler heard', handled);
-out('the texts now, from the change', { city: (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.city, reads });
+const notice = (type: string, data: unknown) => JSON.stringify({ type, timestamp: '2026-11-26T09:00:00.000Z', data });
+const signed = (id: string, body: string) => webhookSignature.sign({ id, body, secrets: [SECRET] });
+
+const changed = notice(TEXT_CHANGE_TYPES.catalogs, { catalogs: ['velo.rentals.BikeKind'] });
+const broken = notice(TEXT_CHANGE_TYPES.catalogs, { catalogs: 'velo.rentals.BikeKind' });
+const newer = notice('i18n.glossary-changed', { glossary: 'velo' });
+out('without a signature', await post(changed, {}));
+out('broken data', await post(broken, signed('msg_1', broken)));
+out('the notice', await post(changed, signed('msg_2', changed)));
+out('the same notice again', await post(changed, signed('msg_2', changed)));
+out('a type it does not know', await post(newer, signed('msg_3', newer)));
+out('onChange heard', heard);
+await textClient.catalogValues(['velo.rentals.BikeKind']);
+out('the server was read again', reads);
 await app.stop();`,
       },
     ],
-    nest: 'A controller of your own with a guard for the key; nothing stops it from parsing the body before the key is checked.',
+    nest: 'A controller of your own with a guard for the signature over the raw body (`rawBody: true`), one for each sender; nothing stops it from parsing the body before the signature is checked, and the retries of the sender are yours to deduplicate.',
   },
   {
     id: 'one-pod',
     level: 'expert',
     label: 'A webhook reaches one pod',
     summary:
-      'A webhook call lands on one pod behind the service’s load balancer. It clears the shared cache and the local cache of that pod; the other pods keep the old texts in their local cache until they expire (10 minutes for a found text, 5 for a missing one), with or without a shared cache. Every pod clears at once only through the hub: either the text server publishes on a broker in the first place, or the service relays what the webhook brought on the text topics with `brokerTextNotifier` in its handlers, and the pods that listen through `textHub` (a live source, `listenBundles`, `listenResources`) apply it. The hub of the core only hears topics, so the webhook cannot publish by itself.',
+      'A webhook call lands on one pod behind the service’s load balancer. It clears the shared cache and the local cache of that pod; the other pods keep the old texts in their local cache until they expire (10 minutes for a found text, 5 for a missing one), with or without a shared cache. Every pod clears at once only through the hub: either the text server publishes on a broker in the first place, or the service relays the change on the text topics with `brokerTextNotifier` in `onChange`, with the texts read again (a notice carries only names), and the pods that listen through `textHub` (a live source, `listenBundles`, `listenResources`) apply it. The hub of the core only hears topics, so the webhook cannot publish by itself.',
     examples: [
       {
         id: 'translations-one-pod',
         title: 'Relaying a webhook to every pod',
-        intro: 'The service mounts the webhook and publishes what it brings on the text topics.',
+        intro:
+          'The service mounts the webhook and publishes the catalogs it names, read again, on the text topics.',
         kind: 'code',
         source: 'leyyo/i18n-mono workspaces/webhook/README.md',
         result:
-          'the pod that got the call applies the change and publishes it; every pod whose textHub listens to those catalogs applies it from the broker',
+          'the pod that got the call clears the catalogs, reads them again and publishes them; every pod whose textHub listens to those catalogs applies them from the broker',
         code: `import { brokerTextNotifier } from '@leyyo/i18n-broker/server';
-import { textWebhookApi, textWebhookAuth } from '@leyyo/i18n-webhook';
+import { textClient } from '@leyyo/i18n-client';
+import { textWebhookApi } from '@leyyo/i18n-webhook';
 
 const relay = brokerTextNotifier('main');
 export const TextWebhook = textWebhookApi({
-  auth: textWebhookAuth.apiKey(() => secrets.textWebhookKey),
-  onCatalogs: (change) => relay.catalogsChanged(change),
-  onResources: (change) => relay.resourcesChanged(change),
-  onBundle: (change) => relay.bundleChanged(change),
+  secrets: () => [config.get(TextsConfig).webhookSecret],
+  onChange: async (notice) => {
+    if (notice.kind === 'catalogs') {
+      await relay.catalogsChanged({ catalogs: await textClient.catalogValues(notice.catalogs) });
+    }
+  },
 });`,
       },
     ],
@@ -882,6 +902,10 @@ export const CLIENT_MEMBERS = [
     what: 'hears the names of applied catalogs and bundles; returns the remover',
   },
   { member: 'applyCatalogs, applyResources, applyBundle', what: 'apply a change, checked first' },
+  {
+    member: 'forget({ catalogs?, bundles?, resources? })',
+    what: 'clears what changed by name (`TextForget`), locally and in the shared cache; read again on next use',
+  },
   { member: 'bundleCatalogs(bundle)', what: 'the catalogs of a bundle, read once and kept' },
   { member: '$testReset()', what: 'only for tests: forgets the setup and the local cache' },
 ] as const;
@@ -943,7 +967,6 @@ export const TEXT_DEV_ERRORS = [
     key: 'leyyo.i18n.http.reserved-header',
     when: '`Content-Type`, `Content-Length` or `Host` in `headers`',
   },
-  { key: 'leyyo.i18n.webhook.no-auth', when: '`textWebhookApi` without `auth`' },
-  { key: 'leyyo.i18n.webhook.empty-key', when: '`textWebhookAuth.apiKey` with an empty key' },
+  { key: 'leyyo.i18n.webhook.no-secrets', when: '`textWebhookApi` without `secrets`' },
   { key: 'leyyo.i18n.webhook.opened-twice', when: 'a second `textWebhookApi` in the process' },
 ] as const;

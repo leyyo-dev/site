@@ -40,3 +40,20 @@ adding a settings class.
 
 `schemaCatalog.entries()` lists the schemas (`name`, `file`, `format`, `fileMatch`),
 `schemaCatalog.read(entry)` parses one, `schemaCatalog.dir` is their folder.
+
+## Signatures
+
+```ts
+const schemaCatalog: SchemaCatalog;
+interface SchemaCatalog {
+  readonly dir: string;
+  entries(): SchemaEntry[];
+  read(entry: SchemaEntry): Record<string, unknown>;
+}
+interface SchemaEntry {
+  readonly name: string;
+  readonly file: string;
+  readonly format: 'json' | 'yaml';
+  readonly fileMatch: readonly string[];
+}
+```

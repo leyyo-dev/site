@@ -75,6 +75,10 @@ const DEV_ERRORS = [
     when: 'a batch field that returned a list of another length than its parents (logged; the fields get `InternalError`)',
   },
   { key: 'no-query', when: 'a schema without any `@GraphqlQuery`' },
+  {
+    key: 'unsecured-resolver',
+    when: 'the answer of a resolver with neither security nor `@Public` in production and staging (logged; a hidden 500 for the client)',
+  },
   { key: 'scalar-name-taken', when: 'the scalar of a format named like another type' },
   { key: 'app-input-check', when: 'an app check of the `input` stage for `graphql`' },
   {
@@ -228,7 +232,7 @@ classes: [HttpServerHost, GraphqlHttpHost, GraphqlWsHost, RentalResolver, BikeRe
                 {k.initial !== undefined ? (
                   <code>{k.initial}</code>
                 ) : (
-                  'on only with IS_LOCAL or DEPLOY_ENV=development'
+                  'on only with IS_LOCAL or a stated development (DEPLOY_ENV, else NODE_ENV)'
                 )}
               </td>
             </tr>
@@ -418,9 +422,10 @@ classes: [HttpServerHost, GraphqlHttpHost, GraphqlWsHost, RentalResolver, BikeRe
     </div>
     <p class="ly-small">
       Each is a mistake of the code or its setup: the decorators fail when they are written, the
-      schema’s mistakes when the runtime is created (at bootstrap in a service), and a batch or a
-      subscription that answers the wrong shape at its call. <code>graphqlWs.mount</code> on a
-      server that cannot upgrade is <code>leyyo.http.upgrade-unsupported</code>.
+      schema’s mistakes when the runtime is created (at bootstrap in a service), a batch or a
+      subscription that answers the wrong shape at its call, and a resolver closed for want of
+      security at each call of its field. <code>graphqlWs.mount</code> on a server that cannot
+      upgrade is <code>leyyo.http.upgrade-unsupported</code>.
     </p>
   </PartedSections>
 

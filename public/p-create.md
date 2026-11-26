@@ -41,3 +41,9 @@ installing the CLI; the flags are the same:
 | `--core ^2.0.76`     | the latest `@leyyo/core` of the registry                      |
 | `--no-git`           | runs `git init`                                               |
 | `--no-banner`        | writes the banners (`--mono`)                                 |
+
+## Signatures
+
+```ts
+function create(args?: readonly string[], pwd?: string): Promise<number>;
+```

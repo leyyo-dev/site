@@ -2,360 +2,248 @@
   "outputs": {
     "utilities-uuid": [
       {
-        "label": "v7",
-        "code": "{\n  \"versions\": [\n    7,\n    7,\n    7\n  ],\n  \"sortedAsCreated\": true,\n  \"length\": 36\n}"
+        "label": "version",
+        "code": "7"
       },
       {
-        "label": "v4",
-        "code": "4"
+        "label": "valid",
+        "code": "true"
       },
       {
-        "label": "isValid",
-        "code": "{\n  \"upperCase\": true,\n  \"nil\": true,\n  \"max\": true,\n  \"text\": false,\n  \"number\": false\n}"
+        "label": "not a UUID",
+        "code": "false"
       },
       {
-        "label": "versionOf a text",
-        "code": "\"undefined\""
-      },
-      {
-        "label": "nil and max",
-        "code": "{\n  \"nil\": \"00000000-0000-0000-0000-000000000000\",\n  \"max\": \"ffffffff-ffff-ffff-ffff-ffffffffffff\"\n}"
+        "label": "nil",
+        "code": "\"00000000-0000-0000-0000-000000000000\""
       }
     ],
     "utilities-dates": [
       {
-        "label": "a month after Jan 31",
+        "label": "expires",
         "code": "\"2026-02-28T10:00:00.000Z\""
       },
       {
-        "label": "without an offset it is UTC",
+        "label": "month starts",
+        "code": "\"2026-01-01T00:00:00.000Z\""
+      },
+      {
+        "label": "month ends",
+        "code": "\"2026-01-31T23:59:59.999Z\""
+      },
+      {
+        "label": "day of week",
+        "code": "6"
+      },
+      {
+        "label": "due back",
         "code": "\"2026-01-31T12:00:00.000Z\""
-      },
+      }
+    ],
+    "utilities-dates-relative": [
       {
-        "label": "two days back",
-        "code": "\"2026-02-27T00:00:00.000Z\""
-      },
-      {
-        "label": "the week and the month of a Thursday",
-        "code": "{\n  \"weekStarts\": \"2026-05-11T00:00:00.000Z\",\n  \"monthEnds\": \"2026-05-31T23:59:59.999Z\"\n}"
-      },
-      {
-        "label": "its parts",
-        "code": "{\n  \"dayOfWeek\": 4,\n  \"week\": 20,\n  \"weekOfMonth\": 2,\n  \"monthOfQuarter\": 2,\n  \"dayOfYear\": 134\n}"
-      },
-      {
-        "label": "tomorrow at 00:00, from that Thursday",
-        "code": "\"2026-05-15T00:00:00.000Z\""
-      },
-      {
-        "label": "a pass bought on Apr 1, older than 30 days?",
+        "label": "expired",
         "code": "true"
       },
       {
-        "label": "the lists",
-        "code": "{\n  \"units\": [\n    \"year\",\n    \"quarter\",\n    \"month\",\n    \"week\",\n    \"day\",\n    \"hour\",\n    \"minute\",\n    \"second\",\n    \"millisecond\"\n  ],\n  \"parts\": 13,\n  \"edges\": [\n    \"start\",\n    \"end\"\n  ]\n}"
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.date.invalid-amount\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.date.invalid-date\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.date.out-of-range\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.date.invalid-edge\""
+        "label": "next pickup slot",
+        "code": "\"2026-05-15T00:00:00.000Z\""
       }
     ],
     "utilities-collections": [
       {
-        "label": "unique",
-        "code": "[\n  {\n    \"id\": \"b-17\"\n  },\n  {\n    \"id\": \"b-03\"\n  },\n  {\n    \"id\": \"b-42\"\n  }\n]"
-      },
-      {
-        "label": "isDuplicated",
-        "code": "true"
-      },
-      {
         "label": "free",
         "code": "[\n  {\n    \"id\": \"b-17\"\n  },\n  {\n    \"id\": \"b-03\"\n  }\n]"
-      },
+      }
+    ],
+    "utilities-collections-order": [
       {
-        "label": "union",
-        "code": "[\n  1,\n  2,\n  3,\n  4\n]"
-      },
+        "label": "bikes",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"km\": 64\n  },\n  {\n    \"id\": \"b-03\",\n    \"km\": 8\n  },\n  {\n    \"id\": \"b-42\",\n    \"km\": 120\n  }\n]"
+      }
+    ],
+    "utilities-collections-sort": [
       {
-        "label": "includesAny / includesEvery",
-        "code": "{\n  \"any\": true,\n  \"every\": false\n}"
-      },
-      {
-        "label": "orderByKeys",
-        "code": "[\n  \"b-17\",\n  \"b-03\",\n  \"b-42\"\n]"
-      },
-      {
-        "label": "toMap",
-        "code": "[\n  \"b-42\",\n  \"b-03\",\n  \"b-17\"\n]"
-      },
-      {
-        "label": "sort, naturally",
-        "code": "[\n  \"1\",\n  \"2\",\n  \"10\",\n  \"B\",\n  \"a\",\n  \"b\",\n  \"NaN\",\n  \"undefined\"\n]"
-      },
-      {
-        "label": "sort, Turkish",
+        "label": "sorted",
         "code": "[\n  \"Can\",\n  \"Çağla\",\n  \"Oya\",\n  \"Ömer\",\n  \"Zeynep\"\n]"
-      },
+      }
+    ],
+    "utilities-collections-get": [
       {
-        "label": "get",
-        "code": "{\n  \"chain\": \"chain\",\n  \"missing\": \"undefined\"\n}"
-      },
-      {
-        "label": "sortKeys",
-        "code": "{\n  \"bike\": {\n    \"battery\": 80,\n    \"id\": \"b-17\"\n  },\n  \"station\": \"kadikoy\"\n}"
-      },
-      {
-        "label": "shuffle keeps the items",
-        "code": "[\n  1,\n  2,\n  3\n]"
-      },
-      {
-        "label": "the input stays",
-        "code": "4"
+        "label": "first part",
+        "code": "\"chain\""
       }
     ],
     "utilities-item-keys": [
       {
-        "label": "unique",
+        "label": "frame numbers",
         "code": "[\n  \"VX-1\",\n  \"VX-2\"\n]"
       },
       {
-        "label": "sort",
+        "label": "models",
         "code": "[\n  \"City\",\n  \"Trail\",\n  \"Trail\"\n]"
       },
       {
-        "label": "isEqual by the key",
+        "label": "same bike",
         "code": "true"
-      },
+      }
+    ],
+    "utilities-item-keys-subclass": [
       {
-        "label": "a subclass inherits the key",
-        "code": "1"
-      },
+        "label": "batteries",
+        "code": "[\n  95,\n  30\n]"
+      }
+    ],
+    "utilities-item-keys-deep": [
       {
-        "label": "bikes and e-bikes sort together",
-        "code": "[\n  \"Alpine\",\n  \"Cargo\",\n  \"City\",\n  \"Trail\",\n  \"Trail\"\n]"
-      },
-      {
-        "label": "a subclass with its own order",
-        "code": "{\n  \"amongItsOwn\": [\n    95,\n    30\n  ],\n  \"withOtherBikes\": [\n    \"Mountain 70\",\n    \"Urban 95\",\n    \"Urban 30\"\n  ]\n}"
-      },
-      {
-        "label": "isEqual",
-        "code": "{\n  \"fieldByField\": true,\n  \"byReference\": false,\n  \"bigint\": true,\n  \"compare\": true\n}"
-      },
-      {
-        "label": "deepKey",
-        "code": "[\n  {\n    \"a\": 1,\n    \"b\": [\n      1\n    ]\n  },\n  {\n    \"a\": 2\n  }\n]"
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.collection.invalid-item-key\""
+        "label": "distinct",
+        "code": "[\n  {\n    \"city\": \"Istanbul\",\n    \"tags\": [\n      \"e-bike\"\n    ]\n  },\n  {\n    \"city\": \"Izmir\"\n  }\n]"
       }
     ],
     "utilities-builder": [
       {
-        "label": "an interface",
+        "label": "rental",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"hours\": 3,\n  \"status\": \"paid\"\n}"
+      }
+    ],
+    "utilities-builder-interface": [
+      {
+        "label": "rider",
         "code": "{\n  \"city\": \"Istanbul\",\n  \"name\": \"Emma\"\n}"
       },
       {
-        "label": "a class",
-        "code": "{\n  \"isRental\": true,\n  \"bikeId\": \"b-17\",\n  \"hours\": 3,\n  \"status\": \"paid\",\n  \"set\": [\n    \"bikeId\",\n    \"hours\"\n  ],\n  \"isCallbackCalled\": true\n}"
-      },
-      {
-        "label": "retrieve",
+        "label": "guest",
         "code": "{\n  \"name\": \"Kerem\",\n  \"city\": \"Izmir\"\n}"
-      },
+      }
+    ],
+    "utilities-builder-callback": [
       {
-        "label": "from pairs",
-        "code": "{\n  \"name\": \"Lena\"\n}"
-      },
-      {
-        "label": "JSON.stringify of a chain calls no setter",
-        "code": "\"{}\""
-      },
-      {
-        "label": "a __proto__ key of the defaults",
-        "code": "{\n  \"isRental\": true,\n  \"isAdmin\": \"undefined\",\n  \"isOwnKey\": true,\n  \"bikeId\": \"b-03\"\n}"
-      },
-      {
-        "label": "after $finalize",
-        "code": "\"leyyo.util.builder.finalized\""
+        "label": "saved",
+        "code": "[\n  {\n    \"bikeId\": \"b-03\",\n    \"hours\": 2\n  }\n]"
       }
     ],
     "utilities-either": [
       {
         "label": "found",
-        "code": "{\n  \"status\": \"first\",\n  \"isFirst\": true,\n  \"first\": {\n    \"id\": \"b-17\"\n  },\n  \"second\": \"undefined\"\n}"
-      },
-      {
-        "label": "missing",
-        "code": "{\n  \"status\": \"second\",\n  \"isSecond\": true,\n  \"error\": \"NotFoundError\"\n}"
+        "code": "{\n  \"id\": \"b-17\"\n}"
       },
       {
         "label": "fold",
-        "code": "{\n  \"found\": {\n    \"status\": \"first\",\n    \"first\": {\n      \"id\": \"b-17\"\n    }\n  },\n  \"missing\": [\n    \"status\",\n    \"second\"\n  ]\n}"
+        "code": "{\n  \"status\": \"first\",\n  \"first\": {\n    \"id\": \"b-17\"\n  }\n}"
+      },
+      {
+        "label": "status",
+        "code": "\"second\""
+      },
+      {
+        "label": "error",
+        "code": "\"NotFoundError\""
       }
     ],
     "utilities-html": [
       {
-        "label": "hasTags",
-        "code": "{\n  \"review\": true,\n  \"comparison\": false,\n  \"comment\": false\n}"
+        "label": "has tags",
+        "code": "true"
       },
       {
-        "label": "strip",
+        "label": "stored",
         "code": "\"Great bike &amp; route\""
       },
       {
-        "label": "strip, b allowed",
+        "label": "bold kept",
         "code": "\"Great <b>bike</b> &amp; route\""
-      },
+      }
+    ],
+    "utilities-html-link": [
       {
-        "label": "strip, a with href",
-        "code": "\"<a href=\\\"https://velo.example\\\">map</a>\""
-      },
-      {
-        "label": "escaped",
-        "code": "\"Tom &amp; Jerry &lt;3 \\\"fast\\\" bikes\""
+        "label": "stored",
+        "code": "\"<a href=\\\"https://velo.example/map\\\">map</a>\""
       }
     ],
     "utilities-cloak": [
       {
-        "label": "encode and decode",
-        "code": "{\n  \"masked\": \"9CfSe8PdAr\",\n  \"decoded\": 567,\n  \"big\": \"567\"\n}"
+        "label": "in the response",
+        "code": "\"9CfSe8PdAr\""
       },
       {
-        "label": "a text it did not write",
-        "code": "{\n  \"typo\": \"undefined\",\n  \"padded\": \"undefined\"\n}"
+        "label": "logged",
+        "code": "{\n  \"kind\": \"base62\",\n  \"base\": 62,\n  \"minLength\": 10\n}"
       },
       {
-        "label": "answered like a missing record",
-        "code": "\"NotFoundError\""
-      },
+        "label": "from the path",
+        "code": "567"
+      }
+    ],
+    "utilities-cloak-uuid": [
       {
-        "label": "uuid kind",
-        "code": "{\n  \"zero\": \"00000000-0000-0000-0000-000000000000\",\n  \"roundTrip\": 99\n}"
-      },
-      {
-        "label": "random base62",
-        "code": "{\n  \"length\": 62,\n  \"distinct\": 62\n}"
-      },
-      {
-        "label": "a codec shows",
-        "code": "\"{\\\"kind\\\":\\\"base62\\\",\\\"base\\\":62,\\\"minLength\\\":10}\""
-      },
-      {
-        "label": "the kinds",
-        "code": "[\n  \"integer\",\n  \"hex\",\n  \"letter\",\n  \"lower\",\n  \"upper\",\n  \"base36\",\n  \"base62\",\n  \"uuid\",\n  \"custom\"\n]"
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.cloak.pattern-length\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.cloak.duplicate-chars\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.cloak.invalid-id\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.util.cloak.custom-length\""
+        "label": "receipt",
+        "code": "\"a5d6a14c-8732-e09f-f90e-2378c41a6d5b\""
       }
     ],
     "utilities-enveloper": [
       {
-        "label": "swallow",
-        "code": "1"
+        "label": "discount",
+        "code": "0"
       },
       {
-        "label": "handle",
-        "code": "4"
-      },
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.util.Enveloper\",\n  \"message\": \"enveloper caught an error\",\n  \"fields\": {\n    \"method\": \"swallow\"\n  },\n  \"error\": {\n    \"name\": \"leyyo.core.ServiceUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"the pricing service is down\",\n    \"params\": {\n      \"riderId\": \"r-7\"\n    }\n  }\n}"
+      }
+    ],
+    "utilities-enveloper-propagate": [
       {
-        "label": "ignore",
-        "code": "\"undefined\""
-      },
-      {
-        "label": "swallowAsync",
-        "code": "\"later\""
-      },
-      {
-        "label": "propagate NotFoundError",
+        "label": "last ride",
         "code": "\"none\""
       },
       {
-        "label": "propagate ConflictError",
-        "code": "{\n  \"thrown\": \"ConflictError\"\n}"
+        "label": "error",
+        "code": "\"ServiceUnavailableError\""
+      }
+    ],
+    "utilities-enveloper-either": [
+      {
+        "label": "status",
+        "code": "\"second\""
       },
       {
-        "label": "propagate TypeError",
-        "code": "{\n  \"thrown\": \"ServiceUnavailableError\"\n}"
-      },
-      {
-        "label": "either",
-        "code": "{\n  \"parsed\": {\n    \"bikeId\": \"b-17\"\n  },\n  \"broken\": \"second\",\n  \"isBaseError\": true\n}"
-      },
-      {
-        "label": "the shared one keeps its settings",
-        "code": "{\n  \"log\": true,\n  \"ignored\": 0\n}"
-      },
-      {
-        "label": "either with a promise",
-        "code": "\"leyyo.util.enveloper.async-callback\""
+        "label": "error",
+        "code": "\"BaseError\""
       }
     ],
     "utilities-remote": [
       {
-        "label": "the definition",
-        "code": "{\n  \"fqn\": \"velo.stock.StockService\",\n  \"isClass\": true,\n  \"remote\": \"stock-service\",\n  \"timeoutMs\": 3000,\n  \"retry\": {\n    \"times\": 2,\n    \"delayMs\": 200\n  },\n  \"circuit\": {\n    \"failureRate\": 0.5,\n    \"openMs\": 10000\n  },\n  \"reads\": 0\n}"
+        "label": "fqn",
+        "code": "\"velo.stock.StockService\""
       },
       {
-        "label": "baseUrlOf",
-        "code": "{\n  \"url\": \"http://stock-service:8040/stock-service\",\n  \"reads\": 1\n}"
+        "label": "timeoutMs",
+        "code": "3000"
       },
       {
-        "label": "find",
-        "code": "\"undefined\""
+        "label": "retry",
+        "code": "{\n  \"times\": 2,\n  \"delayMs\": 200\n}"
       },
       {
-        "label": "get",
-        "code": "\"leyyo.util.remote.not-a-service\""
-      },
-      {
-        "label": "remote: Stock_Service",
-        "code": "\"leyyo.util.remote.invalid-options\""
-      },
-      {
-        "label": "timeoutMs: 0",
-        "code": "\"leyyo.util.remote.invalid-options\""
-      },
-      {
-        "label": "retry: { times: -1 }",
-        "code": "\"leyyo.util.retry.invalid-options\""
-      },
-      {
-        "label": "circuit: { failureRate: 2 }",
-        "code": "\"leyyo.util.circuit.invalid-options\""
+        "label": "baseUrl",
+        "code": "\"http://stock-service:8040/stock-service\""
       }
     ],
     "utilities-redis": [
       {
-        "label": "classOf",
-        "code": "{\n  \"WRONGPASS\": \"StoreAuthenticationError\",\n  \"OOM, no quota class\": \"undefined\",\n  \"WRONGTYPE\": \"StoreQueryError\",\n  \"a transaction\": \"StoreAuthenticationError\",\n  \"a command timeout\": \"StoreTimeoutError\",\n  \"a closed client\": \"StoreUnavailableError\",\n  \"ECONNREFUSED\": \"StoreUnavailableError\",\n  \"a plain error\": \"undefined\",\n  \"not an error\": \"undefined\"\n}"
+        "label": "wrong password",
+        "code": "\"StoreAuthenticationError\""
+      },
+      {
+        "label": "wrong type",
+        "code": "\"StoreQueryError\""
+      },
+      {
+        "label": "timeout",
+        "code": "\"StoreTimeoutError\""
+      },
+      {
+        "label": "refused",
+        "code": "\"StoreUnavailableError\""
       }
     ]
   }

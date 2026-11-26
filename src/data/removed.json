@@ -304,6 +304,24 @@
       }
     },
     {
+      "key": "leyyo.webhook.VerifyWebhook",
+      "package": "@leyyo/webhook-receiver",
+      "removedIn": "0.1.1",
+      "movedTo": "leyyo.webhook.receiver.VerifyWebhook",
+      "last": {
+        "fqn": "leyyo.webhook.VerifyWebhook",
+        "kind": "interceptor",
+        "name": "VerifyWebhook",
+        "package": "@leyyo/webhook-receiver",
+        "repo": "webhook-mono",
+        "source": "workspaces/receiver/src/verify-webhook.ts",
+        "line": 113,
+        "contexts": [
+          "http"
+        ]
+      }
+    },
+    {
       "key": "leyyo.webhook.WebhookHeaderAbsentError",
       "package": "@leyyo/webhook-signature",
       "removedIn": "0.1.1",
@@ -391,6 +409,58 @@
             "file": "workspaces/entity/src/record-ties.ts",
             "line": 157,
             "message": "There is no repository of {entity} in this service"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.i18n.webhook.empty-key",
+      "package": "@leyyo/i18n-webhook",
+      "removedIn": "2.0.10",
+      "last": {
+        "key": "leyyo.i18n.webhook.empty-key",
+        "kind": "error",
+        "message": "The webhook key is empty",
+        "hint": "An empty key would let every call in; the webhook takes only calls of the text server.",
+        "fix": "Give the key the notifier sends: textWebhookApi({ auth: textWebhookAuth.apiKey(key) }).",
+        "packages": [
+          "@leyyo/i18n-webhook"
+        ],
+        "sites": [
+          {
+            "repo": "i18n-mono",
+            "file": "workspaces/webhook/src/receiver.ts",
+            "line": 77,
+            "message": "The webhook key is empty"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.i18n.webhook.no-auth",
+      "package": "@leyyo/i18n-webhook",
+      "removedIn": "2.0.10",
+      "last": {
+        "key": "leyyo.i18n.webhook.no-auth",
+        "kind": "error",
+        "message": "The text webhook has no auth",
+        "hint": "The webhook changes the texts of the service; without a check anyone could call it.",
+        "fix": "Give the key the notifier sends: textWebhookApi({ auth: textWebhookAuth.apiKey(key) }),\nor a check of the headers: textWebhookApi({ auth: (headers) => ... }).",
+        "packages": [
+          "@leyyo/i18n-webhook"
+        ],
+        "sites": [
+          {
+            "repo": "i18n-mono",
+            "file": "workspaces/webhook/src/receiver.ts",
+            "line": 128,
+            "message": "The text webhook has no auth"
           }
         ],
         "tests": [],

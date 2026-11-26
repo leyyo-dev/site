@@ -109,6 +109,6 @@ await textHub.listenCatalogs(['company.project#errors'], (catalogs) => audit(cat
 - Every change is checked before it is used (names, language codes, keys, never `__proto__`); the
   hub logs and drops a malformed message instead of redelivering it forever.
 - The server side is in the same packages: `brokerTextNotifier` of `@leyyo/i18n-broker/server` and
-  `webhookTextNotifier` of `@leyyo/i18n-webhook/notifier`.
+  `webhookTextNotifier` of `@leyyo/i18n-webhook/notifier`, which sends through `@leyyo/webhook`.
 
 **i18n-u22**

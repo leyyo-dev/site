@@ -119,3 +119,87 @@ The package is an ES module, so `main` points to `dist/index.js`, which exports 
 `'module.exports'`: `require()` of an ES module (Node 22.12 and later) returns that export. A test
 starts a real tsserver on a project with the plugin in its tsconfig and checks the diagnostics,
 the quick fixes and the completions through it.
+
+## Signatures
+
+```ts
+const LEYYO_DIAGNOSTIC_CODE: 97000;
+const LEYYO_SOURCE: "leyyo";
+const editorEntries: EditorEntries;
+interface DeclaredEntry {
+  readonly pkg: string;
+  readonly file: string;
+}
+interface EditorEntries {
+  declared(dir: string): DeclaredEntry[];
+  load(dir: string, log: (message: string) => void): EditorEntry[];
+}
+function fqnEditorOf(engine: () => FqnEngine | undefined): EditorEntry;
+interface FqnEngine {
+  defaultPrefix(packageName: string): string;
+  fqnFiles(dir: string, prefix: string): readonly GeneratedFile[];
+}
+interface GeneratedFile {
+  readonly file: string;
+  readonly content: string;
+  readonly isNew: boolean;
+}
+function init(modules: { readonly typescript: TypeScript; }): PluginModule;
+function pluginOf(typescript: TypeScript, info: PluginInfo, options?: PluginOptions): ts.LanguageService;
+interface PluginInfo {
+  readonly languageService: ts.LanguageService;
+  readonly project: { getCurrentDirectory(): string; readonly projectService?: { readonly logger?: { info(message: string): void; }; }; };
+}
+interface PluginOptions {
+  readonly engine?: () => FqnEngine | undefined;
+}
+interface EditorCompletion {
+  readonly name: string;
+  readonly detail?: string;
+  readonly replacement?: EditorSpan;
+}
+interface EditorContext {
+  readonly ts: TypeScript;
+  readonly program: ts.Program;
+  readonly sourceFile: ts.SourceFile;
+  readonly pkg: EditorPackage | undefined;
+  log(message: string): void;
+}
+interface EditorDiagnostic extends EditorSpan {
+  readonly rule: string;
+  readonly message: string;
+  readonly severity: EditorSeverity;
+}
+interface EditorEdit extends EditorSpan {
+  readonly newText: string;
+}
+interface EditorEntry {
+  readonly name: string;
+  completions?(context: EditorContext, position: number): readonly EditorCompletion[];
+  diagnostics?(context: EditorContext): readonly EditorDiagnostic[];
+  fixes?(context: EditorContext, span: EditorSpan, codes: readonly number[]): readonly EditorFix[];
+}
+interface EditorFileChange {
+  readonly file: string;
+  readonly isNew?: boolean;
+  readonly edits: readonly EditorEdit[];
+}
+interface EditorFix {
+  readonly name: string;
+  readonly description: string;
+  readonly changes: readonly EditorFileChange[];
+}
+interface EditorPackage {
+  readonly dir: string;
+  readonly name: string;
+  readonly fqnPrefix: string | undefined;
+  readonly json: Readonly<Record<string, unknown>>;
+}
+type EditorSeverity = 'error' | 'warning' | 'suggestion';
+interface EditorSpan {
+  readonly start: number;
+  readonly length: number;
+}
+type TypeScript = typeof ts;
+function module.exports(modules: { readonly typescript: TypeScript; }): PluginModule;
+```

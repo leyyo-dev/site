@@ -256,24 +256,32 @@
     ],
     "translations-webhook": [
       {
-        "label": "no key",
-        "code": "{\n  \"status\": 401,\n  \"error\": \"leyyo.core.UnauthorizedError\"\n}"
+        "label": "without a signature",
+        "code": "\"401 leyyo.webhook.signature.WebhookHeaderAbsentError\""
       },
       {
-        "label": "a broken change",
-        "code": "{\n  \"status\": 422,\n  \"error\": \"leyyo.i18n.InvalidTextError\"\n}"
+        "label": "broken data",
+        "code": "\"422 leyyo.i18n.InvalidTextError\""
       },
       {
-        "label": "the change",
-        "code": "{\n  \"status\": 204,\n  \"error\": \"(none)\"\n}"
+        "label": "the notice",
+        "code": "\"204\""
       },
       {
-        "label": "the handler heard",
-        "code": "[\n  \"velo.rentals.BikeKind\"\n]"
+        "label": "the same notice again",
+        "code": "\"204\""
       },
       {
-        "label": "the texts now, from the change",
-        "code": "{\n  \"city\": {\n    \"en\": \"City bike\",\n    \"tr\": \"Kent bisikleti\"\n  },\n  \"reads\": [\n    \"catalogs velo.rentals.BikeKind\"\n  ]\n}"
+        "label": "a type it does not know",
+        "code": "\"204\""
+      },
+      {
+        "label": "onChange heard",
+        "code": "[\n  {\n    \"kind\": \"catalogs\",\n    \"catalogs\": [\n      \"velo.rentals.BikeKind\"\n    ]\n  }\n]"
+      },
+      {
+        "label": "the server was read again",
+        "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals.BikeKind\"\n]"
       }
     ],
     "translations-http-auth": [

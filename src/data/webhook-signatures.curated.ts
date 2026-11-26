@@ -3,7 +3,8 @@
  * leyyo/webhook-mono. Signing a call by the Standard Webhooks spec, checking a call that arrived,
  * replays and repeats, rotating a secret, asymmetric `v2a` signatures with an endpoint id, the
  * keys of the sender (`WEBHOOK_SIGNING_KEYS`, `webhooks.publicKeys()` of `@leyyo/webhook`), the
- * HMAC helpers of provider schemes, and the mistakes refused at once.
+ * schemes of single providers (`webhookSchemes.verify`) and their HMAC helpers, and the mistakes
+ * refused at once.
  * Every example runs offline: the signatures are pure functions of their input, and `nowMs` of
  * `verify` stands for the clock, so the outputs are the same on every run. The examples of the
  * spec (`v1` and `v2a`) are the ones the package's tests check byte for byte.
@@ -93,7 +94,7 @@ out('another secret', failure(() => webhookSignature.verify({ body: rawBody, hea
     level: 'beginner',
     label: 'Replays and repeats',
     summary:
-      'A signature proves who sent a call, not that it is the first time it arrives. Two things keep a receiver from acting twice. The time window: `verify` refuses a timestamp more than `toleranceMs` from now, either way; `WEBHOOK_TOLERANCE_MS` (300000, 5 minutes) is the default, so a call recorded by an attacker cannot be sent again an hour later. The id: a sender tries again until it gets a 2xx, and a call can be sent twice when the sender stops after the call but before it wrote the answer (webhooks are delivered at least once), always with the same `webhook-id` and a new timestamp and signature. The receiver keeps the id it got from `verify` for `toleranceMs` × 2, and answers a second call with that id with 200 without handling it again. Keep the ids where every pod of the receiver sees them (a cache with that time to live), not in the memory of one pod.',
+      'A signature proves who sent a call, not that it is the first time it arrives. Two things keep a receiver from acting twice. The time window: `verify` refuses a timestamp more than `toleranceMs` from now, either way; `WEBHOOK_TOLERANCE_MS` (300000, 5 minutes) is the default, so a call recorded by an attacker cannot be sent again an hour later. The id: a sender tries again until it gets a 2xx, and a call can be sent twice when the sender stops after the call but before it wrote the answer (webhooks are delivered at least once), always with the same `webhook-id` and a new timestamp and signature. The receiver keeps the id it got from `verify` as handled once its work is done, and answers a later call with that id with a 2xx without handling it again. Keep the id longer than the sender retries (hours, not `toleranceMs`: every try has a new timestamp), and where every pod of the receiver sees it. A route of `@leyyo/server` gets all of this from `@VerifyWebhook` of `@leyyo/webhook-receiver` (`/webhook-receivers/#once`): the signature, then the id claimed while the handler runs (a second try meanwhile answers 409), kept 24 hours after it, freed when the handler fails.',
     examples: [
       {
         id: 'webhook-signatures-repeats',
@@ -106,7 +107,7 @@ out('another secret', failure(() => webhookSignature.verify({ body: rawBody, hea
 
 const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
-const seen = new Set<string>(); // in production: a cache key per id, kept WEBHOOK_TOLERANCE_MS * 2
+const seen = new Set<string>(); // in production: shared by the pods, kept longer than the sender retries
 const handled: string[] = [];
 const receive = (headers: WebhookHeaders, nowMs: number): string => {
   try {
@@ -248,13 +249,53 @@ await app.stop();`,
     level: 'expert',
     label: 'The schemes of single providers',
     summary:
-      'Stripe, PayPal, Twilio, GitHub and others sign their webhooks with schemes of their own: another header, hex instead of base64, the timestamp somewhere else. Their checks live in the drivers that know those headers; what they all need is `webhookHmac` (`WebhookHmac`). `hmac(algorithm, key, data, encoding)` is the HMAC of `data` (`WebhookHmacAlgorithm`: `sha1`, `sha256`, `sha512`) as `hex` or `base64` text. `isEqual(expected, given)` compares two signatures in constant time, and is `false` for different lengths and for `undefined` (a header that was not sent): never compare a signature with `===`, whose time tells an attacker how many characters were right. `isFresh(timestampS, toleranceMs, nowMs?)` says whether a timestamp, whole seconds as a number or as digits, lies within the tolerance of now, either way; anything else (a fraction, a sign, spaces, hex) is `false`.',
+      'Stripe, GitHub, Slack and Shopify sign their webhooks with schemes of their own: another header, hex instead of base64, the timestamp somewhere else or nowhere. `webhookSchemes.verify({ scheme, body, headers, secrets, endpointId?, toleranceMs?, nowMs? })` (`WebhookSchemes`, `WebhookSchemeInput`) checks a call of any of them by its `scheme`, a `WebhookScheme` (`WebhookSchemeItems`: `standard`, `stripe`, `github`, `slack`, `shopify`), and answers the id and the signed timestamp the scheme carries (`VerifiedSchemeWebhook`); `standard` is `webhookSignature.verify` itself. Each provider scheme is an HMAC-SHA256 compared in constant time; any of the secrets may match (two during a rotation), and any `v1` of Stripe’s header. The secret of a provider is used as text, exactly as the provider shows it (Stripe’s `whsec_...` included, never decoded as base64). The errors are those of `verify` (all 401): a missing header, a signed timestamp more than `toleranceMs` from now (Stripe and Slack; GitHub and Shopify sign none, so only their id keeps a replay out), no signature that matches. No secret, or only empty ones, is `leyyo.webhook.no-secret`, and a scheme that is not one of these is `leyyo.webhook.unknown-scheme`. A route of `@leyyo/server` takes them with `@VerifyWebhook({ scheme })` of `@leyyo/webhook-receiver` (`/webhook-receivers/#schemes`). For a scheme that is none of these (the payment drivers’: Adyen’s HMAC over fields, Iyzico’s, Paddle’s), `webhookHmac` (`WebhookHmac`) gives the parts. `hmac(algorithm, key, data, encoding)` is the HMAC of `data` (`WebhookHmacAlgorithm`: `sha1`, `sha256`, `sha512`) as `hex` or `base64` text. `isEqual(expected, given)` compares two signatures in constant time, and is `false` for different lengths and for `undefined` (a header that was not sent): never compare a signature with `===`, whose time tells an attacker how many characters were right. `isFresh(timestampS, toleranceMs, nowMs?)` says whether a timestamp, whole seconds as a number or as digits, lies within the tolerance of now, either way; anything else (a fraction, a sign, spaces, hex) is `false`. The drivers of `@leyyo/payment` check their notifications with it.',
     examples: [
       {
-        id: 'webhook-signatures-provider-schemes',
-        title: 'A payment provider that signs "t=..., v1=<hex>"',
+        id: 'webhook-signatures-schemes',
+        title: 'One call of each scheme, checked',
         intro:
-          'The check of a driver, in a few lines; the scheme is Stripe’s shape with a secret of the example.',
+          'The headers are made in the example the way each sender makes them, with secrets of the example; `nowMs` puts the receiver at the second the calls arrive.',
+        kind: 'run',
+        logs: false,
+        code: `import { testTool } from '@leyyo/core/testing';
+import { webhookHmac, webhookSchemes, WebhookSchemeItems, webhookSignature, type WebhookScheme } from '@leyyo/webhook-signature';
+
+const nowS = 1795000000; // the second the calls arrive
+const body = '{"id":"evt_1","type":"invoice.paid"}'; // the raw body, as it came
+const standardSecret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+const secret = 'secret_shown_by_the_provider'; // the others: the secret as text
+const hmac = (data: string, encoding: 'hex' | 'base64' = 'hex') => webhookHmac.hmac('sha256', secret, data, encoding);
+
+// The headers each sender puts on the call, made here as the sender makes them.
+const sent: Record<WebhookScheme, Record<string, string>> = {
+  standard: { ...webhookSignature.sign({ id: 'msg_1', timestampS: nowS, body, secrets: [standardSecret] }) },
+  stripe: { 'Stripe-Signature': \`t=\${nowS},v1=\${hmac(\`\${nowS}.\${body}\`)}\` },
+  github: { 'X-Hub-Signature-256': \`sha256=\${hmac(body)}\`, 'X-GitHub-Delivery': 'd-1' },
+  slack: { 'X-Slack-Signature': \`v0=\${hmac(\`v0:\${nowS}:\${body}\`)}\`, 'X-Slack-Request-Timestamp': String(nowS) },
+  shopify: { 'X-Shopify-Hmac-Sha256': hmac(body, 'base64'), 'X-Shopify-Webhook-Id': 'w-1' },
+};
+const check = (scheme: WebhookScheme, rawBody: string, nowMs = nowS * 1000): unknown => {
+  try {
+    const secrets = [scheme === 'standard' ? standardSecret : secret];
+    return webhookSchemes.verify({ scheme, body: rawBody, headers: sent[scheme], secrets, nowMs });
+  } catch (e) {
+    return (e as Error).name;
+  }
+};
+
+out('WebhookSchemeItems', WebhookSchemeItems);
+out('as sent', Object.fromEntries(WebhookSchemeItems.map((s) => [s, check(s, body)])));
+out('a changed body', Object.fromEntries(WebhookSchemeItems.map((s) => [s, check(s, body.replace('evt_1', 'evt_2'))])));
+out('ten minutes later', Object.fromEntries(WebhookSchemeItems.map((s) => [s, check(s, body, (nowS + 600) * 1000)])));
+out('an unknown scheme', testTool.codeOf(() => webhookSchemes.verify({ scheme: 'paypal' as WebhookScheme, body, headers: {}, secrets: [secret] })));
+out('no secret', testTool.codeOf(() => webhookSchemes.verify({ scheme: 'github', body, headers: sent.github, secrets: [''] })));`,
+      },
+      {
+        id: 'webhook-signatures-provider-schemes',
+        title: 'A scheme of your own on webhookHmac',
+        intro:
+          'The check of a driver, in a few lines; the scheme has Stripe’s shape so the parts are familiar.',
         kind: 'run',
         logs: false,
         code: `import { webhookHmac } from '@leyyo/webhook-signature';
@@ -276,7 +317,7 @@ out('an hour later', check(header, (t + 3600) * 1000));
 out('isFresh of odd timestamps', ['1795000000', ' 1795000000', '1795000000.5', '0x6afc'].map((v) => webhookHmac.isFresh(v, 300_000, t * 1000)));`,
       },
     ],
-    nest: 'Each provider’s SDK (`stripe.webhooks.constructEvent`, ...), or an HMAC of `node:crypto` written per provider.',
+    nest: 'Each provider’s SDK (`stripe.webhooks.constructEvent`, `@octokit/webhooks`, ...), or an HMAC of `node:crypto` written per provider.',
   },
   {
     id: 'mistakes',
@@ -284,7 +325,7 @@ out('isFresh of odd timestamps', ['1795000000', ' 1795000000', '1795000000.5', '
     level: 'expert',
     label: 'Mistakes refused at once',
     summary:
-      'What a caller of the package gets wrong is a developer error, thrown before anything is signed or checked, never an answer to the other side. No secret is `leyyo.webhook.no-secret`. A secret that is no base64, or a `whsk_` or `whpk_` key that is not 32 bytes, is `leyyo.webhook.invalid-secret`, with its place in the list (`index`) and never its value. To `sign`, an empty id is `leyyo.webhook.sign.empty-id`, a timestamp that is no whole, non-negative number of seconds `leyyo.webhook.sign.invalid-timestamp`, and a public key, which can only verify, `leyyo.webhook.sign.public-key`. A key without an endpoint id, or with one that holds a `.`, is `leyyo.webhook.invalid-endpoint-id`, on both sides. The keys are `leyyo.webhook.*`; the error classes and their texts are under `leyyo.webhook.signature` (since 0.1.1).',
+      'What a caller of the package gets wrong is a developer error, thrown before anything is signed or checked, never an answer to the other side. No secret is `leyyo.webhook.no-secret`. A secret that is no base64, or a `whsk_` or `whpk_` key that is not 32 bytes, is `leyyo.webhook.invalid-secret`, with its place in the list (`index`) and never its value. To `sign`, an empty id is `leyyo.webhook.sign.empty-id`, a timestamp that is no whole, non-negative number of seconds `leyyo.webhook.sign.invalid-timestamp`, and a public key, which can only verify, `leyyo.webhook.sign.public-key`. A key without an endpoint id, or with one that holds a `.`, is `leyyo.webhook.invalid-endpoint-id`, on both sides. A scheme that `webhookSchemes.verify` does not know is `leyyo.webhook.unknown-scheme`. The keys are `leyyo.webhook.*`; the error classes and their texts are under `leyyo.webhook.signature` (since 0.1.1).',
     examples: [
       {
         id: 'webhook-signatures-mistakes',
@@ -343,6 +384,14 @@ export const WEBHOOK_SIGNATURES_MEMBERS: readonly { member: string; does: string
     does: 'the headers `verify` takes: `WebhookHeaders`, or the plain object of Node.js (`req.headers`), names in any case, a header given twice by its first value',
   },
   {
+    member: 'webhookSchemes.verify(input)',
+    does: 'checks a call of `standard`, `stripe`, `github`, `slack` or `shopify` (`WebhookSchemeInput`: `scheme`, `body`, `headers`, `secrets`, `endpointId`, `toleranceMs`, `nowMs`) and answers `VerifiedSchemeWebhook` (`id`, `timestampS`, each when the scheme has it)',
+  },
+  {
+    member: 'WebhookScheme, WebhookSchemeItems',
+    does: 'the schemes `webhookSchemes.verify` and `@VerifyWebhook` know: `standard`, `stripe`, `github`, `slack`, `shopify`',
+  },
+  {
     member: 'webhookHmac.hmac(algorithm, key, data, encoding)',
     does: 'the HMAC of `data` (`WebhookHmacAlgorithm`: `sha1`, `sha256`, `sha512`) as `hex` or `base64`',
   },
@@ -367,6 +416,7 @@ export const WEBHOOK_SIGNATURES_DEV_ERRORS: readonly { pkg: string; keys: readon
       'leyyo.webhook.sign.empty-id',
       'leyyo.webhook.sign.invalid-timestamp',
       'leyyo.webhook.sign.public-key',
+      'leyyo.webhook.unknown-scheme',
     ],
   },
 ];

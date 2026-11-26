@@ -1,0 +1,236 @@
+---
+/**
+ * The webhook receivers page: `@leyyo/webhook-receiver` of leyyo/webhook-mono. What it is (the
+ * package, the options, the members, the errors, the developer errors), getting started (a route
+ * that takes webhooks, its secrets), in production (each message once, the stores of the ids, the
+ * schemes of single providers, the mistakes). The examples are in
+ * `src/data/webhook-receivers.curated.ts`; their outputs are in
+ * `src/data/webhook-receivers.generated.json`; the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/webhook-receivers.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  WEBHOOK_RECEIVERS_DEV_ERRORS,
+  WEBHOOK_RECEIVERS_MEMBERS,
+  WEBHOOK_RECEIVERS_OPTIONS,
+  WEBHOOK_RECEIVERS_SECTIONS,
+} from '../data/webhook-receivers.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/webhook-receiver');
+
+/** What a repeat of a message gets, by what the store found. */
+const ONCE: readonly { found: string; call: string }[] = [
+  {
+    found: 'new (`claimed`)',
+    call: 'claims it for `runningMs` at most (5 minutes), runs the handler, keeps it as done for `keepMs`',
+  },
+  {
+    found: 'done (`done`)',
+    call: 'answers at once without running the handler, so the sender stops trying',
+  },
+  {
+    found: 'running (`running`)',
+    call: 'answers 409 `WebhookInProgressError`, so the sender tries later',
+  },
+  { found: 'failed last time', call: 'the failed handler freed it: the next try runs it' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Receiving webhooks',
+    description: `How a ${line.label} route takes webhooks: @VerifyWebhook checks the signature of the sender over the raw body before anything reads the call (Standard Webhooks, Stripe, GitHub, Slack, Shopify), reads its secrets on every call, and runs each message once by its id.`,
+  }}
+  headings={partHeadings(WEBHOOK_RECEIVERS_SECTIONS)}
+>
+  <p>
+    The examples start a test application and send each call with <code>app.inject</code> the way a
+    provider does: the bytes of the body as they came (<code>rawBody</code>), which the in-memory
+    server also parses. The calls are signed in the example, so they run offline; the outputs hold
+    statuses, error names and what the handlers saw. The outputs come from running each example
+    against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={WEBHOOK_RECEIVERS_SECTIONS} outputs={outputs} page="webhook-receivers">
+    <p>
+      A service that takes webhooks gets calls from outside, signed by their sender with a secret
+      they share. <Kind kind="package" name="@leyyo/webhook-receiver" /> gives a route of
+      <Kind kind="package" name="@leyyo/server" /> one decorator for it,
+      <code>@VerifyWebhook</code>: it checks the signature over the raw body before the other checks
+      and the input pipeline, and runs each message once, however often the sender tries. The
+      schemes themselves (the Standard Webhooks spec and those of Stripe, GitHub, Slack and Shopify)
+      are those of <Kind kind="package" name="@leyyo/webhook-signature" />, on
+      <a href="/webhook-signatures/#provider-schemes">webhook signatures</a>, which also signs what
+      a service sends. The raw body is <code>HttpRequest.rawBody</code> of the
+      <a href="/http-server/#bodies">HTTP server</a>.
+    </p>
+
+    <h3 id="the-options">The options</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Default</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_RECEIVERS_OPTIONS.map((o) => (
+            <tr>
+              <td>
+                <code>{o.option}</code>
+              </td>
+              <td>{inline(o.default).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(o.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What the package does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_RECEIVERS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      A call whose signature fails answers the 401 errors of
+      <code>@leyyo/webhook-signature</code>: <code>WebhookHeaderAbsentError</code>,
+      <code>WebhookTimestampStaleError</code>, <code>WebhookSignatureInvalidError</code>.
+    </p>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_RECEIVERS_DEV_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The package needs Node.js 24 or later and takes <code>@leyyo/core</code>,
+      <code>@leyyo/server</code> and <code>@leyyo/webhook-signature</code> as peers. Its error and
+      literal FQNs start with <code>leyyo.webhook.receiver.</code>; the decorator is
+      <code>leyyo.webhook.receiver.VerifyWebhook</code>. A second copy of the package in one process
+      stops at its import.
+    </p>
+
+    <Fragment slot="after-once">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>The id is</th>
+              <th>The call</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ONCE.map((o) => (
+              <tr>
+                <td>{inline(o.found).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(o.call).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack and Shopify are projects
+    and trademarks of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

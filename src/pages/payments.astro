@@ -13,7 +13,12 @@ import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/payments.generated.json';
-import { PAYMENTS_DRIVERS, PAYMENTS_SECTIONS, PAYMENTS_TYPES } from '../data/payments.curated';
+import {
+  PAYMENTS_DRIVERS,
+  PAYMENTS_HTTP_MEMBERS,
+  PAYMENTS_SECTIONS,
+  PAYMENTS_TYPES,
+} from '../data/payments.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -39,6 +44,8 @@ const inline = (text: string) => partsOf(text);
       <code>@leyyo/payment</code> is the base every payment driver shares: the setup, the lifecycle,
       the pool of named connections, the checks of every request, ISO 4217 amounts, idempotency
       keys, the helpers of webhook verification, the health check, the metrics and the errors.
+      <code>@leyyo/payment-http</code> adds <code>@PaymentWebhook</code>, the route of
+      <code>@leyyo/server</code> that takes the verified notifications of a connection.
     </p>
     <h3 id="the-drivers">The drivers</h3>
     <div class="ly-table">
@@ -85,6 +92,29 @@ const inline = (text: string) => partsOf(text);
                 <code>{t.name}</code>
               </td>
               <td>{inline(t.is).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3 id="the-notification-route">The route of notifications</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              Member of <code>@leyyo/payment-http</code>
+            </th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PAYMENTS_HTTP_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
           ))}
         </tbody>

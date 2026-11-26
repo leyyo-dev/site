@@ -120,6 +120,32 @@
         "code": "[\n  \"whpk_uWKK13PfwqyOgrqT0OrWKcS2uVD7e89+oUKnkoPjx7w=\"\n]"
       }
     ],
+    "webhook-signatures-schemes": [
+      {
+        "label": "WebhookSchemeItems",
+        "code": "[\n  \"standard\",\n  \"stripe\",\n  \"github\",\n  \"slack\",\n  \"shopify\"\n]"
+      },
+      {
+        "label": "as sent",
+        "code": "{\n  \"standard\": {\n    \"id\": \"msg_1\",\n    \"timestampS\": 1795000000\n  },\n  \"stripe\": {\n    \"timestampS\": 1795000000\n  },\n  \"github\": {\n    \"id\": \"d-1\"\n  },\n  \"slack\": {\n    \"timestampS\": 1795000000\n  },\n  \"shopify\": {\n    \"id\": \"w-1\"\n  }\n}"
+      },
+      {
+        "label": "a changed body",
+        "code": "{\n  \"standard\": \"WebhookSignatureInvalidError\",\n  \"stripe\": \"WebhookSignatureInvalidError\",\n  \"github\": \"WebhookSignatureInvalidError\",\n  \"slack\": \"WebhookSignatureInvalidError\",\n  \"shopify\": \"WebhookSignatureInvalidError\"\n}"
+      },
+      {
+        "label": "ten minutes later",
+        "code": "{\n  \"standard\": \"WebhookTimestampStaleError\",\n  \"stripe\": \"WebhookTimestampStaleError\",\n  \"github\": {\n    \"id\": \"d-1\"\n  },\n  \"slack\": \"WebhookTimestampStaleError\",\n  \"shopify\": {\n    \"id\": \"w-1\"\n  }\n}"
+      },
+      {
+        "label": "an unknown scheme",
+        "code": "\"leyyo.webhook.unknown-scheme\""
+      },
+      {
+        "label": "no secret",
+        "code": "\"leyyo.webhook.no-secret\""
+      }
+    ],
     "webhook-signatures-provider-schemes": [
       {
         "label": "the call as it came",
