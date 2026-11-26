@@ -135,6 +135,8 @@ export default defineConfig({
             { label: 'Document stores', link: '/document/' },
             { label: 'Caches', link: '/cache/' },
             { label: 'Object storage', link: '/bucket/' },
+            { label: 'File uploads', link: '/uploads/' },
+            { label: 'Virus scanners', link: '/scanners/' },
             { label: 'Search engines', link: '/search/' },
             { label: 'Vector stores', link: '/vector/' },
             { label: 'LLMs', link: '/llm/' },

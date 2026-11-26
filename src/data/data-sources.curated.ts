@@ -525,6 +525,14 @@ export const DATA_SOURCE_AREAS: readonly {
     memory: 'BucketMemory',
   },
   {
+    area: 'scanner',
+    pkg: '@leyyo/scanner',
+    href: '/scanners/',
+    label: 'Virus scanners',
+    base: 'ScannerBase',
+    memory: 'ScannerMemory',
+  },
+  {
     area: 'search',
     pkg: '@leyyo/search',
     href: '/search/',

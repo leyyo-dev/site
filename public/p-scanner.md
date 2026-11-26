@@ -45,7 +45,7 @@ end. It answers a `ScanResult`:
 
 | Field     | Value                                                                                  |
 | --------- | -------------------------------------------------------------------------------------- |
-| `verdict` | `clean` or `infected` (`ScanVerdict`, a literal with its texts)                        |
+| `verdict` | `clean` or `infected`; `pending` only from `scanObject` (`ScanVerdict`, a literal)     |
 | `threats` | the names of the threats the scanner found, once each; empty when clean                |
 | `engines` | the names of the connections that scanned the content, in the order they were attached |
 
@@ -73,7 +73,35 @@ be read only once, so with more than one connection it is a `DeveloperError`
 | `scanners.get(name?)`, `scanners.get(Class, name?)`     | the connection of a name, typed by its class    |
 | `scanners.find(name?)`, `scanners.list()`               | the connection or `undefined`; every connection |
 | `scanners.scan(source)`                                 | every connection at once, merged                |
+| `scanObject(object, options?)`                          | the verdict of a stored object (below)          |
+| `scanners.scanObject(object, options?)`                 | every connection that scans objects, merged     |
+| `canScan`, `canScanObject`                              | what the driver supports                        |
 | `@InjectScanner(name?)`, `@InjectScanner(Class, name?)` | injects a connection, read on every access      |
+
+#### Stored objects
+
+A scanning service of a cloud scans an object in its own storage when it is written; it takes no
+content. `scanObject(object, options?)` reads the verdict a scanner has for such an object:
+
+```ts
+const result = await scanners.scanObject(
+  { bucket: 'uploads', key: 'avatars/42.png' }, // version?: for a versioned storage
+  { waitMs: 5000, pollMs: 500 }, // look again while it is pending, up to 5 s
+);
+// { verdict: 'clean' | 'infected' | 'pending', threats, engines }
+```
+
+- `pending`: the scanner has no verdict yet (still scanning, or it has not seen the object). It is
+  never clean; `@IsVirusFree` fails it. Without `waitMs` it looks once.
+- A driver scans content (`scan`), objects (`scanObject`) or both: `canScan`, `canScanObject`. A
+  call it does not support is `leyyo.scanner.unsupported`. `scanners.scanObject` asks only the
+  connections that scan objects and merges `infected` over `pending` over `clean`
+  (`leyyo.scanner.none-for-objects` without one; `scanners.scan` likewise,
+  `leyyo.scanner.none-for-content`).
+- A wrong object (no bucket or key) is `leyyo.scanner.invalid-object`; a negative or non-finite
+  `waitMs` / `pollMs` is `leyyo.scanner.invalid-wait`.
+- ClamAV scans content only. The memory scanner does both: `putObject(object, content, { isPending })`
+  and `finishObject(object)` play the storage and the service in tests.
 
 The option every driver shares is `timeoutMs`: how long the scanner may stay silent. Each driver
 gives it a default (its README says which): a generous ceiling that only stops waiting forever,
@@ -101,7 +129,8 @@ marks a connection down; the other classes fail that scan only.
 ### The validator
 
 `IsVirusFree` (`leyyo.scanner.IsVirusFree`) checks a field that holds the `ScanResult` of the
-content: `clean` passes, `infected` fails with `Contains a virus` (`IsVirusFree#infected`), and a
+content: `clean` passes, `infected` fails with `Contains a virus` (`IsVirusFree#infected`), `pending`
+fails with `Is still being scanned for viruses` (`IsVirusFree#pending`), and a
 missing value or anything that is not a scan result (no engine, an unknown verdict) fails with
 `Must be scanned for viruses` (`IsVirusFree#not-scanned`). It also runs on an empty field
 (`runOnEmpty`), so a field that was never scanned never passes.
@@ -172,9 +201,14 @@ over a stream, a clean stream of several chunks.
 
 A driver extends `ScannerBase<N, O, C>` (`N` its client, `O` its options, `C` its config
 interface, `O` by default) and `ScannerSetup`, and implements `open` (make the client and check
-that the scanner answers), `shut`, `check` (the ping), `inspect(native, source)` (scan, give a
-`ScanFinding`; throw when there is no verdict) and `errorClassOf(e)` (its library's errors as the
-classes above; `isNetworkCode(code)` tells Node's codes of a server that cannot be reached).
+that the scanner answers), `shut`, `check` (the ping), `errorClassOf(e)` (its library's errors as
+the classes above; `isNetworkCode(code)` tells Node's codes of a server that cannot be reached), and
+one or both of
+`inspect(native, source)` (scan content, give a `ScanFinding`; throw when there is no verdict) and
+`inspectObject(native, object)` (the verdict of a stored object; `pending` while it has none). Its
+tests run `scannerSuite({ attach, content?, objects? })`: `content: false` for a driver of objects
+only, `objects: { bucket, put, waitMs }` to store the suite's objects where the service watches
+them.
 
 ## API
 
@@ -192,7 +226,7 @@ classes above; `isNetworkCode(code)` tells Node's codes of a server that cannot 
 
 ### Literals
 
-- `ScanVerdict` (leyyo.scanner.ScanVerdict): 'clean', 'infected'
+- `ScanVerdict` (leyyo.scanner.ScanVerdict): 'clean', 'infected', 'pending'
 
 ### Other exports
 
@@ -233,3 +267,38 @@ if (result.verdict === 'infected') {
 - Health, metrics, optional connections and hooks come from the base, as for every data source.
 - `ScannerMemory` of `@leyyo/scanner/testing` knows the EICAR test string, so code that scans is
   tested without clamd. Tests: scanner-t15.
+
+### Scanning in the cloud's own storage (2026-11-26)
+
+**Situation.** Uploads go straight to S3 or Azure Blob Storage (a signed link, a pipeline of
+another team), and the account already pays for the cloud's scanner: GuardDuty Malware Protection
+for S3 or Microsoft Defender for Storage. The service must not hand a file on before the scanner
+said it is clean, and must not download it again just to scan it.
+
+**In NestJS.** Nothing ready: teams call `GetObjectTagging` or `getTags` by hand, compare the tag
+with a string copied from the docs, and an object that has no tag yet, a skipped scan
+(`UNSUPPORTED`, `Not scanned`) or a typo in the value easily ends up treated as clean.
+
+**What Leyyo offers.** `@leyyo/scanner-aws` and `@leyyo/scanner-azure`, connections like every
+scanner whose `scanObject` reads the verdict the service wrote on the object: clean, infected, or
+`pending` while there is none yet, with `waitMs` to wait for it.
+
+```ts
+ScannerAws.configure(SCANNER_AWS_CONFIG); // SCANNER_AWS_BUCKET, SCANNER_AWS_REGION
+
+const result = await scanners.scanObject({ bucket: 'uploads', key }, { waitMs: 5_000 });
+if (result.verdict !== 'clean') {
+  // infected, or still pending: never hand it on
+}
+```
+
+**What it brings.**
+
+- Fail closed: no tag is `pending`, never clean; a skipped or failed scan and a missing object are
+  `ScannerSystemError`. Tests: scanner-t60, scanner-t61, scanner-t73, scanner-t74.
+- Throttling of S3 and of the storage account is `ScannerQuotaError` (429), never a connection
+  that is down. Tests: scanner-t62, scanner-t75.
+- The same shared suite as every driver, against MinIO and Azurite with the tag set by the test.
+- The verdict as an event (EventBridge, Event Grid) is not part of it yet (todo scanner-85).
+
+**scanner-u84** scanner-t59, scanner-t60, scanner-t61, scanner-t68, scanner-t72, scanner-t73, scanner-t74, scanner-t81

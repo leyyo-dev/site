@@ -39,7 +39,7 @@
       },
       {
         "label": "leyyo run lists",
-        "code": "[\n  {\n    \"name\": \"velo.shop.reindex\",\n    \"description\": \"Rebuilds the search index of the bikes of a city.\"\n  }\n]"
+        "code": "[\n  {\n    \"name\": \"core.schema\",\n    \"description\": \"Makes the collections, tables and indexes of every package that keeps data\"\n  },\n  {\n    \"name\": \"velo.shop.reindex\",\n    \"description\": \"Rebuilds the search index of the bikes of a city.\"\n  }\n]"
       }
     ],
     "lifecycle-shutdown": [

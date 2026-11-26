@@ -70,12 +70,15 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
     a rider.
   </p>
   <p>
-    The tokens are signed here with a secret of <code>.env</code>, as an identity provider would
-    sign them, so you need no server to follow; the last section says what production uses instead.
-    Every command was run as it is shown, with the published packages (<code>@leyyo/cli</code>{' '}
-    {generated.cli}); run <code>npm run dev</code> in a second terminal while you follow, and send
-    the curls from the first. A token changes on every run, so the page keeps them in shell
-    variables (<code>$ADA</code>) and never shows one.
+    The application still runs on Kafka and PostgreSQL in the containers of the events tutorial,
+    with the keys it wrote into <code>.env</code>; start them again with{' '}
+    <code>docker start my-kafka my-postgres</code> if they are stopped. The tokens are signed here
+    with a secret of <code>.env</code>, as an identity provider would sign them, so you need no
+    identity provider to follow; the last section says what production uses instead. Every command
+    was run as it is shown, with the published packages (<code>@leyyo/cli</code> {generated.cli});
+    run <code>npm run dev</code> in a second terminal while you follow, and send the curls from the
+    first. A token changes on every run, so the page keeps them in shell variables (
+    <code>$ADA</code>) and never shows one.
   </p>
 
   <h2 id="jwt">Sign in with a token</h2>

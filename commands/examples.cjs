@@ -87,6 +87,8 @@ const PAGES = {
   document: { curated: 'document.curated.ts', sections: 'DOCUMENT_SECTIONS', noun: 'document store' },
   cache: { curated: 'cache.curated.ts', sections: 'CACHE_SECTIONS', noun: 'cache' },
   bucket: { curated: 'bucket.curated.ts', sections: 'BUCKET_SECTIONS', noun: 'object storage' },
+  uploads: { curated: 'uploads.curated.ts', sections: 'UPLOADS_SECTIONS', noun: 'file uploads' },
+  scanners: { curated: 'scanners.curated.ts', sections: 'SCANNERS_SECTIONS', noun: 'virus scanners' },
   search: { curated: 'search.curated.ts', sections: 'SEARCH_SECTIONS', noun: 'search' },
   vector: { curated: 'vector.curated.ts', sections: 'VECTOR_SECTIONS', noun: 'vector store' },
   columnar: { curated: 'columnar.curated.ts', sections: 'COLUMNAR_SECTIONS', noun: 'columnar database' },

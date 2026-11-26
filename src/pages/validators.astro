@@ -200,6 +200,13 @@ const altsOf = (c: Card): { name: string; text: string }[] =>
     <code>@leyyo/entity-http</code> and <code>@leyyo/entity-graphql</code>. The last line of a card
     names the counterpart of NestJS 12.6: the class-validator decorator and the zod rule.
   </p>
+  <p>
+    The validators of an uploaded file (<code>IsFileName</code>, <code>MediaTypeIn</code>,
+    <code>ImageDimensions</code> of <code>@leyyo/bucket-upload</code>) are on
+    <a href="/uploads/#declared">file uploads</a>, with the probe that reads their values from the
+    bytes; <code>IsVirusFree</code> of <code>@leyyo/scanner</code>, which checks the result of a
+    scan, is on <a href="/scanners/#validator">virus scanners</a>.
+  </p>
 
   <div class="ly-vfilter" data-validators>
     <div class="ly-vfilter-row">

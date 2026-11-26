@@ -5,23 +5,23 @@
  * provider, the rider taken from the token, riders who see only their own rentals, personal data in
  * the logs, a phone number encrypted at rest, and their tests. The tokens are signed with a secret
  * of `.env` (HS256) by a small module of the tests, so nothing needs an identity provider; the
- * tokens change on every run, so the page never shows one.
+ * tokens change on every run, so the page never shows one. The application runs on the containers
+ * the events tutorial set up, Kafka in `my-kafka` and pg-boss on `my-postgres`, with the keys of
+ * `.env` that tutorial wrote and the hidden helpers of `tutorial-servers.ts`; the tests keep the
+ * memory drivers.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
 import type { CliExample } from './cli/types.ts';
-import { ANSWER_PRINTER, waitFor } from './getting-started.ts';
+import { ANSWER_PRINTER } from './getting-started.ts';
+import { KAFKA_COMMITTED, startDev } from './tutorial-servers.ts';
 
 /** A file written as the step writes it. */
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
-/** Starts `npm run dev` in a process group of its own, once port 3000 is free. */
-const START_DEV: readonly string[] = [
-  'if curl -s -o /dev/null http://localhost:3000/hello; then echo "port 3000 answers already"; exit 1; fi',
-  'set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid',
-  waitFor('GET /bikes'),
-];
+/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+const START_DEV = startDev('/bikes');
 
 /**
  * Stops the dev server and waits until port 3000 is free; a server of this project that outlived
@@ -174,9 +174,9 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
   return [
     '// Starts the application: `npm run dev` while you work, `npm start` for the built one.',
     "import { lifecycle } from '@leyyo/core';",
-    "import { BrokerMemory } from '@leyyo/broker/testing';",
+    "import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';",
     ...(isProtect ? ["import { dataProtection } from '@leyyo/protect';"] : []),
-    "import { QueueMemory } from '@leyyo/queue/testing';",
+    "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
     "import { CronerProvider } from '@leyyo/scheduler-croner';",
     "import { httpSchedulerApi } from '@leyyo/scheduler-http';",
     ...(isOwn ? [] : ["import { JwtSecurityProvider } from '@leyyo/security-jwt';"]),
@@ -198,10 +198,8 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
     "  .http({ port: Number(process.env['PORT'] ?? 3000) })",
     '  .attach();',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
-    '// In memory while you work; in production BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach().',
-    'BrokerMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();',
-    '// In production QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach().',
-    'QueueMemory.create().configure({ retries: 2, retryDelayMs: 200 }).attach();',
+    'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
+    'QueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*',
     'CronerProvider.create()',
     '  .scheduler({',
     "    // Open while you work; in production authorize checks the caller's token.",
@@ -1016,7 +1014,7 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: ['.env', 'test/tokens.ts', 'src/rentals.controller.ts', 'src/main.ts'],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/bikes', '{"id":"b-61","model":"Urban Swift","kind":"city"}'),
@@ -1049,7 +1047,7 @@ const STEPS: readonly Step[] = [
         'src/receipts.controller.ts',
         'src/main.ts',
       ],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       tokens('desk', 'mia'),
@@ -1073,7 +1071,7 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: ['src/rentals.dto.ts', 'src/rentals.controller.ts', 'dev-security.log'],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       tokens('grace'),
@@ -1096,7 +1094,7 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: ['src/rentals.api.ts', 'src/rental.service.ts', 'src/rentals.controller.ts'],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/rentals', undefined, { as: 'ada' }),
@@ -1117,7 +1115,7 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: ['src/rentals.dto.ts', 'src/rentals.controller.ts', 'dev-security.log'],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/bikes', '{"id":"b-63","model":"Trail Blazer 27","kind":"e-bike"}', { as: 'desk' }),
@@ -1151,7 +1149,7 @@ const STEPS: readonly Step[] = [
         'src/main.ts',
         'dev-security.log',
       ],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/bikes', '{"id":"b-64","model":"Cargo King","kind":"cargo"}', { as: 'desk' }),

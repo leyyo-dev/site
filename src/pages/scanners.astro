@@ -1,0 +1,225 @@
+---
+/**
+ * The virus scanners page: `@leyyo/scanner` and `@leyyo/scanner-clamav` of leyyo/scanner-mono.
+ * What it is (the packages, the members, the keys of ClamAV, the errors, the developer errors),
+ * getting started (a scanner and a scan, the validator, ClamAV), in production (injection,
+ * streams, two engines, failing closed, the limits of clamd, health, metrics and hooks) and
+ * extending (a driver of your own). The examples are in `src/data/scanners.curated.ts`; their
+ * outputs are in `src/data/scanners.generated.json`; the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/scanners.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  SCANNERS_CLAMAV_KEYS,
+  SCANNERS_DEV_ERRORS,
+  SCANNERS_MEMBERS,
+  SCANNERS_SECTIONS,
+} from '../data/scanners.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/scanner');
+
+/** The packages of the area. */
+const PACKAGES: readonly { pkg: string; what: string }[] = [
+  {
+    pkg: '@leyyo/scanner',
+    what: 'the base: `ScannerBase`, `ScannerSetup`, the pool (`scanners`), `@InjectScanner`, `ScannerHost`, `ScanResult`, the errors, `IsVirusFree`, `scannerMetrics`',
+  },
+  {
+    pkg: '@leyyo/scanner/testing',
+    what: '`ScannerMemory`, a scanner in memory that knows the EICAR test string, and `scannerSuite`, the shared suite of every driver (Vitest)',
+  },
+  {
+    pkg: '@leyyo/scanner-clamav',
+    what: '`ScannerClamav`: ClamAV’s clamd over its TCP protocol (`INSTREAM`), with `node:net` only',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Virus scanners',
+    description: `How a ${line.label} service scans uploads for viruses: a scanner connection set up like every data source, bytes or streams scanned through one API, several engines merged into one verdict, a validator that refuses what is infected or was never scanned, ClamAV over its TCP protocol, and nothing ever taken as clean without a verdict.`,
+  }}
+  headings={partHeadings(SCANNERS_SECTIONS)}
+>
+  <p>
+    The examples run on the memory scanner of <code>@leyyo/scanner/testing</code>, which knows the
+    EICAR anti-virus test string; nothing to install, no clamd. The outputs come from running each
+    example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={SCANNERS_SECTIONS} outputs={outputs} page="scanners">
+    <p>
+      A virus scanner is one more <a href="/data-sources/#names">data source</a>: a named
+      connection, set up the same way for every driver, opened at the start and closed at the end,
+      injected into services, with a health check, metrics and hooks. It has one operation,
+      <code>scan</code>, on bytes or a stream, and it fails closed: every failure throws, and
+      nothing is taken as clean without a scanner’s verdict. Two packages of leyyo/scanner-mono make
+      it, <Kind kind="package" name="@leyyo/scanner" /> and
+      <Kind kind="package" name="@leyyo/scanner-clamav" />. Checking an upload against its rules,
+      with the scan among them, is on <a href="/uploads/#check">file uploads</a>.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <ul class="ly-small">
+      {PACKAGES.map((p) => (
+        <li>
+          <code>{p.pkg}</code>:{' '}
+          {inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+
+    <h3 id="the-members">What a scanner does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCANNERS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-keys">The keys of ClamAV</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Field</th>
+            <th>Default</th>
+            <th>Changes while running</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCANNERS_CLAMAV_KEYS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.key}</code>
+              </td>
+              <td>
+                <code>{k.field}</code>
+              </td>
+              <td>{inline(k.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{k.changes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Read only when a connection is configured with <code>SCANNER_CLAMAV_CONFIG</code>; a
+      connection named other than <code>main</code> reads the same keys with its name after the
+      prefix (<code>SCANNER_CLAMAV_UPLOADS_HOST</code>).
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SCANNERS_DEV_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Both packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer;
+      <code>@leyyo/scanner-clamav</code> takes <code>@leyyo/scanner</code> too. The setup refuses
+      what every data source refuses (<code>leyyo.core.setup.repeated-option</code>,
+      <code>leyyo.core.setup.attached</code>, <code>leyyo.core.pool.attach-from-package</code>). The
+      texts of the errors, of <code>IsVirusFree</code> and of <code>ScanVerdict</code> are under
+      <code>leyyo.scanner</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, ClamAV, EICAR, Amazon GuardDuty and Microsoft Defender are projects and trademarks of
+    their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

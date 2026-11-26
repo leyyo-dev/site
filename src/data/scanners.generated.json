@@ -1,0 +1,118 @@
+{
+  "outputs": {
+    "scanners-connect": [
+      {
+        "label": "a clean document",
+        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "the EICAR test file",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "the threat of the memory scanner",
+        "code": "true"
+      },
+      {
+        "label": "one connection",
+        "code": "{\n  \"name\": \"main\",\n  \"tech\": \"memory\",\n  \"isConnected\": true\n}"
+      }
+    ],
+    "scanners-validator": [
+      {
+        "label": "clean",
+        "code": "\"passes\""
+      },
+      {
+        "label": "infected",
+        "code": "[\n  \"$.scan: Contains a virus\"\n]"
+      },
+      {
+        "label": "never scanned",
+        "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
+      },
+      {
+        "label": "a result no engine gave",
+        "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
+      }
+    ],
+    "scanners-inject": [
+      {
+        "label": "a clean file",
+        "code": "\"stored\""
+      },
+      {
+        "label": "the EICAR file",
+        "code": "\"refused: Eicar-Test-Signature\""
+      },
+      {
+        "label": "find and list",
+        "code": "{\n  \"found\": \"licences\",\n  \"missing\": null,\n  \"all\": [\n    \"licences\"\n  ]\n}"
+      },
+      {
+        "label": "get of a name nobody attached",
+        "code": "\"leyyo.scanner.not-found\""
+      }
+    ],
+    "scanners-streams": [
+      {
+        "label": "a stream, one scanner",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "a stream in text mode",
+        "code": "\"leyyo.scanner.invalid-chunk\""
+      },
+      {
+        "label": "a text instead of bytes",
+        "code": "\"leyyo.scanner.invalid-source\""
+      },
+      {
+        "label": "a stream, two scanners",
+        "code": "\"leyyo.scanner.stream-to-many\""
+      },
+      {
+        "label": "the same stream to one of them",
+        "code": "\"infected\""
+      }
+    ],
+    "scanners-engines": [
+      {
+        "label": "clean",
+        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
+      },
+      {
+        "label": "infected",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
+      }
+    ],
+    "scanners-fail-closed": [
+      {
+        "label": "no scanner attached",
+        "code": "\"leyyo.scanner.none-attached\""
+      },
+      {
+        "label": "a connection that is not open",
+        "code": "{\n  \"error\": \"ScannerUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Scanner uploads is unavailable (scan)\",\n  \"connection\": \"uploads\",\n  \"op\": \"scan\"\n}"
+      }
+    ],
+    "scanners-operations": [
+      {
+        "label": "a stream that failed, its own error",
+        "code": "\"ENOENT\""
+      },
+      {
+        "label": "the health check",
+        "code": "{\n  \"name\": \"scanner-main\",\n  \"critical\": false,\n  \"result\": \"UP\"\n}"
+      },
+      {
+        "label": "the metrics",
+        "code": "[\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"clean\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"infected\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"error\"\n    },\n    \"value\": 1\n  }\n]"
+      },
+      {
+        "label": "the hook heard",
+        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"scanner\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+      }
+    ]
+  }
+}

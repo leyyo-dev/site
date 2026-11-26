@@ -1438,6 +1438,16 @@
           ]
         },
         {
+          "name": "@leyyo/flow-code",
+          "description": "Code in the flows of the Leyyo platform, off by default: the Code node of @leyyo/flow-engine runs JavaScript of a blueprint in QuickJS on WebAssembly, with time and memory limits and no network or files",
+          "type": "x-be-component",
+          "tags": [
+            "flow",
+            "sandbox",
+            "quickjs"
+          ]
+        },
+        {
           "name": "@leyyo/flow-engine",
           "description": "The flow engine of the Leyyo platform: blueprints of nodes and ports run by a runner with waits, signals, leases and retries, the logic nodes, and the pool of connectors the application attaches, described for editors with schemas from DTOs",
           "type": "x-be-component",
@@ -1454,6 +1464,16 @@
           "tags": [
             "state-machine",
             "entity"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-expression",
+          "description": "Expressions for the flows of the Leyyo platform: the Expression node of @leyyo/flow-engine on JSONata, which computes values from the values it is given, without eval",
+          "type": "x-be-component",
+          "tags": [
+            "flow",
+            "expression",
+            "jsonata"
           ]
         },
         {
@@ -2707,6 +2727,30 @@
           "type": "x-be-component",
           "tags": [
             "scanner",
+            "antivirus"
+          ]
+        },
+        {
+          "name": "@leyyo/scanner-aws",
+          "description": "The AWS driver of the Leyyo scanners: the verdict of GuardDuty Malware Protection for S3 on a stored object, read from its object tag with the AWS SDK",
+          "type": "x-be-component",
+          "tags": [
+            "scanner",
+            "aws",
+            "guardduty",
+            "s3",
+            "antivirus"
+          ]
+        },
+        {
+          "name": "@leyyo/scanner-azure",
+          "description": "The Azure driver of the Leyyo scanners: the verdict of Microsoft Defender for Storage malware scanning on a stored blob, read from its blob index tag",
+          "type": "x-be-component",
+          "tags": [
+            "scanner",
+            "azure",
+            "defender",
+            "blob",
             "antivirus"
           ]
         },

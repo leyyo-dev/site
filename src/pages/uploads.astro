@@ -1,0 +1,179 @@
+---
+/**
+ * The file uploads page: `@leyyo/bucket-upload` (the validators of an uploaded file) and
+ * `@leyyo/bucket-probe` (what the bytes say) of leyyo/bucket-mono. What it is (the two packages,
+ * the stages of an upload, the names, the developer errors), getting started (the rules of a
+ * declaration, the probe, one rule at both stages), in production (image sizes, media type lists,
+ * `fileProber.check` with a virus scan, durations, the flow of an upload and large files). The
+ * examples are in `src/data/uploads.curated.ts`; their outputs are in
+ * `src/data/uploads.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/uploads.generated.json';
+import { UPLOADS_DEV_ERRORS, UPLOADS_MEMBERS, UPLOADS_SECTIONS } from '../data/uploads.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The two stages of an upload: what is checked, from where, by what. */
+const STAGES: readonly { stage: string; from: string; checks: string }[] = [
+  {
+    stage: 'the start',
+    from: 'what the client declares: `name`, `mediaType`, `sizeBytes`',
+    checks: '`parseInput` of the DTO of the start; no byte sent yet',
+  },
+  {
+    stage: 'the end',
+    from: 'what the bytes say: the magic bytes, the image header, ffprobe, a virus scan',
+    checks: '`fileProber.check(Class, source)`, with the same validators',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'File uploads',
+    description: `How a ${line.label} service checks an uploaded file: rules on the file name, the media type, the size and the image dimensions, written once and run on what the client declares and on what the bytes say, with the magic bytes, image headers, video durations and a virus scan read only when a rule asks.`,
+  }}
+  headings={partHeadings(UPLOADS_SECTIONS)}
+>
+  <p>
+    The examples run in memory: the images are headers of a few bytes built in the example, the
+    virus scanner is the memory scanner of <code>@leyyo/scanner/testing</code>; nothing reaches a
+    network, clamd or ffprobe. The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={UPLOADS_SECTIONS} outputs={outputs} page="uploads">
+    <p>
+      An upload is checked twice. When it starts, the client declares what it will send, and the
+      service refuses a wrong file before a byte travels. When it ends, the bytes are in the
+      storage, and the service reads what they really are, because a declaration can lie. Two
+      packages of leyyo/bucket-mono do it with one set of rules:
+      <Kind kind="package" name="@leyyo/bucket-upload" /> (the validators <code>IsFileName</code>,
+      <code>MediaTypeIn</code> and <code>ImageDimensions</code>, which check plain values) and
+      <Kind kind="package" name="@leyyo/bucket-probe" /> (<code>fileProber</code>, which reads the
+      values from the bytes). They hold rules, not an upload flow: the storage is a bucket of the
+      <a href="/bucket/#links">object storage</a>, the virus scan a connection of the
+      <a href="/scanners/#validator">virus scanners</a>.
+    </p>
+
+    <h3 id="the-stages">The two stages</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>The values come from</th>
+            <th>Checked by</th>
+          </tr>
+        </thead>
+        <tbody>
+          {STAGES.map((s) => (
+            <tr>
+              <td>{s.stage}</td>
+              <td>{inline(s.from).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(s.checks).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The names</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {UPLOADS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.pkg}</code>
+              </td>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {UPLOADS_DEV_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Both packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer;
+      <code>@leyyo/bucket-upload</code> takes <code>@leyyo/rule</code> too, and
+      <code>@leyyo/bucket-probe</code> takes <code>@leyyo/bucket-upload</code> and, optionally,
+      <code>@leyyo/scanner</code>. The probe installs <code>file-type</code> and
+      <code>image-size</code>; ffprobe comes from the image of the application. The texts of the
+      violations are under <code>leyyo.bucket.error</code> (<code>IsFileName</code>,
+      <code>MediaTypeIn#banned</code>, <code>ImageDimensions#max-width</code>, ...).
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Multer, ClamAV, FFmpeg, file-type and image-size are projects of their own authors;
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

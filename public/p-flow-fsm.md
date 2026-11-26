@@ -70,3 +70,22 @@ timeout has a function in `after`), `invalid-timeout` (that function gave no pos
 - `EventNotAllowedError` (leyyo.flow.fsm.EventNotAllowedError): The machine {{machine}} has no move for {{event}} from {{from}} (params machine, event, from)
 - `TransitionNotAllowedError` (leyyo.flow.fsm.TransitionNotAllowedError): The machine {{machine}} cannot go from {{from}} to {{to}} (params machine, from, to)
 - `TransitionRefusedError` (leyyo.flow.fsm.TransitionRefusedError): The guard {{guard}} of the machine {{machine}} refused the move from {{from}} to {{to}} (params guard, machine, from, to)
+
+## Use cases
+
+### Drafts, published and archived flows (2026-11-26)
+
+**Situation.** A clerk edits the shop's order flow for a week before it goes live; once live, the
+runs started on it must never see it change, and replacing it with a new version must stop the old
+one's webhook without breaking the orders it is handling.
+
+**What Leyyo offers.** `flowBlueprints` of `@leyyo/flow-entity`: `saveDraft` keeps a draft that may
+change, `publish` checks it and lets its triggers listen, `archive` stops them while its runs go
+on; the moves are a state machine of `@leyyo/flow-fsm`, so a move it lacks is
+`TransitionNotAllowedError`, and a draft saved over a published version is
+`BlueprintPublishedError`.
+
+**What it brings.** Editing and going live are two steps, and a version that ran is the version
+that stays.
+
+**flow-u137** flow-t133, flow-t134, flow-t135, flow-t136

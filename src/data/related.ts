@@ -74,6 +74,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/document/': 'Document stores',
   '/cache/': 'Caches',
   '/bucket/': 'Object storage',
+  '/uploads/': 'File uploads',
+  '/scanners/': 'Virus scanners',
   '/search/': 'Search engines',
   '/vector/': 'Vector stores',
   '/columnar/': 'Columnar databases',
@@ -108,6 +110,36 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/data-sources/#names',
+    b: '/scanners/#connect',
+    about: 'the contract every driver of the area follows',
+  },
+  {
+    a: '/uploads/#flow',
+    b: '/bucket/#links',
+    about: 'a signed put link, bound to the declared media type, takes the bytes of an upload',
+  },
+  {
+    a: '/uploads/#check',
+    b: '/scanners/#validator',
+    about: 'fileProber.check scans the content and fills the field of @IsVirusFree',
+  },
+  {
+    a: '/validators/',
+    b: '/uploads/#declared',
+    about: 'the validators of an uploaded file',
+  },
+  {
+    a: '/validators/',
+    b: '/scanners/#validator',
+    about: 'IsVirusFree checks the result of a scan',
+  },
+  {
+    a: '/uploads/#flow',
+    b: '/scanners/#streams',
+    about: 'a large file streamed to one scanner in a job after the upload',
+  },
   {
     a: '/flow-engine/#queue',
     b: '/queues/#workers',
