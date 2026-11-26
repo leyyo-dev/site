@@ -157,6 +157,7 @@ const fake = provider.get(FakeHttpClientProvider);
 fake.sent.length = 0;
 fake.replies = [FakeHttpClientProvider.reply(200, { model: 'Trail Blazer', since: '2024-05-01T00:00:00Z' })];
 // hide-end
+// src/shop/bike.page.ts: where the shop shows a bike
 const bikes = new Container({ classes: [BikeRemote] }).get(BikeRemote); // injected like any class
 const bike = await bikes.one({ bikeId: 'b-17', currency: 'TRY' });
 out('bike', bike);`,

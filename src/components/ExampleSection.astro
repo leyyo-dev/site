@@ -9,6 +9,7 @@
  */
 import Kind from './Kind.astro';
 import { Code } from '@astrojs/starlight/components';
+import { posix } from 'node:path';
 import type { PiiExample, PiiSink } from '../data/pii.curated';
 import { partsOf } from './inline';
 import { exampleDisplay } from './natural';
@@ -101,13 +102,58 @@ const typedOf = (o: { label: string; code: string; lang: string }) => {
 
 /** A line that names the file the code below it lives in: `// src/main.ts`, `// src/main.ts: why`. */
 const FILE_LINE =
-  /^\/\/ ((?:[\w@.-]+\/)*[\w@-]+(?:\.[\w-]+)*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|ya?ml|env[\w.-]*))(?::\s*(.*))?$/;
+  /^\/\/ ((?:\.?[\w@-]+\/)*[\w@.-]*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|ya?ml|env)\b)(?:[:,]\s*(.*)|\s+(\(.*|[a-z].*))?$/;
 
 /** The first line of the calls an example makes to its running service (`request`, `browser`). */
-const CALL_LINE = /^(?:(?:const|let) [^=]+= )?await (?:request\(|browser\.)/;
+const CALL_LINE = /^(?:(?:const|let) [^=]+= )?await (?:request\(|browser\.|app\.inject\()/;
+
+/**
+ * A top-level line that belongs to the file it stands in: a declaration, a decorator, the inside
+ * or the end of a block, an import, a comment, or a constant made by a definition. Anything else
+ * after the declarations of a file is the code that uses them.
+ */
+const DECLARATION_LINE =
+  /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|async function)\s|^@|^[})\]]|^\s|^$|^\/\/|^import |^(?:export\s+)?(?:const|let)\s+[\w$]+\s*(?::[^=]+)?=\s*(?:define\w*|token|new (?!Container\b)|[\w$]+\.factory|[\w$]+\.of\(|\{|\[|\(|`|'|"|\d|true|false)/;
+
+/** A file whose top-level calls are its own job: the entry point and its setup. */
+const SETUP_FILE =
+  /(?:^|\/)scripts\/|(?:^|\/)(?:main|[\w-]+\.main|setup|[\w-]+\.setup|index|app)\.ts$/;
+
+/** The title of a box with the code that uses what the files above declare. */
+const USING_TITLE = 'Using it';
 
 /** The title of the box that holds those calls: they are not part of any file of the service. */
 const CALLS_TITLE = 'Calls to the running service';
+
+/**
+ * A file that declares something and then uses it: the use is cut into a box of its own (the
+ * user, 2026-11-26: the code that uses a class does not live in the class's file). The entry
+ * point and setup files keep their calls, and a file that only runs code is left whole.
+ */
+const usageSplit = (file: {
+  title?: string | undefined;
+  lines: string[];
+}): { title?: string | undefined; lines: string[] }[] => {
+  if (file.title === undefined || SETUP_FILE.test(file.title)) return [file];
+  const declares = (l: string): boolean =>
+    /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|async function)\s|^@|^(?:export\s+)?(?:const|let)\s/.test(
+      l,
+    );
+  const first = file.lines.findIndex(declares);
+  if (first < 0) return [file];
+  let at = file.lines.findIndex(
+    (l, i) => i > first && !DECLARATION_LINE.test(l) && !CALL_LINE.test(l),
+  );
+  if (at < 0) return [file];
+  while (at > 0 && /^\/\/ /.test(file.lines[at - 1] ?? '')) at -= 1;
+  const own = file.lines.slice(0, at);
+  const use = file.lines.slice(at);
+  if (own.every((l) => l.trim() === '' || l.startsWith('//'))) return [file];
+  return [
+    { title: file.title, lines: own },
+    { title: USING_TITLE, lines: use },
+  ];
+};
 
 /**
  * The code of an example as one box per file (the user, 2026-11-26: one file in a box): it is cut
@@ -122,7 +168,10 @@ const filesOf = (code: string): { title?: string | undefined; code: string }[] =
   for (const line of code.split('\n')) {
     const match = FILE_LINE.exec(line);
     if (match !== null) {
-      files.push({ title: match[1], lines: match[2] ? [`// ${match[2]}`] : [] });
+      files.push({
+        title: match[1],
+        lines: (match[2] ?? match[3]) ? [`// ${match[2] ?? match[3]}`] : [],
+      });
     } else if (files.length === 0) {
       before.push(line);
     } else {
@@ -133,7 +182,7 @@ const filesOf = (code: string): { title?: string | undefined; code: string }[] =
   if (first === undefined) files.push({ lines: before });
   else if (before.some((l) => l.trim() !== '')) first.lines = [...before, ...first.lines];
   const boxes: { title?: string | undefined; code: string }[] = [];
-  for (const file of files) {
+  for (const file of files.flatMap(usageSplit)) {
     let at = file.lines.findIndex((l) => CALL_LINE.test(l));
     while (at > 0 && /^\/\/ /.test(file.lines[at - 1] ?? '')) at -= 1;
     const own = at > 0 ? file.lines.slice(0, at) : at === 0 ? [] : file.lines;
@@ -142,7 +191,194 @@ const filesOf = (code: string): { title?: string | undefined; code: string }[] =
     if (text !== '') boxes.push({ title: file.title, code: text });
     if (calls.length > 0) boxes.push({ title: CALLS_TITLE, code: calls.join('\n').trim() });
   }
-  return boxes.length > 0 ? boxes : [{ code }];
+  return boxes.length > 1 ? importsSpread(boxes) : boxes.length > 0 ? boxes : [{ code }];
+};
+
+/** An import of an example's code: its line(s), what it brings in, and where from. */
+interface ImportOf {
+  readonly text: string;
+  readonly from: string;
+  readonly isType: boolean;
+  readonly names: readonly { readonly local: string; readonly spec: string }[];
+  readonly whole?: string;
+}
+
+const IMPORT = /^import\s+(type\s+)?([\s\S]*?)\s+from\s+(['"][^'"]+['"]);?\s*$/;
+
+/** The imports at the start of a box's code, and the code after them. */
+const importsOf = (code: string): { imports: ImportOf[]; rest: string } => {
+  const lines = code.split('\n');
+  const imports: ImportOf[] = [];
+  let at = 0;
+  while (at < lines.length) {
+    const line = lines[at] ?? '';
+    if (line.trim() === '' || /^\/\/ /.test(line)) {
+      if (imports.length === 0 && /^\/\/ /.test(line)) break;
+      at += 1;
+      continue;
+    }
+    if (!line.startsWith('import ')) break;
+    let text = line;
+    while (!/from\s+['"][^'"]+['"];?\s*$/.test(text) && at + 1 < lines.length) {
+      at += 1;
+      text += `\n${lines[at] ?? ''}`;
+    }
+    at += 1;
+    const match = IMPORT.exec(text.replace(/\n\s*/g, ' '));
+    if (match === null) return { imports: [], rest: code };
+    const clause = match[2] ?? '';
+    const braces = /\{([^}]*)\}/.exec(clause);
+    const names = (braces?.[1] ?? '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter((n) => n !== '')
+      .map((spec) => ({
+        spec,
+        local:
+          spec
+            .replace(/^type\s+/, '')
+            .split(/\s+as\s+/)
+            .pop() ?? spec,
+      }));
+    const whole = clause
+      .replace(/\{[^}]*\}/, '')
+      .replace(/,/g, ' ')
+      .trim();
+    imports.push({
+      text,
+      from: match[3] ?? '',
+      isType: match[1] !== undefined,
+      names,
+      ...(whole !== '' ? { whole: whole.replace(/^\*\s+as\s+/, '') } : {}),
+    });
+  }
+  return { imports, rest: lines.slice(at).join('\n') };
+};
+
+/** The code without its comments and the insides of its strings: what can use a name. */
+const codeOnly = (text: string): string =>
+  text
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\/\/ .*$/gm, '')
+    .replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''")
+    .replace(/`(?:[^`\\]|\\.)*`/g, (t) =>
+      [...t.matchAll(/\$\{([^}]*)\}/g)].map((m) => ` ${m[1]} `).join(''),
+    );
+
+/** The names a box declares at its top level: its classes, functions, types and constants. */
+const DECLARED =
+  /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|const|let)\s+([A-Za-z_$][\w$]*)/gm;
+
+/** How one file of an example imports another: a package by its name, else a relative path. */
+const moduleOf = (from: string, to: string): string => {
+  const pkg = /^packages\/([\w-]+)\/src\//.exec(to);
+  if (pkg !== null) return `@velo/${pkg[1]}`;
+  const path = posix.relative(posix.dirname(from), to.replace(/\.(ts|tsx|js|mjs|cjs)$/, ''));
+  return path.startsWith('.') ? path : `./${path}`;
+};
+
+/**
+ * The imports of the names a box uses from another file of the same example (a remote extends
+ * the contract of the types package; the page uses the remote), so each box reads as a real file.
+ * Only boxes named after a file take part.
+ */
+const localImports = (
+  boxes: { title?: string | undefined; code: string }[],
+  bodies: string[],
+  index: number,
+): string[] => {
+  const here = boxes[index]?.title;
+  if (here === undefined || !here.includes('.')) return [];
+  const body = codeOnly(bodies[index] ?? '');
+  const lines: string[] = [];
+  boxes.forEach((other, at) => {
+    if (at === index || other.title === undefined || !other.title.includes('.')) return;
+    const names = [...(bodies[at] ?? '').matchAll(DECLARED)]
+      .map((m) => m[1] ?? '')
+      .filter(
+        (n) =>
+          n !== '' &&
+          new RegExp(`(^|[^\\w$.'"])${n.replace(/\$/g, '\\$')}([^\\w$]|$)`, 'm').test(body),
+      )
+      .filter((n) => ![...body.matchAll(DECLARED)].some((m) => m[1] === n));
+    if (names.length > 0)
+      lines.push(`import { ${names.join(', ')} } from '${moduleOf(here, other.title)}';`);
+  });
+  return lines;
+};
+
+/**
+ * Each box gets the imports of the names it uses (the user, 2026-11-26: the files must be real
+ * files): the imports written once at the top of an example go to the box that uses them, an
+ * import used by several boxes to each of them, one used by none stays with the first box.
+ */
+const importsSpread = (
+  boxes: { title?: string | undefined; code: string }[],
+): { title?: string | undefined; code: string }[] => {
+  const head = boxes[0];
+  if (head === undefined) return boxes;
+  const { imports, rest } = importsOf(head.code);
+  if (imports.length === 0) return boxes;
+  const bodies = [rest, ...boxes.slice(1).map((b) => b.code)];
+  const uses = (body: string, name: string): boolean =>
+    new RegExp(`(^|[^\\w$.'"])${name.replace(/\$/g, '\\$')}([^\\w$]|$)`, 'm').test(codeOnly(body));
+  const used = new Set<string>();
+  const out = bodies.map((body, index) => {
+    const lines: string[] = [];
+    for (const imp of imports) {
+      const names = imp.names.filter((n) => uses(body, n.local));
+      const whole = imp.whole !== undefined && uses(body, imp.whole) ? imp.whole : undefined;
+      if (names.length === 0 && whole === undefined) continue;
+      names.forEach((n) => used.add(`${imp.from} ${n.local}`));
+      if (whole !== undefined) used.add(`${imp.from} ${whole}`);
+      const parts = [
+        ...(whole !== undefined ? [imp.text.includes('* as') ? `* as ${whole}` : whole] : []),
+        ...(names.length > 0 ? [`{ ${names.map((n) => n.spec).join(', ')} }`] : []),
+      ];
+      lines.push(`import ${imp.isType ? 'type ' : ''}${parts.join(', ')} from ${imp.from};`);
+    }
+    return { index, lines, body };
+  });
+  // what no box uses stays with the first one, as it was written
+  const left = imports.filter(
+    (imp) =>
+      imp.names.every((n) => !used.has(`${imp.from} ${n.local}`)) &&
+      (imp.whole === undefined || !used.has(`${imp.from} ${imp.whole}`)),
+  );
+  // the names another file imports are exported where they are declared
+  const exported = new Map<number, Set<string>>();
+  boxes.forEach((_, index) => {
+    for (const line of localImports(boxes, bodies, index)) {
+      const from = /from '([^']+)'/.exec(line)?.[1];
+      const at = boxes.findIndex(
+        (b, k) =>
+          k !== index &&
+          b.title !== undefined &&
+          moduleOf(boxes[index]?.title ?? '', b.title) === from,
+      );
+      const names = /\{ ([^}]*) \}/.exec(line)?.[1]?.split(', ') ?? [];
+      if (at >= 0) exported.set(at, new Set([...(exported.get(at) ?? []), ...names]));
+    }
+  });
+  return boxes.map((box, index) => {
+    const part = out[index];
+    const lines = [
+      ...(index === 0 ? left.map((l) => l.text) : []),
+      ...(part?.lines ?? []),
+      ...localImports(boxes, bodies, index),
+    ];
+    let body = (part?.body ?? box.code).trim();
+    for (const name of exported.get(index) ?? []) {
+      body = body.replace(
+        new RegExp(
+          `^((?:abstract\\s+)?(?:class|interface|type|enum|function|const|let)\\s+${name.replace(/\$/g, '\\$')}\\b)`,
+          'm',
+        ),
+        'export $1',
+      );
+    }
+    return { ...box, code: lines.length > 0 ? `${lines.join('\n')}\n\n${body}` : body };
+  });
 };
 
 /** An example as the page shows it: its code and its output boxes. */
@@ -185,9 +421,9 @@ const shownOf = (
             {e.code.trimStart().startsWith('{{') ? (
               <Code code={shown.code} lang="handlebars" />
             ) : (
-              filesOf(shown.code).map((file) => (
-                <Code code={file.code} lang="ts" title={file.title} />
-              ))
+              filesOf(shown.code)
+                .filter((file) => file.code.trim() !== '')
+                .map((file) => <Code code={file.code} lang="ts" title={file.title} />)
             )}
           </div>
           {(!natural || shown.outputs.length > 0) && (
