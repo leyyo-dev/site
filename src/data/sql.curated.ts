@@ -196,7 +196,7 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'The errors of a database, by class',
     summary:
-      'An error of the library is turned into a class of what it means, the same for every driver, so code catches `SqlDuplicateError` instead of reading `23505` on PostgreSQL and `ER_DUP_ENTRY` on MySQL: a key that is taken is `SqlDuplicateError` (409), a constraint that failed (a `NOT NULL` column left out) `SqlIntegrityError` (422), a deadlock `SqlDeadlockError` (409), a statement that took too long `SqlTimeoutError` (504), a server that can not be reached `SqlUnavailableError` (503), a limit of the server `SqlQuotaError` (429), refused credentials `SqlAuthenticationError`, and a trigger’s own message `SqlRaisedError`, its message the trigger’s text. The message of the others names the connection and what failed (`SQL database main rejected the statement: the key is taken (execute)`). The library’s error is the cause, in the logs; an answer never carries a query, a host or a value of the row. Why so many classes: a different status is a different class, so a caller catches the meaning, never a code; and only `SqlUnavailableError` marks an optional connection down, so one refused right or one slow statement never takes the whole database out of service. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.',
+      "An error of the library is turned into a class of what it means, the same for every driver, so code catches `SqlDuplicateError` instead of reading `23505` on PostgreSQL and `ER_DUP_ENTRY` on MySQL: a key that is taken is `SqlDuplicateError` (409), a constraint that failed (a `NOT NULL` column left out) `SqlIntegrityError` (422), a deadlock `SqlDeadlockError` (409), a statement that took too long `SqlTimeoutError` (504), a server that can not be reached `SqlUnavailableError` (503), a limit of the server `SqlQuotaError` (429), refused credentials `SqlAuthenticationError`, and a trigger’s own message `SqlRaisedError`, its message the trigger’s text. The message of the others names the connection and what failed (`SQL database main rejected the statement: the key is taken (execute)`). The library’s error is the cause, in the logs; an answer never carries a query, a host or a value of the row. Why so many classes: a different status is a different class, so a caller catches the meaning, never a code; and only `SqlUnavailableError` marks an optional connection down, so one refused right or one slow statement never takes the whole database out of service. A taken key also says which key it was: `e.table` and `e.fields` of `SqlDuplicateError` (the columns of the key, a list, since a key may span several), never the values, which are often an e-mail address or a phone number and would land in logs and answers. That is what a sign-up needs to show “already taken” under the right field without an async validator or a query before the write (the rules page tells why). Each database tells it its own way: PostgreSQL in the `detail` of its error (`Key (email)=(...)`), SQLite and Oracle 23ai in the message, MySQL and SQL Server never, they name only the constraint. For them, for an older Oracle and for a key over an expression (`lower(email)`), the setup declares the fields once: `.uniques({ uq_users_email: ['email'] })` maps a constraint or index name (or `table.name`, for MySQL’s `PRIMARY`) to its fields, names compared without regard to case, and a declared constraint wins over what the database tells. A key that is neither told nor declared has `fields` empty, so the check `e.fields.includes('email')` fails safe: the error goes on as a plain 409. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.",
     examples: [
       {
         id: 'sql-errors',
@@ -245,6 +245,58 @@ const again = await signup.signUp('ada@velo.example', 'Ada L.'); // the second t
 out('again', again);
 const tester = await signup.signUp('x@test.example', 'X');
 out('tester', tester);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-errors-fields',
+        title: 'Which key was taken: the phone, or the e-mail in capitals',
+        intro:
+          'The sign-up form shows “already taken” under the field that clashed, so the service must know which unique key said no; riders has two, the phone and the e-mail. Then Ada signed up again as `ADA@velo.example`, so the e-mail is now unique without regard to case, through an index over `lower(email)`. SQLite names the columns of a plain key in its message, but an index over an expression has no column to name, so the setup declares its field once with `.uniques(...)`. MySQL and SQL Server never name the columns at all; there every unique key the code cares about is declared this way. The table and its index come from a migration, left out here.',
+        kind: 'run',
+        logs: false,
+        source:
+          'sql-mono/docs/use-cases.md (sql-u291), workspaces/base/README.md (A taken unique value as the error of its field)',
+        code: `// src/main.ts
+import { SqlDuplicateError, SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+const app = await testKit.app({
+  classes: [SqlHost],
+  setup: () => {
+// hide-end
+SqlSqlite.create()
+  .configure({ file: ':memory:' })
+  .uniques({ ux_riders_email: ['email'] }) // the index over lower(email) keeps the e-mail unique
+  .attach();
+// hide-start
+  },
+});
+// hide-end
+
+// src/riders/rider.repository.ts
+const db = sqls.get(); // the connection named main
+// hide-start
+await db.execute('CREATE TABLE riders (email TEXT NOT NULL, phone TEXT NOT NULL UNIQUE)');
+await db.execute('CREATE UNIQUE INDEX ux_riders_email ON riders (lower(email))');
+// hide-end
+
+async function addRider(email: string, phone: string): Promise<void> {
+  await db.execute('INSERT INTO riders (email, phone) VALUES (?, ?)', [email, phone]);
+}
+
+await addRider('ada@velo.example', '+90 555 0101');
+try {
+  await addRider('grace@velo.example', '+90 555 0101'); // Grace typed Ada's phone
+} catch (e) {
+  if (e instanceof SqlDuplicateError) out('e.params', e.params); // the table and the fields, never the number
+}
+try {
+  await addRider('ADA@velo.example', '+90 555 0199'); // Ada again, in capitals
+} catch (e) {
+  if (e instanceof SqlDuplicateError) out('e.fields', e.fields); // from .uniques(...)
+}
 await app.stop(); // hide`,
       },
     ],

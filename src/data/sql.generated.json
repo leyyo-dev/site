@@ -44,6 +44,16 @@
         "code": "\"refused: test addresses are not riders\""
       }
     ],
+    "sql-errors-fields": [
+      {
+        "label": "e.params",
+        "code": "{\n  \"database\": \"main\",\n  \"op\": \"execute\",\n  \"table\": \"riders\",\n  \"fields\": [\n    \"phone\"\n  ],\n  \"$status\": 409\n}"
+      },
+      {
+        "label": "e.fields",
+        "code": "[\n  \"email\"\n]"
+      }
+    ],
     "sql-stream-batch": [
       {
         "label": "imported",

@@ -1219,7 +1219,7 @@
       }
     },
     "rules": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "rules-validator": { "n": 1 },
         "rules-outside": { "n": 2 },
@@ -1232,7 +1232,8 @@
         "rules-when-company": { "n": 9 },
         "rules-class": { "n": 10 },
         "rules-dynamic": { "n": 11 },
-        "rules-class-interface": { "n": 12 }
+        "rules-class-interface": { "n": 12 },
+        "rules-taken-values": { "n": 13 }
       }
     },
     "rules-driven": {
@@ -1404,7 +1405,7 @@
       }
     },
     "sql": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "sql-connect": { "n": 1 },
         "sql-named": { "n": 2 },
@@ -1418,7 +1419,8 @@
         "sql-stream": { "n": 10 },
         "sql-batch-all-or-none": { "n": 11, "gone": true },
         "sql-operations-metrics": { "n": 12, "gone": true },
-        "sql-operations-hook": { "n": 13 }
+        "sql-operations-hook": { "n": 13 },
+        "sql-errors-fields": { "n": 14 }
       }
     },
     "state-machines": {

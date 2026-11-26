@@ -468,6 +468,17 @@ code {
   --ly-code-yaml: #9a7fe6;
   --ly-code-graphql: #e06aa8;
   --ly-code-http: #6c8fd6;
+  --ly-code-bg-ts: #16243d;
+  --ly-code-bg-js: #2d2610;
+  --ly-code-bg-json: #13291e;
+  --ly-code-bg-console: #112828;
+  --ly-code-bg-env: #2a1830;
+  --ly-code-bg-sql: #2e1c10;
+  --ly-code-bg-yaml: #1f1a36;
+  --ly-code-bg-graphql: #2f1424;
+  --ly-code-bg-http: #18203a;
+  --ly-code-text: #9aa3b2;
+  --ly-code-bg-text: #1d2129;
 }
 :root[data-theme='light'] {
   --ly-code-ts: #2f6fd6;
@@ -479,14 +490,38 @@ code {
   --ly-code-yaml: #6648c2;
   --ly-code-graphql: #b23b7a;
   --ly-code-http: #3a5fae;
+  --ly-code-bg-ts: #f3f7ff;
+  --ly-code-bg-js: #fffaeb;
+  --ly-code-bg-json: #f1faf4;
+  --ly-code-bg-console: #eff9f9;
+  --ly-code-bg-env: #faf3fc;
+  --ly-code-bg-sql: #fef5ef;
+  --ly-code-bg-yaml: #f6f3fe;
+  --ly-code-bg-graphql: #fdf2f8;
+  --ly-code-bg-http: #f2f5fd;
+  --ly-code-text: #6b7280;
+  --ly-code-bg-text: #f6f7f9;
 }
 .expressive-code:has(pre[data-language]) {
   position: relative;
   --ly-code: var(--sl-color-gray-5);
 }
+/* The whole box takes the colour of its kind (the user, 2026-11-26: the background, near white
+   and a different colour for each kind, not a line): the code's background, the tab with the file
+   name and the frame. */
 .expressive-code:has(pre[data-language]) .frame {
-  border-left: 3px solid var(--ly-code);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--ly-code) 40%, transparent);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.expressive-code:has(pre[data-language]) .frame pre {
+  background: var(--ly-code-bg, var(--sl-color-gray-6));
+  border: none;
+}
+.expressive-code:has(pre[data-language]) .frame .header,
+.expressive-code:has(pre[data-language]) .frame .header .title {
+  background: color-mix(in srgb, var(--ly-code) 10%, var(--ly-code-bg, var(--sl-color-gray-6)));
+  border-color: transparent;
 }
 .expressive-code:has(pre[data-language])::after {
   position: absolute;
@@ -500,18 +535,21 @@ code {
 }
 .expressive-code:has(pre[data-language='ts']) {
   --ly-code: var(--ly-code-ts);
+  --ly-code-bg: var(--ly-code-bg-ts);
 }
 .expressive-code:has(pre[data-language='ts'])::after {
   content: 'ts';
 }
 .expressive-code:has(pre[data-language='js']) {
   --ly-code: var(--ly-code-js);
+  --ly-code-bg: var(--ly-code-bg-js);
 }
 .expressive-code:has(pre[data-language='js'])::after {
   content: 'js';
 }
 .expressive-code:has(pre[data-language='json']) {
   --ly-code: var(--ly-code-json);
+  --ly-code-bg: var(--ly-code-bg-json);
 }
 .expressive-code:has(pre[data-language='json'])::after {
   content: 'json';
@@ -521,11 +559,11 @@ code {
     [data-language='bash'],
     [data-language='sh'],
     [data-language='shell'],
-    [data-language='text'],
     [data-language='console']
   )
 ) {
   --ly-code: var(--ly-code-console);
+  --ly-code-bg: var(--ly-code-bg-console);
 }
 .expressive-code:has(
     pre:is(
@@ -541,6 +579,7 @@ code {
   pre:is([data-language='dotenv'], [data-language='ini'], [data-language='env'])
 ) {
   --ly-code: var(--ly-code-env);
+  --ly-code-bg: var(--ly-code-bg-env);
 }
 .expressive-code:has(
     pre:is([data-language='dotenv'], [data-language='ini'], [data-language='env'])
@@ -549,25 +588,37 @@ code {
 }
 .expressive-code:has(pre[data-language='sql']) {
   --ly-code: var(--ly-code-sql);
+  --ly-code-bg: var(--ly-code-bg-sql);
 }
 .expressive-code:has(pre[data-language='sql'])::after {
   content: 'sql';
 }
 .expressive-code:has(pre:is([data-language='yaml'], [data-language='yml'])) {
   --ly-code: var(--ly-code-yaml);
+  --ly-code-bg: var(--ly-code-bg-yaml);
 }
 .expressive-code:has(pre:is([data-language='yaml'], [data-language='yml']))::after {
   content: 'yaml';
 }
 .expressive-code:has(pre[data-language='graphql']) {
   --ly-code: var(--ly-code-graphql);
+  --ly-code-bg: var(--ly-code-bg-graphql);
 }
 .expressive-code:has(pre[data-language='graphql'])::after {
   content: 'graphql';
 }
 .expressive-code:has(pre[data-language='http']) {
   --ly-code: var(--ly-code-http);
+  --ly-code-bg: var(--ly-code-bg-http);
 }
 .expressive-code:has(pre[data-language='http'])::after {
   content: 'http';
+}
+/* One value (a status, a text, true): no JSON to a reader, a neutral box of its own. */
+.expressive-code:has(pre[data-language='text']) {
+  --ly-code: var(--ly-code-text);
+  --ly-code-bg: var(--ly-code-bg-text);
+}
+.expressive-code:has(pre[data-language='text'])::after {
+  content: 'text';
 }

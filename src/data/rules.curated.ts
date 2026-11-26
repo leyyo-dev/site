@@ -360,4 +360,99 @@ out('rental.hours', rental.hours);`,
     ],
     nest: 'The options of a class-validator decorator are fixed when the class is defined; a limit that changes is checked by hand in the service.',
   },
+  {
+    id: 'taken-values',
+    principles: ['single-source', 'privacy-by-design'],
+    label: 'This e-mail is taken: the error of a field',
+    summary:
+      "Whether an e-mail is already taken is no rule of a field: a field rule only looks at the value it is given, never awaits, never reads a database and never gets a service from DI. The write itself is the check. The service inserts; the unique constraint of the database refuses a taken value, and the driver says which fields the constraint keeps (`SqlDuplicateError.fields` of `@leyyo/sql`, `DocumentExistsError.fields` of `@leyyo/document`, both 409, never the value itself); the service turns that into its own error, one class for the kind with the entity and the field in its params (`{ entity: 'user', field: 'email' }`), not a class per field. The front end reads the name and the `field` and shows the message under that field, next to the messages of the validators; the message is the default English text and is translated like any error (`errorTexts` of the core, as the errors page shows). Why it is built this way, and not as an async validator: a check before the write races, since two requests both find the address free and both insert, so the constraint is needed anyway and the check is a second query that guards nothing; field rules that stay synchronous and pure can later run in the browser too, from the same records; and an endpoint or a rule that answers “this e-mail exists” before sign-up tells a stranger which addresses have accounts, while the error of the write only reaches someone who really tried to sign up. The cost: the message comes after the submit, not while the user types. The drivers name the fields on every database: PostgreSQL, SQLite and Oracle 23ai tell them themselves, MySQL and SQL Server need the constraint declared once in the setup (`.uniques(...)`, on the SQL page); the document stores, the ORM adapters and the entity repositories (`UniqueConflictError`, `{ entity, field }`) give the same.",
+    examples: [
+      {
+        id: 'rules-taken-values',
+        title: 'Two taps on “Sign up”, one account',
+        intro:
+          'Ada tapped “Sign up” twice on a slow train connection. The old code asked “is this e-mail free?” and then inserted; both taps got “yes”, and support found two Adas the next morning. Now the service just writes. The unique constraint lets one row in, the other request gets a 409 that names the field, and the app writes “This email is already taken” under the e-mail box. The table is made by a migration in the real app; here it is made in a hidden line, with the same constraint.',
+        kind: 'run',
+        logs: false,
+        source:
+          'rule-mono/CONTRIBUTING.md (Field rules are synchronous and pure), sql-mono/docs/use-cases.md (sql-u291)',
+        code: `// src/riders/value-taken.error.ts
+import { ConflictError, defineNamespace, ErrorDef, Field, Inject, Injectable, Input, Output, type ErrorResponse } from '@leyyo/core';
+import { Body, Post, Status } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { InjectSql, SqlDuplicateError, SqlHost, type SqlBase } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.shop');
+
+// one class for the kind "this value is taken"; which entity and which field are params
+@ErrorDef(FQN, { message: 'This {{field}} is already taken' }) // the default text; each caller reads it in its own language (errorTexts)
+class ValueTakenError extends ConflictError {}
+
+// src/riders/sign-up.service.ts
+@Injectable()
+class SignUpService {
+  @InjectSql() accessor db!: SqlBase;
+
+  async signUp(email: string, name: string): Promise<void> {
+    try {
+      // no "is it free?" query first: it would race, and the constraint answers in the same round trip
+      await this.db.execute('INSERT INTO riders (email, name) VALUES (?, ?)', [email, name]);
+    } catch (e) {
+      // riders has more than one unique key (the id, the e-mail); only this one is the e-mail's error
+      if (e instanceof SqlDuplicateError && e.fields.includes('email')) {
+        throw new ValueTakenError({ entity: 'user', field: 'email' }); // the field, never the address
+      }
+      throw e;
+    }
+  }
+}
+
+// src/riders/sign-ups.controller.ts
+class SignUpDto {
+  @Body() @Field('leyyo.core.Email') email!: string;
+  @Body() @Field('leyyo.core.PlainText') name!: string;
+}
+
+@Controller({ path: '/sign-ups' })
+@Public()
+class SignUpsController {
+  @Inject(SignUpService) accessor signUps!: SignUpService;
+
+  @Post() @Input(SignUpDto) @Output('undefined') @Status(201) // a new rider, nothing to answer
+  async create(input: SignUpDto): Promise<void> {
+    await this.signUps.signUp(input.email, input.name);
+  }
+}
+// hide-start
+const app = await testKit.app({
+  classes: [SignUpService, SignUpsController, SqlHost, HttpServerHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+await app.get(SignUpService).db.execute(
+  'CREATE TABLE riders (id INTEGER PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, CONSTRAINT uq_riders_email UNIQUE (email))',
+);
+const request = (body: object) => app.inject({ method: 'POST', path: '/sign-ups', body });
+// hide-end
+
+// the two taps, at the same moment
+const [first, second] = await Promise.all([
+  request({ email: 'ada@velo.example', name: 'Ada' }),
+  request({ email: 'ada@velo.example', name: 'Ada' }),
+]);
+out('statuses', [first.status, second.status]);
+
+const { name, message, params } = second.body as ErrorResponse; // what the app reads
+out('name', name);
+out('message', message);
+out('params', params);
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'An async class-validator constraint (`@IsEmailUnique()` on a `ValidatorConstraint` with `async validate`) queries the repository before the handler runs. Getting the repository into it takes an `@Injectable()` constraint and `useContainer(app.select(AppModule), { fallbackOnErrors: true })` (nest#528 collects years of workarounds); it still races with a parallel sign-up, costs a query on every validation, and answers strangers which addresses have accounts. Leyyo has no async field rules on purpose: the write is the check.',
+  },
 ];

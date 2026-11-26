@@ -15,6 +15,7 @@ import { exampleDisplay } from './natural';
 import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
 import MistakeLines from './MistakeLines.astro';
+import FlowDiagram from './FlowDiagram.astro';
 import numbers from '../data/example-numbers.json';
 
 /** The compiled parts of the examples (`compiled`), by page id and example id. */
@@ -82,6 +83,54 @@ const numberOf = (e: PiiExample): string => {
   return `${page}-e${entry.n}`;
 };
 
+/**
+ * The language of an output box by what it holds (the user, 2026-11-26: a bare `422` is no JSON
+ * to a reader): an object or a list is `json`; one value (a number, a text, `true`) is `text`,
+ * shown without the quotes of JSON.
+ */
+const typedOf = (o: { label: string; code: string; lang: string }) => {
+  const head = o.code.trimStart()[0];
+  if (head === '{' || head === '[') return { ...o, lang: 'json' };
+  try {
+    const value: unknown = JSON.parse(o.code);
+    return { ...o, code: typeof value === 'string' ? value : o.code, lang: 'text' };
+  } catch {
+    return { ...o, lang: 'text' };
+  }
+};
+
+/** A line that names the file the code below it lives in: `// src/main.ts`, `// src/main.ts: why`. */
+const FILE_LINE =
+  /^\/\/ ((?:[\w@.-]+\/)*[\w@-]+(?:\.[\w-]+)*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|ya?ml|env[\w.-]*))(?::\s*(.*))?$/;
+
+/**
+ * The code of an example as one box per file (the user, 2026-11-26: one file in a box): it is cut
+ * at each line that names a file, which becomes the box's title (Expressive Code reads a first
+ * line `// file.ts` as the title). What comes before the first such line (the imports, a namespace)
+ * belongs to the first file.
+ */
+const filesOf = (code: string): string[] => {
+  const lines = code.split('\n');
+  const starts = lines.flatMap((l, i) => (FILE_LINE.test(l) ? [i] : []));
+  if (starts.length === 0) return [code];
+  const parts = starts.map((start, n) => {
+    const end = n + 1 < starts.length ? starts[n + 1] : lines.length;
+    const match = FILE_LINE.exec(lines[start]) as RegExpExecArray;
+    const head = [`// ${match[1]}`, ...(match[2] ? [`// ${match[2]}`] : [])];
+    return [head, lines.slice(start + 1, end)];
+  });
+  const before = lines.slice(0, starts[0]);
+  if (before.some((l) => l.trim() !== '')) {
+    const first = parts[0];
+    parts[0] = [first[0], [...before, ...first[1]]];
+  }
+  return parts.map(([head, body]) => {
+    while (body.length > 0 && body[0].trim() === '') body.shift();
+    while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
+    return [...head, ...body].join('\n');
+  });
+};
+
 /** An example as the page shows it: its code and its output boxes. */
 const shownOf = (
   e: PiiExample,
@@ -92,11 +141,11 @@ const shownOf = (
     // A recorded `Date` (`new Date("…")`) is shown as its JSON string, as before natural.ts.
     return {
       code: e.compiled === undefined ? e.code : exampleDisplay.visible(e.code),
-      outputs: boxes.map((o) => ({ ...o, code: exampleDisplay.plain(o.code) })),
+      outputs: boxes.map((o) => typedOf({ ...o, code: exampleDisplay.plain(o.code) })),
     };
   }
   const shown = exampleDisplay.of(e.code, boxes);
-  return { code: shown.code, outputs: shown.outputs.map((o) => ({ ...o, lang: 'json' })) };
+  return { code: shown.code, outputs: shown.outputs.map((o) => typedOf({ ...o, lang: 'json' })) };
 };
 ---
 
@@ -104,6 +153,7 @@ const shownOf = (
   <Heading id={section.id}>{section.label}</Heading>
   <PrincipleBadges ids={section.principles ?? []} />
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+  <FlowDiagram page={page} section={section.id} />
   {section.examples
     .map((e) => ({ e, shown: shownOf(e) }))
     .map(({ e, shown }) => (
@@ -118,10 +168,11 @@ const shownOf = (
           <div class="ly-xbox">
             <p class="ly-xbox-title">{e.kind === 'run' ? 'Code' : 'From the code'}</p>
             {e.source !== undefined && <p class="ly-xbox-note">{e.source}</p>}
-            <Code
-              code={shown.code}
-              lang={e.code.trimStart().startsWith('{{') ? 'handlebars' : 'ts'}
-            />
+            {e.code.trimStart().startsWith('{{') ? (
+              <Code code={shown.code} lang="handlebars" />
+            ) : (
+              filesOf(shown.code).map((file) => <Code code={file} lang="ts" />)
+            )}
           </div>
           {(!natural || shown.outputs.length > 0) && (
             <div class="ly-xbox">

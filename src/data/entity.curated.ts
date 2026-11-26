@@ -736,11 +736,12 @@ out('gone', gone);`,
     level: 'expert',
     label: 'Unique fields and codes',
     summary:
-      '`@Unique()` keeps a value unique in its isolation (`with` names more fields it is unique together with); a write that breaks it fails with `UniqueConflictError` (409) naming the field. Where the store has unique indexes (MongoDB, PostgreSQL, MySQL, Oracle, the memory store) an index keeps it, made by the schema (at start in development and test, by `leyyo run entity.schema` in a deploy step elsewhere): it must exist before the service writes, since a store takes duplicates while the index is missing; elsewhere (Couchbase, Firestore, DynamoDB, Cosmos DB, SQL Server) a key document per value, in the transaction of the write. `findBy` and `getBy` read by such a field, and `@Unique({ isCode: true })` lets a caller send the code instead of the id in a relation.',
+      '`@Unique()` keeps a value unique in its isolation (`with` names more fields it is unique together with); a write that breaks it fails with `UniqueConflictError` (409), whose params are `{ entity, field }` (the FQN of the entity and the name of the field), never the value. A front end reads the field and shows the message (`Another {{entity}} has the same {{field}}`, the English default, translated by `errorTexts` like any error) under that field of its form; no async validator asks “is it free?” before the write, which would race with a second request and tell strangers which values exist (the rules page tells why). Where the store has unique indexes (MongoDB, PostgreSQL, MySQL, Oracle, the memory store) an index keeps it, made by the schema (at start in development and test, by `leyyo run entity.schema` in a deploy step elsewhere): it must exist before the service writes, since a store takes duplicates while the index is missing; elsewhere (Couchbase, Firestore, DynamoDB, Cosmos DB, SQL Server) a key document per value, in the transaction of the write. `findBy` and `getBy` read by such a field, and `@Unique({ isCode: true })` lets a caller send the code instead of the id in a relation.',
     examples: [
       {
         id: 'entity-unique',
         title: 'One frame number per bike, and the scanner that reads by it',
+        source: 'entity-mono/docs/use-cases.md (entity-u51)',
         intro:
           'An import created two bikes with the same frame number, and the insurer asked which one was real. The frame number is unique in its branch now, and since mechanics scan frame numbers, a bike is read by it too.',
         kind: 'run',
@@ -779,7 +780,7 @@ const scanned = await bikes.findBy('frameNo', 'VX-1042'); // the workshop's scan
 out('scanned?.frameNo', scanned?.frameNo);`,
       },
     ],
-    nest: 'A unique index and a catch of the driver’s error code per database (`23505`, `11000`, `ER_DUP_ENTRY`), turned into an answer by hand.',
+    nest: 'A unique index and a catch of the driver’s error code per database (`23505`, `11000`, `ER_DUP_ENTRY`), turned into an answer by hand; a form that must say “taken” under its field usually gets an async class-validator constraint that queries the repository first (`useContainer(...)`, nest#528), which races and tells strangers which values exist.',
   },
   {
     id: 'events',

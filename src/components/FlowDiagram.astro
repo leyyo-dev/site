@@ -1,0 +1,205 @@
+---
+/**
+ * A flow diagram of a section (`src/data/diagrams.ts`), drawn here as static SVG: the actors as
+ * columns with their lifelines, each step a row, an arrow from one actor to another or a box on
+ * the lifeline of the actor that does it. Colours come from the theme, so it follows light and
+ * dark; no script runs in the browser.
+ */
+import { DIAGRAMS, type DiagramStep } from '../data/diagrams';
+
+interface Props {
+  /** The page id of `commands/examples.cjs`. */
+  readonly page: string;
+  readonly section: string;
+}
+
+const { page, section } = Astro.props;
+const diagram = DIAGRAMS.find((d) => d.page === page && d.section === section);
+
+const WIDTH = 720;
+const PAD = 12;
+const HEAD = 34;
+const TOP = PAD + HEAD + 14;
+const LINE = 16;
+const rowOf = (s: DiagramStep): number => (s.label.split('\n').length > 1 ? 62 : 46);
+
+const actors = diagram?.actors ?? [];
+const column = (WIDTH - PAD * 2) / Math.max(actors.length, 1);
+const xOf = (id: string): number =>
+  PAD + column * actors.findIndex((a) => a.id === id) + column / 2;
+
+let y = TOP;
+const rows = (diagram?.steps ?? []).map((s, index) => {
+  const height = rowOf(s);
+  const row = { s, index, top: y, height, lines: s.label.split('\n') };
+  y += height;
+  return row;
+});
+const height = y + PAD;
+const boxWidth = Math.min(column - 10, 150);
+/** About 7px a character at 13px: a box fits its longest line. */
+const widthOf = (lines: readonly string[]): number =>
+  Math.min(Math.max(...lines.map((l) => l.length)) * 7 + 24, WIDTH - PAD * 2);
+---
+
+{diagram !== undefined && (
+  <figure class="ly-flow">
+    <svg
+      viewBox={`0 0 ${WIDTH} ${height}`}
+      role="img"
+      aria-label={diagram.title}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <marker
+          id={`ly-arrow-${page}-${section}`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0,0 L10,5 L0,10 z" class="ly-flow-head" />
+        </marker>
+      </defs>
+      {actors.map((a) => (
+        <g>
+          <line
+            x1={xOf(a.id)}
+            y1={PAD + HEAD}
+            x2={xOf(a.id)}
+            y2={height - PAD}
+            class="ly-flow-life"
+          />
+          <rect
+            x={xOf(a.id) - boxWidth / 2}
+            y={PAD}
+            width={boxWidth}
+            height={HEAD}
+            rx="8"
+            class="ly-flow-actor"
+          />
+          <text
+            x={xOf(a.id)}
+            y={PAD + HEAD / 2 + 4}
+            text-anchor="middle"
+            class="ly-flow-actor-text"
+          >
+            {a.label}
+          </text>
+        </g>
+      ))}
+      {rows.map((r) => {
+        const isSelf = r.s.from === r.s.to;
+        const x1 = xOf(r.s.from);
+        const x2 = xOf(r.s.to);
+        const dashed = r.s.isReply === true || r.s.isPlanned === true;
+        if (isSelf) {
+          const boxHeight = r.lines.length * LINE + 12;
+          const selfWidth = widthOf(r.lines);
+          const left = Math.min(Math.max(x1 - selfWidth / 2, PAD), WIDTH - PAD - selfWidth);
+          const top = r.top + (r.height - boxHeight) / 2;
+          return (
+            <g>
+              <rect
+                x={left}
+                y={top}
+                width={selfWidth}
+                height={boxHeight}
+                rx="6"
+                class:list={['ly-flow-step', { 'ly-flow-planned': r.s.isPlanned === true }]}
+              />
+              {r.lines.map((line, i) => (
+                <text
+                  x={left + selfWidth / 2}
+                  y={top + 6 + LINE * (i + 1) - 3}
+                  text-anchor="middle"
+                  class="ly-flow-text"
+                >
+                  {line}
+                </text>
+              ))}
+            </g>
+          );
+        }
+        const arrowY = r.top + r.height - 10;
+        const mid = (x1 + x2) / 2;
+        return (
+          <g>
+            {r.lines.map((line, i) => (
+              <text
+                x={mid}
+                y={arrowY - 6 - LINE * (r.lines.length - 1 - i)}
+                text-anchor="middle"
+                class="ly-flow-text"
+              >
+                {line}
+              </text>
+            ))}
+            <line
+              x1={x1 + (x2 > x1 ? 2 : -2)}
+              y1={arrowY}
+              x2={x2 + (x2 > x1 ? -3 : 3)}
+              y2={arrowY}
+              class:list={['ly-flow-arrow', { 'ly-flow-dashed': dashed }]}
+              marker-end={`url(#ly-arrow-${page}-${section})`}
+            />
+          </g>
+        );
+      })}
+    </svg>
+    <figcaption>{diagram.title}</figcaption>
+  </figure>
+)}
+
+<style>
+  .ly-flow {
+    margin: 1rem 0 0.5rem;
+  }
+  .ly-flow svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sl-font);
+  }
+  .ly-flow figcaption {
+    margin-top: 0.35rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-flow-life {
+    stroke: var(--sl-color-gray-5);
+    stroke-dasharray: 3 4;
+  }
+  .ly-flow-actor {
+    fill: var(--sl-color-accent-low);
+    stroke: var(--sl-color-accent);
+  }
+  .ly-flow-actor-text {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ly-flow-step {
+    fill: var(--sl-color-gray-6);
+    stroke: var(--sl-color-gray-4);
+  }
+  .ly-flow-planned {
+    stroke-dasharray: 4 3;
+  }
+  .ly-flow-text {
+    fill: var(--sl-color-gray-1);
+    font-size: 13px;
+  }
+  .ly-flow-arrow {
+    stroke: var(--sl-color-gray-2);
+    stroke-width: 1.4;
+  }
+  .ly-flow-dashed {
+    stroke-dasharray: 5 4;
+  }
+  .ly-flow-head {
+    fill: var(--sl-color-gray-2);
+  }
+</style>

@@ -1201,6 +1201,31 @@ export const RELATIONS: readonly Relation[] = [
   { a: '/business-rules/#validator', b: '/validators/', about: 'every validator' },
   { a: '/business-rules/#pipe', b: '/pipes/', about: 'every pipe' },
   {
+    a: '/business-rules/#taken-values',
+    b: '/sql/#errors',
+    about: 'a taken key names its fields',
+  },
+  {
+    a: '/business-rules/#taken-values',
+    b: '/document/#indexes',
+    about: 'a broken unique index names its fields',
+  },
+  {
+    a: '/business-rules/#taken-values',
+    b: '/orm/#errors',
+    about: 'a taken key through any ORM',
+  },
+  {
+    a: '/business-rules/#taken-values',
+    b: '/entity/#unique',
+    about: 'unique fields of an entity',
+  },
+  {
+    a: '/business-rules/#taken-values',
+    b: '/error-classes/#define',
+    about: 'the error of a field, one class for the kind',
+  },
+  {
     a: '/business-rules/#format',
     b: '/types/#expressions',
     about: 'a format is a type of its own',

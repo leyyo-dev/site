@@ -77,6 +77,24 @@
         "label": "rental.hours",
         "code": "60"
       }
+    ],
+    "rules-taken-values": [
+      {
+        "label": "statuses",
+        "code": "[\n  201,\n  409\n]"
+      },
+      {
+        "label": "name",
+        "code": "\"velo.shop.ValueTakenError\""
+      },
+      {
+        "label": "message",
+        "code": "\"This email is already taken\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"entity\": \"user\",\n  \"field\": \"email\"\n}"
+      }
     ]
   },
   "compiled": {

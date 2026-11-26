@@ -372,11 +372,12 @@ ${STOP}`,
     level: 'expert',
     label: 'Collections and indexes, made by migrations',
     summary:
-      'A store never makes collections or indexes when it connects: a service with ten pods would race to make them, and a running service would need rights it should not have. They are made by a migration of `@leyyo/document-migrate` (`documentMigrations.define({ connection, version, name, up })`), run once per version as a task (`leyyo run document.migrate`), recorded in a history collection of the store. `ensureCollection()` and `ensureIndex(index)` do nothing when they exist, so running a migration again is harmless; an index has its fields in order, may be `unique` (only where `capabilities.hasUniqueIndexes`, MongoDB) or partial (`where`), or a list index over the elements of one field (`isList`), for `includes` and `intersects`.',
+      "A store never makes collections or indexes when it connects: a service with ten pods would race to make them, and a running service would need rights it should not have. They are made by a migration of `@leyyo/document-migrate` (`documentMigrations.define({ connection, version, name, up })`), run once per version as a task (`leyyo run document.migrate`), recorded in a history collection of the store. `ensureCollection()` and `ensureIndex(index)` do nothing when they exist, so running a migration again is harmless; an index has its fields in order, may be `unique` (only where `capabilities.hasUniqueIndexes`, MongoDB) or partial (`where`), or a list index over the elements of one field (`isList`), for `includes` and `intersects`. A write that breaks a unique index fails with `DocumentExistsError` (409), whose `fields` names the fields of that index (MongoDB’s `keyPattern`, the memory store’s index) and `index` its name, never the values: a sign-up maps `e.fields.includes('email')` to its own error of the field, which the app shows under the e-mail box, instead of asking “is it free?” before the write, which races and tells strangers which addresses have accounts (the rules page tells the whole story). A store without unique indexes keeps a value unique by making it the key of a document of its own; a taken one fails the same way with `fields` empty, and the service knows which field that key stands for.",
     examples: [
       {
         id: 'document-indexes',
         title: 'One frame number, one bike',
+        source: 'document-mono/docs/use-cases.md (document-u207), workspaces/base/README.md',
         intro:
           'Two bikes with the same frame number turned up after an import, and the insurance company asked which one was real. A unique index now refuses the second; it is made by a migration, never by the service when it starts.',
         kind: 'run',
@@ -403,7 +404,7 @@ await bikes.insert('b-17', { frame: 'WTU-0042', tags: ['mtb'] });
 try {
   await bikes.insert('b-18', { frame: 'WTU-0042', tags: [] });
 } catch (e) {
-  if (e instanceof DocumentExistsError) out('error.params', e.params); // the index that said no
+  if (e instanceof DocumentExistsError) out('error.params', e.params); // the index that said no and its fields, never the frame number
 }
 ${STOP}`,
       },
