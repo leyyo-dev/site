@@ -53,8 +53,8 @@ const searchOf = (e: ErrorRow): string =>
     apart by its class, never by a code: a client reads its <code>name</code> (the FQN), its message
     and its params. A class without a status of its own takes the nearest one up its parents (
     {withStatus} of them have one); an error with none is answered as 500. A 5xx error reaches the
-    client as <code>InternalError</code> with a generic message unless its class is shown (
-    <code>@ErrorDef(&#123; isShown: true &#125;)</code>); its details stay in the log. Params leave
+    client as <code>leyyo.core.InternalError</code> with a generic message unless its class is shown
+    (<code>@ErrorDef(&#123; isShown: true &#125;)</code>); its details stay in the log. Params leave
     the service masked as a log line masks them (<a href="/personal-data/#errors">personal data</a>
     ). <a href="/error-classes/">How to define an error</a> shows one of your own, with the outputs
     of running it. A row is one class; its page has its FQN, parent, params and source.

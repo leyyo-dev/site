@@ -350,8 +350,9 @@ try {
           'The frame number of a bike (three letters, a dash, six digits) was checked by a regular expression copied into four services, two of them without the trim. Now it is a type: written upper-case whatever came, masked in every log line by its type alone, and refused at its path when it does not fit.',
         kind: 'run',
         code: `// src/fleet/frame-number.type.ts
-import { defineType, Field, logger, parseInput, ValidationError, type WalkContext } from '@leyyo/core';
+import { defineNamespace, defineType, Field, Fqn, logger, parseInput, ValidationError, type WalkContext } from '@leyyo/core';
 
+const FQN = defineNamespace('velo.shop');
 const PATTERN = /^[A-Z]{3}-\\d{6}$/;
 defineType({
   name: 'velo.shop.FrameNumber',
@@ -364,6 +365,7 @@ defineType({
 });
 
 // src/fleet/bike.dto.ts
+@Fqn(FQN)
 class BikeDto {
   @Field('velo.shop.FrameNumber') frame!: string;
   @Field('List<velo.shop.FrameNumber>') spares!: string[];

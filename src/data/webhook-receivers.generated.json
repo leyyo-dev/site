@@ -57,7 +57,7 @@
     "webhook-receivers-once-failed": [
       {
         "label": "first try",
-        "code": "\"503 InternalError\""
+        "code": "\"503 leyyo.core.InternalError\""
       },
       {
         "label": "next try",
@@ -115,7 +115,7 @@
     "webhook-receivers-mistakes": [
       {
         "label": "answer",
-        "code": "\"500 InternalError\""
+        "code": "\"500 leyyo.core.InternalError\""
       }
     ]
   }

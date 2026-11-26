@@ -54,7 +54,7 @@ out('the text log', record === undefined ? [] : renderText(record).slice(13).spl
     level: 'beginner',
     label: 'What a caller sees of it',
     summary:
-      'A developer error is meant for the developer, never for a caller. When a call meets one (a handler that returns what its `@Output` does not allow, a route closed by a check of the start), the answer is a plain 500 `InternalError` with nothing of the inside, and the details go to the log with the correlation id of the call, so the developer finds the line from the answer’s id. On a developer machine it is also written to `.TODO.md`.',
+      'A developer error is meant for the developer, never for a caller. When a call meets one (a handler that returns what its `@Output` does not allow, a route closed by a check of the start), the answer is a plain 500 `leyyo.core.InternalError` with nothing of the inside, and the details go to the log with the correlation id of the call, so the developer finds the line from the answer’s id. On a developer machine it is also written to `.TODO.md`.',
     examples: [
       {
         id: 'dev-errors-answered',
@@ -347,7 +347,7 @@ export const DEV_KINDS: readonly {
     kind: '`DeveloperError`',
     when: 'a mistake in the code or its setup, usually at the start',
     key: 'kebab: `leyyo.core.provider.invalid-name`',
-    caller: 'a plain 500 `InternalError`',
+    caller: 'a plain 500 `leyyo.core.InternalError`',
     log: '`error`, with where, why and fix',
   },
   {

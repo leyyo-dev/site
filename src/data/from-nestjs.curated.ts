@@ -269,7 +269,7 @@ await app.stop();
     id: 'di',
     label: 'Dependency injection, without modules',
     summary:
-      'Nest injects through constructor parameters and needs every provider listed in a module, exported to be used elsewhere, and `forwardRef` on both sides of a cycle. Leyyo injects into accessors (`@Inject(X) accessor x!: X`), read lazily and checked when the container locks, so a missing key fails the start, not the first request. There are no modules: an imported `@Injectable` is known. A test sets an accessor directly: the quote of a cargo bike for 3 hours is 36 with the real price list (12 an hour), 15 once a test sets `quotes.prices` to a list of 5.',
+      'Nest injects through constructor parameters and needs every provider listed in a module, exported to be used elsewhere, and `forwardRef` on both sides of a cycle. Leyyo injects into accessors (`@Inject(X) accessor x!: X`), read lazily and checked when the container locks, so a missing key fails the start, not the first request. There are no modules: an imported `@Injectable` is known; JavaScript’s own `import` and `export` already decide what a file shares, so leyyo adds no second access layer over them. Injection is a field accessor because the language’s standard (TC39) decorators have no parameter decorators. A test sets an accessor directly: the quote of a cargo bike for 3 hours is 36 with the real price list (12 an hour), 15 once a test sets `quotes.prices` to a list of 5.',
     nestCode: `@Injectable()
 export class QuoteService {
   constructor(private readonly prices: PriceService) {}
@@ -407,7 +407,7 @@ await app.stop();
     id: 'errors',
     label: 'Errors',
     summary:
-      "Nest throws `HttpException` subclasses, tied to a status; since 12.0 an exception can carry a free `errorCode` string that nothing checks. In Leyyo every error is a class with an FQN, typed params and a status; the answer names it, its message is in the caller's language, and a Leyyo caller gets the same class back (`instanceof BikeTakenError`) instead of comparing strings. A 5xx answers `InternalError` without details, so nothing of the inside leaks.",
+      "Nest throws `HttpException` subclasses, tied to a status; since 12.0 an exception can carry a free `errorCode` string that nothing checks. In Leyyo every error is a class with an FQN, typed params and a status; the answer names it, its message is in the caller's language, and a Leyyo caller gets the same class back (`instanceof BikeTakenError`) instead of comparing strings. A 5xx answers `leyyo.core.InternalError` without details, so nothing of the inside leaks.",
     nestCode: `throw new ConflictException('Bike is taken', {
   errorCode: 'BIKE_TAKEN', // a free string; the caller compares it by hand
 });

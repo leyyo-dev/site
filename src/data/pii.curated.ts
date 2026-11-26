@@ -235,9 +235,12 @@ out('email', email);`,
         intro:
           'A rider types their email with `(at)`. The 422 answer names the field and the rule, never the value, so the wrong address does not come back in the body, nor in the log.',
         kind: 'run',
-        code: `import { Field, Pii, ValidationError, parseInput } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, Pii, ValidationError, parseInput } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
 
 // contact.dto.ts
+@Fqn(FQN) // the name of the class in errors and contracts: velo.shop.ContactDto
 class ContactDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
 }

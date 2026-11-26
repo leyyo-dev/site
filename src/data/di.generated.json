@@ -39,7 +39,7 @@
       },
       {
         "label": "(e as DeveloperError).params['fix']",
-        "code": "\"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\""
+        "code": "\"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the file defining it is imported somewhere, or remove the accessor url from StockClient.\""
       }
     ],
     "di-authors": [

@@ -103,7 +103,7 @@
     "document-indexes": [
       {
         "label": "error.params",
-        "code": "{\n  \"key\": \"b-18\",\n  \"collection\": \"bikes\",\n  \"index\": \"ux_bikes_frame\",\n  \"$status\": 409\n}"
+        "code": "{\n  \"key\": \"b-18\",\n  \"collection\": \"bikes\",\n  \"index\": \"ux_bikes_frame\",\n  \"fields\": [\n    \"frame\"\n  ],\n  \"$status\": 409\n}"
       }
     ],
     "document-scan": [

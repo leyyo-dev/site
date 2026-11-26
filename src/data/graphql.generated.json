@@ -61,7 +61,7 @@
       },
       {
         "label": "errors",
-        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\"\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"InternalError\",\n    \"params\": {}\n  }\n]"
+        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\"\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"leyyo.core.InternalError\",\n    \"params\": {}\n  }\n]"
       },
       {
         "label": "in Turkish",

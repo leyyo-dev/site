@@ -53,7 +53,7 @@
       },
       {
         "label": "POST /bookings { bikeId: \"b-21\" }",
-        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {}\n  }\n}"
+        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"leyyo.core.InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {}\n  }\n}"
       }
     ],
     "from-nestjs-config": [

@@ -45,7 +45,7 @@
     "error-validation": [
       {
         "label": "answer",
-        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"ContactDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.email\",\n        \"rule\": \"leyyo.core.Email\"\n      }\n    }\n  ]\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"velo.shop.ContactDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.email\",\n        \"rule\": \"leyyo.core.Email\"\n      }\n    }\n  ]\n}"
       }
     ],
     "error-params": [
