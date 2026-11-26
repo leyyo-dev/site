@@ -1,0 +1,90 @@
+{
+  "outputs": {
+    "file-names": [
+      {
+        "label": "invoice",
+        "code": "\"invoice-42.pdf\""
+      },
+      {
+        "label": "report",
+        "code": "\"damage-report.png\""
+      },
+      {
+        "label": "made",
+        "code": "\"rentals-20261127-143005.csv\""
+      },
+      {
+        "label": "sneaky",
+        "code": "\"fdp.exe\""
+      },
+      {
+        "label": "svgInline",
+        "code": "false"
+      }
+    ],
+    "file-download": [
+      {
+        "label": "whole.status",
+        "code": "200"
+      },
+      {
+        "label": "Content-Disposition",
+        "code": "\"attachment; filename=repair-rv-77.mp4\""
+      },
+      {
+        "label": "seek.status",
+        "code": "206"
+      },
+      {
+        "label": "Content-Range",
+        "code": "\"bytes 2-5/10\""
+      },
+      {
+        "label": "again.status",
+        "code": "304"
+      },
+      {
+        "label": "resumed.status",
+        "code": "200"
+      }
+    ],
+    "file-download-redirect": [
+      {
+        "label": "invoice.status",
+        "code": "302"
+      },
+      {
+        "label": "Location",
+        "code": "\"https://cdn.velo.example/f/42?sig=…\""
+      },
+      {
+        "label": "photo.status",
+        "code": "409"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.file.download.DownloadContentMismatchError\""
+      }
+    ],
+    "file-download-zip": [
+      {
+        "label": "Content-Disposition",
+        "code": "\"attachment; filename=repair-rv-77-photos.zip\""
+      },
+      {
+        "label": "entries",
+        "code": "[\n  \"IMG_0001.jpg\",\n  \"img_0001 (2).JPG\"\n]"
+      }
+    ],
+    "file-export": [
+      {
+        "label": "Content-Disposition",
+        "code": "\"attachment; filename=orders-2026.csv\""
+      },
+      {
+        "label": "csv",
+        "code": "\"Sipariş No,Tutar,Not\\r\\nA-1,120.5,helmet\\r\\nA-2,80,\\\"'=HYPERLINK(\\\"\\\"http://evil.example\\\"\\\")\\\"\\r\\n\""
+      }
+    ]
+  }
+}

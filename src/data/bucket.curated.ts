@@ -142,7 +142,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Signed links: the browser talks to the storage',
     summary:
-      'A large file should not pass through the service. `signUrl(key, { method, expiresInSeconds })` gives a link that reads (`get`) or writes (`put`) one object directly, for `linkTtlSeconds` (an hour) by default and seven days at most. A link never lets its holder choose what the browser does with the object: a `put` link binds the media type of the upload (`application/octet-stream` when none is given), and a `get` link answers with `Content-Disposition: attachment` unless the code asks for another, so an uploaded HTML or SVG is never rendered on the storage’s domain. A driver without links (GridFS, the file system without `link.baseUrl`) says so in `hasLinks`, and `signUrl` is a developer error there.',
+      "A large file should not pass through the service. `signUrl(key, { method, expiresInSeconds })` gives a link that reads (`get`) or writes (`put`) one object directly, for `linkTtlSeconds` (an hour) by default and seven days at most. A link never lets its holder choose what the browser does with the object: a `put` link binds the media type of the upload (`application/octet-stream` when none is given), and a `get` link answers with `Content-Disposition: attachment` unless the code asks for another, so an uploaded HTML or SVG is never rendered on the storage’s domain. A driver without links (GridFS, the file system without `link.baseUrl`) says so in `hasLinks`, and `signUrl` is a developer error there. Since bucket 2.0.21 a `put` link can also bind the size: `signUrl(key, { method: 'put', contentLengthBytes })` is the exact size in bytes, so the holder writes neither more nor less than it declared, the case of a browser that told the service its file’s size before the service signed (`/direct-uploads/`). It is a whole number from 0 and only on a `put` link (`BucketInputError` with `field: 'contentLengthBytes'` otherwise). `canBindSize` says whether the driver binds it. S3 and its vendors sign `Content-Length` into the presigned URL, so another size fails the signature (checked on MinIO, Garage and SeaweedFS in their containers; AWS checks every signed header; Ceph, R2, B2, Wasabi and Spaces are not checked yet). GCS signs `x-goog-content-length-range: <n>,<n>`, which the uploader sends as it is. The file system and SFTP drivers sign the size into the link, and `checkLink(url, 'put', contentLengthBytes)` takes the request’s `Content-Length` and refuses another size or none (a chunked body). Azure cannot: a SAS signs no request header, so `canBindSize` is `false` and `signUrl` refuses the option with the developer error `leyyo.bucket.no-size-binding` rather than hand out a link that does not keep its promise; check the object’s size after the upload there. GridFS has no links, and the memory bucket only writes the length into its link. Why exact and not a maximum: a maximum needs a POST form policy on S3 (`content-length-range`), a link of another shape (a URL with form fields), while every driver with links but Azure binds an exact size on a plain `PUT` URL; a maximum waits until a caller needs it.",
     examples: [
       {
         id: 'bucket-links',
@@ -167,6 +167,57 @@ out('upload url', uploadUrl);
 
 const downloadUrl = await avatars.signUrl('users/u-7.png');
 out('download url', downloadUrl);
+await app.stop(); // hide
+Date.now = realNow; // hide`,
+      },
+      {
+        id: 'bucket-links-size',
+        title: 'A 2 MB photo that tried to be 200 MB',
+        intro:
+          'The rider app says it will upload a 2 MB helmet photo, and the service signs a link for exactly that. A bug in an old app version then tried to send a 200 MB file on the same link. Here the bucket is a folder (`@leyyo/bucket-fs`), so the route of the service checks the link itself; on S3 or GCS the storage refuses the other size before a byte is kept. A temporary folder stands for the volume and the clock stands at 2026-11-22 10:00 UTC (both hidden).',
+        kind: 'run',
+        logs: false,
+        source:
+          'bucket-mono/workspaces/base/README.md (signed links); bucket-mono/docs/design.md (size, 2026-11-27)',
+        code: `// src/photos/helmet-photo.service.ts
+import { mkdtempSync } from 'node:fs'; // hide
+import { tmpdir } from 'node:os'; // hide
+import { join } from 'node:path'; // hide
+import { BucketHost, buckets } from '@leyyo/bucket';
+import { BucketFs } from '@leyyo/bucket-fs';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+const realNow = Date.now;
+Date.now = () => Date.parse('2026-11-22T10:00:00Z');
+const root = mkdtempSync(join(tmpdir(), 'velo-'));
+const app = await testKit.app({
+  classes: [BucketHost],
+  setup: () => {
+// hide-end
+BucketFs.configure({
+  name: 'photos',
+  root, // BUCKET_FS_ROOT
+  shouldCreate: true,
+  link: { baseUrl: 'https://files.velo.example/photos', secret: 'a-secret-of-at-least-32-characters!' },
+}).attach();
+// hide-start
+  },
+});
+// hide-end
+const photos = buckets.get(BucketFs);
+out('photos.canBindSize', photos.canBindSize);
+
+// the app declared 2 MB; the link allows exactly that many bytes
+const link = await photos.signUrl('helmets/u-7.jpg', { method: 'put', contentType: 'image/jpeg', contentLengthBytes: 2_097_152 });
+
+// src/photos/photo-upload.route.ts: the route that takes the PUT checks the link with the request's Content-Length
+const declared = photos.checkLink(link, 'put', 2_097_152);
+out('declared', declared);
+
+// another size: no link, so the route answers 403 and keeps nothing
+const tooBig = photos.checkLink(link, 'put', 209_715_200);
+out('tooBig', tooBig);
 await app.stop(); // hide
 Date.now = realNow; // hide`,
       },

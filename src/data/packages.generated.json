@@ -1407,6 +1407,16 @@
       "description": "File flows of the Leyyo platform over HTTP: chunked, resumable uploads (tus), upload validators and the content probe",
       "packages": [
         {
+          "name": "@leyyo/file",
+          "description": "The file hook of the Leyyo platform: the port an outside file service implements and an SDK attaches, which Leyyo calls to save, claim, release and read files",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "hook",
+            "storage"
+          ]
+        },
+        {
           "name": "@leyyo/file-chunked",
           "description": "Chunked, resumable uploads on routes of @leyyo/server by the tus protocol 1.0: @ChunkedUpload, sessions and chunks in a database, the finished file in a bucket, in memory or in a temp file",
           "type": "x-be-component",
@@ -1430,6 +1440,29 @@
           ]
         },
         {
+          "name": "@leyyo/file-direct",
+          "description": "Uploads straight to the bucket on routes of @leyyo/server: @DirectUpload hands out a presigned put link and takes the object at the end (rules, probe, the file hook)",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "upload",
+            "presigned",
+            "direct"
+          ]
+        },
+        {
+          "name": "@leyyo/file-download",
+          "description": "File downloads on routes of @leyyo/server: @FileDownload streams a file of the file hook or a bucket (ranges, entity tags, safe names), several as one zip, and @FileExport answers a list as CSV",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "download",
+            "zip",
+            "csv",
+            "export"
+          ]
+        },
+        {
           "name": "@leyyo/file-probe",
           "description": "Reads what a file is from its content for the Leyyo platform: the media type from its magic bytes, the size of an image, the duration of a video (ffprobe)",
           "type": "x-be-component",
@@ -1442,6 +1475,15 @@
           ]
         },
         {
+          "name": "@leyyo/file-types",
+          "description": "File types of the Leyyo platform, for Node.js and front ends alike: the portion an entity keeps of a file, its pair and its wrap",
+          "type": "x-js-component",
+          "tags": [
+            "file",
+            "types"
+          ]
+        },
+        {
           "name": "@leyyo/file-upload",
           "description": "Validators of uploaded files for the Leyyo platform: file names, allowed and banned media types, image dimensions",
           "type": "x-be-component",
@@ -1450,6 +1492,17 @@
             "upload",
             "validator",
             "media-type"
+          ]
+        },
+        {
+          "name": "@leyyo/file-xlsx",
+          "description": "XLSX exports for @FileExport of @leyyo/file-download: a SpreadsheetML workbook written row by row into a streamed zip, without a dependency",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "xlsx",
+            "excel",
+            "export"
           ]
         }
       ]

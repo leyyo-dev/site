@@ -168,6 +168,9 @@ const PAGES = {
   chunked: { curated: 'chunked.curated.ts', sections: 'CHUNKED_SECTIONS', noun: 'chunked uploads', isolate: true },
   edge: { curated: 'edge.curated.ts', sections: 'EDGE_SECTIONS', noun: 'edge runtimes', isolate: true },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
+  // Each example starts an in-memory server with a memory file hook (and bucket) of its own.
+  'file-downloads': { curated: 'file-downloads.curated.ts', sections: 'FILE_DOWNLOADS_SECTIONS', noun: 'file downloads', isolate: true },
+  'direct-uploads': { curated: 'direct-uploads.curated.ts', sections: 'DIRECT_UPLOADS_SECTIONS', noun: 'direct uploads', isolate: true },
 };
 /**
  * The tags of `taggedOf` in a recorded value; `runPage` writes them as `undefined` and

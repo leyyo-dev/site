@@ -280,6 +280,17 @@ version at runtime is a warning.
 
 **common-d1214** common-t753, common-t758, common-t779
 
+**A project's own rules on interfaces (2026-11-27, todo rule-210).** A project's own tags
+(`foobar.TaxRule<{ max: 20 }>`, made with `RuleTag` of `@leyyo/rule-types`) are rules of a field
+like Leyyo's; one an interface extends (`foobar.SameCurrency`) is a rule of the whole DTO, and
+`defineShape<T>(fqn, fields, [SameCurrency()])` adds class rules to a shape. A tag whose FQN no
+loaded module defines stops the start, naming the field and the FQN, when its record was read by
+then; a field-only validator extended as a class rule is a developer error at the first use.
+
+**common-e1452** common-t1445, common-t1448
+
+**common-d1451** common-t1446, common-t1447
+
 ### One HTTP contract for the server and the client
 
 **Situation.** Service A calls service B's REST API. B's controller and A's client must agree on

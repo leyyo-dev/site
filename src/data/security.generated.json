@@ -290,6 +290,20 @@
         "code": "2600"
       }
     ],
+    "security-fields-iam-down": [
+      {
+        "label": "signedIn.status",
+        "code": "200"
+      },
+      {
+        "label": "signedIn.body",
+        "code": "{\n  \"route\": \"Moda to Kalamış\"\n}"
+      },
+      {
+        "label": "anonymous.body",
+        "code": "{\n  \"route\": \"Moda to Kalamış\",\n  \"fleetNote\": \"dock 4 is loose\"\n}"
+      }
+    ],
     "security-schemes": [
       {
         "label": "a partner",

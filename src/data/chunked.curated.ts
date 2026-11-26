@@ -3,9 +3,9 @@
  * `@leyyo/file-chunked-sql` of leyyo/file-mono, resumable uploads by the tus protocol 1.0. The
  * route and its setup, the finished file, what the routes answer when something goes wrong, the
  * browser, where Leyyo departs from tus and the sizes of a chunk, the store on SQL, and testing.
- * The route and the requests of a tablet are shown as code (the shared suite of the package checks
- * them over real HTTP); the check of the chunk size at the start runs (`npm run examples:generate
- * chunked`, `isolate`, outputs in `chunked.generated.json`).
+ * The route, the requests of a tablet and the check of the chunk size at the start run, through
+ * the in-memory server with SQLite in memory and a memory bucket (`npm run examples:generate
+ * chunked`, `isolate`, outputs in `chunked.generated.json`); the other flows stay code.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -27,15 +27,25 @@ export const CHUNKED_SECTIONS: readonly PiiSink[] = [
         source:
           'file-mono/docs/use-cases.md (file-u44, file-e46); the shared suite of @leyyo/file-chunked (file-t5, file-t6)',
         intro:
-          'The workshop uploads photos of a bike’s frame after a repair, from a tablet whose Wi-Fi drops in the back room. The upload goes in chunks; after a cut the tablet asks where it stopped and goes on, on whichever pod answers, and the photo service gets the finished file once. The requests at the end are what tus-js-client sends for you.',
-        kind: 'code',
-        result:
-          'POST answers 201 with the address of the upload; after the cut HEAD says Upload-Offset: 65536; the last PATCH answers 200 with { key: "frames/vx-1042.png", mediaType: "image/png", sizeBytes: 153600 }, what the handler returned',
+          'The workshop uploads photos of a bike’s frame after a repair, from a tablet whose Wi-Fi drops in the back room. The upload goes in chunks; after a cut the tablet asks where it stopped and goes on, on whichever pod answers, and the photo service gets the finished file once. Here SQLite in memory and a memory bucket stand for PostgreSQL and S3, a one-pixel PNG for the photo, 32-byte chunks for 8 MiB ones, and `tablet` for what tus-js-client sends (hidden).',
+        kind: 'run',
+        logs: false,
         code: `// src/frames/frame-photo.controller.ts
 import { Field, Output } from '@leyyo/core';
+import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
-import { ChunkedUpload, type ChunkedFile } from '@leyyo/file-chunked';
+import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
+import { sqlChunkStore } from '@leyyo/file-chunked-sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { BucketMemory } from '@leyyo/bucket/testing';
+import { testKit } from '@leyyo/test'; // hide
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { ChunkedUploadHost } from '@leyyo/file-chunked'; // hide
+// hide-start
+const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const meta = (fields: Record<string, string>) => Object.entries(fields).map(([k, v]) => \`\${k} \${Buffer.from(v).toString('base64')}\`).join(',');
+// hide-end
 
 // checked at the creation, before a byte is sent
 class FrameStart {
@@ -50,31 +60,56 @@ class FrameContent {
 }
 
 @Controller({ path: '/bikes' })
+@Public() // open on purpose for this page; the owner of an upload is the caller's sub claim
 class FramePhotoController {
   @ChunkedUpload({
     path: '/frame-photos',
-    chunkSizeBytes: 8_388_608, // 8 MiB per PATCH: raise bodyLimitBytes of the server to match
+    chunkSizeBytes: 32, // 8 MiB in a service: raise bodyLimitBytes of the server to match
     maxSizeBytes: 104_857_600,
     rules: { declared: FrameStart, content: FrameContent },
     keyOf: (upload) => \`frames/\${upload.metadata['bikeId']}.png\`, // the key in the bucket
   })
-  @Output(FramePhotoDto)
-  async uploaded(file: ChunkedFile): Promise<FramePhotoDto> {
-    return this.photos.add(file.key!, file.mediaType, file.sizeBytes); // the file is in the bucket already
+  @Output('unknown')
+  async uploaded(file: ChunkedFile) {
+    return { key: file.key, mediaType: file.mediaType, sizeBytes: file.sizeBytes }; // the file is in the bucket already
   }
 }
 
 // src/main.ts: where the chunks live (every pod shares them) and where the files go
-SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach();
-BucketS3.named('frames').configure(BUCKET_S3_FRAMES_CONFIG).attach();
-ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach();
-NodeHttpProvider.create().http({ bodyLimitBytes: 8_388_608 }).attach();
-
+// hide-start
+const app = await testKit.app({
+  classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
+  setup: async () => {
+// hide-end
+const db = SqlSqlite.create().configure({ file: ':memory:' }).attach(); // PostgreSQL in a service
+const frames = BucketMemory.create('frames').configure({}).attach(); // S3 in a service
+ChunkedUploader.create().store(sqlChunkStore('main', { shouldCreateTables: true })).target('frames').attach();
+// hide-start
+    await db.connect();
+    await frames.connect();
+  },
+});
+const tablet = async (method: string, path: string, headers: Record<string, string> = {}, chunk?: Uint8Array) => {
+  const reply = await app.inject({ method, path, headers: { 'Tus-Resumable': '1.0.0', ...(chunk === undefined ? {} : { 'Content-Type': 'application/offset+octet-stream' }), ...headers }, ...(chunk === undefined ? {} : { body: chunk }) } as never);
+  return { status: reply.status, offset: reply.headers['Upload-Offset'], location: reply.headers['Location'], body: reply.body };
+};
+// hide-end
 // what the tablet sends (tus-js-client does it for you)
-// POST  /bikes/frame-photos            Upload-Length: 153600, Upload-Metadata: filename …, filetype …, bikeId …
-// PATCH /bikes/frame-photos/<id>       Upload-Offset: 0        the first chunk; then the Wi-Fi drops
-// HEAD  /bikes/frame-photos/<id>       → Upload-Offset: 65536  where did it stop?
-// PATCH /bikes/frame-photos/<id>       Upload-Offset: 65536    …and on to the last chunk`,
+const created = await tablet('POST', '/bikes/frame-photos', { 'Upload-Length': String(PHOTO.length), 'Upload-Metadata': meta({ filename: 'frame.png', filetype: 'image/png', bikeId: 'vx-1042' }) });
+const upload = String(created.location);
+out('created.status', created.status);
+
+await tablet('PATCH', upload, { 'Upload-Offset': '0' }, PHOTO.subarray(0, 32)); // then the Wi-Fi drops
+
+// where did it stop? any pod can answer
+const where = await tablet('HEAD', upload);
+out('where.offset', where.offset);
+
+await tablet('PATCH', upload, { 'Upload-Offset': '32' }, PHOTO.subarray(32, 64));
+const last = await tablet('PATCH', upload, { 'Upload-Offset': '64' }, PHOTO.subarray(64));
+// the last chunk answers what the handler returned
+out('last.body', last.body);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Nothing built in: `@tus/server` wired by hand into the Express or Fastify instance under Nest, outside its guards, pipes and filters, or multer, which holds a whole file per request and cannot resume.',
@@ -124,7 +159,7 @@ async recorded(file: ChunkedFile) {
     level: 'scale',
     label: 'Cuts, repeats, strangers and limits',
     summary:
-      'A chunk at a wrong offset is 409 (`UploadOffsetMismatchError`) and changes nothing; the client asks with `HEAD` and goes on from what it says, on any pod. A chunk is appended in one transaction with the conditional move of the offset, so of two calls at one offset one wins. The same last chunk again (its answer was lost on the way) is answered again, with the handler’s answer, and never written or handed over twice: the store keeps where the last chunk started and its SHA-256, also after the completion while the finished record is kept (`doneKeepMs`, 1 hour) (file-e45). Two calls with the last chunk at once: one pod claims the completion for `completionLeaseMs` (10 minutes) and the other gets 423 (`ChunkedUploadBusyError`). Content that breaks the rules removes the file and the upload, 422. A handler that fails removes the file and gives the upload back, so the client’s retry of the last chunk completes it again. The caller who created an upload is its owner (`owner`, the `sub` claim of the caller by default); any other caller gets 404, never 403, so an id is never confirmed to a stranger; without a caller the random address (24 random bytes, never in logs or error params) is the only key and the limit counts by the client’s address. An expired, terminated or unknown upload, or its address on another route, is 404 too (`ChunkedUploadNotFoundError`). The limits: a chunk over `chunkSizeBytes` is 413 (`ChunkTooLargeError`), an upload over `maxSizeBytes` (1 GiB by default) 413 at the creation, more than `maxActivePerCaller` (10) uploads of one caller 429 (`ChunkedUploadLimitError`), `Upload-Metadata` at most 64 keys and 8 KiB. An upload lives `expiresInMs` (24 hours) after its last chunk; expired uploads and their chunks are swept at the start and every `sweepIntervalMs` (1 minute). The other errors: `UploadOffsetInvalidError`, `ChunkPastLengthError`, `ChunkMediaTypeError`, `TusVersionUnsupportedError`, `UploadLengthInvalidError`, `UploadMetadataInvalidError`, each with its text, translated like every error.',
+      'A chunk at a wrong offset is 409 (`UploadOffsetMismatchError`) and changes nothing; the client asks with `HEAD` and goes on from what it says, on any pod. A chunk is appended in one transaction with the conditional move of the offset, so of two calls at one offset one wins. The same last chunk again (its answer was lost on the way) is answered as accepted, 204 with the full `Upload-Offset`, and never written or handed over twice; the handler’s body is not sent a second time, so a client that needs it reads it from its own record: the store keeps where the last chunk started and its SHA-256, also after the completion while the finished record is kept (`doneKeepMs`, 1 hour) (file-e45). Two calls with the last chunk at once: one pod claims the completion for `completionLeaseMs` (10 minutes) and the other gets 423 (`ChunkedUploadBusyError`). Content that breaks the rules removes the file and the upload, 422. A handler that fails removes the file and gives the upload back, so the client’s retry of the last chunk completes it again. The caller who created an upload is its owner (`owner`, the `sub` claim of the caller by default); any other caller gets 404, never 403, so an id is never confirmed to a stranger; without a caller the random address (24 random bytes, never in logs or error params) is the only key, and the limit per caller counts by the address of the connection (`peer` of the core’s `CallRequest`), never by `ip` (file-e73): a framework with a trust-proxy setting takes `ip` from the client’s own `X-Forwarded-For`, so a new header per request would have been a new caller with a fresh limit. Without a peer every anonymous caller shares one key. A target bucket whose `put` fails answers its error on the last `PATCH`, 503 for a bucket that is unavailable (never connected: `BucketUnavailableError`); in `@leyyo/file-chunked` 0.1.0 such a `PATCH` never answered, over real HTTP and through `inject` alike, because the stream into the bucket waited for a `drain` that never came. The wait now ends on `drain`, on the put failing, or after `completionLeaseMs`, past which another call may take the completion over anyway (file-d74). An expired, terminated or unknown upload, or its address on another route, is 404 too (`ChunkedUploadNotFoundError`). The limits: a chunk over `chunkSizeBytes` is 413 (`ChunkTooLargeError`), an upload over `maxSizeBytes` (1 GiB by default) 413 at the creation, more than `maxActivePerCaller` (10) uploads of one caller 429 (`ChunkedUploadLimitError`), `Upload-Metadata` at most 64 keys and 8 KiB. An upload lives `expiresInMs` (24 hours) after its last chunk; expired uploads and their chunks are swept at the start and every `sweepIntervalMs` (1 minute). The other errors: `UploadOffsetInvalidError`, `ChunkPastLengthError`, `ChunkMediaTypeError`, `TusVersionUnsupportedError`, `UploadLengthInvalidError`, `UploadMetadataInvalidError`, each with its text, translated like every error.',
     examples: [
       {
         id: 'chunked-what-happens',
@@ -132,17 +167,58 @@ async recorded(file: ChunkedFile) {
         source:
           'file-mono/docs/use-cases.md (file-e45); the shared suite of @leyyo/file-chunked (file-t7, file-t8)',
         intro:
-          'The tablet sent the last chunk, the answer was lost in the dead spot by the lift, and tus-js-client sent it again. Before that, a bug in the app had sent a chunk ahead of its place. Neither stored anything twice.',
-        kind: 'code',
-        result:
-          'the chunk ahead of its place answers 409 leyyo.file.chunked.UploadOffsetMismatchError and stores nothing; the repeated last chunk answers 200 with the same body as the first time, and the photo is in the bucket once',
-        code: `// what the tablet sent, against the photo route above (an upload of 153600 bytes, 64 KiB chunks)
-PATCH /bikes/frame-photos/<id>   Upload-Offset: 65536    → 409 UploadOffsetMismatchError (a bug in the app: the offset is 0)
-HEAD  /bikes/frame-photos/<id>                           → Upload-Offset: 0
-PATCH /bikes/frame-photos/<id>   Upload-Offset: 0        → 204, Upload-Offset: 65536
-PATCH /bikes/frame-photos/<id>   Upload-Offset: 65536    → 204, Upload-Offset: 131072
-PATCH /bikes/frame-photos/<id>   Upload-Offset: 131072   → 200 { key: 'frames/vx-1042.png', … }   the answer is lost by the lift
-PATCH /bikes/frame-photos/<id>   Upload-Offset: 131072   → 200 { key: 'frames/vx-1042.png', … }   the same chunk again: answered again`,
+          'The tablet sent the last chunk, the answer was lost in the dead spot by the lift, and tus-js-client sent it again. Before that, a bug in the app had sent a chunk ahead of its place. Neither stored anything twice: the repeat is answered as accepted, with the full offset, so the tablet stops sending. The photo route and its setup are the ones above (hidden, with SQLite in memory and a memory bucket), and `tablet` stands for what tus-js-client sends.',
+        kind: 'run',
+        logs: false,
+        code: `// what the tablet sent to the photo route above: 70 bytes in chunks of 32
+import { Output } from '@leyyo/core';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { ChunkedUpload, ChunkedUploader, ChunkedUploadHost, type ChunkedFile } from '@leyyo/file-chunked';
+import { sqlChunkStore } from '@leyyo/file-chunked-sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { BucketMemory } from '@leyyo/bucket/testing';
+import { testKit } from '@leyyo/test';
+// hide-start
+const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+@Controller({ path: '/bikes' })
+@Public()
+class FramePhotoController {
+  @ChunkedUpload({ path: '/frame-photos', chunkSizeBytes: 32, keyOf: () => 'frames/vx-1042.png' })
+  @Output('unknown')
+  async uploaded(file: ChunkedFile) {
+    return { key: file.key, sizeBytes: file.sizeBytes };
+  }
+}
+const app = await testKit.app({
+  classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
+  setup: async () => {
+    const db = SqlSqlite.create().configure({ file: ':memory:' }).attach();
+    const frames = BucketMemory.create('frames').configure({}).attach();
+    ChunkedUploader.create().store(sqlChunkStore('main', { shouldCreateTables: true })).target('frames').attach();
+    await db.connect();
+    await frames.connect();
+  },
+});
+const tablet = async (method: string, path: string, headers: Record<string, string> = {}, chunk?: Uint8Array) => {
+  const reply = await app.inject({ method, path, headers: { 'Tus-Resumable': '1.0.0', ...(chunk === undefined ? {} : { 'Content-Type': 'application/offset+octet-stream' }), ...headers }, ...(chunk === undefined ? {} : { body: chunk }) } as never);
+  return { status: reply.status, offset: reply.headers['Upload-Offset'], location: reply.headers['Location'], body: reply.body as { name?: string } };
+};
+const upload = String((await tablet('POST', '/bikes/frame-photos', { 'Upload-Length': String(PHOTO.length) })).location);
+// hide-end
+// a bug in the app: a chunk ahead of its place
+const ahead = await tablet('PATCH', upload, { 'Upload-Offset': '32' }, PHOTO.subarray(32, 64));
+out('ahead', { status: ahead.status, error: ahead.body.name });
+
+await tablet('PATCH', upload, { 'Upload-Offset': '0' }, PHOTO.subarray(0, 32));
+await tablet('PATCH', upload, { 'Upload-Offset': '32' }, PHOTO.subarray(32, 64));
+const last = await tablet('PATCH', upload, { 'Upload-Offset': '64' }, PHOTO.subarray(64));
+out('last.body', last.body);
+
+// the answer was lost by the lift: the same chunk again is answered again, not stored twice
+const again = await tablet('PATCH', upload, { 'Upload-Offset': '64' }, PHOTO.subarray(64));
+out('again', again);
+await app.stop(); // hide`,
       },
     ],
     nest: 'tus-node-server keeps the offsets; the owner of an upload, the limits per caller and the answer of a repeated last chunk are code of your own.',
@@ -277,7 +353,7 @@ ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach();
     level: 'extend',
     label: 'The uploader, its options, and testing',
     summary:
-      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod; `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-chunked/testing/suite` runs the protocol over real HTTP against any store and target, so a store of another database proves itself with it. Hooks of an upload’s life (created, completed, expired) are not there yet.",
+      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod; `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. `.hook(hook)` (optional, `@leyyo/file` is an optional peer) saves every finished file through a file hook of the company’s file service (the file downloads page): with a target the bytes go to the bucket first and `save` is told where (`location`), without one the temp file or the buffer is streamed into `save`; the upload’s id is the `idempotencyKey`, so a repeat after a failed handler gets the same file. The handler finds the `FilePair` in `file.pair`, and a handler that returns nothing answers it; `ruleId` per route passes a rule of the service on. Without a hook nothing changes and there is no `FilePair`. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-chunked/testing/suite` runs the protocol over real HTTP against any store and target, so a store of another database proves itself with it. Hooks of an upload’s life (created, completed, expired) are not there yet.",
     examples: [],
     nest: 'Options of tus-node-server, set on the server object by hand.',
   },

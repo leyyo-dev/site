@@ -285,7 +285,16 @@ export interface CreateOrderDto {
 **Why it is shaped this way.** The reasoning (names that never equal a global, `WebUrl` not `Url`;
 branded versus constrained formats) is in `docs/type-reflection.md` of leyyo/common-mono.
 
-**rule-u30**
+**rule-u30** rule-t211
+
+**A project's own tags (2026-11-27, todo rule-210).** `RuleTag<F, O>` lets a project write its own
+tags in its own namespace (`type TaxRule<O extends TaxRuleOpt> = RuleTag<'foobar.TaxRule', O>`),
+sharing the options type with its `defineValidator<TaxRuleOpt>`; `leyyo gen` reads them like
+Leyyo's, on a field or extended by an interface as a rule of the whole DTO.
+
+**rule-u214** rule-t212, cli-t498, common-t1445
+
+**rule-e216** cli-t499
 
 ### HTML cleaning and operator injection
 

@@ -460,12 +460,59 @@ const video = await fileProber.check<RideVideoContent>(RideVideoContent, { head,
     nest: '`fluent-ffmpeg` or a child process written by hand; its errors, and the signed address in them, reach the log.',
   },
   {
+    id: 'form-storage',
+    level: 'scale',
+    label: 'Where the files of a form wait: memory, a temp file, or both',
+    summary:
+      "A file sent in a multipart form (`@Upload() @Field('leyyo.http.HttpFile')`) is kept in memory by default. Since `@leyyo/server` 2.0.41 (server-375) the server can keep it elsewhere: `.http({ uploadStorage })` for every controller, or `@UploadStorage(...)` of `@leyyo/server` on a controller or a route. `'memory'` is the default; `'temp'` writes each file to a temp file as it is read; `{ spillBytes: 1_048_576 }` keeps a file in memory up to that size and moves it to a temp file past it, as Python’s `SpooledTemporaryFile` and formidable do. The limits (`uploadLimitBytes`, `bodyLimitBytes`) run on the stream either way. The temp files go to `SERVER_UPLOAD_TEMP_DIR` (`.http({ uploadTempDir })` wins), else `os.tmpdir()`: on Kubernetes mount an `emptyDir` volume there, which counts against the pod’s `ephemeral-storage` limit; on Lambda it is `/tmp`, and Cloud Run functions keep `/tmp` in memory. A temp file has a random name of its own (`leyyo-upload-<pid>-<random>`, never the client’s name) and mode 0600, and it is removed when the call ends: once its answer is sent, a streamed answer when it ends or is stopped, and also after an error; a form refused midway leaves none. A handler gets the same shape either way, `UploadedFile`: the `HttpFile` of `@leyyo/common-http` (`stream()`, `arrayBuffer()`) with `path` when the file is on disk, and `moveTo(destination)` to keep it after the call (a rename, or a copy across devices; a file still in memory is written, mode 0600). What a crash leaves behind is removed at the next start, once the routes are mounted: the files of a process that no longer runs, and those of this process id from before it started (a restarted container). A server without a disk (an edge runtime, `canWriteTempFiles: false`) refuses temp storage at mount for every route that takes files (`leyyo.http.upload-storage-unsupported`). A route a package adds keeps its files in memory unless it sets `uploadStorage` itself, and then releases them itself (`uploadFiles.release`). Why the cleanup is the server’s: a handler that forgets a temp file fills the pod’s disk one upload at a time. This choice is only about where the bytes wait; it checks nothing in them. The type from the magic bytes is the probe above (`fileProber`), a separate step the application runs; a check of the bytes by the server itself is not built.",
+    examples: [
+      {
+        id: 'uploads-form-storage',
+        title: 'Damage reports with photos, without holding every photo in memory',
+        intro:
+          'The damage form of the rider app sends a short note and up to five photos. Most photos are small, a few are straight from a 50-megapixel camera. Small ones stay in memory; large ones go to a temp file; the one the service keeps is moved out before the call ends.',
+        kind: 'code',
+        source: 'server-mono/workspaces/base/README.md (uploads)',
+        result:
+          'a 300 KB photo arrives in memory (no path), a 12 MB one in a temp file under SERVER_UPLOAD_TEMP_DIR; the moved file stays, and every other temp file is gone when the answer is sent',
+        code: `// src/damage/damage-report.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
+import { Post, Upload } from '@leyyo/common-http';
+import { Controller, UploadStorage, type UploadedFile } from '@leyyo/server';
+
+class DamageReportForm {
+  @Field('leyyo.core.PlainText') note!: string;
+  @Upload() @Field('leyyo.http.HttpFile') photo!: UploadedFile;
+}
+
+@Controller({ path: '/damage-reports' })
+class DamageReportController {
+  @Post()
+  @UploadStorage({ spillBytes: 1_048_576 }) // up to 1 MiB in memory, a temp file past it
+  @Input(DamageReportForm)
+  @Output(DamageReportDto)
+  async report(input: DamageReportForm): Promise<DamageReportDto> {
+    const report = await this.reports.add(input.note);
+    // keep the photo: without moveTo the temp file is removed when the call ends
+    await input.photo.moveTo(\`/data/damage/\${report.id}.jpg\`);
+    return report;
+  }
+}
+
+// src/main.ts: the temp files go to the pod's emptyDir volume
+// SERVER_UPLOAD_TEMP_DIR=/var/velo/uploads
+NodeHttpProvider.create().http({ uploadLimitBytes: 52_428_800 }).attach();`,
+      },
+    ],
+    nest: 'Multer: `memoryStorage()` or `diskStorage()` per interceptor, nothing in between; the files on disk are removed by code of your own.',
+  },
+  {
     id: 'flow',
     principles: ['separation-of-concerns'],
     level: 'scale',
     label: 'The flow of an upload, large files and cloud scans',
     summary:
-      'The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean, and a threat with "Contains a virus". Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',
+      'The packages of this page hold rules and the probe, not an upload flow. Two flows are built on them: chunked, resumable uploads (`@ChunkedUpload`, on the chunked uploads page) and uploads straight to the bucket (`@DirectUpload`, on the direct uploads page); a flow of your own looks like this one. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean, and a threat with "Contains a virus". Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',
     examples: [
       {
         id: 'uploads-flow',

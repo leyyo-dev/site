@@ -240,6 +240,28 @@
         "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\""
       }
     ],
+    "http-api-byte-stream": [
+      {
+        "label": "seek.status",
+        "code": "206"
+      },
+      {
+        "label": "Content-Range",
+        "code": "\"bytes 2-5/10\""
+      },
+      {
+        "label": "again.status",
+        "code": "304"
+      },
+      {
+        "label": "past.status",
+        "code": "416"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.http.FileRangeError\""
+      }
+    ],
     "http-api-bodies": [
       {
         "label": "bike.body",

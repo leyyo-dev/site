@@ -39,13 +39,13 @@ export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default'],
     label: 'Protect and unprotect by purpose',
     summary:
-      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError` (`A protected payload of the purpose velo.account.reset-link cannot be read`): the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (a header of 33, a flags byte and a tag of 16), 58 with an end (8 more); in base64url a payload of an empty text is 67 characters, 78 with an end (a reset token of `u-emma` with an end is 86 characters, and never shows the value). Its length follows the length of the text, so protecting does not hide how long a value is.",
+      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError` (`A protected payload of the purpose velo.account.reset-link cannot be read`): the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (a header of 33, a flags byte and a tag of 16), 58 with an end (8 more); in base64url a payload of an empty text is 67 characters, 78 with an end (a reset token of `u-emma` with an end is 86 characters, and never shows the value). Its length follows the length of the text, so protecting does not hide how long a value is. As text, a payload (and a signature) has one spelling since protect 2.0.13 (protect-48): base64url without padding whose bytes encode back to the very same text. Node’s decoder ignores the unused low bits of the last character and a lone character at the end, so before, one payload opened under up to 16 texts; now `unprotect` and `verify` refuse every other spelling of the same bytes as `ProtectedPayloadInvalidError`. Why it matters: a service that records the one-time tokens it accepted by their text would see a respelled token as new and accept it a second time (protect-e55). Key such a record on a hash of the token’s bytes (`Buffer.from(token, \'base64url\')`) all the same, so it stays right whatever the encoding.",
     examples: [
       {
         id: 'protect-roundtrip',
         title: 'A password reset link nobody can forge',
         intro:
-          'Emma forgot her password. The link in the mail carries her user id, encrypted for this one purpose; someone who edits the link, or replays a token made for something else, gets “this link is not valid” and nothing more.',
+          'Emma forgot her password. The link in the mail carries her user id, encrypted for this one purpose; someone who edits the link, or replays a token made for something else, gets “this link is not valid” and nothing more. The service records the links already used, by their text; an old trick changes the last letter of a used link to another that decodes to the very same bytes, and that spelling is refused too. `respell` stands for that trick (hidden).',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
@@ -54,6 +54,10 @@ import { dataProtection, ProtectedPayloadInvalidError } from '@leyyo/protect';
 ${SETUP}
 
 // password-reset.service.ts
+// hide-start
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const respell = (text: string) => text.slice(0, -1) + ALPHABET[ALPHABET.indexOf(text.at(-1) ?? 'A') ^ 1];
+// hide-end
 const resetLinks = dataProtection.forPurpose('velo.account.reset-link');
 const token = resetLinks.protect('u-emma', { ttlMs: 15 * 60_000 }); // goes into ?token=... of the mail
 
@@ -65,6 +69,14 @@ try {
   resetLinks.unprotect(edited);
 } catch (e) {
   if (e instanceof ProtectedPayloadInvalidError) out('error', e.message); // show “this link is not valid”
+}
+
+// the used link comes back with its last letter changed: the same bytes, another spelling
+const respelled = respell(token); // hide
+try {
+  resetLinks.unprotect(respelled);
+} catch (e) {
+  if (e instanceof ProtectedPayloadInvalidError) out('respelled', e.message);
 }`,
       },
     ],
@@ -328,18 +340,19 @@ await brokers.get().subscribe({
     principles: ['12f-3', 'defense-in-depth'],
     label: 'Master keys: wrapping, rotation, losing one',
     summary:
-      "The store never holds a key in clear: every data key is wrapped (AES-256-GCM) by a master key of `PROTECT_MASTER_KEYS` and bound to its id and its times as additional data, so a wrapped key cannot be moved to another record of the store or given other dates. A stored key is `id`, `createdAt`, `activatesAt`, `expiresAt`, `masterId` and `wrapped`, never the key in clear. A copy of the store, a backup or a cache reads nothing without the master key, which lives only in the secrets of the deployment. The first master key wraps the keys made from now on, every listed one unwraps; each key keeps the id of its master key (`masterId`, 8 bytes of HKDF-SHA256 of the master key, never the key). To rotate a master key: put the new one in front (`<new>;<old>`), deploy, call `keyRing.rewrap()` once (it wraps every key again with the first master key and answers how many it changed), then remove the old one and deploy again. A key wrapped by a master key that is not listed any more is left out of the ring (a ring of 0 keys when none is left) with an error log (with the fix: put the old master key back at the end and rewrap), and its payloads fail with `ProtectionKeyNotFoundError`. A lost master key is lost data: every cookie, token and `@Encrypted` field made with the keys it wrapped is unreadable, so keep the master keys in the secret store with its backups, never only in a pod's environment.",
+      "The store never holds a key in clear: every data key is wrapped (AES-256-GCM) by a master key of `PROTECT_MASTER_KEYS` and bound to its id and its times as additional data, so a wrapped key cannot be moved to another record of the store or given other dates. A stored key is `id`, `createdAt`, `activatesAt`, `expiresAt`, `masterId` and `wrapped`, never the key in clear. A copy of the store, a backup or a cache reads nothing without the master key, which lives only in the secrets of the deployment. The first master key wraps the keys made from now on, every listed one unwraps; each key keeps the id of its master key (`masterId`, 8 bytes of HKDF-SHA256 of the master key, never the key). To rotate a master key: put the new one in front (`<new>;<old>`), deploy, call `keyRing.rewrap()` once (it wraps every key again with the first master key and answers how many it changed), then remove the old one and deploy again. A key wrapped by a master key that is not listed any more is left out of the ring with an error log (with the fix: put the old master key back at the end and rewrap), and its payloads fail with `ProtectionKeyNotFoundError`. When the store holds keys and none of them unwraps (the master key of staging deployed to production, or the old one removed before `rewrap`), the load fails with the developer error `leyyo.protect.master-key-mismatch` since protect 2.0.13 (protect-49): the application does not start, and a ring that is already running keeps the keys it held. Only an empty store gets its first key on its own. Why refuse instead of going on: a ring with no key it can read would make a new one at once under the wrong master key, a fork whose payloads the other pods (and this pod, once the configuration is fixed) cannot read, while every stored cookie and field fails quietly (protect-d56). A lost master key is lost data: every cookie, token and `@Encrypted` field made with the keys it wrapped is unreadable, so keep the master keys in the secret store with its backups, never only in a pod's environment.",
     examples: [
       {
         id: 'protect-master-keys',
         title: 'Replace the master key, and what happens when it is removed too early',
         intro:
-          'The master key in the secrets is due for replacement. The new one goes in front, a rewrap moves every data key to it, and the old one can go; the encrypted IBANs never notice. Then a second replacement in which the key was removed before the rewrap. Each `deploy` stands for a deploy with that `PROTECT_MASTER_KEYS`.',
+          'The master key in the secrets is due for replacement. The new one goes in front, a rewrap moves every data key to it, and the old one can go; the encrypted IBANs never notice. Then a second replacement in which the old key was removed before the rewrap: the new pod refuses to start rather than make a key of its own that nobody else could read. Each `deploy` stands for a deploy with that `PROTECT_MASTER_KEYS` (hidden).',
         kind: 'run',
         logs: false,
         code: `import { randomBytes } from 'node:crypto'; // hide
 import { config } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
+import type { DeveloperError } from '@leyyo/core';
 import { dataProtection, keyRing } from '@leyyo/protect';
 import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 
@@ -363,12 +376,15 @@ out('rewrapped', await keyRing.rewrap()); // once, from one pod
 await deploy(b); // PROTECT_MASTER_KEYS=<b>
 out('iban', ibans.unprotect(iban));
 
-await deploy(c); // b removed before a rewrap
+// a new pod, deployed with b removed before a rewrap: no stored key opens, so it does not start
 try {
-  ibans.unprotect(iban);
+  await deploy(c);
 } catch (e) {
-  out('lost', (e as Error).name);
-}`,
+  out('error', (e as DeveloperError).code);
+}
+
+// the pod that was already running keeps the keys it held
+out('iban', ibans.unprotect(iban));`,
       },
     ],
     nest: 'One secret encrypts the data; replacing it means decrypting and encrypting every value again in a migration of your own.',

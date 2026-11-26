@@ -1,0 +1,141 @@
+---
+/**
+ * The file downloads page: `@leyyo/file` (the file hook, `mediaTypes`, `fileNames`),
+ * `@leyyo/file-types`, `@leyyo/file-download` (`@FileDownload`, `@FileExport`, `zipWriter`) and
+ * `@leyyo/file-xlsx` of leyyo/file-mono. What it is (the packages), getting started (the hook, the
+ * shared types, file names, one file, exports), in production (a redirect or a stream,
+ * `checkContent`, zips). The examples are in `src/data/file-downloads.curated.ts`; their outputs
+ * are in `src/data/file-downloads.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/file-downloads.generated.json';
+import { FILE_DOWNLOADS_SECTIONS } from '../data/file-downloads.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The errors a download or an export answers, with their status. */
+const ERRORS = [
+  {
+    name: 'DownloadNotFoundError',
+    status: '404',
+    when: 'the service has no file of the id, or the bucket no object',
+  },
+  {
+    name: 'DownloadContentMismatchError',
+    status: '409',
+    when: '`checkContent`: the first bytes are not of the stored type',
+  },
+  {
+    name: 'FileRangeError',
+    status: '416',
+    when: 'a range past the end of the file (`@leyyo/server`)',
+  },
+  {
+    name: 'ZipEntrySizeError',
+    status: '500',
+    when: 'a zip entry’s content is not of its size; the stream is ended',
+  },
+  {
+    name: 'XlsxRowLimitError',
+    status: '500',
+    when: 'more than 1,048,576 rows in a sheet; the stream is ended',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'File downloads',
+    description: `Files out of a service in ${line.label}: the file hook to the company’s file service, one file with ranges and entity tags, a redirect to a signed link, many files as one streamed zip, and exports to CSV and XLSX without a spreadsheet library.`,
+  }}
+  headings={partHeadings(FILE_DOWNLOADS_SECTIONS)}
+>
+  <p>
+    An invoice, a repair video that must seek and resume, forty photos at once, a year of orders for
+    the accountant. Each example is a small piece of Velo, the bike rental app, with the file it
+    would live in. It runs as it is shown, against the published packages; a<code>// →</code>{' '}
+    comment or the box under the code shows what came out.
+  </p>
+
+  <PartedSections
+    sections={FILE_DOWNLOADS_SECTIONS}
+    outputs={outputs}
+    page="file-downloads"
+    natural
+  >
+    <p>
+      Leyyo keeps no file records of its own. <Kind kind="package" name="@leyyo/file" /> is the port
+      to the file service that keeps them (the file hook) and the one table of media types and file
+      names; <Kind kind="package" name="@leyyo/file-types" /> holds the shapes a front end shares.
+      <Kind kind="package" name="@leyyo/file-download" /> answers files on routes of the HTTP
+      server, streamed and never whole in memory: one file of the hook or a key of a bucket, many as
+      one zip, and lists of rows as CSV; <Kind kind="package" name="@leyyo/file-xlsx" /> adds XLSX.
+      None of them has a dependency for the zip or the spreadsheet: both writers are part of the
+      packages.
+    </p>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Status</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ERRORS.map((r) => (
+            <tr>
+              <td>
+                <code>{r.name}</code>
+              </td>
+              <td>{r.status}</td>
+              <td>{inline(r.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Developer errors: <code>leyyo.file.download.invalid-option</code>,{' '}
+      <code>.invalid-result</code>,<code>.no-content</code>, <code>.bucket-missing</code>,{' '}
+      <code>.probe-missing</code>,<code>.zip-name</code>, <code>.export-not-rows</code>,{' '}
+      <code>leyyo.file.hook.unsupported</code>
+      and <code>leyyo.file.xlsx.too-many-columns</code>. The downloads need a server that answers
+      bytes as a stream (<code>@leyyo/server</code> 2.0.42 or later).
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    Excel is a trademark of Microsoft; exceljs, SheetJS, archiver, yazl and jszip are projects of
+    their own authors; NestJS is a project of its own authors. leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

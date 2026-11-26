@@ -202,6 +202,76 @@ out('after.brand', after['brand']);`,
     nest: 'Relations of the ORM joined at every read, or ids stored and the names read one by one; a deleted target breaks the read or needs a check per relation.',
   },
   {
+    id: 'files',
+    level: 'build',
+    label: 'Files a record keeps: `@FileRelation`',
+    summary:
+      'Leyyo keeps no file records of its own: a file is a record of the company’s file service, behind a file hook of `@leyyo/file` (the file downloads page), and the entity keeps only its id. Since entity 2.0.47, `@FileRelation({ hook?, isMany?, isWrapped? })` marks such a field: a `FilePortion` (`{ id }`), a list of them (`isMany`), or a `FilePortionWrap` (`{ pair: { id }, custom }`, `isWrapped`) for values of the file’s use in this one record, such as a caption; `hook` names the hook in `fileHooks`, `main` by default. Going in, the front end sends back the pair the upload or a read gave and only its id is kept (a wrap keeps its `custom`), a list drops repeated ids, and `null` clears. The files the write gains are checked with one `pairs` call per hook, and a missing one fails the write with `RelationNotFoundError`. Then the write leaves one `entity.files-changed` event in its own transaction, with per hook the files it gained (one `claim`) and lost (one `release`); `EntityWorker` hands it to the hook after the write, through the outbox. A removed record releases all its files (a `release` without files); a trashed one keeps them until the trash is purged, so it can come back. Going out, `viewOf` gives the `FilePair` of each file (`id`, `name`, `mimeType`, `sizeBytes`, `url`), in parts of `RelationSettings.partSize`, never cached, since a link may be signed and expire; a file the service lacks shows as `?{id}`, as a relation does. Why the outbox and never a call straight after the write: the claim commits with the record, so it is never lost when the pod dies between the two; and a call that failed and was retried later could run after the call of a later write and claim a file the record had already let go. The event’s key is the record’s URN with `#files`, so the calls of one record keep their order without waiting behind its other events while the file service is down; a failed call is tried again with backoff and parked after `maxAttempts`. `@leyyo/entity` never imports `@leyyo/file`: it finds the hooks on `globalThis`, so a service without files installs nothing more, and an entity with file fields whose hook is not attached stops the start (`leyyo.entity.file-hook-missing`). A file field is not a relation of the graph: it is never part of a portion, filtered or searched.',
+    examples: [
+      {
+        id: 'entity-files',
+        title: 'A bike’s cover photo, kept, replaced and let go',
+        intro:
+          'The fleet app uploads a cover photo first and then saves the bike with it. Velo’s file service keeps a photo nobody saved for a day and then deletes it; a photo a bike no longer shows must be let go. The service code saves the bike and does nothing about files. `upload(name)` stands for the upload that gave the app its pair, and `files` is the file service’s SDK (`FileHookMemory` here). `settle()` stands for the worker that hands the outbox to the file service right after the write (all hidden).',
+        kind: 'run',
+        logs: false,
+        source:
+          'file-mono/docs/use-cases.md (file-u70, file-e72); entity-mono/docs/design.md (4.8 Files)',
+        code: `// src/fleet/bike.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, FileRelation, Repo } from '@leyyo/entity';
+import type { FilePair, FilePortion } from '@leyyo/file-types';
+${HARNESS}
+// hide-start
+import { Readable } from 'node:stream';
+import { fileHooks } from '@leyyo/file';
+import { FileHookMemory } from '@leyyo/file/testing';
+import { EntityWorker, OutboxRelay } from '@leyyo/entity';
+import { drainOutbox } from '@leyyo/entity/testing';
+// hide-end
+
+const FLEET = defineNamespace('velo.fleet');
+
+@Entity(FLEET, { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') frameNo!: string;
+  @Field('object | undefined') @FileRelation() cover?: FilePortion; // only the id is stored
+}
+
+// hide-start
+FileHookMemory.create().attach();
+const relay = new OutboxRelay({ handlers: [new EntityWorker({ purgesTrash: false })] });
+const settle = () => drainOutbox(relay);
+const upload = (name: string): Promise<FilePair> => fileHooks.get().save(Readable.from([Buffer.from('jpeg')]), { name, mimeType: 'image/jpeg' });
+// hide-end
+${SETUP}
+const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes' }); } })(); // hide
+const files = fileHooks.get(); // the file service's SDK, attached in main.ts
+
+// POST /bikes: the app sends back the pair its upload gave
+const side = await upload('vx-1042-side.jpg');
+const bike = await bikes.insert({ frameNo: 'VX-1042', cover: side });
+await settle(); // hide
+// claimed after the write, through the outbox
+out('side.state', (await files.info(side.id))?.state);
+
+// GET /bikes/:id: the pair comes from the file service at the read
+const view = await bikes.viewOf(bike);
+out('view.cover.name', (view['cover'] as FilePair).name);
+
+// PUT /bikes/:id with a new photo: the new one is claimed, the old one let go
+const front = await upload('vx-1042-front.jpg');
+await bikes.replace(bike.id, { frameNo: 'VX-1042', cover: front });
+await settle(); // hide
+out('front.state', (await files.info(front.id))?.state);
+// the service deleted the old photo: no record keeps it
+out('side.exists', await files.exists(side.id));`,
+      },
+    ],
+    nest: 'Nothing built in: the service that saves a bike calls the file service’s SDK by hand to mark files as used, forgets the ones it replaced, and every read asks for the links of its files one by one.',
+  },
+  {
     id: 'lists',
     level: 'build',
     label: 'Lists with the filters of a caller',

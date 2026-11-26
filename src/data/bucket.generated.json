@@ -58,6 +58,20 @@
         "code": "\"memory://avatars/users/u-7.png?method=get&expires=1795345200&disposition=attachment\""
       }
     ],
+    "bucket-links-size": [
+      {
+        "label": "photos.canBindSize",
+        "code": "true"
+      },
+      {
+        "label": "declared",
+        "code": "{\n  \"key\": \"helmets/u-7.jpg\",\n  \"method\": \"put\",\n  \"contentType\": \"image/jpeg\",\n  \"contentLengthBytes\": 2097152,\n  \"headers\": {}\n}"
+      },
+      {
+        "label": "tooBig",
+        "code": "undefined"
+      }
+    ],
     "bucket-inject": [
       {
         "label": "photo url",

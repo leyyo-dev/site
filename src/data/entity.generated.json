@@ -42,6 +42,24 @@
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\"\n  },\n  \"name\": \"?corvelli\"\n}"
       }
     ],
+    "entity-files": [
+      {
+        "label": "side.state",
+        "code": "\"claimed\""
+      },
+      {
+        "label": "view.cover.name",
+        "code": "\"vx-1042-side.jpg\""
+      },
+      {
+        "label": "front.state",
+        "code": "\"claimed\""
+      },
+      {
+        "label": "side.exists",
+        "code": "false"
+      }
+    ],
     "entity-lists": [
       {
         "label": "frame numbers",

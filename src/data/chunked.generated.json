@@ -1,5 +1,33 @@
 {
   "outputs": {
+    "chunked-route": [
+      {
+        "label": "created.status",
+        "code": "201"
+      },
+      {
+        "label": "where.offset",
+        "code": "\"32\""
+      },
+      {
+        "label": "last.body",
+        "code": "{\n  \"key\": \"frames/vx-1042.png\",\n  \"mediaType\": \"image/png\",\n  \"sizeBytes\": 70\n}"
+      }
+    ],
+    "chunked-what-happens": [
+      {
+        "label": "ahead",
+        "code": "{\n  \"status\": 409,\n  \"error\": \"leyyo.file.chunked.UploadOffsetMismatchError\"\n}"
+      },
+      {
+        "label": "last.body",
+        "code": "{\n  \"key\": \"frames/vx-1042.png\",\n  \"sizeBytes\": 70\n}"
+      },
+      {
+        "label": "again",
+        "code": "{\n  \"status\": 204,\n  \"offset\": \"70\"\n}"
+      }
+    ],
     "chunked-body-limit": [
       {
         "label": "error",

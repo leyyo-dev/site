@@ -8,6 +8,10 @@
       {
         "label": "error",
         "code": "\"A protected payload of the purpose velo.account.reset-link cannot be read\""
+      },
+      {
+        "label": "respelled",
+        "code": "\"A protected payload of the purpose velo.account.reset-link cannot be read\""
       }
     ],
     "protect-purposes": [
@@ -88,8 +92,12 @@
         "code": "\"TR33 0006 1005 1978 6457 8413 26\""
       },
       {
-        "label": "lost",
-        "code": "\"ProtectionKeyNotFoundError\""
+        "label": "error",
+        "code": "\"leyyo.protect.master-key-mismatch\""
+      },
+      {
+        "label": "iban",
+        "code": "\"TR33 0006 1005 1978 6457 8413 26\""
       }
     ],
     "protect-entity-store": [

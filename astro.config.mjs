@@ -135,6 +135,8 @@ export default defineConfig({
             { label: 'Object storage', link: '/bucket/' },
             { label: 'File uploads', link: '/uploads/' },
             { label: 'Chunked uploads', link: '/chunked-uploads/' },
+            { label: 'Direct uploads', link: '/direct-uploads/' },
+            { label: 'File downloads', link: '/file-downloads/' },
             { label: 'Virus scanners', link: '/scanners/' },
             { label: 'Migrations and seeds', link: '/migrate/' },
           ],

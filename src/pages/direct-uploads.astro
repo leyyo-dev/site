@@ -1,0 +1,123 @@
+---
+/**
+ * The direct uploads page: `@DirectUpload` of `@leyyo/file-direct` in leyyo/file-mono. What it is
+ * (the routes), getting started (the three steps, the app), in production (what the link binds per
+ * storage, nothing kept between the calls) and extending (the options). The examples are in
+ * `src/data/direct-uploads.curated.ts`; their outputs are in
+ * `src/data/direct-uploads.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/direct-uploads.generated.json';
+import { DIRECT_UPLOADS_SECTIONS } from '../data/direct-uploads.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The routes `@DirectUpload({ path })` adds, with what they answer. */
+const ROUTES = [
+  {
+    route: 'POST <path>',
+    answer: '201 `{ uploadId, url, method, headers, expiresAt }`; 400, 413 or 422 before any link',
+  },
+  {
+    route: 'PUT <link>',
+    answer: 'to the storage, not the service, with `headers` of the link as they are',
+  },
+  {
+    route: 'POST <path>/:uploadId/complete',
+    answer:
+      'what the handler returns, or the `FilePair`; 404 for another caller, 413 or 422 (the object is deleted)',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Direct uploads',
+    description: `Large files straight to the bucket in ${line.label}: a signed put link that binds the size and the media type, the object checked at the completion and saved through the file hook, nothing kept between the calls.`,
+  }}
+  headings={partHeadings(DIRECT_UPLOADS_SECTIONS)}
+>
+  <p>
+    A 2 GB repair video should go from the tablet to the storage, not through a pod, and the service
+    should still decide who may upload what and check what arrived. Each example is a small piece of
+    Velo, the bike rental app, with the file it would live in. It runs as it is shown, against the
+    published packages; a<code>// →</code> comment or the box under the code shows what came out.
+  </p>
+
+  <PartedSections
+    sections={DIRECT_UPLOADS_SECTIONS}
+    outputs={outputs}
+    page="direct-uploads"
+    natural
+  >
+    <p>
+      <Kind kind="package" name="@leyyo/file-direct" /> hands out a signed <code>put</code> link of
+      the object storage and takes the object at the end. The routes run the controller’s security,
+      errors and texts like every other route; the rules of the declaration and of the content are
+      the validators and the probe of the file uploads; the file is saved through the file hook, as
+      a chunked upload saves it. Choose it for files the storage should take directly; choose
+      chunked uploads when the client must resume a cut upload or the storage is not reachable from
+      it.
+    </p>
+
+    <h3 id="the-routes">The routes</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROUTES.map((r) => (
+            <tr>
+              <td>
+                <code>{r.route}</code>
+              </td>
+              <td>{inline(r.answer).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The bucket is any driver of the object storage that signs links; the file hook is optional.
+      Developer errors: <code>leyyo.file.direct.invalid-option</code>,
+      <code>leyyo.file.direct.no-links</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    Amazon S3, Google Cloud Storage and Azure Blob Storage are services of their providers; MinIO,
+    Garage and SeaweedFS are projects of their own authors; NestJS is a project of its own authors.
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -288,7 +288,8 @@
           "server-d299"
         ],
         "streams": [
-          "server-d294"
+          "server-d294",
+          "server-d309"
         ],
         "answers": [
           "server-d297"
@@ -298,8 +299,7 @@
         ]
       },
       "rest": [
-        "server-d288",
-        "server-d309"
+        "server-d288"
       ]
     },
     "remote": {
@@ -431,6 +431,28 @@
       "sections": {
         "tus": [
           "file-d47"
+        ],
+        "what-happens": [
+          "file-d74"
+        ]
+      },
+      "rest": []
+    },
+    "file-downloads": {
+      "sections": {
+        "redirect": [
+          "file-d116"
+        ],
+        "export": [
+          "file-d117"
+        ]
+      },
+      "rest": []
+    },
+    "direct-uploads": {
+      "sections": {
+        "steps": [
+          "file-d118"
         ]
       },
       "rest": []
@@ -669,6 +691,10 @@
     "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
     "entity-d532": "Lifecycle events for a history service (2026-11-18)",
     "file-d47": "Large uploads that survive a cut (2026-11-26)",
+    "file-d74": "A file a record keeps, in a file service of the company's own (2026-11-27)",
+    "file-d116": "A file download that resumes, caches and never lies about its type (2026-11-27)",
+    "file-d117": "\"Export the orders to Excel\" without a buffer (2026-11-27)",
+    "file-d118": "Uploads straight to the bucket (2026-11-27)",
     "saga-d34": "Saga definitions checked at startup",
     "graphql-d221": "Resolvers on the same DTOs, rules and middleware as REST (2026-11-06)",
     "graphql-d206": "Schema names that never move, generics included (2026-11-06, 2026-11-26)",

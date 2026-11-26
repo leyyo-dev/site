@@ -1,0 +1,26 @@
+{
+  "outputs": {
+    "direct-steps": [
+      {
+        "label": "asked.status",
+        "code": "201"
+      },
+      {
+        "label": "link.headers",
+        "code": "{\n  \"Content-Type\": \"image/png\"\n}"
+      },
+      {
+        "label": "wrong size",
+        "code": "403"
+      },
+      {
+        "label": "right size",
+        "code": "200"
+      },
+      {
+        "label": "done",
+        "code": "{\n  \"status\": 200,\n  \"name\": \"repair-rv-77.png\",\n  \"mimeType\": \"image/png\",\n  \"sizeBytes\": 70\n}"
+      }
+    ]
+  }
+}

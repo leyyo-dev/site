@@ -46,6 +46,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
   '/chunked-uploads/': 'Chunked uploads',
+  '/file-downloads/': 'File downloads',
+  '/direct-uploads/': 'Direct uploads',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
   '/state-machines/': 'State machines',
@@ -120,6 +122,61 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/http-server/#streams',
+    b: '/file-downloads/#redirect',
+    about: 'a large file from a function platform, through a signed link',
+  },
+  {
+    a: '/bucket/#links',
+    b: '/direct-uploads/#link',
+    about: 'a put link bound to the exact size',
+  },
+  {
+    a: '/portions-and-pairs/#pair',
+    b: '/entity/#files',
+    about: '`FileWrap`, a `PairWrap` of a file',
+  },
+  {
+    a: '/entity/#files',
+    b: '/file-downloads/#hook',
+    about: 'the file hook that claims and releases files',
+  },
+  {
+    a: '/file-downloads/#download',
+    b: '/http-server/#streams',
+    about: 'downloads answer as byte streams',
+  },
+  {
+    a: '/file-downloads/#names',
+    b: '/direct-uploads/#steps',
+    about: 'the shared table of names and media types',
+  },
+  {
+    a: '/direct-uploads/#steps',
+    b: '/chunked-uploads/#route',
+    about: 'another way to a large file, through the service',
+  },
+  {
+    a: '/direct-uploads/#steps',
+    b: '/uploads/#declared',
+    about: 'the same rules on the declared file',
+  },
+  {
+    a: '/chunked-uploads/#setup',
+    b: '/file-downloads/#hook',
+    about: '`.hook()`: the finished file handed to the file hook',
+  },
+  {
+    a: '/uploads/#flow',
+    b: '/direct-uploads/#steps',
+    about: 'straight to the bucket, past the service',
+  },
+  {
+    a: '/uploads/#form-storage',
+    b: '/chunked-uploads/#finished-file',
+    about: 'temp files and `moveTo`',
+  },
   {
     a: '/measured-vs-nestjs/',
     b: '/lazy-loading/#unit',

@@ -166,7 +166,7 @@ await app.stop(); // hide`,
     principles: ['least-privilege'],
     label: 'Permissions, roles and @Public',
     summary:
-      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource (so `bob` may cancel too, while `cem` with `rental:see` may not); the `@Public` prices answer without a token. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. Every rule that reads the caller needs `@Authenticate` in its chain (the app’s, the class’s or the method’s): the permission, role and group rules, `@LoadPermissions`, the claim rules, `@RequireScope` and the other token rules. One without it fails the start (`leyyo.security.auth.no-authentication`, naming the class or the method), since an anonymous call would reach it and the route would count as secured. The gates, the skips (`@SkipClaim`, `@SkipTokenCheck`) and the policies (`@LoadSubject`, `@Authorize`, whose subject comes from `loadSubject` of the provider) are left out of this check: a gate may hold on a public route. `@Public` on a method opens it on purpose. Why `loadPermissions` answers a value instead of writing the call: its answer can be cached and tested as a value.",
+      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource (so `bob` may cancel too, while `cem` with `rental:see` may not); the `@Public` prices answer without a token. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. Every rule that reads the caller needs `@Authenticate` in its chain (the app’s, the class’s or the method’s): the permission, role and group rules, `@LoadPermissions`, the claim rules, `@RequireScope` and the other token rules. One without it fails the start (`leyyo.security.auth.no-authentication`, naming the class or the method), since an anonymous call would reach it and the route would count as secured. The gates, the skips (`@SkipClaim`, `@SkipTokenCheck`) and the policies (`@LoadSubject`, `@Authorize`, whose subject comes from `loadSubject` of the provider) are left out of this check: a gate may hold on a public route. `@Public` on a method opens it on purpose. Why `loadPermissions` answers a value instead of writing the call: its answer can be cached and tested as a value. A rule that reads the grants also needs `@LoadPermissions` in its chain, found the same way (since security 2.0.21): without it the start fails with `leyyo.security.auth.no-grants`, because a `@Has*` rule would refuse every caller and, worse, a `@Deny*` rule would let every caller through. The group rules are exempt when the scheme writes the groups from the token (`groupsFromToken()`, true for `JwtSecurityProvider` with `SECURITY_JWT_GROUPS_CLAIM`). After `@LoadPermissions` no list is missing: a list `loadPermissions` leaves out is written empty. So a deny rule never passes on grants that were never loaded: an endpoint deny rule whose default answer meets a signed-in caller whose list was never written throws the developer error `leyyo.security.auth.grants-not-loaded` (500) instead of reading no roles and letting the banned caller through. It stays a loud 500 on purpose: an endpoint rule guards the whole call, and a misconfiguration there must be seen at once (security-d210).",
     examples: [
       {
         id: 'security-permissions',
@@ -1044,7 +1044,7 @@ try {
     principles: ['least-privilege'],
     label: 'Fields only some may see',
     summary:
-      "Rules on a field of a DTO, one per operation of the literal `FieldOperation` (`FieldOperationItems`: `view`, `set`, `update`, `clear`): `@CanView`, `@CanSet`, `@CanUpdate`, `@CanClear` and their `Deny` forms (`@DenyView`, `@DenySet`, `@DenyUpdate`, `@DenyClear`), each by permission, role or group (`FieldAccessRule`). An answer leaves out the fields the caller may not see, whoever wrote the handler; a write the caller may not make is refused by `fieldGuard.authorizeWrite(cls, previous, input)` of `@leyyo/core` with `FieldAccessDeniedError` (403), also in nested DTOs (named by path: `team.1.pay`), and the repositories of `@leyyo/entity` call it before they write. A deny wins over a grant. A field marked `@Facet('roster')` is decided by data instead: `facetResolution` asks `facet({ facet, operation, cls, resource, scope })` of the provider (`FacetQuestion`), closed by default; the `Deny` rules of the field still win. `fieldAccess` reads the rules of a class (`rulesOf`, `canView`, `viewerOf`; `FieldAccessEngine`).",
+      "Rules on a field of a DTO, one per operation of the literal `FieldOperation` (`FieldOperationItems`: `view`, `set`, `update`, `clear`): `@CanView`, `@CanSet`, `@CanUpdate`, `@CanClear` and their `Deny` forms (`@DenyView`, `@DenySet`, `@DenyUpdate`, `@DenyClear`), each by permission, role or group (`FieldAccessRule`). An answer leaves out the fields the caller may not see, whoever wrote the handler; a write the caller may not make is refused by `fieldGuard.authorizeWrite(cls, previous, input)` of `@leyyo/core` with `FieldAccessDeniedError` (403), also in nested DTOs (named by path: `team.1.pay`), and the repositories of `@leyyo/entity` call it before they write. A deny wins over a grant. A field marked `@Facet('roster')` is decided by data instead: `facetResolution` asks `facet({ facet, operation, cls, resource, scope })` of the provider (`FacetQuestion`), closed by default; the `Deny` rules of the field still win. `fieldAccess` reads the rules of a class (`rulesOf`, `canView`, `viewerOf`; `FieldAccessEngine`). The field rules see the whole call, not only the grants (security-198): leyyo/core hands over the caller’s permissions, roles and groups, and every other token (`AUTH_CLAIMS`, an IAM snapshot the provider keeps) is read from the active call, so a `denyPermission` that reads the claims decides a `@DenyView` field as it decides `@DenyPermission` on the route; a caller given outside a call has only its grants. A `@Deny*` field rule that meets grants never loaded fails closed (security 2.0.21): the field is left out of the answer, a write of it is refused with the 403 of `FieldAccessDeniedError`, and the call logs one `warn` with the caller’s id, never the grants. Why closed here and loud on a route: `ReadCaller` reads a signed-in visitor of a `@Public` page without grants when the provider has no `loadPermissions` or IAM is down, and a 500 there would take a public page down for every signed-in visitor; hiding a field keeps the page up and leaks nothing. Without a caller (anonymous, outside a call) there is nothing to deny by, so the field shows.",
     examples: [
       {
         id: 'security-fields',
@@ -1214,6 +1214,74 @@ out('error', (byMaya.body as { name: string }).name);
 
 const byFin = await raisePay('fin', 2600);
 out('payEur', (byFin.body as Mechanic).payEur);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'security-fields-iam-down',
+        title: 'The public ride page while IAM is down',
+        intro:
+          'The ride page is public, but riders who are signed in send their token anyway, and the fleet note on it is hidden from contractors. At 3 a.m. the IAM service went down. Before, the deny rule read no roles and showed the note to everyone; now the page still answers and the note stays hidden from every signed-in visitor until IAM is back, with one warning per call for the person on duty: `leyyo.security.ReadCaller` says “grants of a public call not loaded; read without them” with the IAM error, and `leyyo.security.FieldAccess` says “grants of the caller not loaded; fields with a deny rule are denied” with the rule (`DenyGroup`) and the caller’s id, which the log writers mask as personal data. `visit(token)` stands for a browser, with or without a token (hidden).',
+        kind: 'run',
+        logs: false,
+        source:
+          'security-mono/workspaces/base/README.md; security-mono/docs/use-cases.md (security-d210)',
+        code: `// src/security/ride-security.provider.ts
+import { Field, NoInput, Output, ServiceUnavailableError } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { DenyView, Public, type CallerGrants } from '@leyyo/security';
+import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test'; // hide
+
+class RideSecurityProvider extends JwtSecurityProvider {
+  static override create(name?: string): JwtSecuritySetup<RideSecurityProvider> {
+    return new JwtSecuritySetup(name, (o, n) => new RideSecurityProvider(n, o, 'rides'));
+  }
+
+  override loadPermissions(): CallerGrants {
+    throw new ServiceUnavailableError(); // tonight the IAM service does not answer
+  }
+}
+
+RideSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+
+// src/rides/ride.view.ts
+class RideView {
+  @Field('leyyo.core.PlainText') route!: string;
+  @Field('leyyo.core.PlainText') @DenyView({ group: ['contractors'] }) fleetNote!: string;
+}
+
+// src/rides/ride.controller.ts
+@Controller({ path: '/rides' })
+class RidesController {
+  @Get('/d-1')
+  @Public() // anyone may see a ride; a signed-in visitor still has a caller for the field rules
+  @NoInput()
+  @Output(RideView)
+  read(_input: undefined): RideView {
+    return Object.assign(new RideView(), { route: 'Moda to Kalamış', fleetNote: 'dock 4 is loose' });
+  }
+}
+
+// hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+const tokenOf = (sub: string) =>
+  new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
+    .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
+    .setIssuedAt()
+    .setExpirationTime('1h')
+    .sign(new TextEncoder().encode(SECRET));
+const app = await testKit.app({ classes: [RidesController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
+const visit = async (sub?: string) => app.inject({ method: 'GET', path: '/rides/d-1', headers: sub === undefined ? {} : { authorization: \`Bearer \${await tokenOf(sub)}\` } });
+// hide-end
+const signedIn = await visit('rider-42');
+out('signedIn.status', signedIn.status);
+out('signedIn.body', signedIn.body);
+
+const anonymous = await visit(); // no caller, nothing to deny by
+out('anonymous.body', anonymous.body);
 await app.stop(); // hide`,
       },
     ],

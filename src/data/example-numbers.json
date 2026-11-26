@@ -70,7 +70,7 @@
       }
     },
     "bucket": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "bucket-connect": { "n": 1 },
         "bucket-list": { "n": 2 },
@@ -89,7 +89,8 @@
         "bucket-list-folders": { "n": 15 },
         "bucket-streams-range": { "n": 16 },
         "bucket-streams-limit": { "n": 17 },
-        "bucket-fs-check": { "n": 18 }
+        "bucket-fs-check": { "n": 18 },
+        "bucket-links-size": { "n": 19 }
       }
     },
     "cache": {
@@ -346,6 +347,14 @@
         "di-authors-graph": { "n": 9, "gone": true }
       }
     },
+    "direct-uploads": {
+      "next": 4,
+      "examples": {
+        "direct-steps": { "n": 1 },
+        "direct-browser": { "n": 2 },
+        "direct-lifecycle": { "n": 3 }
+      }
+    },
     "document": {
       "next": 21,
       "examples": {
@@ -428,7 +437,7 @@
       }
     },
     "entity": {
-      "next": 45,
+      "next": 46,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -473,7 +482,8 @@
         "entity-raw-support": { "n": 41, "gone": true },
         "entity-raw-trash": { "n": 42, "gone": true },
         "entity-define-infer": { "n": 43 },
-        "entity-hooks": { "n": 44 }
+        "entity-hooks": { "n": 44 },
+        "entity-files": { "n": 45 }
       }
     },
     "errors": {
@@ -505,6 +515,19 @@
         "errors-inside": { "n": 24 },
         "errors-inside-again": { "n": 25, "gone": true },
         "errors-inside-create": { "n": 26 }
+      }
+    },
+    "file-downloads": {
+      "next": 9,
+      "examples": {
+        "file-hook": { "n": 1 },
+        "file-types": { "n": 2 },
+        "file-names": { "n": 3 },
+        "file-download": { "n": 4 },
+        "file-download-redirect": { "n": 5 },
+        "file-download-zip": { "n": 6 },
+        "file-export": { "n": 7 },
+        "file-export-xlsx": { "n": 8 }
       }
     },
     "flow-engine": {
@@ -759,7 +782,7 @@
       }
     },
     "http-api": {
-      "next": 22,
+      "next": 23,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -781,7 +804,8 @@
         "http-api-add-route": { "n": 18 },
         "http-api-provider-authors": { "n": 19 },
         "http-api-input-class": { "n": 20 },
-        "http-api-input-interface": { "n": 21 }
+        "http-api-input-interface": { "n": 21 },
+        "http-api-byte-stream": { "n": 22 }
       }
     },
     "hub": {
@@ -1355,7 +1379,7 @@
       }
     },
     "security": {
-      "next": 21,
+      "next": 22,
       "examples": {
         "security-jwt": { "n": 1 },
         "security-provider": { "n": 2 },
@@ -1376,7 +1400,8 @@
         "security-record-app-wide": { "n": 17 },
         "security-fields": { "n": 18 },
         "security-field-writes": { "n": 19 },
-        "security-schemes": { "n": 20 }
+        "security-schemes": { "n": 20 },
+        "security-fields-iam-down": { "n": 21 }
       }
     },
     "sessions": {
@@ -1640,7 +1665,7 @@
       }
     },
     "uploads": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "uploads-declared": { "n": 1 },
         "uploads-probe": { "n": 2 },
@@ -1659,7 +1684,8 @@
         "uploads-images-ratio": { "n": 15 },
         "uploads-media-types-normalize": { "n": 16 },
         "uploads-check-virus": { "n": 17 },
-        "uploads-object-scan-clean": { "n": 18 }
+        "uploads-object-scan-clean": { "n": 18 },
+        "uploads-form-storage": { "n": 19 }
       }
     },
     "utilities": {

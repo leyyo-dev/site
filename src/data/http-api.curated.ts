@@ -836,7 +836,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Answers that stream',
     summary:
-      'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`.',
+      'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`. Since server 2.0.42 (core 2.0.108) a route can also answer raw bytes as a stream: a route with its own media type (`@Download`, `httpDownload.attach`, or `setContentType` with a type other than `text/event-stream` and `application/x-ndjson`) that returns an async iterable answers its chunks as the bytes of the body, as they are read. A chunk is a `Uint8Array` (a `Buffer`) or a string (written as UTF-8); a Node.js `Readable` and a web `ReadableStream` are async iterables of them, so a stream from a storage SDK is returned as it is. The answer has the handler’s own status and headers: `setStatus(206)` with `Content-Range` for a range, `setStatus(304)` and `undefined` for no body, and a range outside the file is a thrown `FileRangeError` (416, `Content-Range: bytes */size`), which answers the error’s JSON. Set them in a plain method and return the chunks of a private `async *` method: the body of an `async *` method runs only when its first chunk is read, and by then the head of the answer is already written, so a header set there is lost. The chunks of a `@Download` route (tagged `answers-result`) pass the output pipeline untouched; an item that is neither bytes nor text ends the stream with the developer error `leyyo.http.byte-stream-item`. A `HEAD` request, answered by the `GET` route, sends the head and never reads a chunk; a client that goes away stops the iterator (`return()`, a `Readable` is destroyed) and aborts `ctx.signal`, so a source waiting on its own I/O should take the signal. Why streams and not a `Buffer`: a few hundred downloads of a few hundred megabytes each would take the pod down, and a stream holds one chunk at a time (server-u405). The limit: a function platform reads the chunks to the end and sends one body, so a download there is held in memory and bounded by the platform’s answer size, 6 MB on AWS Lambda and 32 MiB on Cloud Run functions; serve large files from a listening server, or hand out a signed link to the storage (`/file-downloads/`).',
     examples: [
       {
         id: 'http-api-streams',
@@ -877,6 +877,80 @@ out('lines.body', lines.body);
 const events = await request('GET /stations/kadikoy/docks', { headers: { accept: 'text/event-stream' } });
 out('events.contentType', events.contentType);
 out('events.body', events.body);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-byte-stream',
+        title: 'A repair video the player can seek in',
+        intro:
+          'The workshop plays the video of a repair in the browser, and the player jumps to minute twelve. The browser asks for a byte range, and for the whole file only when its copy is stale. The route sets the status and the headers in a plain method, then hands back a private generator that reads the bytes, so nothing is set after the head has gone out. `VIDEO` stands for the file in the storage and `request` for the browser (both hidden); on this page the in-memory server reads the stream to its end.',
+        kind: 'run',
+        logs: false,
+        source:
+          'server-mono/workspaces/base/README.md ("Answering bytes as a stream"); server-mono/docs/use-cases.md (server-u405)',
+        code: `// src/repairs/repair-video.controller.ts
+import { Field, Input, type HandlerContext } from '@leyyo/core';
+import { Get, Header } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, Download, FileRangeError, HTTP_RESPONSE, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+const VIDEO = new TextEncoder().encode('0123456789'); // hide
+const VIDEO_TAG = '"rv-77-v1"'; // hide
+
+class VideoQuery {
+  @Header('Range') @Field('leyyo.core.PlainText | undefined') range?: string;
+  @Header('If-None-Match') @Field('leyyo.core.PlainText | undefined') ifNoneMatch?: string;
+}
+
+@Controller({ path: '/repairs' })
+@Public() // open on purpose for this page; a route without security is closed in production
+class RepairVideoController {
+  @Get('/rv-77/video')
+  @Input(VideoQuery)
+  @Download({ fileName: 'repair-rv-77.mp4', contentType: 'video/mp4' })
+  video(input: VideoQuery, ctx: HandlerContext): AsyncIterable<Uint8Array> | undefined {
+    // a plain method: everything here runs before the head of the answer is written
+    const res = ctx.find(HTTP_RESPONSE);
+    res?.setHeader('ETag', VIDEO_TAG);
+    res?.setHeader('Accept-Ranges', 'bytes');
+    if (input.ifNoneMatch === VIDEO_TAG) {
+      res?.setStatus(304); // the browser has this version: no body
+      return undefined;
+    }
+    const range = /^bytes=(\\d+)-(\\d+)$/.exec(input.range ?? '');
+    if (range === null) {
+      res?.setHeader('Content-Length', String(VIDEO.length));
+      return this._read(0, VIDEO.length - 1);
+    }
+    const [start, end] = [Number(range[1]), Number(range[2])];
+    if (end >= VIDEO.length || start > end) {
+      throw new FileRangeError({ range: input.range ?? '', sizeBytes: VIDEO.length }); // 416
+    }
+    res?.setStatus(206);
+    res?.setHeader('Content-Range', \`bytes \${start}-\${end}/\${VIDEO.length}\`);
+    res?.setHeader('Content-Length', String(end - start + 1));
+    return this._read(start, end);
+  }
+
+  // the body of an async * method runs only when the first chunk is read, after the head is out:
+  // a header set in here would be too late, so it only reads
+  private async *_read(start: number, end: number): AsyncGenerator<Uint8Array> {
+    yield VIDEO.subarray(start, end + 1); // a storage would yield chunk after chunk
+  }
+}
+
+const app = await testKit.app({ classes: [RepairVideoController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const seek = await request('GET /repairs/rv-77/video', { headers: { range: 'bytes=2-5' } });
+out('seek.status', seek.status);
+out('Content-Range', seek.headers['Content-Range']);
+
+const again = await request('GET /repairs/rv-77/video', { headers: { 'if-none-match': '"rv-77-v1"' } });
+out('again.status', again.status);
+
+const past = await request('GET /repairs/rv-77/video', { headers: { range: 'bytes=4-40' } });
+out('past.status', past.status);
+out('error', (past.body as { name: string }).name);
 await app.stop(); // hide`,
       },
     ],
