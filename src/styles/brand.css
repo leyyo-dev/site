@@ -468,7 +468,7 @@ code {
   --ly-code-yaml: #9a7fe6;
   --ly-code-graphql: #e06aa8;
   --ly-code-http: #6c8fd6;
-  --ly-code-bg-ts: #16243d;
+  --ly-code-bg-ts: #1b2f52;
   --ly-code-bg-js: #2d2610;
   --ly-code-bg-json: #13291e;
   --ly-code-bg-console: #112828;
@@ -490,7 +490,7 @@ code {
   --ly-code-yaml: #6648c2;
   --ly-code-graphql: #b23b7a;
   --ly-code-http: #3a5fae;
-  --ly-code-bg-ts: #f3f7ff;
+  --ly-code-bg-ts: #e1ecff;
   --ly-code-bg-js: #fffaeb;
   --ly-code-bg-json: #f1faf4;
   --ly-code-bg-console: #eff9f9;

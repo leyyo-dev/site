@@ -103,32 +103,46 @@ const typedOf = (o: { label: string; code: string; lang: string }) => {
 const FILE_LINE =
   /^\/\/ ((?:[\w@.-]+\/)*[\w@-]+(?:\.[\w-]+)*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|ya?ml|env[\w.-]*))(?::\s*(.*))?$/;
 
+/** The first line of the calls an example makes to its running service (`request`, `browser`). */
+const CALL_LINE = /^(?:(?:const|let) [^=]+= )?await (?:request\(|browser\.)/;
+
+/** The title of the box that holds those calls: they are not part of any file of the service. */
+const CALLS_TITLE = 'Calls to the running service';
+
 /**
  * The code of an example as one box per file (the user, 2026-11-26: one file in a box): it is cut
- * at each line that names a file, which becomes the box's title (Expressive Code reads a first
- * line `// file.ts` as the title). What comes before the first such line (the imports, a namespace)
- * belongs to the first file.
+ * at each line that names a file, which becomes the box's title. What comes before the first such
+ * line (the imports, a namespace) belongs to the first file. The calls a client makes to the
+ * running service, from the first `await request(...)` or `await browser.` at the start of a line
+ * (with the comments right above it), are a box of their own: they live in no file of the service.
  */
-const filesOf = (code: string): string[] => {
-  const lines = code.split('\n');
-  const starts = lines.flatMap((l, i) => (FILE_LINE.test(l) ? [i] : []));
-  if (starts.length === 0) return [code];
-  const parts = starts.map((start, n) => {
-    const end = n + 1 < starts.length ? starts[n + 1] : lines.length;
-    const match = FILE_LINE.exec(lines[start]) as RegExpExecArray;
-    const head = [`// ${match[1]}`, ...(match[2] ? [`// ${match[2]}`] : [])];
-    return [head, lines.slice(start + 1, end)];
-  });
-  const before = lines.slice(0, starts[0]);
-  if (before.some((l) => l.trim() !== '')) {
-    const first = parts[0];
-    parts[0] = [first[0], [...before, ...first[1]]];
+const filesOf = (code: string): { title?: string | undefined; code: string }[] => {
+  const files: { title?: string | undefined; lines: string[] }[] = [];
+  const before: string[] = [];
+  for (const line of code.split('\n')) {
+    const match = FILE_LINE.exec(line);
+    if (match !== null) {
+      files.push({ title: match[1], lines: match[2] ? [`// ${match[2]}`] : [] });
+    } else if (files.length === 0) {
+      before.push(line);
+    } else {
+      files[files.length - 1]?.lines.push(line);
+    }
   }
-  return parts.map(([head, body]) => {
-    while (body.length > 0 && body[0].trim() === '') body.shift();
-    while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
-    return [...head, ...body].join('\n');
-  });
+  const first = files[0];
+  if (first === undefined) files.push({ lines: before });
+  else if (before.some((l) => l.trim() !== '')) first.lines = [...before, ...first.lines];
+  const boxes: { title?: string | undefined; code: string }[] = [];
+  for (const file of files) {
+    let at = file.lines.findIndex((l) => CALL_LINE.test(l));
+    while (at > 0 && /^\/\/ /.test(file.lines[at - 1] ?? '')) at -= 1;
+    const own = at > 0 ? file.lines.slice(0, at) : at === 0 ? [] : file.lines;
+    const calls = at >= 0 ? file.lines.slice(at) : [];
+    const text = own.join('\n').trim();
+    if (text !== '') boxes.push({ title: file.title, code: text });
+    if (calls.length > 0) boxes.push({ title: CALLS_TITLE, code: calls.join('\n').trim() });
+  }
+  return boxes.length > 0 ? boxes : [{ code }];
 };
 
 /** An example as the page shows it: its code and its output boxes. */
@@ -171,7 +185,9 @@ const shownOf = (
             {e.code.trimStart().startsWith('{{') ? (
               <Code code={shown.code} lang="handlebars" />
             ) : (
-              filesOf(shown.code).map((file) => <Code code={file} lang="ts" />)
+              filesOf(shown.code).map((file) => (
+                <Code code={file.code} lang="ts" title={file.title} />
+              ))
             )}
           </div>
           {(!natural || shown.outputs.length > 0) && (
@@ -223,6 +239,14 @@ const shownOf = (
 </section>
 
 <style>
+  /* One file per box (the user, 2026-11-26): the boxes of one example stand apart. */
+  .ly-xbox :global(.expressive-code) {
+    margin-top: 0 !important;
+    margin-bottom: 1.1rem !important;
+  }
+  .ly-xbox :global(.expressive-code:last-child) {
+    margin-bottom: 0 !important;
+  }
   .ly-xtitle {
     margin: 0;
     font-size: var(--sl-text-lg);
