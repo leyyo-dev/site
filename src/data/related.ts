@@ -121,6 +121,12 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/measured-vs-nestjs/',
+    b: '/lazy-loading/#unit',
+    about:
+      'lazy loading measured against `LazyModuleLoader` and eager modules: a tie on the areas, the lead from the framework',
+  },
+  {
     a: '/lifecycle/#shutdown',
     b: '/edge-runtimes/#process',
     about: 'the ProcessHost a Worker or an isolate runs on instead of Node’s process',

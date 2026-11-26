@@ -1317,6 +1317,97 @@ the process keeps running`,
     ],
   },
   {
+    id: 'lazy',
+    label: 'Lazy loading',
+    intro:
+      'One shop with five areas (rentals, billing, reports, notifications, admin), each pulling in a heavy package (luxon, stripe, pdfkit, nodemailer, exceljs). Built output, `NODE_ENV=production`, 20 fresh processes per row; modules counted with `module.registerHooks`, heap after `gc()`.',
+    more: { href: '/lazy-loading/#unit', label: 'Units loaded on first use' },
+    scenarios: [
+      {
+        id: 'lazy-areas',
+        title: 'Start without the areas nobody has asked for yet',
+        situation:
+          'The reports area pulls in a PDF library that nobody needs until the end of the month, yet every pod pays for it at every start.',
+        verdict: 'equal',
+        nest: [
+          {
+            file: 'reports.controller.ts',
+            lang: 'ts',
+            code: `// LazyModuleLoader: the controller must stay in AppModule,
+// since a lazily loaded module can not register one
+@Controller('reports')
+export class ReportsController {
+  constructor(private readonly lazyModuleLoader: LazyModuleLoader) {}
+
+  @Get()
+  async monthly(): Promise<string> {
+    const { ReportsModule } = await import('./reports.module.js');
+    const moduleRef = await this.lazyModuleLoader.load(() => ReportsModule);
+    const { ReportsService } = await import('../areas/reports.service.js');
+    return moduleRef.get(ReportsService).monthly('2026-11');
+  }
+}`,
+          },
+        ],
+        leyyo: [
+          {
+            file: 'reports.unit.ts',
+            lang: 'ts',
+            code: `defineUnit(FQN.of('ReportsUnit'), {
+  entries: { 'velo.shop.ReportsService': () => import('./reports.service.ts') },
+});
+
+@Controller({ path: '/reports' })
+@Fqn(FQN)
+@Public()
+export class ReportsController {
+  @Get()
+  @NoInput()
+  @Output('string')
+  async monthly(): Promise<string> {
+    const service = (await catalog.resolve('velo.shop.ReportsService')) as typeof ReportsService;
+    return container.get(service).monthly('2026-11');
+  }
+}`,
+          },
+        ],
+        exchanges: [
+          {
+            label: 'median of 20 fresh processes',
+            test: 'nvl-9',
+            request: `start, then GET / (the first 200), then GET /reports (loads the area)`,
+            requestLang: 'text',
+            nest: `eager modules (as documented):
+  modules at start 1,791, area packages loaded: all five
+  first 200: 391 ms, heap 34.6 MB, RSS 108 MB
+  first /reports: 5.4 ms
+
+LazyModuleLoader:
+  modules at start 849, area packages loaded: none
+  first 200: 237 ms, heap 18.3 MB, RSS 63 MB
+  first /reports: 30.2 ms, heap after 22.3 MB`,
+            leyyo: `units:
+  modules at start 369, area packages loaded: none
+  first 200: 198 ms, heap 16.3 MB, RSS 60 MB
+  first /reports: 29.9 ms, heap after 20.3 MB`,
+            answerLang: 'text',
+          },
+        ],
+        reading:
+          'Lazy loading itself is a tie: NestJS’s `LazyModuleLoader` keeps the five area packages out of the start just as leyyo’s units do, and the first request to an area costs the same on both, about 30 ms and 4 MB of heap. leyyo’s lead over the lazy NestJS row (369 modules against 849, 198 ms against 237 ms, 16.3 MB against 18.3 MB) comes from the framework underneath, Express and its dependencies, not from lazy loading. Against NestJS’s documented eager modules the gap is large: five times the modules and twice the heap at start. A difference of design: a leyyo unit can own its controller, while a lazily loaded NestJS module can not register one, so its controller stays in `AppModule`. Not measured: bundled output, serverless platforms, CommonJS, other machines, every area loaded at once, throughput.',
+        versions: {
+          nest: ['NestJS 12.6.3', '@nestjs/platform-express 12.6.3', 'Node.js 26.13.0'],
+          leyyo: [
+            '@leyyo/core 2.0.105',
+            '@leyyo/server 2.0.39',
+            '@leyyo/server-node 2.0.11',
+            'Node.js 26.13.0',
+          ],
+        },
+      },
+    ],
+  },
+  {
     id: 'graphql',
     label: 'GraphQL',
     intro:

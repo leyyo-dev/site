@@ -68,7 +68,8 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
       The answers below are what came back: status lines and bodies as they were sent, cut at
       <code>…</code> where they are long, and log lines as they were written. Each scenario names
       its test (<code>samples-t2</code> to <code>samples-t21</code>, and <code>nvl-t1</code> to
-      <code>nvl-t5</code> for GraphQL; <code>samples-t1</code> checks that a valid request answers
+      <code>nvl-t5</code> for GraphQL, and the lazy loading run <code>nvl-9</code> on Node.js 26.13
+      with 20 fresh processes per row; <code>samples-t1</code> checks that a valid request answers
       the same on both). Measured on 2026-11-26.
     </li>
     <li>
