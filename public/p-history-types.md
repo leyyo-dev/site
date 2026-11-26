@@ -94,8 +94,9 @@ POST /history-service/histories/filter?limit=20
 
 **Why it is shaped this way.** Keeping the history is not entity-mono's job (the user,
 2026-11-18): a service of its own keeps the writes fast and lets the history grow apart from the
-records. The broker delivers at least once, so an entry is unique by its record, revision and
-event and a second copy is dropped; entries are read by their time and revision, so the order of
+records. The broker delivers at least once, so an entry is unique by the id of its event and a
+second copy is dropped; the id, not the record and its revision, because a record removed and
+created again under the same id starts at revision 1 again and must keep the history of both; entries are read by their time and revision, so the order of
 arrival does not matter. The store is plain SQL with migrations, so the table is the same on
 PostgreSQL in production and SQLite in the tests, and the filter checks every name and operator
 against an allow list before anything reaches a statement.
