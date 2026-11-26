@@ -1,0 +1,181 @@
+---
+/**
+ * "Advantages and disadvantages" (`/pros-and-cons/`): leyyo next to NestJS 12, the questions a
+ * NestJS developer asks first (answered from `/trade-offs/`), the advantages by group and the
+ * disadvantages in the same layout. The data is `src/data/pros-and-cons.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { partsOf } from '../components/inline';
+import { MEASURED_VERDICTS } from '../data/measured-vs-nestjs';
+import {
+  CONS_ITEMS,
+  PROS_GROUPS,
+  PROS_QUESTIONS,
+  verdictOf,
+  type ProsItem,
+  type ProsNest,
+} from '../data/pros-and-cons';
+
+const count = PROS_GROUPS.reduce((n, g) => n + g.items.length, 0);
+const plain = (text: string): string => text.replaceAll('`', '');
+
+/** The words of the NestJS tag of an item. */
+const tagOf = (nest: ProsNest): { label: string; href?: string; title: string } => {
+  switch (nest.kind) {
+    case 'measured': {
+      const verdict = verdictOf(nest.scenario);
+      return {
+        label: `Measured: ${verdict === undefined ? 'see the run' : MEASURED_VERDICTS[verdict].label}`,
+        href: `/measured-vs-nestjs/#${nest.scenario}`,
+        title: 'Run against NestJS 12.6.3; the scenario shows both answers',
+      };
+    }
+    case 'none':
+      return {
+        label: 'NestJS: none',
+        title: 'NestJS and its official packages have nothing for it',
+      };
+    case 'community':
+      return { label: `NestJS: community, ${nest.name}`, title: 'A community package does it' };
+    case 'built-in':
+      return {
+        label: `NestJS: ${nest.name}`,
+        title: 'NestJS or an official package of it does it',
+      };
+  }
+};
+
+const faqLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: PROS_QUESTIONS.map((q) => ({
+    '@type': 'Question',
+    name: q.question,
+    acceptedAnswer: { '@type': 'Answer', text: plain(q.answer) },
+  })),
+});
+
+const items = (list: readonly ProsItem[]) => list.map((i) => ({ ...i, tag: tagOf(i.nest) }));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Advantages and disadvantages',
+    description: `leyyo next to NestJS 12: ${count} advantages, each with what NestJS has for it, and ${CONS_ITEMS.length} disadvantages, said as plainly.`,
+    head: [{ tag: 'script', attrs: { type: 'application/ld+json' }, content: faqLd }],
+  }}
+  headings={[
+    { depth: 2, slug: 'questions', text: 'Why not …?' },
+    ...PROS_GROUPS.map((g) => ({ depth: 2, slug: g.id, text: g.label })),
+    { depth: 2, slug: 'disadvantages', text: 'Disadvantages' },
+  ]}
+>
+  <p>
+    What leyyo does better than NestJS 12, and what it does worse, item by item. Every advantage
+    says what NestJS has for it: a scenario measured against NestJS 12.6.3, nothing, or a community
+    package. The disadvantages are written the same way. The design choices, with their reasons and
+    costs, are on <a href="/trade-offs/">Deliberate trade-offs</a>.
+  </p>
+
+  <h2 id="questions">Why not …?</h2>
+  <p>
+    The questions a NestJS developer asks first, each with its full answer on the trade-offs page.
+  </p>
+  {PROS_QUESTIONS.map((q) => (
+    <details class="ly-pc-q">
+      <summary>{q.question}</summary>
+      <p>
+        {partsOf(q.answer).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}{' '}
+        <a href={`/trade-offs/#${q.tradeOff}`}>The full answer</a>
+      </p>
+    </details>
+  ))}
+
+  {PROS_GROUPS.map((g) => (
+    <section>
+      <h2 id={g.id}>{g.label}</h2>
+      {items(g.items).map((i) => (
+        <article class="ly-pc" id={i.id}>
+          <h3>{partsOf(i.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</h3>
+          <p>{partsOf(i.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+          <p class="ly-pc-more">
+            {i.tag.href === undefined ? (
+              <span class="ly-pc-tag" title={i.tag.title}>
+                {i.tag.label}
+              </span>
+            ) : (
+              <a class="ly-pc-tag" href={i.tag.href} title={i.tag.title}>
+                {i.tag.label}
+              </a>
+            )}
+            <a href={i.href}>The leyyo side</a>
+          </p>
+        </article>
+      ))}
+    </section>
+  ))}
+
+  <h2 id="disadvantages">Disadvantages</h2>
+  <p>Where NestJS, or a library used with it, is ahead today.</p>
+  {items(CONS_ITEMS).map((i) => (
+    <article class="ly-pc" id={i.id}>
+      <h3>{partsOf(i.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</h3>
+      <p>{partsOf(i.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+      <p class="ly-pc-more">
+        <span class="ly-pc-tag" title={i.tag.title}>
+          {i.tag.label}
+        </span>
+        <a href={i.href}>The leyyo side</a>
+      </p>
+    </article>
+  ))}
+
+  <p class="ly-note">
+    Not measured yet on either side: speed, cold start, throughput and memory (common-78). NestJS is
+    a project of its own authors; leyyo is not affiliated with it. Checked against NestJS 12.6 and
+    the leyyo packages of 2026-11-27.
+  </p>
+</StarlightPage>
+
+<style>
+  .ly-pc-q {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+  }
+  .ly-pc-q summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .ly-pc-q p {
+    margin: 0.5rem 0 0.2rem;
+  }
+  .ly-pc {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+  }
+  .ly-pc h3 {
+    margin-top: 0;
+    font-size: var(--sl-text-lg);
+  }
+  .ly-pc p {
+    margin: 0.4rem 0 0;
+  }
+  .ly-pc-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-pc-tag {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+</style>

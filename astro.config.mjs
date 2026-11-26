@@ -89,6 +89,7 @@ export default defineConfig({
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
             { label: 'Deliberate trade-offs', link: '/trade-offs/' },
+            { label: 'Advantages and disadvantages', link: '/pros-and-cons/' },
           ],
         },
         {
