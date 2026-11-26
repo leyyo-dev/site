@@ -1739,9 +1739,8 @@ this.config.changes$.subscribe((e) => e.path === 'DB_POOL_SIZE' && this.resize(e
     situation: 'Kubernetes replaces a pod while requests run; one shutdown hook hangs.',
     tags: ['operations'],
     isOnLanding: false,
-    // The user, 2026-11-26: samples-mono 05.1 (NestJS 12.6.3) measured Nest draining correctly
-    // with enableShutdownHooks(), while leyyo exited 1 after ~10 s on the keep-alive drain.
-    withdrawn: 'server-370: leyyo exits 1 on the keep-alive drain; back when it is fixed',
+    // Withdrawn 2026-11-26 while leyyo exited 1 on the keep-alive drain (server-370); back with
+    // @leyyo/server 2.0.39, where samples-t19 drains both and leyyo exits 0.
     nestVersion: '12.6',
     nest: {
       label: 'NestJS + terminus',

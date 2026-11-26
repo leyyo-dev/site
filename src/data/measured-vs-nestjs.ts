@@ -1076,7 +1076,7 @@ CronerProvider.create()
         title: 'Finish the running report when Kubernetes stops the pod',
         situation:
           'A deploy replaces the pod while a customer waits for a report that takes two seconds.',
-        verdict: 'nest',
+        verdict: 'equal',
         nest: [
           {
             file: 'bootstrap.ts',
@@ -1124,21 +1124,28 @@ async report(): Promise<string> {
             requestLang: 'text',
             nest: `GET /slow:   200 done
 the late GET: ECONNREFUSED
-the process ends by SIGTERM, under 8 s after the signal
+the process ends by SIGTERM, about 4.7 s after the signal
 (the idle connection ends at Node's 5 s keep-alive timeout)`,
             leyyo: `GET /slow:   200 "done"
 the late GET: ECONNREFUSED
-the kept-alive connection holds the drain for its 10 s:
-  drain hook HttpServerHost.stop did not finish within 10000 ms
-exit code 1`,
+the kept-alive connection is closed once its answer is sent
+exit code 0, about 1.7 s after the signal
+
+@leyyo/server 2.0.36, as the sample first measured it:
+  the kept-alive connection held the drain for its 10 s, exit code 1`,
             answerLang: 'text',
           },
         ],
         reading:
-          'Reported as "ECONNREFUSED on SIGTERM, hooks off". With `enableShutdownHooks()`, as the documentation says, Nest drains well: the running request completes and new connections are refused. leyyo does that too, and then has a defect: the server closes idle connections once, when the drain starts, so a connection that finishes its request afterwards stays open until the drain time runs out, the drain hook fails and the process exits 1. With `Connection: close` it exits 0 as soon as the request is answered. Until the fix is released, Nest is ahead here.',
+          'Reported as "ECONNREFUSED on SIGTERM, hooks off". With `enableShutdownHooks()`, as the documentation says, Nest drains well: the running request completes and new connections are refused. leyyo does the same with nothing added, and since `@leyyo/server` 2.0.39 it closes a kept-alive connection as soon as its answer is sent and exits 0. Up to 2.0.36 that connection held the drain until its time ran out and the process exited 1 (server-370); the first run of the sample measured that. The times differ, but they come from settings such as the keep-alive timeout, not from the design, so this is a tie. What leyyo adds is the order Kubernetes needs, as a design: readiness fails first, then a drain delay lets the endpoints update, then the hooks drain in order, each with its time limit, and a force exit ends a stop that hangs.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/platform-express 12.6.3'],
-          leyyo: ['@leyyo/core 2.0.103', '@leyyo/server 2.0.36', '@leyyo/server-node 2.0.8'],
+          leyyo: [
+            '@leyyo/core 2.0.105',
+            '@leyyo/server 2.0.39',
+            '@leyyo/server-node 2.0.11',
+            '@leyyo/server 2.0.36 (the first run)',
+          ],
         },
       },
     ],
@@ -1414,7 +1421,7 @@ batch field calls: 1, reads: 1 order list + 1 customers`,
           },
         ],
         reading:
-          'Nest gets to 1 + 1 with the DataLoader its documentation recommends: about 20 lines over three files, a loader created per request in the context factory (one shared across requests would leak one caller’s cache to the next). leyyo’s batch field is one method of about four lines: the engine hands it every parent of the answer at once, so there is no loader to create, cache or wire. One open leyyo defect: the parents a batch field reads are the answers shaped by their DTO, so a field the DTO does not declare is missing there (graphql-211); declare `customerId` on the order, as the example does.',
+          'Nest gets to 1 + 1 with the DataLoader its documentation recommends: about 20 lines over three files, a loader created per request in the context factory (one shared across requests would leak one caller’s cache to the next). leyyo’s batch field is one method of about four lines: the engine hands it every parent of the answer at once, so there is no loader to create, cache or wire. The parents are the answers as their DTO shapes them, so the field the batch reads (`customerId`) is declared on the order; a field it does not declare is one developer error that names it.',
         versions: {
           nest: [
             '@nestjs/graphql 14.2.2',
@@ -1422,7 +1429,7 @@ batch field calls: 1, reads: 1 order list + 1 customers`,
             '@apollo/server 5.5.2',
             'dataloader',
           ],
-          leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16'],
+          leyyo: ['@leyyo/graphql 2.0.30', '@leyyo/graphql-http 2.0.16'],
         },
       },
       {
@@ -1465,8 +1472,9 @@ export class OrderDto {
 query { signedOrders { id internalNote } }  (leyyo: an operation that signs the caller in)`,
             requestLang: 'text',
             nest: `orders: every note, to anyone (the field guard never ran)`,
-            leyyo: `orders: internalNote null for everyone, no error
-signedOrders: the staff reads the notes, a customer null, no token 401`,
+            leyyo: `orders: the staff reads the notes; a customer, no token or a bad
+token reads internalNote null, with no error
+signedOrders: the same, and no token is a 401`,
             answerLang: 'text',
           },
           {
@@ -1481,10 +1489,10 @@ the staff: the notes`,
           },
         ],
         reading:
-          "On Nest’s default the guard on a field resolver does not run at all, so every caller reads the note and nothing warns; it runs once `fieldResolverEnhancers: ['guards']` is set, and then a customer gets one FORBIDDEN error per order. leyyo puts the rule on the DTO field, so it holds in every answer that carries an order, GraphQL or HTTP, and a caller without the role reads `null` instead of an error. Where it stops: under a fully public root leyyo’s security does not run, so even the staff reads `null` there (graphql-210); the staff reads the note through an operation that signs the caller in.",
+          "On Nest’s default the guard on a field resolver does not run at all, so every caller reads the note and nothing warns; it runs once `fieldResolverEnhancers: ['guards']` is set, and then a customer gets one FORBIDDEN error per order. leyyo puts the rule on the DTO field, so it holds in every answer that carries an order, GraphQL or HTTP, and a caller without the role reads `null` instead of an error. A public root still reads the caller when a credential comes with the call (`ReadCaller` of `@leyyo/security` 2.0.20), so the staff reads the note there too, and a caller with no token or a bad one gets `null`, never a 401.",
         versions: {
           nest: ['@nestjs/graphql 14.2.2', '@nestjs/apollo 14.2.2', '@apollo/server 5.5.2'],
-          leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16', '@leyyo/security'],
+          leyyo: ['@leyyo/graphql 2.0.30', '@leyyo/graphql-http 2.0.16', '@leyyo/security 2.0.20'],
         },
       },
       {
