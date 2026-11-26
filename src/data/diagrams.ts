@@ -160,4 +160,138 @@ export const DIAGRAMS: readonly Diagram[] = [
       },
     ],
   },
+  {
+    page: 'portions',
+    section: 'pair',
+    title: 'Pairs filled at the read: one read per target entity, whatever the length of the list',
+    actors: [
+      { id: 'app', label: 'Shop page' },
+      { id: 'service', label: 'Catalog service' },
+      { id: 'db', label: 'Database' },
+    ],
+    steps: [
+      { from: 'app', to: 'service', label: 'GET /bikes' },
+      {
+        from: 'service',
+        to: 'db',
+        label: 'read the bikes: each stores\nits brand as a portion (the id)',
+      },
+      { from: 'service', to: 'db', label: 'one read of the brands\nof all the bikes' },
+      {
+        from: 'service',
+        to: 'service',
+        label: 'fill each portion with its pair:\n{ id, name } in the caller’s language',
+      },
+      { from: 'service', to: 'app', label: 'bikes with brand { id, name }', isReply: true },
+      {
+        from: 'app',
+        to: 'app',
+        label: 'a renamed brand shows its new name\nat once; nothing was rewritten',
+      },
+    ],
+  },
+  {
+    page: 'cache',
+    section: 'aside',
+    title: 'Cache-aside with negative caching: a missing id never reaches the database twice',
+    actors: [
+      { id: 'service', label: 'Service' },
+      { id: 'aside', label: 'CacheAside' },
+      { id: 'cache', label: 'Cache (Redis)' },
+      { id: 'db', label: 'Database' },
+    ],
+    steps: [
+      { from: 'service', to: 'aside', label: 'get(id)' },
+      { from: 'aside', to: 'cache', label: 'read the key' },
+      {
+        from: 'aside',
+        to: 'aside',
+        label: 'a value: answer it; "not found":\nanswer undefined, no database',
+      },
+      { from: 'aside', to: 'db', label: 'a miss: the loader reads it' },
+      { from: 'aside', to: 'cache', label: 'keep the value 10 min,\nor "not found" 5 min' },
+      { from: 'service', to: 'db', label: 'a write: update, insert, delete' },
+      {
+        from: 'service',
+        to: 'aside',
+        label: 'forget(id): the value and its\n"not found" share one key',
+      },
+    ],
+  },
+  {
+    page: 'delayed-jobs',
+    section: 'running',
+    title: 'A delayed job claimed by one pod, and what a change while it runs gets',
+    actors: [
+      { id: 'a', label: 'Pod A' },
+      { id: 'b', label: 'Pod B' },
+      { id: 'store', label: 'Job store' },
+      { id: 'app', label: 'Other code' },
+    ],
+    steps: [
+      { from: 'a', to: 'store', label: 'claim the due job' },
+      { from: 'b', to: 'store', label: 'claim the same job: already\nclaimed, Pod B skips it' },
+      { from: 'a', to: 'a', label: 'run what the claim read' },
+      { from: 'app', to: 'store', label: 'cancel(job)' },
+      { from: 'store', to: 'app', label: 'running: a cancel never stops a run', isReply: true },
+      { from: 'a', to: 'store', label: 'the run ends: done, or a later try' },
+    ],
+  },
+  {
+    page: 'webhooks',
+    section: 'sender',
+    title: 'One delivery: claimed by one pod, signed, sent, and tried again on a schedule',
+    actors: [
+      { id: 'sender', label: 'Sender (any pod)' },
+      { id: 'store', label: 'Webhook store' },
+      { id: 'partner', label: 'Partner endpoint' },
+    ],
+    steps: [
+      { from: 'sender', to: 'store', label: 'read due deliveries,\nclaim them for 60 s' },
+      {
+        from: 'sender',
+        to: 'partner',
+        label: 'POST, signed: webhook-id,\nwebhook-timestamp, webhook-signature',
+      },
+      { from: 'partner', to: 'sender', label: '2xx', isReply: true },
+      { from: 'sender', to: 'store', label: 'succeeded' },
+      {
+        from: 'sender',
+        to: 'sender',
+        label: 'no 2xx or no answer: failed; next try\n5 s, 5 min, 30 min, … (8 tries, a day)',
+      },
+      {
+        from: 'sender',
+        to: 'store',
+        label: 'after the last try: dead,\nsent again only by a replay',
+      },
+    ],
+  },
+  {
+    page: 'asl',
+    section: 'fields',
+    title: 'The call context: started by the transport, read anywhere in the call',
+    actors: [
+      { id: 'transport', label: 'Transport (HTTP, event, …)' },
+      { id: 'ctx', label: 'Call context' },
+      { id: 'handler', label: 'Handler' },
+      { id: 'deep', label: 'Code it calls' },
+    ],
+    steps: [
+      { from: 'transport', to: 'ctx', label: 'start a context for this call' },
+      {
+        from: 'transport',
+        to: 'ctx',
+        label: 'set fields from the request:\n"5" cast to 5 by its type',
+      },
+      { from: 'transport', to: 'handler', label: 'run the handler in it' },
+      { from: 'handler', to: 'ctx', label: 'read the tenant, the language' },
+      { from: 'deep', to: 'ctx', label: 'the same values, nothing passed\ndown as a parameter' },
+      {
+        from: 'ctx',
+        to: 'ctx',
+        label: 'the call ends, its context with it;\noutside a call every field is undefined',
+      },
+    ],
+  },
 ];
