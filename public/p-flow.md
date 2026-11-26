@@ -229,7 +229,7 @@ publishes the end.
 **What it brings.** One way to write a saga, two places to keep it: the service's database or
 Temporal.
 
-**flow-u178** flow-t174, flow-t175, flow-t176, flow-t177, flow-t186, flow-t187, flow-t188
+**flow-u178** flow-t174, flow-t175, flow-t176, flow-t177, flow-t186, flow-t187, flow-t188, flow-t189, flow-t190, flow-t191, flow-t192
 
 ### Placing an order over stock, payment and shipping: a saga (2026-11-18)
 

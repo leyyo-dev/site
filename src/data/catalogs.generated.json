@@ -2158,6 +2158,19 @@
       ]
     },
     {
+      "name": "WorkflowClosedError",
+      "fqn": "leyyo.flow.temporal.WorkflowClosedError",
+      "package": "@leyyo/flow-saga-temporal",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Temporal closed the workflow {{id}}: {{status}}",
+      "params": [
+        "id",
+        "status"
+      ]
+    },
+    {
       "name": "GraphAuthenticationError",
       "fqn": "leyyo.graphdb.GraphAuthenticationError",
       "package": "@leyyo/graphdb",
@@ -4461,8 +4474,59 @@
       ]
     },
     {
+      "name": "WebhookBodyTooLargeError",
+      "fqn": "leyyo.webhook.WebhookBodyTooLargeError",
+      "package": "@leyyo/webhook",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "Webhook body of {{sizeBytes}} bytes is larger than {{limitBytes}} bytes",
+      "params": [
+        "sizeBytes",
+        "limitBytes"
+      ]
+    },
+    {
+      "name": "WebhookRecordNotFoundError",
+      "fqn": "leyyo.webhook.WebhookRecordNotFoundError",
+      "package": "@leyyo/webhook",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "Webhook {{entity}} {{id}} was not found",
+      "params": [
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "name": "WebhookTypeInvalidError",
+      "fqn": "leyyo.webhook.WebhookTypeInvalidError",
+      "package": "@leyyo/webhook",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Webhook event type {{type}} is not valid",
+      "params": [
+        "type"
+      ]
+    },
+    {
+      "name": "WebhookUrlInvalidError",
+      "fqn": "leyyo.webhook.WebhookUrlInvalidError",
+      "package": "@leyyo/webhook",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Webhook URL at {{origin}} is refused: {{reason}}",
+      "params": [
+        "origin",
+        "reason"
+      ]
+    },
+    {
       "name": "WebhookHeaderAbsentError",
-      "fqn": "leyyo.webhook.WebhookHeaderAbsentError",
+      "fqn": "leyyo.webhook.signature.WebhookHeaderAbsentError",
       "package": "@leyyo/webhook-signature",
       "parent": "UnauthorizedError",
       "status": 401,
@@ -4474,7 +4538,7 @@
     },
     {
       "name": "WebhookSignatureInvalidError",
-      "fqn": "leyyo.webhook.WebhookSignatureInvalidError",
+      "fqn": "leyyo.webhook.signature.WebhookSignatureInvalidError",
       "package": "@leyyo/webhook-signature",
       "parent": "UnauthorizedError",
       "status": 401,
@@ -4484,7 +4548,7 @@
     },
     {
       "name": "WebhookTimestampStaleError",
-      "fqn": "leyyo.webhook.WebhookTimestampStaleError",
+      "fqn": "leyyo.webhook.signature.WebhookTimestampStaleError",
       "package": "@leyyo/webhook-signature",
       "parent": "UnauthorizedError",
       "status": 401,
@@ -15888,6 +15952,14 @@
           "isSecret": false
         },
         {
+          "name": "parentsBroadcastTtlMs",
+          "env": "SECURITY_RECORD_ACL_PARENTS_BROADCAST_TTL_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "600_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "parentsCacheMax",
           "env": "SECURITY_RECORD_ACL_PARENTS_CACHE_MAX",
           "type": "leyyo.core.Integer",
@@ -19312,6 +19384,36 @@
       ]
     },
     {
+      "name": "WebhookConfig",
+      "fqn": "leyyo.webhook.WebhookConfig",
+      "package": "@leyyo/webhook",
+      "prefix": "WEBHOOK",
+      "fields": [
+        {
+          "name": "signingKeys",
+          "env": "WEBHOOK_SIGNING_KEYS",
+          "type": "List<leyyo.core.PlainText> | undefined",
+          "isOptional": true,
+          "isSecret": true
+        }
+      ]
+    },
+    {
+      "name": "WebhookSchemaConfig",
+      "fqn": "leyyo.webhook.WebhookSchemaConfig",
+      "package": "@leyyo/webhook",
+      "prefix": "WEBHOOK_SCHEMA",
+      "fields": [
+        {
+          "name": "onStart",
+          "env": "WEBHOOK_SCHEMA_ON_START",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "WsConfig",
       "fqn": "leyyo.websocket.WsConfig",
       "package": "@leyyo/websocket",
@@ -20017,6 +20119,139 @@
           "name": "maxKeys",
           "type": "leyyo.core.Integer",
           "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "WebhookSettings",
+      "fqn": "leyyo.webhook.WebhookSettings",
+      "package": "@leyyo/webhook",
+      "fields": [
+        {
+          "name": "isTimed",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "intervalMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "batchSize",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "concurrency",
+          "type": "leyyo.core.Integer",
+          "initial": "10",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "perEndpoint",
+          "type": "leyyo.core.Integer",
+          "initial": "4",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "type": "leyyo.core.Integer",
+          "initial": "15_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "schedule",
+          "type": "leyyo.core.Integer[]",
+          "initial": "[\n    5_000, 300_000, 1_800_000, 7_200_000, 18_000_000, 36_000_000, 36_000_000,\n  ]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "jitter",
+          "type": "number",
+          "initial": "0.1",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "pauseAfter",
+          "type": "leyyo.core.Integer",
+          "initial": "3",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "pauseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1_800_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "disableAfterMs",
+          "type": "leyyo.core.Integer",
+          "initial": "432_000_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "attemptTtlMs",
+          "type": "leyyo.core.Integer",
+          "initial": "604_800_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxBodyBytes",
+          "type": "leyyo.core.Integer",
+          "initial": "262_144",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "rotationMs",
+          "type": "leyyo.core.Integer",
+          "initial": "86_400_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "userAgent",
+          "type": "string",
+          "initial": "'leyyo-webhook'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "allowHttp",
+          "type": "boolean",
+          "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "allowHosts",
+          "type": "string[]",
+          "initial": "[]",
           "isOptional": false,
           "isSecret": false
         }
@@ -21713,6 +21948,35 @@
         "euclidean",
         "dot"
       ]
+    },
+    {
+      "name": "DeliveryOutcome",
+      "fqn": "leyyo.webhook.DeliveryOutcome",
+      "package": "@leyyo/webhook",
+      "values": [
+        "succeeded",
+        "failed",
+        "dead",
+        "postponed"
+      ]
+    },
+    {
+      "name": "DeliveryStatus",
+      "fqn": "leyyo.webhook.DeliveryStatus",
+      "package": "@leyyo/webhook",
+      "values": []
+    },
+    {
+      "name": "DisableReason",
+      "fqn": "leyyo.webhook.DisableReason",
+      "package": "@leyyo/webhook",
+      "values": []
+    },
+    {
+      "name": "EndpointStatus",
+      "fqn": "leyyo.webhook.EndpointStatus",
+      "package": "@leyyo/webhook",
+      "values": []
     }
   ],
   "areas": [
@@ -28414,6 +28678,23 @@
         "step",
         "saga",
         "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.temporal.WorkflowClosedError",
+      "kind": "error",
+      "name": "WorkflowClosedError",
+      "package": "@leyyo/flow-saga-temporal",
+      "repo": "flow-mono",
+      "source": "workspaces/saga-temporal/src/errors/workflow-closed.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Temporal closed the workflow {{id}}: {{status}}",
+      "params": [
+        "id",
+        "status"
       ]
     },
     {
@@ -38015,7 +38296,174 @@
       "prefix": "VECTOR_WEAVIATE"
     },
     {
-      "fqn": "leyyo.webhook.WebhookHeaderAbsentError",
+      "fqn": "leyyo.webhook.DeliveryOutcome",
+      "kind": "literal",
+      "name": "DeliveryOutcome",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 12,
+      "values": [
+        "succeeded",
+        "failed",
+        "dead",
+        "postponed"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.DeliveryStatus",
+      "kind": "literal",
+      "name": "DeliveryStatus",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 11
+    },
+    {
+      "fqn": "leyyo.webhook.DisableReason",
+      "kind": "literal",
+      "name": "DisableReason",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10
+    },
+    {
+      "fqn": "leyyo.webhook.EndpointStatus",
+      "kind": "literal",
+      "name": "EndpointStatus",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 9
+    },
+    {
+      "fqn": "leyyo.webhook.http.WebhookApi",
+      "kind": "contract",
+      "name": "WebhookApi",
+      "package": "@leyyo/webhook-http",
+      "repo": "webhook-mono",
+      "source": "workspaces/http/src/api.ts",
+      "line": 96,
+      "routes": [
+        {
+          "member": "endpoints",
+          "verb": "GET",
+          "path": "/webhooks/endpoints",
+          "input": "EndpointListQuery",
+          "throws": []
+        },
+        {
+          "member": "create",
+          "verb": "POST",
+          "path": "/webhooks/endpoints",
+          "input": "CreateEndpointBody",
+          "throws": []
+        },
+        {
+          "member": "endpoint",
+          "verb": "GET",
+          "path": "/webhooks/endpoints/:endpointId",
+          "input": "EndpointPath",
+          "throws": []
+        },
+        {
+          "member": "update",
+          "verb": "PATCH",
+          "path": "/webhooks/endpoints/:endpointId",
+          "input": "UpdateEndpointBody",
+          "throws": []
+        },
+        {
+          "member": "remove",
+          "verb": "DELETE",
+          "path": "/webhooks/endpoints/:endpointId",
+          "input": "EndpointPath",
+          "output": "'undefined'",
+          "throws": []
+        },
+        {
+          "member": "pause",
+          "verb": "POST",
+          "path": "/webhooks/endpoints/:endpointId/pause",
+          "input": "PauseEndpointBody",
+          "throws": []
+        },
+        {
+          "member": "resume",
+          "verb": "POST",
+          "path": "/webhooks/endpoints/:endpointId/resume",
+          "input": "EndpointPath",
+          "throws": []
+        },
+        {
+          "member": "disable",
+          "verb": "POST",
+          "path": "/webhooks/endpoints/:endpointId/disable",
+          "input": "EndpointPath",
+          "throws": []
+        },
+        {
+          "member": "rotateSecret",
+          "verb": "POST",
+          "path": "/webhooks/endpoints/:endpointId/rotate-secret",
+          "input": "EndpointPath",
+          "throws": []
+        },
+        {
+          "member": "sendTest",
+          "verb": "POST",
+          "path": "/webhooks/endpoints/:endpointId/send-test",
+          "input": "EndpointPath",
+          "throws": []
+        },
+        {
+          "member": "endpointDeliveries",
+          "verb": "GET",
+          "path": "/webhooks/endpoints/:endpointId/deliveries",
+          "input": "EndpointDeliveriesQuery",
+          "throws": []
+        },
+        {
+          "member": "message",
+          "verb": "GET",
+          "path": "/webhooks/messages/:messageId",
+          "input": "MessagePath",
+          "throws": []
+        },
+        {
+          "member": "messageDeliveries",
+          "verb": "GET",
+          "path": "/webhooks/messages/:messageId/deliveries",
+          "input": "MessageDeliveriesQuery",
+          "throws": []
+        },
+        {
+          "member": "replay",
+          "verb": "POST",
+          "path": "/webhooks/messages/:messageId/replay",
+          "input": "ReplayBody",
+          "throws": []
+        },
+        {
+          "member": "delivery",
+          "verb": "GET",
+          "path": "/webhooks/deliveries/:deliveryId",
+          "input": "DeliveryPath",
+          "throws": []
+        },
+        {
+          "member": "attempts",
+          "verb": "GET",
+          "path": "/webhooks/deliveries/:deliveryId/attempts",
+          "input": "DeliveryPath",
+          "throws": []
+        }
+      ],
+      "path": "/webhooks"
+    },
+    {
+      "fqn": "leyyo.webhook.signature.WebhookHeaderAbsentError",
       "kind": "error",
       "name": "WebhookHeaderAbsentError",
       "package": "@leyyo/webhook-signature",
@@ -38031,7 +38479,7 @@
       ]
     },
     {
-      "fqn": "leyyo.webhook.WebhookSignatureInvalidError",
+      "fqn": "leyyo.webhook.signature.WebhookSignatureInvalidError",
       "kind": "error",
       "name": "WebhookSignatureInvalidError",
       "package": "@leyyo/webhook-signature",
@@ -38045,7 +38493,7 @@
       "params": []
     },
     {
-      "fqn": "leyyo.webhook.WebhookTimestampStaleError",
+      "fqn": "leyyo.webhook.signature.WebhookTimestampStaleError",
       "kind": "error",
       "name": "WebhookTimestampStaleError",
       "package": "@leyyo/webhook-signature",
@@ -38059,6 +38507,102 @@
       "params": [
         "timestamp",
         "toleranceMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookBodyTooLargeError",
+      "kind": "error",
+      "name": "WebhookBodyTooLargeError",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/errors/webhook-body-too-large.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "Webhook body of {{sizeBytes}} bytes is larger than {{limitBytes}} bytes",
+      "params": [
+        "sizeBytes",
+        "limitBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookConfig",
+      "kind": "config",
+      "name": "WebhookConfig",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/config/webhook.config.ts",
+      "line": 12,
+      "prefix": "WEBHOOK"
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookRecordNotFoundError",
+      "kind": "error",
+      "name": "WebhookRecordNotFoundError",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/errors/webhook-record-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "Webhook {{entity}} {{id}} was not found",
+      "params": [
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookSchemaConfig",
+      "kind": "config",
+      "name": "WebhookSchemaConfig",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/config/webhook-schema.config.ts",
+      "line": 5,
+      "prefix": "WEBHOOK_SCHEMA"
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookSettings",
+      "kind": "settings",
+      "name": "WebhookSettings",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/webhook.settings.ts",
+      "line": 8
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookTypeInvalidError",
+      "kind": "error",
+      "name": "WebhookTypeInvalidError",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/errors/webhook-type-invalid.error.ts",
+      "line": 8,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Webhook event type {{type}} is not valid",
+      "params": [
+        "type"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookUrlInvalidError",
+      "kind": "error",
+      "name": "WebhookUrlInvalidError",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "source": "workspaces/base/src/errors/webhook-url-invalid.error.ts",
+      "line": 9,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Webhook URL at {{origin}} is refused: {{reason}}",
+      "params": [
+        "origin",
+        "reason"
       ]
     },
     {

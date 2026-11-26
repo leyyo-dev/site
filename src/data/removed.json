@@ -172,6 +172,71 @@
           "timeoutMs"
         ]
       }
+    },
+    {
+      "key": "leyyo.webhook.WebhookHeaderAbsentError",
+      "package": "@leyyo/webhook-signature",
+      "removedIn": "0.1.1",
+      "movedTo": "leyyo.webhook.signature.WebhookHeaderAbsentError",
+      "last": {
+        "fqn": "leyyo.webhook.WebhookHeaderAbsentError",
+        "kind": "error",
+        "name": "WebhookHeaderAbsentError",
+        "package": "@leyyo/webhook-signature",
+        "repo": "webhook-mono",
+        "source": "workspaces/signature/src/errors/webhook-header-absent.error.ts",
+        "line": 9,
+        "status": 401,
+        "isInherited": true,
+        "parent": "UnauthorizedError",
+        "message": "Webhook header {{header}} is absent",
+        "params": [
+          "header"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.webhook.WebhookSignatureInvalidError",
+      "package": "@leyyo/webhook-signature",
+      "removedIn": "0.1.1",
+      "movedTo": "leyyo.webhook.signature.WebhookSignatureInvalidError",
+      "last": {
+        "fqn": "leyyo.webhook.WebhookSignatureInvalidError",
+        "kind": "error",
+        "name": "WebhookSignatureInvalidError",
+        "package": "@leyyo/webhook-signature",
+        "repo": "webhook-mono",
+        "source": "workspaces/signature/src/errors/webhook-signature-invalid.error.ts",
+        "line": 9,
+        "status": 401,
+        "isInherited": true,
+        "parent": "UnauthorizedError",
+        "message": "Webhook signature does not match",
+        "params": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.WebhookTimestampStaleError",
+      "package": "@leyyo/webhook-signature",
+      "removedIn": "0.1.1",
+      "movedTo": "leyyo.webhook.signature.WebhookTimestampStaleError",
+      "last": {
+        "fqn": "leyyo.webhook.WebhookTimestampStaleError",
+        "kind": "error",
+        "name": "WebhookTimestampStaleError",
+        "package": "@leyyo/webhook-signature",
+        "repo": "webhook-mono",
+        "source": "workspaces/signature/src/errors/webhook-timestamp-stale.error.ts",
+        "line": 9,
+        "status": 401,
+        "isInherited": true,
+        "parent": "UnauthorizedError",
+        "message": "Webhook timestamp {{timestamp}} is outside the tolerance of {{toleranceMs}} ms",
+        "params": [
+          "timestamp",
+          "toleranceMs"
+        ]
+      }
     }
   ],
   "envKeys": [],

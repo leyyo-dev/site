@@ -3965,6 +3965,37 @@
       "description": "Webhooks of the Leyyo platform: sending events to URLs that users register, and checking the signatures of received ones",
       "packages": [
         {
+          "name": "@leyyo/webhook",
+          "description": "Webhooks of the Leyyo platform: endpoints that users register, signed deliveries with retries, pauses and replays, in a store the application attaches",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "delivery",
+            "retry",
+            "standard-webhooks"
+          ]
+        },
+        {
+          "name": "@leyyo/webhook-document",
+          "description": "The store of @leyyo/webhook on a document store of @leyyo/document: endpoints, messages, deliveries and attempts in four collections",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "document",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/webhook-http",
+          "description": "The management routes of Leyyo webhooks as a contract of @leyyo/common-http: endpoints, their secrets, pauses and tests, messages, deliveries, attempts and replays, for the owner of the call",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "http",
+            "routes"
+          ]
+        },
+        {
           "name": "@leyyo/webhook-signature",
           "description": "Signing and verifying webhooks by the Standard Webhooks spec, and the HMAC helpers of provider schemes",
           "type": "x-be-component",
@@ -3973,6 +4004,25 @@
             "signature",
             "hmac",
             "standard-webhooks"
+          ]
+        },
+        {
+          "name": "@leyyo/webhook-sql",
+          "description": "The store of @leyyo/webhook on a SQL connection of @leyyo/sql: endpoints, messages, deliveries and attempts in four tables",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "sql",
+            "database"
+          ]
+        },
+        {
+          "name": "@leyyo/webhook-types",
+          "description": "The types and literal lists of Leyyo webhooks, shared with front ends: endpoints, messages, deliveries, attempts and the request bodies of their routes",
+          "type": "x-js-component",
+          "tags": [
+            "webhook",
+            "types"
           ]
         }
       ]
