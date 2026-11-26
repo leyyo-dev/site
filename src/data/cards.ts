@@ -1784,6 +1784,66 @@ INFRA_FORCE_EXIT_AFTER_MS=10000`,
     },
   },
   {
+    // The user, 2026-11-26: "alın size bir havuç ... değerinizi bilin, bu hiç biryerde yok".
+    // NestJS side: the ValidationPipe of the documentation validates only a class; a parameter
+    // typed with an interface has `Object` as its metatype at run time and goes through unchecked
+    // (`toValidate` of the pipes chapter). leyyo side: dtos-basics-interface on /dtos/, run with
+    // @leyyo/core 2.0.105 and leyyo gen of @leyyo/cli-manifest 2.0.46.
+    id: 'interface-dtos',
+    title: 'A DTO that is only an interface',
+    situation:
+      'A booking with a bike and 1 to 72 hours, written as a TypeScript interface, no class and no decorator.',
+    tags: ['short-code', 'modernity'],
+    isOnLanding: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + class-validator',
+      files: [
+        {
+          file: 'booking.ts',
+          lang: 'ts',
+          code: `export interface Booking {
+  bikeId: string;
+  hours: number; // 1 to 72: nowhere to say it
+}
+
+@Post()
+book(@Body() booking: Booking) {} // an interface is Object at run time: the pipe checks nothing`,
+        },
+        {
+          file: 'booking.dto.ts',
+          lang: 'ts',
+          code: `export class BookingDto {
+  @IsString() @MinLength(2) bikeId: string;
+  @Type(() => Number) @IsInt() @Min(1) @Max(72) hours: number;
+}`,
+        },
+      ],
+      result: 'An interface is not checked; the rules need a class and a decorator per rule.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'booking.ts',
+          lang: 'ts',
+          code: `import type { Integer, PlainText } from '@leyyo/rule-types';
+
+export interface Booking {
+  bikeId: PlainText<{ min: 2 }>;
+  hours: Integer<{ min: 1; max: 72 }>; // the rule is the type
+}
+
+@Post()
+book(booking: Booking) {} // leyyo gen records the type: "3" arrives as 3, 73 is a 422`,
+        },
+      ],
+      result:
+        'The interface is the DTO: leyyo gen keeps its types, and every transport checks and casts it.',
+    },
+    more: { href: '/dtos/#basics', label: 'The same booking as an interface' },
+  },
+  {
     // Card 33 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Later
     // pods start paused only once a central application answers broker.paused-readers. Tag
     // `operations` decided by Claude, 2026-11-20, user may revise.
