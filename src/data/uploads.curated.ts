@@ -6,7 +6,8 @@
  * upload and large files. The examples run in memory: the images are headers built in the example,
  * the scanner is `ScannerMemory` of `@leyyo/scanner/testing`; no network, no clamd, no ffprobe.
  * `npm run examples:generate uploads` (`commands/examples.cjs`) runs them; their outputs go into
- * `uploads.generated.json`.
+ * `uploads.generated.json`. A bucket that a scanning service of a cloud watches is scanned by
+ * `scanners.scanObject`; `ScannerMemory` stands for the service there too.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -202,7 +203,7 @@ out('a tolerance without a ratio', await testTool.rejectionCodeOf(() => ImageDim
     level: 'expert',
     label: 'Media type lists and the matcher',
     summary:
-      "`@MediaTypeIn` needs at least one list that is not empty; a pattern is a media type, `type/*` or `*/*`, and anything else fails where the decorator is written (`leyyo.rule.invalid-option`). Without `allow` every type that is not banned passes: `{ ban: ['text/html', 'image/svg+xml'] }` keeps the two types that run scripts in a browser out of a bucket of attachments. Its three messages are its variants: `MediaTypeIn` (not in `allow`, the list in `{{allowed}}`), `MediaTypeIn#banned` (with the type) and `MediaTypeIn#invalid` (no media type). `mediaTypeMatcher` is the matcher the rule uses, for code that checks lists itself: `normalize` (the type without parameters, trimmed, lower case), `isMediaType`, `isPattern`, `matches(pattern, type)` and `isAllowed(type, allow, ban)`.",
+      "`@MediaTypeIn` needs at least one list that is not empty; a pattern is a media type, `type/*` or `*/*`, and anything else fails where the decorator is written (`leyyo.rule.invalid-option`). Without `allow` every type that is not banned passes: `{ ban: ['text/html', 'image/svg+xml'] }` keeps the two types that run scripts in a browser out of a bucket of attachments. An empty `allow` next to a `ban` (a list read from the config that is empty in one environment) reads the same as no `allow`, in the rule and in the matcher alike: `mediaTypeMatcher.isAllowed(type, [], ban)` passes every type that is not banned (since `@leyyo/bucket-upload` 2.0.1; before, the matcher refused every type there while the rule let them pass). Its three messages are its variants: `MediaTypeIn` (not in `allow`, the list in `{{allowed}}`), `MediaTypeIn#banned` (with the type) and `MediaTypeIn#invalid` (no media type). `mediaTypeMatcher` is the matcher the rule uses, for code that checks lists itself: `normalize` (the type without parameters, trimmed, lower case), `isMediaType`, `isPattern`, `matches(pattern, type)` and `isAllowed(type, allow, ban)`.",
     examples: [
       {
         id: 'uploads-media-types',
@@ -219,6 +220,7 @@ out('isMediaType', { 'image/png': mediaTypeMatcher.isMediaType('image/png'), 'im
 out('isPattern', { 'image/*': mediaTypeMatcher.isPattern('image/*'), '*/png': mediaTypeMatcher.isPattern('*/png') });
 out('matches image/*', ['image/webp', 'IMAGE/PNG', 'application/pdf'].map((t) => mediaTypeMatcher.matches('image/*', t)));
 out('isAllowed with a ban only', ['application/pdf', 'text/html; charset=utf-8', 'image/svg+xml'].map((t) => mediaTypeMatcher.isAllowed(t, undefined, ban)));
+out('isAllowed with an empty allow', ['application/pdf', 'text/html'].map((t) => mediaTypeMatcher.isAllowed(t, [], ban)));
 out('a pattern that is none', await testTool.rejectionCodeOf(() => MediaTypeIn({ allow: ['*/png'] })));`,
       },
     ],
@@ -230,7 +232,7 @@ out('a pattern that is none', await testTool.rejectionCodeOf(() => MediaTypeIn({
     level: 'expert',
     label: 'fileProber.check: only what the rules ask for',
     summary:
-      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` (the bytes, or a function that opens a new stream of them) goes to `options.scanner`, by default `scanners` of `@leyyo/scanner` (every attached scanner, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan without `content`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
+      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since `@leyyo/bucket-probe` 2.0.2), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan without `content`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`, and with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`: `check` scans content, it never reads the verdict of an object, so for a bucket a cloud service watches the class given to `check` leaves `@IsVirusFree` out, and the scan comes from `scanners.scanObject` (see the flow). Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
     examples: [
       {
         id: 'uploads-check',
@@ -348,9 +350,9 @@ const video = await fileProber.check<RideVideoContent>(RideVideoContent, { head,
     id: 'flow',
     principles: ['separation-of-concerns'],
     level: 'expert',
-    label: 'The flow of an upload, and large files',
+    label: 'The flow of an upload, large files and cloud scans',
     summary:
-      "The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get('main').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it).",
+      'The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload asks for its verdict, `scanners.scanObject({ bucket, key }, { waitMs: 5000 })` with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure`, after `fileProber.check` of a class without `@IsVirusFree` (`check` scans content only; with only such scanners attached a class that asks for a scan stops with `leyyo.scanner.none-for-content`). The result goes into an `@IsVirusFree` field and is checked: `pending` fails with "Is still being scanned for viruses", never passes as clean. A verdict that takes longer than a request can wait is no reason to refuse the file: the record stays pending, a job of the application asks again later, and the file is shown once its verdict is `clean`.',
     examples: [
       {
         id: 'uploads-flow',
@@ -385,6 +387,72 @@ async run(key: string): Promise<void> {
         result:
           'A wrong declaration is refused with 400 before any byte is sent; a lying upload is refused with 400 when it ends and deleted; a large file is shown once its job found it clean.',
       },
+      {
+        id: 'uploads-object-scan',
+        title: 'The end of an upload into a bucket GuardDuty watches',
+        intro:
+          'The memory scanner stands for GuardDuty (`ScannerAws` in `main.ts`); then a class that asks `check` for a scan, with only GuardDuty attached.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, Fqn, parseInput, type ValidationError } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
+import { MediaTypeIn } from '@leyyo/bucket-upload';
+import { fileProber } from '@leyyo/bucket-probe';
+import { IsVirusFree, ScannerHost, scanners, type ScanResult } from '@leyyo/scanner';
+import { ScannerAws } from '@leyyo/scanner-aws';
+import { ScannerMemory } from '@leyyo/scanner/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.riders');
+
+@Fqn(FQN)
+class LicenceContent {
+  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
+  @Field('number') sizeBytes!: number;
+}
+
+@Fqn(FQN)
+class LicenceScanned {
+  @Field('string') key!: string;
+  @Field('unknown') @IsVirusFree() scan!: ScanResult;
+}
+
+@Fqn(FQN)
+class LicenceContentScanned {
+  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
+  @Field('unknown') @IsVirusFree() scan!: ScanResult; // asks check for a scan of the content
+}
+
+let guardDuty!: ScannerMemory;
+const app = await testKit.app({
+  classes: [ScannerHost],
+  setup: () => {
+    guardDuty = ScannerMemory.create().configure({}).attach(); // main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG)
+  },
+});
+const object = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
+guardDuty.putObject(object, pdf, { isPending: true }); // the browser put it with a signed link; GuardDuty scans it
+
+const end = async (): Promise<unknown> => {
+  const content = await fileProber.check<LicenceContent>(LicenceContent, { head: pdf, sizeBytes: pdf.length });
+  const scan = await scanners.scanObject(object, { waitMs: 20, pollMs: 10 }); // seconds in a service
+  try {
+    parseInput({ key: object.key, scan }, LicenceScanned);
+    return { ...content, verdict: scan.verdict };
+  } catch (e) {
+    return (e as ValidationError).items.map((i) => String(i.params['path']) + ': ' + i.message);
+  }
+};
+out('GuardDuty still scanning', await end());
+guardDuty.finishObject(object);
+out('GuardDuty found it clean', await end());
+await app.stop();
+
+ScannerAws.create().configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach(); // attached, never opened
+out('check of a class that asks for a scan', await testTool.rejectionCodeOf(fileProber.check(LicenceContentScanned, { head: pdf, sizeBytes: pdf.length, content: pdf })));
+await testKit.reset();`,
+      },
     ],
     nest: 'Multer takes the whole file through the service, in memory or on a disk of the pod, before any check runs.',
   },
@@ -400,7 +468,7 @@ export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string
   {
     pkg: '@leyyo/bucket-upload',
     name: '@MediaTypeIn({ allow?, ban? })',
-    does: 'a media type that a `ban` pattern does not match and an `allow` pattern does (every type without `allow`); variants `#banned`, `#invalid`',
+    does: 'a media type that a `ban` pattern does not match and an `allow` pattern does (every type without `allow` or with an empty one); variants `#banned`, `#invalid`',
   },
   {
     pkg: '@leyyo/bucket-upload',
@@ -440,7 +508,7 @@ export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string
   {
     pkg: '@leyyo/bucket-probe',
     name: 'fileProber.check(Class, source, options?)',
-    does: 'reads what the rules of the class need and runs them; `ProbeSource` (`head`, `sizeBytes`, `name`, `content`, `location`), `ProbeCheckOptions` (`scanner` and those of `video`)',
+    does: 'reads what the rules of the class need and runs them; `ProbeSource` (`head`, `sizeBytes`, `name`, `content` as bytes or a function giving bytes, a promise of them or a stream, `location`), `ProbeCheckOptions` (`scanner` and those of `video`)',
   },
   {
     pkg: '@leyyo/bucket-probe',

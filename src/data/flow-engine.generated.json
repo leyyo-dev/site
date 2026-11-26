@@ -15,7 +15,7 @@
       },
       {
         "label": "what is attached",
-        "code": "[\n  \"leyyo.flow.engine.Foreach@1\",\n  \"leyyo.flow.engine.While@1\",\n  \"leyyo.flow.engine.Delay@1\",\n  \"leyyo.flow.engine.Wait@1\",\n  \"leyyo.flow.engine.If@1\",\n  \"leyyo.flow.engine.Switch@1\",\n  \"leyyo.flow.engine.Merge@1\",\n  \"velo.notify.SendEmail@1\",\n  \"velo.notify.SendEmail@2\"\n]"
+        "code": "[\n  \"leyyo.flow.engine.Foreach@1\",\n  \"leyyo.flow.engine.While@1\",\n  \"leyyo.flow.engine.Delay@1\",\n  \"leyyo.flow.engine.Wait@1\",\n  \"leyyo.flow.engine.If@1\",\n  \"leyyo.flow.engine.Switch@1\",\n  \"leyyo.flow.engine.Merge@1\",\n  \"leyyo.flow.engine.FlowCall@1\",\n  \"leyyo.flow.engine.Task@1\",\n  \"leyyo.flow.engine.Lookup@1\",\n  \"leyyo.flow.engine.DecisionTable@1\",\n  \"velo.notify.SendEmail@1\",\n  \"velo.notify.SendEmail@2\"\n]"
       },
       {
         "label": "a version nobody attached",
@@ -55,7 +55,7 @@
       },
       {
         "label": "the statuses",
-        "code": "[\n  \"running\",\n  \"waiting\",\n  \"completed\",\n  \"failed\"\n]"
+        "code": "[\n  \"running\",\n  \"waiting\",\n  \"completed\",\n  \"failed\",\n  \"cancelled\"\n]"
       },
       {
         "label": "what the services got",
@@ -103,7 +103,7 @@
       },
       {
         "label": "an output its DTO refuses",
-        "code": "{\n  \"code\": \"leyyo.flow.engine.invalid-output\",\n  \"problem\": \"velo.notify.SendEmail@3 answered an output that breaks its output DTO (1 issues)\",\n  \"issues\": [\n    {\n      \"message\": \"Expected leyyo.core.PlainText at $.messageId, got undefined\",\n      \"path\": \"$.messageId\"\n    }\n  ]\n}"
+        "code": "{\n  \"code\": \"leyyo.flow.engine.invalid-output\",\n  \"problem\": \"velo.notify.SendEmail@3 answered an output that breaks its output DTO (1 issue)\",\n  \"issues\": [\n    {\n      \"message\": \"Expected leyyo.core.PlainText at $.messageId, got undefined\",\n      \"path\": \"$.messageId\"\n    }\n  ]\n}"
       },
       {
         "label": "sent anyway",
@@ -112,6 +112,10 @@
       {
         "label": "a connector that throws",
         "code": "{\n  \"isServiceUnavailable\": true,\n  \"message\": \"The mail service is down\"\n}"
+      },
+      {
+        "label": "a JSON Schema given by hand",
+        "code": "{\n  \"status\": 422,\n  \"body\": {\n    \"name\": \"leyyo.core.ValidationError\",\n    \"message\": \"Input is not valid\",\n    \"params\": {\n      \"$status\": 422\n    },\n    \"items\": [\n      {\n        \"name\": \"leyyo.core.InvalidValueError\",\n        \"message\": \"Invalid value\",\n        \"params\": {\n          \"path\": \"$.phone\",\n          \"reason\": \"must match pattern \\\"^[+]\\\"\"\n        }\n      }\n    ],\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
       }
     ],
     "engine-invalid": [
@@ -166,12 +170,24 @@
     ],
     "engine-trigger": [
       {
-        "label": "runs started",
-        "code": "[\n  \"completed\"\n]"
+        "label": "before the ready stage",
+        "code": "{\n  \"listening\": 0\n}"
+      },
+      {
+        "label": "when the application is ready",
+        "code": "{\n  \"listening\": 1\n}"
+      },
+      {
+        "label": "activated again",
+        "code": "{\n  \"listening\": 1\n}"
       },
       {
         "label": "orders packed",
-        "code": "[\n  \"R-1042\"\n]"
+        "code": "[\n  \"R-1042\",\n  \"R-1043\"\n]"
+      },
+      {
+        "label": "after the drain",
+        "code": "{\n  \"listening\": 0\n}"
       },
       {
         "label": "its ports",
@@ -259,7 +275,7 @@
       },
       {
         "label": "the logic nodes",
-        "code": "[\n  {\n    \"connector\": \"leyyo.flow.engine.Foreach@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"each\",\n      \"done\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"items\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.While@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"loop\",\n      \"done\",\n      \"limit\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"all\",\n        \"maxIterations\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Delay@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"delayMs\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Wait@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"timeout\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"signal\",\n        \"key\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.If@1\",\n    \"dynamicPorts\": true,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"branches\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Switch@1\",\n    \"dynamicPorts\": true,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"value\",\n        \"cases\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Merge@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"mode\": {\n          \"enum\": [\n            \"all\",\n            \"any\"\n          ]\n        }\n      }\n    }\n  }\n]"
+        "code": "[\n  {\n    \"connector\": \"leyyo.flow.engine.Foreach@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"each\",\n      \"done\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"items\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.While@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"loop\",\n      \"done\",\n      \"limit\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"maxIterations\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Delay@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"delayMs\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Wait@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"timeout\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"signal\",\n        \"key\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.If@1\",\n    \"dynamicPorts\": true,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"branches\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Switch@1\",\n    \"dynamicPorts\": true,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"value\",\n        \"cases\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Merge@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"mode\": {\n          \"enum\": [\n            \"all\",\n            \"any\"\n          ]\n        }\n      }\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.FlowCall@1\",\n    \"dynamicPorts\": false,\n    \"ports\": [\n      \"default\",\n      \"error\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"flow\"\n      ]\n    }\n  },\n  {\n    \"connector\": \"leyyo.flow.engine.Task@1\",\n    \"dynamicPorts\": true,\n    \"ports\": [\n      \"default\",\n      \"error\",\n      \"timeout\",\n      \"cancelled\"\n    ],\n    \"input\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"assignees\"\n      ]\n    }\n  }\n]"
       }
     ],
     "engine-loops": [
@@ -276,7 +292,15 @@
         "code": "{\n  \"visited\": [\n    \"start\",\n    \"ask supplier 1\",\n    \"ask supplier 2\",\n    \"give-up\"\n  ],\n  \"loop\": {\n    \"iterations\": 2\n  }\n}"
       },
       {
+        "label": "While without conditions",
+        "code": "{\n  \"status\": \"completed\",\n  \"visited\": [\n    \"start\",\n    \"tick\",\n    \"tick\",\n    \"tick\",\n    \"stop\"\n  ],\n  \"loop\": {\n    \"iterations\": 3\n  }\n}"
+      },
+      {
         "label": "Foreach without a list",
+        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.ValidationError\",\n    \"message\": \"Input is not valid\",\n    \"node\": \"parts\"\n  }\n}"
+      },
+      {
+        "label": "Foreach with a text instead of a list",
         "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"The node parts has no list in items\",\n    \"node\": \"parts\"\n  }\n}"
       }
     ],
@@ -408,6 +432,334 @@
       {
         "label": "a round of the recovery after the lease",
         "code": "{\n  \"taken\": 1,\n  \"pushedAgain\": true\n}"
+      }
+    ],
+    "engine-blueprint-life": [
+      {
+        "label": "a draft",
+        "code": "{\n  \"status\": \"draft\",\n  \"listening\": 0\n}"
+      },
+      {
+        "label": "published",
+        "code": "{\n  \"status\": \"published\",\n  \"listening\": 1,\n  \"noted\": [\n    \"confirm R-1042\"\n  ]\n}"
+      },
+      {
+        "label": "a change of the published version",
+        "code": "{\n  \"status\": 409,\n  \"name\": \"leyyo.flow.entity.BlueprintPublishedError\",\n  \"message\": \"The flow velo.shop.OnOrder@1 is published; save a new version instead\"\n}"
+      },
+      {
+        "label": "version 2 live, version 1 archived",
+        "code": "{\n  \"listening\": 1,\n  \"noted\": [\n    \"confirm R-1042\",\n    \"confirm and thank R-1043\"\n  ]\n}"
+      },
+      {
+        "label": "archiving a draft",
+        "code": "{\n  \"status\": 409,\n  \"name\": \"leyyo.flow.fsm.TransitionNotAllowedError\",\n  \"message\": \"The machine leyyo.flow.entity.BlueprintLife cannot go from draft to archived\"\n}"
+      },
+      {
+        "label": "publishing twice",
+        "code": "{\n  \"status\": 409,\n  \"name\": \"leyyo.flow.fsm.TransitionNotAllowedError\",\n  \"message\": \"The machine leyyo.flow.entity.BlueprintLife cannot go from published to published\"\n}"
+      },
+      {
+        "label": "a version nobody saved",
+        "code": "{\n  \"status\": 404,\n  \"name\": \"leyyo.entity.RecordNotFoundError\",\n  \"message\": \"leyyo.flow.entity.FlowBlueprintRecord velo.shop.OnOrder@9 was not found\"\n}"
+      },
+      {
+        "label": "the records",
+        "code": "[\n  \"velo.shop.OnOrder@1: archived\",\n  \"velo.shop.OnOrder@2: published\",\n  \"velo.shop.OnOrder@3: draft\"\n]"
+      },
+      {
+        "label": "the statuses",
+        "code": "[\n  \"draft\",\n  \"published\",\n  \"archived\"\n]"
+      },
+      {
+        "label": "after the drain",
+        "code": "{\n  \"listening\": 0\n}"
+      }
+    ],
+    "engine-flow-calls": [
+      {
+        "label": "paid",
+        "code": "{\n  \"status\": \"completed\",\n  \"pay\": {\n    \"charge\": {\n      \"paymentId\": \"pay-120\"\n    }\n  },\n  \"callee\": {\n    \"flow\": \"velo.shop.Payment@1\",\n    \"status\": \"completed\",\n    \"caller\": {\n      \"run\": \"{order run}\",\n      \"node\": \"pay\",\n      \"depth\": 1,\n      \"isWaiting\": true\n    }\n  }\n}"
+      },
+      {
+        "label": "declined",
+        "code": "{\n  \"status\": \"completed\",\n  \"pay\": {\n    \"error\": {\n      \"name\": \"leyyo.core.ConflictError\",\n      \"message\": \"The card limit is lower than the amount\",\n      \"node\": \"pay\"\n    }\n  },\n  \"callee\": {\n    \"flow\": \"velo.shop.Payment@1\",\n    \"status\": \"failed\",\n    \"caller\": {\n      \"run\": \"{order run}\",\n      \"node\": \"pay\",\n      \"depth\": 1,\n      \"isWaiting\": true\n    }\n  }\n}"
+      },
+      {
+        "label": "what was sent",
+        "code": "[\n  \"{\\\"ship\\\":\\\"R-1042\\\",\\\"payment\\\":\\\"pay-120\\\"}\",\n  \"{\\\"tell\\\":\\\"R-1043\\\",\\\"problem\\\":\\\"The card limit is lower than the amount\\\"}\"\n]"
+      },
+      {
+        "label": "start mode",
+        "code": "{\n  \"status\": \"completed\",\n  \"pay\": [\n    \"runId\"\n  ],\n  \"callee\": \"completed\"\n}"
+      },
+      {
+        "label": "a callee without its version",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.invalid-blueprint\",\n  \"problem\": \"The flow velo.shop.Order@3 is not valid: the node pay names the flow velo.shop.Payment without its version (fqn@version)\"\n}"
+      },
+      {
+        "label": "a callee not kept",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-flow\",\n  \"problem\": \"The flow velo.shop.Refund@1, which velo.shop.Order@4 calls, is not kept\"\n}"
+      },
+      {
+        "label": "flows that call each other",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.call-cycle\",\n  \"problem\": \"The flows call each other: velo.shop.Order@5 -> velo.shop.Audit@1 -> velo.shop.Order@5\"\n}"
+      },
+      {
+        "label": "the order flow",
+        "code": "\"valid\""
+      },
+      {
+        "label": "both wait",
+        "code": "{\n  \"caller\": \"waiting\",\n  \"callee\": \"waiting\"\n}"
+      },
+      {
+        "label": "the caller cancelled",
+        "code": "{\n  \"caller\": \"cancelled\",\n  \"callee\": \"cancelled\"\n}"
+      },
+      {
+        "label": "the callee cancelled",
+        "code": "{\n  \"caller\": \"completed\",\n  \"error\": \"leyyo.flow.engine.RunCancelledError\"\n}"
+      },
+      {
+        "label": "a reference the check cannot see",
+        "code": "\"valid\""
+      },
+      {
+        "label": "a flow that calls itself by a reference",
+        "code": "{\n  \"status\": \"failed\",\n  \"error\": \"leyyo.flow.engine.FlowCallDepthError\"\n}"
+      }
+    ],
+    "engine-tasks": [
+      {
+        "label": "the run waits",
+        "code": "{\n  \"status\": \"waiting\",\n  \"waits\": [\n    {\n      \"node\": \"approve\",\n      \"signal\": \"leyyo.flow.task\",\n      \"onTime\": \"timeout\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "the task",
+        "code": "{\n  \"status\": \"open\",\n  \"title\": {\n    \"en\": \"Expense of aiko\"\n  },\n  \"buttons\": [\n    {\n      \"name\": \"approve\",\n      \"kind\": \"positive\",\n      \"label\": {\n        \"en\": \"Approve\"\n      }\n    },\n    {\n      \"name\": \"reject\",\n      \"kind\": \"negative\",\n      \"label\": {\n        \"en\": \"Reject\"\n      },\n      \"required\": [\n        \"reason\"\n      ],\n      \"isConfirmed\": true\n    }\n  ],\n  \"assignees\": {\n    \"users\": [\n      \"deniz\"\n    ],\n    \"roles\": [\n      \"finance\"\n    ]\n  },\n  \"requester\": \"aiko\",\n  \"quorum\": 1,\n  \"result\": null,\n  \"answers\": []\n}"
+      },
+      {
+        "label": "mert's inbox",
+        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 1\n}"
+      },
+      {
+        "label": "aiko answers her own claim",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskRequesterError\",\n  \"message\": \"aiko asked for the task {task} and may not answer it\"\n}"
+      },
+      {
+        "label": "someone in sales",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\",\n  \"message\": \"The task {task} is not assigned to ola\"\n}"
+      },
+      {
+        "label": "selin while mert holds it",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\",\n  \"message\": \"The task {task} is not assigned to selin\"\n}"
+      },
+      {
+        "label": "a rejection without a reason",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"items\": [\n    {\n      \"path\": \"$.reason\",\n      \"reason\": \"required by the button reject\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "a button it lacks",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"items\": [\n    {\n      \"path\": \"$.button\",\n      \"reason\": \"the task has no button maybe\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "a comment too long for the form",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"items\": [\n    {\n      \"path\": \"$.comment\",\n      \"reason\": \"must NOT have more than 200 characters\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "selin rejects",
+        "code": "{\n  \"status\": \"done\",\n  \"title\": {\n    \"en\": \"Expense of aiko\"\n  },\n  \"buttons\": [\n    {\n      \"name\": \"approve\",\n      \"kind\": \"positive\",\n      \"label\": {\n        \"en\": \"Approve\"\n      }\n    },\n    {\n      \"name\": \"reject\",\n      \"kind\": \"negative\",\n      \"label\": {\n        \"en\": \"Reject\"\n      },\n      \"required\": [\n        \"reason\"\n      ],\n      \"isConfirmed\": true\n    }\n  ],\n  \"assignees\": {\n    \"users\": [\n      \"deniz\",\n      \"selin\"\n    ],\n    \"roles\": [\n      \"finance\"\n    ]\n  },\n  \"requester\": \"aiko\",\n  \"quorum\": 1,\n  \"result\": \"reject\",\n  \"answers\": [\n    {\n      \"user\": \"selin\",\n      \"button\": \"reject\",\n      \"data\": {\n        \"reason\": \"no receipt\"\n      }\n    }\n  ]\n}"
+      },
+      {
+        "label": "the run went on by reject",
+        "code": "{\n  \"status\": \"completed\",\n  \"visited\": [\n    \"tell\"\n  ],\n  \"approve\": {\n    \"user\": \"selin\",\n    \"button\": \"reject\",\n    \"data\": {\n      \"reason\": \"no receipt\"\n    }\n  }\n}"
+      },
+      {
+        "label": "answered again",
+        "code": "{\n  \"status\": 409,\n  \"name\": \"leyyo.flow.engine.TaskClosedError\",\n  \"message\": \"The task {task} is done\"\n}"
+      },
+      {
+        "label": "one approval of two",
+        "code": "\"open\""
+      },
+      {
+        "label": "the second approval",
+        "code": "\"approve\""
+      },
+      {
+        "label": "one veto",
+        "code": "\"reject\""
+      },
+      {
+        "label": "visited",
+        "code": "[\n  \"pay\",\n  \"tell\"\n]"
+      },
+      {
+        "label": "nobody answered in three days",
+        "code": "{\n  \"task\": \"expired\",\n  \"run\": \"completed\",\n  \"visited\": [\n    \"escalate\"\n  ]\n}"
+      },
+      {
+        "label": "a task cancelled",
+        "code": "\"cancelled\""
+      },
+      {
+        "label": "its run cancelled",
+        "code": "\"cancelled\""
+      },
+      {
+        "label": "the statuses",
+        "code": "[\n  \"open\",\n  \"done\",\n  \"expired\",\n  \"cancelled\"\n]"
+      }
+    ],
+    "engine-tables": [
+      {
+        "label": "a VIP in Türkiye",
+        "code": "{\n  \"tax\": {\n    \"value\": 0.2\n  },\n  \"discount\": {\n    \"percent\": 15\n  },\n  \"visited\": []\n}"
+      },
+      {
+        "label": "a large order in Germany",
+        "code": "{\n  \"tax\": {\n    \"value\": 0.19\n  },\n  \"discount\": {\n    \"percent\": 10\n  },\n  \"visited\": []\n}"
+      },
+      {
+        "label": "a small order",
+        "code": "{\n  \"tax\": {\n    \"value\": 0.21\n  },\n  \"discount\": {},\n  \"visited\": [\n    \"full-price\"\n  ]\n}"
+      },
+      {
+        "label": "a country the table lacks",
+        "code": "{\n  \"tax\": {\n    \"key\": \"JP\"\n  },\n  \"discount\": null,\n  \"visited\": [\n    \"ask-finance\"\n  ]\n}"
+      },
+      {
+        "label": "hit policy all",
+        "code": "{\n  \"results\": [\n    {\n      \"percent\": 15\n    },\n    {\n      \"percent\": 10\n    }\n  ]\n}"
+      },
+      {
+        "label": "hit policy unique, two rows hold",
+        "code": "{\n  \"status\": \"failed\",\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"A unique decision table matched the rows 0, 1\",\n    \"node\": \"rule\"\n  }\n}"
+      },
+      {
+        "label": "a default in the node",
+        "code": "{\n  \"value\": 0.18\n}"
+      },
+      {
+        "label": "a name the store lacks",
+        "code": "{\n  \"name\": \"leyyo.core.DeveloperError\",\n  \"message\": \"No table is kept as velo.tax.Rates@9\",\n  \"node\": \"rule\"\n}"
+      },
+      {
+        "label": "an unknown hit policy",
+        "code": "\"The flow velo.shop.Rules@5 is not valid: the node rule has the hit policy any; first, unique or all\""
+      },
+      {
+        "label": "a row on a column it lacks",
+        "code": "\"The flow velo.shop.Rules@6 is not valid: the node rule has a row on the column country, which it does not have\""
+      }
+    ],
+    "engine-expressions": [
+      {
+        "label": "the nodes",
+        "code": "{\n  \"total\": {\n    \"value\": 54\n  },\n  \"line\": {\n    \"value\": \"Order R-1042: 54 EUR\"\n  }\n}"
+      },
+      {
+        "label": "in code",
+        "code": "54"
+      },
+      {
+        "label": "a missing path",
+        "code": "null"
+      },
+      {
+        "label": "the check of a broken one",
+        "code": "\"does not compile at 20: Expected \\\")\\\" before end of expression\""
+      },
+      {
+        "label": "the flow check",
+        "code": "\"The flow velo.shop.Invoice@2 is not valid: the node total has an expression that does not compile at 20: Expected \\\")\\\" before end of expression\""
+      },
+      {
+        "label": "failing on its values",
+        "code": "{\n  \"message\": \"The expression failed at 7: The left side of the \\\"+\\\" operator must evaluate to a number\",\n  \"jsonata\": \"T2001\"\n}"
+      }
+    ],
+    "engine-code": [
+      {
+        "label": "before enable",
+        "code": "{\n  \"isEnabled\": false,\n  \"check\": \"The flow velo.shop.MapPartnerOrder@1 is not valid: the node map names leyyo.flow.code.Code@1, which is not attached\",\n  \"run\": {\n    \"code\": \"leyyo.flow.code.disabled\"\n  }\n}"
+      },
+      {
+        "label": "switched on",
+        "code": "{\n  \"isEnabled\": true,\n  \"permission\": \"leyyo.flow.code.write\"\n}"
+      },
+      {
+        "label": "the node",
+        "code": "{\n  \"status\": \"completed\",\n  \"map\": {\n    \"value\": {\n      \"ref\": \"P-7\",\n      \"lines\": 2\n    }\n  }\n}"
+      },
+      {
+        "label": "nothing of the host",
+        "code": "[\n  \"undefined\",\n  \"undefined\",\n  \"undefined\",\n  \"undefined\",\n  \"undefined\"\n]"
+      },
+      {
+        "label": "a loop that never ends",
+        "code": "{\n  \"error\": \"CodeLimitError\",\n  \"message\": \"The code was stopped at its time limit\"\n}"
+      },
+      {
+        "label": "a memory hog",
+        "code": "{\n  \"error\": \"CodeLimitError\",\n  \"message\": \"The code was stopped at its memory limit\"\n}"
+      },
+      {
+        "label": "a throw",
+        "code": "{\n  \"error\": \"CodeFailedError\",\n  \"message\": \"The code failed with TypeError: no id in {\\\"order\\\":7}\"\n}"
+      },
+      {
+        "label": "empty code",
+        "code": "\"The flow velo.shop.MapPartnerOrder@2 is not valid: the node map has no code\""
+      }
+    ],
+    "engine-simulate": [
+      {
+        "label": "delivered",
+        "code": "{\n  \"status\": \"waiting\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled default\",\n    \"paid ran default\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\"\n  ],\n  \"problems\": [\n    \"the node paid waits for a signal that no sample answers\"\n  ]\n}"
+      },
+      {
+        "label": "bounced",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled bounced\",\n    \"later ran default\",\n    \"sms ran default\"\n  ],\n  \"unreached\": [\n    \"paid\"\n  ],\n  \"problems\": []\n}"
+      },
+      {
+        "label": "the step of the text",
+        "code": "{\n  \"node\": \"text\",\n  \"visit\": 1,\n  \"isSampled\": false,\n  \"input\": {\n    \"text\": \"Your order R-1042\"\n  },\n  \"port\": \"default\",\n  \"output\": {\n    \"text\": \"Your order R-1042\",\n    \"signedWith\": \"<secret:SIGNING_KEY>\"\n  }\n}"
+      },
+      {
+        "label": "the mail service down",
+        "code": "{\n  \"status\": \"failed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled leyyo.core.ServiceUnavailableError\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\",\n    \"paid\"\n  ],\n  \"problems\": []\n}"
+      },
+      {
+        "label": "a sample that does not fit",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled opened\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\",\n    \"paid\"\n  ],\n  \"problems\": [\n    \"the sample of mail leaves by opened, which the node does not have\",\n    \"the sample of mail does not fit its output schema\"\n  ]\n}"
+      },
+      {
+        "label": "no sample for the mail",
+        "code": "{\n  \"status\": \"failed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail ran leyyo.flow.engine.no-sample\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\",\n    \"paid\"\n  ],\n  \"problems\": [\n    \"the node mail has side effects and no sample\"\n  ]\n}"
+      },
+      {
+        "label": "the payment answered too",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled default\",\n    \"paid sampled default\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\"\n  ],\n  \"problems\": []\n}"
+      },
+      {
+        "label": "a scenario naming a sample nobody gave",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-sample\",\n  \"message\": \"The node mail has no sample opened\"\n}"
+      },
+      {
+        "label": "what really went out",
+        "code": "[]"
+      }
+    ],
+    "engine-ids-metrics": [
+      {
+        "label": "the ids",
+        "code": "{\n  \"nodes\": [\n    \"node-1\",\n    \"node-2\",\n    \"node-4\"\n  ],\n  \"edges\": [\n    \"edge-1\",\n    \"edge-2\"\n  ],\n  \"counters\": {\n    \"node\": 4,\n    \"edge\": 2\n  },\n  \"next\": \"node-5\"\n}"
+      },
+      {
+        "label": "the metrics",
+        "code": "[\n  \"flow_steps_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"connector\\\":\\\"velo.shop.SendEmail@1\\\",\\\"port\\\":\\\"default\\\",\\\"port_kind\\\":\\\"neutral\\\"} 1\",\n  \"flow_runs_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"status\\\":\\\"completed\\\"} 3\",\n  \"flow_steps_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"connector\\\":\\\"velo.shop.SendEmail@1\\\",\\\"port\\\":\\\"bounced\\\",\\\"port_kind\\\":\\\"negative\\\"} 1\",\n  \"flow_steps_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"connector\\\":\\\"velo.shop.SendSms@1\\\",\\\"port\\\":\\\"default\\\",\\\"port_kind\\\":\\\"neutral\\\"} 1\",\n  \"flow_steps_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"connector\\\":\\\"velo.shop.SendEmail@1\\\",\\\"port\\\":\\\"error\\\",\\\"port_kind\\\":\\\"error\\\"} 1\",\n  \"flow_steps_total {\\\"flow\\\":\\\"velo.shop.Confirm@1\\\",\\\"connector\\\":\\\"velo.shop.OpenIncident@1\\\",\\\"port\\\":\\\"default\\\",\\\"port_kind\\\":\\\"neutral\\\"} 1\"\n]"
       }
     ],
     "engine-retries": [

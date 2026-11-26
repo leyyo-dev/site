@@ -6,8 +6,12 @@
  * edge), references, one step run by `execute` with its checks, ports and node ports, triggers,
  * blueprints and their check (with the connectors' own `check`), the logic nodes, loops (Foreach,
  * While), waits and signals, the delayer (`timerDelayer`, `delayedDelayer`), leases and recovery,
- * the engine in an application (`FlowHost`, `flowRecoveries`, the stores on entities), retries,
- * step timeouts and the step limit, testing, and what the engine does not do yet. The examples run
+ * the engine in an application (`FlowHost`, `flowRecoveries`, the stores on entities), the life of
+ * a blueprint (`flowBlueprints`), flows that call flows (`FlowCall`, `checkCalls`, `cancel`), human
+ * tasks (`Task`, `flowTasks`), tables (`Lookup`, `DecisionTable`), expressions
+ * (`@leyyo/flow-expression`), code in a sandbox (`@leyyo/flow-code`), simulation, made ids and
+ * metrics, retries, step timeouts and the step limit, testing, and what the engine does not do yet.
+ * The examples run
  * in memory (the memory run and blueprint stores, the memory entity store, a delayer that records
  * what it is asked, the memory store of delayed jobs), each in a process of its own (`node
  * commands/examples.cjs flow-engine`, `isolate`), since the pool and the engine are one per
@@ -109,7 +113,7 @@ export const FLOW_ENGINE_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-o', 'inversion-of-control'],
     label: 'A connector the application attaches',
     summary:
-      "The engine knows no channel: an email, an SMS, a call to another service are connectors, and the application attaches each one at start-up with `flowConnectors.attach(spec)` (`ConnectorSpec`), so a new channel never changes the engine. A connector says what it is: its `fqn` from the application’s namespace (`FQN.of('SendEmail')` gives `velo.notify.SendEmail`), a `version` (a whole number from 1), its `kind` (`trigger`, `action`, `transform` or `logic`), its `input` and `output` (a DTO class or a JSON Schema), its own `ports`, whether its nodes may give ports of their own (`dynamicPorts`), the `secrets` it needs, whether it has `sideEffects`, its `defaults` (a timeout and a retry policy) and its `look` (hints for an editor). Its work is `execute(ctx)` for every kind but a trigger, which has `listen(ctx)` instead. A blueprint names a connector by `fqn@version` (`velo.notify.SendEmail@1`), so that pair is attached once: a second `attach` of it is the developer error `leyyo.flow.engine.duplicate-connector` (with the `connector`, the `problem`, a `hint` and a `fix` in its params), and a changed connector is attached as a new version beside the old one, so the flows built on version 1 keep running on it. `flowConnectors.find(ref)` gives the spec of a reference (frozen, as it was attached), or `undefined`. The pool is not empty when the application starts: the logic nodes of the engine (`leyyo.flow.engine.Foreach@1`, `While@1`, `Delay@1`, `Wait@1`, `If@1`, `Switch@1`, `Merge@1`) are attached when the package loads, like any connector. A connector may also give `check(inputs)`, which `flowEngine.check` asks about the inputs of each of its nodes (see blueprints).",
+      "The engine knows no channel: an email, an SMS, a call to another service are connectors, and the application attaches each one at start-up with `flowConnectors.attach(spec)` (`ConnectorSpec`), so a new channel never changes the engine. A connector says what it is: its `fqn` from the application’s namespace (`FQN.of('SendEmail')` gives `velo.notify.SendEmail`), a `version` (a whole number from 1), its `kind` (`trigger`, `action`, `transform` or `logic`), its `input` and `output` (a DTO class or a JSON Schema), its own `ports`, whether its nodes may give ports of their own (`dynamicPorts`), the `secrets` it needs, whether it has `sideEffects`, its `defaults` (a timeout and a retry policy) and its `look` (hints for an editor). Its work is `execute(ctx)` for every kind but a trigger, which has `listen(ctx)` instead. A blueprint names a connector by `fqn@version` (`velo.notify.SendEmail@1`), so that pair is attached once: a second `attach` of it is the developer error `leyyo.flow.engine.duplicate-connector` (with the `connector`, the `problem`, a `hint` and a `fix` in its params), and a changed connector is attached as a new version beside the old one, so the flows built on version 1 keep running on it. `flowConnectors.find(ref)` gives the spec of a reference (frozen, as it was attached), or `undefined`. The pool is not empty when the application starts: the built-in nodes of the engine are attached when the package loads, like any connector: the logic nodes `leyyo.flow.engine.Foreach@1`, `While@1`, `Delay@1`, `Wait@1`, `If@1`, `Switch@1`, `Merge@1`, `FlowCall@1` (flows that call flows) and `Task@1` (human tasks), and the transforms `Lookup@1` and `DecisionTable@1`; importing `@leyyo/flow-expression` adds `leyyo.flow.expression.Expression@1`, and `flowCode.enable()` of `@leyyo/flow-code` adds `leyyo.flow.code.Code@1`. A connector may also give `check(inputs, node)`, which `flowEngine.check` asks about the inputs of each of its nodes (see blueprints).",
     examples: [
       {
         id: 'engine-attach',
@@ -142,7 +146,7 @@ out('a version nobody attached', flowConnectors.find('velo.notify.SendEmail@3'))
     principles: ['single-source'],
     label: 'What an editor sees: describe()',
     summary:
-      '`flowConnectors.describe()` gives every attached connector as an editor’s palette shows it, a `ConnectorDescriptorJson` of `@leyyo/flow-types`, in the order they were attached (the logic nodes first): `fqn`, `version`, `kind`, `ports`, `dynamicPorts`, the JSON Schemas of `input` and `output` (left out when the connector has none), the names of its `secrets` (never values), `sideEffects`, `defaults` and `look`. The ports come first as every node has them: `default` (`neutral`) and `error` (`error`), then the connector’s own with their kind (`neutral` when it gave none); a trigger has no `error` port, since nothing runs before it. `dynamicPorts: true` tells the editor that each node of the connector names further ports of its own (the branches of an `If`). A DTO class gives its schema through `schemaOf` of `@leyyo/doc`: a JSON Schema 2020-12 document whose `$ref` points into its own `$defs`, with every rule of its fields (a `leyyo.core.Email` field is `format: email` with its pipe), so the form of a node and the check of its value come from one definition and never drift apart. A JSON Schema written by hand is given as it is. The look holds hints only, all optional: an icon name of the editor’s icon set, a colour (the kind decides by default), a label and a description in several languages (`LocalText`, `{ en, tr }`); leyyo draws nothing.',
+      '`flowConnectors.describe()` gives every attached connector as an editor’s palette shows it, a `ConnectorDescriptorJson` of `@leyyo/flow-types`, in the order they were attached (the built-in nodes first): `fqn`, `version`, `kind`, `ports`, `dynamicPorts`, the JSON Schemas of `input` and `output` (left out when the connector has none), the names of its `secrets` (never values), `sideEffects`, `defaults` and `look`. The ports come first as every node has them: `default` (`neutral`) and `error` (`error`), then the connector’s own with their kind (`neutral` when it gave none); a trigger has no `error` port, since nothing runs before it. `dynamicPorts: true` tells the editor that each node of the connector names further ports of its own (the branches of an `If`). A DTO class gives its schema through `schemaOf` of `@leyyo/doc`: a JSON Schema 2020-12 document whose `$ref` points into its own `$defs`, with every rule of its fields (a `leyyo.core.Email` field is `format: email` with its pipe), so the form of a node and the check of its value come from one definition and never drift apart. A JSON Schema written by hand is given as it is. The look holds hints only, all optional: an icon name of the editor’s icon set, a colour (the kind decides by default), a label and a description in several languages (`LocalText`, `{ en, tr }`); leyyo draws nothing.',
     examples: [
       {
         id: 'engine-describe',
@@ -167,7 +171,7 @@ flowConnectors.attach({
   listen: () => Promise.resolve(() => Promise.resolve()),
 });
 
-const [email, placed] = flowConnectors.describe().filter((d) => d.kind !== 'logic');
+const [email, placed] = flowConnectors.describe().filter((d) => !d.fqn.startsWith('leyyo.')); // the built-in nodes come first
 out('the email connector', email);
 out('the trigger', { kind: placed?.kind, ports: placed?.ports, dynamicPorts: placed?.dynamicPorts, output: placed?.output, secrets: placed?.secrets, defaults: placed?.defaults });`,
       },
@@ -180,7 +184,7 @@ out('the trigger', { kind: placed?.kind, ports: placed?.ports, dynamicPorts: pla
     principles: ['separation-of-concerns', 'single-source'],
     label: 'Running a flow: flowEngine.start',
     summary:
-      '`flowEngine.start(blueprint, { input, ctx, settings })` (`StartOptions`) checks the blueprint (see blueprints), keeps it in the blueprint store, and runs it in this process (with a queue attached, on the pod that takes its job; see the queue) from the nodes no edge enters until no step is left, every step left waits, or a step fails; it answers the run as it was last written, a `FlowRun`. A trigger at the start answers with the run’s `input`; every other node runs its connector with its inputs filled from the run (see references) and the step leaves by the port the connector answered, queueing the targets of every edge of that port, so two edges from one port run both, one after the other. A run is one record: `flow` (`fqn@version`, the version it started with), `status`, `input`, `ctx` and `settings`, the last output of every node by its id (`outputs`), the `queue` of nodes to run (`QueueEntry`: the node and the node it came `from`), the `waits`, what each node keeps (`states`), how often each node ran (`visits`), the number of `steps`, the `error` that ended it, its `owner` and `leaseUntil` while a process drives it, `startedAt`, `finishedAt` and its `revision`, which moves on with each write. It is written after every step, so a run that stops in the middle goes on from its last step. Its status is one of `RunStatusItems` (`RunStatus`, FQN `leyyo.flow.engine.RunStatus`): `running`, `waiting` (every step left waits), `completed`, `failed`. A step that fails at run time (the connector threw, or its input DTO refused the input) leaves by the node’s `error` edge with the output `{ error: { name, message, node } }` (`RunError`: `name` is the FQN of the error’s class); a node without an `error` edge, or a developer error (a missing secret, an unknown port, a wrong output), fails the run with that `error`, and so does a queue that names a node the blueprint does not have (a run kept for a blueprint that was changed in place), as `leyyo.core.DeveloperError`. A failed run is over: it drops its queue and its waits, so no signal and no wake brings it back. The step key is `{run}:{node}:{visit}`: the same on a repeated try, new on each visit of a loop. The parts are attached once with `flowEngine.use({ runs, blueprints, delayer, secrets })` (`FlowEngineParts`; each left out keeps the one it had, in memory at first; the delayer is a `FlowDelayer` of `@leyyo/flow`, see the delayer): `secrets` reads a `$config` value by key at every step, and a connector gets only the keys it names; no secret is ever written into a run. `flowEngine.find(id)` reads a run again.',
+      '`flowEngine.start(blueprint, { input, ctx, settings })` (`StartOptions`) checks the blueprint (see blueprints), keeps it in the blueprint store, and runs it in this process (with a queue attached, on the pod that takes its job; see the queue) from the nodes no edge enters until no step is left, every step left waits, or a step fails; it answers the run as it was last written, a `FlowRun`. A trigger at the start answers with the run’s `input`; every other node runs its connector with its inputs filled from the run (see references) and the step leaves by the port the connector answered, queueing the targets of every edge of that port, so two edges from one port run both, one after the other. A run is one record: `flow` (`fqn@version`, the version it started with), `status`, `input`, `ctx` and `settings`, the last output of every node by its id (`outputs`), the `queue` of nodes to run (`QueueEntry`: the node and the node it came `from`), the `waits`, what each node keeps (`states`), how often each node ran (`visits`), the number of `steps`, the `error` that ended it, its `owner` and `leaseUntil` while a process drives it, the `caller` of a run started by a `FlowCall` node (`RunCaller`: the calling `run` and `node`, the `depth` of the call, and `isWaiting`, whether the caller waits for its end; see flows that call flows), `startedAt`, `finishedAt` and its `revision`, which moves on with each write. It is written after every step, so a run that stops in the middle goes on from its last step. Its status is one of `RunStatusItems` (`RunStatus`, FQN `leyyo.flow.engine.RunStatus`): `running`, `waiting` (every step left waits), `completed`, `failed`, and `cancelled` (stopped from outside by `flowEngine.cancel`). A step that fails at run time (the connector threw, or its input DTO refused the input) leaves by the node’s `error` edge with the output `{ error: { name, message, node } }` (`RunError`: `name` is the FQN of the error’s class); a node without an `error` edge, or a developer error (a missing secret, an unknown port, a wrong output), fails the run with that `error`, and so does a queue that names a node the blueprint does not have (a run kept for a blueprint that was changed in place), as `leyyo.core.DeveloperError`. A failed run is over: it drops its queue and its waits, so no signal and no wake brings it back. The step key is `{run}:{node}:{visit}`: the same on a repeated try, new on each visit of a loop. The parts are attached once with `flowEngine.use({ runs, blueprints, delayer, queue, tables, secrets })` (`FlowEngineParts`; each left out keeps the one it had, in memory at first; the delayer is a `FlowDelayer` of `@leyyo/flow`, see the delayer; `tables` the named tables of the table nodes, see tables): `secrets` reads a `$config` value by key at every step, and a connector gets only the keys it names; no secret is ever written into a run. `flowEngine.find(id)` reads a run again.',
     examples: [
       {
         id: 'engine-run',
@@ -343,7 +347,7 @@ out('the input of node-2', Object.fromEntries(Object.entries(received).map(([key
     principles: ['fail-fast', 'least-privilege'],
     label: 'One step: execute',
     summary:
-      '`flowConnectors.execute(ref, { input, secrets, stepKey, node })` (`ConnectorCall`) runs one step of a connector, as the runner does for each node, and answers a `StepResult`: the `port`, the `output`, `isHeld` and, when the connector gave them, its `state` and `wait`. In order: an unknown reference is `leyyo.flow.engine.unknown-connector`; a connector without `execute` (a trigger) is `leyyo.flow.engine.not-executable`; every secret the connector names must be among the `secrets` of the call, else `leyyo.flow.engine.missing-secret`, and the connector gets only those it names, as values, never inside its input or a text template; the input is cast and checked with `parseInput` of `@leyyo/core` by the rules of its DTO (a missing input is `{}`), and one that breaks them is `ValidationError` (422) before anything runs; then `execute(ctx)` runs with a `ConnectorContext`: `input`, `secrets`, `stepKey` and, inside a run, its `node` (`NodeContext`: the node’s `id`, its own `ports`, the `state` it kept on earlier visits, the node it came `from` and how many edges enter it). The connector answers a `ConnectorResult`: the `port` it leaves by (`default` when it names none) and its `output`, and for a logic node a `state` to keep, `isHeld` (no edge this time), a `wait` (see waits) or `cancelUpstream`, which stops the branches still on their way to the node (a `Merge` `any`, see logic nodes). A port that is neither the connector’s nor the node’s own is `leyyo.flow.engine.unknown-port`. The output is checked by its DTO like the input, after the work, so an output that breaks its DTO is the developer error `leyyo.flow.engine.invalid-output`, its problem counting the issues and its params listing them as `issues: [{ message, path }]` (the JSON path of the field, `$.messageId`; `null` when the issue gives none): a mistake of the connector, found although the mail went out, never the caller’s `ValidationError`. A JSON Schema given by hand checks nothing yet, the value passes as it is. A step may run more than once (a retry, a run taken over), so `stepKey` is the same on every try of a step and is the idempotency key of its work: the connector passes it to the service it calls, which does the work once. An error the connector throws reaches the caller of `execute` as it is; the runner is what turns it into the node’s `error` edge.',
+      '`flowConnectors.execute(ref, { input, secrets, stepKey, node })` (`ConnectorCall`) runs one step of a connector, as the runner does for each node, and answers a `StepResult`: the `port`, the `output`, `isHeld` and, when the connector gave them, its `state` and `wait`. In order: an unknown reference is `leyyo.flow.engine.unknown-connector`; a connector without `execute` (a trigger) is `leyyo.flow.engine.not-executable`; every secret the connector names must be among the `secrets` of the call, else `leyyo.flow.engine.missing-secret`, and the connector gets only those it names, as values, never inside its input or a text template; the input is cast and checked with `parseInput` of `@leyyo/core` by the rules of its DTO (a missing input is `{}`), and one that breaks them is `ValidationError` (422) before anything runs; then `execute(ctx)` runs with a `ConnectorContext`: `input`, `secrets`, `stepKey` and, inside a run, its `node` (`NodeContext`: the node’s `id`, the names of its own `ports` and, as `ownPorts`, those ports with their kinds and labels, the `state` it kept on earlier visits, the node it came `from`, how many edges enter it, and the `run` it belongs to, `{ id, flow }`). The connector answers a `ConnectorResult`: the `port` it leaves by (`default` when it names none) and its `output`, and for a logic node a `state` to keep, `isHeld` (no edge this time), a `wait` (see waits), `cancelUpstream`, which stops the branches still on their way to the node (a `Merge` `any`, see logic nodes), or a `call` (`StepCall`: the callee `flow`, its `input`, the `mode` and the `id` of its run), which is how the built-in `FlowCall` starts another flow once its step is written. A port that is neither the connector’s nor the node’s own is `leyyo.flow.engine.unknown-port`. The output is checked by its DTO like the input, after the work, so an output that breaks its DTO is the developer error `leyyo.flow.engine.invalid-output`, its problem counting the issues (`1 issue`, `2 issues`) and its params listing them as `issues: [{ message, path }]` (the JSON path of the field, `$.messageId`; `null` when the issue gives none): a mistake of the connector, found although the mail went out, never the caller’s `ValidationError`. A JSON Schema given by hand instead of a DTO is checked with Ajv when the application installed `ajv` (an optional peer of `@leyyo/flow-engine`): a value that breaks it is the same `ValidationError` (422), one `InvalidValueError` per problem with its JSON path (`$.amount`); without `ajv` nothing is checked and a warning is logged once. The built-in nodes give their inputs as JSON Schemas too (a `While` requires only `maxIterations`). A step may run more than once (a retry, a run taken over), so `stepKey` is the same on every try of a step and is the idempotency key of its work: the connector passes it to the service it calls, which does the work once. An error the connector throws reaches the caller of `execute` as it is; the runner is what turns it into the node’s `error` edge.',
     examples: [
       {
         id: 'engine-execute',
@@ -410,7 +414,16 @@ out(
   await flowConnectors
     .execute('velo.notify.SendEmail@4', { input, secrets, stepKey: 'run-12:node-2:1' })
     .then(() => 'no error', (e: unknown) => ({ isServiceUnavailable: e instanceof ServiceUnavailableError, message: (e as Error).message })),
-);`,
+);
+flowConnectors.attach({
+  fqn: FQN.of('SendSms'),
+  version: 1,
+  kind: 'action',
+  input: { type: 'object', properties: { phone: { type: 'string', pattern: '^[+]' } }, required: ['phone'] }, // checked with ajv
+  sideEffects: true,
+  execute: () => ({}),
+});
+out('a JSON Schema given by hand', await answerOf(flowConnectors.execute('velo.notify.SendSms@1', { input: { phone: '06 1234 5678' }, stepKey: 'run-13:node-3:1' })));`,
       },
     ],
     nest: 'An n8n node reads its credentials through `this.getCredentials(name)` and its parameters unchecked; a Temporal activity gets whatever the workflow passes and is retried by Temporal, idempotency left to the activity.',
@@ -468,22 +481,27 @@ out('the spec as it is', attempt({}));`,
     principles: ['inversion-of-control'],
     label: 'Triggers: connectors that start runs',
     summary:
-      'A `trigger` starts runs instead of running in one: an order placed in the shop, a webhook, a message on a topic. It has no `execute` but `listen(ctx)` (`ListenContext`): `ctx.secrets` holds the values of the secrets it names, `ctx.emit(output)` starts a run with its output, and `listen` answers a function that stops listening, so a connection it keeps open is closed with the application. Its ports are `default` only. In a blueprint a trigger is a start node: no edge may enter it, and when the run starts there it answers with the run’s `input`, so the next nodes read the event as `{{node-1.orderId}}`. The engine keeps the trigger and describes it; it does not call `listen` yet: starting and stopping the triggers with the lifecycle of `@leyyo/core` is still to come, so today the application calls it at start and gives an `emit` that calls `flowEngine.start(blueprint, { input: output })`, as below. `execute` of a trigger is `leyyo.flow.engine.not-executable`.',
+      'A `trigger` starts runs instead of running in one: an order placed in the shop, a webhook, a message on a topic. It has no `execute` but `listen(ctx)` (`ListenContext`): `ctx.secrets` holds the values of the secrets it names (read from the attached reader), `ctx.emit(output)` starts a run with its output as the run’s `input`, and `listen` answers a function that stops listening, so a connection it keeps open is closed with the application. Its ports are `default` only. In a blueprint a trigger is a start node: no edge may enter it, and when the run starts there it answers with the run’s `input`, so the next nodes read the event as `{{node-1.orderId}}`. Nobody calls `listen` by hand: `flowEngine.activate(blueprint)` checks the blueprint, keeps it in the blueprint store and marks its triggers to listen, and `FlowTriggerHost`, which joins the lifecycle of `@leyyo/core` when the package is imported (`@OnReady`, `@OnDrain`), calls `listen` of every trigger at the start of every activated flow when the application is ready, and at the drain the stop each one answered; a flow activated after the ready stage listens at once. Activating the same `fqn@version` again replaces the old activation (its triggers stop, the new ones listen); `flowEngine.deactivate(ref)` stops the triggers of a flow (`fqn@version`) and forgets it; a stop that throws is logged as a warning, and the others still stop. Versions are activated one by one, so two versions of a flow listen side by side until the old one is deactivated; `flowBlueprints` of `@leyyo/flow-entity` does both when a version is published and archived (see the life of a blueprint). `execute` of a trigger is `leyyo.flow.engine.not-executable`.',
     examples: [
       {
         id: 'engine-trigger',
         title: 'Orders placed in the shop start runs',
         intro:
-          'The trigger listens to the shop’s own events; what it emits starts a run of the order flow.',
+          'The order flow is activated before the start; the host lets its trigger listen when the application is ready, stops it when the flow is deactivated, and drains the rest.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
-import { flowConnectors, flowEngine, type ConnectorSpec } from '@leyyo/flow-engine';
+import { flowConnectors, flowEngine, FlowTriggerHost, type ConnectorSpec } from '@leyyo/flow-engine';
 import type { BlueprintJson } from '@leyyo/flow-types';
+import { testKit } from '@leyyo/test';
 
 const ORDERS = defineNamespace('velo.orders');
 const placedHandlers = new Set<(order: { orderId: string }) => void>(); // the shop's own events
 const packed: string[] = [];
+const place = async (orderId: string) => {
+  for (const handler of placedHandlers) handler({ orderId });
+  await new Promise((resolve) => setTimeout(resolve, 10)); // emit runs without being awaited by the shop
+};
 
 const orderPlaced: ConnectorSpec<unknown, { orderId: string }> = {
   fqn: ORDERS.of('OrderPlaced'),
@@ -518,17 +536,20 @@ const packOrder: BlueprintJson = {
   edges: [{ id: 'edge-1', source: 'node-1', sourcePort: 'default', target: 'node-2' }],
 };
 
-const statuses: string[] = [];
-const stop = await flowConnectors.find('velo.orders.OrderPlaced@1')?.listen?.({
-  secrets: {},
-  emit: async (output) => void statuses.push((await flowEngine.start(packOrder, { input: output })).status),
-});
-for (const handler of placedHandlers) handler({ orderId: 'R-1042' });
-await stop?.();
-for (const handler of placedHandlers) handler({ orderId: 'R-1043' });
-await new Promise((resolve) => setTimeout(resolve, 10)); // emit runs without being awaited by the shop
-out('runs started', statuses);
+await flowEngine.activate(packOrder); // main.ts, or flowBlueprints.publish of @leyyo/flow-entity
+out('before the ready stage', { listening: placedHandlers.size });
+const app = await testKit.app({ classes: [FlowTriggerHost] });
+out('when the application is ready', { listening: placedHandlers.size });
+await place('R-1042');
+await flowEngine.activate(packOrder); // again: the old activation is replaced
+out('activated again', { listening: placedHandlers.size });
+await place('R-1043');
+await flowEngine.deactivate('velo.orders.PackPlacedOrder@1');
+await place('R-1044');
 out('orders packed', packed);
+await flowEngine.activate(packOrder);
+await app.stop();
+out('after the drain', { listening: placedHandlers.size });
 out('its ports', flowConnectors.describe().find((d) => d.kind === 'trigger')?.ports);
 out(
   'executed',
@@ -544,7 +565,7 @@ out(
     principles: ['single-source', 'separation-of-concerns', 'fail-fast'],
     label: 'Blueprints as JSON and their check: @leyyo/flow-types',
     summary:
-      'An editor in a browser draws flows and the palette of connectors, and must not load the engine or Node.js to know their shapes. `@leyyo/flow-types` holds them as types only, with no dependencies and no code that runs: `BlueprintJson` is a flow as it is kept, exported and drawn, `fqn`, `version`, an optional `label`, `nodes` and `edges`; a `NodeJson` has an `id` kept for good (`node-3`: edges, samples and runs name it), its `connector` as `fqn@version`, its `inputs` (strings may hold references), its own `ports` (for a connector with `dynamicPorts`), a `label` and a `position` that only the editor reads; an `EdgeJson` leaves a `source` node by its `sourcePort` and enters a `target`. A published version of a blueprint never changes. `ConnectorDescriptorJson` is what `describe()` gives, with `PortJson`, `ConnectorLookJson`, `ConnectorDefaultsJson`, `JsonSchemaObject` and `LocalText`. The kinds are plain strings there; their lists, `ConnectorKindItems` and `PortKindItems`, live in the engine, so the types package needs nothing at run time and the editor and the engine are checked by the compiler against the same JSON. `flowEngine.check(blueprint)` checks one against the pool, as `start` does before anything runs, and stops at the first problem with the developer error `leyyo.flow.engine.invalid-blueprint` (the `flow`, the `problem`, a `hint` and a `fix` in its params): a node id given twice, a node naming a connector that is not attached, a node whose connector’s `check` refuses its inputs, node ports on a connector without `dynamicPorts` or with a name that is not new kebab-case of a known kind, an edge leaving by a port its node does not have or entering a node that is not there, an edge entering a trigger, and no node free of entering edges, so nothing starts. `check(inputs)` of a `ConnectorSpec` gets a node’s inputs as the blueprint gives them, references not filled yet, and answers the problem as a phrase (`has no device`, which the check writes after the node: `the node node-4 has no device`) or `undefined`: it refuses what is wrong in every run (a missing list, an unknown operator) when the flow is saved, and leaves a value that only a reference gives to the run. Every logic node has one; a connector without it is checked by its input DTO when a step runs.',
+      'An editor in a browser draws flows and the palette of connectors, and must not load the engine or Node.js to know their shapes. `@leyyo/flow-types` holds them as types only, with no dependencies and no code that runs: `BlueprintJson` is a flow as it is kept, exported and drawn, `fqn`, `version`, an optional `label`, `nodes`, `edges` and the optional `counters` of its made ids (see made ids and metrics); a `NodeJson` has an `id` kept for good (`node-3`: edges, samples and runs name it), its `connector` as `fqn@version`, its `inputs` (strings may hold references), its own `ports` (for a connector with `dynamicPorts`), a `label` and a `position` that only the editor reads; an `EdgeJson` leaves a `source` node by its `sourcePort` and enters a `target`. A published version of a blueprint never changes. `ConnectorDescriptorJson` is what `describe()` gives, with `PortJson`, `ConnectorLookJson`, `ConnectorDefaultsJson`, `JsonSchemaObject` and `LocalText`. The kinds are plain strings there; their lists, `ConnectorKindItems` and `PortKindItems`, live in the engine, so the types package needs nothing at run time and the editor and the engine are checked by the compiler against the same JSON. `flowEngine.check(blueprint)` checks one against the pool, as `start` does before anything runs, and stops at the first problem with the developer error `leyyo.flow.engine.invalid-blueprint` (the `flow`, the `problem`, a `hint` and a `fix` in its params): a node id given twice, a node naming a connector that is not attached, a node whose connector’s `check` refuses its inputs, node ports on a connector without `dynamicPorts` or with a name that is not new kebab-case of a known kind, an edge leaving by a port its node does not have or entering a node that is not there, an edge entering a trigger, and no node free of entering edges, so nothing starts. `check(inputs, node)` of a `ConnectorSpec` gets a node’s inputs as the blueprint gives them, references not filled yet, and the node itself (a `Task` counts its buttons among the node’s ports), and answers the problem as a phrase (`has no device`, which the check writes after the node: `the node node-4 has no device`) or `undefined`: it refuses what is wrong in every run (a missing list, an unknown operator) when the flow is saved, and leaves a value that only a reference gives to the run. Every logic node has one; a connector without it is checked by its input DTO when a step runs.',
     examples: [
       {
         id: 'engine-blueprint',
@@ -625,7 +646,7 @@ out('a push node with a reference to it', checkOf(push({ device: '{{node-1.devic
     principles: ['single-source', 'fail-fast'],
     label: 'Logic nodes: If, Switch, Merge',
     summary:
-      "The routing of a flow is done by built-in connectors of the namespace `leyyo.flow.engine`, attached when the package loads, described and drawn like any other (`kind: 'logic'`, no side effects), and kept by a test reset. `If@1` (`dynamicPorts`) takes `branches`, each a `port` of the node with conditions in `all` (every one holds) and `any` (one holds, when given); it leaves by the port of the first branch that holds, else by `default`. A condition is `{ value, op, values }`: the value is mostly a reference (`{{$input.tier}}`), and the operators are those of the filter contract of the lists: `eq`, `gt`, `gte`, `lt`, `lte`, `between` (two values), `in`, `starts`, `ends`, `contains`, `null`, `undefined`, `true`, `false`, `empty-array`, `includes` (the array has all values), `intersects` (it has one of them), each with its `not-` form; comparisons work on two numbers or two strings; any other pair does not hold, so its `not-` form does. `Switch@1` (`dynamicPorts`) takes a `value` and `cases` (`{ port, values }`) and leaves by the first case whose values hold it (strict equality), else by `default`. `Merge@1` joins branches: `mode: 'all'` (the default) waits until every edge entering it arrived, holding the run’s way on (`isHeld`) and counting in its `state`, then goes on once with `{ arrived: [...] }`; `mode: 'any'` goes on with the first arrival (`{ from }`) and stops the branches still on their way to it: the queued and waiting nodes from which the merge can be reached and which it does not lead back to leave the run, a `Delay` or a `Wait` among them included, so a late branch runs no side effect and keeps the run from no end (a later arrival of the same round would only be held). Each logic node has a `check` (see blueprints), so a wrong input that every run would meet, an `If` without a list of branches, a branch without a port, an unknown operator in any branch, a `Switch` without a list of cases, a `Merge` mode other than `all` and `any`, a `While` without a whole `maxIterations` from 1, is refused by `flowEngine.check` and by `start` before anything runs, as `leyyo.flow.engine.invalid-blueprint`. What only a reference gives (the list of a `Foreach`, a `maxIterations` read from the run) is checked when the node runs: a wrong value there is the developer error `leyyo.flow.engine.invalid-logic` with the `node` and the `problem`, which fails the run whatever its edges. `Foreach@1` and `While@1` are loops, `Delay@1` and `Wait@1` waits: the next sections.",
+      "The routing of a flow is done by built-in connectors of the namespace `leyyo.flow.engine`, attached when the package loads, described and drawn like any other (`kind: 'logic'`, no side effects), and kept by a test reset. `If@1` (`dynamicPorts`) takes `branches`, each a `port` of the node with conditions in `all` (every one holds) and `any` (one holds, when given); it leaves by the port of the first branch that holds, else by `default`. A condition is `{ value, op, values }`: the value is mostly a reference (`{{$input.tier}}`), and the operators are those of the filter contract of the lists: `eq`, `gt`, `gte`, `lt`, `lte`, `between` (two values), `in`, `starts`, `ends`, `contains`, `null`, `undefined`, `true`, `false`, `empty-array`, `includes` (the array has all values), `intersects` (it has one of them), each with its `not-` form; comparisons work on two numbers or two strings; any other pair does not hold, so its `not-` form does. `Switch@1` (`dynamicPorts`) takes a `value` and `cases` (`{ port, values }`) and leaves by the first case whose values hold it (strict equality), else by `default`. `Merge@1` joins branches: `mode: 'all'` (the default) waits until every edge entering it arrived, holding the run’s way on (`isHeld`) and counting in its `state`, then goes on once with `{ arrived: [...] }`; `mode: 'any'` goes on with the first arrival (`{ from }`) and stops the branches still on their way to it: the queued and waiting nodes from which the merge can be reached and which it does not lead back to leave the run, a `Delay` or a `Wait` among them included, so a late branch runs no side effect and keeps the run from no end (a later arrival of the same round would only be held). Inside a loop the branches on their way to the merge can also be reached from it (the loop leads back), so there a `Merge` `any` stops none of them and only holds their late arrivals. Each logic node has a `check` (see blueprints), so a wrong input that every run would meet, an `If` without a list of branches, a branch without a port, an unknown operator in any branch, a `Switch` without a list of cases, a `Merge` mode other than `all` and `any`, a `While` without a whole `maxIterations` from 1, is refused by `flowEngine.check` and by `start` before anything runs, as `leyyo.flow.engine.invalid-blueprint`. What only a reference gives (the list of a `Foreach`, a `maxIterations` read from the run) is checked when the node runs: a wrong value there is the developer error `leyyo.flow.engine.invalid-logic` with the `node` and the `problem`, which fails the run whatever its edges; a required input that is missing altogether is refused before that by the node’s input schema, as a `ValidationError`, when `ajv` is installed (see loops). `Foreach@1` and `While@1` are loops, `Delay@1` and `Wait@1` waits: the next sections.",
     examples: [
       {
         id: 'engine-logic',
@@ -738,13 +759,13 @@ out(
     principles: ['fail-fast', 'timeouts'],
     label: 'Loops: Foreach and While',
     summary:
-      'A loop is a cycle in the blueprint: the loop node leaves by a port into its body, and the last node of the body leads back to it, so the body is plain nodes that an editor draws like any other. `Foreach@1` takes `items` (mostly a reference, `{{$input.parts}}`), reads the list when a round starts and keeps it with the next index in its `state`; it leaves by `each` with `{ item, index }` for every item, one after the other (the body reads `{{parts.item}}`), then by `done` (`positive`) with `{ count }`, and forgets the round, so a later visit starts a new one. `While@1` takes conditions in `all` and `any`, the same as a branch of an `If`, read again on every visit, so they mostly name an output of the body (`{{ask.hasPart}}`), and `maxIterations`, a whole number from 1 that is required: it leaves by `loop` with `{ iteration }` while the conditions hold, by `done` with `{ iterations }` once they do not, and by `limit` (`warning`) with `{ iterations }` when they still hold after `maxIterations` turns, so a loop that would never end takes a way the flow chose instead of running to the step limit. Every visit of a node is a step of its own with its own key (`{run}:{node}:{visit}`), so each turn of the body calls its service with a new key, and the run counts it towards `maxSteps`. The check of a blueprint refuses a `Foreach` without `items` and a `While` whose `maxIterations` is not a whole number from 1 (a reference passes, the run checks its value); at run time a `Foreach` whose `items` is not a list, or a `maxIterations` read as no whole number from 1, is `leyyo.flow.engine.invalid-logic`, which fails the run. A `While` without conditions holds every time and so ends by `limit`.',
+      'A loop is a cycle in the blueprint: the loop node leaves by a port into its body, and the last node of the body leads back to it, so the body is plain nodes that an editor draws like any other. `Foreach@1` takes `items` (mostly a reference, `{{$input.parts}}`), reads the list when a round starts and keeps it with the next index in its `state`; it leaves by `each` with `{ item, index }` for every item, one after the other (the body reads `{{parts.item}}`), then by `done` (`positive`) with `{ count }`, and forgets the round, so a later visit starts a new one. `While@1` takes conditions in `all` and `any`, the same as a branch of an `If`, read again on every visit, so they mostly name an output of the body (`{{ask.hasPart}}`), and `maxIterations`, a whole number from 1 that is required: it leaves by `loop` with `{ iteration }` while the conditions hold, by `done` with `{ iterations }` once they do not, and by `limit` (`warning`) with `{ iterations }` when they still hold after `maxIterations` turns, so a loop that would never end takes a way the flow chose instead of running to the step limit. Every visit of a node is a step of its own with its own key (`{run}:{node}:{visit}`), so each turn of the body calls its service with a new key, and the run counts it towards `maxSteps`. The check of a blueprint refuses a `Foreach` without `items` and a `While` whose `maxIterations` is not a whole number from 1 (a reference passes, the run checks its value); at run time a `Foreach` whose `items` is not a list, or a `maxIterations` read as no whole number from 1, is `leyyo.flow.engine.invalid-logic`, which fails the run. A value that is missing altogether (a reference that led nowhere) meets the node’s input schema first when `ajv` is installed: `items` and `maxIterations` are required there, so the step fails with a `ValidationError` (422), a failure at run time, which takes the node’s `error` edge when it has one and else fails the run; without `ajv` the same value is `invalid-logic`. A `While` without conditions holds every time and so ends by `limit`.',
     examples: [
       {
         id: 'engine-loops',
         title: 'The workshop checks the parts of an order and asks suppliers',
         intro:
-          'A Foreach checks each part, a While asks suppliers until one has the part, giving up after a limit; a list that is not there fails the run.',
+          'A Foreach checks each part, a While asks suppliers until one has the part, giving up after a limit; a list that is not there, or is no list, fails the run.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace } from '@leyyo/core';
@@ -809,10 +830,21 @@ visited.length = 0;
 tries = 0;
 const gaveUp = await flowEngine.start(findPart(2));
 out('While: the limit after two turns', { visited: [...visited], loop: gaveUp.outputs['until-found'] });
+visited.length = 0;
+const turns = flowOf(
+  'TurnThreeTimes',
+  [note('start'), node('turns', 'leyyo.flow.engine.While@1', { maxIterations: 3 }), note('tick'), note('stop')],
+  [edge('start', 'default', 'turns'), edge('turns', 'loop', 'tick'), edge('tick', 'default', 'turns'), edge('turns', 'limit', 'stop')],
+);
+const turned = await flowEngine.start(turns);
+out('While without conditions', { status: turned.status, visited: [...visited], loop: turned.outputs['turns'] });
 
 visited.length = 0;
 const noList = await flowEngine.start(checkParts, { input: { order: 'R-1042' } });
-out('Foreach without a list', { status: noList.status, visited: [...visited], error: noList.error });`,
+out('Foreach without a list', { status: noList.status, visited: [...visited], error: noList.error });
+visited.length = 0;
+const notAList = await flowEngine.start(checkParts, { input: { parts: 'chain' } });
+out('Foreach with a text instead of a list', { status: notAList.status, visited: [...visited], error: notAList.error });`,
       },
     ],
     nest: 'n8n runs a node once per item of its input and has a Loop Over Items node; Node-RED splits a message and joins it again; Camunda has multi-instance activities and loops on a task, with FEEL conditions.',
@@ -1014,7 +1046,7 @@ try {
     principles: ['graceful-degradation', 'inversion-of-control'],
     label: 'The engine in an application: FlowHost and the stores on entities',
     summary:
-      'A service that runs flows on several pods attaches three parts at start and lists one host. The stores on entities: `entityRunStore(storage?)` and `entityBlueprintStore(storage?)` of `@leyyo/flow-entity` keep the runs and the blueprints as records of `@leyyo/entity`, in the entity store the service has (`EntityFlowStorage`: `store`, `main` when missing; `runs`, collection `flow_runs`; `blueprints`, collection `flow_blueprints`). A run is one `FlowRunRecord`: its id, `flow`, the run as the engine writes it (`run`) and three filterable fields that its queries read, `status`, `leaseUntil` and `signals` (each wait’s signal as `[name, key]` in JSON), so `signal` finds the waiting runs (`running` or `waiting`) and the recovery the stale ones (`running`, lease ended) by a query, page by page, never by reading every run. A write goes with the record’s revision, and one of an old revision is `RunChangedError`, so two pods never both write a step. A blueprint is a `FlowBlueprintRecord` by its reference (`fqn@version`), kept as it was saved first: saving a published version again changes nothing, so a run on any pod reads the version it started with. Both records are the platform’s own (`leyyoOwned`), with no soft delete. The delayer: `delayedDelayer` (see the delayer), so a wait survives a deploy and wakes on one pod. The host: `FlowHost` of `@leyyo/flow` joins the lifecycle when the package is imported (an `@Injectable` with `@OnReady` and `@OnDrain`): from the ready stage to the drain it runs a recovery round at start and one every `FlowSettings.intervalMs` (10000; a setting, so it changes while the service runs: `{ "leyyo.flow.FlowSettings": { "intervalMs": 5000 } }`), and the drain waits for the running round. A round asks each recovery registered with `flowRecoveries` and sums what they took over; the engine registers its own, `leyyo.flow.engine` (`flowEngine.recover`), when it loads, and `@leyyo/flow-saga` registers `leyyo.flow.saga` (`sagas.recover`), so one loop and one setting take over every kind of run whose pod died. `flowRecoveries.register(name, recovery)` takes a `Recovery`, `(now) => Promise<number>`, once per name (a second is the developer error `leyyo.flow.duplicate-recovery`); `runAll(now?)` runs every one, and one that throws is logged and the others still run. Without a queue, the pod that starts, signals, wakes or recovers a run drives it; with one, any pod does (next section).',
+      'A service that runs flows on several pods attaches three parts at start and lists one host. The stores on entities: `entityRunStore(storage?)` and `entityBlueprintStore(storage?)` of `@leyyo/flow-entity` keep the runs and the blueprints as records of `@leyyo/entity`, in the entity store the service has (`EntityFlowStorage`: `store`, `main` when missing; `runs`, collection `flow_runs`; `blueprints`, collection `flow_blueprints`). A run is one `FlowRunRecord`: its id, `flow`, the run as the engine writes it (`run`) and three filterable fields that its queries read, `status`, `leaseUntil` and `signals` (each wait’s signal as `[name, key]` in JSON), so `signal` finds the waiting runs (`running` or `waiting`) and the recovery the stale ones (`running`, lease ended) by a query, page by page, never by reading every run. A write goes with the record’s revision, and one of an old revision is `RunChangedError`, so two pods never both write a step. A blueprint is a `FlowBlueprintRecord` by its reference (`fqn@version`) with a filterable `status`, kept as it was saved first: saving a version again changes nothing, so a run on any pod reads the version it started with, and two pods that save the same new version at the same moment both go on (the `UniqueConflictError` of the second insert means the first one saved it). A version the engine saves itself (`start`, `activate`) is `published`; drafts are saved by `flowBlueprints` (see the life of a blueprint). Both records are the platform’s own (`leyyoOwned`), with no soft delete. The delayer: `delayedDelayer` (see the delayer), so a wait survives a deploy and wakes on one pod. The host: `FlowHost` of `@leyyo/flow` joins the lifecycle when the package is imported (an `@Injectable` with `@OnReady` and `@OnDrain`): from the ready stage to the drain it runs a recovery round at start and one every `FlowSettings.intervalMs` (10000; a setting, so it changes while the service runs: `{ "leyyo.flow.FlowSettings": { "intervalMs": 5000 } }`), and the drain waits for the running round. A round asks each recovery registered with `flowRecoveries` and sums what they took over; the engine registers its own, `leyyo.flow.engine` (`flowEngine.recover`), when it loads, and `@leyyo/flow-saga` registers `leyyo.flow.saga` (`sagas.recover`), so one loop and one setting take over every kind of run whose pod died. `flowRecoveries.register(name, recovery)` takes a `Recovery`, `(now) => Promise<number>`, once per name (a second is the developer error `leyyo.flow.duplicate-recovery`); `runAll(now?)` runs every one, and one that throws is logged and the others still run. Without a queue, the pod that starts, signals, wakes or recovers a run drives it; with one, any pod does (next section).',
     examples: [
       {
         id: 'engine-application',
@@ -1107,7 +1139,7 @@ await app.stop();`,
     principles: ['graceful-degradation', 'inversion-of-control'],
     label: 'Runs on every pod: a queue and drive',
     summary:
-      'By default the process that starts a run drives it, and so do the one that signals it, the one the delayer wakes and the one that recovers it: a pod with many runs drives them all. `flowEngine.use({ queue })` attaches a `FlowQueue` of `@leyyo/flow`, one method, `push(target)`, which the application backs with the queue it has (`@leyyo/queue`): then `start`, `signal`, `wake` and `recover` write the run and hand its id to the queue instead of driving it, and `start` answers the run `running`, without an owner. The application’s worker calls `flowEngine.drive(runId)` on whichever pod takes the job: it reads the run, takes the lease (`owner`, `leaseUntil`) with a revision write and drives it as before, step by step. A run that is not `running` (it waits, it ended) is answered as it is, and so is a run another live process holds (another owner, a lease not over), so a job delivered twice never drives one run on two pods; the write of the lease decides when two pods try at once, and the one that lost answers the run as stored. A handed-off run gets a lease without an owner: if its job is lost, the lease ends and the recovery of `FlowHost` hands the run to the queue again. The engine knows no queue system, and a target pushed twice may run twice, so `drive` is what keeps it once. One run is driven by one pod at a time; its parallel branches run one after the other there. In tests the queue is an array and the test drives each id; `flowEngine.$testReset()` drops the queue.',
+      'By default the process that starts a run drives it, and so do the one that signals it, the one the delayer wakes and the one that recovers it: a pod with many runs drives them all. `flowEngine.use({ queue })` attaches a `FlowQueue` of `@leyyo/flow`, one method, `push(target)`, which the application backs with the queue it has (`@leyyo/queue`): then `start`, `signal`, `wake` and `recover` write the run and hand its id to the queue instead of driving it, and `start` answers the run `running`, without an owner. The application’s worker calls `flowEngine.drive(runId)` on whichever pod takes the job: it reads the run, takes the lease (`owner`, `leaseUntil`) with a revision write and drives it as before, step by step. A run that is not `running` (it waits, it ended) is answered as it is, and so is a run another live process holds (another owner, a lease not over), so a job delivered twice never drives one run on two pods; a second job of a run that this process is driving at that moment is answered as it is too (the run’s lease names this process, so only the process itself can tell), so two jobs of one run on one pod never drive it side by side; the write of the lease decides when two pods try at once, and the one that lost answers the run as stored. A handed-off run gets a lease without an owner: if its job is lost, the lease ends and the recovery of `FlowHost` hands the run to the queue again. The engine knows no queue system, and a target pushed twice may run twice, so `drive` is what keeps it once. One run is driven by one pod at a time; its parallel branches run one after the other there. In tests the queue is an array and the test drives each id; `flowEngine.$testReset()` drops the queue.',
     examples: [
       {
         id: 'engine-queue',
@@ -1172,6 +1204,688 @@ export class FlowRunWorker {
       },
     ],
     nest: 'Temporal spreads workflow tasks over its workers through its own task queues; with BullMQ a NestJS service adds a job per step and keeps the state of the process itself.',
+  },
+  {
+    id: 'blueprint-life',
+    level: 'expert',
+    principles: ['fail-fast', 'single-source'],
+    label: 'Drafts, published and archived versions: flowBlueprints',
+    summary:
+      'A clerk edits the order flow for a week before it goes live, and once live the runs started on it must never see it change. `flowBlueprints` of `@leyyo/flow-entity` keeps the versions of flows on the same records as `entityBlueprintStore` (`FlowBlueprintRecord`, collection `flow_blueprints`; `flowBlueprints.configure(storage)` takes the same `EntityFlowStorage` when the defaults do not fit), each with its `status`, one of `BlueprintStatusItems` (`BlueprintStatus`, FQN `leyyo.flow.entity.BlueprintStatus`): `draft`, `published`, `archived`. `saveDraft(blueprint)` keeps a version as a draft, and saving it again replaces it while it is a draft; once the version is published or archived it never changes, and a draft saved over it is `BlueprintPublishedError` (409, FQN `leyyo.flow.entity.BlueprintPublishedError`): a change is a new version. `publish(ref)` checks the draft as `flowEngine.check` does and the flows it calls as `flowEngine.checkCalls` does (each kept, none calling back), moves it to `published` and activates it (`flowEngine.activate`), so its triggers listen. `archive(ref)` moves a published version to `archived` and deactivates it: its triggers stop and its runs go on; `publish` of an archived version brings it back. The moves are the state machine `leyyo.flow.entity.BlueprintLife` of `@leyyo/flow-fsm` (`draft` to `published`, `published` to `archived` and back), so a move it lacks (archiving a draft, publishing twice) is its `TransitionNotAllowedError` (409), and every write goes with the record’s revision. `find(ref)` answers a `KeptBlueprint`, `{ status, blueprint }`, or `undefined`; a reference nobody saved is `RecordNotFoundError` (404) for `publish` and `archive`. The status guards the editing and the triggers, not the engine: `flowEngine.start` runs the blueprint it is given whatever its status (a draft, an archived version), and its blueprint store keeps the first save of a reference, so a published flow is started from what `find` answers, never from a copy changed under the same version.',
+    examples: [
+      {
+        id: 'engine-blueprint-life',
+        title: 'The order flow of the shop, edited, published and replaced',
+        intro:
+          'Two drafts of version 1, then it goes live and its webhook listens; version 2 replaces it, and the moves the machine lacks are refused.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, toErrorResult } from '@leyyo/core';
+import { EntityStoreHost, entityStores } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { BlueprintStatusItems, entityBlueprintStore, entityRunStore, flowBlueprints } from '@leyyo/flow-entity';
+import { flowConnectors, flowEngine, FlowTriggerHost } from '@leyyo/flow-engine';
+import type { BlueprintJson } from '@leyyo/flow-types';
+import { testKit } from '@leyyo/test';
+
+const SHOP = defineNamespace('velo.shop');
+const hooks = new Set<(order: { orderId: string }) => void>(); // the shop's webhook
+const noted: string[] = [];
+flowConnectors.attach({
+  fqn: SHOP.of('OrderHook'),
+  version: 1,
+  kind: 'trigger',
+  sideEffects: false,
+  listen: async ({ emit }) => {
+    const handler = (order: { orderId: string }) => void emit(order);
+    hooks.add(handler);
+    return async () => void hooks.delete(handler);
+  },
+});
+flowConnectors.attach({
+  fqn: SHOP.of('Note'),
+  version: 1,
+  kind: 'action',
+  sideEffects: false,
+  execute: ({ input }) => {
+    noted.push((input as { text: string }).text);
+    return {};
+  },
+});
+const onOrder = (version: number, text: string): BlueprintJson => ({
+  fqn: SHOP.of('OnOrder'),
+  version,
+  nodes: [
+    { id: 'hook', connector: 'velo.shop.OrderHook@1', inputs: {} },
+    { id: 'note', connector: 'velo.shop.Note@1', inputs: { text: text + ' {{hook.orderId}}' } },
+  ],
+  edges: [{ id: 'edge-1', source: 'hook', sourcePort: 'default', target: 'note' }],
+});
+const place = async (orderId: string) => {
+  for (const handler of hooks) handler({ orderId });
+  await new Promise((resolve) => setTimeout(resolve, 10)); // the run starts after the webhook answered
+};
+const errorOf = async (work: Promise<unknown>) => {
+  try {
+    await work;
+    return 'done';
+  } catch (e) {
+    const result = toErrorResult(e);
+    return result.ok ? result : { status: result.status, name: result.body.name, message: result.body.message };
+  }
+};
+
+const app = await testKit.app({
+  classes: [EntityStoreHost, FlowTriggerHost],
+  setup: () => {
+    MemoryEntityStore.create().attach(); // main.ts: an entity store on the service's database
+    flowEngine.use({ runs: entityRunStore(), blueprints: entityBlueprintStore() });
+  },
+});
+await flowBlueprints.saveDraft(onOrder(1, 'first try'));
+await flowBlueprints.saveDraft(onOrder(1, 'confirm'));
+out('a draft', { status: (await flowBlueprints.find('velo.shop.OnOrder@1'))?.status, listening: hooks.size });
+await flowBlueprints.publish('velo.shop.OnOrder@1');
+await place('R-1042');
+out('published', { status: (await flowBlueprints.find('velo.shop.OnOrder@1'))?.status, listening: hooks.size, noted: [...noted] });
+out('a change of the published version', await errorOf(flowBlueprints.saveDraft(onOrder(1, 'changed'))));
+
+await flowBlueprints.saveDraft(onOrder(2, 'confirm and thank'));
+await flowBlueprints.publish('velo.shop.OnOrder@2');
+await flowBlueprints.archive('velo.shop.OnOrder@1');
+await place('R-1043');
+out('version 2 live, version 1 archived', { listening: hooks.size, noted: [...noted] });
+
+await flowBlueprints.saveDraft(onOrder(3, 'not yet'));
+out('archiving a draft', await errorOf(flowBlueprints.archive('velo.shop.OnOrder@3')));
+out('publishing twice', await errorOf(flowBlueprints.publish('velo.shop.OnOrder@2')));
+out('a version nobody saved', await errorOf(flowBlueprints.publish('velo.shop.OnOrder@9')));
+const records = await entityStores.get().collection('flow_blueprints').find({ isConsistent: true });
+out('the records', records.map((r) => r.value['id'] + ': ' + String(r.value['status'])));
+out('the statuses', BlueprintStatusItems);
+await app.stop();
+out('after the drain', { listening: hooks.size });`,
+      },
+    ],
+    nest: 'n8n keeps one workflow and a switch that turns it on; Camunda deploys numbered process definitions and starts the latest unless told; neither checks the processes a version calls when it goes live.',
+  },
+  {
+    id: 'flow-calls',
+    level: 'expert',
+    principles: ['dry', 'fail-fast'],
+    label: 'Flows that call flows: FlowCall',
+    summary:
+      'The order, subscription and repair flows of the shop all charge a card the same way; the payment steps are one flow that the others call with the built-in node `leyyo.flow.engine.FlowCall@1`. Its inputs are the callee `flow` with its version (`velo.shop.Payment@1`, or a reference), the `input` of the callee (references filled from the caller), and the `mode`: `wait` (the default) or `start`. The callee is a run of its own, with its own record, which names its caller (`caller` of the `FlowRun`: run, node, depth, whether it waits) and gets the caller’s `$ctx` and `$settings`. Its run id is the step key of the call (`{run}:{node}:{visit}`), so a step tried again or a run taken over finds the run it started and never starts a second one; the caller writes its wait before the callee starts, so a callee that ends at once, or on another pod through the queue, always finds it. In `wait` mode the caller’s node waits like a `Wait`: when the callee completes, the node goes on by `default` with the callee’s outputs by node id (`{{pay.charge.paymentId}}`); when it fails or is cancelled, by `error` with `{ error }` (the callee’s error with the caller’s node, or `RunCancelledError`, 409, FQN `leyyo.flow.engine.RunCancelledError`), and without an `error` edge the caller fails. In `start` mode the node goes on at once with `{ runId }`, and the callee’s end never comes back. The callee must be kept in the blueprint store (published) before a flow calls it: one that is not is a developer error of the step, which fails the run. `flowEngine.check` refuses a `FlowCall` without a `flow`, with a flow named without its version, or with a mode other than `wait` and `start`. `flowEngine.checkCalls(blueprint)` walks the callees named as they are (a reference is skipped) and theirs, and refuses a callee that is not kept (`leyyo.flow.engine.unknown-flow`) and a chain that comes back (`leyyo.flow.engine.call-cycle`, with the `chain` in its params); `flowBlueprints.publish` runs it. What only a reference names is seen at run time: a call deeper than `maxCallDepth` (20, `flowEngine.configure({ maxCallDepth })`) fails with `FlowCallDepthError` (FQN `leyyo.flow.engine.FlowCallDepthError`, `id` and `maxCallDepth` in its params), and the failure goes back up the chain of waiting callers. `flowEngine.cancel(runId)` ends a `running` or `waiting` run as `cancelled` (no queue, no waits, its open tasks cancelled), then the runs it waits for, and tells its own caller, which goes on by `error`; a run that ended is answered as it is, and a failed run cancels the runs it waits for too.',
+    examples: [
+      {
+        id: 'engine-flow-calls',
+        title: 'One payment flow that the order flows call',
+        intro:
+          'The order waits for the payment and ships with its id, or tells the customer; a second version only starts it; the checks refuse what would never work; cancelling stops the callee too.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, defineNamespace, DeveloperError } from '@leyyo/core';
+import { flowConnectors, flowEngine, memoryBlueprintStore, type FlowRun } from '@leyyo/flow-engine';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+${buildersOf()}
+const sent: string[] = [];
+flowConnectors.attach({
+  fqn: SHOP.of('ChargeCard'),
+  version: 1,
+  kind: 'action',
+  sideEffects: true,
+  execute: ({ input }) => {
+    const { amount } = input as { amount: number };
+    if (amount > 1000) throw new ConflictError('The card limit is lower than the amount');
+    return { output: { paymentId: 'pay-' + String(amount) } };
+  },
+});
+flowConnectors.attach({
+  fqn: SHOP.of('Send'),
+  version: 1,
+  kind: 'action',
+  sideEffects: true,
+  execute: ({ input }) => {
+    sent.push(JSON.stringify(input));
+    return {};
+  },
+});
+const blueprints = memoryBlueprintStore();
+flowEngine.use({ blueprints });
+const payment: BlueprintJson = { fqn: SHOP.of('Payment'), version: 1, nodes: [node('charge', 'velo.shop.ChargeCard@1', { amount: '{{$input.amount}}' })], edges: [] };
+await blueprints.save(payment); // published: kept before a flow calls it
+
+const order: BlueprintJson = {
+  fqn: SHOP.of('Order'),
+  version: 1,
+  nodes: [
+    node('pay', 'leyyo.flow.engine.FlowCall@1', { flow: 'velo.shop.Payment@1', input: { amount: '{{$input.amount}}' } }),
+    node('ship', 'velo.shop.Send@1', { ship: '{{$input.orderId}}', payment: '{{pay.charge.paymentId}}' }),
+    node('tell', 'velo.shop.Send@1', { tell: '{{$input.orderId}}', problem: '{{pay.error.message}}' }),
+  ],
+  edges: [edge('pay', 'default', 'ship'), edge('pay', 'error', 'tell')],
+};
+const shown = async (run: FlowRun) => {
+  const callee = await flowEngine.find(run.id + ':pay:1'); // the step key of the call
+  return { status: run.status, pay: run.outputs['pay'], callee: callee && { flow: callee.flow, status: callee.status, caller: { ...callee.caller, run: '{order run}' } } };
+};
+out('paid', await shown(await flowEngine.start(order, { input: { orderId: 'R-1042', amount: 120 } })));
+out('declined', await shown(await flowEngine.start(order, { input: { orderId: 'R-1043', amount: 5000 } })));
+out('what was sent', sent);
+
+const startOnly: BlueprintJson = { ...order, version: 2, nodes: [node('pay', 'leyyo.flow.engine.FlowCall@1', { flow: 'velo.shop.Payment@1', mode: 'start', input: { amount: 30 } }), order.nodes[1]!], edges: [edge('pay', 'default', 'ship')] };
+const started = await flowEngine.start(startOnly, { input: { orderId: 'R-1044' } });
+out('start mode', { status: started.status, pay: Object.keys(started.outputs['pay'] as object), callee: (await flowEngine.find(started.id + ':pay:1'))?.status });
+
+const problemOf = async (work: () => unknown) => {
+  try {
+    await work();
+    return 'valid';
+  } catch (e) {
+    return e instanceof DeveloperError ? { code: e.code, problem: e.message } : String(e);
+  }
+};
+const calling = (version: number, flow: string): BlueprintJson => ({ ...order, version, nodes: [node('pay', 'leyyo.flow.engine.FlowCall@1', { flow })], edges: [] });
+out('a callee without its version', await problemOf(() => flowEngine.check(calling(3, 'velo.shop.Payment'))));
+out('a callee not kept', await problemOf(() => flowEngine.checkCalls(calling(4, 'velo.shop.Refund@1'))));
+await blueprints.save({ fqn: SHOP.of('Audit'), version: 1, nodes: [node('back', 'leyyo.flow.engine.FlowCall@1', { flow: 'velo.shop.Order@5' })], edges: [] });
+out('flows that call each other', await problemOf(() => flowEngine.checkCalls(calling(5, 'velo.shop.Audit@1'))));
+out('the order flow', await problemOf(() => flowEngine.checkCalls(order)));
+
+const confirm: BlueprintJson = { fqn: SHOP.of('ConfirmCard'), version: 1, nodes: [node('code', 'leyyo.flow.engine.Wait@1', { signal: 'card-confirmed', key: '{{$input.orderId}}' })], edges: [] };
+await blueprints.save(confirm);
+const secure: BlueprintJson = {
+  fqn: SHOP.of('SecureOrder'),
+  version: 1,
+  nodes: [node('confirm', 'leyyo.flow.engine.FlowCall@1', { flow: 'velo.shop.ConfirmCard@1', input: { orderId: '{{$input.orderId}}' } }), node('tell', 'velo.shop.Send@1', { problem: '{{confirm.error.name}}' })],
+  edges: [edge('confirm', 'error', 'tell')],
+};
+const first = await flowEngine.start(secure, { input: { orderId: 'R-2001' } });
+out('both wait', { caller: first.status, callee: (await flowEngine.find(first.id + ':confirm:1'))?.status });
+out('the caller cancelled', { caller: (await flowEngine.cancel(first.id))?.status, callee: (await flowEngine.find(first.id + ':confirm:1'))?.status });
+const second = await flowEngine.start(secure, { input: { orderId: 'R-2002' } });
+await flowEngine.cancel(second.id + ':confirm:1');
+const told = await flowEngine.find(second.id);
+out('the callee cancelled', { caller: told?.status, error: (told?.outputs['confirm'] as { error: { name: string } }).error.name });
+
+flowEngine.configure({ maxCallDepth: 3 });
+const deep: BlueprintJson = { fqn: SHOP.of('Deep'), version: 1, nodes: [node('again', 'leyyo.flow.engine.FlowCall@1', { flow: '{{$input.flow}}', input: { flow: '{{$input.flow}}' } })], edges: [] };
+await blueprints.save(deep);
+out('a reference the check cannot see', await problemOf(() => flowEngine.checkCalls(deep)));
+const looped = await flowEngine.start(deep, { input: { flow: 'velo.shop.Deep@1' } });
+out('a flow that calls itself by a reference', { status: looped.status, error: looped.error?.name });`,
+      },
+    ],
+    nest: 'Temporal has child workflows with their own history; Camunda has call activities; n8n has the Execute Workflow node. Each is a feature of its own server.',
+  },
+  {
+    id: 'tasks',
+    level: 'expert',
+    principles: ['least-privilege', 'separation-of-concerns'],
+    label: 'Human tasks: the Task node and flowTasks',
+    summary:
+      'An expense claim waits for the employee’s manager or anyone in finance. The built-in node `leyyo.flow.engine.Task@1` asks people: its buttons are the node’s own ports (`ports` of the node, with a kind and a label each; at least two, since a task with one button is a notification, which is a connector), and every task also has the ports `timeout` (`warning`), `cancelled` (`neutral`) and `error`. Its inputs: a `title` (`LocalText`, references allowed), a `form` (a JSON Schema the answers’ data is checked against with Ajv), `buttons` (what each button asks for: `required` fields of its own, a reason to reject, and `isConfirmed`, which leyyo only carries for the inbox to ask “are you sure”), `assignees` (`TaskAssignees`: `users`, `roles`, `groups`, filled by references; one match is enough), `requester` (who asked; never answers it, four eyes), `quorum` (how many people must press the same button, 1 by default), `decisive` (buttons that decide at once, one refusal is enough) and `dueMs` (the deadline). `flowEngine.check` refuses a task with fewer than two buttons, a button named like a fixed port, no assignees, a quorum that is no whole number from 1, or a button named in `buttons` or `decisive` that the node lacks. When the node runs it opens a task (`FlowTask`, its id the step key of the visit, so a step tried again opens it once) and the run waits for it; the task’s `status` is one of `TaskStatusItems` (`TaskStatus`, FQN `leyyo.flow.engine.TaskStatus`): `open`, `done`, `expired`, `cancelled`. `flowTasks` works on them for the application’s inbox: `inbox(actor, { limit, offset })` lists the open tasks an actor (`TaskActor`: `user`, `roles`, `groups`) may answer, oldest first, as a `TaskPage` (`{ items, pagination }`; `limit` 1 to 100, 20 by default); `claim(id, actor)` holds a task so the other assignees wait, `release` lets it go, `delegate(id, actor, to)` hands the actor’s part to another user (the actor leaves the users, `to` joins them; a role or group the actor has still counts); `complete(id, actor, button, data)` answers it (`TaskAnswer`: `user`, `button`, `data`, `at`); `cancel(id)` cancels it, and the run goes on by `cancelled`; `find(id)` reads one. An answer is checked in order: an actor who is no assignee, or while another holds the claim, `TaskNotAssignedError` (403); the requester, `TaskRequesterError` (403); a second answer of the same person, `TaskAnsweredError` (409); an unknown button, data that breaks the form or misses the button’s own fields, `ValidationError` (422). When the button is decisive or reaches the quorum, the task is `done` with that button as its `result`, and the run goes on by the button’s port with `{ user, at, button, data, answers }` (`{{approve.data.reason}}`). A task that is no longer open is `TaskClosedError` (409), one that does not exist `TaskNotFoundError` (404). When the deadline passes first, the engine’s wake takes the `timeout` port and the task expires; a run that fails or is cancelled cancels its open tasks. A task is one record of a `TaskStore` (`insert`, `find`, `update` by revision, `findOpen(actor, page)`): `memoryTaskStore()` by default, `entityTaskStore(storage?)` of `@leyyo/flow-entity` in production (`flowTasks.use(entityTaskStore())`, `FlowTaskRecord` in the collection `flow_tasks`, `EntityTaskStorage` `{ store?, tasks? }`, the inbox three queries of the open records by user, role and group); a write of another revision is `TaskChangedError` (409), which `flowTasks` meets by reading the task again, five times at most. leyyo draws nothing: the application shows the inbox, the form and the buttons.',
+    examples: [
+      {
+        id: 'engine-tasks',
+        title: 'An expense claim approved, rejected, voted on and left unanswered',
+        intro:
+          'The employee may not approve her own claim, a rejection needs a reason, a claim held by one person waits for them; a board vote needs two approvals but one veto; nobody answers in three days.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, toErrorResult } from '@leyyo/core';
+import { flowConnectors, flowEngine, flowTasks, TaskStatusItems, type FlowTask, type TaskActor } from '@leyyo/flow-engine';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+const DAY = 86_400_000;
+${stepOf()}
+${buildersOf()}
+const expense: BlueprintJson = {
+  fqn: SHOP.of('ApproveExpense'),
+  version: 1,
+  nodes: [
+    node(
+      'approve',
+      'leyyo.flow.engine.Task@1',
+      {
+        title: { en: 'Expense of {{$input.employee}}' },
+        form: { type: 'object', properties: { comment: { type: 'string', maxLength: 200 } } },
+        buttons: { reject: { required: ['reason'], isConfirmed: true } },
+        assignees: { users: ['{{$input.manager}}'], roles: ['finance'] },
+        requester: '{{$input.employee}}',
+        dueMs: 3 * DAY,
+      },
+      [
+        { name: 'approve', kind: 'positive', label: { en: 'Approve' } },
+        { name: 'reject', kind: 'negative', label: { en: 'Reject' } },
+      ],
+    ),
+    node('pay', 'velo.shop.Step@1'),
+    node('tell', 'velo.shop.Step@1'),
+    node('escalate', 'velo.shop.Step@1'),
+  ],
+  edges: [edge('approve', 'approve', 'pay'), edge('approve', 'reject', 'tell'), edge('approve', 'timeout', 'escalate')],
+};
+const mert: TaskActor = { user: 'mert', roles: ['finance'] };
+const selin: TaskActor = { user: 'selin', roles: ['finance'] };
+const aiko: TaskActor = { user: 'aiko', roles: ['finance'] }; // the employee, in finance too
+const shownTask = (task: FlowTask | undefined) =>
+  task && { status: task.status, title: task.title, buttons: task.buttons, assignees: task.assignees, requester: task.requester, quorum: task.quorum, result: task.result ?? null, answers: task.answers.map(({ at: _at, ...answer }) => answer) };
+const refusalOf = async (work: Promise<unknown>) => {
+  try {
+    await work;
+    return 'done';
+  } catch (e) {
+    const result = toErrorResult(e);
+    if (result.ok) return result;
+    const items = result.body['items'] as { params: unknown }[] | undefined;
+    return { status: result.status, name: result.body.name, message: String(result.body.message).replace(/\\S+:approve:1/, '{task}'), ...(items === undefined ? {} : { items: items.map((i) => i.params) }) };
+  }
+};
+
+const run = await flowEngine.start(expense, { input: { employee: 'aiko', manager: 'deniz' } });
+const taskId = run.id + ':approve:1'; // the step key of the node's visit
+out('the run waits', { status: run.status, waits: run.waits.map((w) => ({ node: w.node, signal: w.signal?.name, onTime: w.onTime })) });
+out('the task', shownTask(await flowTasks.find(taskId)));
+out("mert's inbox", (await flowTasks.inbox(mert, { limit: 20 })).pagination);
+out('aiko answers her own claim', await refusalOf(flowTasks.complete(taskId, aiko, 'approve')));
+out('someone in sales', await refusalOf(flowTasks.claim(taskId, { user: 'ola', roles: ['sales'] })));
+await flowTasks.claim(taskId, mert);
+out('selin while mert holds it', await refusalOf(flowTasks.complete(taskId, selin, 'approve')));
+await flowTasks.release(taskId, mert);
+out('a rejection without a reason', await refusalOf(flowTasks.complete(taskId, mert, 'reject', { comment: 'no receipt' })));
+out('a button it lacks', await refusalOf(flowTasks.complete(taskId, mert, 'maybe')));
+out('a comment too long for the form', await refusalOf(flowTasks.complete(taskId, mert, 'approve', { comment: 'x'.repeat(201) })));
+await flowTasks.delegate(taskId, mert, 'selin');
+out('selin rejects', shownTask(await flowTasks.complete(taskId, selin, 'reject', { reason: 'no receipt' })));
+const after = await flowEngine.find(run.id);
+const { at: _at, answers: _answers, ...pressed } = after?.outputs['approve'] as Record<string, unknown>;
+out('the run went on by reject', { status: after?.status, visited: [...visited], approve: pressed });
+out('answered again', await refusalOf(flowTasks.complete(taskId, selin, 'approve')));
+
+visited.length = 0;
+const board: BlueprintJson = { ...expense, fqn: SHOP.of('BoardVote'), nodes: [{ ...expense.nodes[0]!, inputs: { assignees: { groups: ['board'] }, quorum: 2, decisive: ['reject'] } }, ...expense.nodes.slice(1)] };
+const member = (user: string): TaskActor => ({ user, groups: ['board'] });
+const vote = await flowEngine.start(board);
+out('one approval of two', (await flowTasks.complete(vote.id + ':approve:1', member('can'), 'approve')).status);
+out('the second approval', (await flowTasks.complete(vote.id + ':approve:1', member('elif'), 'approve')).result);
+const veto = await flowEngine.start(board);
+out('one veto', (await flowTasks.complete(veto.id + ':approve:1', member('can'), 'reject', { reason: 'over budget' })).result);
+out('visited', [...visited]);
+
+visited.length = 0;
+const late = await flowEngine.start(expense, { input: { employee: 'aiko', manager: 'deniz' } });
+await flowEngine.wake(late.id, new Date(Date.now() + 4 * DAY)); // what the delayer does after three days
+out('nobody answered in three days', { task: (await flowTasks.find(late.id + ':approve:1'))?.status, run: (await flowEngine.find(late.id))?.status, visited: [...visited] });
+const withdrawn = await flowEngine.start(expense, { input: { employee: 'aiko', manager: 'deniz' } });
+out('a task cancelled', (await flowTasks.cancel(withdrawn.id + ':approve:1')).result);
+const stopped = await flowEngine.start(expense, { input: { employee: 'aiko', manager: 'deniz' } });
+await flowEngine.cancel(stopped.id);
+out('its run cancelled', (await flowTasks.find(stopped.id + ':approve:1'))?.status);
+out('the statuses', TaskStatusItems);`,
+      },
+    ],
+    nest: 'Camunda has user tasks and a tasklist; n8n waits for a form or a webhook; Temporal leaves approvals to signals the application sends. In a NestJS service the inbox, the four eyes and the votes are written by hand.',
+  },
+  {
+    id: 'tables',
+    level: 'expert',
+    principles: ['single-source', 'separation-of-concerns'],
+    label: 'Tables: Lookup and DecisionTable',
+    summary:
+      'The pricing flow of the shop needs the tax rate of a country and the discount of a customer, and finance changes them more often than the flow. Two built-in transforms choose a value by a table, so business rules stay data that a person edits and a simulation tries. `leyyo.flow.engine.Lookup@1` takes a `key` (a string or a number, mostly a reference), a `table` and an optional `default`: it answers `{ value }` of the key, else `{ value }` of the default, else leaves by the port `missing` (`warning`) with `{ key }`. `leyyo.flow.engine.DecisionTable@1` takes `columns` (`{ name, value }`, the values its cells test, mostly references) and a `table` of `rows`, each `when` (a cell per column: `{ op, values }` with the operators of `If`, `eq`, `in`, `between`, `gte`, `starts`, ... and their `not-` forms, or `-` for any value) and `then` (the output). Its `hitPolicy` is `first` (the default; the `then` of the first row that holds), `all` (`{ results }`, the `then` of every row that holds) or `unique` (more than one row holding is a mistake of the table: the developer error `leyyo.flow.engine.ambiguous-table`, which fails the run); no row holding leaves by the port `no-match` (`warning`). A table sits in the node, or is named with its version (`velo.tax.Rates@2`) and read when the node runs from the `TableStore` the application attaches (`flowEngine.use({ tables: { find: (ref) => ... } })`), so several flows share one table that changes without touching them; a name the store does not know is the developer error `leyyo.flow.engine.unknown-table`, a node without a table `leyyo.flow.engine.missing-table`. `flowEngine.check` refuses a `Lookup` without a table and a `DecisionTable` without columns, with an unknown hit policy, a row on a column it does not have or an unknown operator; a named table is checked only when it is read.',
+    examples: [
+      {
+        id: 'engine-tables',
+        title: 'Tax and discount of an order',
+        intro:
+          'The tax rate by country and the discount rules are tables the shop keeps by name; a country the table lacks and an order no rule fits take ports of their own.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+import { flowConnectors, flowEngine } from '@leyyo/flow-engine';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+${stepOf()}
+${buildersOf()}
+const discounts = {
+  hitPolicy: 'first',
+  rows: [
+    { when: { tier: { op: 'eq', values: ['vip'] }, total: '-' }, then: { percent: 15 } },
+    { when: { tier: '-', total: { op: 'gte', values: [500] } }, then: { percent: 10 } },
+  ],
+};
+const tables = new Map<string, unknown>([
+  ['velo.tax.Rates@2', { TR: 0.2, NL: 0.21, DE: 0.19 }],
+  ['velo.shop.Discounts@1', discounts],
+]);
+flowEngine.use({ tables: { find: async (ref) => tables.get(ref) } }); // main.ts: the shop's own table store
+
+const price: BlueprintJson = {
+  fqn: SHOP.of('Price'),
+  version: 1,
+  nodes: [
+    node('tax', 'leyyo.flow.engine.Lookup@1', { key: '{{$input.country}}', table: 'velo.tax.Rates@2' }),
+    node('discount', 'leyyo.flow.engine.DecisionTable@1', {
+      columns: [
+        { name: 'tier', value: '{{$input.tier}}' },
+        { name: 'total', value: '{{$input.total}}' },
+      ],
+      table: 'velo.shop.Discounts@1',
+    }),
+    node('ask-finance', 'velo.shop.Step@1'),
+    node('full-price', 'velo.shop.Step@1'),
+  ],
+  edges: [edge('tax', 'default', 'discount'), edge('tax', 'missing', 'ask-finance'), edge('discount', 'no-match', 'full-price')],
+};
+const priced = async (input: unknown) => {
+  visited.length = 0;
+  const run = await flowEngine.start(price, { input });
+  return { tax: run.outputs['tax'], discount: run.outputs['discount'] ?? null, visited: [...visited] };
+};
+out('a VIP in Türkiye', await priced({ country: 'TR', tier: 'vip', total: 120 }));
+out('a large order in Germany', await priced({ country: 'DE', tier: 'basic', total: 900 }));
+out('a small order', await priced({ country: 'NL', tier: 'basic', total: 40 }));
+out('a country the table lacks', await priced({ country: 'JP', tier: 'basic', total: 40 }));
+
+const inNode = (version: number, inputs: Record<string, unknown>, connector = 'leyyo.flow.engine.DecisionTable@1'): BlueprintJson => ({ fqn: SHOP.of('Rules'), version, nodes: [node('rule', connector, inputs)], edges: [] });
+const vipLarge = [
+  { name: 'tier', value: 'vip' },
+  { name: 'total', value: 900 },
+];
+out('hit policy all', (await flowEngine.start(inNode(1, { columns: vipLarge, table: { ...discounts, hitPolicy: 'all' } }))).outputs['rule']);
+const unique = await flowEngine.start(inNode(2, { columns: vipLarge, table: { ...discounts, hitPolicy: 'unique' } }));
+out('hit policy unique, two rows hold', { status: unique.status, error: unique.error });
+out('a default in the node', (await flowEngine.start(inNode(3, { key: 'JP', table: { TR: 0.2 }, default: 0.18 }, 'leyyo.flow.engine.Lookup@1'))).outputs['rule']);
+out('a name the store lacks', (await flowEngine.start(inNode(4, { key: 'TR', table: 'velo.tax.Rates@9' }, 'leyyo.flow.engine.Lookup@1'))).error);
+
+const checkOf = (blueprint: BlueprintJson) => {
+  try {
+    flowEngine.check(blueprint);
+    return 'valid';
+  } catch (e) {
+    return e instanceof DeveloperError ? e.message : String(e);
+  }
+};
+out('an unknown hit policy', checkOf(inNode(5, { columns: vipLarge, table: { hitPolicy: 'any', rows: [] } })));
+out('a row on a column it lacks', checkOf(inNode(6, { columns: vipLarge, table: { rows: [{ when: { country: '-' }, then: {} }] } })));`,
+      },
+    ],
+    nest: 'Camunda evaluates DMN decision tables with FEEL; n8n has no table node and maps values with code. A NestJS service keeps such rules in code or in a rules engine of its own.',
+  },
+  {
+    id: 'expressions',
+    level: 'expert',
+    principles: ['secure-by-default', 'separation-of-concerns'],
+    label: 'Expressions: @leyyo/flow-expression',
+    summary:
+      "The total of an order and the line of its invoice cannot come from a mapping or a table. `@leyyo/flow-expression` computes them with JSONata, a safe language that computes values from the values it is given, without `eval`. Importing the package attaches the node `leyyo.flow.expression.Expression@1` (a `transform`, no side effects): its `expression` reads only its `values` (`$` and its fields by name), which references fill (`{ items: '{{$input.items}}' }`), and it answers `{ value }`. `flowExpressions.evaluate(expression, values)` does the same in code (a missing path answers `null`, JSONata’s sequences come back as plain JSON), and `flowExpressions.check(expression)` answers the problem of one (`does not compile at 20: ...`, `is longer than 4000 characters`) or `undefined`. `flowEngine.check` asks the node’s `check`, so a broken or too long expression is refused when the flow is checked, as `leyyo.flow.engine.invalid-blueprint`; `evaluate` of such an expression is the developer error `leyyo.flow.expression.invalid`. An expression that fails on its values (a text where a number is needed) is `ExpressionFailedError` (422, FQN `leyyo.flow.expression.ExpressionFailedError`, with the `position`, the `reason` and JSONata’s own code as `jsonata`), a failure at run time that takes the node’s `error` edge. Compiled expressions are kept, 500 at most, the oldest dropped first. Give references only in `values`: a reference in the expression itself is filled too, so a value of the run would become part of the expression; one alone breaks the syntax and the check refuses it, but one inside a quoted text passes the check.",
+    examples: [
+      {
+        id: 'engine-expressions',
+        title: 'The total and the invoice line of an order',
+        intro:
+          'Two Expression nodes, the second reading the first; the same in code; a broken expression is refused by the check, a failing one is an error of its own.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+import { flowEngine } from '@leyyo/flow-engine';
+import { ExpressionFailedError, flowExpressions } from '@leyyo/flow-expression';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+${buildersOf()}
+const items = [
+  { price: 12, qty: 2 },
+  { price: 15, qty: 2 },
+];
+const invoice: BlueprintJson = {
+  fqn: SHOP.of('Invoice'),
+  version: 1,
+  nodes: [
+    node('total', 'leyyo.flow.expression.Expression@1', { expression: '$sum(items.(price * qty))', values: { items: '{{$input.items}}' } }),
+    node('line', 'leyyo.flow.expression.Expression@1', { expression: '"Order " & order & ": " & $string(total) & " EUR"', values: { order: '{{$input.orderId}}', total: '{{total.value}}' } }),
+  ],
+  edges: [edge('total', 'default', 'line')],
+};
+const run = await flowEngine.start(invoice, { input: { orderId: 'R-1042', items } });
+out('the nodes', { total: run.outputs['total'], line: run.outputs['line'] });
+out('in code', await flowExpressions.evaluate('$sum(items.(price * qty))', { items }));
+out('a missing path', await flowExpressions.evaluate('customer.name', {}));
+out('the check of a broken one', flowExpressions.check('$sum(items.(price * '));
+
+const checkOf = (blueprint: BlueprintJson) => {
+  try {
+    flowEngine.check(blueprint);
+    return 'valid';
+  } catch (e) {
+    return e instanceof DeveloperError ? e.message : String(e);
+  }
+};
+out('the flow check', checkOf({ ...invoice, version: 2, nodes: [node('total', 'leyyo.flow.expression.Expression@1', { expression: '$sum(items.(price * ' })], edges: [] }));
+out(
+  'failing on its values',
+  await flowExpressions.evaluate('items + 1', { items: 'two' }).catch((e: unknown) => (e instanceof ExpressionFailedError ? { message: e.message, jsonata: e.params['jsonata'] } : String(e))),
+);`,
+      },
+    ],
+    nest: 'n8n expressions are JavaScript in a sandbox (`{{ $json.total * 1.2 }}`); Camunda uses FEEL. A NestJS service writes such computations as code.',
+  },
+  {
+    id: 'code',
+    level: 'guru',
+    principles: ['secure-by-default', 'defense-in-depth'],
+    label: 'Code in a sandbox: @leyyo/flow-code',
+    summary:
+      'Code typed into an editor and kept in a database is remote code execution unless it is isolated: whoever reaches the editor runs code on the server, reaches other tenants and the secrets, and can block a pod with a loop; `node:vm` is no security boundary. The first answer is a transform connector written in the repository (reviewed, tested, listed by the editor like any node). For the rare case where people outside the team must write code (a partner mapping its own order format), `@leyyo/flow-code` runs JavaScript in QuickJS on WebAssembly, and it is off by default: until `flowCode.enable(limits?)` the node `leyyo.flow.code.Code@1` is not attached, so `flowEngine.check` refuses a blueprint that uses it, and `flowCode.run` is the developer error `leyyo.flow.code.disabled`. `enable` takes `CodeLimits`, `timeoutMs` (100) and `memoryBytes` (16 MiB), and called again it changes them; `isEnabled` tells whether it is on. The node’s `code` is the body of a function of `input` (its other input, mostly `{{$input}}`), and what it returns goes out as JSON, `{ value }`; `flowCode.run(code, input)` does the same in code. Every run gets a fresh runtime with no network, no files, no timers and no host objects (`process`, `require`, `fetch`, `setTimeout` and `console` are undefined) and a 512 KiB stack; one that passes its time, memory or stack limit is stopped with `CodeLimitError` (422, `limit`: `time`, `memory` or `stack`), one that throws is `CodeFailedError` (422, with the `name` and `reason` of its error), both failures at run time that take the node’s `error` edge. `flowEngine.check` refuses empty code and code longer than 20000 characters. `flowCode.permission` names the permission, `leyyo.flow.code.write`, that the application’s access control grants only to those who may write code into a blueprint, checked where blueprints are saved; leyyo names it and checks nothing. As with expressions, references belong in `input`, never in the code: a reference in the code is filled with a value of the run before it runs.',
+    examples: [
+      {
+        id: 'engine-code',
+        title: 'A partner’s mapping, run in a sandbox',
+        intro:
+          'Off until the application switches it on; then the node maps the order, and a loop, a memory hog or a throw stops with an error of its own.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+import { CodeFailedError, CodeLimitError, flowCode } from '@leyyo/flow-code';
+import { flowEngine } from '@leyyo/flow-engine';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+${buildersOf()}
+const mapPartner: BlueprintJson = {
+  fqn: SHOP.of('MapPartnerOrder'),
+  version: 1,
+  nodes: [node('map', 'leyyo.flow.code.Code@1', { code: 'return { ref: input.id.toUpperCase(), lines: input.items.length };', input: '{{$input}}' })],
+  edges: [],
+};
+const checkOf = (blueprint: BlueprintJson) => {
+  try {
+    flowEngine.check(blueprint);
+    return 'valid';
+  } catch (e) {
+    return e instanceof DeveloperError ? e.message : String(e);
+  }
+};
+const failureOf = (work: Promise<unknown>) =>
+  work.then(
+    (value) => ({ value }),
+    (e: unknown) => (e instanceof CodeLimitError || e instanceof CodeFailedError ? { error: e.constructor.name, message: e.message } : e instanceof DeveloperError ? { code: e.code } : String(e)),
+  );
+
+out('before enable', { isEnabled: flowCode.isEnabled, check: checkOf(mapPartner), run: await failureOf(flowCode.run('return 1;')) });
+flowCode.enable({ timeoutMs: 100, memoryBytes: 2 * 1024 * 1024 }); // main.ts, only where partners write code
+out('switched on', { isEnabled: flowCode.isEnabled, permission: flowCode.permission });
+const run = await flowEngine.start(mapPartner, { input: { id: 'p-7', items: ['chain', 'brake'] } });
+out('the node', { status: run.status, map: run.outputs['map'] });
+out('nothing of the host', await flowCode.run('return [typeof process, typeof require, typeof fetch, typeof setTimeout, typeof console];'));
+out('a loop that never ends', await failureOf(flowCode.run('while (true) {}')));
+out('a memory hog', await failureOf(flowCode.run('const parts = []; while (true) parts.push(new Array(100000).fill(7));')));
+out('a throw', await failureOf(flowCode.run('throw new TypeError("no id in " + JSON.stringify(input));', { order: 7 })));
+out('empty code', checkOf({ ...mapPartner, version: 2, nodes: [node('map', 'leyyo.flow.code.Code@1', { code: '  ' })] }));`,
+      },
+    ],
+    nest: 'n8n runs its Code node in a JavaScript sandbox of Node.js; Node-RED runs function nodes in `vm`; Temporal runs no code typed by users at all.',
+  },
+  {
+    id: 'simulation',
+    level: 'expert',
+    principles: ['separation-of-concerns', 'fail-fast'],
+    label: 'Trying a flow: flowEngine.simulate',
+    summary:
+      'The clerk who builds the confirmation flow wants to see what happens when the email bounces, without mailing a customer, waiting a day or reading the signing key. `flowEngine.simulate(blueprint, options)` (`SimulateOptions`: `input`, `ctx`, `settings`, `samples`, `scenario`, `maxSteps`) checks the blueprint and runs it on a store in memory of its own; the engine’s stores, queue and delayer are never touched. `samples` are named answers per node id (`NodeSample`: an `output` and the `port` to leave by, `default` when missing, or an `error` with its `name`, an error’s FQN, and `message`), and `scenario` picks one per node (the node’s first sample when missing); a list of samples answers one visit each, its last one kept for the visits after it. A node with a sample never runs. A node with side effects (`sideEffects: true`, a trigger aside) and no sample answers the first `examples` of its connector’s output schema, else fails with `leyyo.flow.engine.no-sample`; a node without side effects runs for real (transforms and logic), with `<secret:KEY>` in place of every secret it names, so no secret is read. A wait with a time passes at once by its time port; a wait for a signal that no sample answers ends the simulation `waiting`. The answer is a `Simulation`: its `status` (`failed` also when it reached `maxSteps`, 1000 by default), every step (`SimulationStep`: `node`, `visit`, the `input` with its references filled when the node ran, the `port` and `output` or the `error`, and `isSampled`), the `outputs` by node id, the `error` that ended it, the nodes it never reached (`unreached`), and the `problems`: a sample that misses its connector’s output schema or leaves by a port the node lacks, a node with side effects and no sample, a wait nobody answers, the step limit. A scenario that names a sample the node does not have is the developer error `leyyo.flow.engine.unknown-sample`. The same samples give the same trace, so a scenario of the editor is a test in CI too.',
+    examples: [
+      {
+        id: 'engine-simulate',
+        title: 'The confirmation of an order, tried four ways',
+        intro:
+          'The email delivered, bounced, failing and answering a port it does not have; the payment wait answered by a sample; nothing is sent.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+import { flowConnectors, flowEngine, type Simulation } from '@leyyo/flow-engine';
+import type { BlueprintJson, EdgeJson, NodeJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+${buildersOf()}
+const sent: string[] = []; // what really went out
+flowConnectors.attach({
+  fqn: SHOP.of('Format'),
+  version: 1,
+  kind: 'transform',
+  sideEffects: false,
+  secrets: ['SIGNING_KEY'],
+  execute: ({ input, secrets }) => ({ output: { text: (input as { text: string }).text, signedWith: secrets['SIGNING_KEY'] } }),
+});
+flowConnectors.attach({
+  fqn: SHOP.of('SendEmail'),
+  version: 1,
+  kind: 'action',
+  sideEffects: true,
+  ports: [{ name: 'bounced', kind: 'negative' }],
+  output: { type: 'object', properties: { messageId: { type: 'string' } }, required: ['messageId'] },
+  execute: () => {
+    sent.push('an email');
+    return { output: { messageId: 'm-1' } };
+  },
+});
+flowConnectors.attach({
+  fqn: SHOP.of('SendSms'),
+  version: 1,
+  kind: 'action',
+  sideEffects: true,
+  output: { type: 'object', properties: { delivered: { type: 'boolean' } }, examples: [{ delivered: true }] }, // the answer of a simulation without a sample
+  execute: () => {
+    sent.push('an SMS');
+    return { output: { delivered: true } };
+  },
+});
+const confirm: BlueprintJson = {
+  fqn: SHOP.of('Confirm'),
+  version: 1,
+  nodes: [
+    node('text', 'velo.shop.Format@1', { text: 'Your order {{$input.orderId}}' }),
+    node('mail', 'velo.shop.SendEmail@1', { to: '{{$input.email}}', text: '{{text.text}}' }),
+    node('later', 'leyyo.flow.engine.Delay@1', { delayMs: 86_400_000 }),
+    node('sms', 'velo.shop.SendSms@1', { text: '{{text.text}}' }),
+    node('paid', 'leyyo.flow.engine.Wait@1', { signal: 'order-paid', key: '{{$input.orderId}}' }),
+  ],
+  edges: [edge('text', 'default', 'mail'), edge('mail', 'bounced', 'later'), edge('later', 'default', 'sms'), edge('mail', 'default', 'paid')],
+};
+const samples = {
+  mail: {
+    delivered: { output: { messageId: 'm-sample' } },
+    bounced: { port: 'bounced', output: { messageId: 'none' } },
+    down: { error: { name: 'leyyo.core.ServiceUnavailableError', message: 'The mail service is down' } },
+    odd: { port: 'opened', output: { id: 7 } },
+  },
+};
+const traceOf = (simulation: Simulation) => ({
+  status: simulation.status,
+  steps: simulation.steps.map((s) => s.node + ' ' + (s.isSampled ? 'sampled' : 'ran') + ' ' + (s.error?.name ?? s.port)),
+  unreached: simulation.unreached,
+  problems: simulation.problems,
+});
+const input = { orderId: 'R-1042', email: 'aiko@mail.example' };
+out('delivered', traceOf(await flowEngine.simulate(confirm, { input, samples })));
+const bounced = await flowEngine.simulate(confirm, { input, samples, scenario: { mail: 'bounced' } });
+out('bounced', traceOf(bounced));
+out('the step of the text', bounced.steps[0]);
+out('the mail service down', traceOf(await flowEngine.simulate(confirm, { input, samples, scenario: { mail: 'down' } })));
+out('a sample that does not fit', traceOf(await flowEngine.simulate(confirm, { input, samples, scenario: { mail: 'odd' } })));
+out('no sample for the mail', traceOf(await flowEngine.simulate(confirm, { input })));
+out('the payment answered too', traceOf(await flowEngine.simulate(confirm, { input, samples: { ...samples, paid: { paid: { output: { amount: 950 } } } } })));
+out(
+  'a scenario naming a sample nobody gave',
+  await flowEngine.simulate(confirm, { input, samples, scenario: { mail: 'opened' } }).catch((e: unknown) => (e instanceof DeveloperError ? { code: e.code, message: e.message } : String(e))),
+);
+out('what really went out', sent);`,
+      },
+    ],
+    nest: 'n8n runs a workflow with pinned data on chosen nodes; Temporal replays histories in tests; Camunda has test coverage tools for BPMN. None of them is a call of the engine that answers a trace.',
+  },
+  {
+    id: 'ids-metrics',
+    level: 'expert',
+    principles: ['ubiquitous-language'],
+    label: 'Made ids and metrics',
+    summary:
+      'An editor adds nodes without asking for a name, and samples, runs and calls refer to a node by its id for good. `blueprintIds` makes those ids: `addNode(blueprint, node)` and `addEdge(blueprint, edge)` add a node or an edge without an id as `node-{n}` or `edge-{n}` (with an id given, as it is) and answer the new blueprint; `next(blueprint, kind)` answers the next id and the blueprint with its counter moved on. The counter of each kind is kept in the blueprint (`counters` of `BlueprintJson`), skips ids taken by hand and never gives a number again, also after its node was removed. The engine counts its work through `metricFactory` of `@leyyo/core` (`flowMetrics`, made at their first use; nothing is measured until the application plugs a metrics package into the core, `@leyyo/app-infra`): `flow_steps_total` (`flow`, `connector`, `port`, `port_kind`) counts every step that left a node, `port_kind` being the kind of the port it left by (`error` for a failed step), so a dashboard counts the negative and error outcomes of every flow; a hold or a wait is not a step that left. `flow_runs_total` (`flow`, `status`) counts the runs that ended: `completed`, `failed`, `cancelled`. `flowMetrics.step`, `countStep` and `finished` are what the engine calls; an application calls none of them.',
+    examples: [
+      {
+        id: 'engine-ids-metrics',
+        title: 'Ids an editor makes, and the outcomes a dashboard counts',
+        intro:
+          'A node given an id by hand is skipped, a removed one is never given again; two runs of the confirmation count their steps by the kind of their port.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, metricFactory, ServiceUnavailableError, type MetricLabels } from '@leyyo/core';
+import { blueprintIds, flowConnectors, flowEngine } from '@leyyo/flow-engine';
+import type { BlueprintJson } from '@leyyo/flow-types';
+
+const SHOP = defineNamespace('velo.shop');
+let blueprint: BlueprintJson = { fqn: SHOP.of('Confirm'), version: 1, nodes: [], edges: [] };
+blueprint = blueprintIds.addNode(blueprint, { connector: 'velo.shop.SendEmail@1', inputs: { to: '{{$input.email}}' } });
+blueprint = blueprintIds.addNode(blueprint, { id: 'node-2', connector: 'velo.shop.SendSms@1', inputs: {} }); // named by hand
+blueprint = blueprintIds.addNode(blueprint, { connector: 'velo.shop.SendSms@1', inputs: {} });
+blueprint = { ...blueprint, nodes: blueprint.nodes.filter((n) => n.id !== 'node-3') }; // removed in the editor
+blueprint = blueprintIds.addNode(blueprint, { connector: 'velo.shop.OpenIncident@1', inputs: {} });
+blueprint = blueprintIds.addEdge(blueprint, { source: 'node-1', sourcePort: 'bounced', target: 'node-2' });
+blueprint = blueprintIds.addEdge(blueprint, { source: 'node-1', sourcePort: 'error', target: 'node-4' });
+out('the ids', { nodes: blueprint.nodes.map((n) => n.id), edges: blueprint.edges.map((e) => e.id), counters: blueprint.counters, next: blueprintIds.next(blueprint, 'node').id });
+
+const counted = new Map<string, number>(); // main.ts: import '@leyyo/app-infra'
+metricFactory.use({
+  createCounter: (spec) => ({
+    inc: (labels: MetricLabels, value = 1) => void counted.set(spec.name + ' ' + JSON.stringify(labels), (counted.get(spec.name + ' ' + JSON.stringify(labels)) ?? 0) + value),
+    dec: () => undefined,
+    observe: () => undefined,
+  }),
+  createHistogram: () => ({ inc: () => undefined, dec: () => undefined, observe: () => undefined }),
+  createGauge: () => ({ inc: () => undefined, dec: () => undefined, observe: () => undefined }),
+});
+flowConnectors.attach({
+  fqn: SHOP.of('SendEmail'),
+  version: 1,
+  kind: 'action',
+  sideEffects: true,
+  ports: [{ name: 'bounced', kind: 'negative' }],
+  execute: ({ input }) => {
+    const { to } = input as { to: string };
+    if (to.endsWith('@down.example')) throw new ServiceUnavailableError('The mail service is down');
+    return to.endsWith('@gone.example') ? { port: 'bounced' } : {};
+  },
+});
+for (const name of ['SendSms', 'OpenIncident']) flowConnectors.attach({ fqn: SHOP.of(name), version: 1, kind: 'action', sideEffects: true, execute: () => ({}) });
+for (const email of ['aiko@mail.example', 'old@gone.example', 'lior@down.example']) await flowEngine.start(blueprint, { input: { email } });
+out('the metrics', [...counted].map(([key, value]) => key + ' ' + String(value)));`,
+      },
+    ],
+    nest: 'n8n names nodes by their type with a number (`HTTP Request1`) and renumbers nothing; workflow metrics come from its own Prometheus endpoint, not by the kind of an outcome.',
   },
   {
     id: 'retries',
@@ -1257,7 +1971,7 @@ out('a loop', { ...shown(run), outputs: undefined, visited });`,
     level: 'expert',
     label: 'Testing',
     summary:
-      'The pool and the engine are one per process, and a test that attaches a connector would refuse the next test’s `attach` of the same `fqn@version` as a duplicate. `flowConnectors.$testReset()` forgets every connector the test attached and keeps the built-in logic nodes; `flowEngine.$testReset()` gives the engine new memory stores, its own timers (`timerDelayer`), no secrets and the default `maxSteps` and `leaseMs`. Only tests call them, after each test. `flowRecoveries.$testReset()` forgets every recovery, the engine’s own too, which registers only when the package loads: a test of its own recoveries calls it, a test of the engine’s runs does not, or `FlowHost` recovers nothing in the tests after it. A test of the runs on entities attaches `MemoryEntityStore` of `@leyyo/entity/testing` and the memory store of delayed jobs, and moves the time with `delayedJobs.runDue(at)` (`delayedJobs.$testReset()` after each test); `FlowHost` joins a test application by its class (`testKit.app({ classes: [EntityStoreHost, FlowHost] })`) with a short `FlowSettings.intervalMs`. A connector’s work is tested through `execute`, which checks the input and the output as in production; secrets are given in the call, and the connector’s side effect is a fake of the service it calls. A flow is tested by `flowEngine.start` on the memory stores, with a delayer that records what it is asked: the test then calls `wake(runId, now)` with a time ahead and `signal(...)` itself, so nothing waits.',
+      'The pool and the engine are one per process, and a test that attaches a connector would refuse the next test’s `attach` of the same `fqn@version` as a duplicate. `flowConnectors.$testReset()` forgets every connector the test attached and keeps the nodes of leyyo’s own packages (every FQN under `leyyo.`: the logic, task and table nodes, `Expression`, and `Code` once enabled); `flowEngine.$testReset()` gives the engine new memory stores, its own timers (`timerDelayer`), no queue, no secrets, no named tables, no activated flows (without calling the stops of triggers still listening: a test stops its application first) and the default `maxSteps`, `leaseMs` and `maxCallDepth`, and puts a new memory store under the tasks; `flowTasks.$testReset()` does that last part alone. `flowRecoveries.$testReset()` forgets the recoveries the test registered and keeps leyyo’s own (every name under `leyyo.`: the engine’s `leyyo.flow.engine`, the sagas’ `leyyo.flow.saga`), which register only once, when their package loads; so a test may call it after each test and `FlowHost` still recovers the engine’s runs in the tests after it. The metrics of the engine are made again at their first use after `testResets.$testRun()` of `@leyyo/core` (`flowMetrics.$testReset()` alone does the same). Only tests call them, after each test. A test of the runs on entities attaches `MemoryEntityStore` of `@leyyo/entity/testing` and the memory store of delayed jobs, and moves the time with `delayedJobs.runDue(at)` (`delayedJobs.$testReset()` after each test); `FlowHost` joins a test application by its class (`testKit.app({ classes: [EntityStoreHost, FlowHost] })`) with a short `FlowSettings.intervalMs`. A connector’s work is tested through `execute`, which checks the input and the output as in production; secrets are given in the call, and the connector’s side effect is a fake of the service it calls. A flow is tested by `flowEngine.start` on the memory stores, with a delayer that records what it is asked: the test then calls `wake(runId, now)` with a time ahead and `signal(...)` itself, so nothing waits.',
     examples: [
       {
         id: 'engine-testing',
@@ -1318,7 +2032,7 @@ describe('await payment', () => {
     principles: ['separation-of-concerns'],
     label: 'What the engine does not do yet',
     summary:
-      'Built: the blueprint and the descriptor as types (`@leyyo/flow-types`); the pool of connectors with their checks of a node’s inputs; the runner of `@leyyo/flow-engine`: the blueprint check, references, the error edge, the run record with its revision and lease, recovery, retries, step timeouts, the step limit, waits, signals and wakes, node ports, and the logic nodes `If`, `Switch`, `Merge` (`any` stops the late branches), `Foreach`, `While`, `Delay` and `Wait`; what the flows share in `@leyyo/flow` (the recovery host `FlowHost`, `flowRecoveries`, the delayer contract and `timerDelayer`, the queue contract); and in `@leyyo/flow-entity` the run and blueprint stores on entities and the delayer on delayed jobs. Built as well: runs handed to the application’s queue (`FlowQueue`, `flowEngine.drive`) and driven on any pod, one pod per run at a time, and the sagas’ recovery in `FlowHost`. Not built: starting and stopping the triggers with the lifecycle of `@leyyo/core` (the application still calls `listen`); a JSON Schema written by hand that checks values; the blueprint store’s `draft`, `published` and `archived`, moved by a machine of `@leyyo/flow-fsm`; flows that call flows (a `flow-call` node, a run of its own, a pinned version, a depth limit); human tasks (a form from a DTO, at least two buttons, each a port); a simulation without side effects (connectors with `sideEffects` answer from samples, time passes at once); transforms (lookups, decision tables with the filter operators of the lists, a safe expression language; code typed into a blueprint is refused, a transform is a connector of the repository); export and import with a preflight check; and the sagas’ waits and deadlines on the delayer of `@leyyo/flow`; the sagas keep their own model, and the engine does not take over their compensation. The application, not leyyo, builds what is drawn and stored: the editor, the inbox of tasks, the attaching of the stores to its databases.',
+      'Built: the blueprint and the descriptor as types (`@leyyo/flow-types`, with the counters of made ids); the pool of connectors with their checks of a node’s inputs and JSON Schemas checked with Ajv; the runner of `@leyyo/flow-engine`: the blueprint check, references, the error edge, the run record with its revision and lease, recovery, retries, step timeouts, the step limit, waits, signals and wakes, node ports, the logic nodes `If`, `Switch`, `Merge`, `Foreach`, `While`, `Delay` and `Wait`, triggers that listen with the lifecycle (`activate`, `FlowTriggerHost`), flows that call flows (`FlowCall`, `checkCalls`, `maxCallDepth`, `cancel`), human tasks (`Task`, `flowTasks`, the task stores), the tables `Lookup` and `DecisionTable`, simulation, made ids and metrics; expressions on JSONata (`@leyyo/flow-expression`) and code in QuickJS, off by default (`@leyyo/flow-code`); what the flows share in `@leyyo/flow` (the recovery host `FlowHost`, `flowRecoveries`, the delayer contract and `timerDelayer`, the queue contract); in `@leyyo/flow-entity` the run, blueprint and task stores on entities, the delayer on delayed jobs and the life of a version (`flowBlueprints`: draft, published, archived, on a machine of `@leyyo/flow-fsm`); runs on any pod through the application’s queue (`FlowQueue`, `drive`); and the sagas’ recovery, waits and deadlines on what the flows share (see the outbox and sagas page). Not built: a `FlowCall` to “the latest published” version, resolved when the callee starts; for tasks, reminders and “remind me later”, escalation steps, a business calendar, every port connected before a version is published, and who did what in the history; for simulation, samples kept with the draft, scenarios made from the negative ports, called flows simulated with their own samples, and the changes of state in the trace; a store of named tables on entities with their versions; made names beyond blueprints (`flow-1` in a blueprint store, `event-1` in a machine); export and import of flows with a preflight check (the connectors and the called flows an import needs). The sagas keep their own model, and the engine does not take over their compensation. The application, not leyyo, builds what is drawn and stored: the editor, the inbox of tasks, the attaching of the stores to its databases.',
     examples: [],
     nest: 'Temporal, Camunda and n8n are servers of their own that a NestJS service calls or embeds; leyyo builds the engine as a library on the areas a service already has (entities, delayed jobs, queues, config).',
   },
@@ -1328,11 +2042,11 @@ describe('await payment', () => {
 export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'flowConnectors',
-    does: '`attach(spec)`, `find(ref)`, `describe()`, `execute(ref, call)`; `$testReset()` for tests (keeps the logic nodes). Its type is `FlowConnectors`',
+    does: '`attach(spec)`, `find(ref)`, `describe()`, `execute(ref, call)`, `portKindOf(ref, port, nodePorts?)` (the kind of a port of a connector or of a node, `neutral` for an unknown one; what the metrics read); `$testReset()` for tests (keeps the nodes under `leyyo.`). Its type is `FlowConnectors`',
   },
   {
     name: 'flowEngine',
-    does: '`use(parts)`, `configure(options)`, `check(blueprint)`, `start(blueprint, options?)`, `find(id)`, `signal(name, key, data?)`, `wake(runId, now?)`, `recover(now?)`, `drive(runId)` (what a queue’s worker calls); `$testReset()` for tests. Its type is `FlowEngine`',
+    does: '`use(parts)`, `configure(options)`, `check(blueprint)`, `checkCalls(blueprint)`, `start(blueprint, options?)`, `find(id)`, `signal(name, key, data?)`, `wake(runId, now?)`, `recover(now?)`, `drive(runId)` (what a queue’s worker calls), `activate(blueprint)`, `deactivate(ref)`, `cancel(runId)`, `simulate(blueprint, options?)`; `$testReset()` for tests. Its type is `FlowEngine`',
   },
   {
     name: 'memoryRunStore',
@@ -1344,7 +2058,7 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'ConnectorSpec',
-    does: '`fqn`, `version`, `kind`, `input?`, `output?`, `ports?`, `dynamicPorts?`, `secrets?`, `sideEffects`, `defaults?`, `look?`, `check?(inputs)` (the problem of a node’s inputs, for `flowEngine.check`), `execute?`, `listen?`',
+    does: '`fqn`, `version`, `kind`, `input?`, `output?`, `ports?`, `dynamicPorts?`, `secrets?`, `sideEffects`, `defaults?`, `look?`, `check?(inputs, node)` (the problem of a node’s inputs, for `flowEngine.check`), `execute?`, `listen?`',
   },
   {
     name: 'PortSpec',
@@ -1356,15 +2070,15 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'NodeContext',
-    does: '`{ id, ports, state, from?, incoming }`: the node a step runs for, its own ports and what it kept',
+    does: '`{ id, ports, ownPorts?, state, from?, incoming, run? }`: the node a step runs for, its own ports (names, and with their kinds and labels), what it kept, and its run (`{ id, flow }`)',
   },
   {
     name: 'ConnectorResult',
-    does: '`{ port?, output?, state?, isHeld?, wait?, cancelUpstream? }`: the port it leaves by (`default` when missing), its output, and for logic nodes what to keep, a hold, a wait, or the late branches to stop',
+    does: '`{ port?, output?, state?, isHeld?, wait?, cancelUpstream?, call? }`: the port it leaves by (`default` when missing), its output, and for logic nodes what to keep, a hold, a wait, the late branches to stop, or a flow to call',
   },
   {
     name: 'StepResult',
-    does: '`{ port, output, state?, isHeld, wait?, cancelUpstream? }`: what `execute` answers, checked',
+    does: '`{ port, output, state?, isHeld, wait?, cancelUpstream?, call? }`: what `execute` answers, checked',
   },
   {
     name: 'StepWait',
@@ -1380,7 +2094,7 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'FlowRun',
-    does: 'a run as the store keeps it: `id`, `flow`, `status`, `input`, `ctx`, `settings`, `outputs`, `queue`, `waits`, `states`, `visits`, `steps`, `error?`, `owner?`, `leaseUntil?`, `startedAt`, `finishedAt?`, `revision`',
+    does: 'a run as the store keeps it: `id`, `flow`, `status`, `input`, `ctx`, `settings`, `outputs`, `queue`, `waits`, `states`, `visits`, `steps`, `error?`, `owner?`, `leaseUntil?`, `caller?`, `startedAt`, `finishedAt?`, `revision`',
   },
   {
     name: 'QueueEntry',
@@ -1400,11 +2114,11 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'FlowEngineParts',
-    does: '`{ runs?, blueprints?, delayer?, queue?, secrets? }` of `use`; each left out keeps the one it had (memory stores, `timerDelayer`, no queue, no secrets at first); `delayer` and `queue` are a `FlowDelayer` and a `FlowQueue` of `@leyyo/flow`',
+    does: '`{ runs?, blueprints?, delayer?, queue?, tables?, secrets? }` of `use`; each left out keeps the one it had (memory stores, `timerDelayer`, no queue, no named tables, no secrets at first); `delayer` and `queue` are a `FlowDelayer` and a `FlowQueue` of `@leyyo/flow`',
   },
   {
     name: 'FlowEngineOptions',
-    does: '`{ maxSteps?, leaseMs? }` of `configure`: 1000 steps, 60000 ms by default',
+    does: '`{ maxSteps?, leaseMs?, maxCallDepth? }` of `configure`: 1000 steps, 60000 ms, 20 calls deep by default',
   },
   {
     name: 'RunStore',
@@ -1436,7 +2150,104 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'RunStatusItems',
-    does: '`running`, `waiting`, `completed`, `failed` (`RunStatus`, FQN `leyyo.flow.engine.RunStatus`)',
+    does: '`running`, `waiting`, `completed`, `failed`, `cancelled` (`RunStatus`, FQN `leyyo.flow.engine.RunStatus`)',
+  },
+  {
+    name: 'RunCaller',
+    does: '`{ run, node, depth, isWaiting }`: the run and node that called a run (`FlowCall`), how deep, and whether they wait for its end',
+  },
+  {
+    name: 'StepCall',
+    does: '`{ flow, input, mode, id }`: the flow a step starts (`fqn@version`), its input, `wait` or `start`, and the id of its run (the step key)',
+  },
+  {
+    name: 'FlowCallDepthError',
+    does: 'a run called flows deeper than `maxCallDepth` (`id`, `maxCallDepth`); fails the calling step',
+  },
+  {
+    name: 'RunCancelledError',
+    does: '409: the run was cancelled (`id`); the error a caller waiting for it goes on with',
+  },
+  {
+    name: 'FlowTriggerHost',
+    does: 'calls `listen` of the triggers of every activated flow when the application is ready, and their stops at the drain; joins when the package is imported',
+  },
+  {
+    name: 'TableStore',
+    does: '`find(ref)`: the named tables of `Lookup` and `DecisionTable` (`velo.tax.Rates@2`), attached with `use({ tables })`',
+  },
+  {
+    name: 'flowTasks',
+    does: '`use(store)`, `find(id)`, `inbox(actor, page?)`, `claim(id, actor)`, `release(id, actor)`, `delegate(id, actor, to)`, `complete(id, actor, button, data?)`, `cancel(id)`; `$testReset()` for tests. Its type is `FlowTasks`',
+  },
+  {
+    name: 'memoryTaskStore',
+    does: '`memoryTaskStore()`: a new `TaskStore` in memory, the default',
+  },
+  {
+    name: 'TaskStore',
+    does: '`insert`, `find`, `update` (by revision, else `TaskChangedError`), `findOpen(actor, page)`: where tasks are kept; its open tasks by assignee are the inbox',
+  },
+  {
+    name: 'FlowTask',
+    does: 'a human task: `id` (the step key), `run`, `node`, `flow`, `status`, `title?`, `form?`, `buttons`, `assignees`, `quorum`, `decisive`, `requester?`, `claimedBy?`, `answers`, `result?`, `createdAt`, `dueAt?`, `closedAt?`, `revision`',
+  },
+  {
+    name: 'TaskButton',
+    does: '`{ name, kind, label?, required?, isConfirmed? }`: a port of the task’s node and what pressing it asks for',
+  },
+  {
+    name: 'TaskAssignees',
+    does: '`{ users?, roles?, groups? }`: who may answer; one match is enough',
+  },
+  {
+    name: 'TaskActor',
+    does: '`{ user, roles?, groups? }`: the person acting on a task, as the application knows them',
+  },
+  { name: 'TaskAnswer', does: '`{ user, button, data, at }`: one person’s answer' },
+  {
+    name: 'TaskPage',
+    does: '`{ items, pagination: { limit, offset, total } }`: a page of the inbox',
+  },
+  {
+    name: 'TaskStatusItems',
+    does: '`open`, `done`, `expired`, `cancelled` (`TaskStatus`, FQN `leyyo.flow.engine.TaskStatus`)',
+  },
+  { name: 'TaskNotFoundError', does: '404: no task has the id' },
+  { name: 'TaskClosedError', does: '409: the task is answered, expired or cancelled (`status`)' },
+  {
+    name: 'TaskNotAssignedError',
+    does: '403: the actor is no assignee, or another one claimed the task',
+  },
+  { name: 'TaskRequesterError', does: '403: the requester answers their own task (four eyes)' },
+  { name: 'TaskAnsweredError', does: '409: the actor answered the task already' },
+  {
+    name: 'TaskChangedError',
+    does: '409: another write of the task came first (`id`, `revision`); `flowTasks` reads it again, five times at most',
+  },
+  {
+    name: 'SimulateOptions',
+    does: '`{ input?, ctx?, settings?, samples?, scenario?, maxSteps? }` of `simulate`',
+  },
+  {
+    name: 'NodeSample',
+    does: '`{ output?, port?, error?: { name, message? } }`: what a node answers in a simulation instead of running',
+  },
+  {
+    name: 'Simulation',
+    does: '`{ status, steps, outputs, error?, unreached, problems }`: what `simulate` answers',
+  },
+  {
+    name: 'SimulationStep',
+    does: '`{ node, visit, input?, port?, output?, error?, isSampled }`: one step of a simulation',
+  },
+  {
+    name: 'blueprintIds',
+    does: '`addNode(blueprint, node)`, `addEdge(blueprint, edge)`, `next(blueprint, kind)`: made ids `node-{n}` and `edge-{n}`, the counters in the blueprint. Its type is `BlueprintIds`',
+  },
+  {
+    name: 'flowMetrics',
+    does: '`flow_steps_total{flow, connector, port, port_kind}` and `flow_runs_total{flow, status}` through `metricFactory`; `step`, `countStep`, `finished` are the engine’s calls; `$testReset()` for tests. Its type is `FlowMetrics`',
   },
 ];
 
@@ -1444,7 +2255,7 @@ export const FLOW_ENGINE_MEMBERS: readonly { name: string; does: string }[] = [
 export const FLOW_TYPES_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'BlueprintJson',
-    does: '`{ fqn, version, label?, nodes, edges }`: a flow as it is kept, exported and drawn',
+    does: '`{ fqn, version, label?, nodes, edges, counters? }`: a flow as it is kept, exported and drawn; `counters` the last made id per kind',
   },
   {
     name: 'NodeJson',
@@ -1483,7 +2294,7 @@ export const FLOW_BASE_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'flowRecoveries',
-    does: '`register(name, recovery)`, `runAll(now?)`; `$testReset()` for tests (forgets the engine’s too). Its type is `FlowRecoveries`',
+    does: '`register(name, recovery)`, `runAll(now?)`; `$testReset()` for tests (forgets the recoveries the application registered, keeps those under `leyyo.`). Its type is `FlowRecoveries`',
   },
   {
     name: 'Recovery',
@@ -1523,10 +2334,63 @@ export const FLOW_ENTITY_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'FlowBlueprintRecord',
-    does: 'the entity of a blueprint: `id` (`fqn@version`) and the `blueprint`',
+    does: 'the entity of a blueprint: `id` (`fqn@version`), the filterable `status` and the `blueprint`',
+  },
+  {
+    name: 'flowBlueprints',
+    does: '`configure(storage)`, `saveDraft(blueprint)`, `publish(ref)`, `archive(ref)`, `find(ref)`: the life of the versions of flows. Its type is `FlowBlueprints`',
+  },
+  { name: 'KeptBlueprint', does: '`{ status, blueprint }`: what `flowBlueprints.find` answers' },
+  {
+    name: 'BlueprintStatusItems',
+    does: '`draft`, `published`, `archived` (`BlueprintStatus`, FQN `leyyo.flow.entity.BlueprintStatus`)',
+  },
+  {
+    name: 'BlueprintPublishedError',
+    does: '409: a draft saved over a published or archived version (`flow`, `status`); a change is a new version',
+  },
+  {
+    name: 'entityTaskStore',
+    does: '`entityTaskStore(storage?)`: a `TaskStore` on entity records (`flowTasks.use(entityTaskStore())`); the inbox is three queries of the open records',
+  },
+  {
+    name: 'FlowTaskRecord',
+    does: 'the entity of a task: `id`, the filterable `status`, `users`, `roles` and `groups`, `openedAt` and the `task` itself',
+  },
+  {
+    name: 'EntityTaskStorage',
+    does: '`{ store?, tasks? }`: the entity store (`main`) and the collection (`flow_tasks`)',
   },
   {
     name: 'delayedDelayer',
     does: '`delayedDelayer(name, wake)`: a `FlowDelayer` on delayed jobs of `@leyyo/delayed` (`leyyo.flow.entity.FlowWakeJob`); every process that runs delayed jobs makes it with the same name',
+  },
+];
+
+/** The exported names of `@leyyo/flow-expression` and `@leyyo/flow-code`, for the last table of the page. */
+export const FLOW_TRANSFORM_MEMBERS: readonly { name: string; does: string }[] = [
+  {
+    name: 'flowExpressions',
+    does: '`evaluate(expression, values?)`, `check(expression)`: JSONata, compiled once (500 kept); importing the package attaches `leyyo.flow.expression.Expression@1`. Its type is `FlowExpressions`',
+  },
+  {
+    name: 'ExpressionFailedError',
+    does: '422: an expression failed on its values (`position`, `reason`, `jsonata`)',
+  },
+  {
+    name: 'flowCode',
+    does: '`enable(limits?)`, `run(code, input?)`, `isEnabled`, `permission` (`leyyo.flow.code.write`): code of blueprints in QuickJS, off by default; `enable` attaches `leyyo.flow.code.Code@1`. Its type is `FlowCode`',
+  },
+  {
+    name: 'CodeLimits',
+    does: '`{ timeoutMs?, memoryBytes? }` of `enable`: 100 ms and 16 MiB by default',
+  },
+  {
+    name: 'CodeLimitError',
+    does: '422: the code was stopped at its `time`, `memory` or `stack` limit (`limit`)',
+  },
+  {
+    name: 'CodeFailedError',
+    does: '422: the code threw (`name`, `reason`), also when what it returned cannot be JSON (a cycle)',
   },
 ];

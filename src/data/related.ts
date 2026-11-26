@@ -111,6 +111,71 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/flow-engine/#ids-metrics',
+    b: '/health-metrics-traces/#metrics',
+    about: 'flow_steps_total and flow_runs_total made through metricFactory',
+  },
+  {
+    a: '/outbox-sagas/#saga-failed',
+    b: '/health-metrics-traces/#metrics',
+    about: 'saga_runs_total and saga_run_duration_seconds of every run that ends',
+  },
+  {
+    a: '/flow-engine/#triggers',
+    b: '/lifecycle/#hooks',
+    about: 'FlowTriggerHost listens from the ready stage to the drain',
+  },
+  {
+    a: '/flow-engine/#blueprint-life',
+    b: '/state-machines/#refused',
+    about: 'the moves of a version are a machine; a move it lacks is TransitionNotAllowedError',
+  },
+  {
+    a: '/flow-engine/#code',
+    b: '/iam/#permissions',
+    about: 'flowCode.permission granted where blueprints are saved',
+  },
+  {
+    a: '/outbox-sagas/#saga-waits',
+    b: '/flow-engine/#delayer',
+    about: 'one FlowDelayer wakes saga waits and deadlines and flow waits',
+  },
+  {
+    a: '/outbox-sagas/#saga-waits',
+    b: '/flow-engine/#waits',
+    about: 'a saga waiting for an event, a flow node waiting for a signal',
+  },
+  {
+    a: '/flow-engine/#tasks',
+    b: '/entity/#stores',
+    about: 'human tasks kept as entity records (entityTaskStore)',
+  },
+  {
+    a: '/scanners/#objects',
+    b: '/uploads/#flow',
+    about: 'the verdict of a stored object at the end of an upload',
+  },
+  {
+    a: '/scanners/#content-and-objects',
+    b: '/uploads/#check',
+    about: 'fileProber.check scans content only (none-for-content)',
+  },
+  {
+    a: '/scanners/#aws',
+    b: '/cloud/#aws',
+    about: 'the credential fields of @leyyo/cloud-aws',
+  },
+  {
+    a: '/scanners/#azure',
+    b: '/cloud/#azure',
+    about: 'the Entra ID fields of @leyyo/cloud-azure',
+  },
+  {
+    a: '/scanners/#objects',
+    b: '/delayed-jobs/#job',
+    about: 'a long wait for a verdict belongs in a job',
+  },
+  {
     a: '/data-sources/#names',
     b: '/scanners/#connect',
     about: 'the contract every driver of the area follows',

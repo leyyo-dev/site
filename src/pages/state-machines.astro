@@ -115,13 +115,15 @@ const inline = (text: string) => partsOf(text);
       its developer errors are <code>leyyo.flow.entity.duplicate</code>,
       <code>leyyo.flow.entity.invalid-topic</code>, <code>leyyo.flow.entity.unknown-machine</code>
       and <code>leyyo.flow.entity.unknown-delayer</code> (a wake job of
-      <code>delayedDelayer</code> in a process that made no delayer of its name), its error
-      <code>leyyo.flow.entity.StateChangeDeniedError</code>, and its delayed jobs
+      <code>delayedDelayer</code> in a process that made no delayer of its name), its errors
+      <code>leyyo.flow.entity.StateChangeDeniedError</code> and
+      <code>leyyo.flow.entity.BlueprintPublishedError</code>, and its delayed jobs
       <code>leyyo.flow.entity.FlowTimeoutJob</code>, one per record and state, keyed
       <code>flow-timeout:&#123;machine&#125;:&#123;id&#125;:&#123;state&#125;</code>, and
       <code>leyyo.flow.entity.FlowWakeJob</code>, the wakes of the flow engine. Its stores of the
-      engine's runs and blueprints (<code>entityRunStore</code>, <code>entityBlueprintStore</code>)
-      are on the flow engine page.
+      engine's runs, blueprints and tasks (<code>entityRunStore</code>,
+      <code>entityBlueprintStore</code>, <code>entityTaskStore</code>) and the life of a version (
+      <code>flowBlueprints</code>, <code>BlueprintStatusItems</code>) are on the flow engine page.
     </p>
   </PartedSections>
 

@@ -142,6 +142,66 @@
         "code": "\"The id rental-r-41 is a run of the saga velo.rental.ChargeRental, not of velo.rental.RefundRental\""
       }
     ],
+    "saga-waits": [
+      {
+        "label": "waiting",
+        "code": "{\n  \"status\": \"waiting\",\n  \"waitKey\": \"[\\\"velo.payments.transfer-received\\\",\\\"R-1042\\\"]\",\n  \"hasWaitUntil\": true,\n  \"hasDeadline\": true,\n  \"owner\": null,\n  \"delayerAskedInDays\": [\n    7,\n    3\n  ]\n}"
+      },
+      {
+        "label": "the transfer of another order",
+        "code": "0"
+      },
+      {
+        "label": "the transfer of this order",
+        "code": "1"
+      },
+      {
+        "label": "paid",
+        "code": "{\n  \"status\": \"completed\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-17\",\n    \"paid\": {\n      \"iban\": \"NL91 ABNA 0417 1643 00\"\n    },\n    \"open-lock\": null\n  },\n  \"commands\": [\n    \"hold b-17\",\n    \"open b-17\"\n  ]\n}"
+      },
+      {
+        "label": "woken after one day",
+        "code": "\"waiting\""
+      },
+      {
+        "label": "no transfer in three days",
+        "code": "{\n  \"status\": \"compensated\",\n  \"error\": {\n    \"step\": \"paid\",\n    \"name\": \"leyyo.flow.saga.SagaWaitTimeoutError\",\n    \"message\": \"The step paid of the saga velo.rental.PayByTransfer waited longer than 259200000 ms\"\n  },\n  \"commands\": [\n    \"hold b-18\",\n    \"free hold-b-18\"\n  ]\n}"
+      },
+      {
+        "label": "a wait without its own limit, past the week",
+        "code": "{\n  \"status\": \"compensated\",\n  \"error\": {\n    \"name\": \"leyyo.flow.saga.SagaTimeoutError\",\n    \"message\": \"The saga velo.rental.PayByOpenTransfer took longer than 604800000 ms\"\n  },\n  \"commands\": [\n    \"hold b-19\",\n    \"free hold-b-19\"\n  ]\n}"
+      }
+    ],
+    "saga-failed": [
+      {
+        "label": "failed",
+        "code": "{\n  \"status\": \"failed\",\n  \"compensationError\": {\n    \"step\": \"charge-card\",\n    \"name\": \"leyyo.core.ServiceUnavailableError\",\n    \"message\": \"the payment service is down\"\n  },\n  \"commands\": [\n    \"reserve b-17\",\n    \"charge 12\",\n    \"unlock b-17\",\n    \"refund pay-12\",\n    \"refund pay-12\",\n    \"refund pay-12\"\n  ]\n}"
+      },
+      {
+        "label": "the compensation tried again",
+        "code": "{\n  \"status\": \"compensated\",\n  \"commands\": [\n    \"refund pay-12\",\n    \"release res-b-17\"\n  ]\n}"
+      },
+      {
+        "label": "closing it now",
+        "code": "\"The run tour-1 of the saga velo.rental.StartTour is compensated, not failed\""
+      },
+      {
+        "label": "failed runs to look at",
+        "code": "[\n  \"tour-2\"\n]"
+      },
+      {
+        "label": "closed",
+        "code": "{\n  \"status\": \"failed\",\n  \"closeNote\": \"refunded by hand in the payment console\",\n  \"hasClosedAt\": true,\n  \"left\": []\n}"
+      },
+      {
+        "label": "closed twice",
+        "code": "\"The run tour-2 of the saga velo.rental.StartTour is closed, not failed\""
+      },
+      {
+        "label": "the metrics",
+        "code": "[\n  \"saga_runs_total {\\\"saga\\\":\\\"velo.rental.StartTour\\\",\\\"status\\\":\\\"failed\\\"} 2\",\n  \"saga_run_duration_seconds {\\\"saga\\\":\\\"velo.rental.StartTour\\\",\\\"status\\\":\\\"failed\\\"} 2\",\n  \"saga_runs_total {\\\"saga\\\":\\\"velo.rental.StartTour\\\",\\\"status\\\":\\\"compensated\\\"} 1\",\n  \"saga_run_duration_seconds {\\\"saga\\\":\\\"velo.rental.StartTour\\\",\\\"status\\\":\\\"compensated\\\"} 1\"\n]"
+      }
+    ],
     "outbox-mistakes": [
       {
         "label": "a relay with no target",

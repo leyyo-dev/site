@@ -4,7 +4,8 @@
  * `@leyyo/bucket-probe` (what the bytes say) of leyyo/bucket-mono. What it is (the two packages,
  * the stages of an upload, the names, the developer errors), getting started (the rules of a
  * declaration, the probe, one rule at both stages), in production (image sizes, media type lists,
- * `fileProber.check` with a virus scan, durations, the flow of an upload and large files). The
+ * `fileProber.check` with a virus scan, durations, the flow of an upload, large files and the
+ * verdicts of a cloud's scanning service). The
  * examples are in `src/data/uploads.curated.ts`; their outputs are in
  * `src/data/uploads.generated.json`.
  */
@@ -32,8 +33,9 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
   },
   {
     stage: 'the end',
-    from: 'what the bytes say: the magic bytes, the image header, ffprobe, a virus scan',
-    checks: '`fileProber.check(Class, source)`, with the same validators',
+    from: 'what the bytes say: the magic bytes, the image header, ffprobe, a virus scan; in a bucket a cloud service watches, its verdict',
+    checks:
+      '`fileProber.check(Class, source)`, with the same validators; `scanners.scanObject` for the verdict of the cloud',
   },
 ];
 ---
@@ -153,8 +155,8 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Multer, ClamAV, FFmpeg, file-type and image-size are projects of their own authors;
-    leyyo is not affiliated with them.
+    NestJS, Multer, ClamAV, FFmpeg, file-type, image-size, Amazon GuardDuty and Microsoft Defender
+    are projects and trademarks of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

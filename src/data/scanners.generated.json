@@ -28,12 +28,50 @@
         "code": "[\n  \"$.scan: Contains a virus\"\n]"
       },
       {
+        "label": "still being scanned",
+        "code": "[\n  \"$.scan: Is still being scanned for viruses\"\n]"
+      },
+      {
         "label": "never scanned",
         "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
       },
       {
         "label": "a result no engine gave",
         "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
+      }
+    ],
+    "scanners-objects": [
+      {
+        "label": "an object the service has not seen",
+        "code": "{\n  \"verdict\": \"pending\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "one look while it scans",
+        "code": "\"pending\""
+      },
+      {
+        "label": "a wait that runs out",
+        "code": "\"pending\""
+      },
+      {
+        "label": "a wait that gets the verdict",
+        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "an infected object",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      },
+      {
+        "label": "another version of the licence",
+        "code": "\"pending\""
+      },
+      {
+        "label": "an object without a key",
+        "code": "\"leyyo.scanner.invalid-object\""
+      },
+      {
+        "label": "a wait below 0",
+        "code": "\"leyyo.scanner.invalid-wait\""
       }
     ],
     "scanners-inject": [
@@ -83,6 +121,48 @@
       },
       {
         "label": "infected",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
+      }
+    ],
+    "scanners-content-and-objects": [
+      {
+        "label": "what each one does",
+        "code": "[\n  {\n    \"name\": \"main\",\n    \"tech\": \"clamav\",\n    \"canScan\": true,\n    \"canScanObject\": false\n  },\n  {\n    \"name\": \"guardduty\",\n    \"tech\": \"aws\",\n    \"canScan\": false,\n    \"canScanObject\": true\n  }\n]"
+      },
+      {
+        "label": "scan of GuardDuty",
+        "code": "\"leyyo.scanner.unsupported\""
+      },
+      {
+        "label": "scanObject of clamd",
+        "code": "\"leyyo.scanner.unsupported\""
+      },
+      {
+        "label": "scanners.scan with GuardDuty only",
+        "code": "\"leyyo.scanner.none-for-content\""
+      },
+      {
+        "label": "scanners.scanObject with clamd only",
+        "code": "\"leyyo.scanner.none-for-objects\""
+      },
+      {
+        "label": "Azure without an account",
+        "code": "\"leyyo.scanner.azure.missing-account\""
+      },
+      {
+        "label": "Azure with two ways in",
+        "code": "\"leyyo.scanner.azure.repeated-credential\""
+      },
+      {
+        "label": "clean and pending",
+        "code": "{\n  \"verdict\": \"pending\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
+      },
+      {
+        "label": "clean and clean",
+        "code": "\"clean\""
+      },
+      {
+        "label": "infected and pending",
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
       }
     ],

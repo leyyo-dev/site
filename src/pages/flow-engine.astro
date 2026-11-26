@@ -4,7 +4,9 @@
  * part of `@leyyo/flow-entity`, of leyyo/flow-mono. Getting started (a connector the application
  * attaches, what an editor sees of it, running a flow, references), in production (one step run by
  * `execute`, ports, triggers, blueprints and their check, logic nodes, loops, waits and signals, the
- * delayer, leases and recovery, the engine in an application, retries and step timeouts, testing)
+ * delayer, leases and recovery, the engine in an application, the queue, the life of a version,
+ * flows that call flows, human tasks, tables, expressions, code, simulation, made ids and metrics,
+ * retries and step timeouts, testing)
  * and extending (what the engine does not do yet). The examples are in
  * `src/data/flow-engine.curated.ts`; their outputs are in `src/data/flow-engine.generated.json`.
  */
@@ -22,6 +24,7 @@ import {
   FLOW_ENGINE_MEMBERS,
   FLOW_ENGINE_SECTIONS,
   FLOW_ENTITY_MEMBERS,
+  FLOW_TRANSFORM_MEMBERS,
   FLOW_TYPES_MEMBERS,
 } from '../data/flow-engine.curated';
 
@@ -29,7 +32,10 @@ const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
 
-/** The developer errors of `@leyyo/flow-engine`, `@leyyo/flow` and the engine's part of `@leyyo/flow-entity`. */
+/**
+ * The developer errors of `@leyyo/flow-engine`, `@leyyo/flow`, the engine's part of
+ * `@leyyo/flow-entity`, `@leyyo/flow-expression` and `@leyyo/flow-code`.
+ */
 const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   {
     key: 'leyyo.flow.engine.invalid-connector',
@@ -65,12 +71,52 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
     when: 'a logic node ran with a value it cannot use, mostly one a reference gave: `items` of a `Foreach` that is no list, a `maxIterations` that is no whole number from 1, a `delayMs` below 0, a `Wait` whose signal or key came out empty; it fails the run',
   },
   {
+    key: 'leyyo.flow.engine.unknown-flow',
+    when: '`checkCalls` (and `flowBlueprints.publish`) of a blueprint whose `FlowCall` names a flow that is not kept',
+  },
+  {
+    key: 'leyyo.flow.engine.call-cycle',
+    when: '`checkCalls` of flows that call each other (`chain` in its params)',
+  },
+  {
+    key: 'leyyo.flow.engine.unknown-table',
+    when: 'a `Lookup` or `DecisionTable` names a table the `TableStore` does not have; it fails the run',
+  },
+  {
+    key: 'leyyo.flow.engine.missing-table',
+    when: 'a `Lookup` or `DecisionTable` ran without a table; it fails the run',
+  },
+  {
+    key: 'leyyo.flow.engine.ambiguous-table',
+    when: 'a `DecisionTable` with the hit policy `unique` found more than one row that holds (`rows`); it fails the run',
+  },
+  {
+    key: 'leyyo.flow.engine.task-outside-run',
+    when: '`execute` of the `Task` node outside a run',
+  },
+  {
+    key: 'leyyo.flow.engine.no-sample',
+    when: 'a simulation reached a node with side effects that has no sample and no `examples` in its output schema; it fails the simulation',
+  },
+  {
+    key: 'leyyo.flow.engine.unknown-sample',
+    when: '`simulate` with a scenario that names a sample the node does not have',
+  },
+  {
     key: 'leyyo.flow.duplicate-recovery',
     when: '`flowRecoveries.register` of a name registered already (`@leyyo/flow`)',
   },
   {
     key: 'leyyo.flow.entity.unknown-delayer',
     when: 'a wake job of `delayedDelayer` ran in a process that made no delayer of its name (`@leyyo/flow-entity`)',
+  },
+  {
+    key: 'leyyo.flow.expression.invalid',
+    when: '`flowExpressions.evaluate` of an expression that does not compile or is longer than 4000 characters (`@leyyo/flow-expression`)',
+  },
+  {
+    key: 'leyyo.flow.code.disabled',
+    when: '`flowCode.run` before `flowCode.enable()` (`@leyyo/flow-code`)',
   },
 ];
 ---
@@ -98,15 +144,19 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       editor and run one step at a time with its checks, and the runner,
       <code>flowEngine</code>, which runs a blueprint step by step and keeps each run as one record
       with its revision and lease, with the logic nodes If, Switch, Merge, Foreach, While, Delay and
-      Wait built in, driven in one process or on every pod through a queue.{' '}
+      Wait, flows that call flows, human tasks and tables built in, driven in one process or on
+      every pod through a queue, and tried without side effects by a simulation.{' '}
       <Kind kind="package" name="@leyyo/flow-types" /> holds the JSON shapes of blueprints and
       connector descriptors for Node.js and front ends alike,
       <Kind kind="package" name="@leyyo/flow" /> what the flows share (the recovery host, and the
       contracts of the delayer and of the queue), and{' '}
-      <Kind kind="package" name="@leyyo/flow-entity" /> the runs and blueprints on entities and the
-      delayer on delayed jobs. What is still to come is the last section. A status that moves along
-      fixed paths is a<a href="/state-machines/">state machine</a>, a process over several services
-      that undoes its steps a <a href="/outbox-sagas/">saga</a>, one-off work at a time a
+      <Kind kind="package" name="@leyyo/flow-entity" /> the runs, blueprints and tasks on entities,
+      the life of a version from draft to archived, and the delayer on delayed jobs;{' '}
+      <Kind kind="package" name="@leyyo/flow-expression" /> computes values with JSONata and{' '}
+      <Kind kind="package" name="@leyyo/flow-code" /> runs code typed into a flow in a sandbox, off
+      by default. What is still to come is the last section. A status that moves along fixed paths
+      is a <a href="/state-machines/">state machine</a>, a process over several services that undoes
+      its steps a <a href="/outbox-sagas/">saga</a>, one-off work at a time a
       <a href="/delayed-jobs/">delayed job</a>.
     </p>
 
@@ -198,6 +248,28 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       </table>
     </div>
 
+    <h3 id="the-transform-members">The members of @leyyo/flow-expression and @leyyo/flow-code</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {FLOW_TRANSFORM_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
     <h3 id="developer-errors">Developer errors</h3>
     <div class="ly-table">
       <table>
@@ -223,13 +295,18 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       <code>@leyyo/flow-engine</code> needs Node.js 24 or later and takes <code>@leyyo/core</code>,
       <code>@leyyo/doc</code> (the schemas of DTOs), <code>@leyyo/flow</code>,
       <code>@leyyo/flow-types</code> and <code>@leyyo/util-retry</code> (the retries of a step) as
-      peers. It has no settings section and no hooks of the hook system;
-      <code>flowEngine.configure</code> takes its two limits. <code>@leyyo/flow</code> takes only
+      peers, and <code>ajv</code> as an optional peer (the JSON Schemas given by hand and the forms
+      of tasks; without it they check nothing). It has no settings section and no hooks of the hook
+      system; <code>flowEngine.configure</code> takes its three limits. <code>@leyyo/flow</code>{' '}
+      takes only
       <code>@leyyo/core</code>; its one setting is <code>FlowSettings.intervalMs</code>.
-      <code>@leyyo/flow-entity</code> adds <code>@leyyo/entity</code>, <code>@leyyo/delayed</code>
-      and <code>@leyyo/delayed-entity</code>; the state machines page shows its machines.
-      <code>@leyyo/flow-types</code> holds types only: no dependencies and no code that runs, so a
-      front end imports it as it is.
+      <code>@leyyo/flow-entity</code> adds <code>@leyyo/entity</code>, <code>@leyyo/delayed</code>,
+      <code>@leyyo/delayed-entity</code> and <code>@leyyo/flow-fsm</code> (the machine of a
+      version’s life); the state machines page shows its machines.
+      <code>@leyyo/flow-expression</code> takes <code>jsonata</code> and
+      <code>@leyyo/flow-code</code> <code>quickjs-emscripten</code> as peers, each with
+      <code>@leyyo/core</code> and <code>@leyyo/flow-engine</code>.<code>@leyyo/flow-types</code>{' '}
+      holds types only: no dependencies and no code that runs, so a front end imports it as it is.
     </p>
   </PartedSections>
 

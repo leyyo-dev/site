@@ -1,7 +1,8 @@
 /**
  * The outbox and sagas page (`/outbox-sagas/`), in four parts: a record and its event in
  * one write, the relay, a saga of commands; a send that fails, compensation, retries and timeouts,
- * keys and idempotent starts, mistakes; a run taken over after a crash, order and claims, why not
+ * keys and idempotent starts, waiting for an event and deadlines, failed runs and the metrics,
+ * mistakes; a run taken over after a crash, order and claims, why not
  * Temporal. The examples run the outbox of `@leyyo/entity` on its memory store and `@leyyo/flow-saga`
  * with commands of `@leyyo/cqrs` handled in the process. Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate outbox` (`commands/examples.cjs`);
@@ -304,7 +305,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Compensation',
     summary:
-      'When a step fails, the steps that completed are undone from the last one back, each by its `compensate` command; a step without one is skipped. A refusal (an error with a 4xx status but 408 and 429, or a `DeveloperError`) means the handler did nothing, so the refused step itself is not undone. The run ends `compensated`, with the error that started it (`error`: step, name, message). A compensation that keeps failing stops the run as `failed`, logged as an error, with the steps before it left as they are and `compensationError` set: a person looks at it (`sagas.runs.list` with `status` `failed`). Compensating commands must do nothing harmful when there is nothing to undo.',
+      'When a step fails, the steps that completed are undone from the last one back, each by its `compensate` command; a step without one is skipped. A refusal (an error with a 4xx status but 408 and 429, or a `DeveloperError`) means the handler did nothing, so the refused step itself is not undone. The run ends `compensated`, with the error that started it (`error`: step, name, message). A compensation that keeps failing stops the run as `failed`, logged as an error, with the steps before it left as they are and `compensationError` set: a person looks at it (`sagas.runs.list` with `status` `failed`) and tries the compensation again or closes the run (see a person handles a failed run). Compensating commands must do nothing harmful when there is nothing to undo.',
     examples: [
       {
         id: 'saga-compensate',
@@ -426,12 +427,175 @@ await app.stop();`,
     ],
   },
   {
+    id: 'saga-waits',
+    nest: 'A status column, a cron job that scans it and a webhook handler that moves it, with the undo written by hand; `@nestjs/cqrs` sagas keep no state to wait with.',
+    principles: ['timeouts', 'graceful-degradation'],
+    level: 'expert',
+    label: 'Waiting for an event, and deadlines',
+    summary:
+      "A rental paid by bank transfer reserves the bike, waits up to three days for the money and unlocks it; if the money does not come, the reservation is released, and no rental stays open for more than a week whatever its steps do. A step gives `waitFor` (`SagaWait`: `event`, a dotted lowercase kebab-case name; `key`, a function of the data and the results that answers the correlation key, the order’s id; and an optional `timeoutMs`) instead of `run`, never both. A run that reaches it is `waiting` (a status of its own in `SagaStatusItems`), holds no lease, and keeps the event and key (`waitKey`) and the end of the wait (`waitUntil`) as filterable fields of its record. `sagas.signal(event, key, data)`, called by the handler of the bank’s webhook, finds the waiting runs of that event and key by a query, claims each with its revision, keeps `data` as the step’s result and drives the run on; it answers how many runs went on, and a signal nobody waits for answers 0 and is not kept. A wait past its `timeoutMs` fails with `SagaWaitTimeoutError` (FQN `leyyo.flow.saga.SagaWaitTimeoutError`), and the steps before it are undone as after a refused step: the run ends `compensated`. `timeoutMs` of the saga (`SagaSpec.timeoutMs`, a whole number from 1, else `leyyo.flow.saga.invalid-timeout`) bounds the whole run from its start (`deadline` of the record): past it the run fails with `SagaTimeoutError` (FQN `leyyo.flow.saga.SagaTimeoutError`) while it waits, while a step is tried again (no more tries) or before its next step, and what it did is undone, a step that may have run included. The times are woken by a `FlowDelayer` of `@leyyo/flow`, the contract the flow engine uses too: timers of this process until `sagas.use({ delayer })` attaches another, `delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at))` of `@leyyo/flow-entity` in production, so a wait of days survives deploys. `sagas.wake(runId, at)` is what the delayer calls: it ends a wait or a deadline due at `at` and leaves a run that is not due as it is, so an early or a second wake does nothing; and the recovery round of `FlowHost` also wakes the waiting runs whose time passed, in case a wake was lost.",
+    examples: [
+      {
+        id: 'saga-waits',
+        title: 'A rental paid by bank transfer',
+        intro:
+          'The run waits for the transfer of its order; another order’s transfer moves nothing; a wait that runs out, and a week that runs out, release the bike. The delayer here only records what it is asked.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+const DAY = 86_400_000;
+
+@Command()
+class HoldBike extends CommandDto<string> {
+  @Field('string') bike!: string;
+}
+@Command()
+class FreeBike extends CommandDto {
+  @Field('string') hold!: string;
+}
+@Command()
+class OpenLock extends CommandDto {
+  @Field('string') bike!: string;
+}
+const calls: string[] = [];
+@CommandHandler(HoldBike)
+class HoldBikeHandler implements CommandExecutor<HoldBike> {
+  execute(c: HoldBike): string {
+    calls.push(\`hold \${c.bike}\`);
+    return \`hold-\${c.bike}\`;
+  }
+}
+@CommandHandler(FreeBike)
+class FreeBikeHandler implements CommandExecutor<FreeBike> {
+  execute(c: FreeBike): void {
+    calls.push(\`free \${c.hold}\`);
+  }
+}
+@CommandHandler(OpenLock)
+class OpenLockHandler implements CommandExecutor<OpenLock> {
+  execute(c: OpenLock): void {
+    calls.push(\`open \${c.bike}\`);
+  }
+}
+
+const payByTransfer = sagas.define<{ bike: string; orderId: string }>({
+  fqn: FQN.of('PayByTransfer'),
+  timeoutMs: 7 * DAY, // the whole run
+  steps: [
+    {
+      name: 'hold-bike',
+      run: (d) => Object.assign(new HoldBike(), { bike: d.bike }),
+      compensate: (d, r) => Object.assign(new FreeBike(), { hold: r['hold-bike'] as string }),
+    },
+    { name: 'paid', waitFor: { event: 'velo.payments.transfer-received', key: (d) => d.orderId, timeoutMs: 3 * DAY } },
+    { name: 'open-lock', run: (d) => Object.assign(new OpenLock(), { bike: d.bike }) },
+  ],
+});
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, HoldBikeHandler, FreeBikeHandler, OpenLockHandler], setup: () => void MemoryEntityStore.create().attach() });
+const asked: number[] = []; // main.ts: sagas.use({ delayer: delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at)) })
+sagas.use({ delayer: { schedule: async (_id, at) => void asked.push(Math.round((Date.parse(at) - Date.now()) / DAY)) } });
+const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+
+const run = await payByTransfer.start({ bike: 'b-17', orderId: 'R-1042' }, { id: 'rental-r-1042' });
+out('waiting', { status: run.status, waitKey: run.waitKey, hasWaitUntil: run.waitUntil !== undefined, hasDeadline: run.deadline !== undefined, owner: run.owner ?? null, delayerAskedInDays: asked });
+out('the transfer of another order', await sagas.signal('velo.payments.transfer-received', 'R-9999', { iban: 'NL02 ABNA 0123 4567 89' }));
+out('the transfer of this order', await sagas.signal('velo.payments.transfer-received', 'R-1042', { iban: 'NL91 ABNA 0417 1643 00' }));
+const paid = await payByTransfer.find('rental-r-1042');
+out('paid', { status: paid?.status, results: paid?.results, commands: calls.splice(0) });
+
+const unpaid = await payByTransfer.start({ bike: 'b-18', orderId: 'R-1043' }, { id: 'rental-r-1043' });
+out('woken after one day', (await sagas.wake(unpaid.id, inDays(1)))?.status);
+const released = await sagas.wake(unpaid.id, inDays(4));
+out('no transfer in three days', { status: released?.status, error: released?.error, commands: calls.splice(0) });
+
+const slow = sagas.define<{ bike: string; orderId: string }>({
+  fqn: FQN.of('PayByOpenTransfer'),
+  timeoutMs: 7 * DAY,
+  steps: [
+    {
+      name: 'hold-bike',
+      run: (d) => Object.assign(new HoldBike(), { bike: d.bike }),
+      compensate: (d, r) => Object.assign(new FreeBike(), { hold: r['hold-bike'] as string }),
+    },
+    { name: 'paid', waitFor: { event: 'velo.payments.transfer-received', key: (d) => d.orderId } }, // no limit of its own
+  ],
+});
+const forgotten = await slow.start({ bike: 'b-19', orderId: 'R-1044' }, { id: 'rental-r-1044' });
+const late = await sagas.wake(forgotten.id, inDays(8));
+out('a wait without its own limit, past the week', { status: late?.status, error: late?.error, commands: calls.splice(0) });
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'saga-failed',
+    nest: 'A failed process is a row someone edits in the database, or a dead-letter message someone replays by hand.',
+    principles: ['graceful-degradation'],
+    level: 'expert',
+    label: 'A person handles a failed run, and the metrics',
+    summary:
+      'A run whose compensation kept failing ends `failed` and waits for a person: the payment service was down for an hour, and the refund never went through. Once the service is back, `sagas.retryCompensation(id)` claims the run with its revision, turns it to `compensating` from the step where it stopped (its `attempts` from 0, `compensationError` and `finishedAt` cleared) and drives the compensation to its end, answering the run as it ended: `compensated`, or `failed` again with a new `compensationError`. When the undo was done by hand instead, `sagas.close(id, note?)` marks the run handled: it stays `failed`, with `closedAt` and the `closeNote`, so the failed runs a person still has to look at are those with `status` `failed` and no `closedAt` (both fields filterable). Both refuse a run that is not `failed`, or one already closed, with `SagaRunNotFailedError` (409, FQN `leyyo.flow.saga.SagaRunNotFailedError`, `status` `closed` for a closed one), and an id no run has with `RecordNotFoundError`. Every run that ends is measured through `metricFactory` of `@leyyo/core` (nothing until the application plugs a metrics package in, `@leyyo/app-infra`): `saga_runs_total` (`saga`, `status`) counts the runs by how they ended (`completed`, `compensated`, `failed`, each time a run ends, a run tried again included), and `saga_run_duration_seconds` (`saga`, `status`) measures them from their start.',
+    examples: [
+      {
+        id: 'saga-failed',
+        title: 'A refund that failed, tried again; another closed by hand',
+        intro:
+          'The refund fails while the payment service is down; once it is back, the compensation is tried again; another run is closed with a note; the metrics count how the runs ended.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, defineNamespace, Field, metricFactory, ServiceUnavailableError, type MetricLabels } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, SagaRunNotFailedError, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+${commandsOf('StartTour')}
+
+const counted = new Map<string, number>(); // main.ts: import '@leyyo/app-infra'
+const countOf = (name: string) => ({
+  inc: (labels: MetricLabels, value = 1) => void counted.set(name + ' ' + JSON.stringify(labels), (counted.get(name + ' ' + JSON.stringify(labels)) ?? 0) + value),
+  dec: () => undefined,
+  observe: (labels: MetricLabels) => void counted.set(name + ' ' + JSON.stringify(labels), (counted.get(name + ' ' + JSON.stringify(labels)) ?? 0) + 1),
+});
+metricFactory.use({ createCounter: (s) => countOf(s.name), createHistogram: (s) => countOf(s.name), createGauge: (s) => countOf(s.name) });
+const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
+
+Object.assign(script, { unlock: 'refuse', refund: 'down' });
+const stuck = await startRental.start({ bike: 'b-17', amount: 12 }, { id: 'tour-1' });
+out('failed', { status: stuck.status, compensationError: stuck.compensationError, commands: calls.splice(0) });
+script.refund = 'ok'; // the payment service is back
+const retried = await sagas.retryCompensation('tour-1');
+out('the compensation tried again', { status: retried.status, commands: calls.splice(0) });
+out('closing it now', await sagas.close('tour-1').catch((e: unknown) => (e instanceof SagaRunNotFailedError ? e.message : String(e))));
+
+script.refund = 'down';
+await startRental.start({ bike: 'b-18', amount: 9 }, { id: 'tour-2' });
+const open = async () => (await sagas.runs.list({ where: [{ name: 'status', op: 'eq', values: ['failed'] }, { name: 'closedAt', op: 'undefined' }] } as never)).items.map((r) => r['id']);
+out('failed runs to look at', await open());
+const closed = await sagas.close('tour-2', 'refunded by hand in the payment console');
+out('closed', { status: closed.status, closeNote: closed.closeNote, hasClosedAt: closed.closedAt !== undefined, left: await open() });
+out('closed twice', await sagas.close('tour-2').catch((e: unknown) => (e instanceof SagaRunNotFailedError ? e.message : String(e))));
+out('the metrics', [...counted].filter(([key]) => key.startsWith('saga_')).map(([key, value]) => key + ' ' + String(value)));
+await app.stop();`,
+      },
+    ],
+  },
+  {
     id: 'mistakes',
     nest: 'Most of these show up at run time: a wrong topic when the broker refuses it, a saga without steps never.',
     level: 'expert',
     label: 'Mistakes',
     summary:
-      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. A relay sends to a broker or to handlers, one of them. An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` and never ending in `.dlq` (the broker refuses those). A saga needs steps, each with a kebab-case name of its own and a `run`; its FQN gives its topics, so one that gives no valid topic is refused when it is defined, and so is a second saga of the same FQN.',
+      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. A relay sends to a broker or to handlers, one of them. An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` and never ending in `.dlq` (the broker refuses those). A saga needs steps, each with a kebab-case name of its own and a `run` or a `waitFor`, never both (a `waitFor` with an event name, a key function and a `timeoutMs` from 1 when given), and a saga `timeoutMs` is a whole number from 1; its FQN gives its topics, so one that gives no valid topic is refused when it is defined, and so is a second saga of the same FQN.',
     examples: [
       {
         id: 'outbox-mistakes',
@@ -476,7 +640,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A run taken over after a crash',
     summary:
-      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). The recovery is `FlowHost` of `@leyyo/flow`, shared with the runs of the flow engine: `@leyyo/flow-saga` registers `sagas.recover(now)` with `flowRecoveries` as `leyyo.flow.saga` when it loads, and from the ready stage to the drain `FlowHost` runs every registered recovery once at start and again every `FlowSettings.intervalMs` (10 s, the one interval of every kind of flow run; `SagaSettings.intervalMs` is gone since `@leyyo/flow-saga` 2.0.17). `SagaHost` still joins the lifecycle when the package is imported, but only makes the repository of the runs at bootstrap, so `leyyo run entity.schema` plans its collection; an application lists both hosts; the example below runs one round itself. A round of the sagas lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step.',
+      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). The recovery is `FlowHost` of `@leyyo/flow`, shared with the runs of the flow engine: `@leyyo/flow-saga` registers `sagas.recover(now)` with `flowRecoveries` as `leyyo.flow.saga` when it loads, and from the ready stage to the drain `FlowHost` runs every registered recovery once at start and again every `FlowSettings.intervalMs` (10 s, the one interval of every kind of flow run; `SagaSettings.intervalMs` is gone since `@leyyo/flow-saga` 2.0.17). `SagaHost` still joins the lifecycle when the package is imported, but only makes the repository of the runs at bootstrap, so `leyyo run entity.schema` plans its collection; an application lists both hosts; the example below runs one round itself. A round of the sagas lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step. The same round also wakes the `waiting` runs whose wait or deadline passed (`waitUntil`, `deadline`), in case the delayer lost a wake (see waiting for an event), and counts them with the runs it took over.',
     examples: [
       {
         id: 'saga-recovery',
@@ -526,7 +690,7 @@ await app.stop();`,
     level: 'guru',
     label: 'Why not Temporal',
     summary:
-      'Temporal (and Cadence, AWS Step Functions) keeps the state of long processes and does waits of days, human approvals, signals and timers well. It is not the first driver: it needs a cluster next to every application with a saga; workflow code runs in a deterministic sandbox where the call context and the DI of `@leyyo/core` do not exist; and its state lives outside the service’s database, so the end of a run cannot go to the outbox in the transaction of its state. Most sagas of a service are a few commands that answer within seconds, which the entity store and the outbox the service has already cover. A Temporal driver comes when long processes are needed; the step definitions (`run` and `compensate` as commands) stay as they are. For now a step’s command must answer: one handled in the process or over HTTP (`@leyyo/cqrs-http`); a command routed to a queue answers only the id of its job, and waiting for its reply is planned.',
+      'Temporal (and Cadence, AWS Step Functions) keeps the state of long processes and does waits of days, human approvals, signals and timers well. The sagas here wait for an event and keep deadlines too, on the delayer the flows share (see waiting for an event), and the flow engine has human tasks and signals; Temporal stays the choice for long processes written as code with many of them. It is not the first driver: it needs a cluster next to every application with a saga; workflow code runs in a deterministic sandbox where the call context and the DI of `@leyyo/core` do not exist; and its state lives outside the service’s database, so the end of a run cannot go to the outbox in the transaction of its state. Most sagas of a service are a few commands that answer within seconds, which the entity store and the outbox the service has already cover. A Temporal driver comes when long processes are needed; the step definitions (`run` and `compensate` as commands) stay as they are. For now a step’s command must answer: one handled in the process or over HTTP (`@leyyo/cqrs-http`); a command routed to a queue answers only the id of its job, and waiting for its reply is planned.',
     examples: [],
   },
   {
@@ -535,7 +699,7 @@ await app.stop();`,
     level: 'guru',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run, and are to take their waits and deadlines from its delayer next; each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
+      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default).',
     examples: [],
   },
 ];
@@ -599,7 +763,7 @@ export const OUTBOX_SETTINGS: readonly { name: string; value: string; does: stri
 export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'sagas',
-    does: '`define(spec)`, `find(fqn)`, `fqns`, `configure(storage)`, `runs` (the repository of the runs), `recover(now?)` (registered with `flowRecoveries` as `leyyo.flow.saga`), `isRetryable(error)`; `$testReset()` for tests. Its type is `Sagas`',
+    does: '`define(spec)`, `find(fqn)`, `fqns`, `configure(storage)`, `use({ delayer })`, `runs` (the repository of the runs), `signal(event, key, data?)`, `wake(runId, at?)` (what the delayer calls), `retryCompensation(id)`, `close(id, note?)`, `recover(now?)` (registered with `flowRecoveries` as `leyyo.flow.saga`), `isRetryable(error)`; `$testReset()` for tests. Its type is `Sagas`',
   },
   {
     name: 'Saga',
@@ -607,11 +771,11 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'SagaSpec',
-    does: '`{ fqn, steps }` of `define`: the application’s FQN, which gives the topics, and one step at least',
+    does: '`{ fqn, steps, timeoutMs? }` of `define`: the application’s FQN, which gives the topics, one step at least, and how long a whole run may take',
   },
   {
     name: 'SagaStep',
-    does: '`{ name, run, compensate?, retry?, timeoutMs?, isRetryable? }`: a kebab-case name, the command of the step and the one that undoes it',
+    does: '`{ name, run?, waitFor?, compensate?, retry?, timeoutMs?, isRetryable? }`: a kebab-case name, the command of the step (or the event it waits for) and the one that undoes it',
   },
   {
     name: 'SagaStepContext',
@@ -631,7 +795,7 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'SagaRunRecord',
-    does: 'a run as the repository answers it: `id`, `saga`, `status`, `step`, `steps`, `data`, `results`, `error?`, `compensationError?`, `attempts`, `owner?`, `leaseUntil?`, `finishedAt?`, `createdAt`, `updatedAt`, `_revision`',
+    does: 'a run as the repository answers it: `id`, `saga`, `status`, `step`, `steps`, `data`, `results`, `error?`, `compensationError?`, `attempts`, `owner?`, `leaseUntil?`, `waitKey?`, `waitUntil?`, `deadline?`, `closedAt?`, `closeNote?`, `finishedAt?`, `createdAt`, `updatedAt`, `_revision`',
   },
   {
     name: 'SagaRun',
@@ -643,7 +807,7 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'SagaStatusItems',
-    does: '`running`, `compensating`, `completed`, `compensated`, `failed` (`SagaStatus`)',
+    does: '`running`, `waiting`, `compensating`, `completed`, `compensated`, `failed` (`SagaStatus`)',
   },
   {
     name: 'SagaStorage',
@@ -660,5 +824,21 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'SagaStepTimeoutError',
     does: 'a try of a step took longer than its `timeoutMs` (`saga`, `step`, `timeoutMs`); a runtime failure, tried again',
+  },
+  {
+    name: 'SagaWait',
+    does: '`{ event, key, timeoutMs? }` of a step’s `waitFor`: the event, its correlation key from the data and the results, and how long it waits',
+  },
+  {
+    name: 'SagaWaitTimeoutError',
+    does: 'a waiting step’s event did not come within its `timeoutMs` (`saga`, `step`, `timeoutMs`); the completed steps are undone',
+  },
+  {
+    name: 'SagaTimeoutError',
+    does: 'a run took longer than its saga’s `timeoutMs` (`saga`, `timeoutMs`); what it did is undone',
+  },
+  {
+    name: 'SagaRunNotFailedError',
+    does: '409: `retryCompensation` or `close` of a run that is not `failed`, or is closed (`id`, `saga`, `status`)',
   },
 ];

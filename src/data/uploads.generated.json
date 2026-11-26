@@ -102,6 +102,10 @@
         "code": "[\n  true,\n  false,\n  false\n]"
       },
       {
+        "label": "isAllowed with an empty allow",
+        "code": "[\n  true,\n  false\n]"
+      },
+      {
         "label": "a pattern that is none",
         "code": "\"leyyo.rule.invalid-option\""
       }
@@ -136,6 +140,20 @@
       {
         "label": "no ffprobe",
         "code": "\"leyyo.bucket.ffprobe-missing\""
+      }
+    ],
+    "uploads-object-scan": [
+      {
+        "label": "GuardDuty still scanning",
+        "code": "[\n  \"$.scan: Is still being scanned for viruses\"\n]"
+      },
+      {
+        "label": "GuardDuty found it clean",
+        "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"sizeBytes\": 38,\n  \"verdict\": \"clean\"\n}"
+      },
+      {
+        "label": "check of a class that asks for a scan",
+        "code": "\"leyyo.scanner.none-for-content\""
       }
     ]
   }

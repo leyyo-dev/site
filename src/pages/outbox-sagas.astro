@@ -3,7 +3,8 @@
  * The outbox and sagas page, in four parts: what it is (the outbox of `@leyyo/entity`, the sagas
  * of `@leyyo/flow-saga`, their settings), getting started (a record and its event in one write, the
  * relay, a saga of commands), in production (a send that fails, compensation, retries and
- * timeouts, keys and idempotent starts, mistakes) and the guru part (recovery after a crash, order
+ * timeouts, keys and idempotent starts, waiting for an event and deadlines, failed runs and the
+ * metrics, mistakes) and the guru part (recovery after a crash, order
  * and claims, why not Temporal, the packages). The examples are in `src/data/outbox.curated.ts`;
  * their outputs are in `src/data/outbox.generated.json`.
  */
@@ -99,11 +100,12 @@ const inline = (text: string) => partsOf(text);
       errors: <code>leyyo.entity.outbox.invalid-target</code>,
       <code>leyyo.entity.invalid-event-topic</code>, <code>leyyo.entity.no-transactions</code>,
       <code>leyyo.flow.saga.invalid-fqn</code>, <code>leyyo.flow.saga.no-steps</code>,
-      <code>leyyo.flow.saga.invalid-step</code>, <code>leyyo.flow.saga.duplicate</code>,
-      <code>leyyo.flow.saga.id-taken</code>, <code>leyyo.flow.saga.late-configure</code> and
-      <code>leyyo.flow.saga.steps-changed</code> (logged, not thrown). The one error class of the
-      sagas is
-      <code>SagaStepTimeoutError</code>.
+      <code>leyyo.flow.saga.invalid-step</code>, <code>leyyo.flow.saga.invalid-timeout</code>,
+      <code>leyyo.flow.saga.duplicate</code>, <code>leyyo.flow.saga.id-taken</code>,
+      <code>leyyo.flow.saga.late-configure</code> and <code>leyyo.flow.saga.steps-changed</code>
+      (logged, not thrown). The error classes of the sagas are <code>SagaStepTimeoutError</code>,
+      <code>SagaWaitTimeoutError</code>, <code>SagaTimeoutError</code> and
+      <code>SagaRunNotFailedError</code>.
     </p>
   </PartedSections>
 

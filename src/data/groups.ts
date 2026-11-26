@@ -145,7 +145,7 @@ export const GROUPS: readonly Group[] = [
     isEstablished: false,
     idea: 'Work that takes more than one step, more than one try or more than one service is described as a flow: what may come next, what is tried again, what is undone when a later step fails, and what waits for its time. The steps stay plain code; the flow is declared, so it is checked, logged and shown.',
     platform:
-      'State machines over the status of a record, one-off jobs at a time tied to records, retries and circuit breakers around any call, outboxes that never lose an event, sagas that undo what was done, and a flow engine that runs blueprints of connectors with branches, loops, waits and signals, its runs and blueprints on entities, driven on any pod through the service’s queue, woken by delayed jobs and taken over, with the sagas, by one recovery host when a pod dies, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-entity`, `@leyyo/delayed`, `@leyyo/flow-saga`, `@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/flow-engine`, `@leyyo/flow`).',
+      'State machines over the status of a record, one-off jobs at a time tied to records, retries and circuit breakers around any call, outboxes that never lose an event, sagas that undo what was done, wait for events and keep deadlines, and a flow engine that runs blueprints of connectors with branches, loops, waits and signals, triggers that listen with the application, flows that call flows, human tasks with an inbox, lookups, decision tables, expressions and sandboxed code, tried by a simulation without side effects, its versions moving from draft to published to archived, its runs, blueprints and tasks on entities, driven on any pod through the service’s queue, woken by delayed jobs and taken over, with the sagas, by one recovery host when a pod dies, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-entity`, `@leyyo/delayed`, `@leyyo/flow-saga`, `@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/flow-engine`, `@leyyo/flow-expression`, `@leyyo/flow-code`, `@leyyo/flow`).',
     pages: [
       { link: '/state-machines/', label: 'State machines' },
       { link: '/delayed-jobs/', label: 'Delayed jobs' },
@@ -154,10 +154,10 @@ export const GROUPS: readonly Group[] = [
       { link: '/flow-engine/', label: 'Flow engine' },
     ],
     planned: [
-      'the triggers of the flow engine started and stopped with the lifecycle',
-      'the waits and deadlines of sagas on the delayer the flows share',
-      'flows that call flows, human tasks, simulation and transforms (lookups, decision tables, expressions)',
-      'blueprints that move between draft, published and archived, and export and import of flows with a preflight check',
+      'export and import of flows with a preflight check of the connectors and the called flows they need',
+      'reminders, escalation and a business calendar for human tasks',
+      'samples kept with a draft, and scenarios made from the negative ports',
+      'named tables on entities with their versions, and calls to the latest published version of a flow',
     ],
   },
   {

@@ -1,9 +1,12 @@
 /**
- * The virus scanners page (`/scanners/`): `@leyyo/scanner` and `@leyyo/scanner-clamav` of
- * leyyo/scanner-mono. A scanner and a scan, the validator, ClamAV; injection, streams, two
- * engines, failing closed, the limits of clamd, health, metrics and hooks; a driver of your own.
+ * The virus scanners page (`/scanners/`): `@leyyo/scanner`, `@leyyo/scanner-clamav`,
+ * `@leyyo/scanner-aws` and `@leyyo/scanner-azure` of leyyo/scanner-mono. A scanner and a scan, the
+ * validator, ClamAV, stored objects and their `pending` verdict, GuardDuty and Defender; injection,
+ * streams, two engines, content and object drivers together, what the cloud drivers share,
+ * failing closed, the limits of clamd, health, metrics and hooks; a driver of your own.
  * The examples run on `ScannerMemory` of `@leyyo/scanner/testing`, which knows the EICAR test
- * string; what only clamd shows is quoted (`kind: 'code'`). `npm run examples:generate scanners`
+ * string and stands for a scanning service too; the cloud drivers appear only where nothing is
+ * sent; what only clamd, S3 or Azure show is quoted (`kind: 'code'`). `npm run examples:generate scanners`
  * (`commands/examples.cjs`) runs them; their outputs go into `scanners.generated.json`.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
@@ -18,7 +21,7 @@ export const SCANNERS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A scanner and a scan',
     summary:
-      'A virus scanner is a data source like a database or a bucket: a named connection, set up once in `main.ts` with its driver (`ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_*`), opened by `ScannerHost` when the application starts and closed when it stops; a required one that cannot open stops the start. `scanners.scan(source)` scans the content with every attached connection; `scanners.get(name?)` gives one connection (`main` without a name), whose `scan(source)` asks only it. The content is the bytes (`Uint8Array`, a `Buffer`) or a stream of byte chunks (`ScanSource`). The answer is a `ScanResult`: `verdict` (`clean` or `infected`, the literal `ScanVerdict`, `ScanVerdictItems` to iterate), `threats` (the names the scanner gave, once each) and `engines` (the connections that scanned). In tests, `ScannerMemory` of `@leyyo/scanner/testing` stands for the scanner: it knows one virus, the EICAR anti-virus test string (`EICAR`, harmless), reported as `Eicar-Test-Signature` (`EICAR_THREAT`) as clamd names it, and finds everything else clean.',
+      'A virus scanner is a data source like a database or a bucket: a named connection, set up once in `main.ts` with its driver (`ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_*`), opened by `ScannerHost` when the application starts and closed when it stops; a required one that cannot open stops the start. `scanners.scan(source)` scans the content with every attached connection; `scanners.get(name?)` gives one connection (`main` without a name), whose `scan(source)` asks only it. The content is the bytes (`Uint8Array`, a `Buffer`) or a stream of byte chunks (`ScanSource`). The answer is a `ScanResult`: `verdict` (`clean` or `infected`, the literal `ScanVerdict`, `ScanVerdictItems` to iterate; its third value, `pending`, comes only from a stored object, see below), `threats` (the names the scanner gave, once each) and `engines` (the connections that scanned). In tests, `ScannerMemory` of `@leyyo/scanner/testing` stands for the scanner: it knows one virus, the EICAR anti-virus test string (`EICAR`, harmless), reported as `Eicar-Test-Signature` (`EICAR_THREAT`) as clamd names it, and finds everything else clean.',
     examples: [
       {
         id: 'scanners-connect',
@@ -51,12 +54,12 @@ await app.stop();`,
     level: 'beginner',
     label: 'A DTO that says its file is clean',
     summary:
-      '`@IsVirusFree()` (`leyyo.scanner.IsVirusFree`) goes on a field that holds the `ScanResult` of the content: `clean` passes, `infected` fails with "Contains a virus" (`IsVirusFree#infected`), and a missing value or anything that is not a scan result (an unknown verdict, threats that are not texts, no engine) fails with "Must be scanned for viruses" (`IsVirusFree#not-scanned`). It runs on an empty field too (`runOnEmpty`), so a field nobody filled never passes. The validator stays synchronous: it checks a result, it never scans. The scan is put into the field by the code that ran it, or by `fileProber.check` of `@leyyo/bucket-probe`, which scans when a field of the class has this rule.',
+      '`@IsVirusFree()` (`leyyo.scanner.IsVirusFree`) goes on a field that holds the `ScanResult` of the content: `clean` passes, `infected` fails with "Contains a virus" (`IsVirusFree#infected`), `pending` (a stored object whose scan has not ended) fails with "Is still being scanned for viruses" (`IsVirusFree#pending`; a `pending` result that names threats fails as infected), and a missing value or anything that is not a scan result (an unknown verdict, threats that are not texts, no engine) fails with "Must be scanned for viruses" (`IsVirusFree#not-scanned`). It runs on an empty field too (`runOnEmpty`), so a field nobody filled never passes. The validator stays synchronous: it checks a result, it never scans. The scan is put into the field by the code that ran it, or by `fileProber.check` of `@leyyo/bucket-probe`, which scans when a field of the class has this rule.',
     examples: [
       {
         id: 'scanners-validator',
         title: 'The end of an upload, with its scan result',
-        intro: 'Four values of the field; only a clean result passes.',
+        intro: 'Five values of the field; only a clean result passes.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, type ValidationError } from '@leyyo/core';
@@ -80,6 +83,7 @@ const check = (scan: unknown): unknown => {
 };
 out('clean', check({ verdict: 'clean', threats: [], engines: ['main'] }));
 out('infected', check({ verdict: 'infected', threats: ['Eicar-Test-Signature'], engines: ['main'] }));
+out('still being scanned', check({ verdict: 'pending', threats: [], engines: ['guardduty'] }));
 out('never scanned', check(undefined));
 out('a result no engine gave', check({ verdict: 'clean', threats: [], engines: [] }));`,
       },
@@ -115,6 +119,122 @@ ScannerClamav.named('spare')
       },
     ],
     nest: 'The host and the port of clamd read by hand from `ConfigService` and passed to a community client.',
+  },
+  {
+    id: 'objects',
+    principles: ['secure-by-default'],
+    level: 'beginner',
+    label: 'Stored objects: a verdict that comes later',
+    summary:
+      'The scanning services of the clouds take no content: they scan an object in their own storage when it is written, and keep the verdict on the object. `scanObject({ bucket, key, version? }, { waitMs, pollMs })` (`ScanObject`, `ScanObjectOptions`) reads the verdict a scanner has for a stored object; nothing is sent. Such a verdict can be missing yet, so `ScanVerdict` has a third value, `pending`: the service is still scanning, or has not seen the object. Only `scanObject` gives it (a driver that answers `pending` to `scan` is a `ScannerSystemError`: a scan of content always ends with a verdict), and it is never clean: `@IsVirusFree()` fails it. `waitMs` (0 by default: one look) looks again every `pollMs` (1000 by default) while the answer is `pending`, and when the time is up answers what it has, `pending` too. A request that uploaded a photo can wait a few seconds; a longer wait belongs in a job of the application, never in a request. `bucket` and `key` are the storage’s own names, not a bucket connection of leyyo (a prefix of `@leyyo/bucket` is part of the key); a `version` is an object of its own. An object without a bucket or a key (or with a version that is no text) is the developer error `leyyo.scanner.invalid-object`, a `waitMs` or `pollMs` below 0 or not finite `leyyo.scanner.invalid-wait`. `scanners.scanObject` asks every connection that gives verdicts of objects and merges them; a scan that waited counts once in the metrics, with its last verdict. In tests `ScannerMemory` stands for the storage and the service: `putObject(object, content, { isPending })` stores an object, scanned at once or `pending` until `finishObject(object)`, and an object it was never given is `pending`, as a service has no verdict for an object it has not seen.',
+    examples: [
+      {
+        id: 'scanners-objects',
+        title: 'A rider’s licence in the bucket of uploads',
+        intro:
+          'The memory scanner plays the bucket and the scanning service; in production `ScannerAws` or `ScannerAzure` reads the tag the service wrote.',
+        kind: 'run',
+        logs: false,
+        code: `import { testTool } from '@leyyo/core/testing';
+import { ScannerHost, scanners } from '@leyyo/scanner';
+import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
+import { testKit } from '@leyyo/test';
+
+let service!: ScannerMemory;
+const app = await testKit.app({
+  classes: [ScannerHost],
+  setup: () => {
+    service = ScannerMemory.create().configure({}).attach(); // main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG)
+  },
+});
+const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
+out('an object the service has not seen', await scanners.scanObject(licence));
+
+service.putObject(licence, pdf, { isPending: true }); // uploaded; the service is scanning it
+out('one look while it scans', (await scanners.scanObject(licence)).verdict);
+out('a wait that runs out', (await scanners.scanObject(licence, { waitMs: 30, pollMs: 10 })).verdict);
+setTimeout(() => service.finishObject(licence), 30); // the service ends its scan
+out('a wait that gets the verdict', await scanners.scanObject(licence, { waitMs: 5000, pollMs: 10 }));
+
+const evil = { bucket: 'velo-uploads', key: 'licences/u-8.pdf' };
+service.putObject(evil, Buffer.from(EICAR, 'latin1'));
+out('an infected object', await scanners.scanObject(evil));
+out('another version of the licence', (await scanners.scanObject({ ...licence, version: 'v2' })).verdict);
+out('an object without a key', await testTool.rejectionCodeOf(scanners.scanObject({ bucket: 'velo-uploads', key: '' })));
+out('a wait below 0', await testTool.rejectionCodeOf(scanners.scanObject(licence, { waitMs: -1 })));
+await app.stop();`,
+      },
+    ],
+    nest: 'A call to the cloud SDK in a service of your own that reads the tag; a missing tag easily reads as "no threat", and the waiting is written by hand.',
+  },
+  {
+    id: 'aws',
+    principles: ['least-privilege', '12f-3'],
+    level: 'beginner',
+    label: 'GuardDuty Malware Protection for S3',
+    summary:
+      '`@leyyo/scanner-aws` reads the verdicts of Amazon GuardDuty Malware Protection for S3. It scans no content (`canScan` is false): GuardDuty scans an object when it is written to a protected bucket and, with "Tag objects" on in the protection plan, writes the S3 tag `GuardDutyMalwareScanStatus` (`SCANNER_AWS_STATUS_TAG`); `scanObject` reads it with `GetObjectTagging`, with the `VersionId` when the object names a version. `NO_THREATS_FOUND` is `clean`; `THREATS_FOUND` is `infected` with no threat names (the tag carries none); no tag yet is `pending`; `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED` and any value a later release adds are a `ScannerSystemError` with the value as `reason`: a skipped scan is never clean. Without tagging every object stays `pending`. `ScannerAws.configure(SCANNER_AWS_CONFIG)` reads `SCANNER_AWS_*` (`ScannerAwsConfig`, the table below): the `BUCKET` the connection watches (opening and the health check ask S3 for it with `HeadBucket`; each call names its own bucket in the object), the region and the endpoint with the variables of the AWS SDK as aliases, the credential fields of `@leyyo/cloud-aws` (keys, a profile, a role, a web identity; the SDK’s default chain without them, so on EKS the pod’s role) and `TIMEOUT_MS`, 30 seconds per call. `.configure({ bucket, region, ... })` takes them in code (`ScannerAwsOptions`), `.native({ ... })` the other options of the SDK’s client (`ScannerAwsNative`: `maxAttempts`, `requestHandler`, ...); the SDK is re-exported as `s3` for an application that needs its commands. The role of the connection needs `s3:GetObjectTagging` (and `s3:GetObjectVersionTagging` for versions) on the protected buckets and `s3:ListBucket` on the watched one, nothing else. A `timeoutMs` that is not a whole number of at least 0 stops the open with `leyyo.scanner.aws.invalid-option`, credential fields that do not fit together with a key of `leyyo.cloud.aws`.',
+    examples: [
+      {
+        id: 'scanners-aws',
+        title: 'The setup line, and the verdict after an upload',
+        intro: 'In `main.ts` and in the service; GuardDuty runs in the account, not in the pod.',
+        kind: 'code',
+        source: 'scanner-mono/workspaces/aws/README.md, workspaces/aws/src/aws.ts',
+        code: `import { scanners } from '@leyyo/scanner';
+import { SCANNER_AWS_CONFIG, ScannerAws } from '@leyyo/scanner-aws';
+
+ScannerAws.configure(SCANNER_AWS_CONFIG); // main: SCANNER_AWS_BUCKET, _REGION; the pod's role
+// in code instead: ScannerAws.configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).native({ maxAttempts: 5 });
+
+// after the rider's licence was uploaded to velo-uploads
+const result = await scanners.scanObject({ bucket: 'velo-uploads', key: 'licences/u-7.pdf' }, { waitMs: 10_000 });
+if (result.verdict !== 'clean') {
+  // infected, or GuardDuty has not finished: never shown to anyone
+}
+
+// .env of a developer machine: my-minio of the Docker catalog, no GuardDuty, the tag written by a test
+// SCANNER_AWS_ENDPOINT=http://localhost:9000
+// SCANNER_AWS_FORCE_PATH_STYLE=true
+// SCANNER_AWS_REGION=us-east-1
+// SCANNER_AWS_BUCKET=leyyo-scanner-test`,
+        result:
+          "`{ verdict: 'clean', threats: [], engines: ['main'] }` once GuardDuty tagged the object `NO_THREATS_FOUND`; `{ verdict: 'infected', threats: [] }` for `THREATS_FOUND`; `pending` when ten seconds passed without a tag; a `ScannerSystemError` with `reason: 'FAILED'` for a scan that failed.",
+      },
+    ],
+    nest: 'An S3 client of your own reading the tag, its values compared by hand; `UNSUPPORTED` or a missing tag let through as "no threat found".',
+  },
+  {
+    id: 'azure',
+    principles: ['least-privilege', '12f-3'],
+    level: 'beginner',
+    label: 'Microsoft Defender for Storage',
+    summary:
+      '`@leyyo/scanner-azure` reads the verdicts of the malware scanning of Microsoft Defender for Storage. It scans no content (`canScan` is false): Defender scans a blob when it is written and writes the result as the blob index tag `Malware Scanning scan result` (`SCANNER_AZURE_RESULT_TAG`), unless index tags are turned off in its settings; `scanObject` reads it with `getTags`, of the version when the object names one (a blob version id). The object’s `bucket` is the container. `No threats found` is `clean`, `Malicious` is `infected` with no threat names, no tag yet is `pending`; `Error`, `Not scanned` and any other value are a `ScannerSystemError` with the value as `reason`. The values are compared without case, as Microsoft’s documents write them both ways. Index tags are not tamper-proof: whoever may write tags on the account may write a clean verdict; an application that needs more takes Defender’s alert or its event (see what the cloud drivers share). `ScannerAzure.configure(SCANNER_AZURE_CONFIG)` reads `SCANNER_AZURE_*` (`ScannerAzureConfig`, the table below): the `CONTAINER` the connection watches (opening and the health check ask whether it exists), then exactly one way to the account: `CONNECTION_STRING`, or `URL` (the blob endpoint, `https://<account>.blob.core.windows.net`) with a SAS in it, or the `URL` with the Entra ID fields of `@leyyo/cloud-azure` (`DefaultAzureCredential` without any, so a workload identity in AKS). `.configure({ container, url, credential })` takes them in code (`ScannerAzureOptions`; `ScannerAzureConf` is the part a config can carry, without the `credential` object: an account key, a token credential or anonymous), `.native({ ... })` the pipeline options of the client (`ScannerAzureNative`: retries, a proxy, the user agent). `@azure/storage-blob` is re-exported as `azure` and `@azure/identity` as `azureIdentity`. The identity needs the right to read blob tags (`.../blobs/tags/read`, in `Storage Blob Data Owner` or a role of your own).',
+    examples: [
+      {
+        id: 'scanners-azure',
+        title: 'The setup line, and the verdict after an upload',
+        intro: 'The container is the object’s `bucket`.',
+        kind: 'code',
+        source: 'scanner-mono/workspaces/azure/README.md, workspaces/azure/src/azure.ts',
+        code: `import { scanners } from '@leyyo/scanner';
+import { SCANNER_AZURE_CONFIG, ScannerAzure } from '@leyyo/scanner-azure';
+
+ScannerAzure.configure(SCANNER_AZURE_CONFIG); // main: SCANNER_AZURE_CONTAINER, SCANNER_AZURE_URL; a workload identity
+// in code instead: ScannerAzure.configure({ container: 'uploads', url: 'https://velo.blob.core.windows.net' });
+
+const result = await scanners.scanObject({ bucket: 'uploads', key: 'licences/u-7.pdf' }, { waitMs: 10_000 });
+
+// .env of a developer machine: my-azurite of the Docker catalog, no Defender, the tag written by a test
+// SCANNER_AZURE_CONNECTION_STRING=UseDevelopmentStorage=true
+// SCANNER_AZURE_CONTAINER=leyyo-scanner-test`,
+        result:
+          '`clean` once Defender tagged the blob `No threats found`; `infected` with no threat names for `Malicious`; `pending` when ten seconds passed without a tag; a `ScannerSystemError` with the value of the tag as `reason` for a blob Defender skipped (`Not scanned`) or could not scan (`Error`).',
+      },
+    ],
+    nest: 'A Blob client of your own reading the tags, the text of the verdict compared by hand, a credential chosen by hand.',
   },
   {
     id: 'inject',
@@ -209,7 +329,7 @@ await two.stop();`,
     level: 'expert',
     label: 'Two engines, one answer',
     summary:
-      'A regulated customer may want every file checked by two scanners (two clamd pools, or clamd and a scanning service later), infected when either finds something. `scanners.scan(bytes)` asks every attached connection at once and merges their results: `infected` when any of them found a threat, the threats of all of them once each, every connection in `engines` in the order they were attached. When one of them fails the whole scan fails with its error: a second opinion that could not be asked is no clean answer.',
+      'A regulated customer may want every file checked by two scanners (two clamd pools, or clamd and another engine of its own driver), infected when either finds something. `scanners.scan(bytes)` asks every attached connection that scans content (`canScan`) at once and merges their results: `infected` when any of them found a threat, the threats of all of them once each, every connection in `engines` in the order they were attached. When one of them fails the whole scan fails with its error: a second opinion that could not be asked is no clean answer.',
     examples: [
       {
         id: 'scanners-engines',
@@ -234,6 +354,105 @@ await app.stop();`,
       },
     ],
     nest: 'Two clients called one after the other and their answers merged by hand.',
+  },
+  {
+    id: 'content-and-objects',
+    principles: ['fail-fast', 'secure-by-default'],
+    level: 'expert',
+    label: 'Content drivers and object drivers together',
+    summary:
+      "A driver scans content (`scan`), gives the verdicts of stored objects (`scanObject`), or both: `canScan` and `canScanObject` tell which. ClamAV scans content only, the AWS and Azure drivers objects only, `ScannerMemory` both. A call a driver does not support is the developer error `leyyo.scanner.unsupported`, thrown before anything is sent. So clamd and a cloud service can be attached in one service: `scanners.scan` asks the connections that scan content, `scanners.scanObject` those that scan objects, and the pool picks them. `scanners.scanObject` merges `infected` over `pending` over `clean`: one service that found a threat makes it `infected`, one that has not finished makes it `pending`, so it is `clean` only when every service said so; threats and engines are those of all of them. With connections attached but none that fits, `scanners.scan` is `leyyo.scanner.none-for-content` and `scanners.scanObject` `leyyo.scanner.none-for-objects` (`leyyo.scanner.none-attached` with none at all): nothing is answered without a scanner. Every connection that scans objects is asked for every object; when two of them watch different storages, ask the one that holds it: `scanners.get('archive').scanObject(object)`. A cloud driver checks its options when it opens, before its first call: the Azure driver takes exactly one way to its account, so none is `leyyo.scanner.azure.missing-account` and two (a connection string and Entra ID fields, a SAS and a credential) `leyyo.scanner.azure.repeated-credential`; a `timeoutMs` that is not a whole number of at least 0 is `leyyo.scanner.aws.invalid-option` or `leyyo.scanner.azure.invalid-option`.",
+    examples: [
+      {
+        id: 'scanners-content-and-objects',
+        title: 'clamd and GuardDuty in one service',
+        intro:
+          'Connections attached and never opened, so nothing reaches clamd, S3 or Azure; then two memory scanners stand for two services.',
+        kind: 'run',
+        logs: false,
+        code: `import { testTool } from '@leyyo/core/testing';
+import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerAws } from '@leyyo/scanner-aws';
+import { ScannerAzure } from '@leyyo/scanner-azure';
+import { ScannerClamav } from '@leyyo/scanner-clamav';
+import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
+import { testKit } from '@leyyo/test';
+
+const bytes = new TextEncoder().encode('Rental r-1001');
+const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+ScannerClamav.create().configure({ host: 'clamd' }).attach();
+ScannerAws.create('guardduty').configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
+out('what each one does', scanners.list().map((s) => ({ name: s.name, tech: s.tech, canScan: s.canScan, canScanObject: s.canScanObject })));
+out('scan of GuardDuty', await testTool.rejectionCodeOf(scanners.get('guardduty').scan(bytes)));
+out('scanObject of clamd', await testTool.rejectionCodeOf(scanners.get().scanObject(licence)));
+await testKit.reset();
+
+ScannerAws.create().configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
+out('scanners.scan with GuardDuty only', await testTool.rejectionCodeOf(scanners.scan(bytes)));
+await testKit.reset();
+ScannerClamav.create().configure({ host: 'clamd' }).attach();
+out('scanners.scanObject with clamd only', await testTool.rejectionCodeOf(scanners.scanObject(licence)));
+await testKit.reset();
+
+const none = ScannerAzure.create().configure({ container: 'uploads' }).attach();
+out('Azure without an account', await testTool.rejectionCodeOf(() => none.connect()));
+const two = ScannerAzure.create('two').configure({ container: 'uploads', connectionString: 'UseDevelopmentStorage=true', tenantId: 'velo', clientId: 'scanner', clientSecret: 'secret' }).attach();
+out('Azure with two ways in', await testTool.rejectionCodeOf(() => two.connect()));
+await testKit.reset();
+
+let first!: ScannerMemory;
+let second!: ScannerMemory;
+const app = await testKit.app({
+  classes: [ScannerHost],
+  setup: () => {
+    first = ScannerMemory.create().configure({}).attach(); // GuardDuty
+    second = ScannerMemory.create('second-opinion').configure({}).attach(); // a second service
+  },
+});
+first.putObject(licence, bytes);
+second.putObject(licence, bytes, { isPending: true });
+out('clean and pending', await scanners.scanObject(licence));
+second.finishObject(licence);
+out('clean and clean', (await scanners.scanObject(licence)).verdict);
+const evil = { bucket: 'velo-uploads', key: 'licences/u-8.pdf' };
+first.putObject(evil, Buffer.from(EICAR, 'latin1'));
+second.putObject(evil, Buffer.from(EICAR, 'latin1'), { isPending: true });
+out('infected and pending', await scanners.scanObject(evil));
+await app.stop();`,
+      },
+    ],
+    nest: 'One client per service called by hand in each place that needs it; a merge of their answers, and a "not yet" among them, written again in each.',
+  },
+  {
+    id: 'cloud',
+    principles: ['graceful-degradation', 'timeouts'],
+    level: 'expert',
+    label: 'What the cloud drivers share',
+    summary:
+      "The AWS and Azure drivers read a tag, so a scan is one call to the storage, bounded by `timeoutMs` (30 seconds by default, `0` for none). A missing object, version or container is a `ScannerSystemError` with `reason: 'object-not-found'`, never `pending`: waiting for the scan of an object that is not there would only end in a timeout. A watched bucket or container that does not exist stops the open and fails the health check (`bucket-not-found`, `container-not-found`). Throttling of the storage (`SlowDown`, `Throttling`, `TooManyRequestsException`, `ServerBusy`, 429, 503) is a `ScannerQuotaError`, the connection busy and never down; a call past `timeoutMs`, `RequestTimeout`, `OperationTimedOut` or a 504 is a `ScannerTimeoutError`; a storage that cannot be reached is a `ScannerUnavailableError`, the only class that marks the connection down; everything else, a refusal of IAM or a failed authentication too, is a `ScannerSystemError`. The tags carry no threat names, so an infected object from a cloud driver has empty `threats`; the names are in the services’ events (EventBridge `GuardDuty Malware Protection Object Scan Result`, Event Grid `Microsoft.Security.MalwareScanningResult`), and reading verdicts from those events is planned, not built. MinIO and Azurite have no scanning service, so the tests of the drivers write the object and then the tag themselves, on `my-minio` and `my-azurite` of the Docker catalog: the shared suite with `content: false` and `objects`, and the tests of `pending`, a skipped scan and a missing object, run when `SCANNER_AWS_BUCKET` or `SCANNER_AZURE_CONNECTION_STRING` is set and are skipped otherwise.",
+    examples: [
+      {
+        id: 'scanners-cloud',
+        title: 'What the storage answers, and what the driver gives',
+        intro: 'One table for both drivers.',
+        kind: 'code',
+        source: 'scanner-mono/workspaces/aws/test/aws.test.ts, workspaces/azure/test/azure.test.ts',
+        code: `GuardDutyMalwareScanStatus / Malware Scanning scan result
+  NO_THREATS_FOUND / No threats found     → { verdict: 'clean', threats: [] }
+  THREATS_FOUND / Malicious               → { verdict: 'infected', threats: [] }
+  no tag yet                              → { verdict: 'pending', threats: [] }, looked at again while waitMs lasts
+  UNSUPPORTED, ACCESS_DENIED, FAILED      → ScannerSystemError, reason: the value
+  Error, Not scanned, any other value     → ScannerSystemError, reason: the value
+NoSuchKey, NoSuchVersion, BlobNotFound, ContainerNotFound, 404
+                                          → ScannerSystemError, reason: 'object-not-found'
+SlowDown, Throttling*, ServerBusy, 429, 503 → ScannerQuotaError (429)
+RequestTimeout, OperationTimedOut, 504, past timeoutMs → ScannerTimeoutError (504)
+refused, reset, unknown host            → ScannerUnavailableError (503), the connection down
+anything else, AccessDenied too         → ScannerSystemError (500)`,
+        result: 'None of them answers `clean`.',
+      },
+    ],
+    nest: 'The errors of each SDK as they come; a throttled call or a missing tag handled differently in every service.',
   },
   {
     id: 'fail-closed',
@@ -271,7 +490,7 @@ await testKit.reset();`,
     level: 'expert',
     label: 'How ClamAV scans, and its limits',
     summary:
-      'Every scan opens a TCP connection of its own and sends `zINSTREAM`, then the content in chunks of a 4-byte big-endian length and at most `chunkBytes` bytes, then a chunk of length 0; clamd answers `stream: OK` (clean) or `stream: <name> FOUND` (infected). Many scans run at once and clamd queues them (`MaxThreads`, `MaxQueue`). `timeoutMs` is how long clamd may stay silent while connecting, while it reads the content and before it answers; a slow stream of the caller counts as silence too. clamd refuses content past its `StreamMaxLength` (25 MB by default, up to 4 GB) with `ScanTooLargeError`; raise it in `clamd.conf` (in the official image `CLAMD_CONF_StreamMaxLength=1G`) for large uploads, with `MaxFileSize` and `MaxScanSize`, and keep `chunkBytes` below it. A connection dropped while the content is sent is a `ScannerSystemError`, not unavailable: clamd closes the connection when the content passes its limit, so such a drop never marks the connection down. A scan waits inside the call; a large file is scanned after the upload, in a job of the application, never in a validator (validators are synchronous) or a hook (a hook is told, it cannot stop). Scanners whose verdict comes later (GuardDuty Malware Protection for S3, Microsoft Defender for Storage, as a tag of the object or an event) need another operation, `scanObject`, and are planned.',
+      'Every scan opens a TCP connection of its own and sends `zINSTREAM`, then the content in chunks of a 4-byte big-endian length and at most `chunkBytes` bytes, then a chunk of length 0; clamd answers `stream: OK` (clean) or `stream: <name> FOUND` (infected). Many scans run at once and clamd queues them (`MaxThreads`, `MaxQueue`). `timeoutMs` is how long clamd may stay silent while connecting, while it reads the content and before it answers; a slow stream of the caller counts as silence too. clamd refuses content past its `StreamMaxLength` (25 MB by default, up to 4 GB) with `ScanTooLargeError`; raise it in `clamd.conf` (in the official image `CLAMD_CONF_StreamMaxLength=1G`) for large uploads, with `MaxFileSize` and `MaxScanSize`, and keep `chunkBytes` below it. A connection dropped while the content is sent is a `ScannerSystemError`, not unavailable: clamd closes the connection when the content passes its limit, so such a drop never marks the connection down. A scan waits inside the call; a large file is scanned after the upload, in a job of the application, never in a validator (validators are synchronous) or a hook (a hook is told, it cannot stop). A file in a bucket that GuardDuty or Defender watches needs no clamd at all: the service scans it in the storage, with its own limits, and `scanObject` reads its verdict.',
     examples: [
       {
         id: 'scanners-limits',
@@ -300,7 +519,7 @@ await testKit.reset();`,
     level: 'expert',
     label: 'Health, metrics and hooks',
     summary:
-      '`ScannerHost` gives every connection a non-critical health check, `scanner-<name>` (`ping()`, clamd’s `PING`): a scanner that is down makes the service `DEGRADED`, it never restarts every pod. `scannerMetrics` counts every scan in `scanner_scans_total{connection, result}` (`clean`, `infected` or `error`, the `ScanOutcome`) and times it in `scanner_scan_duration_seconds{connection}`, created at their first use through the core, so they reach the endpoints once the application imports `@leyyo/app-infra`; a scan that ended without a verdict counts as `error`, also when the caller’s own stream failed (its error still comes back as it is). A developer error (a source that is no bytes) is thrown before the scan and counts nothing. A label never holds a threat name, a file name or the content. A hook (`scanners.hook(...)`, a `ScannerHook`, or `.hook(...)` of one setup) is told when a connection opens and closes, with how it was configured; a failing hook never fails `connect` or `close`.',
+      '`ScannerHost` gives every connection a non-critical health check, `scanner-<name>` (`ping()`, clamd’s `PING`): a scanner that is down makes the service `DEGRADED`, it never restarts every pod. `scannerMetrics` counts every scan in `scanner_scans_total{connection, result}` (`clean`, `infected`, `pending` for a stored object without a verdict, or `error`: the `ScanOutcome`) and times it in `scanner_scan_duration_seconds{connection}`, created at their first use through the core, so they reach the endpoints once the application imports `@leyyo/app-infra`; a scan that ended without a verdict counts as `error`, also when the caller’s own stream failed (its error still comes back as it is). A developer error (a source that is no bytes) is thrown before the scan and counts nothing. A label never holds a threat name, a file name or the content. A hook (`scanners.hook(...)`, a `ScannerHook`, or `.hook(...)` of one setup) is told when a connection opens and closes, with how it was configured; a failing hook never fails `connect` or `close`.',
     examples: [
       {
         id: 'scanners-operations',
@@ -346,7 +565,7 @@ out('the hook heard', heard);`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A scanner the platform has no driver for gets one by extending `ScannerBase<N, O, C>` (`N` its client, `O` its options, extending `ScannerOptions` with `timeoutMs`, `C` its config, `O` by default) with a setup of `ScannerSetup` and a static `create(name?)`. It writes `open` (make the client and check that the scanner answers; read the options with `resolved()` there, never in the constructor), `shut`, `check` (the cheapest call, for the health check), `inspect(native, source)` (scan and give a `ScanFinding`, `{ verdict, threats }`; throw when there is no verdict) and `errorClassOf(e)` (its library’s errors as one of the classes, a `ScannerErrorClass`; `isNetworkCode(code)` tells Node’s codes of a server that cannot be reached). The base gives the rest: names (`SCANNER_DEFAULT_NAME`, `main`), the setup (`ScannerSettings`, `ScannerFactory`), the pool, injection, the checks of the source and of the verdict, metrics, health, hooks and `mapError`. Its config follows the `dsr` rule: `Scanner{Driver}Config`, `SCANNER_{DRIVER}_*`, the host and the credentials sealed. `scannerSuite({ attach, timeoutMs })` of `@leyyo/scanner/testing` (`ScannerSuiteTarget`, Vitest an optional peer) is the shared suite every driver passes: a ping, clean bytes, empty content, the EICAR string as bytes and split over a stream, a clean stream of several chunks.',
+      'A scanner the platform has no driver for gets one by extending `ScannerBase<N, O, C>` (`N` its client, `O` its options, extending `ScannerOptions` with `timeoutMs`, `C` its config, `O` by default) with a setup of `ScannerSetup` and a static `create(name?)`. It writes `open` (make the client and check that the scanner answers; read the options with `resolved()` there, never in the constructor), `shut`, `check` (the cheapest call, for the health check), one or both of the optional `inspect(native, source)` (scan the content and give a `ScanFinding`, `{ verdict, threats }`, `clean` or `infected`; throw when there is no verdict) and `inspectObject(native, object)` (the verdict of a stored object: `clean`, `infected`, or `pending` while the service has none; throw when it cannot tell, and for a missing object), which set `canScan` and `canScanObject`, and `errorClassOf(e)` (its library’s errors as one of the classes, a `ScannerErrorClass`; `isNetworkCode(code)` tells Node’s codes of a server that cannot be reached). The base gives the rest: names (`SCANNER_DEFAULT_NAME`, `main`), the setup (`ScannerSettings`, `ScannerFactory`), the pool, injection, the checks of the source and of the verdict, metrics, health, hooks and `mapError`. Its config follows the `dsr` rule: `Scanner{Driver}Config`, `SCANNER_{DRIVER}_*`, the host and the credentials sealed. `scannerSuite({ attach, timeoutMs, content, objects })` of `@leyyo/scanner/testing` (`ScannerSuiteTarget`, Vitest an optional peer) is the shared suite every driver passes: a ping; with `content` (true by default) clean bytes, empty content, the EICAR string as bytes and split over a stream, a clean stream of several chunks; with `objects: { bucket, put, waitMs }` (`put` stores the content where the service watches it, `waitMs` how long to wait for its verdict) a clean stored object and a stored EICAR file, whose threats may be empty. A driver of a scanning service passes `content: false`.',
     examples: [
       {
         id: 'scanners-own-driver',
@@ -356,7 +575,7 @@ out('the hook heard', heard);`,
         kind: 'code',
         source: 'scanner-mono/workspaces/base/README.md, workspaces/clamav/src/clamav.ts',
         code: `import type { HookSet } from '@leyyo/core';
-import { ScannerBase, ScannerSetup, ScannerQuotaError, ScannerUnavailableError, type ScanFinding, type ScannerErrorClass, type ScannerHook, type ScannerOptions, type ScannerSettings, type ScanSource } from '@leyyo/scanner';
+import { ScannerBase, ScannerSetup, ScannerQuotaError, ScannerUnavailableError, type ScanFinding, type ScanObject, type ScannerErrorClass, type ScannerHook, type ScannerOptions, type ScannerSettings, type ScanSource } from '@leyyo/scanner';
 
 export interface ScannerAcmeOptions extends ScannerOptions {
   readonly endpoint: string;
@@ -374,11 +593,19 @@ export class ScannerAcme extends ScannerBase<AcmeClient, ScannerAcmeOptions> {
   protected async open(): Promise<AcmeClient> { /* a client from this.resolved(); check that it answers */ }
   protected async shut(native: AcmeClient): Promise<void> { /* close it */ }
   protected async check(native: AcmeClient): Promise<void> { /* the cheapest call */ }
-  protected async inspect(native: AcmeClient, source: ScanSource): Promise<ScanFinding> {
+  protected override async inspect(native: AcmeClient, source: ScanSource): Promise<ScanFinding> {
     const answer = await native.scan(source);
     if (answer.status === 'found') return { verdict: 'infected', threats: answer.names };
     if (answer.status === 'ok') return { verdict: 'clean', threats: [] };
     throw new AcmeNoVerdict(answer); // never clean without a verdict
+  }
+  // a driver of a scanning service writes this one instead (or both, as ScannerMemory)
+  protected override async inspectObject(native: AcmeClient, object: ScanObject): Promise<ScanFinding> {
+    const status = await native.statusOf(object.bucket, object.key, object.version); // a missing object throws, never pending
+    if (status === undefined) return { verdict: 'pending', threats: [] }; // not scanned yet
+    if (status === 'ok') return { verdict: 'clean', threats: [] };
+    if (status === 'found') return { verdict: 'infected', threats: [] };
+    throw new AcmeNoVerdict(status); // skipped, failed: never clean
   }
   protected errorClassOf(e: unknown): ScannerErrorClass | undefined {
     if (isAcmeThrottled(e)) return ScannerQuotaError;
@@ -387,7 +614,8 @@ export class ScannerAcme extends ScannerBase<AcmeClient, ScannerAcmeOptions> {
 }
 
 // test/acme.test.ts: runs only with SCANNER_ACME_ENDPOINT set
-scannerSuite({ attach: (name) => ScannerAcme.create(name).configure({ endpoint: process.env.SCANNER_ACME_ENDPOINT! }).attach() });`,
+scannerSuite({ attach: (name) => ScannerAcme.create(name).configure({ endpoint: process.env.SCANNER_ACME_ENDPOINT! }).attach() });
+// a driver of objects only: scannerSuite({ attach, content: false, objects: { bucket: 'suite', put: (object, bytes) => upload(object, bytes), waitMs: 60_000 } });`,
       },
     ],
     nest: 'A service of your own around a client; nothing it shares with the scanners of other teams.',
@@ -401,6 +629,14 @@ export const SCANNERS_MEMBERS: readonly { member: string; does: string }[] = [
     does: 'scans with this connection: a `ScanResult` of its verdict, `engines` its name',
   },
   {
+    member: 'scanObject(object, options?)',
+    does: 'the verdict of a stored object (`ScanObject`: `bucket`, `key`, `version`), waiting while `pending` by `ScanObjectOptions` (`waitMs`, 0; `pollMs`, 1000)',
+  },
+  {
+    member: 'canScan, canScanObject',
+    does: 'whether the driver scans content, gives verdicts of objects; the other call is `leyyo.scanner.unsupported`',
+  },
+  {
     member: 'connect(), close(), isConnected',
     does: 'the lifecycle calls them (`ScannerHost`); `connect` does nothing when open',
   },
@@ -411,7 +647,7 @@ export const SCANNERS_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'name, tech',
-    does: 'the connection’s name (`main` without one) and its driver (`clamav`, `memory`)',
+    does: 'the connection’s name (`main` without one) and its driver (`clamav`, `aws`, `azure`, `memory`)',
   },
   {
     member: 'scanners.get(name?), scanners.get(Class, name?)',
@@ -423,7 +659,11 @@ export const SCANNERS_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'scanners.scan(source)',
-    does: 'every connection at once, merged; a stream with one connection only',
+    does: 'every connection that scans content at once, merged; a stream with one connection only',
+  },
+  {
+    member: 'scanners.scanObject(object, options?)',
+    does: 'every connection that scans objects at once, merged: `infected` over `pending` over `clean`',
   },
   {
     member: 'scanners.hook(hook, options?)',
@@ -447,17 +687,41 @@ export const SCANNERS_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'EICAR, EICAR_THREAT, ScannerMemory, ScannerMemorySetup',
-    does: 'of `@leyyo/scanner/testing`: the test string, its threat name, the memory scanner (its `native` is `ScannerMemoryStats`, `{ scans }`)',
+    does: 'of `@leyyo/scanner/testing`: the test string, its threat name, the memory scanner (its `native` is `ScannerMemoryStats`, `{ scans }`, counting scans and looks at objects)',
+  },
+  {
+    member: 'putObject(object, content, { isPending? }), finishObject(object)',
+    does: 'of `ScannerMemory`: stores an object as a watched storage holds it, scanned at once or `pending`; ends the scan of a `pending` one',
+  },
+  {
+    member: 'ScannerAwsSetup, ScannerAwsConfig, ScannerAwsOptions, ScannerAwsNative',
+    does: 'the setup of `ScannerAws.create(name?)`; the config class of `SCANNER_AWS_*`; the options; the SDK’s client options of `.native(...)`',
+  },
+  {
+    member: 'SCANNER_AWS_STATUS_TAG, s3',
+    does: 'the tag GuardDuty writes, `GuardDutyMalwareScanStatus`; `@aws-sdk/client-s3`, re-exported',
+  },
+  {
+    member:
+      'ScannerAzureSetup, ScannerAzureConfig, ScannerAzureConf, ScannerAzureOptions, ScannerAzureNative',
+    does: 'the setup of `ScannerAzure.create(name?)`; the config class of `SCANNER_AZURE_*`; the options a config carries, and with them `credential`; the pipeline options of `.native(...)`',
+  },
+  {
+    member: 'SCANNER_AZURE_RESULT_TAG, azure, azureIdentity',
+    does: 'the index tag Defender writes, `Malware Scanning scan result`; `@azure/storage-blob` and `@azure/identity`, re-exported',
   },
 ];
 
-/** The keys of ClamAV, with the field, the default and whether it changes while running. */
-export const SCANNERS_CLAMAV_KEYS: readonly {
+/** A key of a driver, with the field, the default and whether it changes while running. */
+export interface ScannerKey {
   key: string;
   field: string;
   value: string;
   changes: string;
-}[] = [
+}
+
+/** The keys of ClamAV. */
+export const SCANNERS_CLAMAV_KEYS: readonly ScannerKey[] = [
   { key: 'SCANNER_CLAMAV_HOST', field: 'host', value: 'none', changes: 'never (sealed)' },
   { key: 'SCANNER_CLAMAV_PORT', field: 'port', value: '3310', changes: 'never (sealed)' },
   {
@@ -474,7 +738,77 @@ export const SCANNERS_CLAMAV_KEYS: readonly {
   },
 ];
 
-/** The developer errors of the two packages. */
+/** The keys of the AWS driver. */
+export const SCANNERS_AWS_KEYS: readonly ScannerKey[] = [
+  { key: 'SCANNER_AWS_BUCKET', field: 'bucket', value: 'none', changes: 'never (sealed)' },
+  {
+    key: 'SCANNER_AWS_REGION, else AWS_REGION',
+    field: 'region',
+    value: 'the SDK’s lookup',
+    changes: 'never (sealed)',
+  },
+  {
+    key: 'SCANNER_AWS_ENDPOINT, else AWS_ENDPOINT_URL_S3 or AWS_ENDPOINT_URL',
+    field: 'endpoint',
+    value: 'AWS’s own',
+    changes: 'never (sealed)',
+  },
+  {
+    key: 'SCANNER_AWS_FORCE_PATH_STYLE',
+    field: 'forcePathStyle',
+    value: 'virtual-host style; `true` for MinIO',
+    changes: 'never (sealed)',
+  },
+  {
+    key: 'SCANNER_AWS_ACCESS_KEY_ID, _SECRET_ACCESS_KEY, _SESSION_TOKEN',
+    field: 'accessKeyId, secretAccessKey, sessionToken',
+    value: 'the SDK’s default chain',
+    changes: 'never (sealed, secret)',
+  },
+  {
+    key: 'SCANNER_AWS_PROFILE, _ROLE_ARN, _ROLE_SESSION_NAME, _EXTERNAL_ID, _WEB_IDENTITY_TOKEN_FILE',
+    field: 'profile, roleArn, roleSessionName, externalId, webIdentityTokenFile',
+    value: 'none',
+    changes: 'never (sealed)',
+  },
+  {
+    key: 'SCANNER_AWS_TIMEOUT_MS',
+    field: 'timeoutMs',
+    value: '30000 per call, `0` for none',
+    changes: 'a tuning field; applies on restart',
+  },
+];
+
+/** The keys of the Azure driver. */
+export const SCANNERS_AZURE_KEYS: readonly ScannerKey[] = [
+  { key: 'SCANNER_AZURE_CONTAINER', field: 'container', value: 'none', changes: 'never (sealed)' },
+  {
+    key: 'SCANNER_AZURE_CONNECTION_STRING',
+    field: 'connectionString',
+    value: 'none; wins over the URL',
+    changes: 'never (sealed, secret)',
+  },
+  {
+    key: 'SCANNER_AZURE_URL',
+    field: 'url',
+    value: 'none; may hold a SAS',
+    changes: 'never (sealed, secret)',
+  },
+  {
+    key: 'SCANNER_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET, _CLIENT_CERTIFICATE_PATH, _CLIENT_CERTIFICATE_PASSWORD, _FEDERATED_TOKEN_FILE, _MANAGED_IDENTITY_CLIENT_ID, _AUTHORITY_HOST',
+    field: 'the Entra ID fields of `@leyyo/cloud-azure`',
+    value: '`DefaultAzureCredential` with a `url` and no other way',
+    changes: 'never (sealed; the secrets secret)',
+  },
+  {
+    key: 'SCANNER_AZURE_TIMEOUT_MS',
+    field: 'timeoutMs',
+    value: '30000 per call, `0` for none',
+    changes: 'a tuning field; applies on restart',
+  },
+];
+
+/** The developer errors of the packages. */
 export const SCANNERS_DEV_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   {
     pkg: '@leyyo/scanner',
@@ -489,7 +823,19 @@ export const SCANNERS_DEV_ERRORS: readonly { pkg: string; keys: readonly string[
       'leyyo.scanner.invalid-name',
       'leyyo.scanner.missing-options',
       'leyyo.scanner.duplicate-name',
+      'leyyo.scanner.unsupported',
+      'leyyo.scanner.invalid-object',
+      'leyyo.scanner.invalid-wait',
     ],
   },
   { pkg: '@leyyo/scanner-clamav', keys: ['leyyo.scanner.clamav.invalid-option'] },
+  { pkg: '@leyyo/scanner-aws', keys: ['leyyo.scanner.aws.invalid-option'] },
+  {
+    pkg: '@leyyo/scanner-azure',
+    keys: [
+      'leyyo.scanner.azure.missing-account',
+      'leyyo.scanner.azure.repeated-credential',
+      'leyyo.scanner.azure.invalid-option',
+    ],
+  },
 ];
