@@ -25,6 +25,7 @@ export const KINDS = {
   external: { letter: '›', label: 'Link to another site' },
   see: { letter: '»', label: 'See also: another guide' },
   alternative: { letter: '~', label: 'Alternative' },
+  example: { letter: '‣', label: 'Example' },
 } as const;
 
 /** The name of a kind: `object`, `test`, ... */

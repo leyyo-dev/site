@@ -1,0 +1,1723 @@
+{
+  "pages": {
+    "address-guard": {
+      "next": 8,
+      "examples": {
+        "address-guard-guard": { "n": 1 },
+        "address-guard-refused": { "n": 2 },
+        "address-guard-dns": { "n": 3 },
+        "address-guard-allow-hosts": { "n": 4 },
+        "address-guard-providers": { "n": 5 },
+        "address-guard-webhooks": { "n": 6 },
+        "address-guard-own-provider": { "n": 7 }
+      }
+    },
+    "api-docs": {
+      "next": 10,
+      "examples": {
+        "api-docs-openapi": { "n": 1 },
+        "api-docs-asyncapi": { "n": 2 },
+        "api-docs-websocket": { "n": 3 },
+        "api-docs-serving": { "n": 4 },
+        "api-docs-decorators": { "n": 5 },
+        "api-docs-validators": { "n": 6 },
+        "api-docs-generics": { "n": 7 },
+        "api-docs-samples": { "n": 8 },
+        "api-docs-errors": { "n": 9 }
+      }
+    },
+    "asl": {
+      "next": 15,
+      "examples": {
+        "asl-fields": { "n": 1 },
+        "asl-follows": { "n": 2 },
+        "asl-rules": { "n": 3 },
+        "asl-memo": { "n": 4 },
+        "asl-across": { "n": 5 },
+        "asl-across-inbound": { "n": 6 },
+        "asl-call-fields": { "n": 7 },
+        "asl-call-source": { "n": 8 },
+        "asl-call-source-job": { "n": 9 },
+        "asl-call-scope": { "n": 10 },
+        "asl-call-scope-fail": { "n": 11 },
+        "asl-call-scope-mistakes": { "n": 12 },
+        "asl-authors": { "n": 13 },
+        "asl-authors-fork": { "n": 14 }
+      }
+    },
+    "brokers": {
+      "next": 19,
+      "examples": {
+        "brokers-connect": { "n": 1 },
+        "brokers-listeners": { "n": 2 },
+        "brokers-groups": { "n": 3 },
+        "brokers-retries": { "n": 4 },
+        "brokers-replay": { "n": 5 },
+        "brokers-timeouts": { "n": 6 },
+        "brokers-lease": { "n": 7 },
+        "brokers-versions": { "n": 8 },
+        "brokers-policies": { "n": 9 },
+        "brokers-errors": { "n": 10 },
+        "brokers-optional": { "n": 11 },
+        "brokers-drivers": { "n": 12 },
+        "brokers-hooks": { "n": 13 },
+        "brokers-operations": { "n": 14 },
+        "brokers-own-driver": { "n": 15 },
+        "brokers-listeners-refused": { "n": 16 },
+        "brokers-retries-dlq": { "n": 17 },
+        "brokers-versions-topic": { "n": 18 }
+      }
+    },
+    "bucket": {
+      "next": 14,
+      "examples": {
+        "bucket-connect": { "n": 1 },
+        "bucket-list": { "n": 2 },
+        "bucket-links": { "n": 3 },
+        "bucket-inject": { "n": 4 },
+        "bucket-streams": { "n": 5 },
+        "bucket-create-only": { "n": 6 },
+        "bucket-fs": { "n": 7 },
+        "bucket-errors": { "n": 8 },
+        "bucket-optional": { "n": 9 },
+        "bucket-prefix": { "n": 10 },
+        "bucket-vendors": { "n": 11 },
+        "bucket-operations": { "n": 12 },
+        "bucket-own-driver": { "n": 13 }
+      }
+    },
+    "cache": {
+      "next": 31,
+      "examples": {
+        "cache-connect": { "n": 1 },
+        "cache-aside": { "n": 2 },
+        "cache-codec": { "n": 3 },
+        "cache-cacheable": { "n": 4 },
+        "cache-evict-unknown": { "n": 5 },
+        "cache-revisions": { "n": 6 },
+        "cache-links": { "n": 7 },
+        "cache-single-flight": { "n": 8 },
+        "cache-local": { "n": 9 },
+        "cache-broadcast": { "n": 10 },
+        "cache-errors": { "n": 11 },
+        "cache-optional": { "n": 12 },
+        "cache-named": { "n": 13 },
+        "cache-topology": { "n": 14 },
+        "cache-topology-checks": { "n": 15 },
+        "cache-operations": { "n": 16 },
+        "cache-primitives": { "n": 17 },
+        "cache-own-driver": { "n": 18 },
+        "cache-connect-delete": { "n": 19 },
+        "cache-aside-missing": { "n": 20 },
+        "cache-cacheable-evict": { "n": 21 },
+        "cache-revisions-retire": { "n": 22 },
+        "cache-revisions-race": { "n": 23 },
+        "cache-links-change": { "n": 24 },
+        "cache-single-flight-batch": { "n": 25 },
+        "cache-single-flight-failure": { "n": 26 },
+        "cache-errors-aside": { "n": 27 },
+        "cache-operations-prefix": { "n": 28 },
+        "cache-primitives-links": { "n": 29 },
+        "cache-primitives-purge": { "n": 30 }
+      }
+    },
+    "carry": {
+      "next": 8,
+      "examples": {
+        "carry-id": { "n": 1 },
+        "carry-id-refused": { "n": 2 },
+        "carry-back": { "n": 3 },
+        "carry-out": { "n": 4 },
+        "carry-messages": { "n": 5 },
+        "carry-caller": { "n": 6 },
+        "carry-credential": { "n": 7 }
+      }
+    },
+    "cloud": {
+      "next": 6,
+      "examples": {
+        "cloud-fields": { "n": 1 },
+        "cloud-aws": { "n": 2 },
+        "cloud-azure": { "n": 3 },
+        "cloud-gcp": { "n": 4 },
+        "cloud-mistakes": { "n": 5 }
+      }
+    },
+    "columnar": {
+      "next": 13,
+      "examples": {
+        "columnar-connect": { "n": 1 },
+        "columnar-files": { "n": 2 },
+        "columnar-params": { "n": 3 },
+        "columnar-loads": { "n": 4 },
+        "columnar-inject": { "n": 5 },
+        "columnar-timeouts": { "n": 6 },
+        "columnar-records": { "n": 7 },
+        "columnar-errors": { "n": 8 },
+        "columnar-optional": { "n": 9 },
+        "columnar-drivers": { "n": 10 },
+        "columnar-operations": { "n": 11 },
+        "columnar-own-driver": { "n": 12 }
+      }
+    },
+    "config": {
+      "next": 16,
+      "examples": {
+        "config-define": { "n": 1 },
+        "config-sources": { "n": 2 },
+        "config-mistakes": { "n": 3 },
+        "config-mistakes-typo": { "n": 4 },
+        "config-copies": { "n": 5 },
+        "config-copies-off": { "n": 6 },
+        "config-secrets": { "n": 7 },
+        "config-secrets-loaded": { "n": 8 },
+        "config-changes": { "n": 9 },
+        "config-changes-refused": { "n": 10 },
+        "config-changes-audit": { "n": 11 },
+        "config-server": { "n": 12 },
+        "config-mounted-secrets": { "n": 13 },
+        "config-for-authors": { "n": 14 },
+        "config-for-authors-instance": { "n": 15 }
+      }
+    },
+    "cqrs": {
+      "next": 19,
+      "examples": {
+        "cqrs-commands": { "n": 1 },
+        "cqrs-queries": { "n": 2 },
+        "cqrs-start-checks": { "n": 3 },
+        "cqrs-transactions": { "n": 4 },
+        "cqrs-observability": { "n": 5 },
+        "cqrs-routes": { "n": 6 },
+        "cqrs-over-http": { "n": 7 },
+        "cqrs-http-protection": { "n": 8 },
+        "cqrs-through-a-queue": { "n": 9 },
+        "cqrs-queue-replies": { "n": 10 },
+        "cqrs-queue-replies-servers": { "n": 11 },
+        "cqrs-start-and-stop": { "n": 12 },
+        "cqrs-own-transport": { "n": 13 },
+        "cqrs-testing": { "n": 14 },
+        "cqrs-commands-invalid": { "n": 15 },
+        "cqrs-transactions-rollback": { "n": 16 },
+        "cqrs-http-protection-permission": { "n": 17 },
+        "cqrs-through-a-queue-authorize": { "n": 18 }
+      }
+    },
+    "data-protection": {
+      "next": 17,
+      "examples": {
+        "protect-roundtrip": { "n": 1 },
+        "protect-purposes": { "n": 2 },
+        "protect-expiry": { "n": 3 },
+        "protect-sign": { "n": 4 },
+        "protect-setup": { "n": 5 },
+        "protect-main": { "n": 6 },
+        "protect-rotation": { "n": 7 },
+        "protect-revoke": { "n": 8 },
+        "protect-tell-pods": { "n": 9 },
+        "protect-master-keys": { "n": 10 },
+        "protect-entity-store": { "n": 11 },
+        "protect-encrypted-field": { "n": 12 },
+        "protect-cookies": { "n": 13 },
+        "protect-settings": { "n": 14 },
+        "protect-own-store": { "n": 15 },
+        "protect-format": { "n": 16 }
+      }
+    },
+    "data-sources": {
+      "next": 16,
+      "examples": {
+        "data-sources-names": { "n": 1 },
+        "data-sources-setup": { "n": 2 },
+        "data-sources-named": { "n": 3 },
+        "data-sources-on-demand": { "n": 4 },
+        "data-sources-memory": { "n": 5 },
+        "data-sources-choosing": { "n": 6 },
+        "data-sources-native": { "n": 7 },
+        "data-sources-setup-errors": { "n": 8, "gone": true },
+        "data-sources-errors": { "n": 9 },
+        "data-sources-run-time": { "n": 10, "gone": true },
+        "data-sources-built-on": { "n": 11 },
+        "data-sources-sharing": { "n": 12 },
+        "data-sources-sharing-postgres": { "n": 13 },
+        "data-sources-on-demand-missing": { "n": 14 },
+        "data-sources-errors-limits": { "n": 15 }
+      }
+    },
+    "decorators": {
+      "next": 12,
+      "examples": {
+        "decorators-define": { "n": 1 },
+        "decorators-clear": { "n": 2 },
+        "decorators-instances": { "n": 3 },
+        "decorators-rules-of-use": { "n": 4 },
+        "decorators-method-interceptors": { "n": 5 },
+        "decorators-retryable-source": { "n": 6 },
+        "decorators-own-work": { "n": 7 },
+        "decorators-authors": { "n": 8 },
+        "decorators-authors-builtin": { "n": 9 },
+        "decorators-authors-order": { "n": 10 },
+        "decorators-authors-replaced": { "n": 11 }
+      }
+    },
+    "delayed-jobs": {
+      "next": 31,
+      "examples": {
+        "delayed-first": { "n": 1 },
+        "delayed-not-a-job": { "n": 2 },
+        "delayed-schedule": { "n": 3 },
+        "delayed-running": { "n": 4 },
+        "delayed-skip": { "n": 5 },
+        "delayed-parked": { "n": 6 },
+        "delayed-final": { "n": 7 },
+        "delayed-batch": { "n": 8 },
+        "delayed-main": { "n": 9 },
+        "delayed-tick": { "n": 10 },
+        "delayed-function": { "n": 11 },
+        "delayed-sql": { "n": 12 },
+        "delayed-document": { "n": 13 },
+        "delayed-schema": { "n": 14 },
+        "delayed-schema-deploy": { "n": 15 },
+        "delayed-records": { "n": 16 },
+        "delayed-skip-when": { "n": 17 },
+        "delayed-remote": { "n": 18 },
+        "delayed-removed": { "n": 19 },
+        "delayed-messages": { "n": 20 },
+        "delayed-test": { "n": 21 },
+        "delayed-queue": { "n": 22 },
+        "delayed-timed-move": { "n": 23 },
+        "delayed-store": { "n": 24 },
+        "delayed-suite": { "n": 25 },
+        "delayed-schedule-key": { "n": 26 },
+        "delayed-schedule-zone": { "n": 27 },
+        "delayed-parked-reschedule": { "n": 28 },
+        "delayed-schema-production": { "n": 29 },
+        "delayed-schema-step": { "n": 30 }
+      }
+    },
+    "dev-errors": {
+      "next": 9,
+      "examples": {
+        "dev-errors-reading": { "n": 1 },
+        "dev-errors-answered": { "n": 2 },
+        "dev-errors-warnings": { "n": 3 },
+        "dev-errors-suppressions": { "n": 4 },
+        "dev-errors-todo": { "n": 5 },
+        "dev-errors-todo-server": { "n": 6 },
+        "dev-errors-own": { "n": 7 },
+        "dev-errors-late": { "n": 8 }
+      }
+    },
+    "di": {
+      "next": 10,
+      "examples": {
+        "di-basics": { "n": 1 },
+        "di-keys": { "n": 2 },
+        "di-scopes": { "n": 3 },
+        "di-scopes-fail": { "n": 4 },
+        "di-cycles": { "n": 5 },
+        "di-mistakes": { "n": 6 },
+        "di-authors": { "n": 7 },
+        "di-authors-cycle": { "n": 8 },
+        "di-authors-graph": { "n": 9 }
+      }
+    },
+    "document": {
+      "next": 21,
+      "examples": {
+        "document-connect": { "n": 1 },
+        "document-queries": { "n": 2 },
+        "document-queries-checked": { "n": 3 },
+        "document-cas": { "n": 4 },
+        "document-transactions": { "n": 5 },
+        "document-groups": { "n": 6 },
+        "document-errors": { "n": 7 },
+        "document-indexes": { "n": 8 },
+        "document-scan": { "n": 9 },
+        "document-own-driver": { "n": 10 },
+        "document-connect-many": { "n": 11 },
+        "document-connect-exists": { "n": 12 },
+        "document-queries-or": { "n": 13 },
+        "document-queries-count": { "n": 14 },
+        "document-queries-regex": { "n": 15 },
+        "document-queries-regex-allowed": { "n": 16 },
+        "document-cas-patch": { "n": 17 },
+        "document-cas-counter": { "n": 18 },
+        "document-errors-missing": { "n": 19 },
+        "document-scan-limit": { "n": 20 }
+      }
+    },
+    "dtos": {
+      "next": 14,
+      "examples": {
+        "dtos-basics": { "n": 1 },
+        "dtos-basics-refused": { "n": 2 },
+        "dtos-basics-answer": { "n": 3 },
+        "dtos-views": { "n": 4 },
+        "dtos-mapped": { "n": 5 },
+        "dtos-mapped-replace": { "n": 6 },
+        "dtos-mapped-signup": { "n": 7 },
+        "dtos-extra": { "n": 8 },
+        "dtos-extra-strict": { "n": 9 },
+        "dtos-extra-allow": { "n": 10 },
+        "dtos-reflection": { "n": 11 },
+        "dtos-reflection-fields": { "n": 12 },
+        "dtos-reflection-generics": { "n": 13 }
+      }
+    },
+    "editor": {
+      "next": 8,
+      "examples": {
+        "editor-setup": { "n": 1 },
+        "editor-fqn": { "n": 2 },
+        "editor-env": { "n": 3 },
+        "editor-context": { "n": 4 },
+        "editor-contracts": { "n": 5 },
+        "editor-areas": { "n": 6 },
+        "editor-own-entry": { "n": 7 }
+      }
+    },
+    "email": {
+      "next": 9,
+      "examples": {
+        "email-send": { "n": 1 },
+        "email-checks": { "n": 2 },
+        "email-templates": { "n": 3 },
+        "email-drivers": { "n": 4 },
+        "email-limits": { "n": 5 },
+        "email-errors": { "n": 6 },
+        "email-operations": { "n": 7 },
+        "email-at-a-time": { "n": 8 }
+      }
+    },
+    "entity": {
+      "next": 43,
+      "examples": {
+        "entity-define": { "n": 1 },
+        "entity-relations": { "n": 2 },
+        "entity-lists": { "n": 3 },
+        "entity-fields": { "n": 4 },
+        "entity-system-fields": { "n": 5 },
+        "entity-sys-user-upgrade": { "n": 6 },
+        "entity-http": { "n": 7 },
+        "entity-select": { "n": 8 },
+        "entity-isolation": { "n": 9 },
+        "entity-run-in": { "n": 10 },
+        "entity-trash": { "n": 11 },
+        "entity-unique": { "n": 12 },
+        "entity-events": { "n": 13 },
+        "entity-event-correlation": { "n": 14 },
+        "entity-stores": { "n": 15 },
+        "entity-schema-on-start": { "n": 16 },
+        "entity-schema": { "n": 17 },
+        "entity-workers": { "n": 18 },
+        "entity-security": { "n": 19 },
+        "entity-internal-fields": { "n": 20 },
+        "entity-internal-paths": { "n": 21 },
+        "entity-actions": { "n": 22 },
+        "entity-raw": { "n": 23 },
+        "entity-search": { "n": 24 },
+        "entity-search-private": { "n": 25 },
+        "entity-define-revision": { "n": 26 },
+        "entity-relations-gone": { "n": 27 },
+        "entity-lists-invalid": { "n": 28 },
+        "entity-fields-update": { "n": 29 },
+        "entity-fields-immutable": { "n": 30 },
+        "entity-system-fields-shown": { "n": 31 },
+        "entity-system-fields-filter": { "n": 32 },
+        "entity-select-paths": { "n": 33 },
+        "entity-select-one": { "n": 34 },
+        "entity-select-refused": { "n": 35 },
+        "entity-run-in-missing": { "n": 36 },
+        "entity-trash-remove": { "n": 37 },
+        "entity-unique-code": { "n": 38 },
+        "entity-internal-fields-without": { "n": 39 },
+        "entity-actions-denied": { "n": 40 },
+        "entity-raw-support": { "n": 41 },
+        "entity-raw-trash": { "n": 42 }
+      }
+    },
+    "errors": {
+      "next": 27,
+      "examples": {
+        "errors-define": { "n": 1 },
+        "errors-texts": { "n": 2 },
+        "errors-localize": { "n": 3 },
+        "errors-format": { "n": 4 },
+        "errors-wrap": { "n": 5 },
+        "errors-developer": { "n": 6 },
+        "errors-services": { "n": 7 },
+        "errors-services-unknown": { "n": 8 },
+        "errors-multiple": { "n": 9 },
+        "errors-groups": { "n": 10 },
+        "errors-groups-config": { "n": 11 },
+        "errors-groups-invalid": { "n": 12 },
+        "errors-everywhere": { "n": 13 },
+        "errors-everywhere-graphql": { "n": 14 },
+        "errors-everywhere-grpc": { "n": 15 },
+        "errors-hidden": { "n": 16 },
+        "errors-masked-params": { "n": 17 },
+        "errors-logged": { "n": 18 },
+        "errors-uncaught": { "n": 19 },
+        "errors-watching": { "n": 20 },
+        "errors-classes": { "n": 21 },
+        "errors-classes-list": { "n": 22 },
+        "errors-classes-revivable": { "n": 23 },
+        "errors-inside": { "n": 24 },
+        "errors-inside-again": { "n": 25 },
+        "errors-inside-create": { "n": 26 }
+      }
+    },
+    "flow-engine": {
+      "next": 90,
+      "examples": {
+        "engine-attach": { "n": 1 },
+        "engine-describe": { "n": 2 },
+        "engine-run": { "n": 3 },
+        "engine-references": { "n": 4 },
+        "engine-execute": { "n": 5 },
+        "engine-invalid": { "n": 6 },
+        "engine-trigger": { "n": 7 },
+        "engine-blueprint": { "n": 8 },
+        "engine-logic": { "n": 9 },
+        "engine-loops": { "n": 10 },
+        "engine-waits": { "n": 11 },
+        "engine-delayer": { "n": 12 },
+        "engine-recovery": { "n": 13 },
+        "engine-application": { "n": 14 },
+        "engine-queue": { "n": 15 },
+        "engine-queue-worker": { "n": 16 },
+        "engine-blueprint-life": { "n": 17 },
+        "engine-flow-calls": { "n": 18 },
+        "engine-export-import": { "n": 19 },
+        "engine-export-import-entities": { "n": 20 },
+        "engine-tasks": { "n": 21 },
+        "engine-task-reminders": { "n": 22 },
+        "engine-task-calendar": { "n": 23 },
+        "engine-tables": { "n": 24 },
+        "engine-entity-tables": { "n": 25 },
+        "engine-expressions": { "n": 26 },
+        "engine-code": { "n": 27 },
+        "engine-simulate": { "n": 28 },
+        "engine-simulate-scenarios": { "n": 29 },
+        "engine-ids-metrics": { "n": 30 },
+        "engine-retries": { "n": 31 },
+        "engine-testing": { "n": 32 },
+        "engine-attach-version": { "n": 33 },
+        "engine-describe-trigger": { "n": 34 },
+        "engine-run-bounced": { "n": 35 },
+        "engine-run-error-edge": { "n": 36 },
+        "engine-run-failed": { "n": 37 },
+        "engine-run-changed": { "n": 38 },
+        "engine-execute-again": { "n": 39 },
+        "engine-execute-invalid": { "n": 40 },
+        "engine-invalid-port": { "n": 41 },
+        "engine-blueprint-check": { "n": 42 },
+        "engine-logic-large": { "n": 43 },
+        "engine-logic-switch": { "n": 44 },
+        "engine-logic-merge": { "n": 45 },
+        "engine-logic-merge-any": { "n": 46 },
+        "engine-loops-while": { "n": 47 },
+        "engine-loops-limit": { "n": 48 },
+        "engine-loops-invalid": { "n": 49 },
+        "engine-waits-timeout": { "n": 50 },
+        "engine-waits-failed": { "n": 51 },
+        "engine-recovery-conflict": { "n": 52 },
+        "engine-application-recovery": { "n": 53 },
+        "engine-queue-held": { "n": 54 },
+        "engine-blueprint-life-replace": { "n": 55 },
+        "engine-blueprint-life-locked": { "n": 56 },
+        "engine-blueprint-life-moves": { "n": 57 },
+        "engine-blueprint-life-task": { "n": 58 },
+        "engine-blueprint-life-samples": { "n": 59 },
+        "engine-flow-calls-declined": { "n": 60 },
+        "engine-flow-calls-start": { "n": 61 },
+        "engine-flow-calls-check": { "n": 62 },
+        "engine-flow-calls-cancel": { "n": 63 },
+        "engine-flow-calls-latest": { "n": 64 },
+        "engine-export-import-preflight": { "n": 65 },
+        "engine-export-import-run": { "n": 66 },
+        "engine-export-import-entities-export": { "n": 67 },
+        "engine-tasks-reject": { "n": 68 },
+        "engine-tasks-requester": { "n": 69 },
+        "engine-tasks-delegate": { "n": 70 },
+        "engine-tasks-vote": { "n": 71 },
+        "engine-tasks-timeout": { "n": 72 },
+        "engine-task-reminders-snooze": { "n": 73 },
+        "engine-task-escalation": { "n": 74 },
+        "engine-task-log": { "n": 75 },
+        "engine-tables-missing": { "n": 76 },
+        "engine-tables-all": { "n": 77 },
+        "engine-entity-tables-changed": { "n": 78 },
+        "engine-expressions-code": { "n": 79 },
+        "engine-expressions-failed": { "n": 80 },
+        "engine-code-limit": { "n": 81 },
+        "engine-code-data": { "n": 82 },
+        "engine-simulate-waiting": { "n": 83 },
+        "engine-simulate-no-sample": { "n": 84 },
+        "engine-simulate-callee": { "n": 85 },
+        "engine-ids-metrics-counted": { "n": 86 },
+        "engine-retries-declined": { "n": 87 },
+        "engine-retries-timeout": { "n": 88 },
+        "engine-retries-limit": { "n": 89 }
+      }
+    },
+    "from-nestjs": {
+      "next": 10,
+      "examples": {
+        "from-nestjs-bootstrap": { "n": 1 },
+        "from-nestjs-routes": { "n": 2 },
+        "from-nestjs-validation": { "n": 3 },
+        "from-nestjs-output": { "n": 4 },
+        "from-nestjs-di": { "n": 5 },
+        "from-nestjs-pipeline": { "n": 6 },
+        "from-nestjs-errors": { "n": 7 },
+        "from-nestjs-config": { "n": 8 },
+        "from-nestjs-testing": { "n": 9 }
+      }
+    },
+    "graphdb": {
+      "next": 15,
+      "examples": {
+        "graphdb-connect": { "n": 1 },
+        "graphdb-walks": { "n": 2 },
+        "graphdb-queries": { "n": 3 },
+        "graphdb-constraints": { "n": 4 },
+        "graphdb-transactions": { "n": 5 },
+        "graphdb-no-transactions": { "n": 6 },
+        "graphdb-records": { "n": 7 },
+        "graphdb-inject": { "n": 8 },
+        "graphdb-timeouts": { "n": 9 },
+        "graphdb-errors": { "n": 10 },
+        "graphdb-optional": { "n": 11 },
+        "graphdb-drivers": { "n": 12 },
+        "graphdb-operations": { "n": 13 },
+        "graphdb-own-driver": { "n": 14 }
+      }
+    },
+    "graphql": {
+      "next": 18,
+      "examples": {
+        "graphql-resolvers": { "n": 1 },
+        "graphql-schema": { "n": 2 },
+        "graphql-http": { "n": 3 },
+        "graphql-errors": { "n": 4 },
+        "graphql-batch": { "n": 5 },
+        "graphql-middleware": { "n": 6 },
+        "graphql-limits": { "n": 7 },
+        "graphql-enums": { "n": 8 },
+        "graphql-field-rules": { "n": 9 },
+        "graphql-subscriptions": { "n": 10 },
+        "graphql-websocket": { "n": 11 },
+        "graphql-defer": { "n": 12 },
+        "graphql-federation": { "n": 13 },
+        "graphql-composition": { "n": 14 },
+        "graphql-shapes": { "n": 15 },
+        "graphql-sdl": { "n": 16 },
+        "graphql-extending": { "n": 17 }
+      }
+    },
+    "grpc": {
+      "next": 32,
+      "examples": {
+        "grpc-first-service": { "n": 1 },
+        "grpc-code-first": { "n": 2 },
+        "grpc-proto-first": { "n": 3 },
+        "grpc-clients": { "n": 4 },
+        "grpc-streams": { "n": 5 },
+        "grpc-client-bidi-dto": { "n": 6 },
+        "grpc-client-bidi": { "n": 7 },
+        "grpc-each": { "n": 8 },
+        "grpc-errors": { "n": 9 },
+        "grpc-deadlines": { "n": 10 },
+        "grpc-deadline-below": { "n": 11 },
+        "grpc-cross-library": { "n": 12 },
+        "grpc-server-options": { "n": 13 },
+        "grpc-health": { "n": 14 },
+        "grpc-health-probes": { "n": 15 },
+        "grpc-reflection": { "n": 16 },
+        "grpc-baggage": { "n": 17 },
+        "grpc-tls": { "n": 18 },
+        "grpc-tls-setup": { "n": 19 },
+        "grpc-validation": { "n": 20 },
+        "grpc-timestamp": { "n": 21 },
+        "grpc-numbers": { "n": 22 },
+        "grpc-numbers-test": { "n": 23 },
+        "grpc-web-call": { "n": 24 },
+        "grpc-metrics": { "n": 25 },
+        "grpc-lifecycle": { "n": 26 },
+        "grpc-remote": { "n": 27 },
+        "grpc-bound": { "n": 28 },
+        "grpc-wire": { "n": 29 },
+        "grpc-own-provider": { "n": 30 },
+        "grpc-editor": { "n": 31 }
+      }
+    },
+    "handlers": {
+      "next": 13,
+      "examples": {
+        "handlers-route": { "n": 1 },
+        "handlers-route-invalid": { "n": 2 },
+        "handlers-middleware": { "n": 3 },
+        "handlers-time": { "n": 4 },
+        "handlers-time-duration": { "n": 5 },
+        "handlers-streams": { "n": 6 },
+        "handlers-transport": { "n": 7 },
+        "handlers-transport-tools": { "n": 8 },
+        "handlers-transport-tools-durations": { "n": 9 },
+        "handlers-transport-tools-time": { "n": 10 },
+        "handlers-author-options": { "n": 11 },
+        "handlers-author-options-tags": { "n": 12 }
+      }
+    },
+    "headers": {
+      "next": 20,
+      "examples": {
+        "headers-caller": { "n": 1 },
+        "headers-language": { "n": 2 },
+        "headers-agent": { "n": 3 },
+        "headers-app-read": { "n": 4 },
+        "headers-app": { "n": 5 },
+        "headers-origin": { "n": 6 },
+        "headers-origin-check": { "n": 7 },
+        "headers-ip": { "n": 8 },
+        "headers-proxies": { "n": 9 },
+        "headers-proxies-forwarded": { "n": 10 },
+        "headers-geo": { "n": 11 },
+        "headers-geo-validators": { "n": 12 },
+        "headers-query": { "n": 13 },
+        "headers-own": { "n": 14 },
+        "headers-readers": { "n": 15 },
+        "headers-authors": { "n": 16 },
+        "gateway-header": { "n": 17 },
+        "gateway-trust": { "n": 18 },
+        "gateway-format": { "n": 19 }
+      }
+    },
+    "history": {
+      "next": 21,
+      "examples": {
+        "history-record": { "n": 1 },
+        "history-paging": { "n": 2 },
+        "history-inject": { "n": 3 },
+        "history-filter": { "n": 4 },
+        "history-delivery": { "n": 5 },
+        "history-isolation": { "n": 6 },
+        "history-protected": { "n": 7 },
+        "history-env": { "n": 8 },
+        "history-table": { "n": 9 },
+        "history-types": { "n": 10 },
+        "history-record-sale": { "n": 11 },
+        "history-record-removal": { "n": 12 },
+        "history-paging-range": { "n": 13 },
+        "history-paging-empty": { "n": 14 },
+        "history-filter-system": { "n": 15 },
+        "history-filter-query": { "n": 16 },
+        "history-filter-correlation": { "n": 17 },
+        "history-filter-refused": { "n": 18 },
+        "history-delivery-skipped": { "n": 19 },
+        "history-types-row": { "n": 20 }
+      }
+    },
+    "http-api": {
+      "next": 20,
+      "examples": {
+        "http-api-lists": { "n": 1 },
+        "http-api-versions": { "n": 2 },
+        "http-api-versions-pick": { "n": 3 },
+        "http-api-files": { "n": 4 },
+        "http-api-answer-control": { "n": 5 },
+        "http-api-answer-control-manual": { "n": 6 },
+        "http-api-static-files": { "n": 7 },
+        "http-api-providers": { "n": 8 },
+        "http-api-input-shapes": { "n": 9 },
+        "http-api-route-checks": { "n": 10 },
+        "http-api-error-answers": { "n": 11 },
+        "http-api-answers": { "n": 12 },
+        "http-api-streams": { "n": 13 },
+        "http-api-bodies": { "n": 14 },
+        "http-api-maintenance": { "n": 15 },
+        "http-api-observing": { "n": 16 },
+        "http-api-pages": { "n": 17 },
+        "http-api-add-route": { "n": 18 },
+        "http-api-provider-authors": { "n": 19 }
+      }
+    },
+    "hub": {
+      "next": 13,
+      "examples": {
+        "hub-start": { "n": 1 },
+        "hub-change": { "n": 2 },
+        "hub-signatures": { "n": 3 },
+        "hub-watched": { "n": 4 },
+        "hub-transports": { "n": 5 },
+        "hub-own-area": { "n": 6 },
+        "hub-replies": { "n": 7 },
+        "hub-replies-unwrap": { "n": 8 },
+        "hub-reports": { "n": 9 },
+        "hub-reports-digest": { "n": 10 },
+        "hub-policies": { "n": 11 },
+        "hub-policies-commands": { "n": 12 }
+      }
+    },
+    "lazy": {
+      "next": 5,
+      "examples": {
+        "lazy-unit": { "n": 1 },
+        "lazy-deps": { "n": 2 },
+        "lazy-failure": { "n": 3 },
+        "lazy-mistakes": { "n": 4 }
+      }
+    },
+    "legacy-systems": {
+      "next": 18,
+      "examples": {
+        "legacy-connect": { "n": 1 },
+        "legacy-connect-main": { "n": 2 },
+        "legacy-files": { "n": 3 },
+        "legacy-ssh": { "n": 4 },
+        "legacy-ssh-setup": { "n": 5 },
+        "legacy-ldap": { "n": 6 },
+        "legacy-soap": { "n": 7 },
+        "legacy-soap-setup": { "n": 8 },
+        "legacy-imap": { "n": 9 },
+        "legacy-timeouts": { "n": 10 },
+        "legacy-errors": { "n": 11 },
+        "legacy-hooks": { "n": 12 },
+        "legacy-optional": { "n": 13 },
+        "legacy-secure": { "n": 14 },
+        "legacy-testing": { "n": 15 },
+        "legacy-native": { "n": 16 },
+        "legacy-own-driver": { "n": 17 }
+      }
+    },
+    "lifecycle": {
+      "next": 15,
+      "examples": {
+        "lifecycle-hooks": { "n": 1 },
+        "lifecycle-failures": { "n": 2 },
+        "lifecycle-failures-stop": { "n": 3 },
+        "stages-run": { "n": 4 },
+        "stages-run-failed": { "n": 5 },
+        "lifecycle-order": { "n": 6 },
+        "lifecycle-tasks": { "n": 7 },
+        "lifecycle-shutdown": { "n": 8 },
+        "lifecycle-kubernetes": { "n": 9 },
+        "lifecycle-extensions": { "n": 10 },
+        "lifecycle-process": { "n": 11 },
+        "lifecycle-process-env": { "n": 12 },
+        "lifecycle-process-pod": { "n": 13 },
+        "lifecycle-process-setup": { "n": 14 }
+      }
+    },
+    "literals": {
+      "next": 12,
+      "examples": {
+        "literals-define": { "n": 1 },
+        "literals-use": { "n": 2 },
+        "literals-use-refused": { "n": 3 },
+        "literals-checks": { "n": 4 },
+        "literals-checks-narrow": { "n": 5 },
+        "literals-texts": { "n": 6 },
+        "literals-platform": { "n": 7 },
+        "literals-platform-language": { "n": 8 },
+        "literals-platform-tags": { "n": 9 },
+        "literals-enum": { "n": 10 },
+        "literals-enum-refused": { "n": 11 }
+      }
+    },
+    "llm": {
+      "next": 22,
+      "examples": {
+        "llm-connect": { "n": 1 },
+        "llm-stream": { "n": 2 },
+        "llm-tools": { "n": 3 },
+        "llm-output": { "n": 4 },
+        "llm-embed": { "n": 5 },
+        "llm-providers": { "n": 6 },
+        "llm-setup-errors": { "n": 7 },
+        "llm-parts": { "n": 8 },
+        "llm-reasoning": { "n": 9 },
+        "llm-errors": { "n": 10 },
+        "llm-timeouts": { "n": 11 },
+        "llm-retries": { "n": 12 },
+        "llm-operations": { "n": 13 },
+        "llm-optional": { "n": 14 },
+        "llm-testing": { "n": 15 },
+        "llm-suite": { "n": 16 },
+        "llm-langchain": { "n": 17 },
+        "llm-ai-sdk": { "n": 18 },
+        "llm-openai-setup": { "n": 19 },
+        "llm-openai-computer": { "n": 20 },
+        "llm-own-driver": { "n": 21 }
+      }
+    },
+    "local-events": {
+      "next": 8,
+      "examples": {
+        "local-events-emit": { "n": 1 },
+        "local-events-listeners": { "n": 2 },
+        "local-events-failures": { "n": 3 },
+        "local-events-context": { "n": 4 },
+        "local-events-names": { "n": 5 },
+        "local-events-which": { "n": 6 },
+        "local-events-packages": { "n": 7 }
+      }
+    },
+    "locales": {
+      "next": 13,
+      "examples": {
+        "locales-tags": { "n": 1 },
+        "locales-custom": { "n": 2 },
+        "locales-custom-refused": { "n": 3 },
+        "locales-attach": { "n": 4 },
+        "locales-negotiate": { "n": 5 },
+        "locales-aliases": { "n": 6 },
+        "locales-chain": { "n": 7 },
+        "locales-parent": { "n": 8 },
+        "locales-call": { "n": 9 },
+        "locales-content-language": { "n": 10 },
+        "locales-format": { "n": 11 },
+        "locales-startup": { "n": 12 }
+      }
+    },
+    "logging": {
+      "next": 19,
+      "examples": {
+        "logging-lines": { "n": 1 },
+        "logging-inject": { "n": 2 },
+        "logging-masked": { "n": 3 },
+        "logging-writer": { "n": 4 },
+        "logging-pino": { "n": 5 },
+        "logging-levels": { "n": 6 },
+        "logging-ecs": { "n": 7 },
+        "logging-correlation": { "n": 8 },
+        "logging-template": { "n": 9 },
+        "logging-template-install": { "n": 10 },
+        "logging-pressure": { "n": 11 },
+        "logging-stack": { "n": 12 },
+        "logging-warnings": { "n": 13 },
+        "logging-root": { "n": 14 },
+        "logging-root-effect": { "n": 15 },
+        "logging-root-pii": { "n": 16 },
+        "logging-own-writer": { "n": 17 },
+        "logging-own-schema": { "n": 18 }
+      }
+    },
+    "manifest": {
+      "next": 11,
+      "examples": {
+        "manifest-read": { "n": 1 },
+        "manifest-read-literal": { "n": 2 },
+        "manifest-build": { "n": 3 },
+        "manifest-listing": { "n": 4 },
+        "manifest-listing-md": { "n": 5 },
+        "manifest-routes-config": { "n": 6 },
+        "manifest-config": { "n": 7 },
+        "manifest-checks": { "n": 8 },
+        "manifest-checks-cross": { "n": 9 },
+        "manifest-fill": { "n": 10 }
+      }
+    },
+    "migrate": {
+      "next": 12,
+      "examples": {
+        "migrate-connect": { "n": 1 },
+        "migrate-files": { "n": 2 },
+        "migrate-checksums": { "n": 3 },
+        "migrate-seeds": { "n": 4 },
+        "migrate-one-pod": { "n": 5 },
+        "migrate-running": { "n": 6 },
+        "migrate-areas": { "n": 7 },
+        "migrate-own-area": { "n": 8 },
+        "migrate-files-mssql": { "n": 9 },
+        "migrate-checksums-crlf": { "n": 10 },
+        "migrate-one-pod-timeout": { "n": 11 }
+      }
+    },
+    "mqtt": {
+      "next": 13,
+      "examples": {
+        "mqtt-connect": { "n": 1 },
+        "mqtt-subscribers": { "n": 2 },
+        "mqtt-retained": { "n": 3 },
+        "mqtt-formats": { "n": 4 },
+        "mqtt-broker": { "n": 5 },
+        "mqtt-timeouts": { "n": 6 },
+        "mqtt-checks": { "n": 7 },
+        "mqtt-errors": { "n": 8 },
+        "mqtt-optional": { "n": 9 },
+        "mqtt-drivers": { "n": 10 },
+        "mqtt-operations": { "n": 11 },
+        "mqtt-own-driver": { "n": 12 }
+      }
+    },
+    "newsql": {
+      "next": 12,
+      "examples": {
+        "newsql-connect": { "n": 1 },
+        "newsql-params": { "n": 2 },
+        "newsql-retries": { "n": 3 },
+        "newsql-errors": { "n": 4 },
+        "newsql-timeouts": { "n": 5 },
+        "newsql-spanner": { "n": 6 },
+        "newsql-knex": { "n": 7 },
+        "newsql-drivers": { "n": 8 },
+        "newsql-own-driver": { "n": 9 },
+        "newsql-connect-typed": { "n": 10 },
+        "newsql-retries-once": { "n": 11 }
+      }
+    },
+    "observability": {
+      "next": 10,
+      "examples": {
+        "observability-health": { "n": 1 },
+        "observability-metrics": { "n": 2 },
+        "observability-traces": { "n": 3 },
+        "observability-access": { "n": 4 },
+        "observability-access-info": { "n": 5 },
+        "observability-statuses": { "n": 6 },
+        "observability-kubernetes": { "n": 7 },
+        "observability-tracer": { "n": 8 },
+        "observability-package-parts": { "n": 9 }
+      }
+    },
+    "orm": {
+      "next": 15,
+      "examples": {
+        "orm-connect": { "n": 1 },
+        "orm-fields": { "n": 2 },
+        "orm-drizzle": { "n": 3 },
+        "orm-sequelize": { "n": 4 },
+        "orm-pairs-search": { "n": 5 },
+        "orm-errors": { "n": 6 },
+        "orm-others": { "n": 7 },
+        "orm-operations": { "n": 8 },
+        "orm-moving": { "n": 9 },
+        "orm-own-adapter": { "n": 10 },
+        "orm-connect-one": { "n": 11 },
+        "orm-drizzle-shared": { "n": 12 },
+        "orm-pairs-of": { "n": 13 },
+        "orm-search": { "n": 14 }
+      }
+    },
+    "outbox": {
+      "next": 25,
+      "examples": {
+        "outbox-write": { "n": 1 },
+        "outbox-handlers": { "n": 2 },
+        "saga-start": { "n": 3 },
+        "outbox-failures": { "n": 4 },
+        "saga-compensate": { "n": 5 },
+        "saga-retries": { "n": 6 },
+        "saga-keys": { "n": 7 },
+        "saga-waits": { "n": 8 },
+        "saga-replies": { "n": 9 },
+        "saga-failed": { "n": 10 },
+        "outbox-mistakes": { "n": 11 },
+        "saga-recovery": { "n": 12 },
+        "saga-temporal": { "n": 13 },
+        "saga-temporal-test": { "n": 14 },
+        "outbox-failures-down": { "n": 15 },
+        "saga-compensate-failed": { "n": 16 },
+        "saga-retries-down": { "n": 17 },
+        "saga-waits-timeout": { "n": 18 },
+        "saga-waits-deadline": { "n": 19 },
+        "saga-replies-declined": { "n": 20 },
+        "saga-replies-silent": { "n": 21 },
+        "saga-replies-early": { "n": 22 },
+        "saga-replies-stray": { "n": 23 },
+        "saga-failed-close": { "n": 24 }
+      }
+    },
+    "override": {
+      "next": 5,
+      "examples": {
+        "override-replace": { "n": 1 },
+        "override-mistakes": { "n": 2 },
+        "override-start": { "n": 3 },
+        "override-fork": { "n": 4 }
+      }
+    },
+    "payments": {
+      "next": 10,
+      "examples": {
+        "payments-checkout": { "n": 1 },
+        "payments-checks": { "n": 2 },
+        "payments-money": { "n": 3 },
+        "payments-life": { "n": 4 },
+        "payments-idempotency": { "n": 5 },
+        "payments-notifications": { "n": 6 },
+        "payments-webhook-route": { "n": 7 },
+        "payments-drivers": { "n": 8 },
+        "payments-constants": { "n": 9 }
+      }
+    },
+    "pii": {
+      "next": 15,
+      "examples": {
+        "log-dto": { "n": 1 },
+        "log-keys": { "n": 2 },
+        "log-known": { "n": 3 },
+        "log-known-added": { "n": 4 },
+        "log-masks": { "n": 5 },
+        "error-validation": { "n": 6 },
+        "error-params": { "n": 7 },
+        "response-dto": { "n": 8 },
+        "openapi-fields": { "n": 9 },
+        "context-log": { "n": 10 },
+        "context-rules": { "n": 11 },
+        "events-dlq": { "n": 12 },
+        "stores-cache": { "n": 13 },
+        "stores-template": { "n": 14 }
+      }
+    },
+    "portions": {
+      "next": 13,
+      "examples": {
+        "portions-stored": { "n": 1 },
+        "portions-filter": { "n": 2 },
+        "portions-pairs": { "n": 3 },
+        "portions-current": { "n": 4 },
+        "portions-gone": { "n": 5 },
+        "portions-writers": { "n": 6 },
+        "portions-remote": { "n": 7 },
+        "portions-pairs-rename": { "n": 8 },
+        "portions-pairs-picker": { "n": 9 },
+        "portions-pairs-fields": { "n": 10 },
+        "portions-pairs-path": { "n": 11 },
+        "portions-gone-write": { "n": 12 }
+      }
+    },
+    "providers": {
+      "next": 10,
+      "examples": {
+        "providers-areas": { "n": 1 },
+        "providers-native": { "n": 2 },
+        "providers-connections": { "n": 3 },
+        "providers-connections-required": { "n": 4 },
+        "providers-network": { "n": 5 },
+        "providers-refused": { "n": 6 },
+        "providers-own-area": { "n": 7 },
+        "providers-own-connection": { "n": 8 },
+        "providers-own-pool": { "n": 9 }
+      }
+    },
+    "pubsub": {
+      "next": 14,
+      "examples": {
+        "pubsub-connect": { "n": 1 },
+        "pubsub-subscribers": { "n": 2 },
+        "pubsub-when": { "n": 3 },
+        "pubsub-at-most-once": { "n": 4 },
+        "pubsub-slow": { "n": 5 },
+        "pubsub-timeouts": { "n": 6 },
+        "pubsub-checks": { "n": 7 },
+        "pubsub-errors": { "n": 8 },
+        "pubsub-optional": { "n": 9 },
+        "pubsub-drivers": { "n": 10 },
+        "pubsub-operations": { "n": 11 },
+        "pubsub-own-driver": { "n": 12 },
+        "pubsub-checks-channel": { "n": 13 }
+      }
+    },
+    "queues": {
+      "next": 20,
+      "examples": {
+        "queues-connect": { "n": 1 },
+        "queues-workers": { "n": 2 },
+        "queues-scheduling": { "n": 3 },
+        "queues-retries": { "n": 4 },
+        "queues-failed": { "n": 5 },
+        "queues-timeouts": { "n": 6 },
+        "queues-lease": { "n": 7 },
+        "queues-features": { "n": 8 },
+        "queues-features-refused": { "n": 9 },
+        "queues-checks": { "n": 10 },
+        "queues-errors": { "n": 11 },
+        "queues-optional": { "n": 12 },
+        "queues-drivers": { "n": 13 },
+        "queues-operations": { "n": 14 },
+        "queues-own-driver": { "n": 15 },
+        "queues-workers-refused": { "n": 16 },
+        "queues-scheduling-key": { "n": 17 },
+        "queues-retries-failed": { "n": 18 },
+        "queues-qstash": { "n": 19 }
+      }
+    },
+    "remote": {
+      "next": 17,
+      "examples": {
+        "remote-client": { "n": 1 },
+        "remote-errors": { "n": 2 },
+        "remote-contract": { "n": 3 },
+        "remote-retry": { "n": 4 },
+        "remote-retry-circuit": { "n": 5 },
+        "remote-limits": { "n": 6 },
+        "remote-third-party": { "n": 7 },
+        "remote-tokens": { "n": 8 },
+        "remote-signers": { "n": 9 },
+        "remote-signers-azure": { "n": 10 },
+        "remote-durations": { "n": 11 },
+        "remote-provider-setup": { "n": 12 },
+        "remote-bulk": { "n": 13 },
+        "remote-bulk-headers": { "n": 14 },
+        "remote-bulk-settings": { "n": 15 },
+        "remote-own-provider": { "n": 16 }
+      }
+    },
+    "resilience": {
+      "next": 19,
+      "examples": {
+        "resilience-retry": { "n": 1 },
+        "resilience-retry-bad-request": { "n": 2 },
+        "resilience-retryable": { "n": 3 },
+        "resilience-retryable-conflict": { "n": 4 },
+        "resilience-circuit": { "n": 5 },
+        "resilience-delays": { "n": 6 },
+        "resilience-delays-jitter": { "n": 7 },
+        "resilience-server-wait-after": { "n": 8 },
+        "resilience-server-wait": { "n": 9 },
+        "resilience-server-wait-long": { "n": 10 },
+        "resilience-abort": { "n": 11 },
+        "resilience-circuit-states": { "n": 12 },
+        "resilience-circuit-fail-on": { "n": 13 },
+        "resilience-together": { "n": 14 },
+        "resilience-errors": { "n": 15 },
+        "resilience-own-area": { "n": 16 },
+        "resilience-own-area-reconnect": { "n": 17 },
+        "resilience-testing": { "n": 18 }
+      }
+    },
+    "rules": {
+      "next": 12,
+      "examples": {
+        "rules-validator": { "n": 1 },
+        "rules-outside": { "n": 2 },
+        "rules-outside-items": { "n": 3 },
+        "rules-outside-tools": { "n": 4 },
+        "rules-pipe": { "n": 5 },
+        "rules-format": { "n": 6 },
+        "rules-format-tools": { "n": 7 },
+        "rules-when": { "n": 8 },
+        "rules-when-company": { "n": 9 },
+        "rules-class": { "n": 10 },
+        "rules-dynamic": { "n": 11 }
+      }
+    },
+    "rules-driven": {
+      "next": 6,
+      "examples": {
+        "rules-presets": { "n": 1 },
+        "rules-crud": { "n": 2 },
+        "rules-child-controller": { "n": 3 },
+        "rules-stacking": { "n": 4 },
+        "rules-package": { "n": 5 }
+      }
+    },
+    "scanners": {
+      "next": 19,
+      "examples": {
+        "scanners-connect": { "n": 1 },
+        "scanners-validator": { "n": 2 },
+        "scanners-clamav": { "n": 3 },
+        "scanners-objects": { "n": 4 },
+        "scanners-aws": { "n": 5 },
+        "scanners-azure": { "n": 6 },
+        "scanners-inject": { "n": 7 },
+        "scanners-streams": { "n": 8 },
+        "scanners-engines": { "n": 9 },
+        "scanners-content-and-objects": { "n": 10 },
+        "scanners-cloud": { "n": 11 },
+        "scanners-events": { "n": 12 },
+        "scanners-events-cloud": { "n": 13 },
+        "scanners-events-transports": { "n": 14 },
+        "scanners-fail-closed": { "n": 15 },
+        "scanners-limits": { "n": 16 },
+        "scanners-operations": { "n": 17 },
+        "scanners-own-driver": { "n": 18 }
+      }
+    },
+    "scheduler": {
+      "next": 26,
+      "examples": {
+        "scheduler-job": { "n": 1 },
+        "scheduler-timing": { "n": 2 },
+        "scheduler-providers": { "n": 3 },
+        "scheduler-errors": { "n": 4 },
+        "scheduler-control": { "n": 5 },
+        "scheduler-sql": { "n": 6 },
+        "scheduler-document": { "n": 7 },
+        "scheduler-limits": { "n": 8 },
+        "scheduler-resume": { "n": 9 },
+        "scheduler-misfire": { "n": 10 },
+        "scheduler-remote": { "n": 11 },
+        "scheduler-http": { "n": 12 },
+        "scheduler-broker": { "n": 13 },
+        "scheduler-hooks": { "n": 14 },
+        "scheduler-k8s": { "n": 15 },
+        "scheduler-cronjob": { "n": 16 },
+        "scheduler-production": { "n": 17 },
+        "scheduler-own-provider": { "n": 18 },
+        "scheduler-provider-suite": { "n": 19 },
+        "scheduler-own-store": { "n": 20 },
+        "scheduler-store-suite": { "n": 21 },
+        "scheduler-extension": { "n": 22 },
+        "scheduler-limits-cancel": { "n": 23 },
+        "scheduler-own-store-codec": { "n": 24 },
+        "scheduler-own-store-plugs": { "n": 25 }
+      }
+    },
+    "search": {
+      "next": 17,
+      "examples": {
+        "search-connect": { "n": 1 },
+        "search-filters": { "n": 2 },
+        "search-user-request": { "n": 3 },
+        "search-facets": { "n": 4 },
+        "search-text": { "n": 5 },
+        "search-fold": { "n": 6 },
+        "search-nested": { "n": 7 },
+        "search-writes": { "n": 8 },
+        "search-records": { "n": 9 },
+        "search-errors": { "n": 10 },
+        "search-optional": { "n": 11 },
+        "search-inject": { "n": 12 },
+        "search-drivers": { "n": 13 },
+        "search-prefix": { "n": 14 },
+        "search-operations": { "n": 15 },
+        "search-own-driver": { "n": 16 }
+      }
+    },
+    "security": {
+      "next": 21,
+      "examples": {
+        "security-jwt": { "n": 1 },
+        "security-provider": { "n": 2 },
+        "security-permissions": { "n": 3 },
+        "security-roles": { "n": 4 },
+        "security-no-authentication": { "n": 5 },
+        "security-unsecured": { "n": 6 },
+        "security-claims": { "n": 7 },
+        "security-claims-test": { "n": 8 },
+        "security-claims-test-async": { "n": 9 },
+        "security-token-checks": { "n": 10 },
+        "security-gates": { "n": 11 },
+        "security-gates-sync": { "n": 12 },
+        "security-gates-sync-cast": { "n": 13 },
+        "security-policies": { "n": 14 },
+        "security-authorize": { "n": 15 },
+        "security-record-rules": { "n": 16 },
+        "security-record-app-wide": { "n": 17 },
+        "security-fields": { "n": 18 },
+        "security-field-writes": { "n": 19 },
+        "security-schemes": { "n": 20 }
+      }
+    },
+    "sessions": {
+      "next": 11,
+      "examples": {
+        "sessions-cookie": { "n": 1 },
+        "sessions-cookie-defaults": { "n": 2 },
+        "sessions-session": { "n": 3 },
+        "sessions-store": { "n": 4 },
+        "sessions-csrf": { "n": 5 },
+        "sessions-csrf-session": { "n": 6 },
+        "sessions-limit": { "n": 7 },
+        "sessions-limit-callers": { "n": 8 },
+        "sessions-limit-callers-key": { "n": 9 },
+        "sessions-limit-bulk": { "n": 10 }
+      }
+    },
+    "settings": {
+      "next": 12,
+      "examples": {
+        "settings-define": { "n": 1 },
+        "settings-in-a-service": { "n": 2 },
+        "settings-changes": { "n": 3 },
+        "settings-changes-refused": { "n": 4 },
+        "settings-changes-rolled-back": { "n": 5 },
+        "settings-audit": { "n": 6 },
+        "settings-audit-record": { "n": 7 },
+        "settings-remote": { "n": 8 },
+        "settings-mistakes": { "n": 9 },
+        "settings-mistakes-typo": { "n": 10 },
+        "settings-mistakes-default": { "n": 11 }
+      }
+    },
+    "sms": {
+      "next": 9,
+      "examples": {
+        "sms-send": { "n": 1 },
+        "sms-checks": { "n": 2 },
+        "sms-segments": { "n": 3 },
+        "sms-senders": { "n": 4 },
+        "sms-results": { "n": 5 },
+        "sms-errors": { "n": 6 },
+        "sms-at-a-time": { "n": 7 },
+        "sms-limits": { "n": 8 }
+      }
+    },
+    "sql": {
+      "next": 14,
+      "examples": {
+        "sql-connect": { "n": 1 },
+        "sql-named": { "n": 2 },
+        "sql-transactions": { "n": 3 },
+        "sql-errors": { "n": 4 },
+        "sql-stream-batch": { "n": 5 },
+        "sql-operations": { "n": 6 },
+        "sql-own-driver": { "n": 7 },
+        "sql-named-report": { "n": 8 },
+        "sql-errors-raised": { "n": 9 },
+        "sql-stream": { "n": 10 },
+        "sql-batch-all-or-none": { "n": 11 },
+        "sql-operations-metrics": { "n": 12 },
+        "sql-operations-hook": { "n": 13 }
+      }
+    },
+    "state-machines": {
+      "next": 25,
+      "examples": {
+        "fsm-first": { "n": 1 },
+        "fsm-targets": { "n": 2 },
+        "fsm-guards": { "n": 3 },
+        "fsm-refused": { "n": 4 },
+        "fsm-events": { "n": 5 },
+        "fsm-copy": { "n": 6 },
+        "fsm-revision": { "n": 7 },
+        "fsm-order": { "n": 8 },
+        "fsm-event": { "n": 9 },
+        "fsm-timeouts": { "n": 10 },
+        "fsm-entity": { "n": 11 },
+        "fsm-record-timeout": { "n": 12 },
+        "fsm-isolated-timeout": { "n": 13 },
+        "fsm-invalid": { "n": 14 },
+        "fsm-test": { "n": 15 },
+        "fsm-extend": { "n": 16 },
+        "fsm-json": { "n": 17 },
+        "fsm-refused-guard": { "n": 18 },
+        "fsm-events-not-allowed": { "n": 19 },
+        "fsm-timeouts-repair": { "n": 20 },
+        "fsm-entity-patch": { "n": 21 },
+        "fsm-record-timeout-conflict": { "n": 22 },
+        "fsm-extend-sale": { "n": 23 },
+        "fsm-json-invalid": { "n": 24 }
+      }
+    },
+    "stereotypes": {
+      "next": 7,
+      "examples": {
+        "stereotypes-fqn": { "n": 1 },
+        "stereotypes-roles": { "n": 2 },
+        "stereotypes-manifest": { "n": 3 },
+        "stereotypes-report": { "n": 4 },
+        "stereotypes-own": { "n": 5 },
+        "stereotypes-fqn-in-code": { "n": 6 }
+      }
+    },
+    "templates": {
+      "next": 12,
+      "examples": {
+        "templates-engine": { "n": 1 },
+        "templates-helpers": { "n": 2 },
+        "templates-data-map": { "n": 3 },
+        "templates-safety": { "n": 4 },
+        "templates-caches": { "n": 5 },
+        "templates-errors": { "n": 6 },
+        "templates-sources": { "n": 7 },
+        "templates-testing": { "n": 8 },
+        "templates-preview": { "n": 9 },
+        "templates-extend": { "n": 10 },
+        "templates-own-engine": { "n": 11 }
+      }
+    },
+    "testing": {
+      "next": 10,
+      "examples": {
+        "testing-app": { "n": 1 },
+        "testing-factories": { "n": 2 },
+        "testing-calls": { "n": 3 },
+        "testing-fake-server": { "n": 4 },
+        "testing-resets": { "n": 5 },
+        "testing-vitest": { "n": 6 },
+        "testing-velo": { "n": 7 },
+        "testing-shared-suites": { "n": 8 },
+        "testing-package-state": { "n": 9 }
+      }
+    },
+    "text-tools": {
+      "next": 12,
+      "examples": {
+        "text-slugs": { "n": 1 },
+        "text-slugs-is": { "n": 2 },
+        "text-cases": { "n": 3 },
+        "text-cases-aliases": { "n": 4 },
+        "text-cases-detect": { "n": 5 },
+        "text-dto-fields": { "n": 6 },
+        "text-dto-fields-refused": { "n": 7 },
+        "text-unknown-case": { "n": 8 },
+        "text-unknown-case-pipe": { "n": 9 },
+        "text-options": { "n": 10 },
+        "text-libraries": { "n": 11 }
+      }
+    },
+    "texts": {
+      "next": 8,
+      "examples": {
+        "texts-files": { "n": 1 },
+        "texts-stereotypes": { "n": 2 },
+        "texts-errors": { "n": 3 },
+        "texts-layers": { "n": 4 },
+        "texts-entries": { "n": 5 },
+        "texts-checks": { "n": 6 },
+        "texts-fallback": { "n": 7 }
+      }
+    },
+    "timeseries": {
+      "next": 15,
+      "examples": {
+        "timeseries-connect": { "n": 1 },
+        "timeseries-buckets": { "n": 2 },
+        "timeseries-tags-fields": { "n": 3 },
+        "timeseries-large": { "n": 4 },
+        "timeseries-batches": { "n": 5 },
+        "timeseries-checks": { "n": 6 },
+        "timeseries-inject": { "n": 7 },
+        "timeseries-records": { "n": 8 },
+        "timeseries-query": { "n": 9 },
+        "timeseries-errors": { "n": 10 },
+        "timeseries-optional": { "n": 11 },
+        "timeseries-drivers": { "n": 12 },
+        "timeseries-operations": { "n": 13 },
+        "timeseries-own-driver": { "n": 14 }
+      }
+    },
+    "together": {
+      "next": 6,
+      "examples": {
+        "together-one-contract": { "n": 1 },
+        "together-versions": { "n": 2 },
+        "together-limits": { "n": 3 },
+        "together-types-package": { "n": 4 },
+        "together-stream": { "n": 5 }
+      }
+    },
+    "translations": {
+      "next": 19,
+      "examples": {
+        "translations-model": { "n": 1 },
+        "translations-client": { "n": 2 },
+        "translations-source": { "n": 3 },
+        "translations-cache": { "n": 4 },
+        "translations-shared-cache": { "n": 5 },
+        "translations-variations": { "n": 6 },
+        "translations-languages": { "n": 7 },
+        "translations-modes": { "n": 8 },
+        "translations-changes": { "n": 9 },
+        "translations-broker": { "n": 10 },
+        "translations-puts": { "n": 11 },
+        "translations-webhook": { "n": 12 },
+        "translations-one-pod": { "n": 13 },
+        "translations-http-auth": { "n": 14 },
+        "translations-http": { "n": 15 },
+        "translations-files": { "n": 16 },
+        "translations-contract": { "n": 17 },
+        "translations-testing": { "n": 18 }
+      }
+    },
+    "types": {
+      "next": 21,
+      "examples": {
+        "types-expressions": { "n": 1 },
+        "types-expressions-refused": { "n": 2 },
+        "types-generics": { "n": 3 },
+        "types-generics-bound": { "n": 4 },
+        "types-unions": { "n": 5 },
+        "types-checks": { "n": 6 },
+        "types-checks-unknown": { "n": 7 },
+        "types-checks-held": { "n": 8 },
+        "types-checks-builtin": { "n": 9 },
+        "types-in-code": { "n": 10 },
+        "types-in-code-try": { "n": 11 },
+        "types-in-code-strict": { "n": 12 },
+        "types-in-code-check": { "n": 13 },
+        "types-in-code-words": { "n": 14 },
+        "types-own-type": { "n": 15 },
+        "types-own-type-refused": { "n": 16 },
+        "types-trees": { "n": 17 },
+        "types-trees-class": { "n": 18 },
+        "types-trees-tags": { "n": 19 },
+        "types-trees-messages": { "n": 20 }
+      }
+    },
+    "uploads": {
+      "next": 11,
+      "examples": {
+        "uploads-declared": { "n": 1 },
+        "uploads-probe": { "n": 2 },
+        "uploads-same-rules": { "n": 3 },
+        "uploads-images": { "n": 4 },
+        "uploads-media-types": { "n": 5 },
+        "uploads-check": { "n": 6 },
+        "uploads-video": { "n": 7 },
+        "uploads-video-server": { "n": 8 },
+        "uploads-flow": { "n": 9 },
+        "uploads-object-scan": { "n": 10 }
+      }
+    },
+    "utilities": {
+      "next": 25,
+      "examples": {
+        "utilities-uuid": { "n": 1 },
+        "utilities-dates": { "n": 2 },
+        "utilities-dates-relative": { "n": 3 },
+        "utilities-collections": { "n": 4 },
+        "utilities-collections-order": { "n": 5 },
+        "utilities-collections-sort": { "n": 6 },
+        "utilities-collections-get": { "n": 7 },
+        "utilities-item-keys": { "n": 8 },
+        "utilities-item-keys-subclass": { "n": 9 },
+        "utilities-item-keys-deep": { "n": 10 },
+        "utilities-builder": { "n": 11 },
+        "utilities-builder-interface": { "n": 12 },
+        "utilities-builder-callback": { "n": 13 },
+        "utilities-either": { "n": 14 },
+        "utilities-html": { "n": 15 },
+        "utilities-html-link": { "n": 16 },
+        "utilities-types": { "n": 17 },
+        "utilities-cloak": { "n": 18 },
+        "utilities-cloak-uuid": { "n": 19 },
+        "utilities-enveloper": { "n": 20 },
+        "utilities-enveloper-propagate": { "n": 21 },
+        "utilities-enveloper-either": { "n": 22 },
+        "utilities-remote": { "n": 23 },
+        "utilities-redis": { "n": 24 }
+      }
+    },
+    "vector": {
+      "next": 14,
+      "examples": {
+        "vector-connect": { "n": 1 },
+        "vector-metrics": { "n": 2 },
+        "vector-filters": { "n": 3 },
+        "vector-checks": { "n": 4 },
+        "vector-sqlite": { "n": 5 },
+        "vector-inject": { "n": 6 },
+        "vector-langchain": { "n": 7 },
+        "vector-markers": { "n": 8 },
+        "vector-errors": { "n": 9 },
+        "vector-optional": { "n": 10 },
+        "vector-drivers": { "n": 11 },
+        "vector-operations": { "n": 12 },
+        "vector-own-driver": { "n": 13 }
+      }
+    },
+    "webhook-receivers": {
+      "next": 7,
+      "examples": {
+        "webhook-receivers-verify": { "n": 1 },
+        "webhook-receivers-secrets": { "n": 2 },
+        "webhook-receivers-once": { "n": 3 },
+        "webhook-receivers-stores": { "n": 4 },
+        "webhook-receivers-schemes": { "n": 5 },
+        "webhook-receivers-mistakes": { "n": 6 }
+      }
+    },
+    "webhook-routes": {
+      "next": 7,
+      "examples": {
+        "webhook-routes-setup": { "n": 1 },
+        "webhook-routes-endpoints": { "n": 2 },
+        "webhook-routes-owners": { "n": 3 },
+        "webhook-routes-deliveries": { "n": 4 },
+        "webhook-routes-angular": { "n": 5 },
+        "webhook-routes-remote": { "n": 6 }
+      }
+    },
+    "webhook-signatures": {
+      "next": 10,
+      "examples": {
+        "webhook-signatures-sign": { "n": 1 },
+        "webhook-signatures-verify": { "n": 2 },
+        "webhook-signatures-repeats": { "n": 3 },
+        "webhook-signatures-rotation": { "n": 4 },
+        "webhook-signatures-asymmetric": { "n": 5 },
+        "webhook-signatures-sender-keys": { "n": 6 },
+        "webhook-signatures-schemes": { "n": 7 },
+        "webhook-signatures-provider-schemes": { "n": 8 },
+        "webhook-signatures-mistakes": { "n": 9 }
+      }
+    },
+    "webhook-stores": {
+      "next": 8,
+      "examples": {
+        "webhook-stores-sqlite": { "n": 1 },
+        "webhook-stores-errors": { "n": 2 },
+        "webhook-stores-plan": { "n": 3 },
+        "webhook-stores-schema": { "n": 4 },
+        "webhook-stores-claims": { "n": 5 },
+        "webhook-stores-document": { "n": 6 },
+        "webhook-stores-suite": { "n": 7 }
+      }
+    },
+    "webhooks": {
+      "next": 17,
+      "examples": {
+        "webhooks-first": { "n": 1 },
+        "webhooks-main": { "n": 2 },
+        "webhooks-endpoints": { "n": 3 },
+        "webhooks-emit": { "n": 4 },
+        "webhooks-retries": { "n": 5 },
+        "webhooks-not-retried": { "n": 6 },
+        "webhooks-pause": { "n": 7 },
+        "webhooks-disable": { "n": 8 },
+        "webhooks-replay": { "n": 9 },
+        "webhooks-rotation": { "n": 10 },
+        "webhooks-start": { "n": 11 },
+        "webhooks-tick": { "n": 12 },
+        "webhooks-function": { "n": 13 },
+        "webhooks-outbox": { "n": 14 },
+        "webhooks-metrics": { "n": 15 },
+        "webhooks-test": { "n": 16 }
+      }
+    },
+    "websocket": {
+      "next": 16,
+      "examples": {
+        "websocket-first-socket": { "n": 1 },
+        "websocket-connections": { "n": 2 },
+        "websocket-socket-io": { "n": 3 },
+        "websocket-authentication": { "n": 4 },
+        "websocket-live-calls": { "n": 5 },
+        "websocket-live-events": { "n": 6 },
+        "websocket-live-resume": { "n": 7 },
+        "websocket-relay": { "n": 8 },
+        "websocket-relay-setup": { "n": 9 },
+        "websocket-limits": { "n": 10 },
+        "websocket-contexts": { "n": 11 },
+        "websocket-shutdown": { "n": 12 },
+        "websocket-operations": { "n": 13 },
+        "websocket-own-provider": { "n": 14 },
+        "websocket-testing": { "n": 15 }
+      }
+    },
+    "widecolumn": {
+      "next": 13,
+      "examples": {
+        "widecolumn-connect": { "n": 1 },
+        "widecolumn-row-keys": { "n": 2 },
+        "widecolumn-families": { "n": 3 },
+        "widecolumn-conditional": { "n": 4 },
+        "widecolumn-checks": { "n": 5 },
+        "widecolumn-inject": { "n": 6 },
+        "widecolumn-errors": { "n": 7 },
+        "widecolumn-optional": { "n": 8 },
+        "widecolumn-cassandra": { "n": 9 },
+        "widecolumn-drivers": { "n": 10 },
+        "widecolumn-operations": { "n": 11 },
+        "widecolumn-own-driver": { "n": 12 }
+      }
+    }
+  }
+}

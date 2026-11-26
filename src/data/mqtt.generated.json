@@ -2,76 +2,64 @@
   "outputs": {
     "mqtt-connect": [
       {
-        "label": "received",
-        "code": "[\n  {\n    \"topic\": \"devices/b-17/telemetry\",\n    \"filter\": \"devices/+/telemetry\",\n    \"data\": {\n      \"battery\": 81,\n      \"lat\": 40.99,\n      \"lng\": 29.03\n    },\n    \"qos\": 1\n  },\n  {\n    \"topic\": \"devices/b-21/telemetry\",\n    \"filter\": \"devices/+/telemetry\",\n    \"data\": {\n      \"battery\": 64,\n      \"lat\": 40.98,\n      \"lng\": 29.04\n    },\n    \"qos\": 0\n  }\n]"
+        "label": "readings",
+        "code": "[\n  {\n    \"topic\": \"devices/b-17/telemetry\",\n    \"data\": {\n      \"battery\": 81,\n      \"lat\": 40.99,\n      \"lng\": 29.03\n    }\n  },\n  {\n    \"topic\": \"devices/b-21/telemetry\",\n    \"data\": {\n      \"battery\": 64,\n      \"lat\": 40.98,\n      \"lng\": 29.04\n    }\n  }\n]"
       }
     ],
     "mqtt-subscribers": [
       {
-        "label": "commands sent",
-        "code": "[\n  {\n    \"topic\": \"devices/b-17/commands\",\n    \"data\": {\n      \"action\": \"lock\"\n    }\n  }\n]"
+        "label": "command",
+        "code": "{\n  \"action\": \"lock\"\n}"
       }
     ],
     "mqtt-retained": [
       {
-        "label": "the dashboard opens and sees",
-        "code": "[\n  {\n    \"topic\": \"devices/b-17/state\",\n    \"data\": {\n      \"lock\": \"closed\",\n      \"battery\": 81\n    },\n    \"isRetained\": true\n  }\n]"
-      },
-      {
-        "label": "after clearRetained, a new dashboard sees",
-        "code": "[]"
+        "label": "state",
+        "code": "{\n  \"topic\": \"devices/b-17/state\",\n  \"data\": {\n    \"lock\": \"closed\",\n    \"battery\": 81\n  },\n  \"isRetained\": true\n}"
       }
     ],
     "mqtt-formats": [
       {
-        "label": "received",
-        "code": "[\n  {\n    \"text\": \"CHARGING 64%\"\n  },\n  {\n    \"bytes\": [\n      1,\n      81\n    ]\n  }\n]"
+        "label": "charger",
+        "code": "\"CHARGING 64%\""
       },
       {
-        "label": "own headers on MQTT 3.1.1",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"MQTT legacy has no user properties (MQTT 5) for headers\"\n}"
+        "label": "lock",
+        "code": "{\n  \"isLocked\": true,\n  \"battery\": 81\n}"
       }
     ],
     "mqtt-broker": [
       {
-        "label": "the service heard, over TCP",
-        "code": "[\n  {\n    \"topic\": \"devices/b-17/telemetry\",\n    \"data\": {\n      \"battery\": 77\n    }\n  }\n]"
+        "label": "telemetry",
+        "code": "{\n  \"topic\": \"devices/b-17/telemetry\",\n  \"data\": {\n    \"battery\": 77\n  }\n}"
       }
     ],
     "mqtt-timeouts": [
       {
-        "label": "handled after the stuck one",
+        "label": "saved",
         "code": "[\n  2,\n  3\n]"
-      },
-      {
-        "label": "dropped by maxPending",
-        "code": "5"
       }
     ],
     "mqtt-checks": [
       {
-        "label": "a wildcard in a published topic",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>/<segment>/..., the domain in kebab-case, without + or #\"\n}"
-      },
-      {
-        "label": "a domain in camel case",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>/<segment>/..., the domain in kebab-case, without + or #\"\n}"
-      },
-      {
-        "label": "a data version of 0",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The data version 0 on MQTT main must be a positive integer\"\n}"
+        "label": "error",
+        "code": "\"A topic is <domain>/<segment>/..., the domain in kebab-case, without + or #\""
       }
     ],
     "mqtt-errors": [
       {
-        "label": "a publish on a lost connection",
-        "code": "{\n  \"error\": \"MqttUnavailableError\",\n  \"status\": 503,\n  \"message\": \"MQTT main is unavailable (publish)\"\n}"
+        "label": "unavailable",
+        "code": "\"MQTT main is unavailable (publish)\""
       }
     ],
     "mqtt-operations": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"mqtt\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"prefix\": \"prod\"\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+        "label": "opened",
+        "code": "{\n  \"area\": \"mqtt\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"prefix\": \"prod\"\n  }\n}"
+      },
+      {
+        "label": "closed",
+        "code": "\"main\""
       }
     ]
   }

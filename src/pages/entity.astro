@@ -89,11 +89,13 @@ const TERMS = [
 >
   <p>
     The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
-    The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>; ids and times are left out of them.
+    Lines the page leaves out attach the store and set the caller of each call, as a transport does:
+    Emma (<code>u-emma</code>) of the tenant <code>velo-istanbul</code>, in English, unless an
+    example says otherwise. The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>; no example prints an id or a time the run makes.
   </p>
 
-  <PartedSections sections={ENTITY_SECTIONS} outputs={outputs} page="entity">
+  <PartedSections sections={ENTITY_SECTIONS} outputs={outputs} page="entity" natural>
     <p>
       <code>@leyyo/entity</code> is what every record of a service needs, declared once: the shapes
       that leave the service (view, pair, portion), reads without joins, cache-aside, isolation per

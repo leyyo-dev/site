@@ -168,6 +168,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the reply round trip on BullMQ and SQS',
   },
   {
+    a: '/queues/#qstash',
+    b: '/webhook-signatures/#provider-schemes',
+    about: 'every QStash delivery is checked with the qstash scheme before its job runs',
+  },
+  {
     a: '/entity/#isolation',
     b: '/state-machines/#record-timeouts',
     about: 'a timeout writes a record of its tenant with entityContext.runIn',

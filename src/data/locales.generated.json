@@ -47,7 +47,7 @@
       },
       {
         "label": "fix",
-        "code": "\"Use 'en-Velo-partner' without registering it, or register a custom locale: locales.register('en-Velo-partner-x-name').\""
+        "code": "\"Use 'en-Velo-partner' without registering it, or register a custom locale: locales.register('en-x-velo-partner').\""
       }
     ],
     "locales-attach": [

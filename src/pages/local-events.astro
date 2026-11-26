@@ -33,7 +33,7 @@ const inline = (text: string) => partsOf(text);
     <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={LOCAL_EVENTS_SECTIONS} outputs={outputs} page="local-events">
+  <PartedSections sections={LOCAL_EVENTS_SECTIONS} outputs={outputs} page="local-events" natural>
     <p>
       <code>@leyyo/app-events</code> carries events inside one process: a part of the service says
       what happened, the parts that keep a cache or a state listen, and nothing leaves the pod. It

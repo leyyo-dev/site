@@ -6,66 +6,82 @@
         "code": "1"
       },
       {
-        "label": "cheaper than 8",
+        "label": "cheap",
         "code": "[\n  {\n    \"id\": \"b-21\",\n    \"model\": \"City Glide\"\n  }\n]"
       }
     ],
     "sql-named": [
       {
-        "label": "the connections",
-        "code": "[\n  {\n    \"name\": \"main\",\n    \"driver\": \"SqlSqlite\"\n  },\n  {\n    \"name\": \"reports\",\n    \"driver\": \"SqlSqlite\"\n  }\n]"
-      },
+        "label": "connections",
+        "code": "[\n  \"main\",\n  \"reports\"\n]"
+      }
+    ],
+    "sql-named-report": [
       {
-        "label": "the same as injected",
-        "code": "{\n  \"reports\": true,\n  \"shop\": true\n}"
-      },
-      {
-        "label": "where the files came from",
-        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"SQL_SQLITE_REPORTS_FILE\",\n    \"source\": \"test\"\n  }\n]"
+        "label": "files",
+        "code": "[\n  \"SQL_SQLITE_FILE from test\",\n  \"SQL_SQLITE_REPORTS_FILE from test\"\n]"
       }
     ],
     "sql-transactions": [
       {
-        "label": "the second rental",
-        "code": "\"ConflictError\""
+        "label": "error",
+        "code": "\"Bike b-17 is out\""
       },
       {
-        "label": "what stayed",
-        "code": "{\n  \"rentals\": [\n    {\n      \"id\": \"r-1\"\n    }\n  ],\n  \"bikes\": [\n    {\n      \"id\": \"b-17\",\n      \"in_stock\": 0\n    }\n  ]\n}"
+        "label": "rentals",
+        "code": "[\n  {\n    \"id\": \"r-1\"\n  }\n]"
       }
     ],
     "sql-errors": [
       {
-        "label": "refused",
-        "code": "{\n  \"the same email again\": {\n    \"error\": \"SqlDuplicateError\",\n    \"status\": 409,\n    \"message\": \"SQL database main rejected the statement: the key is taken (execute)\"\n  },\n  \"no name\": {\n    \"error\": \"SqlIntegrityError\",\n    \"status\": 422,\n    \"message\": \"SQL database main rejected the statement: a constraint failed (execute)\"\n  },\n  \"a test address\": {\n    \"error\": \"SqlRaisedError\",\n    \"message\": \"test addresses are not riders\"\n  }\n}"
+        "label": "error",
+        "code": "\"SQL database main rejected the statement: the key is taken (execute)\""
+      }
+    ],
+    "sql-errors-raised": [
+      {
+        "label": "error",
+        "code": "\"test addresses are not riders\""
       }
     ],
     "sql-stream-batch": [
       {
-        "label": "the batch",
+        "label": "result",
         "code": "{\n  \"affected\": 1000\n}"
-      },
+      }
+    ],
+    "sql-stream": [
       {
-        "label": "the three latest, streamed",
+        "label": "late",
         "code": "[\n  {\n    \"id\": \"r-995\",\n    \"minutes_late\": 1014\n  },\n  {\n    \"id\": \"r-988\",\n    \"minutes_late\": 1007\n  },\n  {\n    \"id\": \"r-981\",\n    \"minutes_late\": 1000\n  }\n]"
+      }
+    ],
+    "sql-batch-all-or-none": [
+      {
+        "label": "error",
+        "code": "\"SQL database main rejected the statement: the key is taken (transaction)\""
       },
       {
-        "label": "a batch with a taken key",
-        "code": "{\n  \"error\": \"SqlDuplicateError\",\n  \"kept\": [\n    {\n      \"n\": 0\n    }\n  ]\n}"
+        "label": "rows",
+        "code": "[]"
       }
     ],
     "sql-operations": [
       {
-        "label": "the health check",
-        "code": "{\n  \"name\": \"sql-main\",\n  \"critical\": false,\n  \"result\": \"UP\"\n}"
-      },
+        "label": "check.critical",
+        "code": "false"
+      }
+    ],
+    "sql-operations-metrics": [
       {
-        "label": "the metrics",
+        "label": "sql_queries_total",
         "code": "[\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"ok\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"error\"\n    },\n    \"value\": 1\n  }\n]"
-      },
+      }
+    ],
+    "sql-operations-hook": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"area\": \"sql\",\n    \"tech\": \"sqlite\",\n    \"name\": \"main\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"file\": \":memory:\"\n    }\n  }\n]"
+        "label": "opened",
+        "code": "{\n  \"area\": \"sql\",\n  \"tech\": \"sqlite\",\n  \"name\": \"main\",\n  \"given\": \"options\",\n  \"fields\": {\n    \"file\": \":memory:\"\n  }\n}"
       }
     ]
   }

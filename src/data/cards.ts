@@ -37,6 +37,11 @@ export interface CardFile {
   readonly code: string;
   /** The sample of leyyo's own code this file shows; its code is then extracted (prd.9). */
   readonly sample?: SampleRef;
+  /**
+   * The file the landing page shows of a side whose files are tabs (more than three); the first
+   * file when none is marked.
+   */
+  readonly isPrimary?: boolean;
 }
 
 /** One side of a card: who it is, its files, and one line of result. */
@@ -360,42 +365,281 @@ export const handler: Handler = async (event, context, callback) => {
     },
   },
   {
+    // Compiled for real on 2026-11-26: the NestJS side with the tsconfig of `nest new` 12 (ESM,
+    // experimentalDecorators, emitDecoratorMetadata, TypeScript 6.0.3), the leyyo side with the
+    // tsconfig of `leyyo new` (standard decorators, ES2025, TypeScript 6.0.3); the .js files are
+    // tsc's output, cut where `// …` stands. openapi.yaml: @nestjs/swagger 12.1.3 from a
+    // controller taking `@Body() order: Order`, and @leyyo/doc-openapi from `EntityApi(Order)`.
+    // schema.graphql: @nestjs/graphql 14.2.2 (GraphQLSchemaFactory) with a resolver of
+    // `order(id)`, and @leyyo/entity-graphql's `EntityResolver(Order)`; leyyo's types.json was
+    // written by `leyyo gen` of @leyyo/cli-manifest.
     id: 'types-stay-types',
     title: 'Types stay types',
-    situation: 'The same entity after tsc: what Node.js loads with it.',
+    situation:
+      'An order entity with a status of three values, after tsc: what Node.js loads, and the OpenAPI and GraphQL each side gets.',
     tags: ['modernity', 'cold-start'],
     isOnLanding: true,
     nestVersion: '12.6',
     nest: {
-      label: 'NestJS',
+      label: 'NestJS + TypeORM + @nestjs/swagger + @nestjs/graphql',
       files: [
+        {
+          file: 'order-status.enum.ts',
+          lang: 'ts',
+          code: `export enum OrderStatus {
+  Pending = 'pending',
+  Paid = 'paid',
+  Shipped = 'shipped',
+}`,
+        },
+        {
+          file: 'order.entity.ts',
+          lang: 'ts',
+          code: `import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsInt } from 'class-validator';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { OrderStatus } from './order-status.enum.js';
+
+@Entity()
+export class Order {
+  @PrimaryGeneratedColumn('uuid')
+  @ApiProperty()
+  id: string;
+
+  @Column({ type: 'enum', enum: OrderStatus })
+  @IsEnum(OrderStatus)
+  @ApiProperty({ enum: OrderStatus, enumName: 'OrderStatus' })
+  status: OrderStatus;
+
+  @Column('int')
+  @IsInt()
+  @ApiProperty({ type: 'integer' })
+  total: number;
+}`,
+        },
+        {
+          file: 'order-status.enum.js',
+          lang: 'js',
+          code: `export var OrderStatus;
+(function (OrderStatus) {
+    OrderStatus["Pending"] = "pending";
+    OrderStatus["Paid"] = "paid";
+    OrderStatus["Shipped"] = "shipped";
+})(OrderStatus || (OrderStatus = {}));`,
+        },
         {
           file: 'order.entity.js',
           lang: 'js',
-          code: `import { Column, Entity } from 'typeorm';
+          isPrimary: true,
+          code: `import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsInt } from 'class-validator';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { OrderStatus } from './order-status.enum.js';
+// …
 __decorate([
-  Column({ type: 'enum', enum: OrderStatus }),
-  IsEnum(OrderStatus),
-  __metadata("design:type", String)
-], Order.prototype, "status", void 0);`,
+    Column({ type: 'enum', enum: OrderStatus }),
+    IsEnum(OrderStatus),
+    ApiProperty({ enum: OrderStatus, enumName: 'OrderStatus' }),
+    __metadata("design:type", String)
+], Order.prototype, "status", void 0);
+__decorate([
+    Column('int'),
+    IsInt(),
+    ApiProperty({ type: 'integer' }),
+    __metadata("design:type", Number)
+], Order.prototype, "total", void 0);
+// …`,
+        },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# POST /orders with @Body() order: Order
+paths:
+  /orders:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+components:
+  schemas:
+    OrderStatus:
+      type: string
+      enum: [pending, paid, shipped]
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          allOf:
+            - $ref: '#/components/schemas/OrderStatus'
+        total:
+          type: integer
+      required: [id, status, total]`,
+        },
+        {
+          file: 'order.model.ts',
+          lang: 'ts',
+          code: `import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { OrderStatus } from './order-status.enum.js';
+
+registerEnumType(OrderStatus, { name: 'OrderStatus' });
+
+@ObjectType()
+export class Order {
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => OrderStatus)
+  status: OrderStatus;
+
+  @Field(() => Int)
+  total: number;
+}
+// and a resolver with each query and mutation, written by hand`,
+        },
+        {
+          file: 'schema.graphql',
+          lang: 'graphql',
+          code: `type Order {
+  id: ID!
+  status: OrderStatus!
+  total: Int!
+}
+
+enum OrderStatus {
+  Pending
+  Paid
+  Shipped
+}`,
         },
       ],
-      result: 'emitDecoratorMetadata and enum values load your own files first: import cycles.',
+      result:
+        'The enum is an object Node.js loads, and emitDecoratorMetadata loads your own files first: import cycles. Swagger and GraphQL each need their own decorators, GraphQL a second class.',
     },
     leyyo: {
       label: 'leyyo',
       files: [
         {
-          file: 'order.js',
-          lang: 'js',
+          file: 'order-status.ts',
+          lang: 'ts',
+          code: `// leyyo-define:literal
+const ITEMS = ['pending', 'paid', 'shipped'] as const;
+export type OrderStatus = (typeof ITEMS)[number];
+export const OrderStatusItems: readonly [OrderStatus, ...OrderStatus[]] = ITEMS;
+
+// literals.ts
+import { defineLiteral } from '@leyyo/core';
+import { FQN } from './namespace.ts';
+import { OrderStatusItems } from './order-status.ts';
+
+defineLiteral(OrderStatusItems, FQN.of('OrderStatus'));`,
+        },
+        {
+          file: 'order.ts',
+          lang: 'ts',
           code: `import { Infer } from '@leyyo/core';
 import { Entity, Filterable, Sortable } from '@leyyo/entity';
-// OrderStatus, Integer: erased`,
+import type { Integer } from '@leyyo/rule-types';
+import { FQN } from './namespace.ts';
+import type { OrderStatus } from './order-status.ts';
+
+@Entity(FQN.of('Order'))
+@Infer()
+export class Order {
+  id!: string;
+  @Filterable() status!: OrderStatus;
+  @Filterable() @Sortable() total!: Integer;
+}`,
+        },
+        {
+          file: 'order-status.js',
+          lang: 'js',
+          code: `// leyyo-define:literal
+const ITEMS = ['pending', 'paid', 'shipped'];
+export const OrderStatusItems = ITEMS;`,
+        },
+        {
+          file: 'order.js',
+          lang: 'js',
+          isPrimary: true,
+          code: `import { Infer } from '@leyyo/core';
+import { Entity, Filterable, Sortable } from '@leyyo/entity';
+import { FQN } from "./namespace.js";
+let Order = (() => {
+    let _classDecorators = [Entity(FQN.of('Order')), Infer()];
+    // …
+            _status_decorators = [Filterable()];
+            _total_decorators = [Filterable(), Sortable()];
+    // …
+})();
+export { Order };`,
+        },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# POST /orders of EntityController(OrderApi, Order)
+paths:
+  /orders:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  enum: [pending, paid, shipped]
+                total:
+                  type: integer
+                # …
+              required: [status, total]`,
+        },
+        {
+          file: 'order.resolver.ts',
+          lang: 'ts',
+          code: `import { GraphqlResolver } from '@leyyo/graphql';
+import { EntityResolver } from '@leyyo/entity-graphql';
+import { Order } from './order.ts';
+
+@GraphqlResolver(Order)
+export class OrderResolver extends EntityResolver(Order) {}`,
+        },
+        {
+          file: 'schema.graphql',
+          lang: 'graphql',
+          code: `type Order {
+  id: String!
+  status: OrderStatus!
+  # Integer is any safe integer: Float; Integer<{ min: 0; max: 1000 }> is Int
+  total: Float!
+  createdAt: String
+  # …
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+}
+
+type Query {
+  order(id: String!): Order
+  # orders, ordersFilter, orderPairs, orderPairsOf, orderPair
+}
+
+type Mutation {
+  createOrder(status: OrderStatus!, total: Float!, id: ID): Order
+  # replaceOrder, patchOrder, removeOrder, cloneOrder
+}`,
         },
       ],
-      result: 'Standard TC39 decorators; the types are found by name at first use.',
+      result:
+        'Standard TC39 decorators; the types are erased and found by name at first use, the literal is one array. OpenAPI and GraphQL come from the same class.',
     },
   },
   {
@@ -1813,6 +2057,7 @@ dataProtection.configure({ store: new EntityKeyStore() });`,
   {
     // Card 51 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
     // import type fails at start with emitDecoratorMetadata; under tsx the dependency is undefined.
+    // The .js files: tsc 6.0.3 on 2026-11-26 with the tsconfig of `nest new` 12 and of `leyyo new`.
     id: 'standard-decorators',
     title: 'Standard decorators, no metadata flag',
     situation: 'The service needs another one; its import became import type.',
@@ -1825,11 +2070,28 @@ dataProtection.configure({ store: new EntityKeyStore() });`,
         {
           file: 'order.service.ts',
           lang: 'ts',
-          code: `import type { BranchService } from './branch.service.js';
+          code: `import { Injectable } from '@nestjs/common';
+import type { BranchService } from './branch.service.js';
+
 @Injectable()
 export class OrderService {
   constructor(private readonly branches: BranchService) {}
 }`,
+        },
+        {
+          file: 'order.service.js',
+          lang: 'js',
+          code: `import { Injectable } from '@nestjs/common';
+let OrderService = class OrderService {
+    branches;
+    constructor(branches) {
+        this.branches = branches;
+    }
+};
+OrderService = __decorate([
+    Injectable(),
+    __metadata("design:paramtypes", [Function])
+], OrderService);`,
         },
         {
           file: 'start',
@@ -1850,6 +2112,19 @@ is available in the AppModule module.`,
           lang: 'ts',
           code: sampleTool.code('common#10'),
           sample: { id: 'common#10', covers: ['leyyo.core.Injectable'] },
+        },
+        {
+          file: 'order.service.js',
+          lang: 'js',
+          code: `import { inject, Injectable } from '@leyyo/core';
+import { BranchService } from "./branch.service.js";
+let OrderService = (() => {
+    let _classDecorators = [Injectable()];
+    // …
+        branches = inject(BranchService);
+    };
+    return OrderService = _classThis;
+})();`,
         },
         {
           file: 'tsc',
@@ -2017,7 +2292,9 @@ async sync() {
   },
   {
     // Card 55 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
-    // zod 4).
+    // zod 4). openapi.yaml and schema.graphql generated on 2026-11-26: @nestjs/swagger 12.1.3
+    // (zod 4.6.7 read through Standard Schema), @nestjs/graphql 14.2.2 (GraphQLSchemaFactory),
+    // @leyyo/doc-openapi and @leyyo/graphql (schemaBuilder); cut where `# …` stands.
     id: 'schema-checks-nothing',
     title: 'A schema that checks nothing',
     situation: 'An e-bike rental needs a rider of 18; a 17-year-old sends the form.',
@@ -2043,8 +2320,76 @@ create(@Body({ schema: RentalSchema }) rental: z.infer<typeof RentalSchema>) {
           code: `// forgotten:
 // app.useGlobalPipes(new StandardSchemaValidationPipe());`,
         },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# read from the zod schema; the server never checks it
+paths:
+  /rentals:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modelId:
+                  type: string
+                riderAge:
+                  type: integer
+                  minimum: 18
+                  maximum: 9007199254740991
+              required: [modelId, riderAge]
+      responses:
+        '201':
+          description: ''`,
+        },
+        {
+          file: 'rental.input.ts',
+          lang: 'ts',
+          code: `import { Field, InputType, Int } from '@nestjs/graphql';
+import { Min } from 'class-validator';
+
+// The zod schema can't be an argument: a class of its own, rules again
+@InputType()
+export class RentalInput {
+  @Field()
+  modelId: string;
+
+  @Field(() => Int)
+  @Min(18)
+  riderAge: number;
+}`,
+        },
+        {
+          file: 'rental.resolver.ts',
+          lang: 'ts',
+          code: `@Resolver()
+export class RentalResolver {
+  constructor(private readonly rentals: RentalService) {}
+
+  @Mutation(() => Boolean)
+  startRental(@Args('rental') rental: RentalInput) {
+    return this.rentals.start(rental);
+  }
+}`,
+        },
+        {
+          file: 'schema.graphql',
+          lang: 'graphql',
+          code: `type Mutation {
+  startRental(rental: RentalInput!): Boolean!
+}
+
+input RentalInput {
+  modelId: String!
+  riderAge: Int!
+}`,
+        },
       ],
-      result: '{ riderAge: 17 } answers 201, extra fields included; nothing warns at start.',
+      result:
+        '{ riderAge: 17 } answers 201, extra fields included, while the document says minimum: 18; nothing warns at start. GraphQL needs a second class with its own rules.',
     },
     leyyo: {
       label: 'leyyo',
@@ -2072,8 +2417,72 @@ create(rental: RentalDto) {
   return this.rentals.start(rental);
 }`,
         },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `paths:
+  /rentals:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modelId:
+                  type: string
+                  minLength: 1
+                riderAge:
+                  type: integer
+                  minimum: 18
+              required: [modelId, riderAge]
+            # …
+      responses:
+        '204':
+          description: Done
+        '422':
+          description: invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/leyyo.http.Error'`,
+        },
+        {
+          file: 'rental.resolver.ts',
+          lang: 'ts',
+          code: `@GraphqlResolver()
+export class RentalResolver {
+  private readonly rentals = inject(RentalService);
+
+  @GraphqlMutation()
+  @Input(RentalDto)
+  @Output('boolean')
+  startRental(rental: RentalDto) {
+    return this.rentals.start(rental);
+  }
+}`,
+        },
+        {
+          file: 'schema.graphql',
+          lang: 'graphql',
+          code: `type Mutation {
+  startRental(
+    modelId: String!
+
+    """Value at least 18"""
+    riderAge: Long!
+  ): Boolean
+}
+
+"""
+An integer beyond 32 bits, sent as its decimal text, e.g. "9007199254740993"
+"""
+scalar Long`,
+        },
       ],
-      result: '422 ValidationError at $.riderAge; nothing to register, extra fields dropped.',
+      result:
+        '422 ValidationError at $.riderAge, over HTTP and GraphQL alike; nothing to register, extra fields dropped, the same DTO in both documents.',
     },
   },
   {

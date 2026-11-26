@@ -2,114 +2,92 @@
   "outputs": {
     "queues-connect": [
       {
-        "label": "sent",
-        "code": "[\n  \"r-1001 (try 1)\"\n]"
+        "label": "sending",
+        "code": "{\n  \"rentalId\": \"r-1001\",\n  \"attempt\": 1\n}"
       },
       {
-        "label": "the job",
+        "label": "job",
         "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 1,\n  \"progress\": 50\n}"
       }
     ],
     "queues-workers": [
       {
-        "label": "the dispatcher refused",
-        "code": "\"ValidationError\""
-      },
+        "label": "building",
+        "code": "{\n  \"shop\": \"kadikoy\",\n  \"month\": 11,\n  \"attempt\": 1\n}"
+      }
+    ],
+    "queues-workers-refused": [
       {
-        "label": "built",
-        "code": "[\n  {\n    \"id\": true,\n    \"shop\": \"kadikoy\",\n    \"month\": 11\n  }\n]"
+        "label": "error",
+        "code": "\"ValidationError\""
       }
     ],
     "queues-scheduling": [
       {
-        "label": "the same key, the same job",
-        "code": "true"
+        "label": "inspected",
+        "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-44\",\n  \"b-30\"\n]"
+      }
+    ],
+    "queues-scheduling-key": [
+      {
+        "label": "jobId",
+        "code": "\"1\""
       },
       {
-        "label": "the order they ran in",
-        "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-44\",\n  \"b-30\"\n]"
+        "label": "jobIdOfSecondClick",
+        "code": "\"1\""
       }
     ],
     "queues-retries": [
       {
-        "label": "tries",
-        "code": "{\n  \"ada@example.com\": 3,\n  \"nobody@invalid\": 3\n}"
-      },
+        "label": "sent",
+        "code": "{\n  \"to\": \"ada@example.com\",\n  \"attempt\": 3\n}"
+      }
+    ],
+    "queues-retries-failed": [
       {
-        "label": "states",
-        "code": "{\n  \"ok\": \"completed\",\n  \"bad\": \"failed\"\n}"
-      },
-      {
-        "label": "hasFailedJobs of the memory queue",
-        "code": "false"
+        "label": "job",
+        "code": "{\n  \"state\": \"failed\",\n  \"attempts\": 3\n}"
       }
     ],
     "queues-timeouts": [
       {
-        "label": "tries",
-        "code": "[\n  \"try 1: hangs\",\n  \"try 2: done\"\n]"
+        "label": "built",
+        "code": "{\n  \"shop\": \"kadikoy\",\n  \"attempt\": 2\n}"
       }
     ],
     "queues-lease": [
       {
-        "label": "the tries",
-        "code": "[\n  {\n    \"try\": 1,\n    \"stopped\": \"QueueUnavailableError\",\n    \"op\": \"lease\"\n  },\n  {\n    \"try\": 2,\n    \"done\": true\n  }\n]"
-      },
-      {
-        "label": "the job",
+        "label": "job",
         "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 2\n}"
       }
     ],
     "queues-features-refused": [
       {
-        "label": "what it has",
-        "code": "{\n  \"debounce\": false,\n  \"groups\": false,\n  \"rateLimit\": false,\n  \"flows\": false,\n  \"priority\": true\n}"
-      },
-      {
-        "label": "a debounce",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no debounce of a key\"\n}"
-      },
-      {
-        "label": "a flow",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The memory driver has no flows\"\n}"
+        "label": "error",
+        "code": "\"The memory driver has no debounce of a key\""
       }
     ],
     "queues-checks": [
       {
-        "label": "a queue in camel case",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A queue is <domain>.<command> in kebab-case\"\n}"
-      },
-      {
-        "label": "a data version of 0",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A data version is a positive integer\"\n}"
-      },
-      {
-        "label": "a header the connection writes",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The connection writes this header\"\n}"
-      },
-      {
-        "label": "a priority past the most",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"priority is an integer from 0 to 1000\"\n}"
-      },
-      {
-        "label": "a key past the longest",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A key is from 1 to 255 characters\"\n}"
-      },
-      {
-        "label": "the limits",
-        "code": "{\n  \"MAX_PRIORITY\": 1000,\n  \"MAX_KEY_LENGTH\": 255,\n  \"MAX_FLOW_JOBS\": 100,\n  \"RESERVED_HEADERS\": [\n    \"correlation-id\",\n    \"data-version\",\n    \"content-type\"\n  ]\n}"
+        "label": "error",
+        "code": "\"A queue is <domain>.<command> in kebab-case\""
       }
     ],
     "queues-errors": [
       {
-        "label": "an add on a lost connection",
-        "code": "{\n  \"error\": \"QueueUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Queue connection main is unavailable (add)\"\n}"
+        "label": "unavailable",
+        "code": "\"Queue connection main is unavailable (add)\""
       }
     ],
     "queues-operations": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"queue\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"retries\": 5\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+        "label": "opened",
+        "code": "{\n  \"area\": \"queue\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"retries\": 5\n  }\n}"
+      },
+      {
+        "label": "closed",
+        "code": "\"main\""
       }
     ]
   }

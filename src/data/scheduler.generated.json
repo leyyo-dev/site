@@ -2,50 +2,34 @@
   "outputs": {
     "scheduler-job": [
       {
-        "label": "the record",
-        "code": "{\n  \"job\": \"velo.fleet.BatteryCheckScheduler\",\n  \"trigger\": \"manual\",\n  \"status\": \"success\",\n  \"errorCount\": 0,\n  \"isDryRun\": false,\n  \"timezone\": \"UTC\",\n  \"pattern\": \"*/15 * * * *\",\n  \"result\": {\n    \"checked\": 3,\n    \"low\": [\n      \"VX-1043\"\n    ]\n  },\n  \"progress\": {\n    \"current\": 3,\n    \"total\": 3,\n    \"key\": \"VX-1044\"\n  },\n  \"runId\": \"string\",\n  \"isCorrelationIdTheRunId\": true\n}"
+        "label": "run",
+        "code": "{\n  \"job\": \"velo.fleet.BatteryCheckScheduler\",\n  \"trigger\": \"manual\",\n  \"status\": \"success\",\n  \"result\": {\n    \"checked\": 3,\n    \"low\": [\n      \"VX-1043\"\n    ]\n  },\n  \"progress\": {\n    \"current\": 3,\n    \"total\": 3,\n    \"key\": \"VX-1044\"\n  }\n}"
       }
     ],
     "scheduler-timing": [
       {
-        "label": "handed to the provider",
-        "code": "[\n  {\n    \"id\": \"velo.fleet.RebalanceScheduler\",\n    \"pattern\": \"0 */2 * * *\",\n    \"timezone\": \"Europe/Istanbul\"\n  }\n]"
-      },
-      {
-        "label": "its runs",
-        "code": "[\n  {\n    \"trigger\": \"schedule\",\n    \"scheduledAt\": \"2026-11-25T08:00:00.000Z\",\n    \"status\": \"success\",\n    \"result\": {\n      \"moved\": 4\n    }\n  }\n]"
+        "label": "runs",
+        "code": "[\n  {\n    \"trigger\": \"schedule\",\n    \"scheduledAt\": new Date(\"2026-11-25T08:00:00.000Z\"),\n    \"status\": \"success\",\n    \"result\": {\n      \"moved\": 4\n    }\n  }\n]"
       }
     ],
     "scheduler-errors": [
       {
-        "label": "velo.billing.InvoiceScheduler",
-        "code": "{\n  \"status\": \"partial\",\n  \"result\": {\n    \"sent\": 2\n  },\n  \"progress\": {\n    \"current\": 3,\n    \"total\": 3,\n    \"key\": \"R-3\"\n  },\n  \"errorCount\": 1,\n  \"error\": {\n    \"name\": \"BadRequestError\",\n    \"message\": \"The card was declined\",\n    \"ref\": \"R-2\"\n  }\n}"
-      },
-      {
-        "label": "velo.billing.StrictInvoiceScheduler",
-        "code": "{\n  \"status\": \"failed\",\n  \"progress\": {\n    \"current\": 2,\n    \"total\": 3,\n    \"key\": \"R-2\"\n  },\n  \"errorCount\": 1,\n  \"error\": {\n    \"name\": \"BadRequestError\",\n    \"message\": \"The card was declined\",\n    \"ref\": \"R-2\"\n  }\n}"
-      },
-      {
-        "label": "velo.billing.PayoutScheduler",
-        "code": "{\n  \"status\": \"failed\",\n  \"errorCount\": 1,\n  \"error\": {\n    \"name\": \"ServiceUnavailableError\",\n    \"message\": \"The bank does not answer\"\n  }\n}"
+        "label": "run",
+        "code": "{\n  \"status\": \"partial\",\n  \"result\": {\n    \"sent\": 2\n  },\n  \"errorCount\": 1,\n  \"error\": {\n    \"name\": \"BadRequestError\",\n    \"message\": \"The card was declined\",\n    \"ref\": \"R-2\"\n  }\n}"
       }
     ],
     "scheduler-control": [
       {
-        "label": "the evenings",
-        "code": "{\n  \"as declared\": \"success\",\n  \"paused\": \"skipped (paused)\",\n  \"disabled\": \"skipped (disabled)\",\n  \"stopAll\": \"skipped (stopped)\",\n  \"a deactivate due\": \"skipped (paused)\"\n}"
+        "label": "evening",
+        "code": "{\n  \"status\": \"skipped\",\n  \"skipReason\": \"paused\"\n}"
       },
       {
-        "label": "a run by hand while paused",
-        "code": "{\n  \"trigger\": \"manual\",\n  \"status\": \"success\",\n  \"triggeredBy\": \"emma\"\n}"
+        "label": "manual",
+        "code": "{\n  \"status\": \"success\",\n  \"triggeredBy\": \"emma\"\n}"
       },
       {
-        "label": "the state",
-        "code": "{\n  \"isPaused\": true,\n  \"pause\": \"winter break\",\n  \"isDisabled\": false,\n  \"isStopped\": false,\n  \"changes\": 0\n}"
-      },
-      {
-        "label": "the history",
-        "code": "{\n  \"limit\": 2,\n  \"offset\": 0,\n  \"total\": 6\n}"
+        "label": "state",
+        "code": "{\n  \"isPaused\": true,\n  \"reason\": \"stations under maintenance\"\n}"
       }
     ],
     "scheduler-sql": [
@@ -56,160 +40,158 @@
     ],
     "scheduler-limits": [
       {
-        "label": "the export",
+        "label": "aborted with",
+        "code": "\"RunTimeoutError\""
+      },
+      {
+        "label": "run",
         "code": "{\n  \"status\": \"timeout\",\n  \"error\": \"RunTimeoutError\"\n}"
+      }
+    ],
+    "scheduler-limits-cancel": [
+      {
+        "label": "aborted with",
+        "code": "\"RunCancelledError\""
       },
       {
-        "label": "the recount",
+        "label": "run",
         "code": "{\n  \"status\": \"cancelled\",\n  \"triggeredBy\": \"emma\",\n  \"cancelledBy\": \"ops\"\n}"
-      },
-      {
-        "label": "a dry run of a job without canDryRun",
-        "code": "{\n  \"name\": \"DryRunRefusedError\",\n  \"isRefused\": true\n}"
-      },
-      {
-        "label": "the reasons of the signals",
-        "code": "[\n  \"velo.reports.ExportScheduler: RunTimeoutError\",\n  \"velo.fleet.RecountScheduler: RunCancelledError\"\n]"
       }
     ],
     "scheduler-resume": [
       {
-        "label": "the first run",
+        "label": "night",
         "code": "{\n  \"status\": \"failed\",\n  \"progress\": {\n    \"current\": 2,\n    \"total\": 4,\n    \"key\": \"R-2\"\n  },\n  \"error\": \"ServiceUnavailableError\"\n}"
       },
       {
-        "label": "the next run",
-        "code": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"resumedAfter\": \"R-2\",\n    \"sent\": [\n      \"R-3\",\n      \"R-4\"\n    ]\n  }\n}"
-      },
-      {
-        "label": "after a finished run",
-        "code": "{\n  \"resumedAfter\": null,\n  \"sent\": [\n    \"R-1\",\n    \"R-2\",\n    \"R-3\",\n    \"R-4\"\n  ]\n}"
+        "label": "nextNight",
+        "code": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"sent\": [\n      \"R-3\",\n      \"R-4\"\n    ]\n  }\n}"
       }
     ],
     "scheduler-misfire": [
       {
-        "label": "its runs",
-        "code": "[\n  {\n    \"trigger\": \"misfire\",\n    \"scheduledAt\": \"2026-11-24T03:00:00.000Z\",\n    \"status\": \"success\",\n    \"result\": {\n      \"day\": \"2026-11-24\"\n    }\n  },\n  {\n    \"trigger\": \"schedule\",\n    \"scheduledAt\": \"2026-11-23T03:00:00.000Z\",\n    \"status\": \"success\"\n  }\n]"
+        "label": "runs",
+        "code": "[\n  {\n    \"trigger\": \"misfire\",\n    \"scheduledAt\": new Date(\"2026-11-24T03:00:00.000Z\"),\n    \"status\": \"success\",\n    \"result\": {\n      \"day\": \"2026-11-24\"\n    }\n  },\n  {\n    \"trigger\": \"schedule\",\n    \"scheduledAt\": new Date(\"2026-11-23T03:00:00.000Z\"),\n    \"status\": \"success\"\n  }\n]"
       }
     ],
     "scheduler-remote": [
       {
-        "label": "consumed",
-        "code": "{\n  \"scheduler.trigger-job\": \"shared\",\n  \"scheduler.pause-job\": \"broadcast\",\n  \"scheduler.resume-job\": \"broadcast\",\n  \"scheduler.enable-job\": \"broadcast\",\n  \"scheduler.disable-job\": \"broadcast\",\n  \"scheduler.schedule-change\": \"broadcast\",\n  \"scheduler.unschedule-change\": \"broadcast\",\n  \"scheduler.cancel-run\": \"broadcast\",\n  \"scheduler.clear-run\": \"shared\",\n  \"scheduler.stop-all\": \"broadcast\",\n  \"scheduler.start-all\": \"broadcast\"\n}"
+        "label": "state",
+        "code": "{\n  \"isPaused\": true,\n  \"pausedBy\": \"panel\"\n}"
       },
       {
-        "label": "after a pause and two stop-alls",
-        "code": "{\n  \"isPaused\": true,\n  \"pausedBy\": \"panel\",\n  \"isStopped\": false\n}"
-      },
-      {
-        "label": "the trigger",
+        "label": "run",
         "code": "{\n  \"trigger\": \"manual\",\n  \"triggeredBy\": \"panel\",\n  \"result\": {\n    \"moved\": 4,\n    \"station\": \"kadikoy\"\n  }\n}"
       }
     ],
     "scheduler-http": [
       {
-        "label": "GET /jobs",
-        "code": "{\n  \"status\": 200,\n  \"jobs\": [\n    {\n      \"job\": \"velo.reports.DailyReportScheduler\",\n      \"pattern\": \"0 21 * * *\"\n    }\n  ]\n}"
+        "label": "jobs",
+        "code": "[\n  {\n    \"job\": \"velo.reports.DailyReportScheduler\",\n    \"pattern\": \"0 21 * * *\"\n  }\n]"
       },
       {
-        "label": "POST .../trigger",
-        "code": "{\n  \"status\": 202,\n  \"runId\": \"string\"\n}"
+        "label": "trigger",
+        "code": "202"
       },
       {
-        "label": "POST /stop-all",
-        "code": "{\n  \"status\": 403,\n  \"error\": \"leyyo.core.ForbiddenError\"\n}"
-      },
-      {
-        "label": "POST /start-all",
-        "code": "{\n  \"status\": 204\n}"
-      },
-      {
-        "label": "authorize was asked for",
-        "code": "[\n  \"jobs\",\n  \"trigger\",\n  \"stopAll\",\n  \"startAll\"\n]"
+        "label": "stopAll",
+        "code": "403"
       }
     ],
     "scheduler-hooks": [
       {
-        "label": "the hook",
-        "code": "[\n  \"announced rentals: velo.reports.DailyReportScheduler 0 21 * * *\",\n  \"started manual\",\n  \"finished success\",\n  \"controlChanged paused by ops\",\n  \"drained, interrupted: 0\"\n]"
+        "label": "announced",
+        "code": "{\n  \"service\": \"rentals\",\n  \"jobs\": [\n    \"velo.reports.DailyReportScheduler 0 21 * * *\"\n  ]\n}"
       },
       {
-        "label": "the transport",
+        "label": "started",
+        "code": "\"manual\""
+      },
+      {
+        "label": "finished",
+        "code": "\"success\""
+      },
+      {
+        "label": "controlChanged",
+        "code": "{\n  \"action\": \"paused\",\n  \"by\": \"ops\"\n}"
+      },
+      {
+        "label": "drained",
+        "code": "[]"
+      },
+      {
+        "label": "channels",
         "code": "[\n  \"scheduler.announced\",\n  \"scheduler.started\",\n  \"scheduler.finished\",\n  \"scheduler.control-changed\",\n  \"scheduler.drained\"\n]"
       }
     ],
     "scheduler-k8s": [
       {
-        "label": "a schedule with seconds",
-        "code": "{\n  \"code\": \"leyyo.scheduler.invalid-pattern\",\n  \"problem\": \"6 fields, not 5\"\n}"
-      },
-      {
-        "label": "the run",
-        "code": "{\n  \"trigger\": \"schedule\",\n  \"scheduledAt\": \"2026-11-25T00:00:00.000Z\",\n  \"status\": \"success\",\n  \"result\": {\n    \"settled\": 38\n  }\n}"
-      },
-      {
-        "label": "the same time again",
-        "code": "null"
-      },
-      {
-        "label": "a failed run fails the task",
-        "code": "{\n  \"name\": \"RunFailedError\",\n  \"isRunFailed\": true,\n  \"status\": \"failed\"\n}"
+        "label": "run",
+        "code": "{\n  \"trigger\": \"schedule\",\n  \"scheduledAt\": new Date(\"2026-11-25T00:00:00.000Z\"),\n  \"status\": \"success\",\n  \"result\": {\n    \"settled\": 38\n  }\n}"
       }
     ],
     "scheduler-production": [
       {
-        "label": "the run",
-        "code": "{\n  \"status\": \"partial\",\n  \"result\": {\n    \"sent\": 2,\n    \"job\": \"velo.billing.InvoiceScheduler\",\n    \"attempt\": 1\n  }\n}"
+        "label": "cronCall",
+        "code": "{\n  \"job\": \"velo.billing.InvoiceScheduler\",\n  \"attempt\": 1\n}"
       },
       {
-        "label": "the metrics",
-        "code": "{\n  \"scheduler_runs_total\": [\n    {\n      \"op\": \"inc\",\n      \"labels\": {\n        \"job\": \"velo.billing.InvoiceScheduler\",\n        \"status\": \"partial\"\n      }\n    }\n  ],\n  \"scheduler_run_duration_seconds\": [\n    {\n      \"op\": \"observe\",\n      \"labels\": {\n        \"job\": \"velo.billing.InvoiceScheduler\"\n      }\n    }\n  ],\n  \"scheduler_run_errors_total\": [\n    {\n      \"op\": \"inc\",\n      \"labels\": {\n        \"job\": \"velo.billing.InvoiceScheduler\",\n        \"name\": \"BadRequestError\"\n      }\n    }\n  ]\n}"
+        "label": "scheduler_runs_total",
+        "code": "[\n  {\n    \"job\": \"velo.billing.InvoiceScheduler\",\n    \"status\": \"partial\"\n  }\n]"
       },
       {
-        "label": "the drain budget, ms",
+        "label": "scheduler_run_errors_total",
+        "code": "[\n  {\n    \"job\": \"velo.billing.InvoiceScheduler\",\n    \"name\": \"BadRequestError\"\n  }\n]"
+      },
+      {
+        "label": "drainBudgetMs",
         "code": "60000"
       }
     ],
     "scheduler-own-provider": [
       {
-        "label": "the provider",
-        "code": "{\n  \"area\": \"scheduler\",\n  \"tech\": \"platform-timer\",\n  \"heartbeatMs\": 5000,\n  \"isTheAreaProvider\": true\n}"
-      },
-      {
-        "label": "its run",
-        "code": "{\n  \"trigger\": \"schedule\",\n  \"scheduledAt\": \"2026-11-25T10:00:00.000Z\",\n  \"status\": \"success\",\n  \"result\": {\n    \"rides\": 214\n  }\n}"
+        "label": "run",
+        "code": "{\n  \"trigger\": \"schedule\",\n  \"scheduledAt\": new Date(\"2026-11-25T10:00:00.000Z\"),\n  \"status\": \"success\",\n  \"result\": {\n    \"rides\": 214\n  }\n}"
       }
     ],
     "scheduler-own-store": [
       {
-        "label": "the claims",
+        "label": "claims",
         "code": "[\n  \"claimed\",\n  \"taken\"\n]"
+      }
+    ],
+    "scheduler-own-store-codec": [
+      {
+        "label": "control",
+        "code": "{\n  \"pause\": {\n    \"reason\": \"winter\",\n    \"at\": new Date(\"2026-11-25T08:00:00.000Z\"),\n    \"until\": new Date(\"2027-03-01T00:00:00.000Z\")\n  }\n}"
+      }
+    ],
+    "scheduler-own-store-plugs": [
+      {
+        "label": "byName",
+        "code": "\"main\""
       },
       {
-        "label": "a stored control",
-        "code": "{\n  \"pause\": {\n    \"reason\": \"winter\",\n    \"at\": \"2026-11-25T08:00:00.000Z\",\n    \"until\": \"2027-03-01T00:00:00.000Z\"\n  }\n}"
+        "label": "isFactory",
+        "code": "true"
       },
       {
-        "label": "resolved",
-        "code": "{\n  \"byName\": \"main\",\n  \"byObject\": \"main\",\n  \"byFunction\": \"main\",\n  \"isFactory\": true\n}"
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.scheduler.plug-not-found\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.scheduler.plug-wrong-kind\""
+        "label": "resolved now",
+        "code": "\"main\""
       }
     ],
     "scheduler-extension": [
       {
-        "label": "the job",
+        "label": "opened",
+        "code": "\"chat-commands\""
+      },
+      {
+        "label": "state",
         "code": "{\n  \"isPaused\": true,\n  \"pausedBy\": \"emma\",\n  \"last\": {\n    \"trigger\": \"manual\",\n    \"triggeredBy\": \"emma\",\n    \"status\": \"success\"\n  }\n}"
       },
       {
-        "label": "the extension",
-        "code": "[\n  \"open\",\n  \"close\"\n]"
+        "label": "closed",
+        "code": "\"chat-commands\""
       }
     ]
   }

@@ -99,7 +99,7 @@
     "logging-pressure": [
       {
         "label": "dropped",
-        "code": "{\n  \"lines\": 90,\n  \"bytes\": 28440\n}"
+        "code": "{\n  \"lines\": 90,\n  \"bytes\": 28530\n}"
       }
     ],
     "logging-stack": [

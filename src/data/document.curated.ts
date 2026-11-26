@@ -3,9 +3,11 @@
  * query AST that every driver answers; writes guarded by their CAS, transactions, groups, the
  * errors of a store, indexes made by migrations; a driver of your own and the scan path of the
  * base. The examples run on `DocumentMemory` of `@leyyo/document/testing` (nothing to install);
- * every driver behaves the same. Each example's code is shown as it is written here and run as it
- * is by `npm run examples:generate document` (`commands/examples.cjs`); its outputs go into
- * `document.generated.json`.
+ * every driver behaves the same. Each example's code is run as it is by
+ * `npm run examples:generate document` (`commands/examples.cjs`); its outputs go into
+ * `document.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, one scenario each; the stop of the test
+ * kit is a hidden line.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -19,7 +21,7 @@ export const DOCUMENT_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A store and its documents',
     summary:
-      "A store is set up once in `main.ts` with its driver: `DocumentMongodb.configure({ url, database }).attach()`; `DocumentHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `documents.get()` (`main`) or `documents.get(name)`, and a collection of it by name, `collection('bikes')`. A document is a key and a JSON body: `insert` (fails when the key is taken), `replace`, `upsert`, `patch`, `remove`, `get`, `getMany`, `exists`. Every read answers the same record on every driver, `{ key, value, cas }`, so a repository moves from the memory store of its tests to MongoDB, Couchbase or DynamoDB without a change.",
+      "A store is set up once in `main.ts` with its driver: `DocumentMongodb.configure({ url, database }).attach()`; `DocumentHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `documents.get()` (`main`) or `documents.get(name)`, and a collection of it by name, `collection('bikes')`. A document is a key and a JSON body: `insert` (fails when the key is taken), `replace`, `upsert`, `patch`, `remove`, `get`, `getMany`, `exists`; `getMany(keys)` answers in the order of the keys, with `undefined` for a key that is not there. Every read answers the same record on every driver, `{ key, value, cas }`, so a repository moves from the memory store of its tests to MongoDB, Couchbase or DynamoDB without a change.",
     examples: [
       {
         id: 'document-connect',
@@ -40,13 +42,62 @@ const app = await testKit.app({
 const bikes = documents.get().collection('bikes');
 await bikes.insert('b-17', { model: 'Trail Blazer', hourlyEur: 9, tags: ['mtb'] });
 await bikes.insert('b-21', { model: 'City Glide', hourlyEur: 6, tags: ['city', 'e-bike'] });
-const read = await bikes.get('b-17');
-out('read', { key: read?.key, value: read?.value, hasCas: typeof read?.cas === 'string' });
-out('many, in the order of the keys', (await bikes.getMany(['b-21', 'b-99', 'b-17'])).map((r) => r?.key ?? null));
+
+const bike = await bikes.get('b-17');
+out('bike.key', bike?.key);
+out('bike.value', bike?.value);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-connect-many',
+        title: 'Several bikes by their keys',
+        intro: 'In the order of the keys; a key that is not there is `undefined` in its place.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach(); // main.ts: DocumentMongodb.configure({ url, database }).attach()
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-17', { model: 'Trail Blazer', hourlyEur: 9, tags: ['mtb'] });
+await bikes.insert('b-21', { model: 'City Glide', hourlyEur: 6, tags: ['city', 'e-bike'] });
+
+const found = await bikes.getMany(['b-21', 'b-99', 'b-17']);
+out('keys', found.map((bike) => bike?.key));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-connect-exists',
+        title: 'Upserted, removed',
+        intro: '`upsert` writes whether or not the key is there.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach(); // main.ts: DocumentMongodb.configure({ url, database }).attach()
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-17', { model: 'Trail Blazer', hourlyEur: 9, tags: ['mtb'] });
+await bikes.insert('b-21', { model: 'City Glide', hourlyEur: 6, tags: ['city', 'e-bike'] });
+
 await bikes.upsert('b-30', { model: 'Gravel One', hourlyEur: 8, tags: [] });
 await bikes.remove('b-21');
-out('exists', { 'b-21': await bikes.exists('b-21'), 'b-30': await bikes.exists('b-30') });
-await app.stop();`,
+
+out('b-30', await bikes.exists('b-30'));
+out('b-21', await bikes.exists('b-21'));
+await app.stop(); // hide`,
       },
     ],
     nest: '`@nestjs/mongoose` or a client of the database as a provider; each library has its own API and its own shape of a document, and moving to another store rewrites the repository.',
@@ -56,83 +107,183 @@ await app.stop();`,
     level: 'beginner',
     label: 'Queries, the same on every store',
     summary:
-      '`find(query)` takes one AST on every driver: conditions in `where` (joined with AND; `{ or: [...] }` for OR, `{ any, where }` over the elements of a list), `orderBy`, `limit`, `offset` and `select` for the paths to return; `count(where)` counts. The 32 operators are those of the list endpoints of the platform (`pag`): `eq`, `in`, `between`, `starts`, `matches`, `includes`, `intersects`, `null`, `undefined`, ... each with its `not-`. So the filters a user picks on a list page reach the store as they are, checked, and each driver compiles them into its own language (N1QL, a MongoDB filter, a DynamoDB expression).',
+      '`find(query)` takes one AST on every driver: conditions in `where` (joined with AND; `{ or: [...] }` for OR, `{ any, where }` over the elements of a list), `orderBy`, `limit`, `offset` and `select` for the paths to return; `count(where)` counts. The 32 operators are those of the list endpoints of the platform (`pag`): `eq`, `in`, `between`, `starts`, `matches`, `includes`, `intersects`, `null`, `undefined`, ... each with its `not-`. A wildcard (`*`, `?`) is matched over the whole value; a regular expression (`/^Volt/`) is refused with `DocumentRegexRefusedError` (422) unless the condition says `isRegexAllowed`, which only code sets, and even then one that may backtrack without end (`/(a+)+$/`) is `DocumentRegexUnsafeError` (422). So the filters a user picks on a list page reach the store as they are, checked, and each driver compiles them into its own language (N1QL, a MongoDB filter, a DynamoDB expression).',
     examples: [
       {
         id: 'document-queries',
-        title: 'Cheap e-bikes, and the city ones of two shops',
-        intro:
-          'Conditions on fields, on list elements and joined with OR; the window and the paths to return.',
+        title: 'Cheap e-bikes',
+        intro: 'A condition on a list and one on a number; the order and the paths to return.',
         kind: 'run',
         logs: false,
         code: `import { DocumentHost, documents } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const bikes = documents.get().collection('bikes');
-const rows = [
-  ['b-1', { model: 'City Glide', shop: 'kadikoy', hourlyEur: 6, tags: ['city'] }],
-  ['b-2', { model: 'Volt City', shop: 'besiktas', hourlyEur: 11, tags: ['city', 'e-bike'] }],
-  ['b-3', { model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9, tags: ['mtb'] }],
-  ['b-4', { model: 'Volt Trail', shop: 'moda', hourlyEur: 14, tags: ['mtb', 'e-bike'] }],
-  ['b-5', { model: 'Glide Mini', shop: 'moda', hourlyEur: 5, tags: ['city', 'kids'] }],
-] as const;
-for (const [key, value] of rows) await bikes.insert(key, { ...value, tags: [...value.tags] });
+await bikes.insert('b-1', { model: 'City Glide', shop: 'kadikoy', hourlyEur: 6, tags: ['city'] });
+await bikes.insert('b-2', { model: 'Volt City', shop: 'besiktas', hourlyEur: 11, tags: ['city', 'e-bike'] });
+await bikes.insert('b-3', { model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9, tags: ['mtb'] });
+await bikes.insert('b-4', { model: 'Volt Trail', shop: 'moda', hourlyEur: 14, tags: ['mtb', 'e-bike'] });
+await bikes.insert('b-5', { model: 'Glide Mini', shop: 'moda', hourlyEur: 5, tags: ['city', 'kids'] });
 
-out('e-bikes under 12, cheapest first', await bikes.find({
+const cheap = await bikes.find({
   where: [
     { path: 'tags', op: 'includes', values: ['e-bike'] },
     { path: 'hourlyEur', op: 'lt', values: [12] },
   ],
   orderBy: [{ path: 'hourlyEur', direction: 'asc' }],
   select: ['model', 'hourlyEur'],
-}).then((list) => list.map((r) => ({ key: r.key, ...r.value }))));
-
-out('city bikes of kadikoy or moda, two at a time', await bikes.find({
-  where: [
-    { path: 'tags', op: 'includes', values: ['city'] },
-    { or: [[{ path: 'shop', op: 'eq', values: ['kadikoy'] }], [{ path: 'shop', op: 'eq', values: ['moda'] }]] },
-  ],
-  orderBy: [{ path: 'model', direction: 'asc' }],
-  limit: 2,
-}).then((list) => list.map((r) => r.value.model)));
-
-out('models that start with "Volt"', await bikes.count([{ path: 'model', op: 'starts', values: ['Volt'] }]));
-await app.stop();`,
+});
+out('cheap', cheap.map((bike) => bike.value));
+await app.stop(); // hide`,
       },
       {
-        id: 'document-queries-checked',
-        title: 'What a user may send, and what only code may',
-        intro:
-          'A wildcard is matched over the whole value; a regular expression only when the code allows it for that field, since a user could send one that runs for seconds.',
+        id: 'document-queries-or',
+        title: 'The city bikes of two shops',
+        intro: 'An OR inside the AND, two at a time.',
         kind: 'run',
         logs: false,
         code: `import { DocumentHost, documents } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-1', { model: 'City Glide', shop: 'kadikoy', hourlyEur: 6, tags: ['city'] });
+await bikes.insert('b-2', { model: 'Volt City', shop: 'besiktas', hourlyEur: 11, tags: ['city', 'e-bike'] });
+await bikes.insert('b-3', { model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9, tags: ['mtb'] });
+await bikes.insert('b-4', { model: 'Volt Trail', shop: 'moda', hourlyEur: 14, tags: ['mtb', 'e-bike'] });
+await bikes.insert('b-5', { model: 'Glide Mini', shop: 'moda', hourlyEur: 5, tags: ['city', 'kids'] });
+
+const city = await bikes.find({
+  where: [
+    { path: 'tags', op: 'includes', values: ['city'] },
+    { or: [[{ path: 'shop', op: 'eq', values: ['kadikoy'] }], [{ path: 'shop', op: 'eq', values: ['moda'] }]] },
+  ],
+  orderBy: [{ path: 'model', direction: 'asc' }],
+  limit: 2,
+});
+out('models', city.map((bike) => bike.value.model));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-queries-count',
+        title: 'How many Volt models',
+        intro: '`count` takes the conditions of `where`.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-1', { model: 'City Glide', shop: 'kadikoy', hourlyEur: 6, tags: ['city'] });
+await bikes.insert('b-2', { model: 'Volt City', shop: 'besiktas', hourlyEur: 11, tags: ['city', 'e-bike'] });
+await bikes.insert('b-3', { model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9, tags: ['mtb'] });
+await bikes.insert('b-4', { model: 'Volt Trail', shop: 'moda', hourlyEur: 14, tags: ['mtb', 'e-bike'] });
+await bikes.insert('b-5', { model: 'Glide Mini', shop: 'moda', hourlyEur: 5, tags: ['city', 'kids'] });
+
+const volts = await bikes.count([{ path: 'model', op: 'starts', values: ['Volt'] }]);
+out('volts', volts);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-queries-checked',
+        title: 'A search box with a wildcard',
+        intro: 'A wildcard is matched over the whole value, so `*City*` finds it anywhere.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const bikes = documents.get().collection('bikes');
 await bikes.insert('b-1', { model: 'Volt City' });
 await bikes.insert('b-2', { model: 'Volt Trail' });
 await bikes.insert('b-3', { model: 'City Glide' });
 
-const models = (list: { value: Record<string, unknown> }[]) => list.map((r) => r.value.model);
-out('wildcard "*City*"', models(await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['*City*'] }] })));
-for (const [what, condition] of [
-  ['a regular expression from a user', { path: 'model', op: 'matches', values: ['/^Volt/'] }],
-  ['allowed by the code, but unsafe', { path: 'model', op: 'matches', values: ['/(a+)+$/'], isRegexAllowed: true }],
-] as const) {
-  try {
-    await bikes.find({ where: [condition] });
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    out(what, { error: error.name, status: error.params['$status'], message: error.message });
+const found = await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['*City*'] }] });
+out('models', found.map((bike) => bike.value.model));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-queries-regex',
+        title: 'A regular expression a user sent',
+        intro:
+          'Refused unless the code allows it for that field: a user could send one that runs for seconds.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, DocumentRegexRefusedError, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-1', { model: 'Volt City' });
+await bikes.insert('b-2', { model: 'Volt Trail' });
+await bikes.insert('b-3', { model: 'City Glide' });
+
+try {
+  await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['/^Volt/'] }] });
+} catch (e) {
+  if (e instanceof DocumentRegexRefusedError) {
+    out('error', e.message);
   }
 }
-out('allowed by the code', models(await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['/^Volt/'], isRegexAllowed: true }] })));
-await app.stop();`,
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-queries-regex-allowed',
+        title: 'A regular expression the code allows',
+        intro: '`isRegexAllowed` on a condition the service writes itself.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-1', { model: 'Volt City' });
+await bikes.insert('b-2', { model: 'Volt Trail' });
+await bikes.insert('b-3', { model: 'City Glide' });
+
+const volts = await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['/^Volt/'], isRegexAllowed: true }] });
+out('models', volts.map((bike) => bike.value.model));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each library has its own query language; a list endpoint that passes the filters of a user on maps them to it by hand, and checks them by hand.',
@@ -148,36 +299,87 @@ await app.stop();`,
       {
         id: 'document-cas',
         title: 'Two editors of one bike',
-        intro: 'The second write still holds the CAS it read before the first one.',
+        intro: 'Ben saves a copy he read before Anna saved hers.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentChangedError, DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-17', { model: 'Trail Blazer', hourlyEur: 9, service: { due: '2026-12-01' } });
+
+const annasCopy = await bikes.get('b-17');
+const bensCopy = await bikes.get('b-17');
+
+await bikes.patch('b-17', { set: { hourlyEur: 10 } }, { cas: annasCopy?.cas });
+try {
+  await bikes.patch('b-17', { set: { hourlyEur: 8 } }, { cas: bensCopy?.cas });
+} catch (e) {
+  if (e instanceof DocumentChangedError) {
+    out('error', e.message);
+  }
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-cas-patch',
+        title: 'A patch by dotted paths',
+        intro: 'Set two fields of the service, drop the model; the rest of the body stays.',
         kind: 'run',
         logs: false,
         code: `import { DocumentHost, documents } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const bikes = documents.get().collection('bikes');
 await bikes.insert('b-17', { model: 'Trail Blazer', hourlyEur: 9, service: { due: '2026-12-01' } });
 
-const anna = await bikes.get('b-17');
-const ben = await bikes.get('b-17');
-await bikes.patch('b-17', { set: { hourlyEur: 10 } }, { cas: anna?.cas }); // Anna saves first
-try {
-  await bikes.patch('b-17', { set: { hourlyEur: 8 } }, { cas: ben?.cas }); // Ben's copy is stale
-} catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('Ben', { error: error.name, status: error.params['$status'], message: error.message });
-}
 await bikes.patch('b-17', { set: { 'service.due': '2027-01-15', 'service.by': 'moda' }, unset: ['model'] });
-out('after the patches', (await bikes.get('b-17'))?.value);
 
+const bike = await bikes.get('b-17');
+out('bike.value', bike?.value);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-cas-counter',
+        title: 'Rental numbers from a counter',
+        intro: 'Atomic, from 1000.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const counters = documents.get().collection('counters');
-out('rental numbers', [
-  await counters.increment('rental', { initial: 1000 }),
-  await counters.increment('rental'),
-  await counters.increment('rental', { delta: 10 }),
-]);
-await app.stop();`,
+
+const first = await counters.increment('rental', { initial: 1000 });
+out('first', first);
+
+const second = await counters.increment('rental');
+out('second', second);
+
+const afterTen = await counters.increment('rental', { delta: 10 });
+out('afterTen', afterTen);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each library has its own way (a `__v` field of Mongoose and `optimisticConcurrency`, a CAS of Couchbase, a condition expression of DynamoDB), written in each repository.',
@@ -187,7 +389,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Transactions',
     summary:
-      '`transaction(work)` runs reads and writes of several documents, also of several collections, so that all of them happen or none: committed when `work` ends, rolled back when it throws, and its error thrown again as it is. A replace and a remove take the record read in the same transaction, so a document that changed meanwhile fails the transaction. Stores whose transactions are not interactive (DynamoDB’s `TransactWriteItems`, Firestore’s reads before writes) are buffered by the base (`BufferedTransaction`): the work reads through the store and its writes go out together at the end, guarded by what it read. `capabilities.hasTransactions` tells whether a store has them; Cosmos DB’s are inside one partition.',
+      '`transaction(work)` runs reads and writes of several documents, also of several collections, so that all of them happen or none: committed when `work` ends, rolled back when it throws, and its error thrown again as it is. A replace and a remove take the record read in the same transaction, so a document that changed meanwhile fails the transaction. Stores whose transactions are not interactive (DynamoDB’s `TransactWriteItems`, Firestore’s reads before writes) are buffered by the base (`BufferedTransaction`): the work reads through the store and its writes go out together at the end, guarded by what it read. `capabilities.hasTransactions` tells whether a store has them (the memory store: `{ hasUniqueIndexes: true, hasTransactions: true, hasDateType: false }`); Cosmos DB’s are inside one partition.',
     examples: [
       {
         id: 'document-transactions',
@@ -195,34 +397,44 @@ await app.stop();`,
         intro: 'The second rental of the same bike fails half-way; nothing of it stays.',
         kind: 'run',
         logs: false,
-        code: `import { DocumentHost, documents } from '@leyyo/document';
+        code: `import { ConflictError } from '@leyyo/core';
+import { DocumentHost, documents } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const store = documents.get();
 const bikes = store.collection('bikes');
 const rentals = store.collection('rentals');
 await bikes.insert('b-17', { model: 'Trail Blazer', isFree: true });
 
-const rent = (rentalId: string, bikeId: string, user: string) =>
-  store.transaction(async (tx) => {
+function rent(rentalId: string, bikeId: string, user: string): Promise<string> {
+  return store.transaction(async (tx) => {
     await tx.insert(rentals, rentalId, { bikeId, user });
     const bike = await tx.get(bikes, bikeId);
-    if (bike?.value.isFree !== true) throw new TypeError(\`bike \${bikeId} is taken\`); // stands for a domain error
+    if (bike?.value.isFree !== true) throw new ConflictError(\`Bike \${bikeId} is taken\`, { bikeId });
     await tx.replace(bikes, bike, { ...bike.value, isFree: false });
     return rentalId;
   });
+}
 
-out('first', await rent('r-1', 'b-17', 'anna'));
+await rent('r-1', 'b-17', 'anna');
 try {
   await rent('r-2', 'b-17', 'ben');
 } catch (e) {
-  out('second', (e as Error).message);
+  if (e instanceof ConflictError) {
+    out('error', e.message);
+  }
 }
-out('rentals', (await rentals.find({ orderBy: [{ path: 'user', direction: 'asc' }] })).map((r) => ({ key: r.key, ...r.value })));
-out('capabilities', store.capabilities);
-await app.stop();`,
+
+const all = await rentals.find({});
+out('rentals', all.map((rental) => rental.key));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A session of the library (`startSession` and `withTransaction` of MongoDB, `transactions.run` of Couchbase), passed by hand to every repository that takes part.',
@@ -244,12 +456,21 @@ await app.stop();`,
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const rentals = documents.get().collection('rentals');
-const list = [['kadikoy', 12], ['moda', 9], ['kadikoy', 20], ['besiktas', 7], ['moda', 15], ['kadikoy', 6]] as const;
-for (const [index, [shop, eur]] of list.entries()) await rentals.insert(\`r-\${index + 1}\`, { shop, eur });
+await rentals.insert('r-1', { shop: 'kadikoy', eur: 12 });
+await rentals.insert('r-2', { shop: 'moda', eur: 9 });
+await rentals.insert('r-3', { shop: 'kadikoy', eur: 20 });
+await rentals.insert('r-4', { shop: 'besiktas', eur: 7 });
+await rentals.insert('r-5', { shop: 'moda', eur: 15 });
+await rentals.insert('r-6', { shop: 'kadikoy', eur: 6 });
 
-const result = await rentals.aggregate({
+const report = await rentals.aggregate({
   groupBy: ['shop'],
   values: [
     { as: 'rentals', fn: 'count' },
@@ -259,9 +480,9 @@ const result = await rentals.aggregate({
   having: [{ as: 'rentals', op: 'gt', values: [1] }],
   orderBy: [{ by: 'rentals', direction: 'desc' }],
 });
-out('total groups', result.total);
-out('groups', result.groups.map((g) => ({ shop: g.keys[0], ...g.values })));
-await app.stop();`,
+out('report.total', report.total);
+out('report.groups', report.groups);
+await app.stop(); // hide`,
       },
     ],
     nest: 'An aggregation pipeline of MongoDB or a N1QL query of Couchbase, written in the language of each store.',
@@ -272,34 +493,64 @@ await app.stop();`,
     level: 'expert',
     label: 'The errors of a store, by class',
     summary:
-      'Every driver maps the errors of its library to the same classes, so a caller catches `DocumentExistsError` or `DocumentQuotaError`, never a code of MongoDB or a class of the Couchbase SDK. Only a store that cannot be reached is `DocumentUnavailableError` (503): a refused connection, a failed DNS lookup, a server that is down. A busy moment never takes the store down: a rate limit or a quota is `DocumentQuotaError` (429), a call that ran out of time on a connection that answers `DocumentTimeoutError` (504), another write that got in the way `DocumentConflictError` (409). An optional store (`.optional()`) that is down fails its calls at once until a background probe opens it again, while the rest of the service goes on.',
+      'Every driver maps the errors of its library to the same classes, so a caller catches `DocumentExistsError` or `DocumentQuotaError`, never a code of MongoDB or a class of the Couchbase SDK. Only a store that cannot be reached is `DocumentUnavailableError` (503): a refused connection, a failed DNS lookup, a server that is down. A busy moment never takes the store down: a rate limit or a quota is `DocumentQuotaError` (429), a call that ran out of time on a connection that answers `DocumentTimeoutError` (504), another write that got in the way `DocumentConflictError` (409); a key that is taken is `DocumentExistsError` (409), a key that is not there `DocumentMissingError` (404), both with `key` and `collection` in their params. A path that is not dotted field names (`model; DROP`) is the developer error `leyyo.document.invalid-path`, since drivers put a path into a query as it is. An optional store (`.optional()`) that is down fails its calls at once until a background probe opens it again, while the rest of the service goes on.',
     examples: [
       {
         id: 'document-errors',
-        title: 'A taken key, a missing one, a path that is no path',
+        title: 'A key that is taken',
         intro: 'The class, the status and the params are the same on every driver.',
         kind: 'run',
         logs: false,
-        code: `import { DocumentHost, documents } from '@leyyo/document';
+        code: `import { DocumentHost, documents, DocumentExistsError } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
 const bikes = documents.get().collection('bikes');
 await bikes.insert('b-17', { model: 'Trail Blazer' });
 
-const failure = async (what: string, call: () => Promise<unknown>) => {
-  try {
-    await call();
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    out(what, { error: error.name, message: error.message, params: error.params });
+try {
+  await bikes.insert('b-17', { model: 'City Glide' });
+} catch (e) {
+  if (e instanceof DocumentExistsError) {
+    out('error.message', e.message);
+    out('error.params', e.params);
   }
-};
-await failure('insert a taken key', () => bikes.insert('b-17', { model: 'City Glide' }));
-await failure('replace a missing one', () => bikes.replace('b-99', { model: 'Volt' }));
-await failure('a path that is no path', () => bikes.find({ where: [{ path: 'model; DROP', op: 'eq', values: ['x'] }] }));
-await app.stop();`,
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-errors-missing',
+        title: 'Replacing a bike that is not there',
+        intro: 'A 404, with the key and the collection.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, documents, DocumentMissingError } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-17', { model: 'Trail Blazer' });
+
+try {
+  await bikes.replace('b-99', { model: 'Volt' });
+} catch (e) {
+  if (e instanceof DocumentMissingError) {
+    out('error', e.message);
+  }
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each library throws its own errors (a `MongoServerError` with code 11000, a `DocumentExistsError` of the Couchbase SDK, a `ConditionalCheckFailedException`), mapped by hand in each repository.',
@@ -315,34 +566,42 @@ await app.stop();`,
         id: 'document-indexes',
         title: 'A migration and a unique index',
         intro:
-          'The migration as a service writes it; the index then refuses a second bike with the same frame number.',
+          'The migration as a service writes it, run twice; the index then refuses a second bike with the same frame number.',
         kind: 'run',
         logs: false,
-        code: `import { DocumentHost, documents } from '@leyyo/document';
+        code: `import { DocumentHost, documents, DocumentExistsError, type DocumentBase } from '@leyyo/document';
 import { DocumentMemory } from '@leyyo/document/testing';
 import { testKit } from '@leyyo/test';
 
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({}).attach();
+  },
+});
+
 // migrations/0001-bikes.ts, with @leyyo/document-migrate:
-// documentMigrations.define({ connection: 'main', version: 1, name: 'bikes', up: async (db) => { ... } });
-const up = async (db: ReturnType<typeof documents.get>) => {
+// documentMigrations.define({ connection: 'main', version: 1, name: 'bikes', up })
+async function up(db: DocumentBase): Promise<void> {
   const bikes = db.collection('bikes');
   await bikes.ensureCollection();
   await bikes.ensureIndex({ name: 'ux_bikes_frame', fields: ['frame'], unique: true });
   await bikes.ensureIndex({ name: 'ix_bikes_tags', fields: ['tags'], isList: true });
-};
+}
 
-const app = await testKit.app({ classes: [DocumentHost], setup: () => void DocumentMemory.configure({}).attach() });
-await up(documents.get()); // leyyo run migrate
+await up(documents.get()); // leyyo run document.migrate
 await up(documents.get()); // once more: nothing happens
+
 const bikes = documents.get().collection('bikes');
 await bikes.insert('b-17', { frame: 'WTU-0042', tags: ['mtb'] });
 try {
   await bikes.insert('b-18', { frame: 'WTU-0042', tags: [] });
 } catch (e) {
-  const error = e as Error & { params?: Record<string, unknown> };
-  out('the same frame', { error: error.name, params: error.params });
+  if (e instanceof DocumentExistsError) {
+    out('error.params', e.params);
+  }
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'Indexes in the schema of Mongoose (`autoIndex`, made by every instance at start) or by hand; migrations from a library of your choice.',
@@ -367,21 +626,48 @@ import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [DocumentHost],
-  setup: () => void DocumentMemory.configure({ isNarrow: true, scanLimit: 3 }).attach(),
+  setup: () => {
+    DocumentMemory.configure({ isNarrow: true, scanLimit: 3 }).attach();
+  },
 });
 const bikes = documents.get().collection('bikes');
-for (const [key, model] of [['b-1', 'City Glide'], ['b-2', 'Volt City']] as const) await bikes.insert(key, { model });
+await bikes.insert('b-1', { model: 'City Glide' });
+await bikes.insert('b-2', { model: 'Volt City' });
 
-out('ends with "City", found by the scan', (await bikes.find({ where: [{ path: 'model', op: 'ends', values: ['City'] }] })).map((r) => r.key));
+const found = await bikes.find({ where: [{ path: 'model', op: 'ends', values: ['City'] }] });
+out('keys', found.map((bike) => bike.key));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'document-scan-limit',
+        title: 'Four documents, a limit of three',
+        intro: 'The same query once the collection has grown.',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentHost, DocumentScanLimitError, documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [DocumentHost],
+  setup: () => {
+    DocumentMemory.configure({ isNarrow: true, scanLimit: 3 }).attach();
+  },
+});
+const bikes = documents.get().collection('bikes');
+await bikes.insert('b-1', { model: 'City Glide' });
+await bikes.insert('b-2', { model: 'Volt City' });
 await bikes.insert('b-3', { model: 'Trail Blazer' });
 await bikes.insert('b-4', { model: 'Glide Mini' });
+
 try {
   await bikes.find({ where: [{ path: 'model', op: 'ends', values: ['City'] }] });
 } catch (e) {
-  const error = e as Error & { params?: Record<string, unknown> };
-  out('four documents, a limit of three', { error: error.name, params: error.params });
+  if (e instanceof DocumentScanLimitError) {
+    out('error.params', e.params);
+  }
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'No such layer: a query a store cannot run is rewritten for it by hand, or filtered in memory with no limit.',

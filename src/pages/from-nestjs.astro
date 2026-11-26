@@ -10,6 +10,8 @@ import { Code } from '@astrojs/starlight/components';
 import { partsOf } from '../components/inline';
 import { FROM_NESTJS_SECTIONS, NEST_PITFALLS } from '../data/from-nestjs.curated';
 import generated from '../data/from-nestjs.generated.json';
+import numbers from '../data/example-numbers.json';
+import Kind from '../components/Kind.astro';
 
 const outputs = generated.outputs as Record<
   string,
@@ -23,6 +25,19 @@ const outputsOf = (id: string, kind: string, result: string | undefined) => {
   // The build stops here: an example the generated file lacks would show no output.
   if (list === undefined) throw new TypeError(`${id}: run npm run examples:generate from-nestjs`);
   return list.map((o) => ({ ...o, lang: 'json' }));
+};
+/** The permanent number of an example (`commands/example-numbers.cjs`): `from-nestjs-e3`. */
+const numbered = numbers.pages['from-nestjs'].examples as Record<
+  string,
+  { n: number; gone?: boolean } | undefined
+>;
+const numberOf = (id: string): string => {
+  const entry = numbered[id];
+  // The build stops here: an example without a number would show none.
+  if (entry === undefined || entry.gone === true) {
+    throw new TypeError(`${id}: run npm run example-numbers:generate`);
+  }
+  return `from-nestjs-e${entry.n}`;
 };
 ---
 
@@ -64,7 +79,8 @@ const outputsOf = (id: string, kind: string, result: string | undefined) => {
             </div>
             <div class="ly-fn-box">
               <p class="ly-fn-title">
-                Leyyo: {inline(e.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                Leyyo: {inline(e.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}{' '}
+                <Kind kind="example" name={numberOf(e.id)} href={`#${e.id}`} />
               </p>
               <p class="ly-fn-intro">
                 {inline(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
@@ -145,6 +161,9 @@ const outputsOf = (id: string, kind: string, result: string | undefined) => {
     margin: 0 0 0.25rem;
     font-size: var(--sl-text-sm);
     font-weight: 600;
+  }
+  .ly-fn-title :global(.ly-k-name) {
+    font-weight: 400;
   }
   .ly-fn-intro {
     margin: 0 0 0.5rem;

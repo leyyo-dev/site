@@ -2,308 +2,258 @@
   "outputs": {
     "fsm-first": [
       {
-        "label": "the answer",
+        "label": "rented",
         "code": "{\n  \"from\": \"available\",\n  \"to\": \"rented\",\n  \"doc\": {\n    \"id\": \"b-17\",\n    \"batteryPercent\": 80,\n    \"rentals\": [\n      \"Aiko Tanaka\"\n    ]\n  }\n}"
       },
       {
-        "label": "the bike that was read",
+        "label": "bike",
         "code": "{\n  \"id\": \"b-17\",\n  \"batteryPercent\": 80,\n  \"rentals\": []\n}"
-      },
-      {
-        "label": "the machine",
-        "code": "{\n  \"name\": \"velo.fleet.BikeState\",\n  \"initial\": \"available\",\n  \"states\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ]\n}"
       }
     ],
     "fsm-targets": [
       {
-        "label": "listTargets",
-        "code": "{\n  \"available\": [\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"rented\": [\n    \"available\"\n  ],\n  \"in-repair\": [\n    \"available\"\n  ],\n  \"retired\": []\n}"
+        "label": "available",
+        "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
       },
       {
-        "label": "a state the machine does not know",
+        "label": "rented",
+        "code": "[\n  \"available\"\n]"
+      },
+      {
+        "label": "retired",
         "code": "[]"
       }
     ],
     "fsm-guards": [
       {
-        "label": "targets, guards not asked",
-        "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
-      },
-      {
-        "label": "allowed for a customer",
+        "label": "customer",
         "code": "[\n  \"in-repair\"\n]"
       },
       {
-        "label": "allowed for a mechanic",
+        "label": "mechanic",
         "code": "[\n  \"in-repair\",\n  \"retired\"\n]"
       },
       {
-        "label": "may it be rented?",
+        "label": "canRent",
         "code": "false"
       }
     ],
     "fsm-refused": [
       {
-        "label": "no such move",
-        "code": "{\n  \"isNotAllowed\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.fsm.TransitionNotAllowedError\",\n    \"message\": \"The machine velo.fleet.BikeState cannot go from retired to available\",\n    \"params\": {\n      \"machine\": \"velo.fleet.BikeState\",\n      \"from\": \"retired\",\n      \"to\": \"available\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "message",
+        "code": "\"The machine velo.fleet.BikeState cannot go from retired to available\""
+      }
+    ],
+    "fsm-refused-guard": [
+      {
+        "label": "guard",
+        "code": "\"isCharged\""
       },
       {
-        "label": "the guard said no",
-        "code": "{\n  \"isRefused\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.fsm.TransitionRefusedError\",\n    \"message\": \"The guard isCharged of the machine velo.fleet.BikeState refused the move from available to rented\",\n    \"params\": {\n      \"machine\": \"velo.fleet.BikeState\",\n      \"from\": \"available\",\n      \"to\": \"rented\",\n      \"guard\": \"isCharged\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
+        "label": "message",
+        "code": "\"The guard isCharged of the machine velo.fleet.BikeState refused the move from available to rented\""
       }
     ],
     "fsm-events": [
       {
-        "label": "the buttons of each state",
-        "code": "{\n  \"available\": [\n    \"rent\",\n    \"report-damage\"\n  ],\n  \"rented\": [\n    \"report-damage\"\n  ],\n  \"in-repair\": [\n    \"fix\"\n  ],\n  \"retired\": []\n}"
+        "label": "buttons",
+        "code": "[\n  \"report-damage\"\n]"
       },
       {
-        "label": "report-damage from rented",
-        "code": "{\n  \"from\": \"rented\",\n  \"to\": \"in-repair\"\n}"
+        "label": "state",
+        "code": "\"in-repair\""
       },
       {
-        "label": "fix runs the action of its move",
-        "code": "{\n  \"to\": \"available\",\n  \"batteryPercent\": 100\n}"
+        "label": "state 2",
+        "code": "\"available\""
       },
       {
-        "label": "fix from rented",
-        "code": "{\n  \"isEventNotAllowed\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.fsm.EventNotAllowedError\",\n    \"message\": \"The machine velo.fleet.BikeState has no move for fix from rented\",\n    \"params\": {\n      \"machine\": \"velo.fleet.BikeState\",\n      \"event\": \"fix\",\n      \"from\": \"rented\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
-      },
+        "label": "battery",
+        "code": "100"
+      }
+    ],
+    "fsm-events-not-allowed": [
       {
-        "label": "rent a flat bike",
-        "code": "{\n  \"isRefused\": true,\n  \"guard\": \"isCharged\"\n}"
+        "label": "message",
+        "code": "\"The machine velo.fleet.BikeState has no move for fix from rented\""
       }
     ],
     "fsm-copy": [
       {
-        "label": "the error",
+        "label": "error",
         "code": "\"the charger is offline\""
       },
       {
-        "label": "the bike that was read",
+        "label": "bike",
         "code": "{\n  \"id\": \"b-17\",\n  \"batteryPercent\": 80,\n  \"rentals\": []\n}"
       }
     ],
     "fsm-revision": [
       {
-        "label": "pod A",
-        "code": "\"rented\""
-      },
-      {
         "label": "pod B",
         "code": "\"RevisionConflictError\""
-      },
-      {
-        "label": "the bike",
-        "code": "{\n  \"state\": \"rented\",\n  \"revision\": 2\n}"
       }
     ],
     "fsm-order": [
       {
-        "label": "the order",
-        "code": "[\n  \"guard isCharged\",\n  \"audit available -> rented, 0 rental(s)\",\n  \"note rented\",\n  \"action addRental\",\n  \"note rented\",\n  \"audit available -> rented, 1 rental(s)\"\n]"
+        "label": "rentals",
+        "code": "[\n  \"Aiko Tanaka\"\n]"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet.BikeAudit\",\n  \"message\": \"bike move\",\n  \"fields\": {\n    \"from\": \"available\",\n    \"to\": \"rented\",\n    \"rentals\": 0\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet.BikeAudit\",\n  \"message\": \"bike move\",\n  \"fields\": {\n    \"from\": \"available\",\n    \"to\": \"rented\",\n    \"rentals\": 1\n  }\n}"
       }
     ],
     "fsm-event": [
       {
-        "label": "moved to",
-        "code": "\"in-progress\""
-      },
-      {
-        "label": "a write on a stale revision",
-        "code": "\"RevisionConflictError\""
-      },
-      {
-        "label": "waiting in the outbox",
-        "code": "[\n  \"velo.repair.ticket-in-progress\",\n  \"velo.repair.ticket.record-created\",\n  \"velo.repair.ticket.record-updated\"\n]"
+        "label": "topics",
+        "code": "[\n  \"velo.repair.ticket.record-created\",\n  \"velo.repair.ticket.record-updated\",\n  \"velo.repair.ticket-started\"\n]"
       }
     ],
     "fsm-timeouts": [
       {
-        "label": "the timeout of reserved",
+        "label": "due",
         "code": "{\n  \"delayMs\": 7200000,\n  \"to\": \"available\",\n  \"trigger\": \"velo.rental.reservation-lapsed\"\n}"
       },
       {
-        "label": "in-repair, full and flat",
-        "code": "[\n  86400000,\n  259200000\n]"
-      },
-      {
-        "label": "a state without one",
-        "code": "null"
-      },
-      {
-        "label": "reserved, two hours later",
+        "label": "lapsed",
         "code": "{\n  \"from\": \"reserved\",\n  \"to\": \"available\",\n  \"doc\": {\n    \"id\": \"b-17\",\n    \"batteryPercent\": 80,\n    \"isLapsed\": true\n  },\n  \"trigger\": \"velo.rental.reservation-lapsed\"\n}"
+      }
+    ],
+    "fsm-timeouts-repair": [
+      {
+        "label": "delayMs",
+        "code": "259200000"
       },
       {
-        "label": "the bike that was read",
-        "code": "{\n  \"id\": \"b-17\",\n  \"batteryPercent\": 80,\n  \"customer\": \"Aiko Tanaka\"\n}"
+        "label": "state",
+        "code": "\"in-repair\""
       },
       {
-        "label": "in-repair, a day later",
-        "code": "{\n  \"from\": \"in-repair\",\n  \"to\": \"in-repair\",\n  \"trigger\": \"velo.rental.repair-overdue\"\n}"
-      },
-      {
-        "label": "rented has no timeout",
-        "code": "\"leyyo.flow.fsm.no-timeout\""
-      },
-      {
-        "label": "as JSON, with a function in after",
-        "code": "\"leyyo.flow.fsm.not-serializable\""
-      },
-      {
-        "label": "as JSON, without it",
-        "code": "{\n  \"reserved\": {\n    \"after\": \"PT2H\",\n    \"to\": \"available\",\n    \"trigger\": \"velo.rental.reservation-lapsed\"\n  }\n}"
-      },
-      {
-        "label": "a function that gives zero",
-        "code": "\"leyyo.flow.fsm.invalid-timeout\""
-      },
-      {
-        "label": "a month",
-        "code": "\"leyyo.flow.fsm.invalid-machine\""
+        "label": "trigger",
+        "code": "\"velo.rental.repair-overdue\""
       }
     ],
     "fsm-entity": [
       {
-        "label": "created",
-        "code": "{\n  \"state\": \"available\",\n  \"topic\": \"velo.rental.bike-state.moved\"\n}"
+        "label": "customer",
+        "code": "\"Aiko Tanaka\""
       },
       {
-        "label": "reserved",
-        "code": "{\n  \"state\": \"reserved\",\n  \"customer\": \"Aiko Tanaka\"\n}"
-      },
-      {
-        "label": "picked up",
+        "label": "state",
         "code": "\"rented\""
       },
       {
-        "label": "the moves in the outbox",
+        "label": "topic",
+        "code": "\"velo.rental.bike-state.moved\""
+      },
+      {
+        "label": "moves",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"from\": \"available\",\n    \"to\": \"reserved\"\n  },\n  {\n    \"id\": \"b-17\",\n    \"from\": \"reserved\",\n    \"to\": \"rented\",\n    \"event\": \"pick-up\"\n  }\n]"
+      }
+    ],
+    "fsm-entity-patch": [
+      {
+        "label": "message",
+        "code": "\"The state of velo.counter.RentalBike b-17 changes only through its state machine\""
       },
       {
-        "label": "a plain update of the state",
-        "code": "{\n  \"isDenied\": true,\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"leyyo.flow.entity.StateChangeDeniedError\",\n    \"message\": \"The state of velo.rental.RentalBike b-17 changes only through its state machine\",\n    \"params\": {\n      \"entity\": \"velo.rental.RentalBike\",\n      \"id\": \"b-17\",\n      \"field\": \"state\",\n      \"from\": \"rented\",\n      \"to\": \"available\",\n      \"$status\": 409\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
-      },
-      {
-        "label": "a plain update of the battery",
+        "label": "battery",
         "code": "60"
-      },
-      {
-        "label": "a move on the revision of the pick-up",
-        "code": "\"RevisionConflictError\""
-      },
-      {
-        "label": "bound twice",
-        "code": "\"leyyo.flow.entity.duplicate\""
-      },
-      {
-        "label": "a topic of leyyo",
-        "code": "\"leyyo.flow.entity.invalid-topic\""
       }
     ],
     "fsm-record-timeout": [
       {
-        "label": "b-30 picked up on the revision its screen showed",
+        "label": "b-17",
+        "code": "{\n  \"state\": \"available\"\n}"
+      },
+      {
+        "label": "events",
+        "code": "[\n  {\n    \"topic\": \"velo.booking.reservation-lapsed\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"state\": \"reserved\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.rental-overdue\",\n    \"data\": {\n      \"id\": \"b-21\",\n      \"state\": \"rented\"\n    }\n  }\n]"
+      },
+      {
+        "label": "skipped",
+        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.booking.BikeState:b-21:reserved\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  }\n]"
+      }
+    ],
+    "fsm-record-timeout-conflict": [
+      {
+        "label": "pick-up",
         "code": "\"RevisionConflictError\""
       },
       {
-        "label": "three hours later",
-        "code": "{\n  \"counts\": {\n    \"ran\": 2,\n    \"skipped\": 1,\n    \"failed\": 0,\n    \"parked\": 0,\n    \"cancelled\": 0\n  },\n  \"jobs\": [\n    {\n      \"key\": \"flow-timeout:velo.booking.BikeState:b-17:reserved\",\n      \"outcome\": \"ran\"\n    },\n    {\n      \"key\": \"flow-timeout:velo.booking.BikeState:b-21:reserved\",\n      \"outcome\": \"skipped\",\n      \"reason\": \"record-moved-on\"\n    },\n    {\n      \"key\": \"flow-timeout:velo.booking.BikeState:b-30:reserved\",\n      \"outcome\": \"ran\"\n    }\n  ]\n}"
+        "label": "state",
+        "code": "\"available\""
       },
       {
-        "label": "the bikes",
-        "code": "{\n  \"b-17\": {\n    \"state\": \"available\",\n    \"isLapsed\": true\n  },\n  \"b-21\": {\n    \"state\": \"rented\",\n    \"customer\": \"Lior Ben-David\"\n  },\n  \"b-30\": {\n    \"state\": \"available\",\n    \"isLapsed\": true\n  }\n}"
-      },
-      {
-        "label": "a day later",
-        "code": "{\n  \"counts\": {\n    \"ran\": 1,\n    \"skipped\": 1,\n    \"failed\": 0,\n    \"parked\": 0,\n    \"cancelled\": 0\n  },\n  \"jobs\": [\n    {\n      \"key\": \"flow-timeout:velo.booking.BikeState:b-21:rented\",\n      \"outcome\": \"ran\"\n    },\n    {\n      \"key\": \"flow-timeout:velo.booking.BikeState:b-30:rented\",\n      \"outcome\": \"skipped\",\n      \"reason\": \"record-moved-on\"\n    }\n  ]\n}"
-      },
-      {
-        "label": "the events of the timeouts",
-        "code": "[\n  {\n    \"topic\": \"velo.booking.bike-state.moved\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"from\": \"reserved\",\n      \"to\": \"available\",\n      \"cause\": \"timeout\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.bike-state.moved\",\n    \"data\": {\n      \"id\": \"b-30\",\n      \"from\": \"reserved\",\n      \"to\": \"available\",\n      \"cause\": \"timeout\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.rental-overdue\",\n    \"data\": {\n      \"id\": \"b-21\",\n      \"state\": \"rented\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.reservation-lapsed\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"state\": \"reserved\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.reservation-lapsed\",\n    \"data\": {\n      \"id\": \"b-30\",\n      \"state\": \"reserved\"\n    }\n  }\n]"
+        "label": "skipped",
+        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.pickup.BikeState:b-30:rented\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  }\n]"
       }
     ],
     "fsm-isolated-timeout": [
       {
-        "label": "the jobs",
-        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held@tenant=bike-co\",\n    \"outcome\": \"ran\"\n  },\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held@tenant=velo\",\n    \"outcome\": \"ran\"\n  }\n]"
+        "label": "velo",
+        "code": "\"free\""
       },
       {
-        "label": "b-17 of each company",
-        "code": "{\n  \"velo\": \"free\",\n  \"bike-co\": \"free\"\n}"
+        "label": "bike-co",
+        "code": "\"free\""
       }
     ],
     "fsm-invalid": [
       {
-        "label": "a missing guard",
-        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"message\": \"The state machine velo.fleet.BikeState is not valid: the guard isCharged of the move available -> rented is missing\",\n  \"problem\": \"the guard isCharged of the move available -> rented is missing\"\n}"
-      },
-      {
-        "label": "a state given twice",
-        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"message\": \"The state machine velo.fleet.BikeState is not valid: the state available is given twice\",\n  \"problem\": \"the state available is given twice\"\n}"
-      },
-      {
-        "label": "an event that names no move",
-        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"message\": \"The state machine velo.fleet.BikeState is not valid: the event retire moves rented -> retired, which is not a move\",\n  \"problem\": \"the event retire moves rented -> retired, which is not a move\"\n}"
+        "label": "message",
+        "code": "\"The state machine velo.fleet.BikeState is not valid: the state available is given twice\""
       }
     ],
     "fsm-test": [
       {
-        "label": "rents onto a copy",
-        "code": "\"passed\""
-      },
-      {
-        "label": "refuses a flat bike",
-        "code": "\"passed\""
-      },
-      {
-        "label": "lists the moves of a flat bike",
-        "code": "\"passed\""
+        "label": "passed",
+        "code": "[\n  \"rents onto a copy\",\n  \"refuses a flat bike\",\n  \"lists the moves of a flat bike\"\n]"
       }
     ],
     "fsm-extend": [
       {
-        "label": "the shop",
-        "code": "{\n  \"available\": [\n    \"rented\",\n    \"in-repair\"\n  ],\n  \"rented\": [\n    \"available\"\n  ],\n  \"in-repair\": [\n    \"available\",\n    \"retired\"\n  ],\n  \"retired\": [\n    \"for-sale\"\n  ],\n  \"for-sale\": [\n    \"available\"\n  ]\n}"
+        "label": "shop",
+        "code": "[\n  \"rented\",\n  \"in-repair\"\n]"
       },
       {
-        "label": "the fleet, unchanged",
+        "label": "fleet",
         "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
       },
       {
-        "label": "the fleet’s action still runs",
-        "code": "100"
-      },
+        "label": "retired",
+        "code": "[\n  \"for-sale\"\n]"
+      }
+    ],
+    "fsm-extend-sale": [
       {
-        "label": "for sale without a price?",
-        "code": "false"
-      },
-      {
-        "label": "the shop’s events from retired",
+        "label": "buttons",
         "code": "[\n  \"put-on-sale\"\n]"
+      },
+      {
+        "label": "canSell",
+        "code": "false"
       }
     ],
     "fsm-json": [
       {
-        "label": "the JSON",
+        "label": "stored",
         "code": "{\n  \"name\": \"velo.fleet.BikeState\",\n  \"states\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"initial\": \"available\",\n  \"transitions\": {\n    \"available\": {\n      \"rented\": {\n        \"guard\": \"isCharged\",\n        \"action\": \"addRental\"\n      },\n      \"in-repair\": true,\n      \"retired\": true\n    },\n    \"rented\": {\n      \"available\": true\n    },\n    \"in-repair\": {\n      \"available\": {\n        \"action\": \"charge\"\n      }\n    }\n  }\n}"
       },
       {
-        "label": "read back and moved",
+        "label": "battery",
         "code": "100"
-      },
+      }
+    ],
+    "fsm-json-invalid": [
       {
-        "label": "a JSON that names a missing guard",
-        "code": "{\n  \"code\": \"leyyo.flow.fsm.invalid-machine\",\n  \"problem\": \"the guard isInspected of the move retired -> in-repair is missing\"\n}"
-      },
-      {
-        "label": "events in the JSON",
-        "code": "{\n  \"fix\": {\n    \"in-repair\": \"available\"\n  }\n}"
-      },
-      {
-        "label": "sent by name after fromJson",
-        "code": "\"available\""
+        "label": "problem",
+        "code": "\"the guard isInspected of the move retired -> in-repair is missing\""
       }
     ]
   }

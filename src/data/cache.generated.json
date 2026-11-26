@@ -2,250 +2,326 @@
   "outputs": {
     "cache-connect": [
       {
-        "label": "one",
+        "label": "b-17",
         "code": "\"9\""
       },
       {
-        "label": "many, in the order of the keys",
-        "code": "[\n  \"8\",\n  null,\n  \"6\"\n]"
-      },
+        "label": "three",
+        "code": "[\n  \"8\",\n  undefined,\n  \"6\"\n]"
+      }
+    ],
+    "cache-connect-delete": [
       {
         "label": "removed",
         "code": "1"
       },
       {
-        "label": "the key the server keeps",
+        "label": "full key",
         "code": "\"bikes:rate:b-17\""
       }
     ],
     "cache-aside": [
       {
-        "label": "read twice",
-        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"since\": \"2026-03-01T00:00:00.000Z\",\n  \"isDate\": true,\n  \"isSameObject\": false\n}"
+        "label": "loading",
+        "code": "\"loading b-17\""
       },
       {
-        "label": "the loader was called for",
-        "code": "[\n  \"b-17\",\n  \"b-99\"\n]"
+        "label": "bike",
+        "code": "{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9,\n  \"since\": new Date(\"2026-03-01T00:00:00.000Z\")\n}"
+      }
+    ],
+    "cache-aside-missing": [
+      {
+        "label": "loading",
+        "code": "\"loading b-99\""
       },
       {
-        "label": "after the insert and forget",
+        "label": "loading",
+        "code": "\"loading b-99\""
+      },
+      {
+        "label": "added.model",
         "code": "\"Volt City\""
-      },
-      {
-        "label": "the loader was called for",
-        "code": "[\n  \"b-17\",\n  \"b-99\",\n  \"b-99\"\n]"
       }
     ],
     "cache-codec": [
       {
-        "label": "kept as",
+        "label": "text",
         "code": "\"{\\\"id\\\":\\\"b-17\\\",\\\"since\\\":{\\\"$leyyo:date\\\":\\\"2026-03-01T00:00:00.000Z\\\"},\\\"odometerM\\\":{\\\"$leyyo:bigint\\\":\\\"9007199254740993\\\"}}\""
       },
       {
-        "label": "read back",
-        "code": "{\n  \"since\": true,\n  \"odometerM\": \"bigint\",\n  \"isExact\": true\n}"
+        "label": "back.since",
+        "code": "new Date(\"2026-03-01T00:00:00.000Z\")"
       }
     ],
     "cache-cacheable": [
       {
-        "label": "izmir, twice",
-        "code": "[\n  6,\n  6\n]"
+        "label": "computing",
+        "code": "\"izmir:city\""
+      },
+      {
+        "label": "izmir",
+        "code": "6"
+      },
+      {
+        "label": "computing",
+        "code": "\"ankara:city\""
       },
       {
         "label": "ankara",
         "code": "7"
+      }
+    ],
+    "cache-cacheable-evict": [
+      {
+        "label": "computing",
+        "code": "\"izmir:city\""
       },
       {
-        "label": "the method ran",
-        "code": "2"
+        "label": "computing",
+        "code": "\"ankara:city\""
       },
       {
-        "label": "after izmir changed its rate",
-        "code": "{\n  \"izmir\": 5,\n  \"ankara\": 7,\n  \"calls\": 3\n}"
+        "label": "computing",
+        "code": "\"izmir:city\""
+      },
+      {
+        "label": "izmir",
+        "code": "5"
+      },
+      {
+        "label": "ankara",
+        "code": "7"
       }
     ],
     "cache-evict-unknown": [
       {
-        "label": "the rate",
-        "code": "6"
+        "label": "error",
+        "code": "\"@CacheEvict 'hourly-rates' names no @Cacheable\""
       },
       {
-        "label": "setRate",
-        "code": "{\n  \"error\": \"leyyo.cache.aside.evict-unknown\",\n  \"name\": \"hourly-rates\",\n  \"target\": \"RateService.setRate\"\n}"
-      },
-      {
-        "label": "the store still has",
-        "code": "6"
-      },
-      {
-        "label": "the rate, still cached",
+        "label": "rates.city",
         "code": "6"
       }
     ],
     "cache-revisions": [
       {
-        "label": "revision 5 written",
+        "label": "revision 5",
         "code": "true"
       },
       {
-        "label": "revision 4 refused",
+        "label": "revision 4",
         "code": "false"
+      }
+    ],
+    "cache-revisions-retire": [
+      {
+        "label": "value",
+        "code": "undefined"
       },
       {
-        "label": "after retire 7",
-        "code": "{\n  \"value\": null,\n  \"revision 6 written\": false\n}"
-      },
+        "label": "revision 6",
+        "code": "false"
+      }
+    ],
+    "cache-revisions-race": [
       {
-        "label": "the slow read answers what it saw",
+        "label": "slow",
         "code": "9"
       },
       {
-        "label": "the next read loads again, and keeps it",
-        "code": "[\n  12,\n  12\n]"
+        "label": "next",
+        "code": "12"
       }
     ],
     "cache-links": [
       {
-        "label": "by frame, then by id",
-        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"byId\": \"Trail Blazer\"\n}"
+        "label": "loading",
+        "code": "\"loading WTU-0042\""
       },
       {
-        "label": "loads",
-        "code": "[\n  \"frame WTU-0042\"\n]"
+        "label": "byFrame.model",
+        "code": "\"Trail Blazer\""
       },
       {
-        "label": "after the change",
-        "code": "{\n  \"old\": null,\n  \"new\": \"Trail Blazer\"\n}"
+        "label": "byId.model",
+        "code": "\"Trail Blazer\""
+      }
+    ],
+    "cache-links-change": [
+      {
+        "label": "loading",
+        "code": "\"loading WTU-0042\""
       },
       {
-        "label": "loads",
-        "code": "[\n  \"frame WTU-0042\",\n  \"frame WTU-0042\",\n  \"frame WTU-0099\"\n]"
+        "label": "loading",
+        "code": "\"loading WTU-0042\""
+      },
+      {
+        "label": "old",
+        "code": "undefined"
+      },
+      {
+        "label": "loading",
+        "code": "\"loading WTU-0099\""
+      },
+      {
+        "label": "new",
+        "code": "\"Trail Blazer\""
       }
     ],
     "cache-single-flight": [
       {
-        "label": "fifty reads at once",
-        "code": "{\n  \"loads\": 1,\n  \"answers\": 1\n}"
+        "label": "loading",
+        "code": "\"loading b-17\""
       },
       {
-        "label": "a batch: the cache once, the source once for the rest",
-        "code": "{\n  \"batches\": [\n    [\n      \"b-21\",\n      \"b-30\",\n      \"b-99\"\n    ]\n  ],\n  \"found\": [\n    [\n      \"b-17\",\n      \"model of b-17\"\n    ],\n    [\n      \"b-21\",\n      \"model of b-21\"\n    ],\n    [\n      \"b-30\",\n      \"model of b-30\"\n    ],\n    [\n      \"b-99\",\n      null\n    ]\n  ]\n}"
+        "label": "answers.length",
+        "code": "50"
+      }
+    ],
+    "cache-single-flight-batch": [
+      {
+        "label": "loading",
+        "code": "[\n  \"b-21\",\n  \"b-30\",\n  \"b-99\"\n]"
       },
       {
-        "label": "a failing source",
-        "code": "{\n  \"results\": [\n    \"rejected\",\n    \"rejected\"\n  ],\n  \"loads\": 2,\n  \"next\": \"model of b-40\"\n}"
+        "label": "found",
+        "code": "{\n  \"b-17\": {\n    \"model\": \"Trail Blazer\"\n  },\n  \"b-21\": {\n    \"model\": \"City Glide\"\n  },\n  \"b-30\": {\n    \"model\": \"Gravel One\"\n  }\n}"
+      }
+    ],
+    "cache-single-flight-failure": [
+      {
+        "label": "loading",
+        "code": "\"loading b-40\""
+      },
+      {
+        "label": "error",
+        "code": "\"The database is down\""
+      },
+      {
+        "label": "loading",
+        "code": "\"loading b-40\""
+      },
+      {
+        "label": "bike",
+        "code": "{\n  \"model\": \"Trail Blazer\"\n}"
       }
     ],
     "cache-local": [
       {
-        "label": "two ids kept, \"not found\" too",
-        "code": "[\n  \"p-day\",\n  \"p-none\"\n]"
+        "label": "loading",
+        "code": "\"loading p-day\""
       },
       {
-        "label": "the least recently read left",
-        "code": "[\n  \"p-day\",\n  \"p-none\",\n  \"p-week\",\n  \"p-day\"\n]"
+        "label": "loading",
+        "code": "\"loading p-none\""
       },
       {
-        "label": "the layer answers, the server is not asked",
-        "code": "{\n  \"removed\": 1,\n  \"hourlyEur\": 7,\n  \"loads\": [\n    \"p-week\"\n  ]\n}"
+        "label": "loading",
+        "code": "\"loading p-week\""
       },
       {
-        "label": "the checks",
-        "code": "{\n  \"local: { maxEntries: 0 }\": \"leyyo.cache.aside.invalid-local\",\n  \"cache: false\": \"leyyo.cache.aside.no-store\",\n  \"cache: false with links\": \"leyyo.cache.aside.links-need-cache\",\n  \"broadcast without local\": \"leyyo.cache.aside.broadcast-without-local\"\n}"
+        "label": "loading",
+        "code": "\"loading p-day\""
       }
     ],
     "cache-broadcast": [
       {
-        "label": "both pods read",
-        "code": "[\n  9,\n  9,\n  9\n]"
+        "label": "loading",
+        "code": "\"pod-a p-day\""
       },
       {
-        "label": "published",
-        "code": "[\n  {\n    \"name\": \"plan\",\n    \"ids\": [\n      \"p-day\"\n    ]\n  }\n]"
+        "label": "loading",
+        "code": "\"pod-b p-day\""
       },
       {
-        "label": "both read the new price",
-        "code": "[\n  10,\n  10\n]"
+        "label": "loading",
+        "code": "\"pod-b p-day\""
       },
       {
-        "label": "a forget of another name is skipped",
+        "label": "pod-b",
         "code": "10"
-      },
-      {
-        "label": "loads",
-        "code": "[\n  \"pod-a p-day\",\n  \"pod-b p-day\",\n  \"pod-a p-day\",\n  \"pod-b p-day\"\n]"
       }
     ],
     "cache-errors": [
       {
-        "label": "a TTL of 0",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache TTL is a positive integer of seconds\"\n}"
+        "label": "error",
+        "code": "\"Cache main is unavailable (get)\""
+      }
+    ],
+    "cache-errors-aside": [
+      {
+        "label": "loading",
+        "code": "\"loading b-17\""
       },
       {
-        "label": "an empty key",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache key is not empty\"\n}"
+        "label": "loading",
+        "code": "\"loading b-17\""
       },
       {
-        "label": "a revision of -1",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"status\": null,\n  \"message\": \"A cache revision is a non-negative integer\"\n}"
-      },
-      {
-        "label": "a get on a lost connection",
-        "code": "{\n  \"error\": \"CacheUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Cache main is unavailable (get)\"\n}"
-      },
-      {
-        "label": "the cache-aside reads the source",
-        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"again\": \"Trail Blazer\",\n  \"loads\": 2\n}"
+        "label": "bike",
+        "code": "{\n  \"model\": \"Trail Blazer\"\n}"
       }
     ],
     "cache-named": [
       {
-        "label": "the connections",
-        "code": "[\n  {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"prefix\": \"bikes\",\n    \"canScan\": true\n  },\n  {\n    \"name\": \"sessions\",\n    \"tech\": \"memory\",\n    \"prefix\": \"auth\",\n    \"canScan\": true\n  }\n]"
-      },
-      {
-        "label": "a key of sessions",
+        "label": "full key",
         "code": "\"auth:session:s-1\""
       },
       {
-        "label": "not in main",
-        "code": "null"
+        "label": "in main",
+        "code": "undefined"
       },
       {
-        "label": "a name nobody attached",
-        "code": "null"
+        "label": "reports",
+        "code": "undefined"
       }
     ],
     "cache-operations": [
       {
-        "label": "removed under \"rate:\"",
+        "label": "opened",
+        "code": "{\n  \"area\": \"cache\",\n  \"tech\": \"memory\",\n  \"name\": \"main\"\n}"
+      },
+      {
+        "label": "closed",
+        "code": "\"main\""
+      }
+    ],
+    "cache-operations-prefix": [
+      {
+        "label": "removed",
         "code": "2"
       },
       {
         "label": "left",
-        "code": "[\n  null,\n  \"Trail Blazer\"\n]"
-      },
-      {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"cache\",\n    \"tech\": \"memory\",\n    \"name\": \"main\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+        "code": "[\n  undefined,\n  \"Trail Blazer\"\n]"
       }
     ],
     "cache-primitives": [
       {
         "label": "members",
         "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-30\"\n]"
-      },
+      }
+    ],
+    "cache-primitives-links": [
       {
-        "label": "a link holds the full key",
+        "label": "link",
         "code": "\"bikes:bike:b-17\""
       },
       {
-        "label": "follow the slug",
+        "label": "value",
         "code": "\"{\\\"model\\\":\\\"Trail Blazer\\\"}\""
+      }
+    ],
+    "cache-primitives-purge": [
+      {
+        "label": "slug",
+        "code": "undefined"
       },
       {
-        "label": "after purge",
-        "code": "{\n  \"slug\": null,\n  \"frame\": null,\n  \"value\": null\n}"
+        "label": "frame",
+        "code": "undefined"
       }
     ]
   }

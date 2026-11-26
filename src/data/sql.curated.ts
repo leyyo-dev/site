@@ -3,8 +3,10 @@
  * from the environment; transactions, the errors of a database, streams and batches, health,
  * metrics and hooks; a driver of your own. The examples run on `@leyyo/sql-sqlite` with a database
  * in memory (`node:sqlite`, nothing to install); every driver behaves the same. Each example's code
- * is shown as it is written here and run as it is by `npm run examples:generate sql`
- * (`commands/examples.cjs`); its outputs go into `sql.generated.json`.
+ * is run as it is by `npm run examples:generate sql` (`commands/examples.cjs`); its outputs go into
+ * `sql.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, so an example reads as an application's
+ * code, one scenario each; the stop of the test kit is a hidden line.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -39,6 +41,7 @@ class BikeRepo {
     const { affected } = await this.db.execute('INSERT INTO bikes (id, model, hourly_eur) VALUES (?, ?, ?)', [id, model, hourlyEur]);
     return affected;
   }
+
   async cheaperThan(eur: number) {
     const { rows } = await this.db.execute('SELECT id, model FROM bikes WHERE hourly_eur < ? ORDER BY id', [eur]);
     return rows;
@@ -51,12 +54,16 @@ const app = await testKit.app({
     SqlSqlite.create().configure({ file: ':memory:' }).attach(); // main.ts
   },
 });
-const repo = app.get(BikeRepo);
-await repo.db.execute('CREATE TABLE bikes (id TEXT PRIMARY KEY, model TEXT NOT NULL, hourly_eur INTEGER NOT NULL)');
-out('inserted', await repo.create('b-17', 'Trail Blazer', 9));
-await repo.create('b-21', 'City Glide', 6);
-out('cheaper than 8', await repo.cheaperThan(8));
-await app.stop();`,
+const bikes = app.get(BikeRepo);
+await bikes.db.execute('CREATE TABLE bikes (id TEXT PRIMARY KEY, model TEXT NOT NULL, hourly_eur INTEGER NOT NULL)');
+
+const inserted = await bikes.create('b-17', 'Trail Blazer', 9);
+out('inserted', inserted);
+await bikes.create('b-21', 'City Glide', 6);
+
+const cheap = await bikes.cheaperThan(8);
+out('cheap', cheap);
+await app.stop(); // hide`,
       },
     ],
     nest: 'TypeORM or Prisma in a module of your own, or a `pg` pool as a provider; each library answers in its own shape, and its connection is opened and closed by code you write.',
@@ -66,16 +73,15 @@ await app.stop();`,
     level: 'beginner',
     label: 'Connections by name, from the environment',
     summary:
-      "A driver reads its keys from the environment when it is given its config instead of options: `SqlPostgres.create().configure(SQL_POSTGRES_CONFIG)` reads `SQL_POSTGRES_HOST`, `SQL_POSTGRES_PASSWORD`, ... at the start, checked and masked like every config. A second connection has a name, `create('reports')`, and reads its own keys (`SQL_POSTGRES_REPORTS_*`) from a copy of the driver’s config, with no config written by the application. A class asks for it by name (`@InjectSql('reports')`, or `@InjectSql(SqlPostgres, 'reports')` for the driver’s typed client), and `sqls.get(name)` finds it anywhere.",
+      "A driver reads its keys from the environment when it is given its config instead of options: `SqlPostgres.create().configure(SQL_POSTGRES_CONFIG)` reads `SQL_POSTGRES_HOST`, `SQL_POSTGRES_PASSWORD`, ... at the start, checked and masked like every config. A second connection has a name, `create('reports')`, and reads its own keys (`SQL_POSTGRES_REPORTS_*`) from a copy of the driver’s config, with no config written by the application. A class asks for it by name (`@InjectSql('reports')`, or `@InjectSql(SqlPostgres, 'reports')` for the driver’s typed client), and `sqls.get(name)` finds it anywhere: the same connection a class was given (`sqls.get()` is `main`).",
     examples: [
       {
         id: 'sql-named',
         title: 'The shop database and the reports database',
-        intro:
-          'The environment of the deploy names a file for each; `report()` of the config shows where each key came from.',
+        intro: 'The environment of the deploy names a file for each.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, Injectable } from '@leyyo/core';
+        code: `import { Injectable } from '@leyyo/core';
 import { InjectSql, SqlHost, sqls, type SqlBase } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
@@ -94,14 +100,34 @@ const app = await testKit.app({
     SqlSqlite.create('reports').configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_REPORTS_*
   },
 });
-const service = app.get(ReportService);
-out('the connections', sqls.list().map((c) => ({ name: c.name, driver: c.constructor.name })));
-out('the same as injected', { reports: sqls.get('reports') === service.reports, shop: sqls.get() === service.shop });
-out(
-  'where the files came from',
-  config.report().filter((r) => r.key.startsWith('SQL_SQLITE_') && r.key.endsWith('FILE')).map((r) => ({ key: r.key, source: r.source })),
-);
-await app.stop();`,
+
+out('connections', sqls.list().map((connection) => connection.name));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-named-report',
+        title: 'Where the files came from',
+        intro:
+          '`report()` of the config tells the source of every key; the test kit gives them here, a deploy its environment.',
+        kind: 'run',
+        logs: false,
+        code: `import { config } from '@leyyo/core';
+import { SqlHost } from '@leyyo/sql';
+import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [SqlHost],
+  config: { SQL_SQLITE_FILE: ':memory:', SQL_SQLITE_REPORTS_FILE: ':memory:' },
+  setup: () => {
+    SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();
+    SqlSqlite.create('reports').configure(SQL_SQLITE_CONFIG).attach();
+  },
+});
+
+const files = config.report().filter((entry) => entry.key.endsWith('_FILE'));
+out('files', files.map((entry) => \`\${entry.key} from \${entry.source}\`));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A second TypeORM data source by name (`TypeOrmModule.forRootAsync({ name })`) with its own `ConfigService` keys, written by the application.',
@@ -127,11 +153,13 @@ import { testKit } from '@leyyo/test';
 @Injectable()
 class StockRepo {
   @InjectSql() accessor db!: SqlBase;
+
   async takeOut(bikeId: string): Promise<void> {
     const { affected } = await this.db.execute('UPDATE bikes SET in_stock = 0 WHERE id = ? AND in_stock = 1', [bikeId]);
     if (affected === 0) throw new ConflictError(\`Bike \${bikeId} is out\`, { bikeId });
   }
 }
+
 @Injectable()
 class RentalService {
   @InjectSql() accessor db!: SqlBase;
@@ -150,16 +178,22 @@ const app = await testKit.app({
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
   },
 });
-const db = app.get(RentalService).db;
+const rentals = app.get(RentalService);
+const { db } = rentals;
 await db.execute('CREATE TABLE bikes (id TEXT PRIMARY KEY, in_stock INTEGER NOT NULL)');
 await db.execute('CREATE TABLE rentals (id TEXT PRIMARY KEY, bike_id TEXT NOT NULL)');
 await db.execute("INSERT INTO bikes VALUES ('b-17', 1)");
 
-await app.get(RentalService).rent('r-1', 'b-17');
-const second = await app.get(RentalService).rent('r-2', 'b-17').then(() => 'rented', (e: Error) => e.name);
-out('the second rental', second);
-out('what stayed', { rentals: (await db.execute('SELECT id FROM rentals')).rows, bikes: (await db.execute('SELECT * FROM bikes')).rows });
-await app.stop();`,
+await rentals.rent('r-1', 'b-17');
+try {
+  await rentals.rent('r-2', 'b-17');
+} catch (e) {
+  out('error', (e as ConflictError).message);
+}
+
+const { rows } = await db.execute('SELECT id FROM rentals');
+out('rentals', rows);
+await app.stop(); // hide`,
       },
     ],
     nest: 'TypeORM’s `dataSource.transaction(manager => ...)` hands a manager down to every repository by hand; `@Transactional` comes from a library (typeorm-transactional) with its own setup.',
@@ -169,16 +203,16 @@ await app.stop();`,
     level: 'expert',
     label: 'The errors of a database, by class',
     summary:
-      'An error of the library is turned into a class of what it means, the same for every driver: a key that is taken is `SqlDuplicateError` (409), a constraint that failed `SqlIntegrityError` (422), a deadlock `SqlDeadlockError` (409), a statement that took too long `SqlTimeoutError` (504), a server that can not be reached `SqlUnavailableError` (503), a limit of the server `SqlQuotaError` (429), refused credentials `SqlAuthenticationError`, and a trigger’s own message `SqlRaisedError`. The library’s error is the cause, in the logs; an answer never carries a query, a host or a value of the row.',
+      'An error of the library is turned into a class of what it means, the same for every driver: a key that is taken is `SqlDuplicateError` (409), a constraint that failed (a `NOT NULL` column left out) `SqlIntegrityError` (422), a deadlock `SqlDeadlockError` (409), a statement that took too long `SqlTimeoutError` (504), a server that can not be reached `SqlUnavailableError` (503), a limit of the server `SqlQuotaError` (429), refused credentials `SqlAuthenticationError`, and a trigger’s own message `SqlRaisedError`, its message the trigger’s text. The message of the others names the connection and what failed (`SQL database main rejected the statement: the key is taken (execute)`). The library’s error is the cause, in the logs; an answer never carries a query, a host or a value of the row.',
     examples: [
       {
         id: 'sql-errors',
-        title: 'Three statements a database refuses',
-        intro: 'A taken key, a missing value and a trigger that says no.',
+        title: 'A rider who signs up twice',
+        intro: 'The e-mail is the key; the second sign-up is answered with a 409.',
         kind: 'run',
         logs: false,
-        code: `import { InjectSql, SqlHost, type SqlBase } from '@leyyo/sql';
-import { Injectable } from '@leyyo/core';
+        code: `import { Injectable } from '@leyyo/core';
+import { InjectSql, SqlDuplicateError, SqlHost, type SqlBase } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
 
@@ -186,29 +220,61 @@ import { testKit } from '@leyyo/test';
 class Db {
   @InjectSql() accessor db!: SqlBase;
 }
-const app = await testKit.app({ classes: [Db, SqlHost], setup: () => void SqlSqlite.create().configure({ file: ':memory:' }).attach() });
+
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+const { db } = app.get(Db);
+await db.execute('CREATE TABLE riders (email TEXT PRIMARY KEY, name TEXT NOT NULL)');
+await db.execute("INSERT INTO riders VALUES ('ada@velo.example', 'Ada')");
+
+try {
+  await db.execute('INSERT INTO riders VALUES (?, ?)', ['ada@velo.example', 'Ada L.']);
+} catch (e) {
+  if (e instanceof SqlDuplicateError) {
+    out('error', e.message);
+  }
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-errors-raised',
+        title: 'A trigger that says no',
+        intro: 'The message of the trigger comes through as it is, in a `SqlRaisedError`.',
+        kind: 'run',
+        logs: false,
+        code: `import { Injectable } from '@leyyo/core';
+import { InjectSql, SqlHost, SqlRaisedError, type SqlBase } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+@Injectable()
+class Db {
+  @InjectSql() accessor db!: SqlBase;
+}
+
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
 const { db } = app.get(Db);
 await db.execute('CREATE TABLE riders (email TEXT PRIMARY KEY, name TEXT NOT NULL)');
 await db.execute(\`CREATE TRIGGER no_test_riders BEFORE INSERT ON riders WHEN NEW.email LIKE '%@test.example'
   BEGIN SELECT RAISE(ABORT, 'test addresses are not riders'); END\`);
-await db.execute("INSERT INTO riders VALUES ('ada@velo.example', 'Ada')");
 
-const tries: Record<string, string> = {
-  'the same email again': "INSERT INTO riders VALUES ('ada@velo.example', 'Ada L.')",
-  'no name': "INSERT INTO riders (email) VALUES ('grace@velo.example')",
-  'a test address': "INSERT INTO riders VALUES ('x@test.example', 'X')",
-};
-const result: Record<string, unknown> = {};
-for (const [label, sql] of Object.entries(tries)) {
-  try {
-    await db.execute(sql);
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    result[label] = { error: error.name, status: error.params['$status'], message: error.message };
+try {
+  await db.execute('INSERT INTO riders VALUES (?, ?)', ['x@test.example', 'X']);
+} catch (e) {
+  if (e instanceof SqlRaisedError) {
+    out('error', e.message);
   }
 }
-out('refused', result);
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'A `QueryFailedError` of TypeORM with the driver’s code (`23505`, `ER_DUP_ENTRY`, `SQLITE_CONSTRAINT`) to read and map per database, by code of your own.',
@@ -222,8 +288,8 @@ await app.stop();`,
     examples: [
       {
         id: 'sql-stream-batch',
-        title: 'A thousand rentals in, the late ones out',
-        intro: 'The batch writes them at once; the stream stops after the first three late ones.',
+        title: 'A thousand rentals in one batch',
+        intro: 'One statement, a thousand parameter sets, one transaction.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
@@ -235,25 +301,93 @@ import { testKit } from '@leyyo/test';
 class Db {
   @InjectSql() accessor db!: SqlBase;
 }
-const app = await testKit.app({ classes: [Db, SqlHost], setup: () => void SqlSqlite.create().configure({ file: ':memory:' }).attach() });
+
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
 const { db } = app.get(Db);
 await db.execute('CREATE TABLE rentals (id TEXT PRIMARY KEY, minutes_late INTEGER NOT NULL)');
 
-const rows = Array.from({ length: 1000 }, (_, index) => [\`r-\${index + 1}\`, index % 7 === 0 ? 20 + index : 0]);
-out('the batch', await db.batch('INSERT INTO rentals (id, minutes_late) VALUES (?, ?)', rows));
+const rentals = Array.from({ length: 1000 }, (_, index) => [\`r-\${index + 1}\`, index % 7 === 0 ? 20 + index : 0]);
+const result = await db.batch('INSERT INTO rentals (id, minutes_late) VALUES (?, ?)', rentals);
+out('result', result);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-stream',
+        title: 'The three latest returns, streamed',
+        intro: 'The loop stops after three rows, and that ends the statement.',
+        kind: 'run',
+        logs: false,
+        code: `import { Injectable } from '@leyyo/core';
+import { InjectSql, SqlHost, type SqlBase } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+@Injectable()
+class Db {
+  @InjectSql() accessor db!: SqlBase;
+}
+
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+const { db } = app.get(Db);
+await db.execute('CREATE TABLE rentals (id TEXT PRIMARY KEY, minutes_late INTEGER NOT NULL)');
+const rentals = Array.from({ length: 1000 }, (_, index) => [\`r-\${index + 1}\`, index % 7 === 0 ? 20 + index : 0]); // hide
+await db.batch('INSERT INTO rentals (id, minutes_late) VALUES (?, ?)', rentals); // hide
 
 const late: unknown[] = [];
 for await (const row of db.stream('SELECT id, minutes_late FROM rentals WHERE minutes_late > 0 ORDER BY minutes_late DESC')) {
   late.push(row);
-  if (late.length === 3) break; // ends the statement
+  if (late.length === 3) break;
 }
-out('the three latest, streamed', late);
+out('late', late);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-batch-all-or-none',
+        title: 'A batch with a taken key',
+        intro: 'The second set fails, so the first is not kept either.',
+        kind: 'run',
+        logs: false,
+        code: `import { Injectable } from '@leyyo/core';
+import { InjectSql, SqlDuplicateError, SqlHost, type SqlBase } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+@Injectable()
+class Db {
+  @InjectSql() accessor db!: SqlBase;
+}
+
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+const { db } = app.get(Db);
+await db.execute('CREATE TABLE rentals (id TEXT PRIMARY KEY, minutes_late INTEGER NOT NULL)');
+await db.execute("INSERT INTO rentals VALUES ('r-1', 0)");
+
 try {
   await db.batch('INSERT INTO rentals (id, minutes_late) VALUES (?, ?)', [['r-2000', 5], ['r-1', 5]]);
 } catch (e) {
-  out('a batch with a taken key', { error: (e as Error).name, kept: (await db.execute("SELECT COUNT(*) AS n FROM rentals WHERE id = 'r-2000'")).rows });
+  if (e instanceof SqlDuplicateError) {
+    out('error', e.message);
+  }
 }
-await app.stop();`,
+
+const { rows } = await db.execute("SELECT id FROM rentals WHERE id = 'r-2000'");
+out('rows', rows);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each library has its own (`createQueryBuilder().stream()`, `prisma.$queryRaw` without streams, `insert().values([...])`), with their own limits.',
@@ -263,13 +397,12 @@ await app.stop();`,
     level: 'expert',
     label: 'Health, metrics and hooks',
     summary:
-      'Every connection has a health check (`sql-<name>`, a ping, not critical: a database that is down makes the service `DEGRADED`, never restarts every pod) and two metrics, `sql_queries_total{connection, result}` and `sql_query_duration_seconds{connection}`, created at their first use through the core, so `@leyyo/app-infra` serves them when it is imported; the text of a statement never becomes a label. Hooks are told when a connection opens and closes, with how it was configured and where each key came from; a secret goes out only as a digest. A connection the service can run without says `.optional()`.',
+      'Every connection has a health check (`sql-<name>`, a ping, not critical: a database that is down makes the service `DEGRADED`, never restarts every pod; its check resolves while the database answers and throws when it does not) and two metrics, `sql_queries_total{connection, result}` and `sql_query_duration_seconds{connection}`, created at their first use through the core, so `@leyyo/app-infra` serves them when it is imported; the text of a statement never becomes a label. Hooks are told when a connection opens and closes, with how it was configured and where each key came from; a secret goes out only as a digest. A connection the service can run without says `.optional()`.',
     examples: [
       {
         id: 'sql-operations',
-        title: 'What the platform sees of the shop database',
-        intro:
-          'The recorder of the test kit stands for `@leyyo/app-infra`; a hook keeps the opened events.',
+        title: 'The health check of the shop database',
+        intro: 'The recorder of the test kit stands for `@leyyo/app-infra`.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
@@ -282,24 +415,76 @@ import { testKit } from '@leyyo/test';
 class Db {
   @InjectSql() accessor db!: SqlBase;
 }
+
 const infra = testTool.infra().plug(); // stands for @leyyo/app-infra
-const opened: unknown[] = [];
 const app = await testKit.app({
   classes: [Db, SqlHost],
   setup: () => {
-    sqls.hook({ opened: (e) => void opened.push({ area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields }) });
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
   },
 });
 const { db } = app.get(Db);
+
+const check = infra.checks.get('sql-main')!;
+out('check.critical', check.critical);
+await check.check(new AbortController().signal); // resolves while the database answers
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-operations-metrics',
+        title: 'Its metrics',
+        intro: 'A statement that works and one that fails.',
+        kind: 'run',
+        logs: false,
+        code: `import { Injectable } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
+import { InjectSql, SqlHost, sqls, type SqlBase } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+@Injectable()
+class Db {
+  @InjectSql() accessor db!: SqlBase;
+}
+
+const infra = testTool.infra().plug(); // stands for @leyyo/app-infra
+const app = await testKit.app({
+  classes: [Db, SqlHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+const { db } = app.get(Db);
+
 await db.execute('SELECT 1');
 await db.execute('SELECT * FROM nowhere').catch(() => undefined);
 
-const check = infra.checks.get('sql-main');
-out('the health check', { name: check?.name, critical: check?.critical ?? true, result: await check?.check(new AbortController().signal).then(() => 'UP', () => 'DOWN') });
-out('the metrics', infra.metrics.get('sql_queries_total')?.calls.map((c) => ({ labels: c.labels, value: c.value })));
-out('the hook heard', opened);
-await app.stop();`,
+const queries = infra.metrics.get('sql_queries_total')!;
+out('sql_queries_total', queries.calls.map((call) => ({ labels: call.labels, value: call.value })));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sql-operations-hook',
+        title: 'A hook on the opened connections',
+        intro: 'Told how each connection was configured.',
+        kind: 'run',
+        logs: false,
+        code: `import { SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({
+  classes: [SqlHost],
+  setup: () => {
+    sqls.hook({
+      opened: (event) => {
+        out('opened', { area: event.area, tech: event.tech, name: event.name, given: event.given, fields: event.fields });
+      },
+    });
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+  },
+});
+await app.stop(); // hide`,
       },
     ],
     nest: '`TypeOrmHealthIndicator` of Terminus listed by hand; metrics and connection events are code of your own.',

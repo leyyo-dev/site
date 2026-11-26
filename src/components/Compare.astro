@@ -42,7 +42,7 @@ const answerOf = Object.fromEntries(tags.map((t) => [t.tag, t.answer]));
   </p>
 
   {cards.map((card) => (
-    <CardView card={card} />
+    <CardView card={card} isLanding={isLanding} />
   ))}
 
   <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>

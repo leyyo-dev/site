@@ -2,116 +2,114 @@
   "outputs": {
     "brokers-connect": [
       {
-        "label": "the group",
+        "label": "group",
         "code": "\"rentals.billing\""
       },
       {
-        "label": "billing heard",
-        "code": "[\n  {\n    \"topic\": \"rentals.rental-created\",\n    \"key\": \"r-1001\",\n    \"data\": {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    },\n    \"dataVersion\": 2,\n    \"headers\": [\n      \"content-type\",\n      \"data-version\"\n    ]\n  }\n]"
+        "label": "message",
+        "code": "{\n  \"key\": \"r-1001\",\n  \"data\": {\n    \"bikeId\": \"b-17\",\n    \"hours\": 3\n  },\n  \"dataVersion\": 2,\n  \"headers\": {\n    \"content-type\": \"application/json\",\n    \"data-version\": \"2\"\n  }\n}"
       }
     ],
     "brokers-listeners": [
       {
-        "label": "the producer refused",
-        "code": "\"ValidationError\""
-      },
+        "label": "invoice",
+        "code": "{\n  \"rentalId\": \"r-1001\",\n  \"bikeId\": \"b-17\",\n  \"eur\": 27\n}"
+      }
+    ],
+    "brokers-listeners-refused": [
       {
-        "label": "invoices",
-        "code": "[\n  {\n    \"key\": \"r-1001\",\n    \"bikeId\": \"b-17\",\n    \"eur\": 27\n  }\n]"
+        "label": "error",
+        "code": "\"ValidationError\""
       }
     ],
     "brokers-groups": [
       {
-        "label": "groups",
-        "code": "[\n  \"rentals.billing\",\n  \"rentals.mail\"\n]"
+        "label": "billing group",
+        "code": "\"rentals.billing\""
       },
       {
-        "label": "each heard",
-        "code": "{\n  \"billing\": [\n    \"r-1\",\n    \"r-2\",\n    \"r-3\"\n  ],\n  \"mail\": [\n    \"r-1\",\n    \"r-2\",\n    \"r-3\"\n  ]\n}"
+        "label": "invoiced",
+        "code": "[\n  \"r-1\",\n  \"r-2\",\n  \"r-3\"\n]"
+      },
+      {
+        "label": "mail group",
+        "code": "\"rentals.mail\""
+      },
+      {
+        "label": "mailed",
+        "code": "[\n  \"r-1\",\n  \"r-2\",\n  \"r-3\"\n]"
       }
     ],
     "brokers-retries": [
       {
-        "label": "tries",
-        "code": "{\n  \"p-1\": 2,\n  \"p-2\": 3\n}"
+        "label": "booked",
+        "code": "{\n  \"paymentId\": \"p-1\",\n  \"attempt\": 2\n}"
+      }
+    ],
+    "brokers-retries-dlq": [
+      {
+        "label": "key",
+        "code": "\"p-2\""
       },
       {
-        "label": "the dead letter",
-        "code": "{\n  \"key\": \"p-2\",\n  \"headers\": {\n    \"shop-id\": \"kadikoy\",\n    \"dlq-error\": \"Error\",\n    \"dlq-attempts\": \"3\",\n    \"dlq-topic\": \"payments.payment-captured\"\n  }\n}"
+        "label": "headers",
+        "code": "{\n  \"shop-id\": \"kadikoy\",\n  \"content-type\": \"application/json\",\n  \"data-version\": \"1\",\n  \"dlq-error\": \"Error\",\n  \"dlq-attempts\": \"3\",\n  \"dlq-topic\": \"payments.payment-captured\"\n}"
       }
     ],
     "brokers-replay": [
       {
-        "label": "booked before the fix",
-        "code": "[]"
+        "label": "booked",
+        "code": "\"p-2\""
       },
       {
-        "label": "replay",
+        "label": "replayed",
         "code": "{\n  \"topic\": \"payments.payment-captured\",\n  \"moved\": 1\n}"
-      },
-      {
-        "label": "booked after the replay",
-        "code": "[\n  \"p-2\"\n]"
       }
     ],
     "brokers-timeouts": [
       {
-        "label": "tries",
-        "code": "[\n  \"slow\",\n  \"quick\"\n]"
+        "label": "dispatched",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"attempt\": 2\n}"
       }
     ],
     "brokers-lease": [
       {
-        "label": "what the handler saw",
-        "code": "[\n  {\n    \"key\": \"r-1\",\n    \"stopped\": \"BrokerUnavailableError\",\n    \"op\": \"keep-hidden\"\n  },\n  {\n    \"key\": \"r-1\",\n    \"done\": true\n  },\n  {\n    \"key\": \"r-2\",\n    \"done\": true\n  }\n]"
-      },
-      {
-        "label": "dead letters",
-        "code": "0"
+        "label": "invoiced",
+        "code": "[\n  \"r-1\",\n  \"r-2\"\n]"
       }
     ],
     "brokers-versions": [
       {
-        "label": "minutes, from both versions",
+        "label": "billedMinutes",
         "code": "[\n  120,\n  45\n]"
-      },
+      }
+    ],
+    "brokers-versions-topic": [
       {
-        "label": "a topic in camel case",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq\"\n}"
-      },
-      {
-        "label": "a publish to the dead letters",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq\"\n}"
-      },
-      {
-        "label": "a data version of 0",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A data version is a positive integer\"\n}"
-      },
-      {
-        "label": "a header the broker writes",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The broker writes this header\"\n}"
+        "label": "error",
+        "code": "\"A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq\""
       }
     ],
     "brokers-errors": [
       {
-        "label": "a publish on a lost connection",
-        "code": "{\n  \"error\": \"BrokerUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Broker main is unavailable (publish)\"\n}"
+        "label": "unavailable",
+        "code": "\"Broker main is unavailable (publish)\""
       }
     ],
     "brokers-hooks": [
       {
-        "label": "the answer",
+        "label": "jobs",
         "code": "[\n  {\n    \"job\": \"nightly-invoices\",\n    \"shop\": \"kadikoy\"\n  },\n  {\n    \"job\": \"battery-report\",\n    \"shop\": \"kadikoy\"\n  }\n]"
-      },
-      {
-        "label": "a leyyo topic from code",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"Topics starting with leyyo. are Leyyo's\"\n}"
       }
     ],
     "brokers-operations": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"broker\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"fields\": {\n      \"retries\": 5\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+        "label": "opened",
+        "code": "{\n  \"area\": \"broker\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"retries\": 5\n  }\n}"
+      },
+      {
+        "label": "closed",
+        "code": "\"main\""
       }
     ]
   }

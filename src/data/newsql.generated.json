@@ -2,36 +2,34 @@
   "outputs": {
     "newsql-connect": [
       {
-        "label": "the pool of SQL",
-        "code": "[\n  {\n    \"name\": \"orders\",\n    \"tech\": \"cockroachdb\",\n    \"defaultPort\": 26257\n  },\n  {\n    \"name\": \"ledger\",\n    \"tech\": \"yugabytedb\",\n    \"defaultPort\": 5433\n  },\n  {\n    \"name\": \"events\",\n    \"tech\": \"tidb\",\n    \"defaultPort\": 4000\n  },\n  {\n    \"name\": \"accounts\",\n    \"tech\": \"spanner\"\n  }\n]"
-      },
+        "label": "connections",
+        "code": "[\n  \"orders: cockroachdb\",\n  \"ledger: yugabytedb\",\n  \"events: tidb\",\n  \"accounts: spanner\"\n]"
+      }
+    ],
+    "newsql-connect-typed": [
       {
-        "label": "CockroachDB is a SqlPostgres",
-        "code": "true"
-      },
-      {
-        "label": "TiDB is a SqlMysql",
-        "code": "true"
-      },
-      {
-        "label": "found by the class it extends",
+        "label": "ledger.tech",
         "code": "\"yugabytedb\""
       }
     ],
     "newsql-retries": [
       {
-        "label": "with retries: 3",
-        "code": "{\n  \"attempts\": 3,\n  \"bookings\": [\n    {\n      \"id\": \"k-1\"\n    }\n  ]\n}"
+        "label": "attempts",
+        "code": "3"
       },
       {
-        "label": "without retries",
-        "code": "{\n  \"attempts\": 1,\n  \"result\": \"SqlDeadlockError\",\n  \"bookings\": [\n    {\n      \"id\": \"k-1\"\n    }\n  ]\n}"
+        "label": "bookings",
+        "code": "[\n  {\n    \"id\": \"k-1\"\n  }\n]"
       }
     ],
-    "newsql-errors": [
+    "newsql-retries-once": [
       {
-        "label": "mapped",
-        "code": "[\n  \"crdb, restart transaction (40001) -> SqlDeadlockError 409\",\n  \"crdb, result is ambiguous (40003) -> SqlUnavailableError 503\",\n  \"crdb, statement timeout (57014) -> SqlTimeoutError 504\",\n  \"crdb, too many connections (53300) -> SqlQuotaError 429\",\n  \"yb, Restart read required (XX000) -> SqlDeadlockError 409\",\n  \"tidb, write conflict (9007) -> SqlDeadlockError 409\",\n  \"tidb, region unavailable (9005) -> SqlUnavailableError 503\",\n  \"tidb, TiKV busy (9003) -> NewsqlQuotaError 429\",\n  \"spanner, ABORTED (10) -> SqlDeadlockError 409\",\n  \"spanner, ALREADY_EXISTS (6) -> SqlDuplicateError 409\",\n  \"spanner, RESOURCE_EXHAUSTED (8) -> NewsqlQuotaError 429\"\n]"
+        "label": "error",
+        "code": "\"SqlDeadlockError\""
+      },
+      {
+        "label": "bookings",
+        "code": "[]"
       }
     ]
   }

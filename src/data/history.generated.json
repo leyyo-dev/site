@@ -2,100 +2,160 @@
   "outputs": {
     "history-record": [
       {
-        "label": "the history",
-        "code": "{\n  \"status\": 200,\n  \"events\": [\n    \"5 record-removed\",\n    \"4 record-recovered\",\n    \"3 record-trashed\",\n    \"2 record-updated\",\n    \"1 record-created\"\n  ],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 5\n  }\n}"
+        "label": "events",
+        "code": "[\n  \"5 record-removed\",\n  \"4 record-recovered\",\n  \"3 record-trashed\",\n  \"2 record-updated\",\n  \"1 record-created\"\n]"
       },
       {
-        "label": "the sale",
-        "code": "{\n  \"entity\": \"velo.catalog.Bike\",\n  \"recordId\": \"bike-1\",\n  \"event\": \"record-updated\",\n  \"revision\": 2,\n  \"at\": \"2026-11-20T09:02:00.000Z\",\n  \"by\": {\n    \"user\": \"defne-yildirim\",\n    \"client\": \"velo-backoffice\",\n    \"kind\": \"http\",\n    \"source\": \"PATCH /bikes/:id\"\n  },\n  \"isSystem\": false,\n  \"fields\": [\n    \"status\"\n  ],\n  \"values\": {\n    \"status\": {\n      \"before\": \"in-stock\",\n      \"after\": \"sold\"\n    }\n  },\n  \"correlationId\": \"req-checkout-77\",\n  \"id\": \"string\"\n}"
+        "label": "pagination",
+        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 5\n}"
+      }
+    ],
+    "history-record-sale": [
+      {
+        "label": "sale.at",
+        "code": "\"2026-11-20T09:02:00.000Z\""
       },
       {
-        "label": "the removal",
-        "code": "{\n  \"by\": {},\n  \"isSystem\": true,\n  \"correlationId\": \"(none: the purge ran without a request)\"\n}"
+        "label": "sale.by",
+        "code": "{\n  \"user\": \"defne-yildirim\",\n  \"client\": \"velo-backoffice\",\n  \"kind\": \"http\",\n  \"source\": \"PATCH /bikes/:id\"\n}"
+      },
+      {
+        "label": "sale.values",
+        "code": "{\n  \"status\": {\n    \"before\": \"in-stock\",\n    \"after\": \"sold\"\n  }\n}"
+      },
+      {
+        "label": "sale.correlationId",
+        "code": "\"req-checkout-77\""
+      }
+    ],
+    "history-record-removal": [
+      {
+        "label": "removal.by",
+        "code": "{}"
+      },
+      {
+        "label": "removal.isSystem",
+        "code": "true"
+      },
+      {
+        "label": "removal.correlationId",
+        "code": "undefined"
       }
     ],
     "history-paging": [
       {
-        "label": "limit=2&offset=1",
-        "code": "{\n  \"events\": [\n    \"record-recovered\",\n    \"record-trashed\"\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 5\n  }\n}"
+        "label": "events",
+        "code": "[\n  \"record-recovered\",\n  \"record-trashed\"\n]"
       },
       {
-        "label": "limit=500&offset=-5",
-        "code": "{\n  \"events\": [\n    \"record-removed\",\n    \"record-recovered\",\n    \"record-trashed\",\n    \"record-updated\",\n    \"record-created\"\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 5\n  }\n}"
+        "label": "pagination",
+        "code": "{\n  \"limit\": 2,\n  \"offset\": 1,\n  \"total\": 5\n}"
+      }
+    ],
+    "history-paging-range": [
+      {
+        "label": "pagination",
+        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 5\n}"
+      }
+    ],
+    "history-paging-empty": [
+      {
+        "label": "items",
+        "code": "[]"
       },
       {
-        "label": "a record without events",
-        "code": "{\n  \"events\": [],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 0\n  }\n}"
+        "label": "pagination",
+        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 0\n}"
       }
     ],
     "history-filter": [
       {
-        "label": "the trash, oldest first",
+        "label": "events",
         "code": "[\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
-      },
+      }
+    ],
+    "history-filter-system": [
       {
-        "label": "written by the system",
+        "label": "events",
         "code": "[\n  \"record-removed\"\n]"
-      },
+      }
+    ],
+    "history-filter-query": [
       {
-        "label": "searched for \"yildirim\"",
+        "label": "events",
         "code": "[\n  \"record-recovered\",\n  \"record-trashed\",\n  \"record-updated\",\n  \"record-created\"\n]"
-      },
+      }
+    ],
+    "history-filter-correlation": [
       {
-        "label": "what the checkout request did",
+        "label": "events",
         "code": "[\n  \"record-trashed\",\n  \"record-updated\"\n]"
+      }
+    ],
+    "history-filter-refused": [
+      {
+        "label": "reply.status",
+        "code": "400"
       },
       {
-        "label": "refused: byClient eq",
-        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"message\": \"Bad Request\",\n  \"params\": {\n    \"field\": \"where.0.name\",\n    \"value\": \"byClient\",\n    \"$status\": 400\n  }\n}"
+        "label": "error.name",
+        "code": "\"leyyo.core.BadRequestError\""
       },
       {
-        "label": "refused: correlationId starts",
-        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"message\": \"Bad Request\",\n  \"params\": {\n    \"field\": \"where.0.op\",\n    \"value\": \"starts\",\n    \"$status\": 400\n  }\n}"
+        "label": "error.message",
+        "code": "\"Bad Request\""
       },
       {
-        "label": "refused: event gt",
-        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"message\": \"Bad Request\",\n  \"params\": {\n    \"field\": \"where.0.op\",\n    \"value\": \"gt\",\n    \"$status\": 400\n  }\n}"
-      },
-      {
-        "label": "refused: at gte",
-        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"message\": \"Bad Request\",\n  \"params\": {\n    \"field\": \"where.0.values\",\n    \"op\": \"gte\",\n    \"$status\": 400\n  }\n}"
+        "label": "error.params",
+        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"byClient\",\n  \"$status\": 400\n}"
       }
     ],
     "history-delivery": [
       {
-        "label": "bike-2",
-        "code": "{\n  \"entries\": [\n    [\n      \"2 record-updated\",\n      {\n        \"user\": \"defne-yildirim\",\n        \"client\": \"velo-backoffice\",\n        \"kind\": \"http\",\n        \"source\": \"PATCH /bikes/:id\"\n      }\n    ],\n    [\n      \"1 record-created\",\n      {\n        \"user\": \"defne-yildirim\",\n        \"client\": \"velo-backoffice\"\n      }\n    ]\n  ],\n  \"total\": 2\n}"
+        "label": "events",
+        "code": "[\n  \"2 record-updated\",\n  \"1 record-created\"\n]"
       },
       {
-        "label": "bike-3",
-        "code": "{\n  \"entries\": [],\n  \"total\": 0\n}"
+        "label": "created by",
+        "code": "{\n  \"user\": \"defne-yildirim\",\n  \"client\": \"velo-backoffice\"\n}"
+      }
+    ],
+    "history-delivery-skipped": [
+      {
+        "label": "total",
+        "code": "0"
       }
     ],
     "history-isolation": [
       {
-        "label": "bike-42",
-        "code": "{\n  \"entries\": [\n    [\n      \"record-created\",\n      {\n        \"branch\": \"besiktas\"\n      }\n    ],\n    [\n      \"record-created\",\n      {\n        \"branch\": \"kadikoy\"\n      }\n    ]\n  ],\n  \"total\": 2\n}"
+        "label": "total",
+        "code": "2"
+      },
+      {
+        "label": "branches",
+        "code": "[\n  \"besiktas\",\n  \"kadikoy\"\n]"
       }
     ],
     "history-protected": [
       {
-        "label": "the entry",
-        "code": "{\n  \"by\": {\n    \"client\": \"velo-web-shop\",\n    \"actor\": \"checkout\",\n    \"kind\": \"event\",\n    \"source\": \"velo.shop.checkout-completed\"\n  },\n  \"isolation\": {\n    \"branch\": \"velo-istanbul\"\n  },\n  \"values\": {\n    \"email\": {\n      \"after\": \"AQAAAAIx…\",\n      \"isProtected\": true\n    },\n    \"total\": {\n      \"after\": 1499\n    }\n  }\n}"
+        "label": "entry.values",
+        "code": "{\n  \"email\": {\n    \"after\": \"AQAAAAIx…\",\n    \"isProtected\": true\n  },\n  \"total\": {\n    \"after\": 1499\n  }\n}"
+      },
+      {
+        "label": "entry.by",
+        "code": "{\n  \"client\": \"velo-web-shop\",\n  \"actor\": \"checkout\",\n  \"kind\": \"event\",\n  \"source\": \"velo.shop.checkout-completed\"\n}"
       }
     ],
     "history-types": [
       {
         "label": "HistoryEventItems",
-        "code": "[\n  \"record-created: Created\",\n  \"record-updated: Updated\",\n  \"record-trashed: Moved to the trash\",\n  \"record-recovered: Recovered from the trash\",\n  \"record-removed: Deleted for good\"\n]"
-      },
+        "code": "[\n  \"record-created\",\n  \"record-updated\",\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
+      }
+    ],
+    "history-types-row": [
       {
-        "label": "an entry",
-        "code": "{\n  \"id\": \"h-1\",\n  \"entity\": \"velo.catalog.Bike\",\n  \"recordId\": \"bike-1\",\n  \"event\": \"record-updated\",\n  \"revision\": 2,\n  \"at\": \"2026-11-20T09:02:00.000Z\",\n  \"by\": {\n    \"user\": \"defne-yildirim\",\n    \"client\": \"velo-backoffice\",\n    \"kind\": \"http\",\n    \"source\": \"PATCH /bikes/:id\"\n  },\n  \"isSystem\": false,\n  \"fields\": [\n    \"status\"\n  ],\n  \"values\": {\n    \"status\": {\n      \"before\": \"in-stock\",\n      \"after\": \"sold\"\n    }\n  },\n  \"correlationId\": \"req-checkout-77\"\n}"
-      },
-      {
-        "label": "the contract",
-        "code": "[\n  \"record\",\n  \"filter\"\n]"
+        "label": "row",
+        "code": "\"2026-11-20T09:02 defne-yildirim: record-updated status\""
       }
     ]
   }

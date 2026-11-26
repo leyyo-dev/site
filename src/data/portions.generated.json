@@ -2,74 +2,76 @@
   "outputs": {
     "portions-stored": [
       {
-        "label": "sent",
-        "code": "{\n  \"brand\": {\n    \"id\": \"corvelli\"\n  }\n}"
-      },
-      {
-        "label": "stored",
-        "code": "{\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
+        "label": "bike.brand",
+        "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
       }
     ],
     "portions-filter": [
       {
-        "label": "brand.country.id = IT",
+        "label": "frame numbers",
         "code": "[\n  \"VX-1042\",\n  \"VX-1043\"\n]"
       }
     ],
     "portions-pairs": [
       {
-        "label": "shown in English",
+        "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
       },
       {
-        "label": "shown in Turkish",
+        "label": "turkish.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"İtalya\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
-      },
+      }
+    ],
+    "portions-pairs-rename": [
       {
-        "label": "after the brand is renamed",
+        "label": "view.brand.name",
         "code": "\"Corvelli Bici\""
-      },
+      }
+    ],
+    "portions-pairs-picker": [
       {
-        "label": "the pairs of a picker",
-        "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli Bici\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
-      },
+        "label": "options",
+        "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
+      }
+    ],
+    "portions-pairs-fields": [
       {
-        "label": "fields=brand",
-        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\",\n      \"name\": \"İtalya\",\n      \"icon\": \"it.svg\"\n    },\n    \"name\": \"Corvelli Bici\"\n  }\n}"
-      },
+        "label": "row",
+        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\",\n      \"name\": \"Italy\",\n      \"icon\": \"it.svg\"\n    },\n    \"name\": \"Corvelli\"\n  }\n}"
+      }
+    ],
+    "portions-pairs-path": [
       {
-        "label": "fields=brand.country.id",
+        "label": "row",
         "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
       }
     ],
     "portions-current": [
       {
-        "label": "the bike (current)",
+        "label": "bike.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"DK\"\n  }\n}"
       },
       {
-        "label": "the sale (historical)",
+        "label": "sale.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
       }
     ],
     "portions-gone": [
       {
-        "label": "shown after the brand is removed",
+        "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"?corvelli\"\n}"
-      },
+      }
+    ],
+    "portions-gone-write": [
       {
-        "label": "a bike of a brand nobody made",
-        "code": "{\n  \"name\": \"RelationNotFoundError\"\n}"
+        "label": "error",
+        "code": "\"velo.fleet.Bike.brand refers to a missing record rondine\""
       }
     ],
     "portions-writers": [
       {
-        "label": "shown",
-        "code": "[\n  {\n    \"frameNo\": \"VX-1042\",\n    \"brand\": \"Corvelli\",\n    \"createdBy\": \"Emma Lind\"\n  },\n  {\n    \"frameNo\": \"VX-1043\",\n    \"brand\": \"Corvelli\",\n    \"createdBy\": \"Deniz Kaya\"\n  },\n  {\n    \"frameNo\": \"NV-7\",\n    \"brand\": \"Nordvind\",\n    \"createdBy\": \"?u-left\"\n  }\n]"
-      },
-      {
-        "label": "what the hook was asked, in two answers",
-        "code": "[\n  [\n    \"u-emma\",\n    \"u-deniz\",\n    \"u-left\"\n  ],\n  [\n    \"u-left\"\n  ]\n]"
+        "label": "createdBy",
+        "code": "[\n  {\n    \"user\": {\n      \"id\": \"u-emma\",\n      \"name\": \"Emma Lind\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-deniz\",\n      \"name\": \"Deniz Kaya\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-left\",\n      \"name\": \"?u-left\"\n    }\n  }\n]"
       }
     ]
   }

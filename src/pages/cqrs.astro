@@ -98,7 +98,7 @@ if (errors.length === 0) throw new TypeError('cqrs errors: none in the catalog')
     <code>npm run examples:generate</code>; job ids and durations are left out of them.
   </p>
 
-  <PartedSections sections={CQRS_SECTIONS} outputs={outputs} page="cqrs">
+  <PartedSections sections={CQRS_SECTIONS} outputs={outputs} page="cqrs" natural>
     <p>
       Commands and queries keep writing and reading apart (CQRS, without event sourcing). A command
       is something to do: it may change state and returns at most one value. A query only reads and

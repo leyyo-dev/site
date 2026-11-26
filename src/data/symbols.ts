@@ -96,6 +96,15 @@ export const SYMBOLS: readonly SymbolRow[] = [
     where: 'The key pages ("Tests that show it"), common mistakes.',
   },
   {
+    kind: 'example',
+    example: 'utilities-e12',
+    href: '/utilities/#utilities-builder-interface',
+    means:
+      'An example of a page, by its permanent number: the page and `e` with the number. A number, once given, is never given again, also after its example is deleted, so a link or a note that names it stays right.',
+    why: 'Run it: a play button.',
+    where: 'Next to the title of every example card; it links to the card.',
+  },
+  {
     kind: 'standard',
     example: 'RFC 9110',
     means: 'A standard the code follows: an RFC, an ISO or W3C document, a convention.',

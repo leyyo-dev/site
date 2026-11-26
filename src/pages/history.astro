@@ -85,11 +85,13 @@ if (keys.length === 0) throw new TypeError('history keys: HistoryConfig is not i
     <code>@leyyo/test</code>, SQLite in memory with the service's migrations and the memory broker
     stand for PostgreSQL and Kafka, and each event is published as the outbox relay of the entities
     publishes it. The service is an application, not a published package, so the examples load its
-    build. The outputs come from running each example with <code>npm run examples:generate</code>;
-    the ids of the entries are left out of them.
+    build. Lines the page leaves out start it as <code>app</code> and publish the events with a
+    <code>publish</code> of the same shape as the relay's; each example's intro says what they
+    published. The outputs come from running each example with
+    <code>npm run examples:generate</code>; the ids of the entries are left out of them.
   </p>
 
-  <PartedSections sections={HISTORY_SECTIONS} outputs={outputs} page="history">
+  <PartedSections sections={HISTORY_SECTIONS} outputs={outputs} page="history" natural>
     <p>
       Every write of a record of <a href="/entity/">an entity</a> leaves an event in the outbox, in
       the transaction of the write (<a href="/outbox-sagas/">Outbox and sagas</a>), and the relay

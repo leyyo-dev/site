@@ -2,9 +2,11 @@
  * The local events page (`/local-events/`), in four parts: an event, its listeners and an
  * emit, listeners on injectables; a listener that fails, the context of the caller, names and
  * mistakes, local events, pub/sub or a broker; a package that emits its own events. The examples
- * run `@leyyo/app-events` in the process (nothing to install). Each example's code is shown as it
- * is written here and run as it is by `npm run examples:generate local-events`
- * (`commands/examples.cjs`); its outputs go into `local-events.generated.json`.
+ * run `@leyyo/app-events` in the process (nothing to install). Each example's code is run as it is
+ * by `npm run examples:generate local-events` (`commands/examples.cjs`); its outputs go into
+ * `local-events.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, so an example reads as an application's
+ * code, one scenario each. Edge cases and misuse errors are told in the summary.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -22,26 +24,29 @@ export const LOCAL_EVENTS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'local-events-emit',
-        title: 'The price table reloaded, two parts hear it',
-        intro: 'The emit resolves once both listeners are done.',
+        title: 'The price table reloaded',
+        intro:
+          'The quote cache of the pod forgets the shops whose prices changed; the emit resolves once the listener is done.',
         kind: 'run',
         logs: false,
         code: `import { defineLocalEvent, localEvents } from '@leyyo/app-events';
 
 const PRICES_RELOADED = defineLocalEvent<{ shops: string[] }>('velo.pricing.prices-reloaded');
-const done: string[] = [];
-const offQuotes = localEvents.on(PRICES_RELOADED, async (data) => {
-  await new Promise((r) => setTimeout(r, 20));
-  done.push(\`quote cache cleared for \${data.shops.join(', ')}\`);
-});
-const offBanner = localEvents.on(PRICES_RELOADED, (data) => void done.push(\`banner refreshed (\${data.shops.length} shops)\`));
 
-out('listeners', localEvents.count(PRICES_RELOADED));
+const quotes = new Map([['kadikoy:city', 6], ['moda:city', 7], ['besiktas:city', 8]]);
+
+const stopListening = localEvents.on(PRICES_RELOADED, async ({ shops }) => {
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (const key of [...quotes.keys()]) {
+    if (shops.some((shop) => key.startsWith(\`\${shop}:\`))) quotes.delete(key);
+  }
+});
+
 await localEvents.emit(PRICES_RELOADED, { shops: ['kadikoy', 'moda'] });
-out('done when emit resolved', done);
-offQuotes();
-out('listeners after one is removed', localEvents.count(PRICES_RELOADED));
-offBanner();`,
+out('quotes', [...quotes.keys()]);
+
+stopListening();
+out('listeners', localEvents.count(PRICES_RELOADED));`,
       },
     ],
     nest: '`@nestjs/event-emitter` (EventEmitter2) with `emit` or `emitAsync`; the data has no type unless one is written by hand at both ends.',
@@ -57,7 +62,8 @@ offBanner();`,
       {
         id: 'local-events-listeners',
         title: 'A quote cache that clears itself',
-        intro: 'Attached by the start, removed by the stop.',
+        intro:
+          'Attached by the start, removed by the stop; the application here is started by the test kit.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
@@ -68,21 +74,23 @@ const PRICES_RELOADED = defineLocalEvent<{ shops: string[] }>('velo.pricing.pric
 
 @Injectable()
 class QuoteCache {
-  readonly entries = new Map<string, number>([['kadikoy:city', 6], ['moda:city', 7], ['besiktas:city', 8]]);
+  readonly entries = new Map([['kadikoy:city', 6], ['moda:city', 7], ['besiktas:city', 8]]);
 
   @OnLocalEvent(PRICES_RELOADED)
-  clear(data: { shops: string[] }): void {
-    for (const key of [...this.entries.keys()]) if (data.shops.some((s) => key.startsWith(\`\${s}:\`))) this.entries.delete(key);
+  clear({ shops }: { shops: string[] }): void {
+    for (const key of [...this.entries.keys()]) {
+      if (shops.some((shop) => key.startsWith(\`\${shop}:\`))) this.entries.delete(key);
+    }
   }
 }
 
-out('listeners before the start', localEvents.count(PRICES_RELOADED));
 const app = await testKit.app({ classes: [QuoteCache] });
-out('listeners after the start', localEvents.count(PRICES_RELOADED));
+
 await localEvents.emit(PRICES_RELOADED, { shops: ['kadikoy', 'moda'] });
-out('the cache after the emit', [...app.get(QuoteCache).entries.keys()]);
+out('quotes', [...app.get(QuoteCache).entries.keys()]);
+
 await app.stop();
-out('listeners after the stop', localEvents.count(PRICES_RELOADED));`,
+out('listeners', localEvents.count(PRICES_RELOADED));`,
       },
     ],
     nest: "`@OnEvent('prices.reloaded')` on a provider method, registered when the module initializes; the event is a string.",
@@ -97,20 +105,28 @@ out('listeners after the stop', localEvents.count(PRICES_RELOADED));`,
     examples: [
       {
         id: 'local-events-failures',
-        title: 'One listener throws; the other still runs',
-        intro: 'The log line is shown as the writers get it.',
+        title: 'A setting saved while the fee table is rebuilt',
+        intro:
+          'The fee listener throws; the opening hours still reload and the save answers. The log line is shown as the writers get it.',
         kind: 'run',
         code: `import { defineLocalEvent, localEvents } from '@leyyo/app-events';
 
 const SETTINGS_CHANGED = defineLocalEvent<{ name: string }>('velo.shop.settings-changed');
-const done: string[] = [];
+
 localEvents.on(SETTINGS_CHANGED, () => {
   throw new Error('the fee table is being rebuilt');
 });
-localEvents.on(SETTINGS_CHANGED, (data) => void done.push(\`opening hours reloaded after \${data.name}\`));
-const result = await localEvents.emit(SETTINGS_CHANGED, { name: 'late-fee' }).then(() => 'resolved', () => 'rejected');
-out('emit', result);
-out('the other listener', done);`,
+localEvents.on(SETTINGS_CHANGED, ({ name }) => {
+  out('opening hours', \`reloaded after \${name}\`);
+});
+
+async function saveSetting(name: string): Promise<{ saved: string }> {
+  await localEvents.emit(SETTINGS_CHANGED, { name });
+  return { saved: name };
+}
+
+const answer = await saveSetting('late-fee');
+out('answer', answer);`,
       },
     ],
     nest: 'An error in a listener of `emit` is thrown to the emitter or lost, depending on the options of EventEmitter2.',
@@ -124,8 +140,9 @@ out('the other listener', done);`,
     examples: [
       {
         id: 'local-events-context',
-        title: 'A listener sees the tenant of the request',
-        intro: 'Two calls of two tenants emit the same event.',
+        title: 'An audit trail per tenant',
+        intro:
+          'Two requests of two tenants save a bike; the listener reads the tenant from the context, not from the event.',
         kind: 'run',
         logs: false,
         code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
@@ -135,18 +152,22 @@ const FQN = defineNamespace('velo.shop');
 
 const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantCtx'), { tenant: 'leyyo.core.PlainText' });
 const BIKE_SAVED = defineLocalEvent<{ bikeId: string }>('velo.fleet.bike-saved');
-const seen: string[] = [];
-localEvents.on(BIKE_SAVED, (data) => void seen.push(\`\${shop.tenant}: \${data.bikeId}\`));
+
+const audit: { tenant: string; bikeId: string }[] = [];
+localEvents.on(BIKE_SAVED, ({ bikeId }) => {
+  audit.push({ tenant: shop.tenant, bikeId });
+});
 
 await asl.run('http', async () => {
-  shop.setAll({ tenant: 'izmir' });
+  shop.set('tenant', 'izmir');
   await localEvents.emit(BIKE_SAVED, { bikeId: 'b-17' });
 });
 await asl.run('http', async () => {
-  shop.setAll({ tenant: 'ankara' });
+  shop.set('tenant', 'ankara');
   await localEvents.emit(BIKE_SAVED, { bikeId: 'b-90' });
 });
-out('what the listener saw', seen);`,
+
+out('audit', audit);`,
       },
     ],
     nest: 'A listener runs where the emitter runs; nestjs-cls carries the request’s values if it is set up.',
@@ -157,35 +178,22 @@ out('what the listener saw', seen);`,
     level: 'expert',
     label: 'Names, and the mistakes',
     summary:
-      'Listeners find an event by its name, so the name has one form in every package: dotted, every part kebab-case, starting with the FQN of the package that owns it (`leyyo.i18n.catalog-changed`, `velo.pricing.prices-reloaded`), so two packages never collide. `@OnLocalEvent` goes on a public instance method of an injectable, the instance the container creates. Both mistakes are developer errors at once: a name of another form when it is defined, a static or private listener when the class is declared.',
+      'Listeners find an event by its name, so the name has one form in every package: dotted, every part kebab-case, starting with the FQN of the package that owns it (`leyyo.i18n.catalog-changed`, `velo.pricing.prices-reloaded`), so two packages never collide. `@OnLocalEvent` goes on a public instance method of an injectable, the instance the container creates. Both mistakes are developer errors at once: a name of another form when it is defined (camel case, or a name without its package such as `prices reloaded`), a static or private listener when the class is declared (`@OnLocalEvent must be on a public instance method: refresh`).',
     examples: [
       {
         id: 'local-events-names',
-        title: 'A name that is no name, a listener that is no listener',
-        intro: 'Each answers a developer error.',
+        title: 'An event named in camel case',
+        intro: 'The module that defines it fails as it loads.',
         kind: 'run',
         logs: false,
-        code: `import { Injectable } from '@leyyo/core';
-import { OnLocalEvent, defineLocalEvent } from '@leyyo/app-events';
+        code: `import { DeveloperError } from '@leyyo/core';
+import { defineLocalEvent } from '@leyyo/app-events';
 
-const failure = (what: string, define: () => unknown) => {
-  try {
-    define();
-  } catch (e) {
-    out(what, { error: (e as Error).name, message: (e as Error).message });
-  }
-};
-failure('a name in camel case', () => defineLocalEvent('velo.pricing.pricesReloaded'));
-failure('a name without its package', () => defineLocalEvent('prices reloaded'));
-const RELOADED = defineLocalEvent<{ shops: string[] }>('velo.pricing.prices-reloaded');
-failure('a static listener', () => {
-  @Injectable()
-  class Banner {
-    @OnLocalEvent(RELOADED)
-    static refresh(): void {}
-  }
-  return Banner;
-});`,
+try {
+  defineLocalEvent('velo.pricing.pricesReloaded');
+} catch (e) {
+  out('error', (e as DeveloperError).message);
+}`,
       },
     ],
     nest: 'Event names are free strings; a listener on a static method is never called.',

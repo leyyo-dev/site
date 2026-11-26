@@ -23,11 +23,15 @@ class ${name} {
 }
 class ${name}Repo extends Repo {
   constructor() {
-    super(${name}, { collection: '${name.toLowerCase()}s' });
+    super(${name}, { collection: '${name.toLowerCase()}s', ids: 'given' });
   }
 }`;
 
-/** The commands, handlers and saga of a saga example: a rental reserves, charges and unlocks. */
+/**
+ * The commands and the saga of a saga example: a rental reserves, charges and unlocks. The
+ * handlers stand in for the fleet, payment and lock services and are hidden on the page; `sent`
+ * lists the commands they got, `services` says how each answers.
+ */
 const commandsOf = (saga: string): string => `const FQN = defineNamespace('velo.rental');
 
 @Command()
@@ -53,46 +57,47 @@ class UnlockBike extends CommandDto {
   @Field('string') bike!: string;
 }
 
-const calls: string[] = [];
-const script = { charge: 'ok', unlock: 'ok', refund: 'ok', busyLeft: 0 };
-
+// hide-start
+const sent: string[] = [];
+const services = { charge: 'ok', unlock: 'ok', refund: 'ok', busyLeft: 0 };
 @CommandHandler(ReserveBike)
 class ReserveBikeHandler implements CommandExecutor<ReserveBike> {
   execute(c: ReserveBike): string {
-    calls.push(\`reserve \${c.bike}\`);
+    sent.push(\`reserve \${c.bike}\`);
     return \`res-\${c.bike}\`;
   }
 }
 @CommandHandler(ReleaseBike)
 class ReleaseBikeHandler implements CommandExecutor<ReleaseBike> {
   execute(c: ReleaseBike): void {
-    calls.push(\`release \${c.reservation}\`);
+    sent.push(\`release \${c.reservation}\`);
   }
 }
 @CommandHandler(ChargeCard)
 class ChargeCardHandler implements CommandExecutor<ChargeCard> {
   execute(c: ChargeCard): string {
-    calls.push(\`charge \${c.amount}\`);
-    if (script.charge === 'busy' && script.busyLeft-- > 0) throw new ServiceUnavailableError('the payment service is busy');
-    if (script.charge === 'down') throw new ServiceUnavailableError('the payment service is down');
+    sent.push(\`charge \${c.amount}\`);
+    if (services.charge === 'busy' && services.busyLeft-- > 0) throw new ServiceUnavailableError('the payment service is busy');
+    if (services.charge === 'down') throw new ServiceUnavailableError('the payment service is down');
     return \`pay-\${c.amount}\`;
   }
 }
 @CommandHandler(RefundCard)
 class RefundCardHandler implements CommandExecutor<RefundCard> {
   execute(c: RefundCard): void {
-    calls.push(c.payment === '' ? 'refund: nothing was charged' : \`refund \${c.payment}\`);
-    if (script.refund === 'down') throw new ServiceUnavailableError('the payment service is down');
+    sent.push(c.payment === '' ? 'refund: nothing was charged' : \`refund \${c.payment}\`);
+    if (services.refund === 'down') throw new ServiceUnavailableError('the payment service is down');
   }
 }
 @CommandHandler(UnlockBike)
 class UnlockBikeHandler implements CommandExecutor<UnlockBike> {
   execute(c: UnlockBike): void {
-    calls.push(\`unlock \${c.bike}\`);
-    if (script.unlock === 'refuse') throw new ConflictError('The bike is out of order', { bike: c.bike });
+    sent.push(\`unlock \${c.bike}\`);
+    if (services.unlock === 'refuse') throw new ConflictError('The bike is out of order', { bike: c.bike });
   }
 }
-const CLASSES = [EntityStoreHost, SagaHost, ReserveBikeHandler, ReleaseBikeHandler, ChargeCardHandler, RefundCardHandler, UnlockBikeHandler];
+const HANDLERS = [ReserveBikeHandler, ReleaseBikeHandler, ChargeCardHandler, RefundCardHandler, UnlockBikeHandler];
+// hide-end
 
 const startRental = sagas.define<{ bike: string; amount: number }>({
   fqn: FQN.of('${saga}'),
@@ -121,336 +126,12 @@ import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test';`;
 
-export const OUTBOX_SECTIONS: readonly PiiSink[] = [
-  {
-    id: 'outbox',
-    principles: ['single-source'],
-    level: 'beginner',
-    label: 'A record and its event, one write',
-    summary:
-      'A service that saves a record and then publishes its event can lose one of them: the pod dies between the two, the broker is down, the save is rolled back after the publish. The outbox closes that gap. Every write of a repository of `@leyyo/entity` puts its events into the `outbox` collection of the same store, in the transaction of the record: the record and its events are written together or not at all. Every write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-recovered`, `.record-removed`), and a caller adds its own with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write.',
-    examples: [
-      {
-        id: 'outbox-write',
-        title: 'A rental and the event that it started',
-        intro:
-          'The record’s own event and the caller’s, in one transaction; a write that fails leaves neither.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
+/** The intro sentence of a saga example whose services are stand-ins. */
+const STAND_INS =
+  'The command handlers stand in for the fleet, payment and lock services (hidden here, `HANDLERS`); `sent` lists the commands they got.';
 
-const FQN = defineNamespace('velo.rental');
-
-${entityOf('Rental')}
-
-const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
-const rentals = new RentalRepo();
-const outbox = async () => (await entityStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
-
-const rental = await rentals.insert(
-  { bike: 'b-17', status: 'open' },
-  { events: [{ topic: 'velo.rental.rental-started', data: { bike: 'b-17' } }] },
-);
-out(
-  'waiting in the outbox',
-  (await outbox()).map((e) => ({ topic: e['topic'], key: String(e['key']).replace(rental['id'] as string, '<id>'), revision: e['revision'], seq: e['seq'] })),
-);
-
-const stale = await rentals.update(rental['id'] as string, { status: 'closed' }, { revision: 7, events: [{ topic: 'velo.rental.rental-closed', data: {} }] }).catch((e: Error) => e.name);
-out('an update with a stale revision', stale);
-out('events waiting after it', (await outbox()).length);
-await app.stop();`,
-      },
-    ],
-    nest: 'No outbox: a TypeORM transaction and a separate `client.emit(...)` of `@nestjs/microservices`, with the gap between them left to the application (or a hand-written outbox table and poller).',
-  },
-  {
-    id: 'relay',
-    principles: ['retry-backoff'],
-    level: 'beginner',
-    label: 'The relay',
-    summary:
-      "`OutboxRelay` reads the oldest events, sends each and deletes it once sent: to a broker (`new OutboxRelay({ broker: brokers.get('main') })`, every event on its own topic with the URN as its key, so a partitioned broker keeps a record’s events in one partition), or, in a service without a broker, to handlers in the same process (`{ handlers: [worker, feeder] }`), one after the other. `entityLoops.add(relay)` hands it to the lifecycle: started when the application is ready, stopped when it drains; it runs a round, waits `OutboxSettings.intervalMs` (1 s) when it found less than a batch, and runs again. Delivery is at least once: a pod that dies after the send and before the delete sends the event again, so handlers are idempotent.",
-    examples: [
-      {
-        id: 'outbox-handlers',
-        title: 'Two writes, relayed in order',
-        intro:
-          'Handlers in the process stand in for the broker here; the relay sends to either the same way.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rental');
-
-${entityOf('Ride')}
-
-const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
-const got: string[] = [];
-const audit: OutboxHandler = { handle: async (topic) => void got.push(\`audit \${topic}\`) };
-const stats: OutboxHandler = { handle: async (topic) => void got.push(\`stats \${topic}\`) };
-
-const rides = new RideRepo();
-const rental = await rides.insert({ bike: 'b-17', status: 'open' });
-await rides.update(rental['id'] as string, { status: 'closed' }, { revision: 1, events: [{ topic: 'velo.rental.rental-closed', data: { minutes: 25 } }] });
-
-// main.ts: entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }))
-const relay = new OutboxRelay({ handlers: [audit, stats] });
-out('sent by one round', await relay.runOnce());
-out('handled', got);
-out('sent by the next round', await relay.runOnce());
-await app.stop();`,
-      },
-    ],
-    nest: 'A cron job or an interval that polls an outbox table and calls `client.emit(...)`, written per project.',
-  },
-  {
-    id: 'saga',
-    principles: ['separation-of-concerns'],
-    level: 'beginner',
-    label: 'A saga of commands',
-    summary:
-      "A business process that crosses services has no transaction to lean on: starting a rental reserves the bike (the fleet service), charges the card (payments) and unlocks the bike (the lock service). `sagas.define` of `@leyyo/flow-saga` lists the steps in order; each step answers a command of `@leyyo/cqrs`, sent through `commands.send`, so it is handled in the process or routed to the service that owns it, with the validation, the log line, the metrics and the span of the bus. What a step’s handler returns is kept under its name (`results['reserve-bike']`) for the later steps and the compensations. The state of every run is a record of the entity `leyyo.flow.saga.SagaRun`, written after every step with its revision, and its end goes to the outbox in the same transaction as its last state: `{saga}.completed`, `.compensated` or `.failed`.",
-    examples: [
-      {
-        id: 'saga-start',
-        title: 'A rental that starts',
-        intro: 'Three commands, each handled in the process; the end event waits in the outbox.',
-        kind: 'run',
-        logs: false,
-        code: `${importsOf('EntityStoreHost, entityStores')}
-
-${commandsOf('StartRental')}
-
-const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
-const run = await startRental.start({ bike: 'b-17', amount: 12 });
-out('status', run.status);
-out('results', run.results);
-out('commands', calls);
-out('topics', startRental.topics);
-const events = await entityStores.get().collection('outbox').find({ isConsistent: true });
-out('end events waiting', events.map((r) => r.value['topic']));
-await app.stop();`,
-      },
-    ],
-    nest: 'Sagas of `@nestjs/cqrs`: a stream of events mapped to commands (`@Saga() ... ofType(...)`), with no state, no compensation and no recovery; those are written by hand.',
-  },
-  {
-    id: 'outbox-failures',
-    nest: 'Whatever the hand-written poller does: usually a retry count in the outbox table, and no rule that keeps the later events of a record behind a failed one.',
-    principles: ['retry-backoff', 'graceful-degradation'],
-    level: 'expert',
-    label: 'A send that fails',
-    summary:
-      'Two kinds of failure, told apart by the error. An unavailable broker or handler (`ServiceUnavailableError`) stops the round: nothing is wrong with the events, so none counts a failure and they all wait for the next round. Any other failure is the event’s own: it counts `attempts`, keeps the name of the error in `failure` and waits until `retryAt` (`OutboxSettings.retryMs`, 1 s, doubling up to 5 minutes), while the round goes on with the events of other records. The later events of its record wait behind it, so no event passes an earlier one of its record. After `OutboxSettings.maxAttempts` (10) failures the event is parked (`parkedAt`) and logged as an error: it stays in the outbox, is never sent again, and the events of its record go on; an operator removes `parkedAt` to send it once more.',
-    examples: [
-      {
-        id: 'outbox-failures',
-        title: 'A handler that refuses, then one that is down',
-        intro:
-          'The refused event waits and holds back the later event of its record; then it is parked.',
-        kind: 'run',
-        logs: false,
-        code: `import { ConflictError, defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rental');
-
-${entityOf('Trip')}
-
-const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
-const outbox = async () => (await entityStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
-const state = { mode: 'refuse' };
-const got: string[] = [];
-const billing = {
-  handle: async (topic: string) => {
-    if (state.mode === 'down') throw new ServiceUnavailableError('billing is down');
-    if (state.mode === 'refuse' && topic.endsWith('record-created')) throw new ConflictError('The tariff of the bike is missing');
-    got.push(topic);
-  },
-};
-
-const trips = new TripRepo();
-const rental = await trips.insert({ bike: 'b-17', status: 'open' });
-await trips.update(rental['id'] as string, { status: 'closed' }, { revision: 1 });
-const relay = new OutboxRelay({ handlers: [billing], retryMs: 5, maxAttempts: 2 });
-
-out('sent by the first round', await relay.runOnce());
-out('waiting', (await outbox()).map((e) => ({ topic: e['topic'], attempts: e['attempts'], failure: e['failure'] })));
-await new Promise((r) => setTimeout(r, 20));
-out('sent by the second round', await relay.runOnce());
-out('parked', (await outbox()).filter((e) => e['parkedAt'] !== undefined).map((e) => e['topic']));
-out('handled', got);
-
-state.mode = 'down';
-await trips.insert({ bike: 'b-18', status: 'open' });
-const round = await relay.runOnce().catch((e: Error) => e.name);
-out('a round while billing is down', round);
-out('attempts of the new event', (await outbox()).filter((e) => e['parkedAt'] === undefined).map((e) => e['attempts'] ?? 0));
-await app.stop();`,
-      },
-    ],
-  },
-  {
-    id: 'compensation',
-    nest: 'No compensation in `@nestjs/cqrs`: a saga maps events to the next command; undoing is more events and handlers written by hand.',
-    principles: ['graceful-degradation'],
-    level: 'expert',
-    label: 'Compensation',
-    summary:
-      'When a step fails, the steps that completed are undone from the last one back, each by its `compensate` command; a step without one is skipped. A refusal (an error with a 4xx status but 408 and 429, or a `DeveloperError`) means the handler did nothing, so the refused step itself is not undone. The run ends `compensated`, with the error that started it (`error`: step, name, message). A compensation that keeps failing stops the run as `failed`, logged as an error, with the steps before it left as they are and `compensationError` set: a person looks at it (`sagas.runs.list` with `status` `failed`) and tries the compensation again or closes the run (see a person handles a failed run). Compensating commands must do nothing harmful when there is nothing to undo.',
-    examples: [
-      {
-        id: 'saga-compensate',
-        title: 'A bike out of order, then a refund that fails',
-        intro:
-          'The first run is undone in reverse order, the step without a compensation skipped; in the second the refund is tried as the charge would be, then the run fails.',
-        kind: 'run',
-        logs: false,
-        code: `${importsOf()}
-
-${commandsOf('StartRide')}
-
-const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
-script.unlock = 'refuse';
-const undone = await startRental.start({ bike: 'b-17', amount: 12 });
-out('status', undone.status);
-out('error', undone.error);
-out('commands', calls.splice(0));
-
-script.refund = 'down';
-const stuck = await startRental.start({ bike: 'b-18', amount: 9 });
-out('status of the second', stuck.status);
-out('compensation error', stuck.compensationError);
-out('commands of the second', calls.splice(0));
-await app.stop();`,
-      },
-    ],
-  },
-  {
-    id: 'retries',
-    nest: 'Retries and timeouts per handler, written by hand or with a library such as `p-retry`; nothing counts the tries across pods.',
-    principles: ['retry-backoff', 'timeouts'],
-    level: 'expert',
-    label: 'Retries and timeouts',
-    summary:
-      'Any failure that is not a refusal (a 5xx, a timeout, an error without a status) is a runtime failure: the step is tried again with backoff, by its `retry` (`{ times, delayMs, maxDelayMs }`) or by `SagaSettings` (3 more tries, 200 ms doubling up to 10 s). The tries are counted in the run (`attempts`), so they go on counting after another pod took the run over. `timeoutMs` ends a try with `SagaStepTimeoutError`, a runtime failure too. After the last try the step’s effect is unknown (the call may have timed out after the work was done), so its compensation runs as well, then those of the steps before it. `sagas.isRetryable` is the rule; a step passes its own `isRetryable` when its service says otherwise.',
-    examples: [
-      {
-        id: 'saga-retries',
-        title: 'A busy payment service, then one that is down',
-        intro:
-          'Two busy answers are tried again; a service that stays down is undone, its own step too: the refund finds nothing charged and does nothing.',
-        kind: 'run',
-        logs: false,
-        code: `${importsOf()}
-
-${commandsOf('StartTrip')}
-
-const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
-Object.assign(script, { charge: 'busy', busyLeft: 2 });
-const busy = await startRental.start({ bike: 'b-17', amount: 12 });
-out('status', busy.status);
-out('commands', calls.splice(0));
-
-script.charge = 'down';
-const down = await startRental.start({ bike: 'b-18', amount: 9 });
-out('status when it stays down', down.status);
-out('error', down.error);
-out('commands when it stays down', calls.splice(0));
-await app.stop();`,
-      },
-    ],
-  },
-  {
-    id: 'keys',
-    nest: 'Idempotency keys are the application’s own; nothing keeps a process from starting twice.',
-    principles: ['fail-fast'],
-    level: 'expert',
-    label: 'Keys and idempotent starts',
-    summary:
-      'A step runs at least once and may run twice: a retry, a pod that died after the command and before the run was written, a step slower than the lease. So every command carries `ctx.key`, `{runId}.{step}` (and `{runId}.{step}.compensate`), the same on every try, and its handler keeps it: a second charge with the same key answers the first payment. A start is idempotent too: `start(data, { id })` with an id used before answers that run as it is stored and starts nothing, so a request sent twice (a retry of the client, a message delivered again) starts one rental. The id of a run of another saga is a developer error.',
-    examples: [
-      {
-        id: 'saga-keys',
-        title: 'The same start twice, and the key of a step',
-        intro: 'The second start answers the first run; the key names the run and the step.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, sagas } from '@leyyo/flow-saga';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rental');
-
-@Command()
-class ChargeCard extends CommandDto<string> {
-  @Field('number') amount!: number;
-  @Field('string') key!: string;
-}
-const payments = new Map<string, string>(); // what a payment service keeps by key
-@CommandHandler(ChargeCard)
-class ChargeCardHandler implements CommandExecutor<ChargeCard> {
-  execute(c: ChargeCard): string {
-    if (!payments.has(c.key)) payments.set(c.key, \`pay-\${payments.size + 1}\`);
-    return payments.get(c.key)!;
-  }
-}
-const chargeRental = sagas.define<{ amount: number }>({
-  fqn: FQN.of('ChargeRental'),
-  steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: d.amount, key: ctx.key }) }],
-});
-const refundRental = sagas.define<{ amount: number }>({
-  fqn: FQN.of('RefundRental'),
-  steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: -d.amount, key: ctx.key }) }],
-});
-
-const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ChargeCardHandler], setup: () => void MemoryEntityStore.create().attach() });
-const first = await chargeRental.start({ amount: 12 }, { id: 'rental-r-41' });
-const again = await chargeRental.start({ amount: 12 }, { id: 'rental-r-41' });
-out('same run', { id: again.id, revision: again._revision === first._revision, results: again.results });
-out('keys the payment service kept', [...payments.keys()]);
-const taken = await refundRental.start({ amount: 12 }, { id: 'rental-r-41' }).catch((e: Error) => e.message);
-out('the id of another saga', taken);
-await app.stop();`,
-      },
-    ],
-  },
-  {
-    id: 'saga-waits',
-    nest: 'A status column, a cron job that scans it and a webhook handler that moves it, with the undo written by hand; `@nestjs/cqrs` sagas keep no state to wait with.',
-    principles: ['timeouts', 'graceful-degradation'],
-    level: 'expert',
-    label: 'Waiting for an event, and deadlines',
-    summary:
-      "A rental paid by bank transfer reserves the bike, waits up to three days for the money and unlocks it; if the money does not come, the reservation is released, and no rental stays open for more than a week whatever its steps do. A step gives `waitFor` (`SagaWait`: `event`, a dotted lowercase kebab-case name; `key`, a function of the data and the results that answers the correlation key, the order’s id; and an optional `timeoutMs`) instead of `run`, never both. A run that reaches it is `waiting` (a status of its own in `SagaStatusItems`), holds no lease, and keeps the event and key (`waitKey`) and the end of the wait (`waitUntil`) as filterable fields of its record. `sagas.signal(event, key, data)`, called by the handler of the bank’s webhook, finds the waiting runs of that event and key by a query, claims each with its revision, keeps `data` as the step’s result and drives the run on; it answers how many runs went on, and a signal nobody waits for answers 0 and is not kept. A wait past its `timeoutMs` fails with `SagaWaitTimeoutError` (FQN `leyyo.flow.saga.SagaWaitTimeoutError`), and the steps before it are undone as after a refused step: the run ends `compensated`. `timeoutMs` of the saga (`SagaSpec.timeoutMs`, a whole number from 1, else `leyyo.flow.saga.invalid-timeout`) bounds the whole run from its start (`deadline` of the record): past it the run fails with `SagaTimeoutError` (FQN `leyyo.flow.saga.SagaTimeoutError`) while it waits, while a step is tried again (no more tries) or before its next step, and what it did is undone, a step that may have run included. The times are woken by a `FlowDelayer` of `@leyyo/flow`, the contract the flow engine uses too: timers of this process until `sagas.use({ delayer })` attaches another, `delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at))` of `@leyyo/flow-entity` in production, so a wait of days survives deploys. `sagas.wake(runId, at)` is what the delayer calls: it ends a wait or a deadline due at `at` and leaves a run that is not due as it is, so an early or a second wake does nothing; and the recovery round of `FlowHost` also wakes the waiting runs whose time passed, in case a wake was lost.",
-    examples: [
-      {
-        id: 'saga-waits',
-        title: 'A rental paid by bank transfer',
-        intro:
-          'The run waits for the transfer of its order; another order’s transfer moves nothing; a wait that runs out, and a week that runs out, release the bike. The delayer here only records what it is asked.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, sagas } from '@leyyo/flow-saga';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rental');
+/** The commands, handlers and stand-ins of the bank transfer examples (`waitFor`). */
+const transferOf = (): string => `const FQN = defineNamespace('velo.rental');
 const DAY = 86_400_000;
 
 @Command()
@@ -465,29 +146,36 @@ class FreeBike extends CommandDto {
 class OpenLock extends CommandDto {
   @Field('string') bike!: string;
 }
-const calls: string[] = [];
+// hide-start
+const sent: string[] = [];
 @CommandHandler(HoldBike)
 class HoldBikeHandler implements CommandExecutor<HoldBike> {
   execute(c: HoldBike): string {
-    calls.push(\`hold \${c.bike}\`);
+    sent.push(\`hold \${c.bike}\`);
     return \`hold-\${c.bike}\`;
   }
 }
 @CommandHandler(FreeBike)
 class FreeBikeHandler implements CommandExecutor<FreeBike> {
   execute(c: FreeBike): void {
-    calls.push(\`free \${c.hold}\`);
+    sent.push(\`free \${c.hold}\`);
   }
 }
 @CommandHandler(OpenLock)
 class OpenLockHandler implements CommandExecutor<OpenLock> {
   execute(c: OpenLock): void {
-    calls.push(\`open \${c.bike}\`);
+    sent.push(\`open \${c.bike}\`);
   }
 }
+const HANDLERS = [HoldBikeHandler, FreeBikeHandler, OpenLockHandler];
+// hide-end`;
 
-const payByTransfer = sagas.define<{ bike: string; orderId: string }>({
-  fqn: FQN.of('PayByTransfer'),
+/** The steps of a rental paid by bank transfer, for `transferOf`. */
+const transferSagaOf = (
+  saga: string,
+  waitLimit = ', timeoutMs: 3 * DAY',
+): string => `const payByTransfer = sagas.define<{ bike: string; orderId: string }>({
+  fqn: FQN.of('${saga}'),
   timeoutMs: 7 * DAY, // the whole run
   steps: [
     {
@@ -495,71 +183,19 @@ const payByTransfer = sagas.define<{ bike: string; orderId: string }>({
       run: (d) => Object.assign(new HoldBike(), { bike: d.bike }),
       compensate: (d, r) => Object.assign(new FreeBike(), { hold: r['hold-bike'] as string }),
     },
-    { name: 'paid', waitFor: { event: 'velo.payments.transfer-received', key: (d) => d.orderId, timeoutMs: 3 * DAY } },
+    { name: 'paid', waitFor: { event: 'velo.payments.transfer-received', key: (d) => d.orderId${waitLimit} } },
     { name: 'open-lock', run: (d) => Object.assign(new OpenLock(), { bike: d.bike }) },
   ],
-});
+});`;
 
-const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, HoldBikeHandler, FreeBikeHandler, OpenLockHandler], setup: () => void MemoryEntityStore.create().attach() });
-const asked: number[] = []; // main.ts: sagas.use({ delayer: delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at)) })
-sagas.use({ delayer: { schedule: async (_id, at) => void asked.push(Math.round((Date.parse(at) - Date.now()) / DAY)) } });
-const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+/** The setup of a waiting example: the app, and a delayer that wakes nothing (`sagas.wake` does). */
+const WAIT_APP = `const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+// main.ts: sagas.use({ delayer: delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at)) })
+sagas.use({ delayer: { schedule: async () => undefined } }); // hide
+const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString();`;
 
-const run = await payByTransfer.start({ bike: 'b-17', orderId: 'R-1042' }, { id: 'rental-r-1042' });
-out('waiting', { status: run.status, waitKey: run.waitKey, hasWaitUntil: run.waitUntil !== undefined, hasDeadline: run.deadline !== undefined, owner: run.owner ?? null, delayerAskedInDays: asked });
-out('the transfer of another order', await sagas.signal('velo.payments.transfer-received', 'R-9999', { iban: 'NL02 ABNA 0123 4567 89' }));
-out('the transfer of this order', await sagas.signal('velo.payments.transfer-received', 'R-1042', { iban: 'NL91 ABNA 0417 1643 00' }));
-const paid = await payByTransfer.find('rental-r-1042');
-out('paid', { status: paid?.status, results: paid?.results, commands: calls.splice(0) });
-
-const unpaid = await payByTransfer.start({ bike: 'b-18', orderId: 'R-1043' }, { id: 'rental-r-1043' });
-out('woken after one day', (await sagas.wake(unpaid.id, inDays(1)))?.status);
-const released = await sagas.wake(unpaid.id, inDays(4));
-out('no transfer in three days', { status: released?.status, error: released?.error, commands: calls.splice(0) });
-
-const slow = sagas.define<{ bike: string; orderId: string }>({
-  fqn: FQN.of('PayByOpenTransfer'),
-  timeoutMs: 7 * DAY,
-  steps: [
-    {
-      name: 'hold-bike',
-      run: (d) => Object.assign(new HoldBike(), { bike: d.bike }),
-      compensate: (d, r) => Object.assign(new FreeBike(), { hold: r['hold-bike'] as string }),
-    },
-    { name: 'paid', waitFor: { event: 'velo.payments.transfer-received', key: (d) => d.orderId } }, // no limit of its own
-  ],
-});
-const forgotten = await slow.start({ bike: 'b-19', orderId: 'R-1044' }, { id: 'rental-r-1044' });
-const late = await sagas.wake(forgotten.id, inDays(8));
-out('a wait without its own limit, past the week', { status: late?.status, error: late?.error, commands: calls.splice(0) });
-await app.stop();`,
-      },
-    ],
-  },
-  {
-    id: 'saga-replies',
-    nest: 'A queued command and its answer are two messages; the service keeps a table of pending requests by correlation id and a cron that expires them, and the undo is written by hand.',
-    principles: ['timeouts', 'bounded-context'],
-    level: 'expert',
-    label: 'Waiting for the reply of a queued command',
-    summary:
-      "A rental charges the card through the payments service’s queue, the next step needs the id of the payment, and a declined card must undo the reservation. A command routed to a queue answers only the id of its job (`commands.send` resolves when the job is queued), so a step that needs what the handler returned gives `awaitReply` (`SagaReplyWait`: `{ timeoutMs? }`, a whole number of milliseconds from 1, for ever when missing) next to its `run`, never on a `waitFor` step. Its command goes through a queue with a reply queue: `cqrsQueue({ queue, reply })` of `@leyyo/cqrs-queue`, whose worker in the other service answers on the reply queue, and `cqrsQueueReplies(queue, handle)` in this service takes the replies on whichever of its pods (see the commands and queries page). The run sends the command once (its retries and its `timeoutMs` bound the sending, as for any step), keeps the job id as the step’s result for now, and is `waiting` for the event `leyyo.cqrs.reply` keyed by that job id (`waitKey`), with no lease, like a `waitFor`; past `timeoutMs` its end is woken by the delayer of `sagas.use`. `sagas.reply(reply)` hands a reply on (`SagaReply`: `jobId`, `result?`, `error?` with the `name`, an FQN, and `message`; a `CqrsQueueReply` fits it as it is): `cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`. It finds the run waiting for that job by a query and claims it with its revision, as `sagas.signal` does (it is `sagas.signal('leyyo.cqrs.reply', reply.jobId, reply)`), and answers how many runs went on. The run writes its wait right after the send, so a worker faster than that write answers before any run waits. A reply that finds no waiting run is therefore kept (since `@leyyo/flow-saga` 2.0.23): `sagas.reply` stores it as a `SagaEarlyReply` (FQN `leyyo.flow.saga.SagaEarlyReply`, its id the job id, in the collection `{collection}_replies` next to the runs, `saga_runs_replies` by default), signals once more, so a run that saved its wait in between takes it at once, and answers 0. A run that saves its wait later reads the kept reply right after that write and goes on without waiting: the step’s result is written and `waitKey` and `waitUntil` are cleared, as on every end of a wait, and only once that write is done is the kept reply removed, so a write that fails loses no reply (since 2.0.24; before, the reply was removed first, and a run that took it kept its `waitKey`). So the handle of `cqrsQueueReplies` never fails on 0: the reply is not lost, and the same reply delivered twice is kept once. A kept reply carries `keptAt` (ISO 8601, filterable); a reply of a job no run will ever wait for (one of another service, a run started again with another id) is dropped by the recovery round once it is older than `SagaSettings.replyKeepMs` (7 days by default; at most `batchSize` a round), so the collection does not grow for ever. `SagaHost` makes the repository of the kept replies at bootstrap with that of the runs, so `leyyo run entity.schema` plans `saga_runs_replies` too. A reply with a `result` makes it the step’s result and the run goes on. A reply with an `error` is a refusal of the handler (a 4xx error, a `DeveloperError`), which did nothing: the steps before are undone and the run ends `compensated` with the error’s `name` and `message` as its `error`; the step itself is not undone. A reply that never comes (a job that failed for good sends none) fails the wait with `SagaWaitTimeoutError` when `timeoutMs` runs out, and here the step is undone too, since its command may have run: its `compensate` gets the job id as the step’s result, so the undo is keyed by what the command carried (`ctx.key`), never by the payment id it never learned. `sagas.define` refuses an `awaitReply` without `run`, or with a `timeoutMs` that is no whole number from 1, as `leyyo.flow.saga.invalid-step`. On Temporal the same steps wait the same way, with `temporalSagas.reply` (see the same sagas on Temporal).",
-    examples: [
-      {
-        id: 'saga-replies',
-        title: 'A rental charged through the payments queue',
-        intro:
-          'The charge goes to the payments service’s queue and the run waits for its reply: a payment, a declined card, a reply that never comes, a reply faster than the run, kept until it waits, and a reply no run takes, dropped by the recovery after 7 days. The route here stands in for `cqrsQueue({ queue, reply })`: like it, `send` queues the command and answers the id of its job; the example then hands on the replies that `cqrsQueueReplies` would take. The delayer only records what it is asked.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError, defineNamespace, Field } from '@leyyo/core';
-import { Command, CommandDto, CommandHandler, commands, type CommandExecutor, type CqrsTransport } from '@leyyo/cqrs';
-import { EntityStoreHost, entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, sagas } from '@leyyo/flow-saga';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rental');
+/** The commands, handlers and the stand-in of the payments queue of the reply examples. */
+const queueOf = (saga: string, early = ''): string => `const FQN = defineNamespace('velo.rental');
 const DAY = 86_400_000;
 
 @Command()
@@ -583,52 +219,51 @@ class RefundCard extends CommandDto {
 class OpenLock extends CommandDto {
   @Field('string') bike!: string;
 }
-const calls: string[] = [];
+// hide-start
+const sent: string[] = [];
 @CommandHandler(HoldBike)
 class HoldBikeHandler implements CommandExecutor<HoldBike> {
   execute(c: HoldBike): string {
-    calls.push(\`hold \${c.bike}\`);
+    sent.push(\`hold \${c.bike}\`);
     return \`hold-\${c.bike}\`;
   }
 }
 @CommandHandler(FreeBike)
 class FreeBikeHandler implements CommandExecutor<FreeBike> {
   execute(c: FreeBike): void {
-    calls.push(\`free \${c.hold}\`);
+    sent.push(\`free \${c.hold}\`);
   }
 }
 @CommandHandler(RefundCard)
 class RefundCardHandler implements CommandExecutor<RefundCard> {
   execute(c: RefundCard): void {
-    calls.push(\`refund \${c.payment}\`);
+    sent.push(\`refund \${c.payment}\`);
   }
 }
 @CommandHandler(OpenLock)
 class OpenLockHandler implements CommandExecutor<OpenLock> {
   execute(c: OpenLock): void {
-    calls.push(\`open \${c.bike}\`);
+    sent.push(\`open \${c.bike}\`);
   }
 }
-
-// main.ts: commands.route(ChargeCard, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' }));
-//          cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));
+const HANDLERS = [HoldBikeHandler, FreeBikeHandler, RefundCardHandler, OpenLockHandler];
 let jobs = 0;
-const early: number[] = []; // what sagas.reply answered to a reply faster than the run
 const paymentsQueue: CqrsTransport = {
   tech: 'queue',
   canCarryQueries: false,
   send: async (command) => {
     const jobId = \`job-\${++jobs}\`;
-    calls.push(\`queued \${jobId}: charge \${(command as ChargeCard).amount}\`);
-    // A worker faster than the saga: its reply comes before the run saved its wait.
-    if ((command as ChargeCard).amount === 5) early.push(await sagas.reply({ jobId, result: 'pay-5' }));
+    sent.push(\`queued \${jobId}: charge \${(command as ChargeCard).amount}\`);${early}
     return jobId;
   },
 };
 commands.route(ChargeCard, paymentsQueue);
+// hide-end
+// main.ts: commands.route(ChargeCard, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' }));
+//          cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));
 
 const rentByCard = sagas.define<{ bike: string; amount: number }>({
-  fqn: FQN.of('RentByCard'),
+  fqn: FQN.of('${saga}'),
   steps: [
     {
       name: 'hold-bike',
@@ -645,46 +280,574 @@ const rentByCard = sagas.define<{ bike: string; amount: number }>({
   ],
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, HoldBikeHandler, FreeBikeHandler, RefundCardHandler, OpenLockHandler], setup: () => void MemoryEntityStore.create().attach() });
-const asked: number[] = []; // main.ts: sagas.use({ delayer: delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at)) })
-sagas.use({ delayer: { schedule: async (_id, at) => void asked.push(Math.round((Date.parse(at) - Date.now()) / DAY)) } });
-const shown = (run: { status: string; results: object; error?: object; waitKey?: string } | undefined) => ({ status: run?.status, results: run?.results, ...(run?.error === undefined ? {} : { error: run.error }), ...(run?.waitKey === undefined ? {} : { waitKey: run.waitKey }) });
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+sagas.use({ delayer: { schedule: async () => undefined } }); // hide`;
 
-const run = await rentByCard.start({ bike: 'b-17', amount: 12 }, { id: 'rental-r-51' });
-out('waiting for the reply', { ...shown(run), delayerAskedInDays: asked.splice(0), commands: calls.splice(0) });
-out('the reply of another job', await sagas.reply({ jobId: 'job-9', result: 'pay-99' }));
-out('the reply of its job', await sagas.reply({ jobId: 'job-1', result: 'pay-12' }));
-out('paid', { ...shown(await rentByCard.find('rental-r-51')), commands: calls.splice(0) });
+const QUEUE_IMPORTS = `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, commands, type CommandExecutor, type CqrsTransport } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';`;
+
+const QUEUE_INTRO =
+  'The handlers of the fleet and the lock stand in for those services; the payments queue is a stand-in too (hidden here): like `cqrsQueue({ queue, reply })`, its `send` queues the command and answers the id of its job (`job-1`, ...). The example hands on the replies that `cqrsQueueReplies` would take.';
+
+export const OUTBOX_SECTIONS: readonly PiiSink[] = [
+  {
+    id: 'outbox',
+    principles: ['single-source'],
+    level: 'beginner',
+    label: 'A record and its event, one write',
+    summary:
+      'A service that saves a record and then publishes its event can lose one of them: the pod dies between the two, the broker is down, the save is rolled back after the publish. The outbox closes that gap. Every write of a repository of `@leyyo/entity` puts its events into the `outbox` collection of the same store, in the transaction of the record: the record and its events are written together or not at all, so an update refused on a stale revision (`RevisionConflictError`) adds no event either. Every write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-recovered`, `.record-removed`), and a caller adds its own with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write.',
+    examples: [
+      {
+        id: 'outbox-write',
+        title: 'A rental and the event that it started',
+        intro:
+          'The record’s own event and the caller’s, in one transaction. The store is the memory entity store of the tests.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Repo, entityStores } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+
+${entityOf('Rental')}
+
+const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
+const rentals = new RentalRepo();
+
+await rentals.insert(
+  { id: 'r-1042', bike: 'b-17', status: 'open' },
+  { events: [{ topic: 'velo.rental.rental-started', data: { bike: 'b-17' } }] },
+);
+
+const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const waiting = outbox.map(({ value: e }) => ({ topic: e['topic'], key: e['key'], revision: e['revision'], seq: e['seq'] }));
+out('waiting', waiting);
+await app.stop();`,
+      },
+    ],
+    nest: 'No outbox: a TypeORM transaction and a separate `client.emit(...)` of `@nestjs/microservices`, with the gap between them left to the application (or a hand-written outbox table and poller).',
+  },
+  {
+    id: 'relay',
+    principles: ['retry-backoff'],
+    level: 'beginner',
+    label: 'The relay',
+    summary:
+      "`OutboxRelay` reads the oldest events, sends each and deletes it once sent: to a broker (`new OutboxRelay({ broker: brokers.get('main') })`, every event on its own topic with the URN as its key, so a partitioned broker keeps a record’s events in one partition), or, in a service without a broker, to handlers in the same process (`{ handlers: [worker, feeder] }`, each an `OutboxHandler`), one after the other. `entityLoops.add(relay)` hands it to the lifecycle: started when the application is ready, stopped when it drains; it runs a round, waits `OutboxSettings.intervalMs` (1 s) when it found less than a batch, and runs again. `relay.runOnce()` is one round and answers how many events it sent; the next round finds nothing left. Delivery is at least once: a pod that dies after the send and before the delete sends the event again, so handlers are idempotent.",
+    examples: [
+      {
+        id: 'outbox-handlers',
+        title: 'Two writes, relayed in order',
+        intro:
+          'A ride is opened and closed; one round sends its three events to both handlers, in the order they were written.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+
+${entityOf('Ride')}
+
+const auditTrail: string[] = [];
+const audit: OutboxHandler = { handle: async (topic) => void auditTrail.push(\`audit \${topic}\`) };
+const stats: OutboxHandler = { handle: async (topic) => void auditTrail.push(\`stats \${topic}\`) };
+
+const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
+const rides = new RideRepo();
+await rides.insert({ id: 'ride-7', bike: 'b-17', status: 'open' });
+await rides.update('ride-7', { status: 'closed' }, { revision: 1, events: [{ topic: 'velo.rental.rental-closed', data: { minutes: 25 } }] });
+
+// main.ts: entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }))
+const relay = new OutboxRelay({ handlers: [audit, stats] });
+const sentCount = await relay.runOnce();
+out('sentCount', sentCount);
+out('auditTrail', auditTrail);
+await app.stop();`,
+      },
+    ],
+    nest: 'A cron job or an interval that polls an outbox table and calls `client.emit(...)`, written per project.',
+  },
+  {
+    id: 'saga',
+    principles: ['separation-of-concerns'],
+    level: 'beginner',
+    label: 'A saga of commands',
+    summary:
+      "A business process that crosses services has no transaction to lean on: starting a rental reserves the bike (the fleet service), charges the card (payments) and unlocks the bike (the lock service). `sagas.define` of `@leyyo/flow-saga` lists the steps in order; each step answers a command of `@leyyo/cqrs`, sent through `commands.send`, so it is handled in the process or routed to the service that owns it, with the validation, the log line, the metrics and the span of the bus. What a step’s handler returns is kept under its name (`results['reserve-bike']`) for the later steps and the compensations; a step whose handler returns nothing keeps `null`. The state of every run is a record of the entity `leyyo.flow.saga.SagaRun`, written after every step with its revision, and its end goes to the outbox in the same transaction as its last state: `{saga}.completed`, `.compensated` or `.failed` (`saga.topics` names the three, `velo.rental.start-rental.completed` and so on).",
+    examples: [
+      {
+        id: 'saga-start',
+        title: 'A rental that starts',
+        intro: `Three commands, each handled in the process; the end event waits in the outbox. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf('EntityStoreHost, entityStores')}
+
+${commandsOf('StartRental')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+
+const rental = await startRental.start({ bike: 'b-17', amount: 12 });
+out('status', rental.status);
+out('results', rental.results);
+out('sent', sent);
+
+const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+out('topics', outbox.map((r) => r.value['topic']));
+await app.stop();`,
+      },
+    ],
+    nest: 'Sagas of `@nestjs/cqrs`: a stream of events mapped to commands (`@Saga() ... ofType(...)`), with no state, no compensation and no recovery; those are written by hand.',
+  },
+  {
+    id: 'outbox-failures',
+    nest: 'Whatever the hand-written poller does: usually a retry count in the outbox table, and no rule that keeps the later events of a record behind a failed one.',
+    principles: ['retry-backoff', 'graceful-degradation'],
+    level: 'expert',
+    label: 'A send that fails',
+    summary:
+      'Two kinds of failure, told apart by the error. An unavailable broker or handler (`ServiceUnavailableError`) stops the round: the round throws it, nothing is wrong with the events, so none counts a failure (their `attempts` stay 0) and they all wait for the next round. Any other failure is the event’s own: it counts `attempts`, keeps the name of the error in `failure` and waits until `retryAt` (`OutboxSettings.retryMs`, 1 s, doubling up to 5 minutes), while the round goes on with the events of other records. The later events of its record wait behind it, so no event passes an earlier one of its record. After `OutboxSettings.maxAttempts` (10) failures the event is parked (`parkedAt`) and logged as an error: it stays in the outbox, is never sent again, and the events of its record go on; an operator removes `parkedAt` to send it once more.',
+    examples: [
+      {
+        id: 'outbox-failures',
+        title: 'Billing refuses a new trip',
+        intro:
+          'Billing has no tariff for the bike, so it refuses the created event; the update of the same trip waits behind it. With `maxAttempts: 2` the second refusal parks it, and the update goes out.',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, defineNamespace, Field } from '@leyyo/core';
+import { Entity, OutboxRelay, Repo, entityStores, type OutboxHandler } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+
+${entityOf('Trip')}
+
+const billed: string[] = [];
+const billing: OutboxHandler = {
+  handle: async (topic) => {
+    if (topic.endsWith('record-created')) throw new ConflictError('The tariff of the bike is missing');
+    billed.push(topic);
+  },
+};
+const outboxEvents = async () => (await entityStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
+
+const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
+const trips = new TripRepo();
+await trips.insert({ id: 'trip-3', bike: 'b-17', status: 'open' });
+await trips.update('trip-3', { status: 'closed' }, { revision: 1 });
+const relay = new OutboxRelay({ handlers: [billing], retryMs: 5, maxAttempts: 2 });
+
+out('sent', await relay.runOnce());
+out('waiting', (await outboxEvents()).map((e) => ({ topic: e['topic'], attempts: e['attempts'], failure: e['failure'] })));
+
+await new Promise((resolve) => setTimeout(resolve, 20)); // hide
+out('sent 2', await relay.runOnce());
+out('parked', (await outboxEvents()).filter((e) => e['parkedAt'] !== undefined).map((e) => e['topic']));
+out('billed', billed);
+await app.stop();`,
+      },
+      {
+        id: 'outbox-failures-down',
+        title: 'Billing is down',
+        intro:
+          'The round stops at once; the event waits for the next round, with no failure counted.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
+import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+
+${entityOf('Tour')}
+
+const billing: OutboxHandler = {
+  handle: async () => {
+    throw new ServiceUnavailableError('billing is down');
+  },
+};
+
+const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
+const tours = new TourRepo();
+await tours.insert({ id: 'tour-8', bike: 'b-18', status: 'open' });
+const relay = new OutboxRelay({ handlers: [billing] });
+
+try {
+  await relay.runOnce();
+} catch (e) {
+  out('error', (e as Error).name);
+}
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'compensation',
+    nest: 'No compensation in `@nestjs/cqrs`: a saga maps events to the next command; undoing is more events and handlers written by hand.',
+    principles: ['graceful-degradation'],
+    level: 'expert',
+    label: 'Compensation',
+    summary:
+      'When a step fails, the steps that completed are undone from the last one back, each by its `compensate` command; a step without one is skipped. A refusal (an error with a 4xx status but 408 and 429, or a `DeveloperError`) means the handler did nothing, so the refused step itself is not undone. The run ends `compensated`, with the error that started it (`error`: step, name, message). A compensation that keeps failing is tried as the step would be (here three refunds), then stops the run as `failed`, logged as an error, with the steps before it left as they are and `compensationError` set: a person looks at it (`sagas.runs.list` with `status` `failed`) and tries the compensation again or closes the run (see a person handles a failed run). Compensating commands must do nothing harmful when there is nothing to undo.',
+    examples: [
+      {
+        id: 'saga-compensate',
+        title: 'A bike out of order',
+        intro: `The lock service refuses with a 409; the charge and the reservation are undone in reverse order, the refused unlock is not. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf()}
+
+${commandsOf('StartRide')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+services.unlock = 'refuse'; // hide
+
+const rental = await startRental.start({ bike: 'b-17', amount: 12 });
+out('status', rental.status);
+out('error', rental.error);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-compensate-failed',
+        title: 'A refund that fails',
+        intro: `The bike is out of order again, and the payment service is down for the refund. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf()}
+
+${commandsOf('StartRideRefund')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+Object.assign(services, { unlock: 'refuse', refund: 'down' }); // hide
+
+const rental = await startRental.start({ bike: 'b-18', amount: 9 });
+out('status', rental.status);
+out('compensationError', rental.compensationError);
+out('sent', sent);
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'retries',
+    nest: 'Retries and timeouts per handler, written by hand or with a library such as `p-retry`; nothing counts the tries across pods.',
+    principles: ['retry-backoff', 'timeouts'],
+    level: 'expert',
+    label: 'Retries and timeouts',
+    summary:
+      'Any failure that is not a refusal (a 5xx, a timeout, an error without a status) is a runtime failure: the step is tried again with backoff, by its `retry` (`{ times, delayMs, maxDelayMs }`) or by `SagaSettings` (3 more tries, 200 ms doubling up to 10 s). The tries are counted in the run (`attempts`), so they go on counting after another pod took the run over. `timeoutMs` ends a try with `SagaStepTimeoutError`, a runtime failure too. After the last try the step’s effect is unknown (the call may have timed out after the work was done), so its compensation runs as well, then those of the steps before it. `sagas.isRetryable` is the rule; a step passes its own `isRetryable` when its service says otherwise.',
+    examples: [
+      {
+        id: 'saga-retries',
+        title: 'A busy payment service',
+        intro: `The charge is answered 503 twice, then goes through. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf()}
+
+${commandsOf('StartTrip')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+Object.assign(services, { charge: 'busy', busyLeft: 2 }); // hide
+
+const rental = await startRental.start({ bike: 'b-17', amount: 12 });
+out('status', rental.status);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-retries-down',
+        title: 'A payment service that stays down',
+        intro: `After the last try the charge is undone too: the refund finds nothing charged and does nothing. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf()}
+
+${commandsOf('StartTripDown')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+services.charge = 'down'; // hide
+
+const rental = await startRental.start({ bike: 'b-18', amount: 9 });
+out('status', rental.status);
+out('error', rental.error);
+out('sent', sent);
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'keys',
+    nest: 'Idempotency keys are the application’s own; nothing keeps a process from starting twice.',
+    principles: ['fail-fast'],
+    level: 'expert',
+    label: 'Keys and idempotent starts',
+    summary:
+      'A step runs at least once and may run twice: a retry, a pod that died after the command and before the run was written, a step slower than the lease. So every command carries `ctx.key`, `{runId}.{step}` (and `{runId}.{step}.compensate`), the same on every try, and its handler keeps it: a second charge with the same key answers the first payment. A start is idempotent too: `start(data, { id })` with an id used before answers that run as it is stored (the same revision) and starts nothing, so a request sent twice (a retry of the client, a message delivered again) starts one rental. The id of a run of another saga is a developer error (`The id rental-r-41 is a run of the saga velo.rental.ChargeRental, not of velo.rental.RefundRental`).',
+    examples: [
+      {
+        id: 'saga-keys',
+        title: 'The same start twice',
+        intro:
+          'The client sends the rental twice with its id; the second start answers the first run. The payment handler keeps its payments by the key of the command.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rental');
+
+@Command()
+class ChargeCard extends CommandDto<string> {
+  @Field('number') amount!: number;
+  @Field('string') key!: string;
+}
+
+const payments = new Map<string, string>(); // what the payment service keeps by key
+@CommandHandler(ChargeCard)
+class ChargeCardHandler implements CommandExecutor<ChargeCard> {
+  execute(c: ChargeCard): string {
+    if (!payments.has(c.key)) payments.set(c.key, \`pay-\${payments.size + 1}\`);
+    return payments.get(c.key)!;
+  }
+}
+
+const chargeRental = sagas.define<{ amount: number }>({
+  fqn: FQN.of('ChargeRental'),
+  steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: d.amount, key: ctx.key }) }],
+});
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ChargeCardHandler], setup: () => void MemoryEntityStore.create().attach() });
+
+await chargeRental.start({ amount: 12 }, { id: 'rental-r-41' });
+const again = await chargeRental.start({ amount: 12 }, { id: 'rental-r-41' });
+out('results', again.results);
+out('keys', [...payments.keys()]);
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'saga-waits',
+    nest: 'A status column, a cron job that scans it and a webhook handler that moves it, with the undo written by hand; `@nestjs/cqrs` sagas keep no state to wait with.',
+    principles: ['timeouts', 'graceful-degradation'],
+    level: 'expert',
+    label: 'Waiting for an event, and deadlines',
+    summary:
+      "A rental paid by bank transfer reserves the bike, waits up to three days for the money and unlocks it; if the money does not come, the reservation is released, and no rental stays open for more than a week whatever its steps do. A step gives `waitFor` (`SagaWait`: `event`, a dotted lowercase kebab-case name; `key`, a function of the data and the results that answers the correlation key, the order’s id; and an optional `timeoutMs`) instead of `run`, never both. A run that reaches it is `waiting` (a status of its own in `SagaStatusItems`), holds no lease (no `owner`), and keeps the event and key (`waitKey`) and the end of the wait (`waitUntil`) as filterable fields of its record, beside its `deadline`. `sagas.signal(event, key, data)`, called by the handler of the bank’s webhook, finds the waiting runs of that event and key by a query, claims each with its revision, keeps `data` as the step’s result and drives the run on; it answers how many runs went on, and a signal nobody waits for answers 0 and is not kept. A wait past its `timeoutMs` fails with `SagaWaitTimeoutError` (FQN `leyyo.flow.saga.SagaWaitTimeoutError`), and the steps before it are undone as after a refused step: the run ends `compensated`. `timeoutMs` of the saga (`SagaSpec.timeoutMs`, a whole number from 1, else `leyyo.flow.saga.invalid-timeout`) bounds the whole run from its start (`deadline` of the record): past it the run fails with `SagaTimeoutError` (FQN `leyyo.flow.saga.SagaTimeoutError`) while it waits, while a step is tried again (no more tries) or before its next step, and what it did is undone, a step that may have run included. The times are woken by a `FlowDelayer` of `@leyyo/flow`, the contract the flow engine uses too: the run asks it for the end of its deadline (7 days here) and of its wait (3 days); timers of this process until `sagas.use({ delayer })` attaches another, `delayedDelayer('leyyo.flow.saga', (id, at) => sagas.wake(id, at))` of `@leyyo/flow-entity` in production, so a wait of days survives deploys. `sagas.wake(runId, at)` is what the delayer calls: it ends a wait or a deadline due at `at` and leaves a run that is not due as it is (woken after one day, the run is still `waiting`), so an early or a second wake does nothing; and the recovery round of `FlowHost` also wakes the waiting runs whose time passed, in case a wake was lost.",
+    examples: [
+      {
+        id: 'saga-waits',
+        title: 'A rental paid by bank transfer',
+        intro:
+          'The run waits for the transfer of its order; the transfer of another order moves nothing. The handlers of the fleet and the lock stand in for those services (hidden here).',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+${transferOf()}
+
+${transferSagaOf('PayByTransfer')}
+
+${WAIT_APP}
+
+const rental = await payByTransfer.start({ bike: 'b-17', orderId: 'R-1042' }, { id: 'rental-r-1042' });
+out('status', rental.status);
+out('waitKey', rental.waitKey);
+
+// the webhook of the bank
+out('other order', await sagas.signal('velo.payments.transfer-received', 'R-9999', { iban: 'NL02 ABNA 0123 4567 89' }));
+out('this order', await sagas.signal('velo.payments.transfer-received', 'R-1042', { iban: 'NL91 ABNA 0417 1643 00' }));
+
+const paid = await payByTransfer.find('rental-r-1042');
+out('status 2', paid?.status);
+out('results', paid?.results);
+await app.stop();`,
+      },
+      {
+        id: 'saga-waits-timeout',
+        title: 'No transfer in three days',
+        intro: '`sagas.wake` is what the delayer calls when the wait is due; the bike is released.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+${transferOf()}
+
+${transferSagaOf('PayByLateTransfer')}
+
+${WAIT_APP}
+
+const rental = await payByTransfer.start({ bike: 'b-18', orderId: 'R-1043' }, { id: 'rental-r-1043' });
+
+const released = await sagas.wake(rental.id, inDays(4));
+out('status', released?.status);
+out('error', released?.error);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-waits-deadline',
+        title: 'A wait with no limit of its own, past the week',
+        intro: 'The deadline of the whole run ends it.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
+import { EntityStoreHost } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+${transferOf()}
+
+${transferSagaOf('PayByOpenTransfer', '')}
+
+${WAIT_APP}
+
+const rental = await payByTransfer.start({ bike: 'b-19', orderId: 'R-1044' }, { id: 'rental-r-1044' });
+
+const ended = await sagas.wake(rental.id, inDays(8));
+out('status', ended?.status);
+out('error', ended?.error);
+await app.stop();`,
+      },
+    ],
+  },
+  {
+    id: 'saga-replies',
+    nest: 'A queued command and its answer are two messages; the service keeps a table of pending requests by correlation id and a cron that expires them, and the undo is written by hand.',
+    principles: ['timeouts', 'bounded-context'],
+    level: 'expert',
+    label: 'Waiting for the reply of a queued command',
+    summary:
+      "A rental charges the card through the payments service’s queue, the next step needs the id of the payment, and a declined card must undo the reservation. A command routed to a queue answers only the id of its job (`commands.send` resolves when the job is queued), so a step that needs what the handler returned gives `awaitReply` (`SagaReplyWait`: `{ timeoutMs? }`, a whole number of milliseconds from 1, for ever when missing) next to its `run`, never on a `waitFor` step. Its command goes through a queue with a reply queue: `cqrsQueue({ queue, reply })` of `@leyyo/cqrs-queue`, whose worker in the other service answers on the reply queue, and `cqrsQueueReplies(queue, handle)` in this service takes the replies on whichever of its pods (see the commands and queries page). The run sends the command once (its retries and its `timeoutMs` bound the sending, as for any step), keeps the job id as the step’s result for now, and is `waiting` for the event `leyyo.cqrs.reply` keyed by that job id (`waitKey`), with no lease, like a `waitFor`; past `timeoutMs` its end is woken by the delayer of `sagas.use`. `sagas.reply(reply)` hands a reply on (`SagaReply`: `jobId`, `result?`, `error?` with the `name`, an FQN, and `message`; a `CqrsQueueReply` fits it as it is): `cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`. It finds the run waiting for that job by a query and claims it with its revision, as `sagas.signal` does (it is `sagas.signal('leyyo.cqrs.reply', reply.jobId, reply)`), and answers how many runs went on. The run writes its wait right after the send, so a worker faster than that write answers before any run waits. A reply that finds no waiting run is therefore kept (since `@leyyo/flow-saga` 2.0.23): `sagas.reply` stores it as a `SagaEarlyReply` (FQN `leyyo.flow.saga.SagaEarlyReply`, its id the job id, in the collection `{collection}_replies` next to the runs, `saga_runs_replies` by default), signals once more, so a run that saved its wait in between takes it at once, and answers 0. A run that saves its wait later reads the kept reply right after that write and goes on without waiting: the step’s result is written and `waitKey` and `waitUntil` are cleared, as on every end of a wait, and only once that write is done is the kept reply removed, so a write that fails loses no reply (since 2.0.24; before, the reply was removed first, and a run that took it kept its `waitKey`). So the handle of `cqrsQueueReplies` never fails on 0: the reply is not lost, and the same reply delivered twice is kept once. A kept reply carries `keptAt` (ISO 8601, filterable); a reply of a job no run will ever wait for (one of another service, a run started again with another id) is dropped by the recovery round once it is older than `SagaSettings.replyKeepMs` (7 days by default; at most `batchSize` a round; still kept a day later), so the collection does not grow for ever. `SagaHost` makes the repository of the kept replies at bootstrap with that of the runs, so `leyyo run entity.schema` plans `saga_runs_replies` too. A reply with a `result` makes it the step’s result and the run goes on. A reply with an `error` is a refusal of the handler (a 4xx error, a `DeveloperError`), which did nothing: the steps before are undone and the run ends `compensated` with the error’s `name` and `message` as its `error`; the step itself is not undone. A reply that never comes (a job that failed for good sends none) fails the wait with `SagaWaitTimeoutError` when `timeoutMs` runs out, and here the step is undone too, since its command may have run: its `compensate` gets the job id as the step’s result, so the undo is keyed by what the command carried (`ctx.key`), never by the payment id it never learned. `sagas.define` refuses an `awaitReply` without `run`, or with a `timeoutMs` that is no whole number from 1, as `leyyo.flow.saga.invalid-step` (`Invalid awaitReply in a step of the saga ...`). On Temporal the same steps wait the same way, with `temporalSagas.reply` (see the same sagas on Temporal).",
+    examples: [
+      {
+        id: 'saga-replies',
+        title: 'A rental charged through the payments queue',
+        intro: `The run waits for the reply of its job; a reply of another job moves nothing. ${QUEUE_INTRO}`,
+        kind: 'run',
+        logs: false,
+        code: `${QUEUE_IMPORTS}
+
+${queueOf('RentByCard')}
+
+const rental = await rentByCard.start({ bike: 'b-17', amount: 12 }, { id: 'rental-r-51' });
+out('status', rental.status);
+out('waitKey', rental.waitKey);
+
+// what cqrsQueueReplies hands on
+out('other job', await sagas.reply({ jobId: 'job-9', result: 'pay-99' }));
+out('its job', await sagas.reply({ jobId: 'job-1', result: 'pay-12' }));
+
+const paid = await rentByCard.find('rental-r-51');
+out('results', paid?.results);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-replies-declined',
+        title: 'A declined card',
+        intro: `The reply carries the refusal: the hold is undone, the charge that did nothing is not. ${QUEUE_INTRO}`,
+        kind: 'run',
+        logs: false,
+        code: `${QUEUE_IMPORTS}
+
+${queueOf('RentByDeclinedCard')}
 
 await rentByCard.start({ bike: 'b-18', amount: 9 }, { id: 'rental-r-52' });
-await sagas.reply({ jobId: 'job-2', error: { name: 'velo.payments.CardDeclinedError', message: 'The card was declined' } });
-out('a declined card', { ...shown(await rentByCard.find('rental-r-52')), commands: calls.splice(0) });
+await sagas.reply({ jobId: 'job-1', error: { name: 'velo.payments.CardDeclinedError', message: 'The card was declined' } });
 
-const silent = await rentByCard.start({ bike: 'b-19', amount: 7 }, { id: 'rental-r-53' });
-const late = await sagas.wake(silent.id, new Date(Date.now() + 2 * DAY).toISOString()); // no reply in a day
-out('no reply in a day', { ...shown(late), commands: calls.splice(0) });
+const declined = await rentByCard.find('rental-r-52');
+out('status', declined?.status);
+out('error', declined?.error);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-replies-silent',
+        title: 'No reply in a day',
+        intro: `The wait runs out (\`sagas.wake\` stands for the delayer); the charge is undone by its job id, since it may have run. ${QUEUE_INTRO}`,
+        kind: 'run',
+        logs: false,
+        code: `${QUEUE_IMPORTS}
 
-const fast = await rentByCard.start({ bike: 'b-20', amount: 5 }, { id: 'rental-r-54' });
-out('a reply before the wait', { sagasReplyAnswered: early, ...shown(fast), commands: calls.splice(0) });
-const kept = await entityStores.get().collection('saga_runs_replies').find({ isConsistent: true });
-out('replies still kept', kept.map((r) => ({ id: r.value['id'], hasKeptAt: typeof r.value['keptAt'] === 'string' }))); // job-9: no run will ever wait for it
-const keptIds = async () => (await entityStores.get().collection('saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']);
-await sagas.recover(new Date(Date.now() + DAY)); // a recovery round of FlowHost, a day later
-out('kept a day later', await keptIds());
-await sagas.recover(new Date(Date.now() + 8 * DAY)); // past SagaSettings.replyKeepMs, 7 days
-out('kept 8 days later', await keptIds());
+${queueOf('RentBySilentCard')}
 
-out(
-  'awaitReply on a wait',
-  (() => {
-    try {
-      sagas.define({ fqn: FQN.of('Odd'), steps: [{ name: 'paid', waitFor: { event: 'velo.payments.paid', key: () => 'k' }, awaitReply: {} }] });
-      return 'defined';
-    } catch (e) {
-      return e instanceof DeveloperError ? { code: e.code, message: e.message } : String(e);
-    }
-  })(),
-);
+const rental = await rentByCard.start({ bike: 'b-19', amount: 7 }, { id: 'rental-r-53' });
+
+const late = await sagas.wake(rental.id, new Date(Date.now() + 2 * DAY).toISOString());
+out('status', late?.status);
+out('error', late?.error);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-replies-early',
+        title: 'A reply faster than the run',
+        intro: `The payments worker answers before the run saved its wait; the reply is kept, and the run takes it right after that write. ${QUEUE_INTRO}`,
+        kind: 'run',
+        logs: false,
+        code: `${QUEUE_IMPORTS}
+
+${queueOf('RentByFastCard', "\n    await sagas.reply({ jobId, result: 'pay-5' }); // a worker faster than the saga")}
+
+const rental = await rentByCard.start({ bike: 'b-20', amount: 5 }, { id: 'rental-r-54' });
+out('status', rental.status);
+out('results', rental.results);
+await app.stop();`,
+      },
+      {
+        id: 'saga-replies-stray',
+        title: 'A reply no run will take',
+        intro:
+          'The reply of a job of another service is kept, then dropped by the recovery round once it is older than 7 days.',
+        kind: 'run',
+        logs: false,
+        code: `import { EntityStoreHost, entityStores } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { SagaHost, sagas } from '@leyyo/flow-saga';
+import { testKit } from '@leyyo/test';
+
+const DAY = 86_400_000;
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost], setup: () => void MemoryEntityStore.create().attach() });
+const keptReplies = async () => (await entityStores.get().collection('saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']);
+
+out('runs that went on', await sagas.reply({ jobId: 'job-9', result: 'pay-99' }));
+out('kept', await keptReplies());
+
+await sagas.recover(new Date(Date.now() + 8 * DAY)); // a recovery round of FlowHost, 8 days later
+out('kept 2', await keptReplies());
 await app.stop();`,
       },
     ],
@@ -696,49 +859,55 @@ await app.stop();`,
     level: 'expert',
     label: 'A person handles a failed run, and the metrics',
     summary:
-      'A run whose compensation kept failing ends `failed` and waits for a person: the payment service was down for an hour, and the refund never went through. Once the service is back, `sagas.retryCompensation(id)` claims the run with its revision, turns it to `compensating` from the step where it stopped (its `attempts` from 0, `compensationError` and `finishedAt` cleared) and drives the compensation to its end, answering the run as it ended: `compensated`, or `failed` again with a new `compensationError`. When the undo was done by hand instead, `sagas.close(id, note?)` marks the run handled: it stays `failed`, with `closedAt` and the `closeNote`, so the failed runs a person still has to look at are those with `status` `failed` and no `closedAt` (both fields filterable). Both refuse a run that is not `failed`, or one already closed, with `SagaRunNotFailedError` (409, FQN `leyyo.flow.saga.SagaRunNotFailedError`, `status` `closed` for a closed one), and an id no run has with `RecordNotFoundError`. Every run that ends is measured through `metricFactory` of `@leyyo/core` (nothing until the application plugs a metrics package in, `@leyyo/app-infra`): `saga_runs_total` (`saga`, `status`) counts the runs by how they ended (`completed`, `compensated`, `failed`, each time a run ends, a run tried again included), and `saga_run_duration_seconds` (`saga`, `status`) measures them from their start. Both live in `sagaMetrics` (public since 2.0.21, type `SagaMetrics`): `sagaMetrics.finished(saga, status, seconds)` is what a driver calls when a run ends, so `@leyyo/flow-saga-temporal` counts its runs in the same two metrics; an application never calls it.',
+      'A run whose compensation kept failing ends `failed` and waits for a person: the payment service was down for an hour, and the refund never went through. Once the service is back, `sagas.retryCompensation(id)` claims the run with its revision, turns it to `compensating` from the step where it stopped (its `attempts` from 0, `compensationError` and `finishedAt` cleared) and drives the compensation to its end, answering the run as it ended: `compensated`, or `failed` again with a new `compensationError`. When the undo was done by hand instead, `sagas.close(id, note?)` marks the run handled: it stays `failed`, with `closedAt` and the `closeNote`, so the failed runs a person still has to look at are those with `status` `failed` and no `closedAt` (both fields filterable). Both refuse a run that is not `failed`, or one already closed, with `SagaRunNotFailedError` (409, FQN `leyyo.flow.saga.SagaRunNotFailedError`, `status` `closed` for a closed one: `The run tour-2 of the saga velo.rental.StartTour is closed, not failed`), and an id no run has with `RecordNotFoundError`. Every run that ends is measured through `metricFactory` of `@leyyo/core` (nothing until the application plugs a metrics package in, `@leyyo/app-infra`): `saga_runs_total` (`saga`, `status`) counts the runs by how they ended (`completed`, `compensated`, `failed`, each time a run ends, a run tried again included: the run below counts once as `failed` and once as `compensated`), and `saga_run_duration_seconds` (`saga`, `status`) measures them from their start. Both live in `sagaMetrics` (public since 2.0.21, type `SagaMetrics`): `sagaMetrics.finished(saga, status, seconds)` is what a driver calls when a run ends, so `@leyyo/flow-saga-temporal` counts its runs in the same two metrics; an application never calls it.',
     examples: [
       {
         id: 'saga-failed',
-        title: 'A refund that failed, tried again; another closed by hand',
-        intro:
-          'The refund fails while the payment service is down; once it is back, the compensation is tried again; another run is closed with a note; the metrics count how the runs ended.',
+        title: 'A refund tried again',
+        intro: `The refund failed while the payment service was down; once it is back, the compensation is tried again from the refund. ${STAND_INS}`,
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, Field, metricFactory, ServiceUnavailableError, type MetricLabels } from '@leyyo/core';
-import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { SagaHost, SagaRunNotFailedError, sagas } from '@leyyo/flow-saga';
-import { testKit } from '@leyyo/test';
+        code: `${importsOf()}
 
 ${commandsOf('StartTour')}
 
-const counted = new Map<string, number>(); // main.ts: import '@leyyo/app-infra'
-const countOf = (name: string) => ({
-  inc: (labels: MetricLabels, value = 1) => void counted.set(name + ' ' + JSON.stringify(labels), (counted.get(name + ' ' + JSON.stringify(labels)) ?? 0) + value),
-  dec: () => undefined,
-  observe: (labels: MetricLabels) => void counted.set(name + ' ' + JSON.stringify(labels), (counted.get(name + ' ' + JSON.stringify(labels)) ?? 0) + 1),
-});
-metricFactory.use({ createCounter: (s) => countOf(s.name), createHistogram: (s) => countOf(s.name), createGauge: (s) => countOf(s.name) });
-const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+Object.assign(services, { unlock: 'refuse', refund: 'down' }); // hide
 
-Object.assign(script, { unlock: 'refuse', refund: 'down' });
-const stuck = await startRental.start({ bike: 'b-17', amount: 12 }, { id: 'tour-1' });
-out('failed', { status: stuck.status, compensationError: stuck.compensationError, commands: calls.splice(0) });
-script.refund = 'ok'; // the payment service is back
+const tour = await startRental.start({ bike: 'b-17', amount: 12 }, { id: 'tour-1' });
+out('status', tour.status);
+
+services.refund = 'ok'; // hide
+sent.length = 0; // hide
 const retried = await sagas.retryCompensation('tour-1');
-out('the compensation tried again', { status: retried.status, commands: calls.splice(0) });
-out('closing it now', await sagas.close('tour-1').catch((e: unknown) => (e instanceof SagaRunNotFailedError ? e.message : String(e))));
+out('status 2', retried.status);
+out('sent', sent);
+await app.stop();`,
+      },
+      {
+        id: 'saga-failed-close',
+        title: 'A refund done by hand',
+        intro: `The payment team refunded the card in their console; the run is closed with a note, and leaves the list of failed runs to look at. ${STAND_INS}`,
+        kind: 'run',
+        logs: false,
+        code: `${importsOf()}
 
-script.refund = 'down';
+${commandsOf('StartGuidedTour')}
+
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
+Object.assign(services, { unlock: 'refuse', refund: 'down' }); // hide
 await startRental.start({ bike: 'b-18', amount: 9 }, { id: 'tour-2' });
-const open = async () => (await sagas.runs.list({ where: [{ name: 'status', op: 'eq', values: ['failed'] }, { name: 'closedAt', op: 'undefined' }] } as never)).items.map((r) => r['id']);
-out('failed runs to look at', await open());
+
+const toLookAt = async () => {
+  const failed = await sagas.runs.list({ where: [{ name: 'status', op: 'eq', values: ['failed'] }, { name: 'closedAt', op: 'undefined' }] } as never);
+  return failed.items.map((r) => r['id']);
+};
+out('to look at', await toLookAt());
+
 const closed = await sagas.close('tour-2', 'refunded by hand in the payment console');
-out('closed', { status: closed.status, closeNote: closed.closeNote, hasClosedAt: closed.closedAt !== undefined, left: await open() });
-out('closed twice', await sagas.close('tour-2').catch((e: unknown) => (e instanceof SagaRunNotFailedError ? e.message : String(e))));
-out('the metrics', [...counted].filter(([key]) => key.startsWith('saga_')).map(([key, value]) => key + ' ' + String(value)));
+out('status', closed.status);
+out('closeNote', closed.closeNote);
+out('to look at 2', await toLookAt());
 await app.stop();`,
       },
     ],
@@ -749,40 +918,31 @@ await app.stop();`,
     level: 'expert',
     label: 'Mistakes',
     summary:
-      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. A relay sends to a broker or to handlers, one of them. An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` and never ending in `.dlq` (the broker refuses those). A saga needs steps, each with a kebab-case name of its own and a `run` or a `waitFor`, never both (a `waitFor` with an event name, a key function and a `timeoutMs` from 1 when given; an `awaitReply` only beside a `run`, with a `timeoutMs` from 1 when given), and a saga `timeoutMs` is a whole number from 1; its FQN gives its topics, so one that gives no valid topic is refused when it is defined, and so is a second saga of the same FQN.',
+      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. A relay sends to a broker or to handlers, one of them (`An outbox relay sends to a broker or to handlers in the process, one of them`). An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` and never ending in `.dlq` (the broker refuses those). A saga needs steps (`The saga velo.rental.Empty has no steps`), each with a kebab-case name of its own (`Charge Card` is `Invalid name in a step of the saga ...`) and a `run` or a `waitFor`, never both (a `waitFor` with an event name, a key function and a `timeoutMs` from 1 when given; an `awaitReply` only beside a `run`, with a `timeoutMs` from 1 when given), and a saga `timeoutMs` is a whole number from 1; its FQN gives its topics, so one that gives no valid topic is refused when it is defined (`leyyo.rental.Mine cannot name a saga`), and so is a second saga of the same FQN.',
     examples: [
       {
         id: 'outbox-mistakes',
-        title: 'The developer errors of the outbox and of sagas',
-        intro: 'Each is thrown where the mistake is written.',
+        title: 'An event under the platform’s topics',
+        intro: 'The insert fails before anything is written.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
+import { Entity, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.rental');
 
 ${entityOf('Booking')}
 
-async function attempt(what: string, work: () => unknown): Promise<void> {
-  try {
-    await work();
-    out(what, 'accepted');
-  } catch (e) {
-    out(what, { error: (e as Error).name, message: (e as Error).message });
-  }
-}
-
 const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() });
 const bookings = new BookingRepo();
-await attempt('a relay with no target', () => new OutboxRelay({}));
-await attempt('an event topic of the platform', () => bookings.insert({ bike: 'b-17', status: 'open' }, { events: [{ topic: 'leyyo.rental.started', data: {} }] }));
-await attempt('a saga without steps', () => sagas.define({ fqn: FQN.of('Empty'), steps: [] }));
-await attempt('a step without a kebab-case name', () => sagas.define({ fqn: FQN.of('Odd'), steps: [{ name: 'Charge Card', run: () => ({}) as never }] }));
-await attempt('a saga of the platform', () => sagas.define({ fqn: 'leyyo.rental.Mine', steps: [{ name: 'step', run: () => ({}) as never }] }));
+
+try {
+  await bookings.insert({ id: 'bk-1', bike: 'b-17', status: 'open' }, { events: [{ topic: 'leyyo.rental.started', data: {} }] });
+} catch (e) {
+  out('message', (e as Error).message);
+}
 await app.stop();`,
       },
     ],
@@ -794,13 +954,12 @@ await app.stop();`,
     level: 'guru',
     label: 'A run taken over after a crash',
     summary:
-      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). The recovery is `FlowHost` of `@leyyo/flow`, shared with the runs of the flow engine: `@leyyo/flow-saga` registers `sagas.recover(now)` with `flowRecoveries` as `leyyo.flow.saga` when it loads, and from the ready stage to the drain `FlowHost` runs every registered recovery once at start and again every `FlowSettings.intervalMs` (10 s, the one interval of every kind of flow run; `SagaSettings.intervalMs` is gone since `@leyyo/flow-saga` 2.0.17). `SagaHost` still joins the lifecycle when the package is imported, but only makes the repositories of the runs and of the kept early replies at bootstrap, so `leyyo run entity.schema` plans their collections; an application lists both hosts; the example below runs one round itself. A round of the sagas lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step. The same round also wakes the `waiting` runs whose wait or deadline passed (`waitUntil`, `deadline`), in case the delayer lost a wake (see waiting for an event), and counts them with the runs it took over; last it drops the early replies of queued commands kept longer than `SagaSettings.replyKeepMs` (see waiting for the reply of a queued command), which it does not count. A process that defines no saga recovers no run, but still drops its kept replies past `replyKeepMs` (2.0.25).',
+      'A driver holds its run with a lease (`owner`, `leaseUntil`, renewed before every try, `SagaSettings.leaseMs` 60 s, longer than any step’s `timeoutMs`). The recovery is `FlowHost` of `@leyyo/flow`, shared with the runs of the flow engine: `@leyyo/flow-saga` registers `sagas.recover(now)` with `flowRecoveries` as `leyyo.flow.saga` when it loads, and from the ready stage to the drain `FlowHost` runs every registered recovery once at start and again every `FlowSettings.intervalMs` (10 s, the one interval of every kind of flow run; `SagaSettings.intervalMs` is gone since `@leyyo/flow-saga` 2.0.17). `SagaHost` still joins the lifecycle when the package is imported, but only makes the repositories of the runs and of the kept early replies at bootstrap, so `leyyo run entity.schema` plans their collections; an application lists both hosts; the example below runs one round itself (`flowRecoveries.runAll()`, which answers how many runs it took over). A round of the sagas lists the `running` and `compensating` runs of the sagas defined in this process whose lease ran out (at most `batchSize`), claims each with a revision update and drives it on from the step it reached. Every write of a run checks its revision, so a driver whose run was taken over stops at its next write and `start` answers the run as it is stored. A run whose saga has other steps now ends `failed` (`leyyo.flow.saga.steps-changed`, logged) and never runs the wrong step. The same round also wakes the `waiting` runs whose wait or deadline passed (`waitUntil`, `deadline`), in case the delayer lost a wake (see waiting for an event), and counts them with the runs it took over; last it drops the early replies of queued commands kept longer than `SagaSettings.replyKeepMs` (see waiting for the reply of a queued command), which it does not count. A process that defines no saga recovers no run, but still drops its kept replies past `replyKeepMs` (2.0.25).',
     examples: [
       {
         id: 'saga-recovery',
         title: 'A pod died after the charge',
-        intro:
-          'The run is left with its lease over; one round of the recovery, as FlowHost runs it, finishes it.',
+        intro: `The record below is what the pod left: two steps done, the third not, its lease over. One round of the recovery, as FlowHost runs it, finishes the run with the one command left. ${STAND_INS}`,
         kind: 'run',
         logs: false,
         code: `${importsOf()}
@@ -808,8 +967,7 @@ import { flowRecoveries } from '@leyyo/flow';
 
 ${commandsOf('StartBooking')}
 
-const app = await testKit.app({ classes: CLASSES, setup: () => void MemoryEntityStore.create().attach() });
-// What a pod that died left: two steps done, the third not, its lease over.
+const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() });
 await sagas.runs.insert({
   id: 'rental-r-77',
   saga: 'velo.rental.StartBooking',
@@ -822,9 +980,12 @@ await sagas.runs.insert({
   owner: 'pod-that-died',
   leaseUntil: new Date(Date.now() - 1000).toISOString(),
 });
-out('runs taken over', await flowRecoveries.runAll()); // a round of FlowHost: sagas.recover(now) is registered as leyyo.flow.saga
-out('commands', calls);
-out('status', (await startRental.find('rental-r-77'))?.status);
+
+await flowRecoveries.runAll(); // a round of FlowHost; sagas.recover(now) is registered as leyyo.flow.saga
+out('sent', sent);
+
+const rental = await startRental.find('rental-r-77');
+out('status', rental?.status);
 await app.stop();`,
       },
     ],
@@ -854,10 +1015,10 @@ await app.stop();`,
           'The definitions are those of the built-in runner; only the start and the worker change. It needs a Temporal server, so the output below is from a run of this code against the local server `my-temporal` on 2026-11-26 (`@leyyo/flow-saga-temporal` 0.1.6 with `@leyyo/flow-saga` 2.0.23), with the ids made short (the real run gave each id a suffix of its own, since an id is never used twice) and `startedAt` and `finishedAt` left out after the first answers. For the step that waits for a reply, the charge is handled in the worker and its answer stands in for the id of a job.',
         kind: 'code',
         source: 'leyyo/flow-mono workspaces/saga-temporal/README.md',
-        code: `import { defineNamespace, type DeveloperError } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
 import { brokers } from '@leyyo/broker';
 import { SagaRunNotFailedError, sagas } from '@leyyo/flow-saga';
-import { temporalSagas, type ReplyNotTakenError } from '@leyyo/flow-saga-temporal';
+import { ReplyNotTakenError, temporalSagas } from '@leyyo/flow-saga-temporal';
 import { Client, Connection } from '@temporalio/client';
 import { NativeConnection } from '@temporalio/worker';
 
@@ -894,73 +1055,95 @@ temporalSagas.use({
 const worker = await temporalSagas.worker({ connection: await NativeConnection.connect({ address }) });
 const running = worker.run();
 
-out('start', await temporalSagas.start(startRental, { bike: 'b-17', amount: 12 }, { id: 'rental-r-41' }));
-out('result', await temporalSagas.result('rental-r-41'));
-out('again', await temporalSagas.start(startRental, { bike: 'b-17', amount: 12 }, { id: 'rental-r-41' })); // answered, never run again
-out(
-  'other saga',
-  await temporalSagas
-    .start(payByTransfer, { bike: 'b-17', orderId: 'R-41' }, { id: 'rental-r-41' })
-    .catch((e: DeveloperError) => ({ code: e.code, message: e.message })),
-);
+// start: a rental, and the same request sent again
+const rental = await temporalSagas.start(startRental, { bike: 'b-17', amount: 12 }, { id: 'rental-r-41' });
+console.log(rental); // start
+console.log(await temporalSagas.result('rental-r-41')); // result
+console.log(await temporalSagas.start(startRental, { bike: 'b-17', amount: 12 }, { id: 'rental-r-41' })); // again: answered, never run again
+try {
+  await temporalSagas.start(payByTransfer, { bike: 'b-17', orderId: 'R-41' }, { id: 'rental-r-41' });
+} catch (e) {
+  if (e instanceof DeveloperError) console.log({ code: e.code, message: e.message }); // other saga
+}
 
-script.unlock = 'refuse'; // the lock service answers 409
+// a bike out of order: the lock service answers 409
 await temporalSagas.start(startRental, { bike: 'b-18', amount: 9 }, { id: 'rental-r-42' });
-out('refused', await temporalSagas.result('rental-r-42'));
+console.log(await temporalSagas.result('rental-r-42')); // refused
 
+// a rental paid by bank transfer
 await temporalSagas.start(payByTransfer, { bike: 'b-19', orderId: 'R-1042' }, { id: 'rental-r-1042' });
-out('waiting', await temporalSagas.find('rental-r-1042')); // once it reached the wait
+console.log(await temporalSagas.find('rental-r-1042')); // waiting, once it reached the wait
 await temporalSagas.signal('rental-r-1042', 'velo.payments.transfer-received', 'R-9999', { amount: 99 }); // another key
-out('other key', (await temporalSagas.find('rental-r-1042')).status);
+console.log((await temporalSagas.find('rental-r-1042')).status); // other key
 await temporalSagas.signal('rental-r-1042', 'velo.payments.transfer-received', 'R-1042', { amount: 12 }); // run, event, key, data
-out('paid', await temporalSagas.result('rental-r-1042'));
+console.log(await temporalSagas.result('rental-r-1042')); // paid
 
 await temporalSagas.start(payByTransfer, { bike: 'b-20', orderId: 'R-1043' }, { id: 'rental-r-1043' });
 await temporalSagas.signal('rental-r-1043', 'velo.payments.transfer-received', 'R-1043', { amount: 9 }); // before its wait
-out('paid early', await temporalSagas.result('rental-r-1043'));
+console.log(await temporalSagas.result('rental-r-1043')); // paid early
 
-// The unlock refuses and the refund is down: the run fails and its workflow stays open.
-script.refund = 'down';
+// the unlock refuses and the refund is down: the run fails and its workflow stays open
 await temporalSagas.start(startRental, { bike: 'b-21', amount: 7 }, { id: 'rental-r-44' });
-out('failed', await temporalSagas.result('rental-r-44'));
-out('still down', (await temporalSagas.retryCompensation('rental-r-44')).status);
-script.refund = 'ok'; // the payment service is back
-out('retried', await temporalSagas.retryCompensation('rental-r-44'));
-const refused = (e: SagaRunNotFailedError) => e.message;
-out('retry again', await temporalSagas.retryCompensation('rental-r-44').catch(refused));
-script.refund = 'down';
+console.log(await temporalSagas.result('rental-r-44')); // failed
+console.log((await temporalSagas.retryCompensation('rental-r-44')).status); // still down
+// ... the payment service is back
+console.log(await temporalSagas.retryCompensation('rental-r-44')); // retried
+try {
+  await temporalSagas.retryCompensation('rental-r-44');
+} catch (e) {
+  if (e instanceof SagaRunNotFailedError) console.log(e.message); // retry again
+}
+
+// a refund done by hand
 await temporalSagas.start(startRental, { bike: 'b-22', amount: 8 }, { id: 'rental-r-45' });
 await temporalSagas.result('rental-r-45');
-out('closed', await temporalSagas.close('rental-r-45', 'refunded by hand')); // done by hand instead
-out('close again', await temporalSagas.close('rental-r-45').catch(refused));
-script.unlock = 'ok';
-script.refund = 'ok';
+console.log(await temporalSagas.close('rental-r-45', 'refunded by hand')); // closed
+try {
+  await temporalSagas.close('rental-r-45');
+} catch (e) {
+  if (e instanceof SagaRunNotFailedError) console.log(e.message); // close again
+}
 
-// Signals by event and key: prepare once at start, after use.
-out('unprepared', await temporalSagas.signalWaiting('velo.payments.transfer-received', 'R-1044').catch((e: DeveloperError) => e.code));
+// signals by event and key: prepare once at start, after use
+try {
+  await temporalSagas.signalWaiting('velo.payments.transfer-received', 'R-1044');
+} catch (e) {
+  if (e instanceof DeveloperError) console.log(e.code); // unprepared
+}
 await temporalSagas.prepare();
 await temporalSagas.start(payByTransfer, { bike: 'b-23', orderId: 'R-1044' }, { id: 'rental-r-1044' });
 await temporalSagas.start(payByTransfer, { bike: 'b-24', orderId: 'R-1044' }, { id: 'rental-r-1045' });
 // once both reached their wait, and visibility saw it (polled every 100 ms)
-out('signalled', await temporalSagas.signalWaiting('velo.payments.transfer-received', 'R-1044', { amount: 30 }));
+console.log(await temporalSagas.signalWaiting('velo.payments.transfer-received', 'R-1044', { amount: 30 })); // signalled
 
-// The reply of a queued command, as cqrsQueueReplies('payments.replies', (reply) => temporalSagas.reply(reply)) hands it on;
-// before visibility saw the wait it throws ReplyNotTakenError, and the reply queue tries it again.
+// the reply of a queued command, as cqrsQueueReplies('payments.replies', (reply) => temporalSagas.reply(reply)) hands it on
 await temporalSagas.start(rentByCard, { bike: 'b-26', amount: 12 }, { id: 'rental-r-51' });
-const notTaken = (e: ReplyNotTakenError) => e.message;
-out('too early', await temporalSagas.reply({ jobId: 'pay-12', result: 'payment-12' }).catch(notTaken));
-out('reply', await temporalSagas.reply({ jobId: 'pay-12', result: 'payment-12' })); // tried again, once visibility saw the wait
-out('replied', await temporalSagas.result('rental-r-51'));
+try {
+  await temporalSagas.reply({ jobId: 'pay-12', result: 'payment-12' });
+} catch (e) {
+  if (e instanceof ReplyNotTakenError) console.log(e.message); // too early: the reply queue tries it again
+}
+console.log(await temporalSagas.reply({ jobId: 'pay-12', result: 'payment-12' })); // reply, once visibility saw the wait
+console.log(await temporalSagas.result('rental-r-51')); // replied
+
 await temporalSagas.start(rentByCard, { bike: 'b-28', amount: 9 }, { id: 'rental-r-52' });
 await temporalSagas.reply({ jobId: 'pay-9', error: { name: 'velo.payments.CardDeclinedError', message: 'The card was declined' } });
-out('declined', await temporalSagas.result('rental-r-52'));
-out('nobody waits', await temporalSagas.reply({ jobId: 'pay-999', result: 'payment-999' }).catch(notTaken));
+console.log(await temporalSagas.result('rental-r-52')); // declined
+try {
+  await temporalSagas.reply({ jobId: 'pay-999', result: 'payment-999' });
+} catch (e) {
+  if (e instanceof ReplyNotTakenError) console.log(e.message); // nobody waits
+}
 
-// A workflow Temporal closed by itself (here terminated by hand).
+// a workflow Temporal closed by itself (here terminated by hand)
 await temporalSagas.start(payByTransfer, { bike: 'b-25', orderId: 'R-1046' }, { id: 'rental-r-1046' });
 await new Client({ connection }).workflow.getHandle('rental-r-1046').terminate('by hand');
-out('terminated', await temporalSagas.result('rental-r-1046'));
-out('retry it', await temporalSagas.retryCompensation('rental-r-1046').catch(refused));
+console.log(await temporalSagas.result('rental-r-1046')); // terminated
+try {
+  await temporalSagas.retryCompensation('rental-r-1046');
+} catch (e) {
+  if (e instanceof SagaRunNotFailedError) console.log(e.message); // retry it
+}
 
 worker.shutdown(); // at the drain
 await running;`,

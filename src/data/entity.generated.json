@@ -2,262 +2,316 @@
   "outputs": {
     "entity-define": [
       {
-        "label": "inserted",
-        "code": "{\n  \"id\": \"string\",\n  \"createdAt\": \"string\",\n  \"frameNo\": \"VX-1042\",\n  \"batteryPercent\": 80,\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"_revision\": 1\n}"
+        "label": "bike.createdBy",
+        "code": "{\n  \"user\": \"u-emma\"\n}"
       },
       {
-        "label": "the second update",
-        "code": "{\n  \"name\": \"RevisionConflictError\",\n  \"isConflict\": true\n}"
+        "label": "bike._revision",
+        "code": "1"
+      }
+    ],
+    "entity-define-revision": [
+      {
+        "label": "error",
+        "code": "\"RevisionConflictError\""
       },
       {
-        "label": "stored",
-        "code": "{\n  \"batteryPercent\": 64,\n  \"_revision\": 2\n}"
+        "label": "stored.batteryPercent",
+        "code": "64"
+      },
+      {
+        "label": "stored._revision",
+        "code": "2"
       }
     ],
     "entity-relations": [
       {
-        "label": "stored",
+        "label": "bike.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
       },
       {
-        "label": "shown",
+        "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\"\n  },\n  \"name\": \"Corvelli\",\n  \"icon\": \"corvelli.svg\"\n}"
-      },
+      }
+    ],
+    "entity-relations-gone": [
       {
-        "label": "shown after the brand is gone",
+        "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\"\n  },\n  \"name\": \"?corvelli\"\n}"
       }
     ],
     "entity-lists": [
       {
-        "label": "battery under 20",
-        "code": "{\n  \"items\": [\n    [\n      \"VX-1042\",\n      12\n    ],\n    [\n      \"VX-1044\",\n      18\n    ]\n  ],\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
+        "label": "frame numbers",
+        "code": "[\n  \"VX-1042\",\n  \"VX-1044\"\n]"
       },
       {
-        "label": "a text operator on a number",
-        "code": "{\n  \"name\": \"InvalidFilterError\",\n  \"message\": \"velo.fleet.Bike cannot use the filter: batteryPercent is a field of type number: it takes no starts\"\n}"
+        "label": "pagination",
+        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 2\n}"
+      }
+    ],
+    "entity-lists-invalid": [
+      {
+        "label": "error",
+        "code": "\"velo.fleet.Bike cannot use the filter: batteryPercent is a field of type number: it takes no starts\""
       }
     ],
     "entity-fields": [
       {
-        "label": "stored",
-        "code": "{\n  \"slug\": \"vx-1042-2026-11-06\",\n  \"startsAtParts\": {\n    \"dateKey\": 20261106,\n    \"year\": 2026,\n    \"quarter\": 4,\n    \"month\": 11,\n    \"week\": 45,\n    \"weekYear\": 2026,\n    \"day\": 6,\n    \"dayOfWeek\": 5,\n    \"hour\": 9\n  }\n}"
+        "label": "rental.slug",
+        "code": "\"vx-1042-2026-11-06\""
       },
       {
-        "label": "after a new start",
-        "code": "{\n  \"slug\": \"vx-1042-2026-11-06\"\n}"
-      },
+        "label": "rental.startsAtParts",
+        "code": "{\n  \"dateKey\": 20261106,\n  \"year\": 2026,\n  \"quarter\": 4,\n  \"month\": 11,\n  \"week\": 45,\n  \"weekYear\": 2026,\n  \"day\": 6,\n  \"dayOfWeek\": 5,\n  \"hour\": 9\n}"
+      }
+    ],
+    "entity-fields-update": [
       {
-        "label": "another bike",
-        "code": "{\n  \"name\": \"FieldNotWritableError\",\n  \"fields\": [\n    \"bikeNo\"\n  ]\n}"
+        "label": "moved.slug",
+        "code": "\"vx-1042-2026-11-06\""
+      }
+    ],
+    "entity-fields-immutable": [
+      {
+        "label": "fields",
+        "code": "[\n  \"bikeNo\"\n]"
       }
     ],
     "entity-system-fields": [
       {
-        "label": "stored",
-        "code": "{\n  \"createdBy\": {\n    \"user\": \"u-emma\",\n    \"client\": \"velo-desk\",\n    \"source\": \"POST /bikes\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-deniz\",\n    \"client\": \"velo-desk\",\n    \"source\": \"PATCH /bikes/:id\"\n  },\n  \"_revision\": 2\n}"
+        "label": "stored.createdBy",
+        "code": "{\n  \"user\": \"u-emma\",\n  \"client\": \"velo-desk\",\n  \"source\": \"POST /bikes\"\n}"
       },
       {
-        "label": "shown",
-        "code": "{\n  \"createdBy\": {\n    \"user\": {\n      \"id\": \"u-emma\",\n      \"name\": \"Emma Lind\"\n    },\n    \"client\": {\n      \"id\": \"velo-desk\",\n      \"name\": \"velo-desk\"\n    },\n    \"source\": \"POST /bikes\"\n  },\n  \"updatedBy\": {\n    \"user\": {\n      \"id\": \"u-deniz\",\n      \"name\": \"?u-deniz\"\n    },\n    \"client\": {\n      \"id\": \"velo-desk\",\n      \"name\": \"velo-desk\"\n    },\n    \"source\": \"PATCH /bikes/:id\"\n  }\n}"
+        "label": "stored.updatedBy",
+        "code": "{\n  \"user\": \"u-deniz\",\n  \"client\": \"velo-desk\",\n  \"source\": \"PATCH /bikes/:id\"\n}"
+      }
+    ],
+    "entity-system-fields-shown": [
+      {
+        "label": "view.createdBy",
+        "code": "{\n  \"user\": {\n    \"id\": \"u-emma\",\n    \"name\": \"Emma Lind\"\n  },\n  \"client\": {\n    \"id\": \"velo-desk\",\n    \"name\": \"velo-desk\"\n  },\n  \"source\": \"POST /bikes\"\n}"
       },
       {
-        "label": "createdBy.user = u-emma",
+        "label": "view.updatedBy",
+        "code": "{\n  \"user\": {\n    \"id\": \"u-deniz\",\n    \"name\": \"?u-deniz\"\n  },\n  \"client\": {\n    \"id\": \"velo-desk\",\n    \"name\": \"velo-desk\"\n  },\n  \"source\": \"PATCH /bikes/:id\"\n}"
+      }
+    ],
+    "entity-system-fields-filter": [
+      {
+        "label": "frame numbers",
         "code": "[\n  \"VX-1042B\"\n]"
-      },
-      {
-        "label": "sorted by createdBy.user",
-        "code": "{\n  \"name\": \"FilterFieldError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"createdBy.user\",\n    \"use\": \"sort\",\n    \"$status\": 422\n  }\n}"
       }
     ],
     "entity-sys-user-upgrade": [
       {
-        "label": "upgraded",
-        "code": "{\n  \"createdBy\": {\n    \"user\": \"u-emma\",\n    \"client\": \"velo-desk\"\n  },\n  \"updatedBy\": {\n    \"client\": \"billing-service\"\n  }\n}"
+        "label": "createdBy",
+        "code": "{\n  \"user\": \"u-emma\",\n  \"client\": \"velo-desk\"\n}"
       },
       {
-        "label": "nothing known, and an object already",
-        "code": "{\n  \"createdBy\": {},\n  \"updatedBy\": {\n    \"user\": \"u-deniz\",\n    \"kind\": \"http\"\n  }\n}"
+        "label": "updatedBy",
+        "code": "{\n  \"client\": \"billing-service\"\n}"
       }
     ],
     "entity-select": [
       {
-        "label": "GET /bikes",
-        "code": "[\n  {\n    \"id\": \"string\",\n    \"frameNo\": \"VX-1042\",\n    \"batteryPercent\": 64\n  }\n]"
+        "label": "items",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"frameNo\": \"VX-1042\",\n    \"batteryPercent\": 64\n  }\n]"
+      }
+    ],
+    "entity-select-paths": [
+      {
+        "label": "items",
+        "code": "[\n  {\n    \"createdBy\": {\n      \"user\": {\n        \"id\": \"u-emma\",\n        \"name\": \"u-emma\"\n      }\n    },\n    \"_revision\": 1,\n    \"id\": \"b-17\",\n    \"dock\": {\n      \"city\": \"Istanbul\"\n    }\n  }\n]"
+      }
+    ],
+    "entity-select-one": [
+      {
+        "label": "body",
+        "code": "{\n  \"id\": \"b-17\",\n  \"notes\": \"new brake pads\"\n}"
+      }
+    ],
+    "entity-select-refused": [
+      {
+        "label": "res.status",
+        "code": "422"
       },
       {
-        "label": "GET /bikes?fields=dock.city,createdBy,_revision",
-        "code": "[\n  {\n    \"id\": \"string\",\n    \"createdBy\": {\n      \"user\": {\n        \"id\": \"u-emma\",\n        \"name\": \"u-emma\"\n      }\n    },\n    \"_revision\": 1,\n    \"dock\": {\n      \"city\": \"Istanbul\"\n    }\n  }\n]"
+        "label": "error.name",
+        "code": "\"leyyo.entity.FilterFieldError\""
       },
       {
-        "label": "GET /bikes/:id",
-        "code": "[\n  {\n    \"id\": \"string\",\n    \"createdAt\": \"string\",\n    \"updatedAt\": \"string\",\n    \"createdBy\": {\n      \"user\": {\n        \"id\": \"u-emma\",\n        \"name\": \"u-emma\"\n      }\n    },\n    \"updatedBy\": {\n      \"user\": {\n        \"id\": \"u-emma\",\n        \"name\": \"u-emma\"\n      }\n    },\n    \"_revision\": 1,\n    \"frameNo\": \"VX-1042\",\n    \"batteryPercent\": 64,\n    \"notes\": \"new brake pads\",\n    \"dock\": {\n      \"city\": \"Istanbul\",\n      \"slot\": 7\n    }\n  }\n]"
-      },
-      {
-        "label": "GET /bikes/:id?fields=notes",
-        "code": "[\n  {\n    \"id\": \"string\",\n    \"notes\": \"new brake pads\"\n  }\n]"
-      },
-      {
-        "label": "GET /bikes?fields=_trashId",
-        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.entity.FilterFieldError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"_trashId\",\n    \"use\": \"select\",\n    \"$status\": 422\n  }\n}"
-      },
-      {
-        "label": "GET /bikes?fields=dock[0].city",
-        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.entity.FilterFieldError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"dock[0].city\",\n    \"use\": \"select\",\n    \"$status\": 422\n  }\n}"
+        "label": "error.params",
+        "code": "{\n  \"entity\": \"velo.fleet.Bike\",\n  \"field\": \"_trashId\",\n  \"use\": \"select\",\n  \"$status\": 422\n}"
       }
     ],
     "entity-isolation": [
       {
-        "label": "the list of velo-kobenhavn",
+        "label": "frame numbers",
         "code": "[\n  \"KB-7\"\n]"
       },
       {
-        "label": "the bike of velo-istanbul, read from velo-kobenhavn",
-        "code": "\"not found\""
+        "label": "Istanbul’s bike",
+        "code": "undefined"
       }
     ],
     "entity-run-in": [
       {
-        "label": "read in velo-istanbul",
+        "label": "inIstanbul.status",
         "code": "\"overdue\""
       },
       {
-        "label": "read in velo-kobenhavn",
-        "code": "\"not found\""
-      },
+        "label": "inKobenhavn",
+        "code": "undefined"
+      }
+    ],
+    "entity-run-in-missing": [
       {
-        "label": "read outside runIn",
+        "label": "error",
         "code": "\"IsolationMissingError\""
-      },
-      {
-        "label": "a runIn inside another",
-        "code": "\"velo-istanbul\""
       }
     ],
     "entity-trash": [
       {
-        "label": "in the trash",
-        "code": "{\n  \"found\": false,\n  \"listed\": 0\n}"
+        "label": "found",
+        "code": "undefined"
+      },
+      {
+        "label": "listed",
+        "code": "[]"
       },
       {
         "label": "recovered",
-        "code": "{\n  \"records\": 1,\n  \"found\": \"VX-1042\"\n}"
+        "code": "1"
       },
       {
-        "label": "removed",
-        "code": "{\n  \"found\": false\n}"
+        "label": "frameNo",
+        "code": "\"VX-1042\""
+      }
+    ],
+    "entity-trash-remove": [
+      {
+        "label": "found",
+        "code": "undefined"
       }
     ],
     "entity-unique": [
       {
-        "label": "the second bike",
-        "code": "{\n  \"name\": \"UniqueConflictError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"frameNo\",\n    \"$status\": 409\n  }\n}"
-      },
+        "label": "error.params",
+        "code": "{\n  \"entity\": \"velo.fleet.Bike\",\n  \"field\": \"frameNo\",\n  \"$status\": 409\n}"
+      }
+    ],
+    "entity-unique-code": [
       {
-        "label": "read by its code",
+        "label": "bike.frameNo",
         "code": "\"VX-1042\""
       }
     ],
     "entity-events": [
       {
-        "label": "the events",
-        "code": "[\n  {\n    \"topic\": \"velo.fleet.bike.record-created\",\n    \"values\": {\n      \"status\": {\n        \"after\": \"ready\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-updated\",\n    \"fields\": [\n      \"status\"\n    ],\n    \"values\": {\n      \"status\": {\n        \"before\": \"ready\",\n        \"after\": \"rented\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-trashed\"\n  }\n]"
+        "label": "event",
+        "code": "{\n  \"topic\": \"velo.fleet.bike.record-created\",\n  \"values\": {\n    \"status\": {\n      \"after\": \"ready\"\n    }\n  }\n}"
+      },
+      {
+        "label": "event",
+        "code": "{\n  \"topic\": \"velo.fleet.bike.record-updated\",\n  \"fields\": [\n    \"status\"\n  ],\n  \"values\": {\n    \"status\": {\n      \"before\": \"ready\",\n      \"after\": \"rented\"\n    }\n  }\n}"
+      },
+      {
+        "label": "event",
+        "code": "{\n  \"topic\": \"velo.fleet.bike.record-trashed\"\n}"
       }
     ],
     "entity-event-correlation": [
       {
-        "label": "billing heard",
-        "code": "[\n  {\n    \"correlation\": \"req-42\",\n    \"hasEventId\": true\n  }\n]"
+        "label": "correlationId",
+        "code": "\"req-42\""
       }
     ],
     "entity-internal-fields": [
       {
-        "label": "under Fleet, with the filter of the caller",
+        "label": "names",
         "code": "[\n  \"Invoices\"\n]"
-      },
+      }
+    ],
+    "entity-internal-fields-without": [
       {
-        "label": "under Fleet, inside without",
+        "label": "changed",
         "code": "[\n  \"Repairs\",\n  \"Invoices\"\n]"
       },
       {
-        "label": "denied for t-guest, read again inside without",
-        "code": "[\n  \"Repairs\",\n  \"Invoices\"\n]"
-      },
-      {
-        "label": "the filter is back",
+        "label": "visible",
         "code": "[\n  \"Invoices\"\n]"
-      },
-      {
-        "label": "a write on a revision read earlier",
-        "code": "true"
-      },
-      {
-        "label": "a filter on a field callers set",
-        "code": "\"leyyo.entity.invalid-internal-filter\""
       }
     ],
     "entity-internal-paths": [
       {
-        "label": "the indexes of folders",
+        "label": "indexes",
         "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_trash_id\",\n    \"fields\": [\n      \"_trashId\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
-      },
-      {
-        "label": "velo.acl: _auth.parent",
-        "code": "\"leyyo.entity.schema.internal-paths-set\""
-      },
-      {
-        "label": "velo.tags: name",
-        "code": "\"leyyo.entity.schema.not-internal\""
       }
     ],
     "entity-actions": [
       {
-        "label": "_actions",
-        "code": "[\n  [\n    \"VX-1042\",\n    [\n      \"update\",\n      \"extend\"\n    ]\n  ],\n  [\n    \"VX-1043\",\n    [\n      \"delete\"\n    ]\n  ]\n]"
+        "label": "VX-1042",
+        "code": "[\n  \"update\",\n  \"extend\"\n]"
       },
       {
-        "label": "the rules asked, besides the list",
-        "code": "[\n  \"update\",\n  \"delete\",\n  \"extend\"\n]"
-      },
+        "label": "VX-1043",
+        "code": "[\n  \"delete\"\n]"
+      }
+    ],
+    "entity-actions-denied": [
       {
-        "label": "an update of the closed rental",
-        "code": "{\n  \"name\": \"RecordActionDeniedError\",\n  \"action\": \"update\"\n}"
+        "label": "error.params.action",
+        "code": "\"update\""
       }
     ],
     "entity-raw": [
       {
-        "label": "GET /customers/c-1/raw, without the permission",
-        "code": "{\n  \"name\": \"RawDeniedError\",\n  \"params\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"permission\": \"velo.rentals.Customer:raw\",\n    \"$status\": 403\n  }\n}"
+        "label": "error.params",
+        "code": "{\n  \"entity\": \"velo.rentals.Customer\",\n  \"permission\": \"velo.rentals.Customer:raw\",\n  \"$status\": 403\n}"
+      }
+    ],
+    "entity-raw-support": [
+      {
+        "label": "record.name",
+        "code": "\"Arjun Mehta\""
       },
       {
-        "label": "GET /customers/c-1/raw",
-        "code": "{\n  \"name\": \"Arjun Mehta\",\n  \"phone\": \"+90 532 000 11 22\",\n  \"id\": \"c-1\",\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"_revision\": 1,\n  \"createdAt\": \"string\",\n  \"updatedAt\": \"string\"\n}"
+        "label": "record.tenant",
+        "code": "{\n  \"id\": \"velo-istanbul\"\n}"
       },
       {
-        "label": "GET /customers/c-1, in the trash",
-        "code": "\"not found\""
-      },
-      {
-        "label": "GET /customers/c-1/raw, in the trash",
-        "code": "{\n  \"name\": \"Arjun Mehta\",\n  \"phone\": \"+90 532 000 11 22\",\n  \"id\": \"c-1\",\n  \"tenant\": {\n    \"id\": \"velo-istanbul\"\n  },\n  \"createdBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"updatedBy\": {\n    \"user\": \"u-emma\"\n  },\n  \"_revision\": 2,\n  \"createdAt\": \"string\",\n  \"updatedAt\": \"string\",\n  \"_trashId\": \"string\"\n}"
-      },
-      {
-        "label": "GET /customers/c-9/raw",
-        "code": "{\n  \"name\": \"RecordNotFoundError\",\n  \"params\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-9\",\n    \"$status\": 404\n  }\n}"
-      },
-      {
-        "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.entity.Repo\",\n  \"message\": \"a record is read as stored\",\n  \"fields\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-1\",\n    \"caller\": {\n      \"user\": \"u-emma\"\n    }\n  }\n}"
+        "label": "record.createdBy",
+        "code": "{\n  \"user\": \"u-emma\"\n}"
       },
       {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.entity.Repo\",\n  \"message\": \"a record is read as stored\",\n  \"fields\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-1\",\n    \"caller\": {\n      \"user\": \"u-emma\"\n    }\n  }\n}"
       }
     ],
+    "entity-raw-trash": [
+      {
+        "label": "find",
+        "code": "undefined"
+      },
+      {
+        "label": "record._revision",
+        "code": "2"
+      }
+    ],
     "entity-search-private": [
       {
-        "label": "the fields of the search document",
-        "code": "[\n  \"createdAt\",\n  \"createdBy\",\n  \"id\",\n  \"name\",\n  \"nickname\",\n  \"updatedAt\",\n  \"updatedBy\"\n]"
+        "label": "name",
+        "code": "\"Ada Yilmaz\""
+      },
+      {
+        "label": "nickname",
+        "code": "\"ace\""
+      },
+      {
+        "label": "email",
+        "code": "undefined"
       }
     ]
   }

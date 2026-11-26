@@ -151,10 +151,12 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   <p>
     The examples run in memory, nothing to install, each in a process of its own, since the pool of
     connectors is one per process. The outputs come from running each example against the packages
-    with <code>npm run examples:generate</code>.
+    with <code>npm run examples:generate</code>. A <code>// →</code> comment shows what a line
+    printed; a longer value is shown next to the code, and the services the examples call are
+    stand-ins.
   </p>
 
-  <PartedSections sections={FLOW_ENGINE_SECTIONS} outputs={outputs} page="flow-engine">
+  <PartedSections sections={FLOW_ENGINE_SECTIONS} outputs={outputs} page="flow-engine" natural>
     <p>
       A <strong>flow</strong> is a blueprint of nodes joined by the ports they leave by: an order is
       placed, an email goes to the customer, a bounced email leads to an SMS, a payment is waited

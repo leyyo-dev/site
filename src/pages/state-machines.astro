@@ -39,10 +39,16 @@ const inline = (text: string) => partsOf(text);
     The examples run in memory (the ones that save a record on the memory entity store of
     <code>@leyyo/entity</code>, the delayed jobs of the timeouts on SQLite in memory), nothing to
     install. The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    <code>npm run examples:generate</code>. A <code>// →</code> comment shows what a line printed; a
+    longer value is shown next to the code, and the services the examples call are stand-ins.
   </p>
 
-  <PartedSections sections={STATE_MACHINES_SECTIONS} outputs={outputs} page="state-machines">
+  <PartedSections
+    sections={STATE_MACHINES_SECTIONS}
+    outputs={outputs}
+    page="state-machines"
+    natural
+  >
     <p>
       A record with a status moves only along some paths: a rental bike goes from available to
       rented and back, to repair, and finally to retired, never from retired to rented. A

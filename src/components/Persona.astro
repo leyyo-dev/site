@@ -49,7 +49,7 @@ const tagsOf = Object.fromEntries(personas.map((p) => [p.id, p.tags]));
   </p>
 
   {cards.map((card) => (
-    <CardView card={card} />
+    <CardView card={card} isLanding />
   ))}
 
   <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>

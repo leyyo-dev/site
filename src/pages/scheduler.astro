@@ -237,7 +237,7 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
     <code>npm run examples:generate</code>; ids, times and durations are left out of them.
   </p>
 
-  <PartedSections sections={SCHEDULER_SECTIONS} outputs={outputs} page="scheduler">
+  <PartedSections sections={SCHEDULER_SECTIONS} outputs={outputs} page="scheduler" natural>
     <p>
       <code>@leyyo/scheduler</code> runs the jobs of a service: a job is a class, its schedule a
       decorator, and each run is a call of its own in a <code>cron</code> context with a record of

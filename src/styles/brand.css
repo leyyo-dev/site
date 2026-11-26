@@ -55,6 +55,7 @@ code {
  *   » a See also line, the pill reads "» see" (the site's accent, indigo; no SVG, no emoji, the user 2026-11-25)
  *   « stereotype   > CLI command   : HTTP route   • event, topic or channel   ° version
  *   % setting (changes while running)
+ *   ‣ an example of a page, by its permanent number (`utilities-e12`; mauve; `src/data/example-numbers.json`)
  *   ^ a principle (one colour, slate; its family's short name starts the text: "12F IV Backing services")
  */
 :root {
@@ -108,6 +109,8 @@ code {
   --ly-k-standard-fg: #f5d0fe;
   --ly-k-removed-bg: #292524;
   --ly-k-removed-fg: #d6d3d1;
+  --ly-k-example-bg: #3b2335;
+  --ly-k-example-fg: #ebcde2;
 }
 
 :root[data-theme='light'] {
@@ -161,6 +164,8 @@ code {
   --ly-k-standard-fg: #86198f;
   --ly-k-removed-bg: #f5f5f4;
   --ly-k-removed-fg: #44403c;
+  --ly-k-example-bg: #f5e8f1;
+  --ly-k-example-fg: #7b3a68;
 }
 
 .ly-k-object {
@@ -262,6 +267,10 @@ code {
 .ly-k-alternative {
   --k-bg: var(--ly-k-alternative-bg);
   --k-fg: var(--ly-k-alternative-fg);
+}
+.ly-k-example {
+  --k-bg: var(--ly-k-example-bg);
+  --k-fg: var(--ly-k-example-fg);
 }
 
 /* A pill: <span class="ly-k ly-k-test" title="test"><span class="ly-k-tab">t</span><span class="ly-k-name">…</span></span> */

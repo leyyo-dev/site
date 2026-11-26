@@ -57,11 +57,13 @@ const WAYS = [
 >
   <p>
     The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
-    The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    Lines the page leaves out attach the store, set the caller (Emma of the Istanbul tenant, in
+    English), and create the repositories <code>countries</code>, <code>brands</code> and
+    <code>bikes</code> with two brands: Corvelli of Italy and Nordvind of Denmark. The outputs come
+    from running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={PORTIONS_SECTIONS} outputs={outputs} page="portions">
+  <PartedSections sections={PORTIONS_SECTIONS} outputs={outputs} page="portions" natural>
     <p>
       A record points to others: a bike to its brand, the brand to its country. A list of bikes
       needs two things from them: to <strong>filter</strong> by them ("the bikes of Italian brands")

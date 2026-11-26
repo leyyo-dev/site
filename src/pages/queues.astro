@@ -19,6 +19,7 @@ import catalogs from '../data/catalogs.generated.json';
 import {
   QUEUES_MEMBERS,
   QUEUES_OPTIONS,
+  QUEUES_QSTASH_ENV,
   QUEUES_SECTIONS,
   QUEUES_SETUP,
 } from '../data/queues.curated';
@@ -43,7 +44,7 @@ const COMMON_KEYS = new Set([
 const DRIVER_NOTES: Readonly<Record<string, { store: string; kind: string }>> = {
   '@leyyo/queue-pgboss': {
     store: 'pg-boss in PostgreSQL, on `@leyyo/sql-postgres` (the default)',
-    kind: 'debounces, groups, flows, failed jobs; shares the SQL pool',
+    kind: 'throttles, debounces, groups, flows, failed jobs; shares the SQL pool',
   },
   '@leyyo/queue-bullmq': {
     store: 'BullMQ in Redis, on the ioredis of `@leyyo/cache-ioredis`',
@@ -52,6 +53,10 @@ const DRIVER_NOTES: Readonly<Record<string, { store: string; kind: string }>> = 
   '@leyyo/queue-aws': {
     store: 'Amazon SQS; credentials of `@leyyo/cloud-aws`',
     kind: 'failed jobs in `<name>--failed`',
+  },
+  '@leyyo/queue-qstash': {
+    store: 'Upstash QStash over its HTTP API; jobs pushed to a route of `@leyyo/server`',
+    kind: 'delays only; signed deliveries checked with `@leyyo/webhook-signature`',
   },
 };
 const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
@@ -63,6 +68,14 @@ const drivers = Object.entries(DRIVER_NOTES).map(([pkg, note]) => {
   return { pkg, prefix: config.prefix, keys, ...note };
 });
 const errors = catalogs.errors.filter((e) => e.package === '@leyyo/queue');
+
+/** The QStash variables of the table, each checked against the catalog. */
+const qstashConfig = catalogs.configs.find((c) => c.package === '@leyyo/queue-qstash');
+for (const v of QUEUES_QSTASH_ENV) {
+  if (!qstashConfig?.fields.some((f) => f.env === v.name)) {
+    throw new TypeError(`QStash variable not in the catalog: ${v.name}`);
+  }
+}
 
 /** The packages of the area besides the drivers. */
 const MORE = [
@@ -84,7 +97,7 @@ const MORE = [
 <StarlightPage
   frontmatter={{
     title: 'Job queues',
-    description: `How a ${line.label} service does work in the background (pg-boss in PostgreSQL, BullMQ in Redis, Amazon SQS): one worker per job over every pod, workers and dispatchers checked like routes, delays, priorities and keys, retries and failed jobs, job time limits, throttles, debounces, groups, rate limits and flows where the system has them, and a driver of your own.`,
+    description: `How a ${line.label} service does work in the background (pg-boss in PostgreSQL, BullMQ in Redis, Amazon SQS, Upstash QStash): one worker per job over every pod, workers and dispatchers checked like routes, delays, priorities and keys, retries and failed jobs, job time limits, throttles, debounces, groups, rate limits and flows where the system has them, and a driver of your own.`,
   }}
   headings={partHeadings(QUEUES_SECTIONS)}
 >
@@ -94,7 +107,7 @@ const MORE = [
     each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={QUEUES_SECTIONS} outputs={outputs} page="queues">
+  <PartedSections sections={QUEUES_SECTIONS} outputs={outputs} page="queues" natural>
     <p>
       <code>@leyyo/queue</code> gives every job queue one shape: a connection set up the same way,
       queues named <code>{'<domain>.<command>'}</code>, jobs with data, a delay, a priority and a
@@ -240,11 +253,40 @@ const MORE = [
         </tbody>
       </table>
     </div>
+    <Fragment slot="after-qstash">
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            {QUEUES_QSTASH_ENV.map((v) => (
+              <tr>
+                <td>
+                  <code>{v.name}</code>
+                </td>
+                <td>{inline(v.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ly-small">
+        The tuning variables are those of every driver (<code>QUEUE_QSTASH_RETRIES</code>,{' '}
+        <code>QUEUE_QSTASH_JOB_TIMEOUT_MS</code>, ...). The shared suite of{' '}
+        <code>@leyyo/queue/testing/suite</code> runs against the local server of{' '}
+        <code>npx @upstash/qstash-cli dev</code> when <code>QUEUE_QSTASH_BASE_URL</code> is set,
+        with the token and the signing keys it prints.
+      </p>
+    </Fragment>
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, pg-boss, BullMQ, PostgreSQL, Redis and Amazon SQS are projects of their own authors;
-    leyyo is not affiliated with them.
+    NestJS, pg-boss, BullMQ, PostgreSQL, Redis, Amazon SQS and Upstash QStash are projects of their
+    own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

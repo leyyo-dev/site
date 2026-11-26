@@ -81,7 +81,7 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
     running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={DELAYED_JOBS_SECTIONS} outputs={outputs} page="delayed-jobs">
+  <PartedSections sections={DELAYED_JOBS_SECTIONS} outputs={outputs} page="delayed-jobs" natural>
     <p>
       A <strong>delayed job</strong> is work that runs once, at a time: "in 3 hours", "on 26
       November at 09:00". It waits in a store the application attaches, survives restarts, runs once

@@ -26,12 +26,14 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   headings={partHeadings(MANIFEST_SECTIONS)}
 >
   <p>
-    The examples write a small package into a temporary folder and read it with
-    <code>@leyyo/cli-manifest</code> and <code>@leyyo/build</code> (nothing to install). The outputs
-    come from running each example against the packages with <code>npm run examples:generate</code>.
+    The examples read a small package with <code>@leyyo/cli-manifest</code> and
+    <code>@leyyo/build</code> (nothing to install); its folder (<code>rentalsDir</code>,
+    <code>paymentsDir</code>) is written into a temporary folder by lines the page leaves out. The
+    outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={MANIFEST_SECTIONS} outputs={outputs} page="manifest">
+  <PartedSections sections={MANIFEST_SECTIONS} outputs={outputs} page="manifest" natural>
     <p>
       Every package carries <code>dist/leyyo.manifest.json</code>: what it defines, each with its
       FQN, the file and the line, read from the sources by the TypeScript compiler when the package

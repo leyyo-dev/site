@@ -1,16 +1,38 @@
 ---
-import { sampleTool } from '../data/samples';
-/** One comparison card: NestJS beside leyyo, one box per file, a result line under each side. */
+/**
+ * One comparison card: NestJS beside leyyo, a result line under each side. A side of a few files
+ * shows one box per file, the files of both sides row by row; a side of many files (the TypeScript
+ * with its JavaScript, the OpenAPI and GraphQL views) shows them as tabs. On the landing page such
+ * a card shows only the primary file of each side and links to the full card.
+ */
 import { Code } from '@astrojs/starlight/components';
-import type { Card } from '../data/cards';
+import { sampleTool } from '../data/samples';
+import type { Card, CardFile, CardSide } from '../data/cards';
 import { KINDS } from './kinds';
 
 interface Props {
   card: Card;
+  /** The landing page: a card of many files shows only its primary files. */
+  isLanding?: boolean;
 }
 
-const { card } = Astro.props;
-const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
+/** More files than this on one side make the card's sides tabs. */
+const MAX_BOXES = 3;
+
+const { card, isLanding = false } = Astro.props;
+const isTabbed = card.nest.files.length > MAX_BOXES || card.leyyo.files.length > MAX_BOXES;
+const isShort = isLanding && isTabbed;
+const primaryOf = (side: CardSide): readonly CardFile[] => {
+  const primary = side.files.find((f) => f.isPrimary === true) ?? side.files[0];
+  return primary === undefined ? [] : [primary];
+};
+const nestFiles = isShort ? primaryOf(card.nest) : card.nest.files;
+const leyyoFiles = isShort ? primaryOf(card.leyyo) : card.leyyo.files;
+const rows = isTabbed && !isShort ? 0 : Math.max(nestFiles.length, leyyoFiles.length);
+const sides = [
+  { key: 'nest', side: card.nest, files: nestFiles },
+  { key: 'leyyo', side: card.leyyo, files: leyyoFiles },
+] as const;
 ---
 
 <article class="ly-card" id={card.id} data-tags={card.tags.join(' ')}>
@@ -37,8 +59,8 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
     </p>
     <p class="ly-side ly-side-leyyo ly-leyyo">{card.leyyo.label}</p>
     {Array.from({ length: rows }, (_, i) => {
-      const n = card.nest.files[i];
-      const l = card.leyyo.files[i];
+      const n = nestFiles[i];
+      const l = leyyoFiles[i];
       return (
         <>
           <div class="ly-box ly-nest">
@@ -60,12 +82,104 @@ const rows = Math.max(card.nest.files.length, card.leyyo.files.length);
         </>
       );
     })}
+    {isTabbed &&
+      !isShort &&
+      sides.map(({ key, side, files }) => (
+        <div class={`ly-box ly-${key} ly-tabs`} data-tabs>
+          <div class="ly-tablist" role="tablist" aria-label={`Files of the ${side.label} side`}>
+            {files.map((f, i) => (
+              <button
+                type="button"
+                class="ly-tab"
+                role="tab"
+                id={`${card.id}-${key}-tab-${i}`}
+                aria-controls={`${card.id}-${key}-panel-${i}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {f.file}
+              </button>
+            ))}
+          </div>
+          {files.map((f, i) => (
+            <div
+              class="ly-tabpanel"
+              role="tabpanel"
+              id={`${card.id}-${key}-panel-${i}`}
+              aria-labelledby={`${card.id}-${key}-tab-${i}`}
+              hidden={i !== 0}
+            >
+              <Code code={f.code} lang={f.lang} />
+              {f.sample && (
+                <p class="ly-sample" data-sample={f.sample.id}>
+                  <a
+                    href={sampleTool.sourceOf(f.sample.id)}
+                    title="The code of this box is kept in sync with this file of leyyo's own sources"
+                  >
+                    {f.sample.id}
+                  </a>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
     <p class="ly-result ly-bad ly-nest">{card.nest.result}</p>
     <p class="ly-result ly-good ly-leyyo">{card.leyyo.result}</p>
   </div>
+  {isShort && (
+    <p class="ly-more">
+      <a href={`/vs-nestjs/#${card.id}`}>See the full comparison →</a>
+    </p>
+  )}
   {card.more !== undefined && (
     <p class="ly-more">
       <a href={card.more.href}>{card.more.label} →</a>
     </p>
   )}
 </article>
+
+<script>
+  // The tabs of a card's side (WAI-ARIA tabs, selection follows focus). Without JavaScript the
+  // first file of each side shows.
+  const select = (tab: HTMLElement, isFocused: boolean): void => {
+    const list = tab.closest<HTMLElement>('[role="tablist"]');
+    const root = tab.closest<HTMLElement>('[data-tabs]');
+    if (!list || !root) return;
+    for (const other of list.querySelectorAll<HTMLElement>('[role="tab"]')) {
+      const isOn = other === tab;
+      other.setAttribute('aria-selected', String(isOn));
+      other.tabIndex = isOn ? 0 : -1;
+      const panel = root.querySelector<HTMLElement>(`#${other.getAttribute('aria-controls')}`);
+      if (panel) panel.hidden = !isOn;
+    }
+    if (isFocused) tab.focus();
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    root.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+      if (tab) select(tab, false);
+    });
+    root.addEventListener('keydown', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+      const list = tab?.closest<HTMLElement>('[role="tablist"]');
+      if (!tab || !list) return;
+      const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const at = tabs.indexOf(tab);
+      const next =
+        e.key === 'ArrowRight'
+          ? tabs[(at + 1) % tabs.length]
+          : e.key === 'ArrowLeft'
+            ? tabs[(at - 1 + tabs.length) % tabs.length]
+            : e.key === 'Home'
+              ? tabs[0]
+              : e.key === 'End'
+                ? tabs[tabs.length - 1]
+                : undefined;
+      if (!next) return;
+      e.preventDefault();
+      select(next, true);
+    });
+  }
+</script>

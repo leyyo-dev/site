@@ -9,7 +9,10 @@
  * into the `correlation-id` header). The service is an application, not a published package: the
  * examples import its build by its name (`@leyyo/history-service`). Each runs in a process of its own
  * (`node commands/examples.cjs history`, `isolate`); their outputs go into
- * `history.generated.json` without the ids of the entries.
+ * `history.generated.json` without the ids of the entries. The page draws them `natural`
+ * (`src/components/natural.ts`): `out('label', expr);` is shown as `console.log(expr);`; the start of
+ * the service and the events published to it are hidden lines (`// hide-start` … `// hide-end`), told
+ * in the page's intro and in each example's intro.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -17,17 +20,21 @@
 import type { PiiSink } from './pii.curated.ts';
 
 /** The imports of the service in memory. */
-const APP_IMPORTS = `import { fileURLToPath } from 'node:url';
+const APP_IMPORTS = `// hide-start
+import { fileURLToPath } from 'node:url';
 import { asl, packageAssets } from '@leyyo/core';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { entityNames } from '@leyyo/entity';
 import { HistoryStore } from '@leyyo/history-service';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';`;
+import { testKit } from '@leyyo/test';
+// hide-end
+import type { HistoryList } from '@leyyo/history-types';`;
 
 /** The service in memory, as its tests start it, and a publish as the outbox relay does it. */
-const APP = `// The service with SQLite and the memory broker in place of PostgreSQL and Kafka (its tests do the same)
+const APP = `// hide-start
+// The service with SQLite and the memory broker in place of PostgreSQL and Kafka (its tests do the same)
 const service = new URL('./assets', import.meta.resolve('@leyyo/history-service'));
 const app = await testKit.app({
   config: { HISTORY_ENTITIES: 'velo.catalog.Bike;velo.orders.Order', SQL_MIGRATE_ON_START: 'true' },
@@ -46,17 +53,24 @@ const publish = async (event: string, data: Record<string, unknown>, correlation
   await (correlationId === undefined ? produce() : asl.run('http', produce, { correlationId })); // the broker writes it into the correlation-id header
   await broker.drain();
 };
-const at = (minute: number): string => new Date(Date.UTC(2026, 10, 20, 9, minute)).toISOString();`;
+const at = (minute: number): string => new Date(Date.UTC(2026, 10, 20, 9, minute)).toISOString();
+// hide-end`;
 
 /** The five events of one bike, written by a branch manager and removed by the trash purge. */
-const LIFECYCLE = `const BIKE = 'velo.catalog.Bike';
+const LIFECYCLE = `// hide-start
+const BIKE = 'velo.catalog.Bike';
 // createdBy / updatedBy of the record: Defne in the back office, through a route of it
 const by = (source: string) => ({ user: 'defne-yildirim', client: 'velo-backoffice', kind: 'http', source });
 await publish('record-created', { entity: BIKE, id: 'bike-1', revision: 1, at: at(1), by: by('POST /bikes'), isSystem: false, values: { status: { after: 'in-stock' } } }, 'req-stock-in');
 await publish('record-updated', { entity: BIKE, id: 'bike-1', revision: 2, at: at(2), by: by('PATCH /bikes/:id'), isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } } }, 'req-checkout-77');
 await publish('record-trashed', { entity: BIKE, id: 'bike-1', revision: 3, at: at(3), by: by('DELETE /bikes/:id'), trashId: 'trash-1' }, 'req-checkout-77');
 await publish('record-recovered', { entity: BIKE, id: 'bike-1', revision: 4, at: at(4), by: by('POST /trash/:trashId/recover'), trashId: 'trash-1' });
-await publish('record-removed', { entity: BIKE, id: 'bike-1', revision: 5, at: at(5), by: {}, isSystem: true });`;
+await publish('record-removed', { entity: BIKE, id: 'bike-1', revision: 5, at: at(5), by: {}, isSystem: true });
+// hide-end`;
+
+/** What the five events of bike-1 are, for the intros. */
+const BIKE_1 =
+  '`bike-1` was created by Defne (`defne-yildirim`) in the back office, sold in the request `req-checkout-77`, trashed in the same request, recovered, then removed by the trash purge; hidden lines publish its five events.';
 
 export const HISTORY_SECTIONS: readonly PiiSink[] = [
   {
@@ -69,23 +83,53 @@ export const HISTORY_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'history-record',
-        title: 'Who sold the reserved e-bike?',
-        intro:
-          'A bike is created, sold, trashed, recovered and removed; the route answers its five entries.',
+        title: 'The history of a bike',
+        intro: BIKE_1,
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
-
 ${LIFECYCLE}
 
 const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-1' });
-const { items, pagination } = reply.body as { items: Record<string, unknown>[]; pagination: unknown };
-out('the history', { status: reply.status, events: items.map((i) => \`\${String(i['revision'])} \${String(i['event'])}\`), pagination });
-const { id, ...sold } = items.find((i) => i['event'] === 'record-updated') ?? {};
-out('the sale', { ...sold, id: typeof id });
-out('the removal', { by: items[0]?.['by'], isSystem: items[0]?.['isSystem'], correlationId: items[0]?.['correlationId'] ?? '(none: the purge ran without a request)' });`,
+const { items, pagination } = reply.body as HistoryList;
+out('events', items.map((entry) => \`\${entry.revision} \${entry.event}\`));
+out('pagination', pagination);`,
+      },
+      {
+        id: 'history-record-sale',
+        title: 'Who sold the reserved e-bike?',
+        intro: 'The update of the status, in the same history.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
+
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-1' });
+const { items } = reply.body as HistoryList;
+const sale = items.find((entry) => entry.event === 'record-updated')!;
+out('sale.at', sale.at);
+out('sale.by', sale.by);
+out('sale.values', sale.values);
+out('sale.correlationId', sale.correlationId);`,
+      },
+      {
+        id: 'history-record-removal',
+        title: 'The removal, by the trash purge',
+        intro: 'The newest entry: a job of the repository, with no user and no request.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
+
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-1' });
+const { items } = reply.body as HistoryList;
+const [removal] = items;
+out('removal.by', removal!.by);
+out('removal.isSystem', removal!.isSystem);
+out('removal.correlationId', removal!.correlationId);`,
       },
     ],
     nest: 'An audit table written by hand from every service method that changes a record (and forgets some), or a TypeORM subscriber that sees only what goes through TypeORM, in each service’s own database and shape.',
@@ -100,25 +144,46 @@ out('the removal', { by: items[0]?.['by'], isSystem: items[0]?.['isSystem'], cor
     examples: [
       {
         id: 'history-paging',
-        title: 'The paging of the route',
-        intro:
-          'What the remote sends, here through the server in memory: a page, a window out of range, a record never written.',
+        title: 'A page of the history',
+        intro: `${BIKE_1} The remote sends the same request; here it goes to the server in memory.`,
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
-
 ${LIFECYCLE}
 
-const page = async (query: string): Promise<unknown> => {
-  const reply = await app.inject({ method: 'GET', path: \`/history-service/histories/velo.catalog.Bike/\${query}\` });
-  const { items, pagination } = reply.body as { items: { event: string }[]; pagination: unknown };
-  return { events: items.map((i) => i.event), pagination };
-};
-out('limit=2&offset=1', await page('bike-1?limit=2&offset=1'));
-out('limit=500&offset=-5', await page('bike-1?limit=500&offset=-5'));
-out('a record without events', await page('bike-never-written'));`,
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-1?limit=2&offset=1' });
+const { items, pagination } = reply.body as HistoryList;
+out('events', items.map((entry) => entry.event));
+out('pagination', pagination);`,
+      },
+      {
+        id: 'history-paging-range',
+        title: 'A window out of range',
+        intro: 'Corrected, never refused: at most 100, from 0.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
+
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-1?limit=500&offset=-5' });
+const { pagination } = reply.body as HistoryList;
+out('pagination', pagination);`,
+      },
+      {
+        id: 'history-paging-empty',
+        title: 'A record never written',
+        intro: 'An empty list, not a 404.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-never-written' });
+const { items, pagination } = reply.body as HistoryList;
+out('items', items);
+out('pagination', pagination);`,
       },
       {
         id: 'history-inject',
@@ -154,38 +219,102 @@ export class BikeAudit {
     examples: [
       {
         id: 'history-filter',
-        title: 'What the auditors ask',
-        intro:
-          'Updates of the catalog since the morning, what the system did, and filters that are refused.',
+        title: 'The trash of the bikes since the morning',
+        intro: `${BIKE_1} The oldest first.`,
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
-
 ${LIFECYCLE}
 
-const filter = async (body: Record<string, unknown>): Promise<{ status: number; body: Record<string, unknown> }> => {
-  const reply = await app.inject({ method: 'POST', path: '/history-service/histories/filter?limit=20', body });
-  return { status: reply.status, body: reply.body as Record<string, unknown> };
-};
-const events = (r: { body: Record<string, unknown> }): unknown => (r.body['items'] as { event: string }[]).map((i) => i.event);
+const reply = await app.inject({
+  method: 'POST',
+  path: '/history-service/histories/filter?limit=20',
+  body: {
+    where: [
+      { name: 'entity', op: 'eq', values: ['velo.catalog.Bike'] },
+      { name: 'event', op: 'in', values: ['record-trashed', 'record-recovered', 'record-removed'] },
+      { name: 'at', op: 'gte', values: ['2026-11-20T09:00:00Z'] },
+    ],
+    orderBy: [{ name: 'at', direction: 'asc' }],
+  },
+});
+const { items } = reply.body as HistoryList;
+out('events', items.map((entry) => entry.event));`,
+      },
+      {
+        id: 'history-filter-system',
+        title: 'What the system did on its own',
+        intro: 'Jobs, cascades and the trash purge.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
 
-out('the trash, oldest first', events(await filter({
-  where: [
-    { name: 'entity', op: 'eq', values: ['velo.catalog.Bike'] },
-    { name: 'event', op: 'in', values: ['record-trashed', 'record-recovered', 'record-removed'] },
-    { name: 'at', op: 'gte', values: ['2026-11-20T09:00:00Z'] },
-  ],
-  orderBy: [{ name: 'at', direction: 'asc' }],
-})));
-out('written by the system', events(await filter({ where: [{ name: 'isSystem', op: 'true' }] })));
-out('searched for "yildirim"', events(await filter({ query: 'YILDIRIM' })));
-out('what the checkout request did', events(await filter({ where: [{ name: 'correlationId', op: 'eq', values: ['req-checkout-77'] }] })));
-for (const where of [[{ name: 'byClient', op: 'eq', values: ['velo-backoffice'] }], [{ name: 'correlationId', op: 'starts', values: ['req-'] }], [{ name: 'event', op: 'gt', values: ['record-created'] }], [{ name: 'at', op: 'gte', values: ['yesterday'] }]]) {
-  const refused = await filter({ where });
-  out(\`refused: \${where[0]?.name} \${where[0]?.op}\`, { status: refused.status, name: refused.body['name'], message: refused.body['message'], params: refused.body['params'] });
-}`,
+const reply = await app.inject({
+  method: 'POST',
+  path: '/history-service/histories/filter?limit=20',
+  body: { where: [{ name: 'isSystem', op: 'true' }] },
+});
+const { items } = reply.body as HistoryList;
+out('events', items.map((entry) => entry.event));`,
+      },
+      {
+        id: 'history-filter-query',
+        title: 'A search for a user',
+        intro: 'The search box of the audit page; case does not matter.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
+
+const reply = await app.inject({
+  method: 'POST',
+  path: '/history-service/histories/filter?limit=20',
+  body: { query: 'YILDIRIM' },
+});
+const { items } = reply.body as HistoryList;
+out('events', items.map((entry) => entry.event));`,
+      },
+      {
+        id: 'history-filter-correlation',
+        title: 'What one request did',
+        intro: 'The correlation id of a request found in the logs.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+${LIFECYCLE}
+
+const reply = await app.inject({
+  method: 'POST',
+  path: '/history-service/histories/filter?limit=20',
+  body: { where: [{ name: 'correlationId', op: 'eq', values: ['req-checkout-77'] }] },
+});
+const { items } = reply.body as HistoryList;
+out('events', items.map((entry) => entry.event));`,
+      },
+      {
+        id: 'history-filter-refused',
+        title: 'A filter on the client',
+        intro: '`byUser` is the only part of `by` a filter takes.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+
+const reply = await app.inject({
+  method: 'POST',
+  path: '/history-service/histories/filter',
+  body: { where: [{ name: 'byClient', op: 'eq', values: ['velo-backoffice'] }] },
+});
+const error = reply.body as { name: string; message: string; params: Record<string, unknown> };
+out('reply.status', reply.status);
+out('error.name', error.name);
+out('error.message', error.message);
+out('error.params', error.params);`,
       },
     ],
     nest: 'Query parameters parsed by hand into a `where` of the ORM, and a field or operator nobody checked reaching the query.',
@@ -199,13 +328,12 @@ for (const where of [[{ name: 'byClient', op: 'eq', values: ['velo-backoffice'] 
     examples: [
       {
         id: 'history-delivery',
-        title: 'An event twice, one late, one broken',
+        title: 'An event twice, and one late',
         intro:
-          'The broker sends the update again after a retry, the creation comes after it, from a pod still on an older version.',
+          'The broker sends an update of `bike-2` again after a retry; its creation comes after it, from a pod still on an older `@leyyo/entity`, with who wrote as the tuple `[client, user]`. The hidden `publish` does what the outbox relay does.',
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
 
 const BIKE = 'velo.catalog.Bike';
@@ -213,42 +341,47 @@ const by = { user: 'defne-yildirim', client: 'velo-backoffice', kind: 'http', so
 const updated = { entity: BIKE, id: 'bike-2', revision: 2, at: at(2), by, isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'reserved' } } };
 await publish('record-updated', updated);
 await publish('record-updated', updated); // the same event again
-// late, and written by an older @leyyo/entity: who wrote is the tuple [client, user?, actor?]
 await publish('record-created', { entity: BIKE, id: 'bike-2', revision: 1, at: at(1), by: ['velo-backoffice', 'defne-yildirim'], isSystem: false });
-await publish('record-created', { entity: BIKE, id: 'bike-3' }); // not an event of a record
 
-const history = async (id: string): Promise<unknown> => {
-  const reply = await app.inject({ method: 'GET', path: \`/history-service/histories/\${BIKE}/\${id}\` });
-  const { items, pagination } = reply.body as { items: { revision: number; event: string; by: unknown }[]; pagination: { total: number } };
-  return { entries: items.map((i) => [\`\${i.revision} \${i.event}\`, i.by]), total: pagination.total };
-};
-out('bike-2', await history('bike-2'));
-out('bike-3', await history('bike-3'));`,
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-2' });
+const { items } = reply.body as HistoryList;
+out('events', items.map((entry) => \`\${entry.revision} \${entry.event}\`));
+out('created by', items[1]!.by);`,
+      },
+      {
+        id: 'history-delivery-skipped',
+        title: 'Data that is not a record event',
+        intro: 'Skipped with a `warn` line; the consumer goes on with the next message.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+${APP}
+
+await publish('record-created', { entity: 'velo.catalog.Bike', id: 'bike-3' });
+
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-3' });
+const { pagination } = reply.body as HistoryList;
+out('total', pagination.total);`,
       },
       {
         id: 'history-isolation',
         title: 'Bike 42 of two branches',
         intro:
-          'Each branch numbers its bikes with a counter, so both have a `bike-42`; their creations are two events, not one sent twice.',
+          'Each branch numbers its bikes with a counter, so both have a `bike-42`; their creations are two events, not one sent twice. Beşiktaş’s arrives twice.',
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
 
-const BIKE = 'velo.catalog.Bike';
-const created = { entity: BIKE, id: 'bike-42', revision: 1, at: at(1), by: { user: 'defne-yildirim', client: 'velo-backoffice' }, isSystem: false };
+const created = { entity: 'velo.catalog.Bike', id: 'bike-42', revision: 1, at: at(1), by: { user: 'defne-yildirim', client: 'velo-backoffice' }, isSystem: false };
 await publish('record-created', { ...created, isolation: { branch: 'kadikoy' } });
 await publish('record-created', { ...created, isolation: { branch: 'besiktas' } });
 await publish('record-created', { ...created, isolation: { branch: 'besiktas' } }); // a second copy
 
-const reply = await app.inject({ method: 'GET', path: \`/history-service/histories/\${BIKE}/bike-42\` });
-const { items, pagination } = reply.body as { items: { event: string; isolation?: unknown }[]; pagination: { total: number } };
-// Sorted by branch: the two entries come back in the order of their ids.
-out('bike-42', {
-  entries: items.map((i) => [i.event, i.isolation]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-  total: pagination.total,
-});`,
+const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.catalog.Bike/bike-42' });
+const { items, pagination } = reply.body as HistoryList;
+out('total', pagination.total);
+out('branches', items.map((entry) => entry.isolation?.['branch']).sort());`,
       },
     ],
     nest: 'A consumer of your own that inserts every message, so a retry writes the row twice, and an order of arrival that becomes the order of the audit.',
@@ -268,7 +401,6 @@ out('bike-42', {
         kind: 'run',
         logs: false,
         code: `${APP_IMPORTS}
-
 ${APP}
 
 const payload = 'AQAAAAIx…'; // a payload of @leyyo/protect, as entity-mono writes a @Pii value (cut here)
@@ -281,9 +413,12 @@ await publish('record-created', {
   isolation: { branch: 'velo-istanbul' },
   values: { email: { after: payload, isProtected: true }, total: { after: 1499 } },
 });
+
 const reply = await app.inject({ method: 'GET', path: '/history-service/histories/velo.orders.Order/order-1042' });
-const [entry] = (reply.body as { items: Record<string, unknown>[] }).items;
-out('the entry', { by: entry?.['by'], isolation: entry?.['isolation'], values: entry?.['values'] });`,
+const { items } = reply.body as HistoryList;
+const [entry] = items;
+out('entry.values', entry!.values);
+out('entry.by', entry!.by);`,
       },
     ],
     nest: 'The audit table copies the column as it is, personal data included, or the team leaves the column out of the audit.',
@@ -366,24 +501,42 @@ CREATE UNIQUE INDEX uq_histories_event
     examples: [
       {
         id: 'history-types',
-        title: 'The events and their texts',
-        intro: 'The list a front end shows in a select of the audit page.',
+        title: 'The events of a select',
+        intro:
+          'The list a front end shows in a select of the audit page; the texts come from `leyyo.history.HistoryEvent`.',
         kind: 'run',
         logs: false,
-        code: `import { HistoryEventItems, type HistoryEntry } from '@leyyo/history-types';
-import { HistoryApi } from '@leyyo/history-contracts';
+        code: `import { HistoryEventItems } from '@leyyo/history-types';
 
-const texts: Record<string, string> = {
-  'record-created': 'Created',
-  'record-updated': 'Updated',
-  'record-trashed': 'Moved to the trash',
-  'record-recovered': 'Recovered from the trash',
-  'record-removed': 'Deleted for good',
-}; // leyyo.history.HistoryEvent in assets/i18n/en.json of @leyyo/history-types
-out('HistoryEventItems', HistoryEventItems.map((e) => \`\${e}: \${texts[e] ?? '?'}\`));
-const entry: HistoryEntry = { id: 'h-1', entity: 'velo.catalog.Bike', recordId: 'bike-1', event: 'record-updated', revision: 2, at: '2026-11-20T09:02:00.000Z', by: { user: 'defne-yildirim', client: 'velo-backoffice', kind: 'http', source: 'PATCH /bikes/:id' }, isSystem: false, fields: ['status'], values: { status: { before: 'in-stock', after: 'sold' } }, correlationId: 'req-checkout-77' };
-out('an entry', entry);
-out('the contract', Object.getOwnPropertyNames(HistoryApi.prototype).filter((n) => n !== 'constructor'));`,
+out('HistoryEventItems', HistoryEventItems);`,
+      },
+      {
+        id: 'history-types-row',
+        title: 'A row of the audit page',
+        intro: 'The entry typed by the package, as the front end receives it.',
+        kind: 'run',
+        logs: false,
+        code: `import type { HistoryEntry } from '@leyyo/history-types';
+
+function rowOf(entry: HistoryEntry): string {
+  const who = entry.by.user ?? entry.by.client ?? 'system';
+  return \`\${entry.at.slice(0, 16)} \${who}: \${entry.event} \${entry.fields?.join(', ') ?? ''}\`.trim();
+}
+
+const entry: HistoryEntry = {
+  id: 'h-1',
+  entity: 'velo.catalog.Bike',
+  recordId: 'bike-1',
+  event: 'record-updated',
+  revision: 2,
+  at: '2026-11-20T09:02:00.000Z',
+  by: { user: 'defne-yildirim', client: 'velo-backoffice', kind: 'http', source: 'PATCH /bikes/:id' },
+  isSystem: false,
+  fields: ['status'],
+  values: { status: { before: 'in-stock', after: 'sold' } },
+  correlationId: 'req-checkout-77',
+};
+out('row', rowOf(entry));`,
       },
     ],
     nest: 'The front end writes the audit row’s interface again and keeps it in step by hand.',

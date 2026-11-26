@@ -117,13 +117,13 @@ export const STATE_MACHINES_SECTIONS: readonly PiiSink[] = [
     principles: ['single-source'],
     label: 'A machine over a status',
     summary:
-      'A document with a status (a bike that is available, rented, in repair or retired) may only move between some of its states, and only under some conditions. Written as `if`s in every service that changes it, one forgotten check rents out a retired bike. `stateMachines.define<State, Doc>()({ ... })` of `@leyyo/flow-fsm` puts the rules of one status in one place: the states (the `{Domain}Items` of a literal), the state of a new document (`initial`), and the moves. A machine is stateless: it keeps no document and no current state. `machine.transition({ from, to, doc, payload })` checks the move, runs its functions on a copy of the document and answers `{ from, to, doc }`; the caller saves `to` and `doc`, and the document it passed in is left as it was. So one machine, defined once at module level, serves every request and every pod.',
+      'A document with a status (a bike that is available, rented, in repair or retired) may only move between some of its states, and only under some conditions. Written as `if`s in every service that changes it, one forgotten check rents out a retired bike. `stateMachines.define<State, Doc>()({ ... })` of `@leyyo/flow-fsm` puts the rules of one status in one place: the states (the `{Domain}Items` of a literal), the state of a new document (`initial`), and the moves; `machine.name`, `machine.initial` and `machine.states` read them back. A machine is stateless: it keeps no document and no current state. `machine.transition({ from, to, doc, payload })` checks the move, runs its functions on a copy of the document and answers `{ from, to, doc }`; the caller saves `to` and `doc`, and the document it passed in is left as it was, so nothing is half changed until the caller saves the answer. So one machine, defined once at module level, serves every request and every pod.',
     examples: [
       {
         id: 'fsm-first',
         title: 'Renting a bike',
         intro:
-          'The move `available -> rented` adds the rental to a copy; the bike that was read stays as it was, so nothing is half changed until the caller saves the answer.',
+          'The move `available -> rented` adds the rental to a copy; the bike that was read stays as it was.',
         kind: 'run',
         code: `import { defineNamespace } from '@leyyo/core';
 import { stateMachines } from '@leyyo/flow-fsm';
@@ -133,10 +133,10 @@ ${bikeOf()}
 ${machineOf()}
 
 const bike: RentalBike = { id: 'b-17', batteryPercent: 80, rentals: [] };
-const result = await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, payload: { customer: 'Aiko Tanaka' } });
-out('the answer', result);
-out('the bike that was read', bike);
-out('the machine', { name: bikeMachine.name, initial: bikeMachine.initial, states: bikeMachine.states });`,
+
+const rented = await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, payload: { customer: 'Aiko Tanaka' } });
+out('rented', rented);
+out('bike', bike);`,
       },
     ],
     nest: 'Nothing built in: a status enum and `if`s in each service, or XState (a front-end-first library with events, actors and an interpreter that holds the state) or a small npm package.',
@@ -151,8 +151,8 @@ out('the machine', { name: bikeMachine.name, initial: bikeMachine.initial, state
     examples: [
       {
         id: 'fsm-targets',
-        title: 'Where each state may go',
-        intro: 'A plain move, a move with a rule, and a final state.',
+        title: 'The buttons of a bike',
+        intro: 'An available bike may go three ways; a retired one goes nowhere.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace } from '@leyyo/core';
@@ -162,11 +162,9 @@ ${bikeOf()}
 
 ${machineOf()}
 
-out(
-  'listTargets',
-  Object.fromEntries(bikeMachine.states.map((s) => [s, bikeMachine.listTargets(s)])),
-);
-out('a state the machine does not know', bikeMachine.listTargets('stolen' as BikeState));`,
+out('available', bikeMachine.listTargets('available'));
+out('rented', bikeMachine.listTargets('rented'));
+out('retired', bikeMachine.listTargets('retired'));`,
       },
     ],
     nest: 'An enum and a map of allowed targets written by hand (`const allowed: Record<Status, Status[]>`), checked in each service that remembers to.',
@@ -177,13 +175,13 @@ out('a state the machine does not know', bikeMachine.listTargets('stolen' as Bik
     principles: ['fail-fast'],
     label: 'Guards and the payload',
     summary:
-      "A guard decides whether a move may happen for this document: `guards: { isCharged: ({ doc }) => doc.batteryPercent >= 20 }`, named by a move as `{ guard: 'isCharged' }`. It gets the move’s context, `TransitionContext`: the machine’s name, `from`, `to`, the document (read-only in its types, `DeepReadonly`) and the `payload` of the call, which is `unknown` and narrowed by the function (who asks, a reason, an amount). A guard may be async and must answer exactly `true`; anything else refuses the move. `listAllowed(from, doc, payload)` answers the targets whose guards allow them, `isAllowed({ from, to, doc, payload })` answers one move without making it; both run the guards, never the actions or hooks.",
+      "A guard decides whether a move may happen for this document: `guards: { isCharged: ({ doc }) => doc.batteryPercent >= 20 }`, named by a move as `{ guard: 'isCharged' }`. It gets the move’s context, `TransitionContext`: the machine’s name, `from`, `to`, the document (read-only in its types, `DeepReadonly`) and the `payload` of the call, which is `unknown` and narrowed by the function (who asks, a reason, an amount). A guard may be async and must answer exactly `true`; anything else refuses the move. `listAllowed(from, doc, payload)` answers the targets whose guards allow them, `isAllowed({ from, to, doc, payload })` answers one move without making it; both run the guards, never the actions or hooks. `listTargets` does not ask the guards: for the bike below it still answers all three targets.",
     examples: [
       {
         id: 'fsm-guards',
         title: 'A bike with 5 % charge',
         intro:
-          'The guard takes `rented` out of what is allowed; the moves without a guard stay. The payload carries who asks.',
+          'The charge guard takes `rented` out for everyone; only a mechanic, named in the payload, may retire it.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace } from '@leyyo/core';
@@ -206,11 +204,13 @@ const bikeMachine = stateMachines.define<BikeState, RentalBike>()({
   },
 });
 
-const low: RentalBike = { id: 'b-17', batteryPercent: 5, rentals: [] };
-out('targets, guards not asked', bikeMachine.listTargets('available'));
-out('allowed for a customer', await bikeMachine.listAllowed('available', low, { role: 'customer' }));
-out('allowed for a mechanic', await bikeMachine.listAllowed('available', low, { role: 'mechanic' }));
-out('may it be rented?', await bikeMachine.isAllowed({ from: 'available', to: 'rented', doc: low }));`,
+const bike: RentalBike = { id: 'b-17', batteryPercent: 5, rentals: [] };
+
+out('customer', await bikeMachine.listAllowed('available', bike, { role: 'customer' }));
+out('mechanic', await bikeMachine.listAllowed('available', bike, { role: 'mechanic' }));
+
+const canRent = await bikeMachine.isAllowed({ from: 'available', to: 'rented', doc: bike });
+out('canRent', canRent);`,
       },
     ],
     nest: 'An `if` before the update, or a NestJS guard on the route, which sees the request but not the rules of the status; XState has guards, run by its interpreter on its own state.',
@@ -221,38 +221,52 @@ out('may it be rented?', await bikeMachine.isAllowed({ from: 'available', to: 'r
     principles: ['fail-fast'],
     label: 'A move that cannot happen',
     summary:
-      'Two errors tell the two reasons apart, both `ConflictError`s, so a caller gets `409` on every transport. `TransitionNotAllowedError` (`leyyo.flow.fsm.TransitionNotAllowedError`): the machine has no such move, the target is not one of its states, or the document is in a state the machine does not know (a value read from a store that an older version wrote); its params are `machine`, `from` and `to`. `TransitionRefusedError` (`leyyo.flow.fsm.TransitionRefusedError`): the move exists but its guard said no for this document and payload; its params add the `guard`. Neither runs a hook or an action, so nothing changed. Ask `isAllowed` first when a refusal is an expected answer, not an error.',
+      'Two errors tell the two reasons apart, both `ConflictError`s, so a caller gets `409` on every transport (`toErrorResult` of `@leyyo/core` answers them with the name `leyyo.flow.fsm.TransitionNotAllowedError` or `leyyo.flow.fsm.TransitionRefusedError` and their params). `TransitionNotAllowedError`: the machine has no such move, the target is not one of its states, or the document is in a state the machine does not know (a value read from a store that an older version wrote); its params are `machine`, `from` and `to`. `TransitionRefusedError`: the move exists but its guard said no for this document and payload; its params add the `guard`. Neither runs a hook or an action, so nothing changed. Ask `isAllowed` first when a refusal is an expected answer, not an error.',
     examples: [
       {
         id: 'fsm-refused',
-        title: 'A retired bike, and a flat battery',
-        intro:
-          'What `toErrorResult` of `@leyyo/core` makes of each, the answer every transport sends.',
+        title: 'A retired bike back on the street',
+        intro: 'The machine has no move out of `retired`.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, toErrorResult } from '@leyyo/core';
-import { stateMachines, TransitionNotAllowedError, TransitionRefusedError } from '@leyyo/flow-fsm';
+        code: `import { defineNamespace } from '@leyyo/core';
+import { stateMachines, TransitionNotAllowedError } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
 
 ${machineOf()}
 
-const answerOf = (e: unknown) => {
-  const result = toErrorResult(e);
-  if (result.ok) return result;
-  const { time: _time, ...body } = result.body;
-  return { status: result.status, body };
-};
+const bike: RentalBike = { id: 'b-3', batteryPercent: 90, rentals: [] };
 
-const retired = await bikeMachine
-  .transition({ from: 'retired', to: 'available', doc: { id: 'b-3', batteryPercent: 90, rentals: [] } })
-  .catch((e: unknown) => e);
-out('no such move', { isNotAllowed: retired instanceof TransitionNotAllowedError, ...answerOf(retired) });
+try {
+  await bikeMachine.transition({ from: 'retired', to: 'available', doc: bike });
+} catch (e) {
+  if (e instanceof TransitionNotAllowedError) out('message', e.message);
+}`,
+      },
+      {
+        id: 'fsm-refused-guard',
+        title: 'A bike with a flat battery',
+        intro: 'The move exists; its guard says no.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace } from '@leyyo/core';
+import { stateMachines, TransitionRefusedError } from '@leyyo/flow-fsm';
 
-const flat = await bikeMachine
-  .transition({ from: 'available', to: 'rented', doc: { id: 'b-17', batteryPercent: 5, rentals: [] }, payload: { customer: 'Aiko Tanaka' } })
-  .catch((e: unknown) => e);
-out('the guard said no', { isRefused: flat instanceof TransitionRefusedError, ...answerOf(flat) });`,
+${bikeOf()}
+
+${machineOf()}
+
+const bike: RentalBike = { id: 'b-17', batteryPercent: 5, rentals: [] };
+
+try {
+  await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, payload: { customer: 'Aiko Tanaka' } });
+} catch (e) {
+  if (e instanceof TransitionRefusedError) {
+    out('guard', e.params['guard']);
+    out('message', e.message);
+  }
+}`,
       },
     ],
     nest: 'A `ConflictException` or `BadRequestException` thrown by hand, with a message per service; nothing tells a missing move from a refused one.',
@@ -263,17 +277,17 @@ out('the guard said no', { isRefused: flat instanceof TransitionRefusedError, ..
     principles: ['single-source'],
     label: 'Moves by their names: events',
     summary:
-      "A screen speaks of what happens, not of where the document lands: a \"Report damage\" button on a rented bike and on an available one should not know that both lead to `in-repair`, and a state added between them later (`inspection`) should not change every screen. `events` gives moves a name, by the state they start from: `events: { 'report-damage': { available: 'in-repair', rented: 'in-repair' } }`. `machine.send({ event, from, doc, payload })` finds the target of the event from `from` and makes that move exactly as `transition` does, so its guard, hooks and action still run and a guard can still refuse it with `TransitionRefusedError`. `listEvents(from)` answers the names that have a move from a state, guards not asked (the buttons of a state; `[]` for a final one). An event with no move from the document's state is `EventNotAllowedError` (`leyyo.flow.fsm.EventNotAllowedError`, a `ConflictError`, so `409`), with the params `machine`, `event` and `from`; nothing ran. Every event must name a move of the matrix: an event that names `a -> c` when the matrix has no such move is `leyyo.flow.fsm.invalid-machine` when the machine is made. Events are optional: a machine without them works by target states, and one with them still answers `transition` too.",
+      "A screen speaks of what happens, not of where the document lands: a \"Report damage\" button on a rented bike and on an available one should not know that both lead to `in-repair`, and a state added between them later (`inspection`) should not change every screen. `events` gives moves a name, by the state they start from: `events: { 'report-damage': { available: 'in-repair', rented: 'in-repair' } }`. `machine.send({ event, from, doc, payload })` finds the target of the event from `from` and makes that move exactly as `transition` does, so its guard, hooks and action still run and a guard can still refuse it with `TransitionRefusedError` (`rent` on a flat bike names the guard `isCharged`). `listEvents(from)` answers the names that have a move from a state, guards not asked (the buttons of a state; `[]` for a final one). An event with no move from the document's state is `EventNotAllowedError` (`leyyo.flow.fsm.EventNotAllowedError`, a `ConflictError`, so `409`), with the params `machine`, `event` and `from`; nothing ran. Every event must name a move of the matrix: an event that names `a -> c` when the matrix has no such move is `leyyo.flow.fsm.invalid-machine` when the machine is made. Events are optional: a machine without them works by target states, and one with them still answers `transition` too.",
     examples: [
       {
         id: 'fsm-events',
-        title: 'Report damage, by name',
+        title: 'A rented bike is damaged, then fixed',
         intro:
-          'One name for two moves; a name the state has no move for; and a name whose move is refused by its guard.',
+          'The screen of a rented bike shows its buttons by name; `fix` runs the action of its move, which charges the bike.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, toErrorResult } from '@leyyo/core';
-import { EventNotAllowedError, stateMachines, TransitionRefusedError } from '@leyyo/flow-fsm';
+        code: `import { defineNamespace } from '@leyyo/core';
+import { stateMachines } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
 
@@ -295,26 +309,46 @@ const bikeMachine = stateMachines.define<BikeState, RentalBike>()({
   },
 });
 
-const answerOf = (e: unknown) => {
-  const result = toErrorResult(e);
-  if (result.ok) return result;
-  const { time: _time, ...body } = result.body;
-  return { status: result.status, body };
-};
+const bike: RentalBike = { id: 'b-17', batteryPercent: 60, rentals: [] };
+out('buttons', bikeMachine.listEvents('rented'));
 
-out('the buttons of each state', Object.fromEntries(bikeMachine.states.map((s) => [s, bikeMachine.listEvents(s)])));
-
-const damaged = await bikeMachine.send({ event: 'report-damage', from: 'rented', doc: { id: 'b-17', batteryPercent: 60, rentals: [] } });
-out('report-damage from rented', { from: damaged.from, to: damaged.to });
+const damaged = await bikeMachine.send({ event: 'report-damage', from: 'rented', doc: bike });
+out('state', damaged.to);
 
 const fixed = await bikeMachine.send({ event: 'fix', from: damaged.to, doc: damaged.doc });
-out('fix runs the action of its move', { to: fixed.to, batteryPercent: fixed.doc.batteryPercent });
+out('state 2', fixed.to);
+out('battery', fixed.doc.batteryPercent);`,
+      },
+      {
+        id: 'fsm-events-not-allowed',
+        title: 'Fix, on a bike that is not in repair',
+        intro: 'A stale screen sends `fix` for a rented bike.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace } from '@leyyo/core';
+import { EventNotAllowedError, stateMachines } from '@leyyo/flow-fsm';
 
-const wrong = await bikeMachine.send({ event: 'fix', from: 'rented', doc: { id: 'b-17', batteryPercent: 60, rentals: [] } }).catch((e: unknown) => e);
-out('fix from rented', { isEventNotAllowed: wrong instanceof EventNotAllowedError, ...answerOf(wrong) });
+${bikeOf()}
 
-const flat = await bikeMachine.send({ event: 'rent', from: 'available', doc: { id: 'b-17', batteryPercent: 5, rentals: [] } }).catch((e: unknown) => e);
-out('rent a flat bike', { isRefused: flat instanceof TransitionRefusedError, guard: flat instanceof TransitionRefusedError ? flat.params['guard'] : undefined });`,
+const bikeMachine = stateMachines.define<BikeState, RentalBike>()({
+  name: FQN.of('BikeState'),
+  states: BikeStateItems,
+  initial: 'available',
+  transitions: {
+    available: { rented: true, 'in-repair': true },
+    rented: { available: true, 'in-repair': true },
+    'in-repair': { available: true },
+  },
+  events: { 'report-damage': { available: 'in-repair', rented: 'in-repair' }, fix: { 'in-repair': 'available' } },
+});
+
+const bike: RentalBike = { id: 'b-17', batteryPercent: 60, rentals: [] };
+
+try {
+  await bikeMachine.send({ event: 'fix', from: 'rented', doc: bike });
+} catch (e) {
+  if (e instanceof EventNotAllowedError) out('message', e.message);
+}`,
       },
     ],
     nest: 'NestJS has no state machine and so no events: an endpoint per action sets the status by hand. XState is built on events (`send({ type })`), with the state held by its interpreter rather than read from the record.',
@@ -325,15 +359,15 @@ out('rent a flat bike', { isRefused: flat instanceof TransitionRefusedError, gua
     principles: ['single-source'],
     label: 'The record it works on',
     summary:
-      'Guards and `before` hooks read the document of the call; the action and the `after` hooks work on a copy, made once per move with `structuredClone` (or the spec’s `clone`). When any of them throws, the error reaches the caller and the document it read is untouched: there is never a half-changed record to save. `structuredClone` keeps plain data only: a class instance comes back as a plain object and a function in the document throws, so a machine over class instances gives `clone`. The machine holds no lock: with several pods, two requests can both read a bike as `available` and both be allowed to rent it. The store decides who wins: save the answer with the revision that was read (`repo.update(id, changes, { revision })` of `@leyyo/entity`), and the second write fails with `RevisionConflictError`, so the caller reads the record again and asks the machine again. That read, move and save is what `@leyyo/flow-entity` does for a record of an entity (see the section on the state field of an entity below); the example shows what it does underneath.',
+      'Guards and `before` hooks read the document of the call; the action and the `after` hooks work on a copy, made once per move with `structuredClone` (or the spec’s `clone`). When any of them throws, the error reaches the caller and the document it read is untouched: there is never a half-changed record to save. `structuredClone` keeps plain data only: a class instance comes back as a plain object and a function in the document throws, so a machine over class instances gives `clone`. The machine holds no lock: with several pods, two requests can both read a bike as `available` and both be allowed to rent it. The store decides who wins: save the answer with the revision that was read (`repo.update(id, changes, { revision })` of `@leyyo/entity`), and the second write fails with `RevisionConflictError` (the bike stays rented, at revision 2), so the caller reads the record again and asks the machine again. That read, move and save is what `@leyyo/flow-entity` does for a record of an entity (see the section on the state field of an entity below); the example shows what it does underneath.',
     examples: [
       {
         id: 'fsm-copy',
         title: 'An action that fails halfway',
-        intro: 'The action changed the copy before it threw; the bike that was read is as it was.',
+        intro: 'The action drained the copy before it threw; the bike that was read is as it was.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace } from '@leyyo/core';
+        code: `import { defineNamespace, ServiceUnavailableError } from '@leyyo/core';
 import { stateMachines } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
@@ -345,22 +379,26 @@ const repairs = stateMachines.define<BikeState, RentalBike>()({
   actions: {
     drain: ({ doc }) => {
       doc.batteryPercent = 0;
-      throw new TypeError('the charger is offline');
+      throw new ServiceUnavailableError('the charger is offline');
     },
   },
   transitions: { available: { 'in-repair': { action: 'drain' } } },
 });
 
 const bike: RentalBike = { id: 'b-17', batteryPercent: 80, rentals: [] };
-const error = await repairs.transition({ from: 'available', to: 'in-repair', doc: bike }).catch((e: Error) => e.message);
-out('the error', error);
-out('the bike that was read', bike);`,
+
+try {
+  await repairs.transition({ from: 'available', to: 'in-repair', doc: bike });
+} catch (e) {
+  out('error', (e as Error).message);
+}
+out('bike', bike);`,
       },
       {
         id: 'fsm-revision',
         title: 'Two pods rent the same bike',
         intro:
-          'Both read revision 1 and both are allowed; the store takes the first write and refuses the second.',
+          'Both read the bike at revision 1 and both are allowed; the store takes the first write and refuses the second. The store is the memory entity store of the tests.',
         kind: 'run',
         logs: false,
         code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
@@ -402,17 +440,20 @@ const bikes = new BikeRepo();
 const { id } = await bikes.insert({ state: bikeMachine.initial, batteryPercent: 80 });
 
 /** One request: read the bike, ask the machine, save the answer on the revision that was read. */
-const rent = async (read: Bike & { _revision?: number }) => {
-  const { to } = await bikeMachine.transition({ from: read.state, to: 'rented', doc: read });
-  await bikes.update(id, { state: to }, { revision: read._revision });
-  return 'rented';
-};
-const podA = await bikes.get(id);
-const podB = await bikes.get(id);
-out('pod A', await rent(podA).catch((e: Error) => e.name));
-out('pod B', await rent(podB).catch((e: Error) => e.name));
-const saved = (await bikes.get(id)) as Bike & { _revision?: number };
-out('the bike', { state: saved.state, revision: saved._revision });
+async function rent(bike: Bike & { _revision?: number }): Promise<void> {
+  const { to } = await bikeMachine.transition({ from: bike.state, to: 'rented', doc: bike });
+  await bikes.update(id, { state: to }, { revision: bike._revision });
+}
+
+const readByPodA = await bikes.get(id);
+const readByPodB = await bikes.get(id);
+
+await rent(readByPodA);
+try {
+  await rent(readByPodB);
+} catch (e) {
+  out('pod B', (e as Error).name);
+}
 await app.stop();`,
       },
     ],
@@ -424,46 +465,48 @@ await app.stop();`,
     principles: ['solid-o'],
     label: 'Hooks, actions and events after a move',
     summary:
-      'A move runs, in this order: its guard, the machine’s default `before` hook, the move’s `before` hook, its action on the copy, the move’s `after` hook, the default `after` hook (`defaults: { before, after }` run on every move, e.g. an audit line). The functions live in three pools, `guards`, `actions` and `hooks`, and a move names them, so one function serves many moves. Actions change the copy (`TransitionAction`); hooks read it (`TransitionHook`, read-only in its types) and stop the move by throwing. Every hook runs before the caller saves, so a hook is the wrong place for a side effect that must follow the save: a mail sent from an `after` hook goes out even when the save then fails on its revision. Such an effect is an event of the write: `events` on `repo.update` of `@leyyo/entity` puts it into the outbox in the transaction of the record, and the relay sends it after the commit (see the outbox page). A machine bound to an entity by `@leyyo/flow-entity` writes its moved event that way on every move, and a timeout’s `trigger` with it.',
+      'A move runs, in this order: its guard, the machine’s default `before` hook, the move’s `before` hook, its action on the copy, the move’s `after` hook, the default `after` hook (`defaults: { before, after }` run on every move, e.g. an audit line). The functions live in three pools, `guards`, `actions` and `hooks`, and a move names them, so one function serves many moves. Actions change the copy (`TransitionAction`); hooks read it (`TransitionHook`, read-only in its types) and stop the move by throwing. Every hook runs before the caller saves, so a hook is the wrong place for a side effect that must follow the save: a mail sent from an `after` hook goes out even when the save then fails on its revision. Such an effect is an event of the write: `events` on `repo.update` of `@leyyo/entity` puts it into the outbox in the transaction of the record, and the relay sends it after the commit (see the outbox page); a write refused on its revision leaves neither the record nor its event. A machine bound to an entity by `@leyyo/flow-entity` writes its moved event that way on every move, and a timeout’s `trigger` with it.',
     examples: [
       {
         id: 'fsm-order',
-        title: 'The order of a move',
+        title: 'An audit line around every move',
         intro:
-          'An audit hook on every move, a note around one move, and the action between them; the `after` hooks see the copy the action changed.',
+          'The default hooks write the audit line before and after the action: the `after` hook sees the copy the action changed.',
         kind: 'run',
-        logs: false,
-        code: `import { defineNamespace } from '@leyyo/core';
+        code: `import { defineNamespace, logger } from '@leyyo/core';
 import { stateMachines } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
 
-const steps: string[] = [];
+const log = logger.named('velo.fleet.BikeAudit');
+
 const bikeMachine = stateMachines.define<BikeState, RentalBike>()({
   name: FQN.of('BikeState'),
   states: BikeStateItems,
   initial: 'available',
-  guards: { isCharged: ({ doc }) => (steps.push('guard isCharged'), doc.batteryPercent >= 20) },
-  actions: { addRental: ({ doc }) => void (steps.push('action addRental'), doc.rentals.push('Aiko Tanaka')) },
+  guards: { isCharged: ({ doc }) => doc.batteryPercent >= 20 },
+  actions: {
+    addRental: ({ doc, payload }) => void doc.rentals.push((payload as { customer: string }).customer),
+  },
   hooks: {
-    audit: ({ from, to, doc }) => void steps.push(\`audit \${from} -> \${to}, \${doc.rentals.length} rental(s)\`),
-    note: ({ to }) => void steps.push(\`note \${to}\`),
+    audit: ({ from, to, doc }) => log.info('bike move', { from, to, rentals: doc.rentals.length }),
   },
   defaults: { before: 'audit', after: 'audit' },
   transitions: {
-    available: { rented: { guard: 'isCharged', before: 'note', action: 'addRental', after: 'note' } },
+    available: { rented: { guard: 'isCharged', action: 'addRental' } },
     rented: { available: true },
   },
 });
 
-await bikeMachine.transition({ from: 'available', to: 'rented', doc: { id: 'b-17', batteryPercent: 80, rentals: [] } });
-out('the order', steps);`,
+const bike: RentalBike = { id: 'b-17', batteryPercent: 80, rentals: [] };
+const rented = await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, payload: { customer: 'Aiko Tanaka' } });
+out('rentals', rented.doc.rentals);`,
       },
       {
         id: 'fsm-event',
         title: 'The event of a move, in the write',
         intro:
-          'The move’s event goes into the outbox with the record, in one transaction; a write refused on its revision leaves neither.',
+          'A repair ticket moves to `in-progress`; its event goes into the outbox with the record, in one transaction, beside the record events the store writes itself.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
@@ -502,19 +545,16 @@ const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void Me
 const tickets = new TicketRepo();
 const { id } = await tickets.insert({ state: ticketMachine.initial, bike: 'b-17' });
 
-const move = async (to: TicketState, revision: number) => {
-  const read = await tickets.get(id);
-  const result = await ticketMachine.transition({ from: read.state, to, doc: read });
-  await tickets.update(id, { state: result.to }, {
-    revision,
-    events: [{ topic: FQN.of(\`ticket-\${result.to}\`), data: { bike: read.bike, from: result.from } }],
-  });
-  return result.to;
-};
-out('moved to', await move('in-progress', 1));
-out('a write on a stale revision', await move('done', 1).catch((e: Error) => e.name));
+const ticket = await tickets.get(id);
+const started = await ticketMachine.transition({ from: ticket.state, to: 'in-progress', doc: ticket });
+await tickets.update(id, { state: started.to }, {
+  revision: 1,
+  events: [{ topic: FQN.of('ticket-started'), data: { bike: ticket.bike, from: started.from } }],
+});
+
 const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
-out('waiting in the outbox', outbox.map((r) => r.value['topic']).sort());
+const topics = outbox.map((r) => r.value['topic']);
+out('topics', topics);
 await app.stop();`,
       },
     ],
@@ -526,16 +566,16 @@ await app.stop();`,
     principles: ['single-source'],
     label: 'Timeouts: a state that lasts too long',
     summary:
-      "Some moves belong to a time: a bike reserved and not picked up within two hours is free again. The machine says it as data, next to its moves: `timeouts: { reserved: { after: 'PT2H', to: 'available', trigger: 'velo.rental.reservation-lapsed' } }` (`MachineTimeouts`, one `StateTimeout` per state). `after` is an ISO 8601 duration of weeks, days, hours, minutes and seconds (`P3D`, `PT4H30M`, `PT1.5S`; years and months are refused, since their length depends on the calendar, and so is zero), or a function of the document that gives such a duration or a number of milliseconds (one day for a bike with a full battery, three for a flat one). A timeout does at least one of three things: `to` makes that move of the matrix, with its guard, hooks and action like any move; `action` runs an action of the pool on a copy without a move (no guard, no hooks); `trigger` names an event topic (dotted lowercase kebab-case, never under `leyyo.`) to send once the change is saved. The machine schedules nothing and keeps no clock. `findTimeout(state, doc)` answers the `DueTimeout` of a state for this document, `{ delayMs, to?, action?, trigger? }`, or `undefined` when the state has none; `fireTimeout({ state, doc, payload? })` does what the timeout says and answers a `TimeoutResult`, the `{ from, to, doc }` of a move plus its `trigger` (for a timeout without `to`, `from` and `to` are the same state). A state without a timeout is the developer error `leyyo.flow.fsm.no-timeout`; a guard that refuses the timeout’s move is `TransitionRefusedError`, as in `transition`. `fireTimeout` does not check that the document is still in `state` or that the time has come: the caller does, and `@leyyo/flow-entity` below does both with one delayed job per record and state, tied to the record. A timeout is checked when the machine is made (a known state, a duration or a function in `after`, a move that starts from its state, an action of the pool, a topic, one of the three at least), else `leyyo.flow.fsm.invalid-machine`; a function in `after` is asked only by `findTimeout`, and one that gives no positive duration is `leyyo.flow.fsm.invalid-timeout` then. Timeouts with a duration go into `toJSON()` and come back with `fromJson`; a function has no JSON form, so `toJSON()` of a machine with one is `leyyo.flow.fsm.not-serializable`. `extend` adds or changes timeouts by state, and `false` removes one.",
+      "Some moves belong to a time: a bike reserved and not picked up within two hours is free again. The machine says it as data, next to its moves: `timeouts: { reserved: { after: 'PT2H', to: 'available', trigger: 'velo.rental.reservation-lapsed' } }` (`MachineTimeouts`, one `StateTimeout` per state). `after` is an ISO 8601 duration of weeks, days, hours, minutes and seconds (`P3D`, `PT4H30M`, `PT1.5S`; years and months are refused, since their length depends on the calendar, and so is zero), or a function of the document that gives such a duration or a number of milliseconds (one day for a bike with a full battery, three for a flat one). A timeout does at least one of three things: `to` makes that move of the matrix, with its guard, hooks and action like any move; `action` runs an action of the pool on a copy without a move (no guard, no hooks); `trigger` names an event topic (dotted lowercase kebab-case, never under `leyyo.`) to send once the change is saved. The machine schedules nothing and keeps no clock. `findTimeout(state, doc)` answers the `DueTimeout` of a state for this document, `{ delayMs, to?, action?, trigger? }`, or `undefined` when the state has none; `fireTimeout({ state, doc, payload? })` does what the timeout says, on a copy (the bike that was read keeps its customer), and answers a `TimeoutResult`, the `{ from, to, doc }` of a move plus its `trigger` (for a timeout without `to`, `from` and `to` are the same state). A state without a timeout is the developer error `leyyo.flow.fsm.no-timeout`; a guard that refuses the timeout’s move is `TransitionRefusedError`, as in `transition`. `fireTimeout` does not check that the document is still in `state` or that the time has come: the caller does, and `@leyyo/flow-entity` below does both with one delayed job per record and state, tied to the record. A timeout is checked when the machine is made (a known state, a duration or a function in `after`, a move that starts from its state, an action of the pool, a topic, one of the three at least; `P1M` is refused), else `leyyo.flow.fsm.invalid-machine`; a function in `after` is asked only by `findTimeout`, and one that gives no positive duration is `leyyo.flow.fsm.invalid-timeout` then. Timeouts with a duration go into `toJSON()` and come back with `fromJson`; a function has no JSON form, so `toJSON()` of a machine with one is `leyyo.flow.fsm.not-serializable`. `extend` adds or changes timeouts by state, and `false` removes one (a machine whose only function timeout is removed goes to JSON again).",
     examples: [
       {
         id: 'fsm-timeouts',
-        title: 'A reservation that lapses, and a repair that takes too long',
+        title: 'A reservation that lapses',
         intro:
-          'The reservation moves back to `available` with the action of that move; the repair only sends an event, after one day or three depending on the battery.',
+          'Two hours after the reservation the bike is available again; the action of that move lets the customer go.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+        code: `import { defineNamespace } from '@leyyo/core';
 import { stateMachines } from '@leyyo/flow-fsm';
 
 ${reservableOf('velo.rental', false)}
@@ -552,41 +592,50 @@ ${reservableMachineOf(
   `
   timeouts: {
     reserved: { after: 'PT2H', to: 'available', trigger: 'velo.rental.reservation-lapsed' },
+  },`,
+)}
+
+const bike: RentalBike = { id: 'b-17', batteryPercent: 80, customer: 'Aiko Tanaka' };
+
+const due = bikeMachine.findTimeout('reserved', bike);
+out('due', due);
+
+const lapsed = await bikeMachine.fireTimeout({ state: 'reserved', doc: bike });
+out('lapsed', lapsed);`,
+      },
+      {
+        id: 'fsm-timeouts-repair',
+        title: 'A repair that takes too long',
+        intro:
+          'A flat bike gets three days in repair, a charged one a day; then only an event goes out, the bike stays in repair.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace } from '@leyyo/core';
+import { stateMachines } from '@leyyo/flow-fsm';
+
+${reservableOf('velo.rental', false)}
+
+interface RentalBike {
+  id: string;
+  batteryPercent: number;
+  customer?: string;
+  isLapsed?: boolean;
+}
+
+${reservableMachineOf(
+  'RentalBike',
+  `
+  timeouts: {
     'in-repair': { after: ({ batteryPercent }) => (batteryPercent < 20 ? 'P3D' : 'P1D'), trigger: 'velo.rental.repair-overdue' },
   },`,
 )}
 
-const codeOf = (make: () => unknown) => {
-  try {
-    return make();
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : String(e);
-  }
-};
+const flat: RentalBike = { id: 'b-4', batteryPercent: 5 };
+out('delayMs', bikeMachine.findTimeout('in-repair', flat)?.delayMs);
 
-const reserved: RentalBike = { id: 'b-17', batteryPercent: 80, customer: 'Aiko Tanaka' };
-out('the timeout of reserved', bikeMachine.findTimeout('reserved', reserved));
-out('in-repair, full and flat', [
-  bikeMachine.findTimeout('in-repair', { id: 'b-3', batteryPercent: 90 })?.delayMs,
-  bikeMachine.findTimeout('in-repair', { id: 'b-4', batteryPercent: 5 })?.delayMs,
-]);
-out('a state without one', bikeMachine.findTimeout('rented', reserved));
-
-out('reserved, two hours later', await bikeMachine.fireTimeout({ state: 'reserved', doc: reserved }));
-out('the bike that was read', reserved);
-const late = await bikeMachine.fireTimeout({ state: 'in-repair', doc: { id: 'b-3', batteryPercent: 90 } });
-out('in-repair, a day later', { from: late.from, to: late.to, trigger: late.trigger });
-out('rented has no timeout', await bikeMachine.fireTimeout({ state: 'rented', doc: reserved }).catch((e: DeveloperError) => e.code));
-
-out('as JSON, with a function in after', codeOf(() => bikeMachine.toJSON()));
-const plain = bikeMachine.extend()({ name: FQN.of('PlainBikeState'), timeouts: { 'in-repair': false } });
-out('as JSON, without it', plain.toJSON().timeouts);
-const zero = bikeMachine.extend()({ name: FQN.of('ZeroBikeState'), timeouts: { 'in-repair': { after: () => 0, trigger: 'velo.rental.repair-overdue' } } });
-out('a function that gives zero', codeOf(() => zero.findTimeout('in-repair', reserved)));
-out(
-  'a month',
-  codeOf(() => bikeMachine.extend()({ name: FQN.of('MonthBikeState'), timeouts: { rented: { after: 'P1M', to: 'available' } } })),
-);`,
+const overdue = await bikeMachine.fireTimeout({ state: 'in-repair', doc: flat });
+out('state', overdue.to);
+out('trigger', overdue.trigger);`,
       },
     ],
     nest: 'A cron job that scans for records stuck in a state (`WHERE status = ... AND updated_at < now() - interval`), or a BullMQ delayed job added by hand next to the status change; XState’s `after` delays live in a running interpreter and are lost with the process.',
@@ -597,19 +646,19 @@ out(
     principles: ['single-source', 'fail-fast'],
     label: 'A machine on the state field of an entity',
     summary:
-      'The read, the move and the save of the sections above are the same in every service, so `@leyyo/flow-entity` does them for a record of `@leyyo/entity`. `entityMachines.bind(machine, { entity, field, topic? })` (`BindOptions`) gives an `EntityMachine`, with its `machine`, `entity`, `field` and `topic`. `create(input, options?)` inserts a record in the machine’s `initial` state, or in the state `input` gives, which must be one of the machine’s (`TransitionNotAllowedError` from `(new)` otherwise). `move(id, { to, payload?, revision? })` (`MoveInput`) and `send(id, { event, payload?, revision? })` (`SendInput`) read the record, ask the machine, and write in one write, on the revision that was read or on the `revision` the caller gives (the one its screen showed): the fields the action changed or deleted (the store’s `_` fields aside), the new state, and the moved event `{ id, from, to, event?, cause? }` (`MovedEventData`) in the outbox under the machine’s topic. The topic comes from the machine’s name, `velo.rental.BikeState` gives `velo.rental.bike-state.moved`; `topic` gives another, and a topic that is not dotted lowercase kebab-case or starts with `leyyo.` is `leyyo.flow.entity.invalid-topic` when the machine is bound. A write in between fails with `RevisionConflictError` of `@leyyo/entity`; a refusal of the machine (`TransitionNotAllowedError`, `TransitionRefusedError`, `EventNotAllowedError`) writes nothing. So that no endpoint can go around the machine, the repository calls `checkUpdate(next, current)` from its `beforeUpdate`: an `update` or `replace` that changes the field outside the machine is `StateChangeDeniedError` (`leyyo.flow.entity.StateChangeDeniedError`, a `ConflictError`, so `409`, with the params `entity`, `id`, `field`, `from` and `to`), while its other fields still change; the machine’s own writes pass. The repository is the application’s, so this is one line of its own. A machine name is bound once per process (`leyyo.flow.entity.duplicate`), since its timeout jobs find it by name. A record of an isolated entity (`isolation` in the options of its `@Entity`, a tenant for one) is bound the same way: the calls of a tenant read and write it in their isolation, and its timeouts run in it too (see timeouts on a record).',
+      'The read, the move and the save of the sections above are the same in every service, so `@leyyo/flow-entity` does them for a record of `@leyyo/entity`. `entityMachines.bind(machine, { entity, field, topic? })` (`BindOptions`) gives an `EntityMachine`, with its `machine`, `entity`, `field` and `topic`. `create(input, options?)` inserts a record in the machine’s `initial` state, or in the state `input` gives, which must be one of the machine’s (`TransitionNotAllowedError` from `(new)` otherwise). `move(id, { to, payload?, revision? })` (`MoveInput`) and `send(id, { event, payload?, revision? })` (`SendInput`) read the record, ask the machine, and write in one write, on the revision that was read or on the `revision` the caller gives (the one its screen showed): the fields the action changed or deleted (the store’s `_` fields aside), the new state, and the moved event `{ id, from, to, event?, cause? }` (`MovedEventData`) in the outbox under the machine’s topic. The topic comes from the machine’s name, `velo.rental.BikeState` gives `velo.rental.bike-state.moved`; `topic` gives another, and a topic that is not dotted lowercase kebab-case or starts with `leyyo.` is `leyyo.flow.entity.invalid-topic` when the machine is bound. A write in between fails with `RevisionConflictError` of `@leyyo/entity` (a move sent on the revision of an older screen); a refusal of the machine (`TransitionNotAllowedError`, `TransitionRefusedError`, `EventNotAllowedError`) writes nothing. So that no endpoint can go around the machine, the repository calls `checkUpdate(next, current)` from its `beforeUpdate`: an `update` or `replace` that changes the field outside the machine is `StateChangeDeniedError` (`leyyo.flow.entity.StateChangeDeniedError`, a `ConflictError`, so `409`, with the params `entity`, `id`, `field`, `from` and `to`), while an update of its other fields goes through; the machine’s own writes pass. The repository is the application’s, so this is one line of its own. A machine name is bound once per process (`leyyo.flow.entity.duplicate`), since its timeout jobs find it by name. A record of an isolated entity (`isolation` in the options of its `@Entity`, a tenant for one) is bound the same way: the calls of a tenant read and write it in their isolation, and its timeouts run in it too (see timeouts on a record).',
     examples: [
       {
         id: 'fsm-entity',
-        title: 'Reserved, picked up, and a PATCH that tries to skip the rules',
+        title: 'Reserved and picked up',
         intro:
-          'Each move is one write with its event; a plain update of the state is refused, one of the battery is not, and a move on a revision that is gone fails.',
+          'Each move is one write with its moved event. The store is the memory entity store of the tests.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, defineNamespace, DeveloperError, Field, toErrorResult } from '@leyyo/core';
+        code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { Entity, EntityStoreHost, entityStores, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { entityMachines, StateChangeDeniedError } from '@leyyo/flow-entity';
+import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test';
 
@@ -621,49 +670,57 @@ ${reservableMachineOf('RentalBike')}
 
 const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
 
-const answerOf = (e: unknown) => {
-  const result = toErrorResult(e);
-  if (result.ok) return result;
-  const { time: _time, ...body } = result.body;
-  return { status: result.status, body };
-};
-
 const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() });
 const repo = new RentalBikeRepo();
 
-const created = await bikes.create({ id: 'b-17', batteryPercent: 80 });
-out('created', { state: created.state, topic: bikes.topic });
+await bikes.create({ id: 'b-17', batteryPercent: 80 });
 const reserved = await bikes.move('b-17', { to: 'reserved', payload: { customer: 'Aiko Tanaka' } });
-out('reserved', { state: reserved.state, customer: reserved.customer });
-const rented = await bikes.send('b-17', { event: 'pick-up' });
-out('picked up', rented.state);
+out('customer', reserved.customer);
 
+await bikes.send('b-17', { event: 'pick-up' });
+const bike = await repo.get('b-17');
+out('state', bike.state);
+
+out('topic', bikes.topic);
 const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
-out(
-  'the moves in the outbox',
-  outbox
-    .map((r) => r.value)
-    .filter((e) => e['topic'] === bikes.topic)
-    .map((e) => e['data'] as Record<string, unknown>)
-    .sort((a, b) => String(a['from']).localeCompare(String(b['from']))),
-);
+const moves = outbox.map((r) => r.value).filter((e) => e['topic'] === bikes.topic).map((e) => e['data']);
+out('moves', moves);
+await app.stop();`,
+      },
+      {
+        id: 'fsm-entity-patch',
+        title: 'A PATCH that tries to skip the rules',
+        intro:
+          'A generic update endpoint sets the state of a rented bike; the repository refuses the state and keeps the battery.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
+import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { entityMachines, StateChangeDeniedError } from '@leyyo/flow-entity';
+import { stateMachines } from '@leyyo/flow-fsm';
+import { testKit } from '@leyyo/test';
 
-const patched = await repo.update('b-17', { state: 'available' }).catch((e: unknown) => e);
-out('a plain update of the state', { isDenied: patched instanceof StateChangeDeniedError, ...answerOf(patched) });
-out('a plain update of the battery', (await repo.update('b-17', { batteryPercent: 60 })).batteryPercent);
-out('a move on the revision of the pick-up', await bikes.move('b-17', { to: 'available', revision: 3 }).catch((e: Error) => e.name));
+${reservableOf('velo.counter', true)}
 
-const codeOf = (make: () => unknown) => {
-  try {
-    make();
-    return 'bound';
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : String(e);
-  }
-};
-out('bound twice', codeOf(() => entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' })));
-const other = bikeMachine.extend()({ name: FQN.of('ShopBikeState') });
-out('a topic of leyyo', codeOf(() => entityMachines.bind(other, { entity: RentalBike, field: 'state', topic: 'leyyo.flow.moved' })));
+${rentalBikeOf()}
+
+${reservableMachineOf('RentalBike')}
+
+const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
+
+const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() });
+const repo = new RentalBikeRepo();
+await bikes.create({ id: 'b-17', batteryPercent: 80, state: 'rented' });
+
+try {
+  await repo.update('b-17', { state: 'available' });
+} catch (e) {
+  if (e instanceof StateChangeDeniedError) out('message', e.message);
+}
+
+const bike = await repo.update('b-17', { batteryPercent: 60 });
+out('battery', bike.batteryPercent);
 await app.stop();`,
       },
     ],
@@ -679,11 +736,10 @@ await app.stop();`,
     examples: [
       {
         id: 'fsm-record-timeout',
-        title: 'Three reservations: one lapses, one is picked up, one pick-up fails',
+        title: 'Two reservations: one lapses, one is picked up',
         intro:
-          'Three hours later the bike nobody picked up is available again, and its customer is gone; the one picked up in time is skipped. The third pick-up is sent on the revision its screen showed, after another write: it fails, and the reservation keeps its timeout. A day later the rental that is still out is overdue, and the job of the rental that never started is skipped.',
+          'Three hours later the bike nobody picked up is available again, with its customer gone; the job of the one picked up in time is skipped. A day later the rental that is still out is overdue. `runDue` with a later time stands for the scheduler of the delayed jobs; the store is SQLite in memory.',
         kind: 'run',
-        logs: false,
         code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
@@ -696,9 +752,6 @@ import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
 
 ${reservableOf('velo.booking', true)}
-const HOUR = 60 * 60 * 1000;
-const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at
-const settle = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 20));
 
 ${rentalBikeOf()}
 
@@ -712,67 +765,118 @@ ${reservableMachineOf(
 )}
 
 const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
+const finished: Partial<DelayedJobFinished>[] = []; // what a dashboard of the jobs shows
 
-const heard: DelayedJobFinished[] = [];
 const app = await testKit.app({
   classes: [EntityStoreHost, SqlHost],
   setup: () => {
     MemoryEntityStore.create().attach();
     SqlSqlite.create().configure({ file: ':memory:' }).attach(); // main.ts: SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach()
     delayedJobs.use(sqlDelayedStore('main', { shouldCreateTables: true }));
-    delayedJobs.hook({ finished: (e) => void heard.push(e) });
+    delayedJobs.hook({ finished: ({ key, outcome, reason }) => void finished.push({ key, outcome, reason }) });
   },
 });
 const repo = new RentalBikeRepo();
+// hide-start
+const hoursLater = (hours: number): Date => new Date(Date.now() + hours * 3_600_000);
+const settle = async (jobs: number): Promise<void> => {
+  for (let wait = 0; wait < 400 && finished.length < jobs; wait++) await new Promise((resolve) => setTimeout(resolve, 5));
+};
+// hide-end
 
-for (const [id, customer] of [['b-17', 'Aiko Tanaka'], ['b-21', 'Lior Ben-David']]) {
-  await bikes.create({ id, batteryPercent: 80 });
-  await bikes.move(id, { to: 'reserved', payload: { customer } });
-}
-await bikes.send('b-21', { event: 'pick-up' }); // picked up in time
+await bikes.create({ id: 'b-17', batteryPercent: 80 });
+await bikes.move('b-17', { to: 'reserved', payload: { customer: 'Aiko Tanaka' } });
+await bikes.create({ id: 'b-21', batteryPercent: 80 });
+await bikes.move('b-21', { to: 'reserved', payload: { customer: 'Lior Ben-David' } });
+await bikes.send('b-21', { event: 'pick-up' });
+
+await delayedJobs.runDue(hoursLater(3));
+await settle(2); // hide
+const lapsed = await repo.get('b-17');
+out('b-17', { state: lapsed.state, customer: lapsed.customer });
+
+await delayedJobs.runDue(hoursLater(25));
+await settle(3); // hide
+const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const timeoutEvents = outbox.map((r) => r.value).filter((e) => String(e['topic']).endsWith('-lapsed') || String(e['topic']).endsWith('-overdue'));
+out('events', timeoutEvents.map((e) => ({ topic: e['topic'], data: e['data'] })));
+out('skipped', finished.filter((job) => job.outcome === 'skipped'));
+await app.stop();`,
+      },
+      {
+        id: 'fsm-record-timeout-conflict',
+        title: 'A pick-up that fails keeps the timeout',
+        intro:
+          'The pick-up is sent on the revision its screen showed, after another write: it fails, so the reservation lapses as planned, and the job of the rental that never started is skipped a day later.',
+        kind: 'run',
+        code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
+import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing';
+import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { entityMachines } from '@leyyo/flow-entity';
+import { stateMachines } from '@leyyo/flow-fsm';
+import { testKit } from '@leyyo/test';
+
+${reservableOf('velo.pickup', true)}
+
+${rentalBikeOf()}
+
+${reservableMachineOf(
+  'RentalBike',
+  `
+  timeouts: {
+    reserved: { after: 'PT2H', to: 'available' },
+    rented: { after: 'P1D', trigger: 'velo.pickup.rental-overdue' },
+  },`,
+)}
+
+const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
+const finished: Partial<DelayedJobFinished>[] = []; // what a dashboard of the jobs shows
+
+const app = await testKit.app({
+  classes: [EntityStoreHost],
+  setup: () => {
+    MemoryEntityStore.create().attach();
+    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.hook({ finished: ({ key, outcome, reason }) => void finished.push({ key, outcome, reason }) });
+  },
+});
+const repo = new RentalBikeRepo();
+// hide-start
+const hoursLater = (hours: number): Date => new Date(Date.now() + hours * 3_600_000);
+const settle = async (jobs: number): Promise<void> => {
+  for (let wait = 0; wait < 400 && finished.length < jobs; wait++) await new Promise((resolve) => setTimeout(resolve, 5));
+};
+// hide-end
 
 await bikes.create({ id: 'b-30', batteryPercent: 80 });
 const shown = (await bikes.move('b-30', { to: 'reserved', payload: { customer: 'Mateo Rossi' } })) as RentalBike & { _revision: number };
 await repo.update('b-30', { batteryPercent: 75 }); // another write in between
-out(
-  'b-30 picked up on the revision its screen showed',
-  await bikes.send('b-30', { event: 'pick-up', revision: shown._revision }).catch((e: Error) => e.name),
-);
 
-const roundOf = async (hours: number) => {
-  heard.length = 0;
-  const counts = await delayedJobs.runDue(later(hours * HOUR));
-  await settle();
-  const jobs = heard.map((e) => ({ key: e.key, outcome: e.outcome, reason: e.reason })).sort((a, b) => String(a.key).localeCompare(String(b.key)));
-  return { counts, jobs };
-};
-out('three hours later', await roundOf(3));
-const bikeOf = async (id: string) => {
-  const { state, customer, isLapsed } = await repo.get(id);
-  return { state, customer, isLapsed };
-};
-out('the bikes', { 'b-17': await bikeOf('b-17'), 'b-21': await bikeOf('b-21'), 'b-30': await bikeOf('b-30') });
-out('a day later', await roundOf(25));
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
-out(
-  'the events of the timeouts',
-  outbox
-    .map((r) => r.value)
-    .filter((e) => ['velo.booking.reservation-lapsed', 'velo.booking.rental-overdue'].includes(String(e['topic'])) || (e['data'] as { cause?: string }).cause === 'timeout')
-    .map((e) => ({ topic: e['topic'], data: e['data'] }))
-    .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-);
+try {
+  await bikes.send('b-30', { event: 'pick-up', revision: shown._revision });
+} catch (e) {
+  out('pick-up', (e as Error).name);
+}
+
+await delayedJobs.runDue(hoursLater(3));
+await settle(1); // hide
+out('state', (await repo.get('b-30')).state);
+
+await delayedJobs.runDue(hoursLater(25));
+await settle(2); // hide
+out('skipped', finished.filter((job) => job.outcome === 'skipped'));
 await app.stop();`,
       },
       {
         id: 'fsm-isolated-timeout',
         title: 'Two companies, one bike id, two reservations that lapse',
         intro:
-          'Every rental company of the platform keeps its own bikes, so the same bike id is a record in each. Both companies reserve their b-17; two hours later each reservation lapses in a delayed job of its own, keyed with its company, that no call of a company runs, and each job moves the record of its own company.',
+          'Every rental company of the platform keeps its own bikes, so the same bike id is a record in each. Both companies hold their b-17; two hours later each hold lapses in a delayed job of its own, keyed with its company, that no call of a company runs. `tenant` stands for the company of the call, which the security layer sets.',
         kind: 'run',
-        logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
+import { delayedJobs } from '@leyyo/delayed';
 import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { Entity, entityContext, EntityStoreHost, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
@@ -803,16 +907,16 @@ const holdMachine = stateMachines.define<HoldState, Hold>()({
   timeouts: { held: { after: 'PT2H', to: 'free' } },
 });
 const holds = entityMachines.bind(holdMachine, { entity: Hold, field: 'state' });
+let finishedJobs = 0; // hide
 
-let tenant: string | undefined; // the company of the call; none in a delayed job
-const heard: DelayedJobFinished[] = [];
+let tenant: string | undefined;
 const app = await testKit.app({
   classes: [EntityStoreHost],
   setup: () => {
     MemoryEntityStore.create().attach();
     entityContext.use({ client: () => 'rental', user: () => 'mina', isolation: { tenant: () => tenant } });
     delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
-    delayedJobs.hook({ finished: (e) => void heard.push(e) });
+    delayedJobs.hook({ finished: () => void finishedJobs++ }); // hide
   },
 });
 const repo = new HoldRepo();
@@ -821,15 +925,16 @@ tenant = 'velo';
 await holds.create({ id: 'b-17' });
 await holds.move('b-17', { to: 'held' });
 tenant = 'bike-co';
-await holds.create({ id: 'b-17' }); // the same id at another company
-await holds.move('b-17', { to: 'held' }); // held there too: a job of its own
+await holds.create({ id: 'b-17' });
+await holds.move('b-17', { to: 'held' });
 
-tenant = undefined; // the jobs run outside any call of a company
+tenant = undefined;
 await delayedJobs.runDue(new Date(Date.now() + 3 * 3_600_000));
-for (let wait = 0; wait < 50 && heard.length < 2; wait++) await new Promise((resolve) => setTimeout(resolve, 5));
-out('the jobs', heard.map((e) => ({ key: e.key, outcome: e.outcome })).sort((a, b) => String(a.key).localeCompare(String(b.key))));
-const stateIn = (value: string) => entityContext.runIn({ tenant: value }, async () => (await repo.find('b-17'))?.state);
-out('b-17 of each company', { velo: await stateIn('velo'), 'bike-co': await stateIn('bike-co') });
+for (let wait = 0; wait < 400 && finishedJobs < 2; wait++) await new Promise((resolve) => setTimeout(resolve, 5)); // hide
+
+const stateAt = (company: string) => entityContext.runIn({ tenant: company }, async () => (await repo.find('b-17'))?.state);
+out('velo', await stateAt('velo'));
+out('bike-co', await stateAt('bike-co'));
 await app.stop();`,
       },
     ],
@@ -841,62 +946,29 @@ await app.stop();`,
     principles: ['fail-fast'],
     label: 'Checked when it is made',
     summary:
-      'Every machine is checked when it is made, by `define`, by `extend` and by `fromJson` alike: a name, states that are non-empty strings given once, an `initial` among them, moves between known states and never from a state to itself, rules with only `guard`, `before`, `action` and `after`, every name a rule or `defaults` gives found in its pool, every event naming a move of the matrix from a known state, and every timeout naming a known state, a duration or a function, and a move, an action or a topic (see timeouts). A problem is the developer error `leyyo.flow.fsm.invalid-machine`, thrown at import where the machine is defined, with the machine’s name and the `problem` in its params. The types catch most of it first: a move can only name a function the spec gives (`NoInfer`), which is why `define` takes two calls, `define<State, Doc>()({ ... })`: the state and the document are given, the names of the functions are inferred from the spec.',
+      'Every machine is checked when it is made, by `define`, by `extend` and by `fromJson` alike: a name, states that are non-empty strings given once, an `initial` among them, moves between known states and never from a state to itself, rules with only `guard`, `before`, `action` and `after`, every name a rule or `defaults` gives found in its pool (`the guard isCharged of the move available -> rented is missing`), every event naming a move of the matrix from a known state (`the event retire moves rented -> retired, which is not a move`), and every timeout naming a known state, a duration or a function, and a move, an action or a topic (see timeouts). A problem is the developer error `leyyo.flow.fsm.invalid-machine`, thrown at import where the machine is defined, with the machine’s name and the `problem` in its params. The types catch most of it first: a move can only name a function the spec gives (`NoInfer`), which is why `define` takes two calls, `define<State, Doc>()({ ... })`: the state and the document are given, the names of the functions are inferred from the spec. A list of states with a value twice still compiles, so it is the one a developer meets at run time.',
     examples: [
       {
         id: 'fsm-invalid',
-        title: 'A move that names a missing guard',
-        intro:
-          'The cast stands in for a machine whose functions changed; the compiler would refuse it as it is written.',
+        title: 'A state given twice',
+        intro: 'The machine fails where it is defined, when its module is imported.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
-import { stateMachines, type MachineSpec } from '@leyyo/flow-fsm';
+import { stateMachines } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
 
-const problemOf = (make: () => unknown) => {
-  try {
-    make();
-    return 'made';
-  } catch (e) {
-    return e instanceof DeveloperError ? { code: e.code, message: e.message, problem: e.params['problem'] } : String(e);
-  }
-};
-out(
-  'a missing guard',
-  problemOf(() =>
-    stateMachines.define<BikeState, RentalBike>()({
-      name: FQN.of('BikeState'),
-      states: BikeStateItems,
-      initial: 'available',
-      transitions: { available: { rented: { guard: 'isCharged' } } },
-    } as unknown as MachineSpec<BikeState, RentalBike, never, never, never>),
-  ),
-);
-out(
-  'a state given twice',
-  problemOf(() =>
-    stateMachines.define<BikeState, RentalBike>()({
-      name: FQN.of('BikeState'),
-      states: ['available', 'rented', 'available'],
-      initial: 'available',
-      transitions: {},
-    }),
-  ),
-);
-out(
-  'an event that names no move',
-  problemOf(() =>
-    stateMachines.define<BikeState, RentalBike>()({
-      name: FQN.of('BikeState'),
-      states: BikeStateItems,
-      initial: 'available',
-      transitions: { available: { rented: true }, rented: { available: true } },
-      events: { retire: { rented: 'retired' } },
-    }),
-  ),
-);`,
+try {
+  stateMachines.define<BikeState, RentalBike>()({
+    name: FQN.of('BikeState'),
+    states: ['available', 'rented', 'available'],
+    initial: 'available',
+    transitions: { available: { rented: true }, rented: { available: true } },
+  });
+} catch (e) {
+  if (e instanceof DeveloperError) out('message', e.message);
+}`,
       },
     ],
     nest: 'Nothing checks a hand-written map of targets; XState checks its config in TypeScript when its typegen or `setup()` is used, and at run time only when a transition is taken.',
@@ -910,9 +982,9 @@ out(
     examples: [
       {
         id: 'fsm-test',
-        title: 'The tests of the bike machine',
+        title: 'bike-state.test.ts',
         intro:
-          'What a `bike-state.test.ts` checks, with `node:assert`; each `out` stands for a passing test.',
+          'The tests of the bike machine, with `node:assert`. `test` stands for Vitest’s here; the output is the list of tests that passed.',
         kind: 'run',
         logs: false,
         code: `import { strict as assert } from 'node:assert';
@@ -920,28 +992,36 @@ import { defineNamespace } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { stateMachines, TransitionRefusedError } from '@leyyo/flow-fsm';
 
+// hide-start
+const passed: string[] = [];
+const test = async (name: string, body: () => Promise<void>): Promise<void> => {
+  await body();
+  passed.push(name);
+};
+// hide-end
 ${bikeOf()}
 
 ${machineOf()}
 
 const bike = (batteryPercent = 80): RentalBike => ({ id: 'b-17', batteryPercent, rentals: [] });
 
-// a rental is written onto a copy
-const input = bike();
-const { doc } = await bikeMachine.transition({ from: 'available', to: 'rented', doc: input, payload: { customer: 'Aiko Tanaka' } });
-assert.deepEqual(doc.rentals, ['Aiko Tanaka']);
-assert.deepEqual(input, bike());
-out('rents onto a copy', 'passed');
+await test('rents onto a copy', async () => {
+  const input = bike();
+  const { doc } = await bikeMachine.transition({ from: 'available', to: 'rented', doc: input, payload: { customer: 'Aiko Tanaka' } });
+  assert.deepEqual(doc.rentals, ['Aiko Tanaka']);
+  assert.deepEqual(input, bike());
+});
 
-// a flat bike is refused by its guard
-const error = await testTool.rejectionOf(bikeMachine.transition({ from: 'available', to: 'rented', doc: bike(5) }));
-assert.ok(error instanceof TransitionRefusedError);
-assert.equal(error.params['guard'], 'isCharged');
-out('refuses a flat bike', 'passed');
+await test('refuses a flat bike', async () => {
+  const error = await testTool.rejectionOf(bikeMachine.transition({ from: 'available', to: 'rented', doc: bike(5) }));
+  assert.ok(error instanceof TransitionRefusedError);
+  assert.equal(error.params['guard'], 'isCharged');
+});
 
-// what a flat bike may still do
-assert.deepEqual(await bikeMachine.listAllowed('available', bike(5)), ['in-repair', 'retired']);
-out('lists the moves of a flat bike', 'passed');`,
+await test('lists the moves of a flat bike', async () => {
+  assert.deepEqual(await bikeMachine.listAllowed('available', bike(5)), ['in-repair', 'retired']);
+});
+out('passed', passed); // hide`,
       },
     ],
     nest: 'Unit tests of the service methods that hold the `if`s, with the repository mocked; XState machines are tested through its interpreter or `getNextSnapshot`.',
@@ -952,7 +1032,7 @@ out('lists the moves of a flat bike', 'passed');`,
     principles: ['solid-o'],
     label: 'A machine that extends another',
     summary:
-      "The shop sells retired rental bikes: its machine is the fleet’s with a `for-sale` state, a price guard, and without the move `available -> retired`. `bikeMachine.extend<ShopBike>()({ ... })` makes a new machine and leaves the fleet’s as it is. The extension gives a new `name`, the states it adds, functions it adds (one of the same name replaces the base’s), and the moves it adds or changes; the moves of a state are merged with the base’s target by target, and `false` removes one. `initial`, `defaults` and `clone` change only when given. `events` merge the same way, by the state a move starts from: an extension adds events or moves to an event, and `{ 'report-damage': { rented: false } }` takes one event’s move away. `timeouts` are replaced by state, and `{ reserved: false }` removes one. The document type may grow (`ShopBike extends RentalBike`), so the base’s functions still fit. Like `define`, it takes two calls, and the new machine is checked like any other: a guard of the base that a removed move named does not matter, a missing one does.",
+      "The shop sells retired rental bikes: its machine is the fleet’s with a `for-sale` state, a price guard, and without the move `available -> retired`. `bikeMachine.extend<ShopBike>()({ ... })` makes a new machine and leaves the fleet’s as it is. The extension gives a new `name`, the states it adds, functions it adds (one of the same name replaces the base’s), and the moves it adds or changes; the moves of a state are merged with the base’s target by target, and `false` removes one. `initial`, `defaults` and `clone` change only when given, and the base’s functions still run on the new machine (its `in-repair -> available` still charges the bike to 100). `events` merge the same way, by the state a move starts from: an extension adds events or moves to an event, and `{ 'report-damage': { rented: false } }` takes one event’s move away. `timeouts` are replaced by state, and `{ reserved: false }` removes one. The document type may grow (`ShopBike extends RentalBike`), so the base’s functions still fit. Like `define`, it takes two calls, and the new machine is checked like any other: a guard of the base that a removed move named does not matter, a missing one does.",
     examples: [
       {
         id: 'fsm-extend',
@@ -985,13 +1065,40 @@ const shopMachine = bikeMachine.extend<ShopBike>()({
   events: { 'put-on-sale': { retired: 'for-sale' } },
 });
 
-out('the shop', Object.fromEntries(shopMachine.states.map((s) => [s, shopMachine.listTargets(s)])));
-out('the fleet, unchanged', bikeMachine.listTargets('available'));
-const repaired = await shopMachine.transition({ from: 'in-repair', to: 'available', doc: { id: 'b-3', batteryPercent: 10, rentals: [], priceEur: 0 } });
-out('the fleet’s action still runs', repaired.doc.batteryPercent);
-const unpriced = await shopMachine.isAllowed({ from: 'retired', to: 'for-sale', doc: { id: 'b-3', batteryPercent: 10, rentals: [], priceEur: 0 } });
-out('for sale without a price?', unpriced);
-out('the shop’s events from retired', shopMachine.listEvents('retired'));`,
+out('shop', shopMachine.listTargets('available'));
+out('fleet', bikeMachine.listTargets('available'));
+out('retired', shopMachine.listTargets('retired'));`,
+      },
+      {
+        id: 'fsm-extend-sale',
+        title: 'Putting a bike on sale',
+        intro: 'The button is there for a retired bike; without a price the guard says no.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace } from '@leyyo/core';
+import { stateMachines } from '@leyyo/flow-fsm';
+
+${bikeOf()}
+
+${machineOf()}
+
+const SHOP = defineNamespace('velo.shop');
+interface ShopBike extends RentalBike {
+  priceEur: number;
+}
+const shopMachine = bikeMachine.extend<ShopBike>()({
+  name: SHOP.of('BikeState'),
+  states: ['for-sale'],
+  guards: { hasPrice: ({ doc }) => doc.priceEur > 0 },
+  transitions: { retired: { 'for-sale': { guard: 'hasPrice' } }, 'for-sale': { available: true } },
+  events: { 'put-on-sale': { retired: 'for-sale' } },
+});
+
+const bike: ShopBike = { id: 'b-3', batteryPercent: 10, rentals: [], priceEur: 0 };
+out('buttons', shopMachine.listEvents('retired'));
+
+const canSell = await shopMachine.isAllowed({ from: 'retired', to: 'for-sale', doc: bike });
+out('canSell', canSell);`,
       },
     ],
     nest: 'A copy of the enum and the `if`s in the second service; XState has `machine.provide(...)` to swap implementations, not to add or remove states.',
@@ -1002,15 +1109,15 @@ out('the shop’s events from retired', shopMachine.listEvents('retired'));`,
     principles: ['separation-of-concerns'],
     label: 'A machine kept as JSON',
     summary:
-      'When an administrator sets the moves of a document type and they are kept in a database, the code holds only the functions. `machine.toJSON()` gives `StateMachineJson`: the name, the states, `initial`, the default hooks by name, the moves (`true` for a plain one and the names of the functions for a rule), and the `events` and `timeouts` when there are any (so `JSON.stringify(machine)` works too). A timeout whose `after` is a function has no JSON form: `toJSON()` of such a machine is `leyyo.flow.fsm.not-serializable`, so a machine kept as JSON gives its durations as text. `stateMachines.fromJson(json, { guards, actions, hooks, clone })` makes the machine again from the JSON and the functions it names, checked as strictly as a spec: JSON that names a function the caller did not give, a state it does not list or a rule that is neither `true` nor an object is `leyyo.flow.fsm.invalid-machine` when the machine is made, at start, not on the first move. The JSON gives names only, so the types of `fromJson<State, Doc>` know the states and the document but not which functions exist; the check at creation does that.',
+      'When an administrator sets the moves of a document type and they are kept in a database, the code holds only the functions. `machine.toJSON()` gives `StateMachineJson`: the name, the states, `initial`, the default hooks by name, the moves (`true` for a plain one and the names of the functions for a rule), and the `events` and `timeouts` when there are any (so `JSON.stringify(machine)` works too, and a machine read back answers `send` by its events). A timeout whose `after` is a function has no JSON form: `toJSON()` of such a machine is `leyyo.flow.fsm.not-serializable`, so a machine kept as JSON gives its durations as text. `stateMachines.fromJson(json, { guards, actions, hooks, clone })` (`MachineJsonFunctions`) makes the machine again from the JSON and the functions it names, checked as strictly as a spec: JSON that names a function the caller did not give, a state it does not list or a rule that is neither `true` nor an object is `leyyo.flow.fsm.invalid-machine` when the machine is made, at start, not on the first move. The JSON gives names only, so the types of `fromJson<State, Doc>` know the states and the document but not which functions exist; the check at creation does that.',
     examples: [
       {
         id: 'fsm-json',
-        title: 'Saved, read back, and a JSON that names too much',
+        title: 'Saved, and read back',
         intro: 'The functions live in the code; the JSON names them.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+        code: `import { defineNamespace } from '@leyyo/core';
 import { stateMachines, type MachineJsonFunctions, type StateMachineJson } from '@leyyo/flow-fsm';
 
 ${bikeOf()}
@@ -1018,8 +1125,7 @@ ${bikeOf()}
 ${machineOf()}
 
 const stored = JSON.stringify(bikeMachine);
-const json = JSON.parse(stored) as StateMachineJson;
-out('the JSON', json);
+out('stored', JSON.parse(stored));
 
 const functions: MachineJsonFunctions<BikeState, RentalBike> = {
   guards: { isCharged: ({ doc }) => doc.batteryPercent >= 20 },
@@ -1028,21 +1134,42 @@ const functions: MachineJsonFunctions<BikeState, RentalBike> = {
     charge: ({ doc }) => void (doc.batteryPercent = 100),
   },
 };
-const restored = stateMachines.fromJson<BikeState, RentalBike>(json, functions);
-const { doc } = await restored.transition({ from: 'in-repair', to: 'available', doc: { id: 'b-3', batteryPercent: 10, rentals: [] } });
-out('read back and moved', doc.batteryPercent);
+const restored = stateMachines.fromJson<BikeState, RentalBike>(JSON.parse(stored) as StateMachineJson, functions);
 
-const edited: StateMachineJson = { ...json, transitions: { ...json.transitions, retired: { 'in-repair': { guard: 'isInspected' } } } };
+const bike: RentalBike = { id: 'b-3', batteryPercent: 10, rentals: [] };
+const repaired = await restored.transition({ from: 'in-repair', to: 'available', doc: bike });
+out('battery', repaired.doc.batteryPercent);`,
+      },
+      {
+        id: 'fsm-json-invalid',
+        title: 'An edit that names a guard the code lacks',
+        intro:
+          'An administrator added an inspection to the moves; the service refuses it at start.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError } from '@leyyo/core';
+import { stateMachines, type MachineJsonFunctions, type StateMachineJson } from '@leyyo/flow-fsm';
+
+${bikeOf()}
+
+const stored: StateMachineJson = {
+  name: FQN.of('BikeState'),
+  states: ['available', 'rented', 'in-repair', 'retired'],
+  initial: 'available',
+  transitions: {
+    available: { rented: true, 'in-repair': true },
+    rented: { available: true },
+    'in-repair': { available: true },
+    retired: { 'in-repair': { guard: 'isInspected' } },
+  },
+};
+const functions: MachineJsonFunctions<BikeState, RentalBike> = {};
+
 try {
-  stateMachines.fromJson<BikeState, RentalBike>(edited, functions);
+  stateMachines.fromJson<BikeState, RentalBike>(stored, functions);
 } catch (e) {
-  if (e instanceof DeveloperError) out('a JSON that names a missing guard', { code: e.code, problem: e.params['problem'] });
-}
-
-const named = bikeMachine.extend()({ name: FQN.of('NamedBikeState'), events: { fix: { 'in-repair': 'available' } } });
-const back = stateMachines.fromJson<BikeState, RentalBike>(JSON.parse(JSON.stringify(named)) as StateMachineJson, functions);
-out('events in the JSON', named.toJSON().events);
-out('sent by name after fromJson', (await back.send({ event: 'fix', from: 'in-repair', doc: { id: 'b-3', batteryPercent: 10, rentals: [] } })).to);`,
+  if (e instanceof DeveloperError) out('problem', e.params['problem']);
+}`,
       },
     ],
     nest: 'XState machines are JSON-like configs with `implementations` given apart, the same split; a hand-written switch cannot be kept in a database.',

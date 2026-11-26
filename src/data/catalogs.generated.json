@@ -2468,10 +2468,10 @@
       "parent": "BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "The field {{field}} of {{message}} is not a valid integer",
+      "message": "The field {{field}} of {{messageType}} is not a valid integer",
       "params": [
         "field",
-        "message"
+        "messageType"
       ]
     },
     {
@@ -2481,9 +2481,9 @@
       "parent": "BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "The request breaks the rules of {{message}}",
+      "message": "The request breaks the rules of {{messageType}}",
       "params": [
-        "message"
+        "messageType"
       ]
     },
     {
@@ -2504,10 +2504,10 @@
       "parent": "BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "The field {{field}} of {{message}} is not a valid date",
+      "message": "The field {{field}} of {{messageType}} is not a valid date",
       "params": [
         "field",
-        "message"
+        "messageType"
       ]
     },
     {
@@ -16804,6 +16804,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_ALIBABA_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
         }
       ]
     },
@@ -17062,6 +17069,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_HUAWEI_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
         }
       ]
     },
@@ -17120,6 +17134,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_ILETIMERKEZI_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
         }
       ]
     },
@@ -17882,6 +17903,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_VERIMOR_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
         }
       ]
     },
@@ -30306,10 +30334,10 @@
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
-      "message": "The field {{field}} of {{message}} is not a valid integer",
+      "message": "The field {{field}} of {{messageType}} is not a valid integer",
       "params": [
         "field",
-        "message"
+        "messageType"
       ]
     },
     {
@@ -30323,9 +30351,9 @@
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
-      "message": "The request breaks the rules of {{message}}",
+      "message": "The request breaks the rules of {{messageType}}",
       "params": [
-        "message"
+        "messageType"
       ]
     },
     {
@@ -30368,10 +30396,10 @@
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
-      "message": "The field {{field}} of {{message}} is not a valid date",
+      "message": "The field {{field}} of {{messageType}} is not a valid date",
       "params": [
         "field",
-        "message"
+        "messageType"
       ]
     },
     {
@@ -37912,7 +37940,7 @@
       "package": "@leyyo/sms-alibaba",
       "repo": "sms-mono",
       "source": "workspaces/alibaba/src/config/alibaba.config.ts",
-      "line": 56,
+      "line": 61,
       "prefix": "SMS_ALIBABA"
     },
     {
@@ -37955,7 +37983,7 @@
       "package": "@leyyo/sms-huawei",
       "repo": "sms-mono",
       "source": "workspaces/huawei/src/config/huawei.config.ts",
-      "line": 49,
+      "line": 54,
       "prefix": "SMS_HUAWEI"
     },
     {
@@ -37965,7 +37993,7 @@
       "package": "@leyyo/sms-iletimerkezi",
       "repo": "sms-mono",
       "source": "workspaces/iletimerkezi/src/config/iletimerkezi.config.ts",
-      "line": 37,
+      "line": 42,
       "prefix": "SMS_ILETIMERKEZI"
     },
     {
@@ -38273,7 +38301,7 @@
       "package": "@leyyo/sms-verimor",
       "repo": "sms-mono",
       "source": "workspaces/verimor/src/config/verimor.config.ts",
-      "line": 46,
+      "line": 51,
       "prefix": "SMS_VERIMOR"
     },
     {
@@ -39939,7 +39967,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 201,
+      "line": 194,
       "targets": [
         "method"
       ]
@@ -39951,7 +39979,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 197,
+      "line": 190,
       "targets": [
         "method"
       ]
@@ -39963,7 +39991,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 205,
+      "line": 198,
       "targets": [
         "method"
       ]
@@ -39975,7 +40003,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 176,
+      "line": 169,
       "targets": [
         "method"
       ]
@@ -40003,6 +40031,21 @@
       "parent": "UnauthorizedError",
       "message": "The connection has not authenticated",
       "params": []
+    },
+    {
+      "fqn": "leyyo.websocket.WsApi",
+      "kind": "decorator",
+      "name": "WsApi",
+      "package": "@leyyo/websocket",
+      "repo": "websocket-mono",
+      "source": "workspaces/base/src/ws/ws-api.ts",
+      "line": 52,
+      "targets": [
+        "class"
+      ],
+      "contexts": [
+        "ws"
+      ]
     },
     {
       "fqn": "leyyo.websocket.WsCall",
@@ -40050,7 +40093,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 168,
+      "line": 161,
       "targets": [
         "class"
       ]

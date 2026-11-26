@@ -6,8 +6,11 @@
  * another driver and the connection they share, the memory implementations, the errors and limits
  * of a connection, the settings that may change at run time. The leyyo rule behind it is `dsr`.
  * The examples run on `@leyyo/sql-sqlite` with a database in memory, `@leyyo/vector-sqlite` and
- * `VectorMemory`, nothing to install; each example's code is run as it is shown by
+ * `VectorMemory`, nothing to install; each example's code is run as it is by
  * `node commands/examples.cjs data-sources`, and its outputs go into `data-sources.generated.json`.
+ * The page draws them `natural` (`src/components/natural.ts`): each `out('label', expr);` is shown
+ * as `console.log(expr);`, one scenario each; the stop of the test kit is a hidden line. The keys of
+ * the setup errors are told in the summaries, not printed.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -25,32 +28,29 @@ export const DATA_SOURCES_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'data-sources-names',
-        title: 'The parts of `@leyyo/sql-sqlite`',
+        title: 'The keys `@leyyo/sql-sqlite` reads',
         intro:
-          'One connection read from its config; the report of the config lists every key the driver reads, never a value.',
+          'Its parts are `SqlSqlite`, `SqlSqliteSetup`, `SqlSqliteOptions`, `SqlSqliteConfig` and the token `SQL_SQLITE_CONFIG`. One connection read from its config; the report of the config lists every key the driver reads, never a value.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SQL_SQLITE_CONFIG, SqlSqlite, SqlSqliteConfig, SqlSqliteSetup } from '@leyyo/sql-sqlite';
+import { SqlHost } from '@leyyo/sql';
+import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [SqlHost],
   config: { SQL_SQLITE_FILE: ':memory:' },
-  setup: () => void SqlSqlite.configure(SQL_SQLITE_CONFIG),
+  setup: () => {
+    SqlSqlite.configure(SQL_SQLITE_CONFIG);
+  },
 });
-out('the names', {
-  diClass: sqls.get().constructor.name,
-  setupClass: SqlSqliteSetup.name,
-  configClass: SqlSqliteConfig.name,
-  token: SQL_SQLITE_CONFIG,
-});
-out(
-  'the keys it reads',
-  config.report().filter((r) => r.section === SQL_SQLITE_CONFIG).map((r) => ({ key: r.key, status: r.status })),
-);
-await app.stop();`,
+
+out('SQL_SQLITE_CONFIG', SQL_SQLITE_CONFIG);
+
+const keys = config.report().filter((entry) => entry.section === SQL_SQLITE_CONFIG);
+out('keys', keys.map((entry) => \`\${entry.key}: \${entry.status}\`));
+await app.stop(); // hide`,
       },
     ],
     nest: 'No convention: each module names its own tokens, config keys and classes (`TypeOrmModule`, `DATABASE_HOST` or `DB_HOST`, `getDataSourceToken()`), and an application wraps them in a config namespace of its own (`registerAs(...)`).',
@@ -74,7 +74,7 @@ await app.stop();`,
 import { SQL_SQLITE_CONFIG, SqlSqlite, SqlSqliteConfig } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
 
-let audit: SqlSqlite | undefined;
+let archive: SqlSqlite | undefined;
 const app = await testKit.app({
   classes: [SqlHost],
   config: { SQL_SQLITE_SHOP_FILE: ':memory:', SQL_SQLITE_REPORTS_FILE: ':memory:', SQL_SQLITE_ARCHIVE_FILE: ':memory:' },
@@ -82,12 +82,13 @@ const app = await testKit.app({
     SqlSqlite.configure({ file: ':memory:' }); // main: the options, no environment
     SqlSqlite.named('shop').configure(SQL_SQLITE_CONFIG); // the token: SQL_SQLITE_SHOP_*
     SqlSqlite.named('reports').configure(SqlSqliteConfig); // the class: SQL_SQLITE_REPORTS_*
-    audit = SqlSqlite.named('archive').configure(() => SqlSqliteConfig).attach(); // an arrow, built here
+    archive = SqlSqlite.named('archive').configure(() => SqlSqliteConfig).attach(); // an arrow, kept in a variable
   },
 });
-out('attached, in order', sqls.list().map((c) => ({ name: c.name, isConnected: c.isConnected })));
-out('attach() returned it', audit === sqls.get('archive'));
-await app.stop();`,
+
+out('connections', sqls.list().map((connection) => connection.name));
+out('archive.isConnected', archive!.isConnected);
+await app.stop(); // hide`,
       },
     ],
     nest: "`TypeOrmModule.forRoot({ ... })` with the values, or `forRootAsync({ inject: [ConfigService], useFactory: (c) => ({ host: c.get('DB_HOST'), ... }) })`, where the application reads and checks each key itself.",
@@ -97,16 +98,15 @@ await app.stop();`,
     level: 'beginner',
     label: 'Named instances',
     summary:
-      "An instance without a name is `main`: `create()` and `create('main')` are the same instance and read `{PROVIDER}_{DRIVER}_*`. Any other name, in kebab-case, joins the prefix: `create('reports')` reads `SQL_POSTGRES_REPORTS_*`, `create('daily-reports')` `SQL_POSTGRES_DAILY_REPORTS_*`. The keys of a name come from a fork of the driver's config class that the driver makes for that name, once, under its own FQN (`leyyo.sql.postgres.SqlPostgresReportsConfig`), with the same fields, types, defaults and secrets, so the application writes no config for a second database. A name that is not kebab-case is refused when the setup is built.",
+      "An instance without a name is `main`: `create()` and `create('main')` are the same instance and read `{PROVIDER}_{DRIVER}_*`. Any other name, in kebab-case, joins the prefix: `create('reports')` reads `SQL_POSTGRES_REPORTS_*`, `create('daily-reports')` `SQL_POSTGRES_DAILY_REPORTS_*`. The keys of a name come from a fork of the driver's config class that the driver makes for that name, once, under its own FQN (`leyyo.sql.postgres.SqlPostgresReportsConfig`), with the same fields, types, defaults and secrets, so the application writes no config for a second database. A name that is not kebab-case (`DailyReports`) is refused when the setup is built (`leyyo.{area}.invalid-name`).",
     examples: [
       {
         id: 'data-sources-named',
-        title: 'The shop, its daily reports, and a name in the wrong case',
+        title: 'The shop and its daily reports',
         intro: 'The report of the config names the section each key was read for.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
 import { SqlHost } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
@@ -119,13 +119,10 @@ const app = await testKit.app({
     SqlSqlite.named('daily-reports').configure(SQL_SQLITE_CONFIG);
   },
 });
-out(
-  'the file of each',
-  config.report().filter((r) => r.key.endsWith('_FILE')).map((r) => ({ key: r.key, section: r.section, source: r.source })),
-);
-await app.stop();
-out('a name in PascalCase', await testTool.rejectionCodeOf(() => SqlSqlite.named('DailyReports').configure({ file: ':memory:' }).attach()));
-await testKit.reset();`,
+
+const files = config.report().filter((entry) => entry.key.endsWith('_FILE'));
+out('files', files.map((entry) => \`\${entry.key} for \${entry.section}\`));
+await app.stop(); // hide`,
       },
     ],
     nest: "A named data source, `TypeOrmModule.forRootAsync({ name: 'reports', ... })`, injected with `@InjectDataSource('reports')`; its keys are whatever the application reads in its factory.",
@@ -136,35 +133,55 @@ await testKit.reset();`,
     principles: ['fail-fast'],
     label: 'Importing a driver needs no keys',
     summary:
-      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried.',
+      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried: a `LifecycleHookError` whose cause is a `ConfigLoadError` listing each key and its problem.',
     examples: [
       {
         id: 'data-sources-on-demand',
-        title: 'Two drivers imported, one configured, one key missing',
-        intro:
-          'The first start configures SQLite with options: no key of either driver is read. The second names the config and has no file.',
+        title: 'Two drivers imported, one configured with options',
+        intro: 'No key of either driver is read.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, config, ConfigLoadError } from '@leyyo/core';
+        code: `import { config } from '@leyyo/core';
 import { SqlHost } from '@leyyo/sql';
-import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { VectorSqlite } from '@leyyo/vector-sqlite';
 import { testKit } from '@leyyo/test';
 
 void VectorSqlite; // imported, never configured
-const app = await testKit.app({ classes: [SqlHost], setup: () => void SqlSqlite.configure({ file: ':memory:' }) });
-out('keys of the drivers read', config.report().filter((r) => r.key.startsWith('SQL_') || r.key.startsWith('VECTOR_')).length);
-await app.stop();
-
-const failed = await testKit.app({ classes: [SqlHost], setup: () => void SqlSqlite.configure(SQL_SQLITE_CONFIG) }).then(
-  () => 'started',
-  (e: BaseError) => {
-    const load = e.$causes.find((c) => c instanceof ConfigLoadError);
-    return { error: e.name, cause: load?.name, keys: load?.items.map((i) => ({ key: BaseError.cast(i).params['key'], problem: BaseError.cast(i).params['problem'] })) };
+const app = await testKit.app({
+  classes: [SqlHost],
+  setup: () => {
+    SqlSqlite.configure({ file: ':memory:' });
   },
-);
-out('the config named, its file missing', failed);
-await testKit.reset();`,
+});
+
+const read = config.report().filter((entry) => entry.key.startsWith('SQL_') || entry.key.startsWith('VECTOR_'));
+out('read', read);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'data-sources-on-demand-missing',
+        title: 'The config named, its file missing',
+        intro: 'The start stops before a connection is tried, with the key in the error.',
+        kind: 'run',
+        logs: false,
+        code: `import { BaseError, ConfigLoadError } from '@leyyo/core';
+import { SqlHost } from '@leyyo/sql';
+import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test';
+
+try {
+  await testKit.app({
+    classes: [SqlHost],
+    setup: () => {
+      SqlSqlite.configure(SQL_SQLITE_CONFIG);
+    },
+  });
+} catch (e) {
+  const load = (e as BaseError).$causes.find((cause) => cause instanceof ConfigLoadError);
+  out('problems', load?.items.map((item) => BaseError.cast(item).params));
+}
+await testKit.reset(); // hide`,
       },
     ],
     nest: 'A `Joi` or `class-validator` schema of `ConfigModule.forRoot({ validationSchema })` covers the whole application: every key it lists is required whether the module that needs it runs or not, unless the application marks it optional by hand.',
@@ -174,30 +191,31 @@ await testKit.reset();`,
     level: 'beginner',
     label: 'Memory implementations for tests',
     summary:
-      "Most areas have an implementation in the process, `{ProviderName}Memory`: `BrokerMemory`, `BucketMemory`, `CacheMemory`, `DocumentMemory`, `GraphdbMemory`, `LlmMemory`, `MqttMemory`, `PubsubMemory`, `QueueMemory`, `SearchMemory`, `TimeseriesMemory`, `VectorMemory`, `WidecolumnMemory`, and `LegacyFilesMemory` for the file transfers of legacy systems; SQL uses SQLite in memory (`file: ':memory:'`) instead. A memory implementation extends the base class of its area like every driver, so the code under test takes it through the same `@Inject...` and the same pool, and the shared suite of the area holds it to the same contract. It has no config class and reads no key: `.configure(...)` takes only options, and a config token is refused.",
+      "Most areas have an implementation in the process, `{ProviderName}Memory`: `BrokerMemory`, `BucketMemory`, `CacheMemory`, `DocumentMemory`, `GraphdbMemory`, `LlmMemory`, `MqttMemory`, `PubsubMemory`, `QueueMemory`, `SearchMemory`, `TimeseriesMemory`, `VectorMemory`, `WidecolumnMemory`, and `LegacyFilesMemory` for the file transfers of legacy systems; SQL uses SQLite in memory (`file: ':memory:'`) instead. A memory implementation extends the base class of its area like every driver, so the code under test takes it through the same `@Inject...` and the same pool, and the shared suite of the area holds it to the same contract. It has no config class and reads no key: `.configure(...)` takes only options, and a config token is refused when the setup is built (`leyyo.{area}.no-config`).",
     examples: [
       {
         id: 'data-sources-memory',
         title: 'A vector store in the process',
-        intro: 'Options only; the token of a real driver is refused when the setup is built.',
+        intro: 'Options only; in production the line names a real driver and its config.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { VECTOR_SQLITE_CONFIG } from '@leyyo/vector-sqlite';
+        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
 import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [VectorHost],
-  setup: () => void VectorMemory.configure({}), // main.ts in production: VectorQdrant.configure(VECTOR_QDRANT_CONFIG)
+  setup: () => {
+    VectorMemory.configure({}); // main.ts in production: VectorQdrant.configure(VECTOR_QDRANT_CONFIG)
+  },
 });
+
 const store = vectors.get();
 await store.createCollection('bikes', { dimension: 2, metric: 'cosine' });
 await store.upsert('bikes', [{ id: 'b-17', vector: [0.1, 0.9], metadata: {} }]);
-out('the store', { class: store.constructor.name, tech: store.tech, count: await store.count('bikes') });
-await app.stop();
-out('a config token', await testTool.rejectionCodeOf(() => VectorMemory.named('docs').configure(VECTOR_SQLITE_CONFIG).attach()));
-await testKit.reset();`,
+
+out('store.tech', store.tech);
+out('count', await store.count('bikes'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'An in-memory database of the library when it has one (SQLite for TypeORM, `mongodb-memory-server`), or a mock of the repository written by the test; neither is held to the contract of the real one.',
@@ -238,13 +256,13 @@ class BikeRepo {
     level: 'expert',
     label: 'The library’s own options',
     summary:
-      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields; the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer.',
+      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer.',
     examples: [
       {
         id: 'data-sources-native',
         title: 'A read-only flag in the wrong place',
         intro:
-          '`readOnly` of `node:sqlite` is what `isReadOnly` of the options sets; the options win.',
+          '`readOnly` of `node:sqlite` is what `isReadOnly` of the options sets; the options win, so the insert goes through.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
@@ -253,16 +271,21 @@ import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [SqlHost],
-  // A developer machine; without it the start warns that the environment is not stated.
-  config: { DEPLOY_ENV: 'development' },
-  setup: () => void SqlSqlite.configure({ file: ':memory:' }).native({ readOnly: true, timeout: 2000 }),
+  config: { DEPLOY_ENV: 'development' }, // hide
+  setup: () => {
+    SqlSqlite.configure({ file: ':memory:' }).native({ readOnly: true, timeout: 2000 });
+  },
 });
+
 const db = sqls.get(SqlSqlite);
 await db.execute('CREATE TABLE bikes (id TEXT PRIMARY KEY)');
-out('written', (await db.execute("INSERT INTO bikes VALUES ('b-17')")).affected);
-out('the library’s client', db.native.constructor.name);
-out('the warning', app.logs.filter((l) => l.level === 'warn').map((l) => ({ message: l.message, fields: l.fields })));
-await app.stop();`,
+const { affected } = await db.execute("INSERT INTO bikes VALUES ('b-17')");
+out('affected', affected);
+
+// the library's client, for what leyyo does not offer
+const count = db.native.prepare('SELECT count(*) AS n FROM bikes').get();
+out('count', count);
+await app.stop(); // hide`,
       },
     ],
     nest: 'The extra options of TypeORM (`extra: { ... }`) go to the driver as they are; nothing tells when they and TypeORM’s own options set the same thing.',
@@ -274,41 +297,7 @@ await app.stop();`,
     label: 'Mistakes the setup refuses',
     summary:
       "A setup refuses what would make the connection other than the code says, each with a developer error that has a key, a hint and a fix, at the line that made it: a second `.configure(...)` or `.native(...)` (`leyyo.core.setup.repeated-option`: a second call would silently replace the first), a setup method after the setup is built (`leyyo.core.setup.attached`), a name attached twice, also `create()` beside `create('main')` (`leyyo.{area}.duplicate-name`), a setup without `.configure(...)` (`leyyo.{area}.missing-options`, at `.attach()` or at the start for one left unattached), the config of another driver (`leyyo.{area}.wrong-config`, at the start) and reading `native` before the connection is open (`leyyo.{area}.not-open`). The setup is created by the application only: an attach from another package or from a constructor the container runs is refused too.",
-    examples: [
-      {
-        id: 'data-sources-setup-errors',
-        title: 'Six mistakes, six keys',
-        intro: 'The first four are refused on their line; the last two stop the start.',
-        kind: 'run',
-        logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { VECTOR_SQLITE_CONFIG } from '@leyyo/vector-sqlite';
-import { testKit } from '@leyyo/test';
-
-const codes: Record<string, string | undefined> = {};
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: async () => {
-    const shop = SqlSqlite.create().configure({ file: ':memory:' });
-    codes['a second .configure'] = await testTool.rejectionCodeOf(() => shop.configure({ file: 'shop.db' }));
-    const db = shop.attach();
-    codes['.native after .attach'] = await testTool.rejectionCodeOf(() => shop.native({ timeout: 2000 }));
-    codes["create('main') beside create()"] = await testTool.rejectionCodeOf(() => SqlSqlite.create('main').configure({ file: ':memory:' }).attach());
-    codes['native before the start'] = await testTool.rejectionCodeOf(() => db.native);
-  },
-});
-await app.stop();
-codes['no .configure'] = await testTool.rejectionCodeOf(testKit.app({ classes: [SqlHost], setup: () => void SqlSqlite.create('lost') }));
-await testKit.reset();
-codes['the config of another driver'] = await testTool.rejectionCodeOf(
-  testKit.app({ classes: [SqlHost], config: { VECTOR_SQLITE_FILE: ':memory:' }, setup: () => void SqlSqlite.configure(VECTOR_SQLITE_CONFIG) }),
-);
-await testKit.reset();
-out('refused', codes);`,
-      },
-    ],
+    examples: [],
     nest: 'A second `TypeOrmModule.forRoot` with the same name replaces the first without a word; a missing option is the driver’s own error when it connects.',
   },
   {
@@ -317,7 +306,7 @@ out('refused', codes);`,
     principles: ['fail-fast'],
     label: 'Errors and limits of a connection',
     summary:
-      'Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503), and only that one marks an optional connection down, so its calls fail at once until a probe in the background opens it again; a required connection is only logged as down, its calls keep reaching the library. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever: on SQL 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads; each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
+      'Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503), and only that one marks an optional connection down, so its calls fail at once until a probe in the background opens it again; a required connection is only logged as down, its calls keep reaching the library. The unavailable error is a `ServiceUnavailableError`. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever: on SQL 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads; each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
     examples: [
       {
         id: 'data-sources-errors',
@@ -326,26 +315,39 @@ out('refused', codes);`,
           'The application starts without it; its statements fail at once with the unavailable error.',
         kind: 'run',
         logs: false,
-        code: `import { GatewayTimeoutError, ServiceUnavailableError, TooManyRequestsError, connections } from '@leyyo/core';
-import { SQL_TIMEOUT_DEFAULTS, SqlHost, SqlQuotaError, SqlTimeoutError, SqlUnavailableError, sqls } from '@leyyo/sql';
+        code: `import { connections } from '@leyyo/core';
+import { SqlHost, SqlUnavailableError, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [SqlHost],
-  setup: () => void SqlSqlite.named('archive').configure({ file: './no-such-folder/archive.db' }).optional(),
+  setup: () => {
+    SqlSqlite.named('archive').configure({ file: './no-such-folder/archive.db' }).optional();
+  },
 });
-const state = connections.find('sql', 'archive');
-out('the connection', { isRequired: state?.isRequired, isUp: state?.isUp });
-const failed = await sqls.get('archive').execute('SELECT 1').catch((e: SqlUnavailableError) => ({ error: e.name, status: e.params['$status'] }));
-out('a statement', failed);
-out('the classes', {
-  unavailable: SqlUnavailableError.prototype instanceof ServiceUnavailableError,
-  quota: SqlQuotaError.prototype instanceof TooManyRequestsError,
-  timeout: SqlTimeoutError.prototype instanceof GatewayTimeoutError,
-});
-out('the default limits of SQL, ms', SQL_TIMEOUT_DEFAULTS);
-await app.stop();`,
+
+const archive = connections.find('sql', 'archive');
+out('archive.isUp', archive?.isUp);
+
+try {
+  await sqls.get('archive').execute('SELECT 1');
+} catch (e) {
+  if (e instanceof SqlUnavailableError) {
+    out('error', e.name);
+  }
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'data-sources-errors-limits',
+        title: 'The default limits of SQL',
+        intro: 'In milliseconds; each is a field of the options and the config.',
+        kind: 'run',
+        logs: false,
+        code: `import { SQL_TIMEOUT_DEFAULTS } from '@leyyo/sql';
+
+out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
       },
     ],
     nest: 'Each driver throws its own errors (`QueryFailedError` with a code, `MongoServerSelectionError`, `ECONNREFUSED`); an application maps them to statuses and decides what "down" means in a Terminus health indicator of its own.',
@@ -355,23 +357,8 @@ await app.stop();`,
     level: 'expert',
     label: 'Settings while the service runs',
     summary:
-      'The fields of a driver’s config that say which server and which data (host, database, file, bucket, user, password) are `@Sealed()`: they never change while the service runs. The fields that tune a connection (pool sizes, time limits, retries, batch sizes) are not sealed, so they may one day change in place. Today they do not: a driver’s config has no path, so the core never changes it while running, and `config.onChange(...)` on it is refused. A driver reads its settings when the connection opens, and a new pool size or time limit applies at the next start.',
-    examples: [
-      {
-        id: 'data-sources-run-time',
-        title: 'What is sealed in the config of SQLite',
-        intro: 'The file and the read-only flag are; the two time limits are not.',
-        kind: 'run',
-        logs: false,
-        code: `import { config, registry, Sealed } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { SqlSqliteConfig } from '@leyyo/sql-sqlite';
-
-const fields = ['file', 'isReadOnly', 'acquireTimeoutMs', 'streamIdleTimeoutMs'] as const;
-out('sealed', Object.fromEntries(fields.map((f) => [f, registry.has(SqlSqliteConfig, registry.get(Sealed), f)])));
-out('listening to it while running', await testTool.rejectionCodeOf(() => config.onChange(SqlSqliteConfig)));`,
-      },
-    ],
+      'The fields of a driver’s config that say which server and which data (host, database, file, bucket, user, password) are `@Sealed()`: they never change while the service runs. The fields that tune a connection (pool sizes, time limits, retries, batch sizes) are not sealed, so they may one day change in place. Today they do not: a driver’s config has no path, so the core never changes it while running, and `config.onChange(...)` on it is refused (`leyyo.core.config.listen-no-section`). In `SqlSqliteConfig`, `file` and `isReadOnly` are sealed, `acquireTimeoutMs` and `streamIdleTimeoutMs` are not. A driver reads its settings when the connection opens, and a new pool size or time limit applies at the next start.',
+    examples: [],
     nest: 'A `ConfigService` value is read once; changing a pool size means a restart, and nothing marks which keys may never change.',
   },
   {
@@ -396,14 +383,15 @@ import { testKit } from '@leyyo/test';
 const app = await testKit.app({
   classes: [VectorHost],
   config: { SQL_SQLITE_FILE: ':memory:', VECTOR_SQLITE_TIMEOUT_MS: 2000 },
-  setup: () => void VectorSqlite.configure(VECTOR_SQLITE_CONFIG),
+  setup: () => {
+    VectorSqlite.configure(VECTOR_SQLITE_CONFIG);
+  },
 });
-out(
-  'where its keys came from',
-  config.report().filter((r) => r.section === VECTOR_SQLITE_CONFIG && r.status !== 'default').map((r) => ({ key: r.key, alias: r.alias, source: r.source })),
-);
-out('the store', { class: vectors.get().constructor.name, isConnected: vectors.get().isConnected });
-await app.stop();`,
+
+const given = config.report().filter((entry) => entry.section === VECTOR_SQLITE_CONFIG && entry.status !== 'default');
+out('given', given.map((entry) => ({ key: entry.key, alias: entry.alias, source: entry.source })));
+out('isConnected', vectors.get().isConnected);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each module reads its own keys; two modules on the same database repeat them, or the application passes one `ConfigService` value to both factories by hand.',
@@ -413,17 +401,15 @@ await app.stop();`,
     level: 'guru',
     label: 'One connection when the parameters are equal',
     summary:
-      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema`) do not count. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which. Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
+      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema`) do not count. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
     examples: [
       {
         id: 'data-sources-sharing',
-        title: 'knex on the connection of the application, then on two',
-        intro:
-          'One attached SQLite connection with the same options is shared; with two the start stops.',
+        title: 'knex on the connection of the application',
+        intro: 'One attached SQLite connection with the same options is shared.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { SqlHost, sqls } from '@leyyo/sql';
+        code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlKnex, SqlKnexHost, knexes } from '@leyyo/sql-knex';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test';
@@ -436,23 +422,10 @@ const app = await testKit.app({
     SqlKnex.configure('sqlite', options);
   },
 });
-const knex = knexes.get();
-out('shared', { isOwned: knex.isOwned, sameConnection: knex.database === sqls.get(), connections: sqls.list().length });
-out('the start said', app.logs.filter((l) => l.message.includes('shares')).map((l) => ({ message: l.message, fields: l.fields })));
-await app.stop();
 
-const twice = await testTool.rejectionCodeOf(
-  testKit.app({
-    classes: [SqlHost, SqlKnexHost],
-    setup: () => {
-      SqlSqlite.named('one').configure(options);
-      SqlSqlite.named('two').configure(options);
-      SqlKnex.configure('sqlite', options);
-    },
-  }),
-);
-out('two with the same parameters', twice);
-await testKit.reset();`,
+out('knex.isOwned', knexes.get().isOwned);
+out('connections', sqls.list().map((connection) => connection.name));
+await app.stop(); // hide`,
       },
       {
         id: 'data-sources-sharing-postgres',

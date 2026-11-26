@@ -4,8 +4,13 @@
  * subscriber, a handler that takes too long, channel names and versions, the errors and an
  * optional connection, the drivers and environments, health and hooks; a driver of your own. The
  * examples run on `PubsubMemory` of `@leyyo/pubsub/testing` (nothing to install). Each example's
- * code is shown as it is written here and run as it is by `npm run examples:generate pubsub`
+ * code is run as it is by `npm run examples:generate pubsub`
  * (`commands/examples.cjs`); its outputs go into `pubsub.generated.json`.
+ *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each; lines of the test harness end with `// hide`. Edge cases and misuse errors are told in
+ * the summary.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -23,31 +28,37 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'pubsub-connect',
-        title: 'Two pods hear a price change; a late one does not',
-        intro: 'The memory pub/sub here; the same code runs on Redis, NATS and PostgreSQL.',
+        title: 'Two pods hear a price change',
+        intro:
+          'The memory pub/sub of `@leyyo/pubsub/testing` stands for Redis, NATS or PostgreSQL, and the two subscriptions for two pods: one listens to the channel, one to a pattern.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({
-  classes: [PubsubHost],
-  setup: () => {
-    PubsubMemory.configure({}).attach(); // main.ts: PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()
+// main.ts: PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach();
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
+const bus = pubsubs.get();
+
+// pod a
+await bus.subscribe({
+  channels: 'prices.price-changed',
+  handler: async (message) => {
+    out('price', message.data);
   },
 });
-const until = async (check: () => boolean) => { for (let i = 0; i < 200 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
-const bus = pubsubs.get();
-const heard: string[] = [];
-await bus.subscribe({ channels: 'prices.price-changed', handler: async (m) => void heard.push(\`pod-a \${JSON.stringify(m.data)}\`) });
-await bus.subscribe({ channels: 'prices.*', handler: async (m) => void heard.push(\`pod-b (pattern) \${m.channel}\`) });
+// pod b
+await bus.subscribe({
+  channels: 'prices.*',
+  handler: async (message) => {
+    out('channel', message.channel);
+  },
+});
+
 await bus.publish('prices.price-changed', { data: { kind: 'city', eur: 7 } });
-await until(() => heard.length === 2);
-await bus.subscribe({ channels: 'prices.price-changed', handler: async () => void heard.push('pod-c, too late') });
-await bus.drain();
-out('heard', heard.sort());
-await app.stop();`,
+await bus.drain(); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'The Redis transport of `@nestjs/microservices` or a client of its own; patterns, headers and the correlation id written by hand.',
@@ -67,22 +78,26 @@ await app.stop();`,
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
-import { Emit, OnChannel, Publisher, PubsubHost, Subscriber, emitted, type EmitOptions } from '@leyyo/pubsub';
+import { Emit, OnChannel, Publisher, PubsubHost, Subscriber, emitted, pubsubs, type EmitOptions } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
 class EntryChangedDto {
   @Field('string') key!: string;
 }
-const localCache = new Map<string, unknown>([['bike:b-17', { model: 'Trail Blazer' }], ['bike:b-21', { model: 'City Glide' }]]);
+
+const localCache = new Map<string, unknown>([
+  ['bike:b-17', { model: 'Trail Blazer' }],
+  ['bike:b-21', { model: 'City Glide' }],
+]);
 
 @Subscriber()
 class LocalCacheSubscriber {
   @OnChannel('caches.entry-changed')
   @Input(EntryChangedDto)
   @Output('undefined')
-  async changed(data: EntryChangedDto): Promise<void> {
-    localCache.delete(data.key);
+  async changed(entry: EntryChangedDto): Promise<void> {
+    localCache.delete(entry.key);
   }
 }
 
@@ -90,17 +105,20 @@ class LocalCacheSubscriber {
 class LocalCachePublisher {
   @Emit('caches.entry-changed')
   @Input(EntryChangedDto)
-  changed(data: EntryChangedDto, options?: EmitOptions): Promise<void> {
-    return emitted(data, options); // replaced by @Publisher
+  changed(entry: EntryChangedDto, options?: EmitOptions): Promise<void> {
+    return emitted(entry, options); // replaced by @Publisher
   }
 }
 
-const app = await testKit.app({ classes: [PubsubHost, LocalCacheSubscriber, LocalCachePublisher], setup: () => void PubsubMemory.configure({}).attach() });
-const until = async (check: () => boolean) => { for (let i = 0; i < 200 && !check(); i++) await new Promise((r) => setTimeout(r, 5)); };
+const app = await testKit.app({
+  classes: [PubsubHost, LocalCacheSubscriber, LocalCachePublisher],
+  setup: () => { PubsubMemory.configure({}).attach(); },
+});
+
 await app.get(LocalCachePublisher).changed({ key: 'bike:b-17' });
-await until(() => !localCache.has('bike:b-17'));
-out('the cache after the change', [...localCache.keys()]);
-await app.stop();`,
+await pubsubs.get().drain(); // hide
+out('cached', [...localCache.keys()]);
+await app.stop(); // hide`,
       },
     ],
     nest: '`@MessagePattern` / `@EventPattern` on a controller and `ClientProxy.emit(...)`; the data is checked only if a `ValidationPipe` is bound.',
@@ -138,32 +156,35 @@ await pubsubs.get().publish('caches.entry-changed', { data: { key: \`availabilit
     examples: [
       {
         id: 'pubsub-at-most-once',
-        title: 'A failing message, and the ones around it',
-        intro: 'The second of three messages fails; the third is handled, in order.',
+        title: 'A cache being rebuilt',
+        intro:
+          'Three bikes changed; dropping the second fails. It stays cached until its time to live, and the third is dropped as usual.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => void PubsubMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
 const bus = pubsubs.get();
-const handled: string[] = [];
-let calls = 0;
+
+const localCache = new Map([['bike:b-17', 'Trail'], ['bike:b-21', 'City'], ['bike:b-30', 'Cargo'], ['bike:b-44', 'Kids']]);
 await bus.subscribe({
   channels: 'caches.entry-changed',
-  handler: async (m) => {
-    calls++;
-    const { key } = m.data as { key: string };
+  handler: async (message) => {
+    const { key } = message.data as { key: string };
     if (key === 'bike:b-21') throw new Error('the cache is being rebuilt');
-    handled.push(key);
+    localCache.delete(key);
   },
 });
-for (const key of ['bike:b-17', 'bike:b-21', 'bike:b-30']) await bus.publish('caches.entry-changed', { data: { key } });
-await bus.drain(); // waits for what came so far
-out('handled, in order', handled);
-out('handler calls (none again)', calls);
-await app.stop();`,
+
+for (const key of ['bike:b-17', 'bike:b-21', 'bike:b-30']) {
+  await bus.publish('caches.entry-changed', { data: { key } });
+}
+await bus.drain(); // hide
+
+out('cached', [...localCache.keys()]);
+await app.stop(); // hide`,
       },
     ],
     nest: 'An error in an event handler is logged by the transport; whether the message comes again depends on the transport.',
@@ -174,33 +195,38 @@ await app.stop();`,
     level: 'expert',
     label: 'A slow subscriber never fills the memory',
     summary:
-      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow, so a slow handler never fills the memory of the pod while a publisher keeps sending. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause aborts nothing. For pub/sub that is the right trade: the news is lost, the pod stays up.',
+      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow (ten messages at once to a subscriber that holds three and takes 20 ms each: three are handled, seven dropped), so a slow handler never fills the memory of the pod while a publisher keeps sending. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause aborts nothing. For pub/sub that is the right trade: the news is lost, the pod stays up.',
     examples: [
       {
         id: 'pubsub-slow',
-        title: 'Ten messages for a subscriber that holds three',
-        intro: '`maxPending` is 3 here and the handler takes 20 ms per message.',
+        title: 'Positions faster than the map can draw',
+        intro:
+          '`maxPending` is 3 here (`PUBSUB_REDIS_MAX_PENDING`) and drawing a position takes 20 ms; ten positions come at once.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => void PubsubMemory.configure({ maxPending: 3 }).attach() }); // PUBSUB_REDIS_MAX_PENDING
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 3 }).attach(); } });
 const bus = pubsubs.get();
-const handled: number[] = [];
+
+const drawn: number[] = [];
 await bus.subscribe({
   channels: 'bikes.position-changed',
-  handler: async (m) => {
-    await new Promise((r) => setTimeout(r, 20));
-    handled.push((m.data as { n: number }).n);
+  handler: async (message) => {
+    await new Promise((resolve) => setTimeout(resolve, 20)); // drawing it
+    drawn.push((message.data as { seq: number }).seq);
   },
 });
-for (let n = 1; n <= 10; n++) await bus.publish('bikes.position-changed', { data: { n } });
+
+for (let seq = 1; seq <= 10; seq++) {
+  await bus.publish('bikes.position-changed', { data: { seq, bikeId: 'b-17' } });
+}
 await bus.drain();
-out('handled', handled);
-out('dropped', 10 - handled.length);
-await app.stop();`,
+
+out('drawn', drawn);
+await app.stop(); // hide`,
       },
     ],
     nest: 'No bound: a slow handler lets the messages pile up in memory.',
@@ -216,31 +242,39 @@ await app.stop();`,
       {
         id: 'pubsub-timeouts',
         title: 'A stuck reload, and the next message',
-        intro: '`handlerTimeoutMs` is 50 here; the first message waits on its signal.',
+        intro:
+          '`handlerTimeoutMs` is 50 here. `reload` stands for a call given the signal: the fee table hangs until the signal aborts it.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => void PubsubMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0 }).attach() });
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0 }).attach(); } });
 const bus = pubsubs.get();
-const seen: string[] = [];
+
+// hide-start
+const reload = (name: string, signal: AbortSignal): Promise<void> =>
+  name !== 'fees'
+    ? Promise.resolve()
+    : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+// hide-end
+const reloaded: string[] = [];
 await bus.subscribe({
   channels: 'settings.setting-changed',
-  handler: async (m) => {
-    const { name } = m.data as { name: string };
-    if (name === 'fees') {
-      await new Promise((resolve, reject) => m.signal.addEventListener('abort', () => reject(m.signal.reason), { once: true }));
-    }
-    seen.push(name);
+  handler: async (message) => {
+    const { name } = message.data as { name: string };
+    await reload(name, message.signal);
+    reloaded.push(name);
   },
 });
+
 await bus.publish('settings.setting-changed', { data: { name: 'fees' } });
 await bus.publish('settings.setting-changed', { data: { name: 'opening-hours' } });
-await bus.drain();
-out('handled', seen);
-await app.stop();`,
+await bus.drain(); // hide
+
+out('reloaded', reloaded);
+await app.stop(); // hide`,
       },
     ],
     nest: 'No limit: a stuck handler holds its subscription.',
@@ -251,43 +285,60 @@ await app.stop();`,
     level: 'expert',
     label: 'Channel names, versions and policies',
     summary:
-      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. The mistakes are developer errors before anything is sent: a channel of another form, a data version that is no positive integer, a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
+      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. The mistakes are developer errors before anything is sent: a channel of another form (`A channel is <domain>.<event-name> in kebab-case, without *`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
     examples: [
       {
         id: 'pubsub-checks',
-        title: 'Two versions, and the mistakes',
-        intro: 'Version 2 sends the price in cents.',
+        title: 'Two versions on one channel',
+        intro:
+          'Version 2 sends the price in cents; the subscriber reads both while publishers move.',
+        kind: 'run',
+        logs: false,
+        code: `import { PubsubHost, pubsubs, type PubsubMessage } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
+const bus = pubsubs.get();
+
+function centsOf(message: PubsubMessage): number {
+  const price = message.data as { eur?: number; cents?: number };
+  return message.dataVersion >= 2 ? price.cents! : price.eur! * 100;
+}
+
+const prices: number[] = [];
+await bus.subscribe({
+  channels: 'prices.price-changed',
+  handler: async (message) => {
+    prices.push(centsOf(message));
+  },
+});
+
+await bus.publish('prices.price-changed', { data: { eur: 7 } }); // version 1
+await bus.publish('prices.price-changed', { data: { cents: 650 }, dataVersion: 2 });
+await bus.drain(); // hide
+
+out('prices', prices);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'pubsub-checks-channel',
+        title: 'A channel in camel case',
+        intro: 'Refused before anything is sent.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => void PubsubMemory.configure({}).attach() });
-const bus = pubsubs.get();
-const cents: number[] = [];
-await bus.subscribe({
-  channels: 'prices.price-changed',
-  handler: async (m) => {
-    const data = m.data as { eur?: number; cents?: number };
-    cents.push(m.dataVersion >= 2 ? (data.cents ?? 0) : (data.eur ?? 0) * 100);
-  },
-});
-await bus.publish('prices.price-changed', { data: { eur: 7 } });
-await bus.publish('prices.price-changed', { data: { cents: 650 }, dataVersion: 2 });
-await bus.drain();
-out('cents, from both versions', cents);
-const failure = async (what: string, call: () => Promise<unknown>) => {
-  try {
-    await call();
-  } catch (e) {
-    out(what, { error: (e as Error).name, message: (e as Error).message });
-  }
-};
-await failure('a channel in camel case', () => bus.publish('prices.priceChanged', { data: {} }));
-await failure('a data version of 0', () => bus.publish('prices.price-changed', { data: {}, dataVersion: 0 }));
-await failure('a header the connection writes', () => bus.publish('prices.price-changed', { data: {}, headers: { 'correlation-id': 'mine' } }));
-await app.stop();`,
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
+
+try {
+  await pubsubs.get().publish('prices.priceChanged', { data: { eur: 7 } });
+} catch (e) {
+  out('error', (e as Error).message);
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'Channel names by convention; versions in the payload; nothing checks either.',
@@ -303,23 +354,24 @@ await app.stop();`,
       {
         id: 'pubsub-errors',
         title: 'A connection that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        intro: 'The connection is closed by hand (hidden) to stand for a lost one.',
         kind: 'run',
         logs: false,
-        code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
+        code: `import { PubsubHost, PubsubUnavailableError, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => void PubsubMemory.configure({}).attach() });
-const bus = pubsubs.get();
-await bus.close();
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
+await pubsubs.get().close(); // hide
+
 try {
-  await bus.publish('caches.entry-changed', { data: { key: 'bike:b-17' } });
+  await pubsubs.get().publish('caches.entry-changed', { data: { key: 'bike:b-17' } });
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('a publish on a lost connection', { error: error.name, status: error.params['$status'], message: error.message });
+  if (e instanceof PubsubUnavailableError) {
+    out('unavailable', e.message);
+  }
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
       {
         id: 'pubsub-optional',
@@ -371,27 +423,29 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
     examples: [
       {
         id: 'pubsub-operations',
-        title: 'What a hook hears',
-        intro: 'A hook on the area, attached before the start.',
+        title: 'A hook that logs the connections',
+        intro: 'A hook on the area, attached before the start, as `main.ts` does.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
 import { PubsubMemory } from '@leyyo/pubsub/testing';
 import { testKit } from '@leyyo/test';
 
-const heard: unknown[] = [];
 const app = await testKit.app({
   classes: [PubsubHost],
   setup: () => {
     pubsubs.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, fields: e.fields }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
+      opened: (e) => {
+        out('opened', { area: e.area, tech: e.tech, name: e.name, fields: e.fields });
+      },
+      closed: (e) => {
+        out('closed', e.name);
+      },
     });
     PubsubMemory.configure({ maxPending: 500 }).attach();
   },
 });
-await app.stop();
-out('the hook heard', heard);`,
+await app.stop();`,
       },
     ],
     nest: 'Health indicators and metrics written per client.',

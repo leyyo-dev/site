@@ -9,6 +9,11 @@
  * of its own (`node commands/examples.cjs scheduler`, `isolate`); their outputs go into
  * `scheduler.generated.json`, without ids, times and durations.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each; lines of the test harness end with `// hide`. Edge cases and misuse errors are told in
+ * the summary.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -27,7 +32,7 @@ export const SCHEDULER_SECTIONS: readonly PiiSink[] = [
         id: 'scheduler-job',
         title: 'The battery check of the Velo fleet, run once',
         intro:
-          'Each bike is a step of the progress; the record keeps the result and where the run was.',
+          'Each bike is a step of the progress; the record keeps the result and where the run was. `schedulerTesting.run` triggers the job and waits for its record, as a test does.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -56,9 +61,8 @@ class BatteryCheckScheduler extends BaseScheduler<{ checked: number; low: string
   }
 }
 
-const record = await schedulerTesting.run(BatteryCheckScheduler);
-const { runId, correlationId, scheduledAt, startedAt, finishedAt, durationMs, heartbeatAt, pod, ...shown } = record;
-out('the record', { ...shown, runId: typeof runId, isCorrelationIdTheRunId: correlationId === runId });`,
+const run = await schedulerTesting.run(BatteryCheckScheduler);
+out('run', { job: run.job, trigger: run.trigger, status: run.status, result: run.result, progress: run.progress });`,
       },
     ],
     nest: 'A method with `@Cron(...)` of `@nestjs/schedule` in a provider: it returns nothing that is kept, has no run id, no progress and no record, and is triggered by hand by calling the method yourself.',
@@ -75,7 +79,7 @@ out('the record', { ...shown, runId: typeof runId, isCorrelationIdTheRunId: corr
         id: 'scheduler-timing',
         title: 'Rebalancing the stations every two hours, in Istanbul time',
         intro:
-          'The manual provider of the tests stands for croner: `tick` makes a job due as the library would, here twice for one time.',
+          'The manual provider of the tests stands for croner: `tick` makes a job due as the library would, here twice for one time, as two ticks of one minute do.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -101,15 +105,15 @@ const app = await testKit.app({
     timing = ManualSchedulerProvider.create().scheduler({ maxConcurrency: 2 }).attach();
   },
 });
-out('handed to the provider', [...timing.jobs.values()].map((j) => ({ id: j.id, pattern: j.pattern, timezone: j.timezone })));
 
-const at = new Date('2026-11-25T08:00:00.420Z');
-timing.tick('velo.fleet.RebalanceScheduler', at);
-timing.tick('velo.fleet.RebalanceScheduler', at); // the same time again
-await new Promise((resolve) => setTimeout(resolve, 50));
-const { items } = await scheduler.history(RebalanceScheduler);
-out('its runs', items.map((r) => ({ trigger: r.trigger, scheduledAt: r.scheduledAt, status: r.status, result: r.result })));
-await app.stop();`,
+const due = new Date('2026-11-25T08:00:00.420Z');
+timing.tick('velo.fleet.RebalanceScheduler', due);
+timing.tick('velo.fleet.RebalanceScheduler', due);
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+
+const { items: runs } = await scheduler.history(RebalanceScheduler);
+out('runs', runs.map((run) => ({ trigger: run.trigger, scheduledAt: run.scheduledAt, status: run.status, result: run.result })));
+await app.stop(); // hide`,
       },
       {
         id: 'scheduler-providers',
@@ -140,16 +144,16 @@ export class StationPingScheduler extends BaseScheduler { ... }`,
     principles: ['fail-fast'],
     label: 'Errors and progress',
     summary:
-      '`ctx.addError(e, { ref })` adds the error of one item to the run and logs it with the run’s correlation id. What follows is the job’s `onError`: `stop` (the default) throws it, so the run ends `failed`; `continue` goes on and the run ends `partial`. An error thrown out of `run` always ends it `failed`, whatever `onError` says, and a job that does not write `run` fails with `leyyo.scheduler.run-not-written`. The record keeps errors short: `errorCount` and the first error (its class name, `ref` and message cut to 200 characters), the rest are in the logs under the record’s `correlationId`. `ctx.setProgress({ current, total?, key? })` only sets a value in memory, cheap enough for every step; with a store the last value is written with the heartbeat, never on every call, and it stays in the record, so a failed run shows where it stopped. `key` is the item being worked on (an id, a date, a file name), always a string; a percentage is never stored. The end of a run is logged with its duration and the shape of its result (its type, its number of keys, its size), never its values.',
+      '`ctx.addError(e, { ref })` adds the error of one item to the run and logs it with the run’s correlation id. What follows is the job’s `onError`: `stop` (the default) throws it, so the run ends `failed`; `continue` goes on and the run ends `partial`: the same invoices with the default `stop` end `failed` at `R-2`, the progress at 2 of 3. An error thrown out of `run` always ends it `failed`, whatever `onError` says (a payout whose bank does not answer: `failed`, its `ServiceUnavailableError` the first error), and a job that does not write `run` fails with `leyyo.scheduler.run-not-written`. The record keeps errors short: `errorCount` and the first error (its class name, `ref` and message cut to 200 characters), the rest are in the logs under the record’s `correlationId`. `ctx.setProgress({ current, total?, key? })` only sets a value in memory, cheap enough for every step; with a store the last value is written with the heartbeat, never on every call, and it stays in the record, so a failed run shows where it stopped. `key` is the item being worked on (an id, a date, a file name), always a string; a percentage is never stored. The end of a run is logged with its duration and the shape of its result (its type, its number of keys, its size), never its values.',
     examples: [
       {
         id: 'scheduler-errors',
         title: 'The invoices of the rentals, with one card declined',
         intro:
-          'The same work three ways: errors collected, the first error ending the run, an error thrown out of `run`.',
+          "The job collects the error of each rental and goes on (`onError: 'continue'`); the run ends `partial`.",
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, defineNamespace, Fqn, ServiceUnavailableError } from '@leyyo/core';
+        code: `import { BadRequestError, defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { schedulerTesting } from '@leyyo/scheduler/testing';
 
@@ -159,48 +163,27 @@ const rentals = ['R-1', 'R-2', 'R-3'];
 const charge = (rental: string): void => {
   if (rental === 'R-2') throw new BadRequestError('The card was declined', { rental });
 };
-const invoice = (ctx: SchedulerContext): { sent: number } => {
-  let sent = 0;
-  for (const [index, rental] of rentals.entries()) {
-    ctx.setProgress({ current: index + 1, total: rentals.length, key: rental });
-    try {
-      charge(rental);
-      sent++;
-    } catch (e) {
-      ctx.addError(e, { ref: rental });
-    }
-  }
-  return { sent };
-};
 
 @Fqn(FQN)
 @Scheduler({ onError: 'continue' })
 class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
-    return invoice(ctx);
+    let sent = 0;
+    for (const [index, rental] of rentals.entries()) {
+      ctx.setProgress({ current: index + 1, total: rentals.length, key: rental });
+      try {
+        charge(rental);
+        sent++;
+      } catch (e) {
+        ctx.addError(e, { ref: rental });
+      }
+    }
+    return { sent };
   }
 }
 
-@Fqn(FQN)
-@Scheduler() // onError: 'stop'
-class StrictInvoiceScheduler extends BaseScheduler<{ sent: number }> {
-  override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
-    return invoice(ctx);
-  }
-}
-
-@Fqn(FQN)
-@Scheduler({ onError: 'continue' })
-class PayoutScheduler extends BaseScheduler {
-  override async run(): Promise<{ paid: number }> {
-    throw new ServiceUnavailableError('The bank does not answer');
-  }
-}
-
-for (const job of [InvoiceScheduler, StrictInvoiceScheduler, PayoutScheduler]) {
-  const r = await schedulerTesting.run(job);
-  out(r.job, { status: r.status, result: r.result, progress: r.progress, errorCount: r.errorCount, error: r.error });
-}`,
+const run = await schedulerTesting.run(InvoiceScheduler);
+out('run', { status: run.status, result: run.result, errorCount: run.errorCount, error: run.error });`,
       },
     ],
     nest: 'A `@Cron` method catches its own errors; nothing counts them, keeps the first one or tells a partial run from a failed one, and progress is a log line of your own.',
@@ -214,8 +197,9 @@ for (const job of [InvoiceScheduler, StrictInvoiceScheduler, PayoutScheduler]) {
     examples: [
       {
         id: 'scheduler-control',
-        title: 'The daily report of the stations, paused, switched off and stopped',
-        intro: 'Each tick is one evening of the pattern; the outcome is the record of that time.',
+        title: 'The daily report, paused for maintenance',
+        intro:
+          'The evening of the pattern comes while the job is paused; a run by hand still goes. The manual provider stands for croner.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -236,37 +220,19 @@ const timing = ManualSchedulerProvider.create().attach();
 scheduler.mount({ jobs: [DailyReportScheduler] });
 await scheduler.start();
 
-let day = 0;
-const evening = async (): Promise<string> => {
-  day++;
-  const at = new Date(Date.UTC(2026, 10, day, 21));
-  timing.tick('velo.reports.DailyReportScheduler', at);
-  await new Promise((resolve) => setTimeout(resolve, 30));
-  const { items } = await scheduler.history(DailyReportScheduler, { limit: 100 });
-  const r = items.find((i) => i.scheduledAt.getTime() === at.getTime());
-  return r?.skipReason === undefined ? String(r?.status) : r.status + ' (' + r.skipReason + ')';
-};
-
-const outcomes: Record<string, string> = { 'as declared': await evening() };
 await scheduler.pause(DailyReportScheduler, { reason: 'stations under maintenance', by: 'ops' });
-outcomes['paused'] = await evening();
-await scheduler.resume(DailyReportScheduler);
-await scheduler.disable(DailyReportScheduler, { reason: 'the report is wrong' });
-outcomes['disabled'] = await evening();
-await scheduler.enable(DailyReportScheduler, { reason: 'the report is fixed', by: 'ops' });
-await scheduler.stopAll({ reason: 'incident', by: 'ops' });
-outcomes['stopAll'] = await evening();
-await scheduler.startAll({ reason: 'incident over', by: 'ops' });
-await scheduler.schedule(DailyReportScheduler, { id: 'winter', action: 'deactivate', at: new Date('2026-11-01T00:00:00Z'), reason: 'winter break' });
-outcomes['a deactivate due'] = await evening();
-out('the evenings', outcomes);
+
+timing.tick('velo.reports.DailyReportScheduler', new Date('2026-11-02T21:00:00Z')); // the evening
+await new Promise((resolve) => setTimeout(resolve, 30)); // hide
+const { items: [evening] } = await scheduler.history(DailyReportScheduler);
+out('evening', { status: evening?.status, skipReason: evening?.skipReason });
 
 const manual = await scheduler.trigger(DailyReportScheduler, { by: 'emma' }).finished;
-out('a run by hand while paused', { trigger: manual.trigger, status: manual.status, triggeredBy: manual.triggeredBy });
+out('manual', { status: manual.status, triggeredBy: manual.triggeredBy });
+
 const state = await scheduler.state(DailyReportScheduler);
-out('the state', { isPaused: state.isPaused, pause: state.pause?.reason, isDisabled: state.isDisabled, isStopped: state.isStopped, changes: state.changes.length });
-out('the history', (await scheduler.history(DailyReportScheduler, { limit: 2 })).pagination);
-await scheduler.drain();`,
+out('state', { isPaused: state.isPaused, reason: state.pause?.reason });
+await scheduler.drain(); // hide`,
       },
     ],
     nest: 'The `SchedulerRegistry` stops and starts a `CronJob` of the cron library in the process; nothing is kept, nothing reaches the other pods, and a skipped time leaves no trace.',
@@ -283,7 +249,7 @@ await scheduler.drain();`,
         id: 'scheduler-sql',
         title: 'The rebalancing on SQLite, one time twice and a time that overlaps',
         intro:
-          'SQLite in memory here; in production the same line takes a PostgreSQL connection the pods share.',
+          'SQLite in memory here; in production the same line takes a PostgreSQL connection the pods share. The second tick of 08:00 stands for another pod; at 08:02 the first run is still moving bikes.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -294,13 +260,13 @@ import { SqlSqlite } from '@leyyo/sql-sqlite';
 
 const FQN = defineNamespace('velo.fleet');
 
-let finish: () => void = () => undefined;
+let finishMoving: () => void = () => undefined; // hide
 
 @Fqn(FQN)
 @Scheduler({ pattern: '*/2 * * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   override async run(): Promise<{ moved: number }> {
-    await new Promise<void>((resolve) => { finish = resolve; }); // still moving bikes
+    await new Promise<void>((resolve) => { finishMoving = resolve; }); // still moving bikes
     return { moved: 4 };
   }
 }
@@ -313,18 +279,17 @@ const timing = ManualSchedulerProvider.create()
 scheduler.mount({ jobs: [RebalanceScheduler] });
 await scheduler.start();
 
-const id = 'velo.fleet.RebalanceScheduler';
-timing.tick(id, new Date('2026-11-25T08:00:00Z'));
-timing.tick(id, new Date('2026-11-25T08:00:00Z')); // another pod with the same time
-await new Promise((resolve) => setTimeout(resolve, 50));
-timing.tick(id, new Date('2026-11-25T08:02:00Z')); // the first one still runs
-await new Promise((resolve) => setTimeout(resolve, 50));
-finish();
-await new Promise((resolve) => setTimeout(resolve, 50));
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:02:00Z'));
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+finishMoving(); // hide
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
 const { rows } = await db.execute('SELECT scheduled_at, trigger_kind, status, skip_reason, result FROM scheduler_runs ORDER BY scheduled_at');
 out('scheduler_runs', rows);
-await scheduler.drain();`,
+await scheduler.drain(); // hide`,
       },
       {
         id: 'scheduler-document',
@@ -360,59 +325,68 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
     examples: [
       {
         id: 'scheduler-limits',
-        title: 'An export that takes too long, and a recount cancelled from the panel',
+        title: 'An export that takes too long',
         intro:
-          'Both jobs wait for their signal; the reason it carries is the error that ended them.',
+          'The export waits for its signal (hidden: it stands for a long query given the signal); at `timeoutMs` the signal is aborted.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
-import { BaseScheduler, DryRunRefusedError, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
+import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
-const REPORTS = defineNamespace('velo.reports');
-const FLEET = defineNamespace('velo.fleet');
+const FQN = defineNamespace('velo.reports');
 
-const reasons: string[] = []; // what ctx.signal was aborted with
-const untilAborted = (ctx: SchedulerContext): Promise<{ done: boolean }> =>
-  new Promise((resolve) => {
-    ctx.signal.addEventListener('abort', () => {
-      reasons.push(ctx.job + ': ' + (ctx.signal.reason as Error).name);
-      resolve({ done: false });
-    });
-  });
-
-@Fqn(REPORTS)
+const alive = setInterval(() => undefined, 1_000); // hide
+// hide-start
+const exportRentals = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
+// hide-end
+@Fqn(FQN)
 @Scheduler({ timeoutMs: 50 })
 class ExportScheduler extends BaseScheduler<{ done: boolean }> {
-  override run(ctx: SchedulerContext): Promise<{ done: boolean }> {
-    return untilAborted(ctx);
+  override async run(ctx: SchedulerContext): Promise<{ done: boolean }> {
+    await exportRentals(ctx.signal);
+    out('aborted with', (ctx.signal.reason as Error).name);
+    return { done: false };
   }
 }
 
-@Fqn(FLEET)
+const run = await scheduler.trigger(ExportScheduler).finished;
+out('run', { status: run.status, error: run.error?.name });
+clearInterval(alive); // hide`,
+      },
+      {
+        id: 'scheduler-limits-cancel',
+        title: 'A recount cancelled from the panel',
+        intro: 'Emma starts a recount of the wrong station; operations cancel it while it runs.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
+
+const FQN = defineNamespace('velo.fleet');
+
+const alive = setInterval(() => undefined, 1_000); // hide
+// hide-start
+const recountStation = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
+// hide-end
+@Fqn(FQN)
 @Scheduler()
 class RecountScheduler extends BaseScheduler<{ done: boolean }> {
-  override run(ctx: SchedulerContext): Promise<{ done: boolean }> {
-    return untilAborted(ctx);
+  override async run(ctx: SchedulerContext): Promise<{ done: boolean }> {
+    await recountStation(ctx.signal);
+    out('aborted with', (ctx.signal.reason as Error).name);
+    return { done: false };
   }
 }
 
-const alive = setInterval(() => undefined, 1_000); // the scheduler's timers keep no process alive; a server does
-const exported = await scheduler.trigger(ExportScheduler).finished;
-out('the export', { status: exported.status, error: exported.error?.name });
-
 const recount = scheduler.trigger(RecountScheduler, { by: 'emma' });
-await new Promise((resolve) => setTimeout(resolve, 20));
+await new Promise((resolve) => setTimeout(resolve, 20)); // hide
 await scheduler.cancel(recount.runId, { reason: 'wrong station', by: 'ops' });
-const cancelled = await recount.finished;
-out('the recount', { status: cancelled.status, triggeredBy: cancelled.triggeredBy, cancelledBy: cancelled.cancelledBy });
 
-try {
-  scheduler.trigger(RecountScheduler, { isDryRun: true });
-} catch (e) {
-  out('a dry run of a job without canDryRun', { name: (e as Error).name, isRefused: e instanceof DryRunRefusedError });
-}
-out('the reasons of the signals', reasons);
-clearInterval(alive);`,
+const run = await recount.finished;
+out('run', { status: run.status, triggeredBy: run.triggeredBy, cancelledBy: run.cancelledBy });
+clearInterval(alive); // hide`,
       },
     ],
     nest: 'A `@Cron` method that runs too long goes on; there is no timeout, no cancel and no wait at shutdown beyond `enableShutdownHooks` and the code you write in `onModuleDestroy`.',
@@ -438,37 +412,36 @@ import { schedulerTesting } from '@leyyo/scheduler/testing';
 const FQN = defineNamespace('velo.billing');
 
 const rentals = ['R-1', 'R-2', 'R-3', 'R-4'];
-let isMailDown = true;
+const mailServer = { isDown: true };
 
 @Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', canResume: true })
-class InvoiceMailScheduler extends BaseScheduler<{ resumedAfter: string | null; sent: string[] }> {
-  override async run(ctx: SchedulerContext): Promise<{ resumedAfter: string | null; sent: string[] }> {
+class InvoiceMailScheduler extends BaseScheduler<{ sent: string[] }> {
+  override async run(ctx: SchedulerContext): Promise<{ sent: string[] }> {
     const after = ctx.previous?.progress?.key; // the last rental of the run that did not finish
     const todo = after === undefined ? rentals : rentals.slice(rentals.indexOf(after) + 1);
     const sent: string[] = [];
     for (const rental of todo) {
-      if (isMailDown && rental === 'R-3') throw new ServiceUnavailableError('The mail server is down');
+      if (mailServer.isDown && rental === 'R-3') throw new ServiceUnavailableError('The mail server is down');
       sent.push(rental);
       ctx.setProgress({ current: rentals.indexOf(rental) + 1, total: rentals.length, key: rental });
     }
-    return { resumedAfter: after ?? null, sent };
+    return { sent };
   }
 }
 
-const first = await schedulerTesting.run(InvoiceMailScheduler);
-out('the first run', { status: first.status, progress: first.progress, error: first.error?.name });
-isMailDown = false;
-const second = await schedulerTesting.run(InvoiceMailScheduler);
-out('the next run', { status: second.status, result: second.result });
-const third = await schedulerTesting.run(InvoiceMailScheduler);
-out('after a finished run', third.result);`,
+const night = await schedulerTesting.run(InvoiceMailScheduler);
+out('night', { status: night.status, progress: night.progress, error: night.error?.name });
+
+mailServer.isDown = false;
+const nextNight = await schedulerTesting.run(InvoiceMailScheduler);
+out('nextNight', { status: nextNight.status, result: nextNight.result });`,
       },
       {
         id: 'scheduler-misfire',
         title: 'A night the service was down, run once at start',
         intro:
-          'The store has the run of 23 November; the provider finds 24 November as the latest time missed since.',
+          'The store has the run of 23 November (written into it here, hidden); the provider finds 24 November as the latest time missed since. A tick of that time afterwards runs nothing again.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -490,6 +463,7 @@ class SettlementScheduler extends BaseScheduler<{ day: string }> {
 const db = SqlSqlite.create('billing').configure({ file: ':memory:' }).attach();
 await db.connect();
 const store = sqlSchedulerStore('billing', { shouldCreateTables: true });
+// hide-start
 await store.open();
 const night = new Date('2026-11-23T03:00:00Z');
 await store.update({
@@ -497,18 +471,18 @@ await store.update({
   scheduledAt: night, startedAt: night, finishedAt: night, durationMs: 0, pod: 'velo-billing-1',
   status: 'success', errorCount: 0, correlationId: 'run-of-23-november', isDryRun: false, timezone: 'UTC',
 });
-
+// hide-end
 const timing = ManualSchedulerProvider.create().scheduler({ store }).attach();
-timing.missed = new Date('2026-11-24T03:00:00Z'); // croner: the latest time of the pattern since
+timing.missed = new Date('2026-11-24T03:00:00Z'); // hide
 scheduler.mount({ jobs: [SettlementScheduler] });
 await scheduler.start();
-await new Promise((resolve) => setTimeout(resolve, 50));
-timing.tick('velo.billing.SettlementScheduler', new Date('2026-11-24T03:00:00Z')); // the same time again
-await new Promise((resolve) => setTimeout(resolve, 50));
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+timing.tick('velo.billing.SettlementScheduler', new Date('2026-11-24T03:00:00Z')); // hide
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
-const { items } = await scheduler.history(SettlementScheduler);
-out('its runs', items.map((r) => ({ trigger: r.trigger, scheduledAt: r.scheduledAt, status: r.status, result: r.result })));
-await scheduler.drain();`,
+const { items: runs } = await scheduler.history(SettlementScheduler);
+out('runs', runs.map((run) => ({ trigger: run.trigger, scheduledAt: run.scheduledAt, status: run.status, result: run.result })));
+await scheduler.drain(); // hide`,
       },
     ],
     nest: 'Nothing of it: a pod that dies loses its run, a missed time is lost, and where to go on from is a table and a query of your own.',
@@ -519,13 +493,13 @@ await scheduler.drain();`,
     principles: ['least-privilege', 'secure-by-default'],
     label: 'The remote control: commands, the broker, HTTP',
     summary:
-      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key whoever can write on the channels is trusted, and a trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403). Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
+      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key whoever can write on the channels is trusted, and a trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403); a trigger answers 202 with its run id, `start-all` 204. Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
     examples: [
       {
         id: 'scheduler-remote',
         title: 'Commands of the central panel on a transport',
         intro:
-          'A transport of the test stands for the HTTP or broker transport; the service is `rentals`.',
+          '`panel` stands for the HTTP or broker transport (hidden: it keeps the handler of each channel and delivers what the panel writes); the service is `rentals`.',
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
@@ -534,24 +508,24 @@ import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 
 const FQN = defineNamespace('velo.fleet');
 
-/** Keeps the handler of every channel the scheduler consumes; deliver() writes as the panel would. */
+// hide-start
 class PanelTransport implements HookTransport {
-  readonly channels = new Map<string, { mode: string; handler: (data: unknown) => Promise<void> }>();
+  readonly channels = new Map<string, (data: unknown) => Promise<void>>();
   send(): Promise<void> {
     return Promise.resolve();
   }
   request<R>(): Promise<R> {
     return Promise.reject(new BadRequestError('not used here'));
   }
-  consume(channel: string, handler: (data: unknown) => Promise<void>, options?: HookConsumeOptions): Promise<() => Promise<void>> {
-    this.channels.set(channel, { mode: options?.mode ?? 'shared', handler });
+  consume(channel: string, handler: (data: unknown) => Promise<void>, _options?: HookConsumeOptions): Promise<() => Promise<void>> {
+    this.channels.set(channel, handler);
     return Promise.resolve(() => Promise.resolve());
   }
   deliver(channel: string, data: unknown): Promise<void> {
-    return this.channels.get(channel)?.handler(data) ?? Promise.resolve();
+    return this.channels.get(channel)?.(data) ?? Promise.resolve();
   }
 }
-
+// hide-end
 @Fqn(FQN)
 @Scheduler({ pattern: '0 */2 * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number; station: string }, { station?: string }> {
@@ -565,26 +539,23 @@ ManualSchedulerProvider.create().attach();
 scheduler.hook(panel);
 scheduler.mount({ jobs: [RebalanceScheduler] });
 await scheduler.start();
-out('consumed', Object.fromEntries([...panel.channels].map(([channel, c]) => [channel, c.mode])));
 
-const ch = SCHEDULER_COMMAND_CHANNELS;
 const job = 'velo.fleet.RebalanceScheduler';
-await panel.deliver(ch.pauseJob, { job, reason: 'bridge closed', by: 'panel' });
-await panel.deliver(ch.stopAll, { reason: 'no service named' }); // dropped
-await panel.deliver(ch.stopAll, { service: 'payments', reason: 'another service' }); // skipped
+await panel.deliver(SCHEDULER_COMMAND_CHANNELS.pauseJob, { job, reason: 'bridge closed', by: 'panel' });
 const state = await scheduler.state(RebalanceScheduler);
-out('after a pause and two stop-alls', { isPaused: state.isPaused, pausedBy: state.pause?.by, isStopped: state.isStopped });
+out('state', { isPaused: state.isPaused, pausedBy: state.pause?.by });
 
-await panel.deliver(ch.triggerJob, { service: 'rentals', job, payload: { station: 'kadikoy' }, by: 'panel' });
-await new Promise((resolve) => setTimeout(resolve, 30));
-const [run] = (await scheduler.history(RebalanceScheduler)).items;
-out('the trigger', { trigger: run?.trigger, triggeredBy: run?.triggeredBy, result: run?.result });
-await scheduler.drain();`,
+await panel.deliver(SCHEDULER_COMMAND_CHANNELS.triggerJob, { service: 'rentals', job, payload: { station: 'kadikoy' }, by: 'panel' });
+await new Promise((resolve) => setTimeout(resolve, 30)); // hide
+const { items: [run] } = await scheduler.history(RebalanceScheduler);
+out('run', { trigger: run?.trigger, triggeredBy: run?.triggeredBy, result: run?.result });
+await scheduler.drain(); // hide`,
       },
       {
         id: 'scheduler-http',
         title: 'The endpoints for the panel, behind a check of the caller',
-        intro: 'The in-memory server of the test kit stands for the real one.',
+        intro:
+          'The in-memory server of the test kit stands for the real one; this `authorize` lets every caller read and trigger, and nobody stop every job.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -604,13 +575,8 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
-const asked: string[] = [];
 const api = httpSchedulerApi({
-  // the real check reads the caller the security layer wrote into ctx
-  authorize: (call) => {
-    asked.push(call.action);
-    return call.action !== 'stopAll';
-  },
+  authorize: (call) => call.action !== 'stopAll', // the real check reads the caller from ctx
 });
 const app = await testKit.app({
   classes: [HttpServerHost, SchedulerHost, DailyReportScheduler, api.controller],
@@ -618,17 +584,17 @@ const app = await testKit.app({
     ManualSchedulerProvider.create().scheduler({ extensions: [api] }).attach();
   },
 });
-const base = '/leyyo/scheduler';
-const jobs = await app.inject({ method: 'GET', path: base + '/jobs' });
-out('GET /jobs', { status: jobs.status, jobs: (jobs.body as { items: { job: string; pattern: string }[] }).items.map((j) => ({ job: j.job, pattern: j.pattern })) });
-const triggered = await app.inject({ method: 'POST', path: base + '/jobs/velo.reports.DailyReportScheduler/trigger', body: {} });
-out('POST .../trigger', { status: triggered.status, runId: typeof (triggered.body as { runId: unknown }).runId });
-const stopped = await app.inject({ method: 'POST', path: base + '/stop-all', body: { reason: 'test' } });
-out('POST /stop-all', { status: stopped.status, error: (stopped.body as { name?: string }).name });
-const started = await app.inject({ method: 'POST', path: base + '/start-all', body: { reason: 'incident over' } }); // the reason goes to the log of the start
-out('POST /start-all', { status: started.status });
-out('authorize was asked for', asked);
-await app.stop();`,
+
+const jobs = await app.inject({ method: 'GET', path: '/leyyo/scheduler/jobs' });
+const { items } = jobs.body as { items: { job: string; pattern: string }[] };
+out('jobs', items.map((item) => ({ job: item.job, pattern: item.pattern })));
+
+const trigger = await app.inject({ method: 'POST', path: '/leyyo/scheduler/jobs/velo.reports.DailyReportScheduler/trigger', body: {} });
+out('trigger', trigger.status);
+
+const stopAll = await app.inject({ method: 'POST', path: '/leyyo/scheduler/stop-all', body: { reason: 'incident' } });
+out('stopAll', stopAll.status);
+await app.stop(); // hide`,
       },
       {
         id: 'scheduler-broker',
@@ -674,7 +640,8 @@ class RentalsSchedulerRemote extends SchedulerApi {}`,
       {
         id: 'scheduler-hooks',
         title: 'What a central panel hears of one service',
-        intro: 'A hook object and a transport side by side, from the start to the drain.',
+        intro:
+          'A hook object and a transport side by side, from the start to the drain; the transport here only notes the channels it is given.',
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn, type HookTransport } from '@leyyo/core';
@@ -691,17 +658,27 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
-const heard: string[] = [];
 scheduler.hook({
-  announced: (e) => { heard.push('announced ' + e.service + ': ' + e.jobs.map((j) => j.job + ' ' + j.pattern).join(', ')); },
-  started: (r) => { heard.push('started ' + r.trigger); },
-  finished: (r) => { heard.push('finished ' + r.status); },
-  controlChanged: (e) => { heard.push('controlChanged ' + e.action + ' by ' + String(e.by)); },
-  drained: (e) => { heard.push('drained, interrupted: ' + e.interruptedRunIds.length); },
+  announced: (e) => {
+    out('announced', { service: e.service, jobs: e.jobs.map((j) => \`\${j.job} \${j.pattern}\`) });
+  },
+  started: (run) => {
+    out('started', run.trigger);
+  },
+  finished: (run) => {
+    out('finished', run.status);
+  },
+  controlChanged: (e) => {
+    out('controlChanged', { action: e.action, by: e.by });
+  },
+  drained: (e) => {
+    out('drained', e.interruptedRunIds);
+  },
 });
-const channels: string[] = [];
+
+const channels = new Set<string>();
 const transport: HookTransport = {
-  send: (channel) => { channels.push(channel); return Promise.resolve(); },
+  send: (channel) => { channels.add(channel); return Promise.resolve(); },
   request: () => Promise.reject(new BadRequestError('not used here')),
   consume: () => Promise.resolve(() => Promise.resolve()),
 };
@@ -713,9 +690,9 @@ await scheduler.start();
 await scheduler.trigger(DailyReportScheduler).finished;
 await scheduler.pause(DailyReportScheduler, { reason: 'holiday', by: 'ops' });
 await scheduler.drain();
-await new Promise((resolve) => setTimeout(resolve, 20));
-out('the hook', heard);
-out('the transport', [...new Set(channels)]);`,
+await new Promise((resolve) => setTimeout(resolve, 20)); // hide
+
+out('channels', [...channels]);`,
       },
     ],
     nest: 'Events of your own with `EventEmitter2` around each `@Cron` method; nothing tells a central server which jobs a service has.',
@@ -726,18 +703,18 @@ out('the transport', [...new Set(channels)]);`,
     principles: ['12f-12'],
     label: 'Kubernetes CronJobs and the one job mode',
     summary:
-      "`K8sCronJobProvider` of `@leyyo/scheduler-k8s` times nothing: each job with a pattern is a CronJob that starts the service’s image in the one job mode, so heavy jobs leave the API pods (which still take manual triggers and the remote control). Its `check` takes the schedule of Kubernetes only: five fields (lists, ranges, steps, `*`, `?`, month and day names) or a descriptor (`@daily`, `@hourly`, ...); seconds and a `TZ=` prefix are refused, the time zone is the CronJob’s `timeZone`. `jobs` lists what the CronJobs are made from (FQN, pattern, time zone), filled when the scheduler starts. The one job mode is the task `scheduler.run-job <job FQN> [<scheduled time>]` of `@leyyo/core`: the CronJob sets `LEYYO_TASK` and `LEYYO_TASK_ARGS`, the application starts without serving, the task (`runJobTask`) runs the job through `scheduler.runDue`, and the process exits. The run is the `schedule` run of its time: claimed in the store, so a time Kubernetes starts twice runs once, and skipped when the job is paused, disabled or stopped; only the store is opened, so the pod takes no commands. Without a time the run is the one of the minute the pod started, since a pod cannot read the time its CronJob scheduled. A run that ends `failed`, `timeout`, `interrupted` or `cancelled`, or is skipped because the store cannot be reached, fails the task with `RunFailedError`, so the Job is marked failed; at its `timeoutMs` the run is recorded `timeout` and the task fails at once, also when the job ignores its signal. `misfirePolicy: 'run-once'` is refused with this provider (`leyyo.scheduler.run-once-not-supported`): missed times are the CronJob’s `startingDeadlineSeconds`.",
+      "`K8sCronJobProvider` of `@leyyo/scheduler-k8s` times nothing: each job with a pattern is a CronJob that starts the service’s image in the one job mode, so heavy jobs leave the API pods (which still take manual triggers and the remote control). Its `check` takes the schedule of Kubernetes only: five fields (lists, ranges, steps, `*`, `?`, month and day names) or a descriptor (`@daily`, `@hourly`, ...); seconds and a `TZ=` prefix are refused (`*/30 * * * * *` is `leyyo.scheduler.invalid-pattern` with the `problem` `6 fields, not 5`), the time zone is the CronJob’s `timeZone`. `jobs` lists what the CronJobs are made from (FQN, pattern, time zone), filled when the scheduler starts. The one job mode is the task `scheduler.run-job <job FQN> [<scheduled time>]` of `@leyyo/core`: the CronJob sets `LEYYO_TASK` and `LEYYO_TASK_ARGS`, the application starts without serving, the task (`runJobTask`) runs the job through `scheduler.runDue`, and the process exits. The run is the `schedule` run of its time: claimed in the store, so a time Kubernetes starts twice runs once (the second `runJobTask.run` answers `undefined`), and skipped when the job is paused, disabled or stopped; only the store is opened, so the pod takes no commands. Without a time the run is the one of the minute the pod started, since a pod cannot read the time its CronJob scheduled. A run that ends `failed`, `timeout`, `interrupted` or `cancelled`, or is skipped because the store cannot be reached, fails the task with `RunFailedError`, so the Job is marked failed; at its `timeoutMs` the run is recorded `timeout` and the task fails at once, also when the job ignores its signal. `misfirePolicy: 'run-once'` is refused with this provider (`leyyo.scheduler.run-once-not-supported`): missed times are the CronJob’s `startingDeadlineSeconds`.",
     examples: [
       {
         id: 'scheduler-k8s',
         title: 'The nightly settlement as a CronJob',
         intro:
-          'The task runs as Kubernetes would start it, twice for one time; a schedule with seconds is refused.',
+          'The task runs as Kubernetes would start it, with `LEYYO_TASK=scheduler.run-job` and the job and its time in `LEYYO_TASK_ARGS`.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, Fqn, provider } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
-import { K8sCronJobProvider, RunFailedError, runJobTask } from '@leyyo/scheduler-k8s';
+import { K8sCronJobProvider, runJobTask } from '@leyyo/scheduler-k8s';
 
 const FQN = defineNamespace('velo.billing');
 
@@ -749,30 +726,11 @@ class SettlementScheduler extends BaseScheduler<{ settled: number }> {
   }
 }
 
-@Fqn(FQN)
-@Scheduler({ pattern: '@daily' })
-class ExportScheduler extends BaseScheduler {
-  override run(): Promise<{ exported: number }> {
-    return Promise.reject(new DeveloperError('velo.export.no-target'));
-  }
-}
-
 K8sCronJobProvider.create().attach(); // main.ts, with .scheduler({ store: sqlSchedulerStore('main') })
-try {
-  provider.get(K8sCronJobProvider).check('*/30 * * * * *', 'UTC');
-} catch (e) {
-  out('a schedule with seconds', { code: (e as DeveloperError).code, problem: (e as DeveloperError).params['problem'] });
-}
 
-// LEYYO_TASK=scheduler.run-job LEYYO_TASK_ARGS='["velo.billing.SettlementScheduler","2026-11-25T00:00:00Z"]'
-const first = await runJobTask.run(['velo.billing.SettlementScheduler', '2026-11-25T00:00:00Z']);
-out('the run', { trigger: first?.trigger, scheduledAt: first?.scheduledAt, status: first?.status, result: first?.result });
-out('the same time again', await runJobTask.run(['velo.billing.SettlementScheduler', '2026-11-25T00:00:00Z']));
-try {
-  await runJobTask.run(['velo.billing.ExportScheduler', '2026-11-25T00:00:00Z']);
-} catch (e) {
-  out('a failed run fails the task', { name: (e as Error).name, isRunFailed: e instanceof RunFailedError, status: (e as RunFailedError).params['status'] });
-}`,
+// LEYYO_TASK_ARGS='["velo.billing.SettlementScheduler","2026-11-25T00:00:00Z"]'
+const run = await runJobTask.run(['velo.billing.SettlementScheduler', '2026-11-25T00:00:00Z']);
+out('run', { trigger: run?.trigger, scheduledAt: run?.scheduledAt, status: run?.status, result: run?.result });`,
       },
       {
         id: 'scheduler-cronjob',
@@ -832,24 +790,20 @@ const FQN = defineNamespace('velo.billing');
 
 @Fqn(FQN)
 @Scheduler({ onError: 'continue' })
-class InvoiceScheduler extends BaseScheduler<{ sent: number; job: string; attempt: number }> {
-  override async run(ctx: SchedulerContext): Promise<{ sent: number; job: string; attempt: number }> {
+class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
+  override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
+    out('cronCall', { job: cronCall.job, attempt: cronCall.attempt });
     ctx.addError(new BadRequestError('The card was declined'), { ref: 'R-2' });
-    return { sent: 2, job: String(cronCall.job), attempt: Number(cronCall.attempt) };
+    return { sent: 2 };
   }
 }
 
-const infra = testTool.infra().plug(); // stands for @leyyo/app-infra
-const record = await scheduler.trigger(InvoiceScheduler).finished;
-out('the run', { status: record.status, result: record.result });
-const metrics = Object.fromEntries(
-  ['scheduler_runs_total', 'scheduler_run_duration_seconds', 'scheduler_run_errors_total'].map((name) => [
-    name,
-    infra.metrics.get(name)?.calls.map((c) => ({ op: c.op, labels: c.labels })),
-  ]),
-);
-out('the metrics', metrics);
-out('the drain budget, ms', scheduler.drainBudgetMs);`,
+const infra = testTool.infra().plug();
+await scheduler.trigger(InvoiceScheduler).finished;
+
+out('scheduler_runs_total', infra.metrics.get('scheduler_runs_total')?.calls.map((call) => call.labels));
+out('scheduler_run_errors_total', infra.metrics.get('scheduler_run_errors_total')?.calls.map((call) => call.labels));
+out('drainBudgetMs', scheduler.drainBudgetMs);`,
       },
     ],
     nest: 'Settings, retries, metrics and the shutdown wait are code of your own around `@nestjs/schedule`; `enableShutdownHooks` stops the timers, not the runs.',
@@ -866,10 +820,10 @@ out('the drain budget, ms', scheduler.drainBudgetMs);`,
         id: 'scheduler-own-provider',
         title: 'A provider for a timing service of the platform',
         intro:
-          'It takes descriptors only, and the platform calls `fire` with the planned time; here the test calls it.',
+          'It takes descriptors only, and the platform calls `fire` with the planned time; here the code calls it.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, Fqn, provider, type ProviderFactory } from '@leyyo/core';
+        code: `import { defineNamespace, DeveloperError, Fqn, type ProviderFactory } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SchedulerProvider, SchedulerSetup, type SchedulerProviderJob, type SchedulerSetupOptions } from '@leyyo/scheduler';
 
 const FQN = defineNamespace('velo.reports');
@@ -914,14 +868,14 @@ class HourlyUsageScheduler extends BaseScheduler<{ rides: number }> {
 }
 
 const timer = PlatformTimerProvider.create().scheduler({ heartbeatMs: 5_000 }).attach();
-out('the provider', { area: timer.area, tech: timer.tech, heartbeatMs: timer.heartbeatMs, isTheAreaProvider: provider.get(PlatformTimerProvider) === timer });
 scheduler.mount({ jobs: [HourlyUsageScheduler] });
 await scheduler.start();
+
 timer.fire('velo.reports.HourlyUsageScheduler', new Date('2026-11-25T10:00:00Z'));
-await new Promise((resolve) => setTimeout(resolve, 30));
-const [run] = (await scheduler.history(HourlyUsageScheduler)).items;
-out('its run', { trigger: run?.trigger, scheduledAt: run?.scheduledAt, status: run?.status, result: run?.result });
-await scheduler.drain();`,
+await new Promise((resolve) => setTimeout(resolve, 30)); // hide
+const { items: [run] } = await scheduler.history(HourlyUsageScheduler);
+out('run', { trigger: run?.trigger, scheduledAt: run?.scheduledAt, status: run?.status, result: run?.result });
+await scheduler.drain(); // hide`,
       },
       {
         id: 'scheduler-provider-suite',
@@ -948,17 +902,17 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
     examples: [
       {
         id: 'scheduler-own-store',
-        title: 'A store that counts its claims, and a plug resolved four ways',
-        intro: 'The store wraps the memory store; the plug kind is a pool of Velo’s own.',
+        title: 'A store that logs its claims',
+        intro: 'The store wraps the memory store and notes each claim; one time comes twice.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
-import { BaseScheduler, memorySchedulerStore, plugs, Scheduler, scheduler, storedControlCodec, type ClaimOutcome, type PlugKind, type SchedulerStore } from '@leyyo/scheduler';
+import { BaseScheduler, memorySchedulerStore, Scheduler, scheduler, type ClaimOutcome, type SchedulerStore } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 
 const FQN = defineNamespace('velo.fleet');
 
-const outcomes: ClaimOutcome[] = [];
+const claims: ClaimOutcome[] = [];
 const memory = memorySchedulerStore();
 const counting: SchedulerStore = {
   ...memory,
@@ -966,7 +920,7 @@ const counting: SchedulerStore = {
   open: () => memory.open(),
   claim: async (record, options) => {
     const outcome = await memory.claim(record, options);
-    outcomes.push(outcome);
+    claims.push(outcome);
     return outcome;
   },
   update: (r) => memory.update(r),
@@ -988,34 +942,54 @@ class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
 const timing = ManualSchedulerProvider.create().scheduler({ store: counting }).attach();
 scheduler.mount({ jobs: [RebalanceScheduler] });
 await scheduler.start();
-timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
-timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
-await new Promise((resolve) => setTimeout(resolve, 30));
-out('the claims', outcomes);
-await scheduler.drain();
 
-out('a stored control', storedControlCodec.fromStored({ pause: { reason: 'winter', at: '2026-11-25T08:00:00.000Z', until: '2027-03-01T00:00:00.000Z' } }));
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
+await new Promise((resolve) => setTimeout(resolve, 30)); // hide
+
+out('claims', claims);
+await scheduler.drain(); // hide`,
+      },
+      {
+        id: 'scheduler-own-store-codec',
+        title: 'A control read back from JSON',
+        intro:
+          'A store that keeps a control as JSON gives its times back as ISO strings; the codec makes them dates again.',
+        kind: 'run',
+        logs: false,
+        code: `import { storedControlCodec } from '@leyyo/scheduler';
+
+const stored = { pause: { reason: 'winter', at: '2026-11-25T08:00:00.000Z', until: '2027-03-01T00:00:00.000Z' } };
+
+const control = storedControlCodec.fromStored(stored);
+out('control', control);`,
+      },
+      {
+        id: 'scheduler-own-store-plugs',
+        title: 'A plug of a ledger pool',
+        intro:
+          'A store package of Velo takes its ledger by name, as the object, or as a function called at every use.',
+        kind: 'run',
+        logs: false,
+        code: `import { plugs, type PlugKind } from '@leyyo/scheduler';
 
 class Ledger {
   constructor(readonly name: string) {}
 }
 const ledgers = new Map([['main', new Ledger('main')]]);
-const ledgerKind: PlugKind<Ledger> = { kind: 'ledger', find: (name) => ledgers.get(name), is: (value): value is Ledger => value instanceof Ledger };
-const given = ledgers.get('main');
-out('resolved', {
-  byName: plugs.resolve('main', ledgerKind).name,
-  byObject: given === undefined ? '' : plugs.resolve(given, ledgerKind).name,
-  byFunction: plugs.resolve(() => 'main', ledgerKind).name,
-  isFactory: plugs.isFactory(() => 'main', ledgerKind),
-});
-const notALedger = { name: 'main' }; // the shape of a ledger, not one
-for (const ref of ['archive', notALedger]) {
-  try {
-    plugs.resolve(ref, ledgerKind);
-  } catch (e) {
-    out('refused', (e as { code: string }).code);
-  }
-}`,
+
+const ledgerKind: PlugKind<Ledger> = {
+  kind: 'ledger',
+  find: (name) => ledgers.get(name),
+  is: (value): value is Ledger => value instanceof Ledger,
+};
+
+const byName = plugs.resolve('main', ledgerKind);
+out('byName', byName.name);
+
+const perTenant = () => 'main';
+out('isFactory', plugs.isFactory(perTenant, ledgerKind));
+out('resolved now', plugs.resolve(perTenant, ledgerKind).name);`,
       },
       {
         id: 'scheduler-store-suite',
@@ -1046,7 +1020,8 @@ schedulerStoreSuite(1, async () => {
       {
         id: 'scheduler-extension',
         title: 'Commands from the operations chat',
-        intro: 'The chat client is a stand-in; the extension turns its messages into commands.',
+        intro:
+          'The chat client is a stand-in (hidden); the extension turns its messages into commands.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -1055,28 +1030,29 @@ import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
 
 const FQN = defineNamespace('velo.reports');
 
-/** A stand-in of the chat client: listen() gives every message to the handler until stopped. */
+// hide-start
 const chat = {
   handler: undefined as ((text: string, author: string) => Promise<void>) | undefined,
   listen(handler: (text: string, author: string) => Promise<void>): void { this.handler = handler; },
   stop(): void { this.handler = undefined; },
 };
-
+// hide-end
 class ChatCommands implements SchedulerExtension {
   readonly name = 'chat-commands';
-  readonly seen: string[] = [];
+
   open(): Promise<void> {
-    this.seen.push('open');
     chat.listen(async (text, author) => {
       const [verb, job] = text.split(' ');
       if (verb === '/pause' && job !== undefined) await scheduler.commands.pause(job, { reason: 'from the chat', by: author });
       if (verb === '/run' && job !== undefined) await scheduler.commands.trigger(job, { by: author });
     });
+    out('opened', this.name);
     return Promise.resolve();
   }
+
   close(): Promise<void> {
-    this.seen.push('close');
     chat.stop();
+    out('closed', this.name);
     return Promise.resolve();
   }
 }
@@ -1089,17 +1065,18 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
-const commands = new ChatCommands();
-ManualSchedulerProvider.create().scheduler({ extensions: [commands] }).attach();
+ManualSchedulerProvider.create().scheduler({ extensions: [new ChatCommands()] }).attach();
 scheduler.mount({ jobs: [DailyReportScheduler] });
 await scheduler.start();
+
+// emma writes in the chat
 await chat.handler?.('/pause velo.reports.DailyReportScheduler', 'emma');
 await chat.handler?.('/run velo.reports.DailyReportScheduler', 'emma');
-await new Promise((resolve) => setTimeout(resolve, 30));
+await new Promise((resolve) => setTimeout(resolve, 30)); // hide
+
 const state = await scheduler.commands.state('velo.reports.DailyReportScheduler');
-out('the job', { isPaused: state.isPaused, pausedBy: state.pause?.by, last: { trigger: state.last?.trigger, triggeredBy: state.last?.triggeredBy, status: state.last?.status } });
-await scheduler.drain();
-out('the extension', commands.seen);`,
+out('state', { isPaused: state.isPaused, pausedBy: state.pause?.by, last: { trigger: state.last?.trigger, triggeredBy: state.last?.triggeredBy, status: state.last?.status } });
+await scheduler.drain();`,
       },
     ],
     nest: 'A provider of your own with `onModuleInit` / `onModuleDestroy` calling the `SchedulerRegistry`; nothing bounds its start or its stop.',

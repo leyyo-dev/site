@@ -12,6 +12,7 @@ import { partsOf } from './inline';
 import { exampleDisplay } from './natural';
 import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
+import numbers from '../data/example-numbers.json';
 
 interface Props {
   readonly section: PiiSink;
@@ -42,6 +43,22 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
   return list.map((o) => ({ ...o, lang: 'json' }));
 };
 
+/**
+ * The permanent number of an example (`commands/example-numbers.cjs`), shown as `{page}-e{n}`.
+ * The build stops here: an example without a number would show none.
+ */
+const ledger = numbers.pages as Record<
+  string,
+  { examples: Record<string, { n: number; gone?: boolean } | undefined> } | undefined
+>;
+const numberOf = (e: PiiExample): string => {
+  const entry = ledger[page]?.examples[e.id];
+  if (entry === undefined || entry.gone === true) {
+    throw new TypeError(`${e.id}: run npm run example-numbers:generate`);
+  }
+  return `${page}-e${entry.n}`;
+};
+
 /** An example as the page shows it: its code and its output boxes. */
 const shownOf = (
   e: PiiExample,
@@ -68,7 +85,9 @@ const shownOf = (
     .map((e) => ({ e, shown: shownOf(e) }))
     .map(({ e, shown }) => (
       <article class="ly-xcard" id={e.id}>
-        <p class="ly-xtitle">{e.title}</p>
+        <p class="ly-xtitle">
+          {e.title} <Kind kind="example" name={numberOf(e)} href={`#${e.id}`} />
+        </p>
         <p class="ly-xintro">
           {partsOf(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
         </p>
@@ -106,6 +125,9 @@ const shownOf = (
     margin: 0;
     font-size: var(--sl-text-lg);
     font-weight: 500;
+  }
+  .ly-xtitle :global(.ly-k-name) {
+    font-weight: 400;
   }
   .ly-xcard {
     margin-top: 1rem;

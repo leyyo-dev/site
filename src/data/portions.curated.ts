@@ -4,7 +4,10 @@
  * read), why that needs no join and no N+1, how a portion follows its source (`current`) or keeps
  * the past (`historical`), what a view shows of a source that is gone, and pairs from another
  * service. The examples run on `MemoryEntityStore` of `@leyyo/entity/testing`, one process each
- * (`npm run examples:generate portions`, `isolate`); outputs in `portions.generated.json`.
+ * (`npm run examples:generate portions`, `isolate`); outputs in `portions.generated.json`. The page
+ * draws them `natural` (`src/components/natural.ts`): `out('label', expr);` is shown as
+ * `console.log(expr);`, and the store, the caller and the repositories with their first records are
+ * hidden lines (`// hide-start` … `// hide-end`), told in the page's intro.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -37,21 +40,26 @@ class Bike {
   @Field('object') @Relation(() => Brand, { inPortion: true }) @Filterable() brand!: { id: string };
 }`;
 
-const REPOS = `const countries = new (class extends Repo<Country> { constructor() { super(Country, { collection: 'countries', ids: 'given' }); } })();
+const REPOS = `// hide-start
+const countries = new (class extends Repo<Country> { constructor() { super(Country, { collection: 'countries', ids: 'given' }); } })();
 const brands = new (class extends Repo<Brand> { constructor() { super(Brand, { collection: 'brands', ids: 'given' }); } })();
 const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes', ids: 'given' }); } })();
 await countries.insert({ id: 'IT', name: { en: 'Italy', tr: 'İtalya' }, flag: 'it.svg' });
 await countries.insert({ id: 'DK', name: { en: 'Denmark', tr: 'Danimarka' }, flag: 'dk.svg' });
 await brands.insert({ id: 'corvelli', title: 'Corvelli', country: { id: 'IT' } });
-await brands.insert({ id: 'nordvind', title: 'Nordvind', country: { id: 'DK' } });`;
+await brands.insert({ id: 'nordvind', title: 'Nordvind', country: { id: 'DK' } });
+// hide-end`;
 
 const IMPORTS = `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, entityContext, Filterable, I18n, InPair, Relation, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';`;
+import { Entity, Filterable, I18n, InPair, Relation, Repo } from '@leyyo/entity';
+// hide-start
+import { entityContext } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+// hide-end`;
 
-const SETUP = `await MemoryEntityStore.create().attach().connect();
-let language = 'en';
-entityContext.use({ user: () => 'u-emma', language: () => language, isolation: { tenant: () => 'velo-istanbul' } });`;
+const SETUP = `await MemoryEntityStore.create().attach().connect(); // hide
+let language = 'en'; // hide
+entityContext.use({ user: () => 'u-emma', language: () => language, isolation: { tenant: () => 'velo-istanbul' } }); // hide`;
 
 export const PORTIONS_SECTIONS: readonly PiiSink[] = [
   {
@@ -75,8 +83,7 @@ ${SETUP}
 ${REPOS}
 
 const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
-out('sent', { brand: { id: 'corvelli' } });
-out('stored', { brand: bike.brand });`,
+out('bike.brand', bike.brand);`,
       },
     ],
     nest: 'A foreign key (`brandId`), with the brand’s country one more join away; or a copy of the brand’s name in the bike that goes stale when the brand is renamed.',
@@ -100,12 +107,13 @@ ${MODEL}
 
 ${SETUP}
 ${REPOS}
+
 await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 await bikes.insert({ id: 'NV-7', frameNo: 'NV-7', brand: { id: 'nordvind' } });
 await bikes.insert({ id: 'VX-1043', frameNo: 'VX-1043', brand: { id: 'corvelli' } });
 
 const italian = await bikes.list({ where: [{ name: 'brand.country.id', op: 'eq', values: ['IT'] }] });
-out('brand.country.id = IT', italian.items.map((b) => b.frameNo));`,
+out('frame numbers', italian.items.map((bike) => bike.frameNo));`,
       },
     ],
     nest: 'A join of bikes, brands and countries, or a query of the brands of Italy first and an `IN` of their ids; with the brands in another service, a call to it before every list.',
@@ -119,8 +127,9 @@ out('brand.country.id = IT', italian.items.map((b) => b.frameNo));`,
     examples: [
       {
         id: 'portions-pairs',
-        title: 'The bike, shown in two languages, before and after a rename',
-        intro: 'The stored record stays the same; the view is filled at every read.',
+        title: 'The bike in two languages',
+        intro:
+          'The stored record stays the same; the view is filled at every read, in the caller’s language.',
         kind: 'run',
         logs: false,
         code: `${IMPORTS}
@@ -129,19 +138,86 @@ ${MODEL}
 
 ${SETUP}
 ${REPOS}
+
 const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 
-out('shown in English', (await bikes.viewOf(bike))['brand']);
-language = 'tr';
-out('shown in Turkish', (await bikes.viewOf(bike))['brand']);
+const view = await bikes.viewOf(bike);
+out('view.brand', view['brand']);
+
+language = 'tr'; // the next caller asks in Turkish (Accept-Language: tr)
+const turkish = await bikes.viewOf(bike);
+out('turkish.brand', turkish['brand']);`,
+      },
+      {
+        id: 'portions-pairs-rename',
+        title: 'A brand renamed',
+        intro: 'Nothing is rewritten in the bike; the next view shows the new name.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS}
+
+${MODEL}
+
+${SETUP}
+${REPOS}
+
+const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 await brands.update('corvelli', { title: 'Corvelli Bici' });
-out('after the brand is renamed', ((await bikes.viewOf(bike))['brand'] as { name: string }).name);
-out('the pairs of a picker', await brands.pairs(['corvelli', 'nordvind']));
-// ?fields=brand on a list: the record is cut to the portion, and the view still fills its pair
-const [cut] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand', 'list'))]);
-out('fields=brand', cut);
-const [deep] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand.country.id', 'list'))]);
-out('fields=brand.country.id', deep);`,
+
+const view = await bikes.viewOf(bike);
+out('view.brand.name', (view['brand'] as { name: string }).name);`,
+      },
+      {
+        id: 'portions-pairs-picker',
+        title: 'The brands of a picker',
+        intro: 'The pairs of some brands, for a select box.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS}
+
+${MODEL}
+
+${SETUP}
+${REPOS}
+
+const options = await brands.pairs(['corvelli', 'nordvind']);
+out('options', options);`,
+      },
+      {
+        id: 'portions-pairs-fields',
+        title: 'A list that asks for ?fields=brand',
+        intro: 'The record is cut to the portion, and the view still fills its pair.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS}
+
+${MODEL}
+
+${SETUP}
+${REPOS}
+
+const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
+
+const [row] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand', 'list'))]);
+out('row', row);`,
+      },
+      {
+        id: 'portions-pairs-path',
+        title: 'A list that asks for ?fields=brand.country.id',
+        intro: 'A path below the portion: the stored ids as they are, without pairs.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS}
+
+${MODEL}
+
+${SETUP}
+${REPOS}
+
+const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
+
+const [row] = await bikes.views([bikes.pick(bike, bikes.selectOf('brand.country.id', 'list'))]);
+out('row', row);`,
       },
     ],
     nest: 'A select of the name per relation, a DTO per shape, and a name copied into the record or read again per row.',
@@ -156,10 +232,12 @@ out('fields=brand.country.id', deep);`,
       {
         id: 'portions-current',
         title: 'A brand moves; the bike follows, the sale does not',
-        intro: 'No broker here: the worker is a handler of the outbox relay.',
+        intro:
+          'No broker here: the worker is a handler of the outbox relay, which a service runs in the background and the example drains by hand.',
         kind: 'run',
         logs: false,
-        code: `${IMPORTS.replace('Relation, Repo }', 'OutboxRelay, Relation, Repo, EntityWorker }').replace('{ MemoryEntityStore }', '{ drainOutbox, MemoryEntityStore }')}
+        code: `${IMPORTS.replace('Relation, Repo }', 'OutboxRelay, Relation, Repo, EntityWorker }')}
+import { drainOutbox } from '@leyyo/entity/testing';
 
 ${MODEL.replace("const FLEET = defineNamespace('velo.fleet');", "const FLEET = defineNamespace('velo.fleet');\nconst SALES = defineNamespace('velo.sales');")}
 
@@ -171,16 +249,21 @@ class Sale {
 
 ${SETUP}
 ${REPOS}
-const sales = new (class extends Repo<Sale> { constructor() { super(Sale, { collection: 'sales', ids: 'given' }); } })();
+const sales = new (class extends Repo<Sale> { constructor() { super(Sale, { collection: 'sales', ids: 'given' }); } })(); // hide
+const relay = new OutboxRelay({ handlers: [new EntityWorker()] });
+
 await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 await sales.insert({ id: 'S-1', brand: { id: 'corvelli' } });
+await drainOutbox(relay); // hide
 
-const relay = new OutboxRelay({ handlers: [new EntityWorker()] });
-await drainOutbox(relay); // the events of the inserts
 await brands.update('corvelli', { country: { id: 'DK' } });
 await drainOutbox(relay); // brand.portion-changed: the worker rewrites the current paths
-out('the bike (current)', (await bikes.get('VX-1042')).brand);
-out('the sale (historical)', (await sales.get('S-1')).brand);`,
+
+const bike = await bikes.get('VX-1042');
+out('bike.brand', bike.brand);
+
+const sale = await sales.get('S-1');
+out('sale.brand', sale.brand);`,
       },
     ],
     nest: 'No such choice: a join always shows today’s value, and keeping the past means copying the values into the fact by hand.',
@@ -194,8 +277,8 @@ out('the sale (historical)', (await sales.get('S-1')).brand);`,
     examples: [
       {
         id: 'portions-gone',
-        title: 'A removed brand, and a bike that names a brand nobody made',
-        intro: 'The view keeps the id; the write is refused.',
+        title: 'A bike of a removed brand',
+        intro: 'The view keeps the id and marks the name.',
         kind: 'run',
         logs: false,
         code: `${IMPORTS}
@@ -204,13 +287,32 @@ ${MODEL}
 
 ${SETUP}
 ${REPOS}
+
 const bike = await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 await brands.remove('corvelli');
-out('shown after the brand is removed', (await bikes.viewOf(bike))['brand']);
+
+const view = await bikes.viewOf(bike);
+out('view.brand', view['brand']);`,
+      },
+      {
+        id: 'portions-gone-write',
+        title: 'A bike of a brand nobody made',
+        intro: 'Going in, a relation must exist.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS.replace('Relation, Repo }', 'Relation, RelationNotFoundError, Repo }')}
+
+${MODEL}
+
+${SETUP}
+${REPOS}
+
 try {
   await bikes.insert({ id: 'VX-9', frameNo: 'VX-9', brand: { id: 'rondine' } });
 } catch (e) {
-  out('a bike of a brand nobody made', { name: (e as Error).name });
+  if (e instanceof RelationNotFoundError) {
+    out('error', e.message);
+  }
 }`,
       },
     ],
@@ -225,40 +327,34 @@ try {
     examples: [
       {
         id: 'portions-writers',
-        title: 'Three bikes by three users, shown twice',
-        intro: 'The hook knows two of the users; the brand is a portion, the writer is not.',
+        title: 'Who created each bike',
+        intro:
+          'Three bikes, inserted by Emma (`u-emma`), Deniz (`u-deniz`) and a user who has left (`u-left`); the users hook stands for the users service and knows the first two.',
         kind: 'run',
         logs: false,
         code: `${IMPORTS.replace('Relation, Repo }', 'Relation, Repo, users }')}
 
 ${MODEL}
 
+// hide-start
 await MemoryEntityStore.create().attach().connect();
 let user = 'u-emma';
 entityContext.use({ user: () => user, language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
-${REPOS}
+${REPOS.replace('// hide-start\n', '').replace('\n// hide-end', '')}
 for (const [id, by] of [['VX-1042', 'u-emma'], ['VX-1043', 'u-deniz'], ['NV-7', 'u-left']] as const) {
   user = by;
   await bikes.insert({ id, frameNo: id, brand: { id: id.startsWith('NV') ? 'nordvind' : 'corvelli' } });
 }
-
+// hide-end
 const NAMES: Record<string, string> = { 'u-emma': 'Emma Lind', 'u-deniz': 'Deniz Kaya' };
-const asked: string[][] = [];
+
 users.hook({
-  pairs: async (ids) => {
-    asked.push([...ids]);
-    return ids.flatMap((id) => (NAMES[id] === undefined ? [] : [{ id, name: NAMES[id] }]));
-  },
+  pairs: async (ids) => ids.flatMap((id) => (NAMES[id] === undefined ? [] : [{ id, name: NAMES[id] }])),
 });
-const show = async () =>
-  (await bikes.views((await bikes.list()).items)).map((v) => ({
-    frameNo: v['frameNo'],
-    brand: (v['brand'] as { name: string }).name,
-    createdBy: (v['createdBy'] as { user: { name: string } }).user.name,
-  }));
-out('shown', await show());
-await show();
-out('what the hook was asked, in two answers', asked);`,
+
+const page = await bikes.list();
+const rows = await bikes.views(page.items);
+out('createdBy', rows.map((row) => row['createdBy']));`,
       },
     ],
     nest: 'A `createdById` per table and a join to the users table, or a call to the users service per row; a user of another service has no table to join.',

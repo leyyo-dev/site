@@ -38,10 +38,12 @@ const inline = (text: string) => partsOf(text);
   <p>
     The examples run the outbox on the memory entity store of <code>@leyyo/entity</code> and sagas
     whose commands are handled in the process (nothing to install). The outputs come from running
-    each example against the packages with <code>npm run examples:generate</code>.
+    each example against the packages with <code>npm run examples:generate</code>. A{' '}
+    <code>// →</code> comment shows what a line printed; a longer value is shown next to the code,
+    and the services the examples call are stand-ins.
   </p>
 
-  <PartedSections sections={OUTBOX_SECTIONS} outputs={outputs} page="outbox">
+  <PartedSections sections={OUTBOX_SECTIONS} outputs={outputs} page="outbox" natural>
     <p>
       Two patterns that keep the state of several services right when a pod dies, a broker is down
       or a step fails. The <strong>outbox</strong> of <code>@leyyo/entity</code> writes the events

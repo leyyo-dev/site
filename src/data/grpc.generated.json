@@ -215,7 +215,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"field\": \"startsAt\",\n  \"message\": \"velo.booking.v1.SlotDto\",\n  \"$status\": 400\n}"
+        "code": "{\n  \"field\": \"startsAt\",\n  \"messageType\": \"velo.booking.v1.SlotDto\",\n  \"$status\": 400\n}"
       },
       {
         "label": "message",

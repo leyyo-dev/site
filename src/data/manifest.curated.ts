@@ -2,10 +2,13 @@
  * The manifest page (`/manifest/`), in four parts: what a package defines, read from
  * its sources and written by its build, and who reads it; routes and config keys, the checks over
  * one package and across packages, empty field types filled; why it is static, its format, a
- * reader of your own. The examples write a small package into a temporary folder and read it with
- * `@leyyo/cli-manifest` (and `@leyyo/build`) as they are. Each example's code is shown as it is
- * written here and run as it is by `npm run examples:generate manifest` (`commands/examples.cjs`);
- * its outputs go into `manifest.generated.json`.
+ * reader of your own. The examples read a small package with
+ * `@leyyo/cli-manifest` (and `@leyyo/build`) as they are; hidden lines (`// hide-start` …
+ * `// hide-end`) write its sources into a temporary folder first. Each example's code is run as it
+ * is by `npm run examples:generate manifest` (`commands/examples.cjs`); its outputs go into
+ * `manifest.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
+ * `out('label', expr);` is shown as `console.log(expr);`, so an example reads as an application's
+ * code, one scenario each.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -36,6 +39,26 @@ const RENTALS = `const RENTALS = {
   'src/rental.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class RentalDto {\\n  @Field('leyyo.core.PlainText') id!: string;\\n  @Field('velo.rentals.BikeKind') kind!: string;\\n  @Field('leyyo.core.Integer') minutes!: number;\\n}\\n",
 };`;
 
+/** The hidden lines that write the rentals package and name its folder `rentalsDir`. */
+const RENTALS_DIR = `// hide-start
+${FS}
+${PACKAGE}
+${RENTALS}
+const rentalsDir = packageOf(RENTALS);
+// hide-end`;
+
+/** The hidden lines that write the payments package and name its folder `paymentsDir`. */
+const PAYMENTS_DIR = `// hide-start
+${FS}
+${PACKAGE}
+const paymentsDir = packageOf({
+  'package.json': JSON.stringify({ name: '@velo/payments', version: '0.3.0', type: 'module' }),
+  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.payments');\\n",
+  'src/config/payments.config.ts': "import { Config, Field, Secret } from '@leyyo/core';\\nimport { FQN } from '../namespace.ts';\\n@Config(FQN, { prefix: 'PAYMENTS' })\\nexport class PaymentsConfig {\\n  @Field('leyyo.core.PlainText') url!: string;\\n  @Field('leyyo.core.Integer') timeoutMs: number = 3000;\\n  @Secret() @Field('leyyo.core.PlainText') apiKey!: string;\\n}\\n",
+  'src/payment.api.ts': "import { Field, Fqn, Input, Output } from '@leyyo/core';\\nimport { Get, HttpApi, Path, Post } from '@leyyo/common-http';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN) export class PaymentDto { @Field('leyyo.core.PlainText') id!: string; @Field('leyyo.core.Integer') cents!: number; }\\n@Fqn(FQN) export class PaymentIdDto { @Path() @Field('leyyo.core.PlainText') paymentId!: string; }\\n@Fqn(FQN) @HttpApi('/payments')\\nexport abstract class PaymentApi {\\n  @Get('/:paymentId') @Input(PaymentIdDto) @Output(PaymentDto) abstract one(input: PaymentIdDto): Promise<PaymentDto>;\\n  @Post() @Input(PaymentDto) @Output(PaymentDto) abstract create(input: PaymentDto): Promise<PaymentDto>;\\n}\\n",
+});
+// hide-end`;
+
 export const MANIFEST_SECTIONS: readonly PiiSink[] = [
   {
     id: 'what',
@@ -47,23 +70,37 @@ export const MANIFEST_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'manifest-read',
-        title: 'The manifest of a small package',
-        intro: 'A literal, an error and a DTO; the entries as the reader answers them.',
+        title: 'What the rentals package defines',
+        intro:
+          '`rentalsDir` is the folder of `@velo/rentals`, a small package with a literal `BikeKind` (its values listed in `bike-kind.ts`, registered in `literals.ts`), an error `BikeLockedError` and a `RentalDto`; hidden lines write its sources into a temporary folder.',
         kind: 'run',
         logs: false,
-        code: `${FS}
-import { readManifest } from '@leyyo/cli-manifest';
+        code: `import { readManifest } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
 
-${PACKAGE}
+const manifest = readManifest(rentalsDir);
+out('package', manifest.package);
+out('fqnPrefix', manifest.fqnPrefix);
 
-${RENTALS}
+const lockedError = manifest.entries.find((entry) => entry.name === 'BikeLockedError');
+out('lockedError', lockedError);`,
+      },
+      {
+        id: 'manifest-read-literal',
+        title: 'A literal and a DTO',
+        intro:
+          'The values of `BikeKind` come from the file that lists them; the fields keep their types.',
+        kind: 'run',
+        logs: false,
+        code: `import { readManifest } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
 
-const manifest = readManifest(packageOf(RENTALS));
-out('package', { package: manifest.package, fqnPrefix: manifest.fqnPrefix });
-out(
-  'entries',
-  manifest.entries.map((e) => ({ kind: e.kind, name: e.name, fqn: e.fqn, at: \`\${e.file}:\${e.line}\`, parent: e.parent, status: e.status, message: e.message, params: e.params, values: e.values, fields: e.fields?.map((f) => \`\${f.name}: \${f.type}\`) })),
-);`,
+const manifest = readManifest(rentalsDir);
+const bikeKind = manifest.entries.find((entry) => entry.name === 'BikeKind');
+out('bikeKind.values', bikeKind?.values);
+
+const rentalDto = manifest.entries.find((entry) => entry.name === 'RentalDto');
+out('rentalDto.fields', rentalDto?.fields);`,
       },
     ],
     nest: 'No counterpart: what a NestJS module offers is known only when it runs (the module graph, `DiscoveryService`), and the Swagger plugin rewrites the build to add metadata.',
@@ -78,22 +115,21 @@ out(
       {
         id: 'manifest-build',
         title: 'The file the build writes',
-        intro: 'The same package; the file in `dist` and its top-level keys.',
+        intro:
+          'The last step of the build script (`tsc ... && leyyo-build manifest`), called from code.',
         kind: 'run',
         logs: false,
-        code: `${FS}
+        code: `import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { writeManifest } from '@leyyo/build';
+${RENTALS_DIR}
 
-${PACKAGE}
+const file = writeManifest(rentalsDir);
+out('file', relative(rentalsDir, file));
 
-${RENTALS}
-
-const dir = packageOf(RENTALS);
-const file = writeManifest(dir); // the build script: tsc ... && leyyo-build manifest
-const written = JSON.parse(readFileSync(file, 'utf8'));
-out('written', file.slice(dir.length + 1));
-out('top-level keys', Object.keys(written));
-out('classes per file', written.classes);`,
+const manifest = JSON.parse(readFileSync(file, 'utf8'));
+out('manifest.version', manifest.version);
+out('manifest.classes', manifest.classes);`,
       },
     ],
     nest: 'No counterpart; a published NestJS library ships its compiled code and types only.',
@@ -108,20 +144,30 @@ out('classes per file', written.classes);`,
     examples: [
       {
         id: 'manifest-listing',
-        title: 'A listing, as the CLI prints it',
-        intro: 'The listing of `leyyo list all`, from the manifest of the package.',
+        title: 'leyyo list all',
+        intro:
+          'The table the CLI prints, from the manifest of the package; the lines are split for the page.',
         kind: 'run',
         logs: false,
-        code: `${FS}
-import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
 
-${PACKAGE}
+const manifest = readManifest(rentalsDir);
+const table = renderListing(listOf('all', [manifest])!, 'table');
+out('table', table.trimEnd().split('\\n'));`,
+      },
+      {
+        id: 'manifest-listing-md',
+        title: 'leyyo list literals --md',
+        intro: 'The same listing as Markdown, for a document.',
+        kind: 'run',
+        logs: false,
+        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
 
-${RENTALS}
-
-const manifest = readManifest(packageOf(RENTALS));
-out('leyyo list all', renderListing(listOf('all', [manifest])!, 'table').trimEnd().split('\\n'));
-out('leyyo list literals --md', renderListing(listOf('literals', [manifest])!, 'md').trimEnd().split('\\n'));`,
+const manifest = readManifest(rentalsDir);
+const markdown = renderListing(listOf('literals', [manifest])!, 'md');
+out('markdown', markdown.trimEnd().split('\\n'));`,
       },
     ],
     nest: 'No counterpart.',
@@ -135,24 +181,30 @@ out('leyyo list literals --md', renderListing(listOf('literals', [manifest])!, '
     examples: [
       {
         id: 'manifest-routes-config',
-        title: 'A contract and a config section',
-        intro: 'Their routes and keys, read from the sources.',
+        title: 'leyyo routes',
+        intro:
+          '`paymentsDir` is the folder of `@velo/payments`: a contract `PaymentApi` on `/payments` (`GET /:paymentId`, `POST`) and a config section `PaymentsConfig` with the prefix `PAYMENTS` (`url`, `timeoutMs = 3000` and a secret `apiKey`), written by hidden lines.',
         kind: 'run',
         logs: false,
-        code: `${FS}
-import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+${PAYMENTS_DIR}
 
-${PACKAGE}
+const manifest = readManifest(paymentsDir);
+const routes = renderListing(listOf('routes', [manifest])!, 'table');
+out('routes', routes.trimEnd().split('\\n'));`,
+      },
+      {
+        id: 'manifest-config',
+        title: 'leyyo config',
+        intro: 'The keys a deploy of the payments package must set.',
+        kind: 'run',
+        logs: false,
+        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+${PAYMENTS_DIR}
 
-const dir = packageOf({
-  'package.json': JSON.stringify({ name: '@velo/payments', version: '0.3.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.payments');\\n",
-  'src/config/payments.config.ts': "import { Config, Field, Secret } from '@leyyo/core';\\nimport { FQN } from '../namespace.ts';\\n@Config(FQN, { prefix: 'PAYMENTS' })\\nexport class PaymentsConfig {\\n  @Field('leyyo.core.PlainText') url!: string;\\n  @Field('leyyo.core.Integer') timeoutMs: number = 3000;\\n  @Secret() @Field('leyyo.core.PlainText') apiKey!: string;\\n}\\n",
-  'src/payment.api.ts': "import { Field, Fqn, Input, Output } from '@leyyo/core';\\nimport { Get, HttpApi, Path, Post } from '@leyyo/common-http';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN) export class PaymentDto { @Field('leyyo.core.PlainText') id!: string; @Field('leyyo.core.Integer') cents!: number; }\\n@Fqn(FQN) export class PaymentIdDto { @Path() @Field('leyyo.core.PlainText') paymentId!: string; }\\n@Fqn(FQN) @HttpApi('/payments')\\nexport abstract class PaymentApi {\\n  @Get('/:paymentId') @Input(PaymentIdDto) @Output(PaymentDto) abstract one(input: PaymentIdDto): Promise<PaymentDto>;\\n  @Post() @Input(PaymentDto) @Output(PaymentDto) abstract create(input: PaymentDto): Promise<PaymentDto>;\\n}\\n",
-});
-const manifest = readManifest(dir);
-out('leyyo routes', renderListing(listOf('routes', [manifest])!, 'table').trimEnd().split('\\n'));
-out('leyyo config', renderListing(listOf('config', [manifest])!, 'table').trimEnd().split('\\n'));`,
+const manifest = readManifest(paymentsDir);
+const keys = renderListing(listOf('config', [manifest])!, 'table');
+out('keys', keys.trimEnd().split('\\n'));`,
       },
     ],
     nest: 'Routes are known when the application runs (`@nestjs/swagger` builds the document then); config keys are read by `ConfigService.get(...)` calls scattered in the code, and no file lists them.',
@@ -163,32 +215,42 @@ out('leyyo config', renderListing(listOf('config', [manifest])!, 'table').trimEn
     level: 'expert',
     label: 'Checks over a package and across packages',
     summary:
-      'Some rules span files, so no lint rule of one file sees them; the manifest does. `manifestProblems(dir, manifest)` finds an error or a literal without its English text in `src/assets/i18n/en.json`. `crossProblems(manifest, deps)` finds an FQN defined twice, in the package or by one of its dependencies (`dependencyManifests(dir)` reads theirs; a package of the same monorepo from its sources). `decoratorProblems(manifest, deps)` checks every decorator used against its definition in the package it comes from: its targets, whether it may repeat, the class decorator it needs, the decorators it conflicts with. `leyyo doctor` reports all of them with their rules.',
+      'Some rules span files, so no lint rule of one file sees them; the manifest does. `manifestProblems(dir, manifest)` finds an error or a literal without its English text in `src/assets/i18n/en.json` (rule `txt.1.5`). `crossProblems(manifest, deps)` finds an FQN defined twice (`leyyo.core.fqn.duplicated`), in the package or by one of its dependencies (`dependencyManifests(dir)` reads theirs; a package of the same monorepo from its sources). `decoratorProblems(manifest, deps)` checks every decorator used against its definition in the package it comes from: its targets, whether it may repeat, the class decorator it needs, the decorators it conflicts with. `leyyo doctor` reports all of them with their rules.',
     examples: [
       {
         id: 'manifest-checks',
-        title: 'A missing text and an FQN taken twice',
-        intro: 'The package has no `en.json`; a dependency defines `velo.rentals.BikeKind` too.',
+        title: 'Texts the package has not written',
+        intro: 'The rentals package has no `src/assets/i18n/en.json` yet.',
         kind: 'run',
         logs: false,
-        code: `${FS}
-import { crossProblems, manifestProblems, readManifest } from '@leyyo/cli-manifest';
+        code: `import { manifestProblems, readManifest } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
 
-${PACKAGE}
-
-${RENTALS}
-
-const dir = packageOf(RENTALS);
-const manifest = readManifest(dir);
-out('texts', manifestProblems(dir, manifest).map((p) => ({ rule: p.rule, message: p.message })));
-
+const manifest = readManifest(rentalsDir);
+const problems = manifestProblems(rentalsDir, manifest);
+out('problems', problems.map((problem) => problem.message));`,
+      },
+      {
+        id: 'manifest-checks-cross',
+        title: 'An FQN taken twice',
+        intro:
+          'A dependency, `@velo/fleet`, defines `velo.rentals.BikeKind` too; hidden lines write it and read its manifest as `fleet`.',
+        kind: 'run',
+        logs: false,
+        code: `import { crossProblems, readManifest } from '@leyyo/cli-manifest';
+${RENTALS_DIR}
+// hide-start
 const fleet = readManifest(packageOf({
   'package.json': JSON.stringify({ name: '@velo/fleet', version: '2.0.0', type: 'module' }),
   'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/bike-kind.ts': "// leyyo-define:literal\\nconst ITEMS = ['city', 'mountain'] as const;\\nexport type BikeKind = (typeof ITEMS)[number];\\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;\\n",
   'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
 }));
-out('across packages', crossProblems(manifest, [fleet]).map((p) => ({ rule: p.rule, message: p.message })));`,
+// hide-end
+
+const manifest = readManifest(rentalsDir);
+const [problem] = crossProblems(manifest, [fleet]);
+out('problem', problem);`,
       },
     ],
     nest: 'Two providers with one token, a missing translation or a decorator on the wrong member show up when the application runs, if at all.',
@@ -198,30 +260,33 @@ out('across packages', crossProblems(manifest, [fleet]).map((p) => ({ rule: p.ru
     level: 'expert',
     label: 'Empty field types, filled',
     summary:
-      '`@Field()` may be left empty while writing: `unfilledFields(dir)` lists the empty ones, and `fillTypes(dir, deps, { isWrite })` writes each from its TypeScript type, as a type expression of `@leyyo/core`: a primitive by its name, a name defined in the package or a dependency by its FQN, `?` as `| undefined`, a list as `T[]`. A written type is kept when it narrows the TypeScript type (`integer` for `number`); otherwise it is a mismatch, replaced only with `isUpdate`. It is `leyyo fill`, and the reason the build refuses a package with an empty field.',
+      "`@Field()` may be left empty while writing: `unfilledFields(dir)` lists the empty ones, and `fillTypes(dir, deps, { isWrite })` writes each from its TypeScript type, as a type expression of `@leyyo/core`: a primitive by its name, a name defined in the package or a dependency by its FQN, `?` as `| undefined`, a list as `T[]`. A written type is kept when it narrows the TypeScript type (`integer` for `number`); otherwise it is a mismatch, replaced only with `isUpdate`. The file is rewritten in place (`@Field('string[] | undefined') tags?: string[]`). It is `leyyo fill`, and the reason the build refuses a package with an empty field.",
     examples: [
       {
         id: 'manifest-fill',
         title: 'Three empty fields',
-        intro: 'Listed, then filled; the literal is written by its FQN.',
+        intro:
+          'In `bikeDir` (written by hidden lines), `BikeDto` has `@Field() id!: string`, `@Field() kind!: BikeKind` and `@Field() tags?: string[]`.',
         kind: 'run',
         logs: false,
-        code: `${FS}
-import { fillTypes, unfilledFields } from '@leyyo/cli-manifest';
-
+        code: `import { fillTypes, unfilledFields } from '@leyyo/cli-manifest';
+// hide-start
+${FS}
 ${PACKAGE}
-
-const dir = packageOf({
+const bikeDir = packageOf({
   'package.json': JSON.stringify({ name: '@velo/rentals', version: '1.4.0', type: 'module' }),
   'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/bike-kind.ts': "// leyyo-define:literal\\nconst ITEMS = ['city', 'cargo'] as const;\\nexport type BikeKind = (typeof ITEMS)[number];\\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;\\n",
   'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
   'src/bike.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport type { BikeKind } from './bike-kind.ts';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class BikeDto {\\n  @Field() id!: string;\\n  @Field() kind!: BikeKind;\\n  @Field() tags?: string[];\\n}\\n",
 });
-out('empty', unfilledFields(dir).map((p) => \`\${p.file}:\${p.line} \${p.member}\`));
-const result = fillTypes(dir, [], { isWrite: true });
-out('filled', result.changes.map((c) => \`\${c.member}: \${c.after}\`));
-out('the file after', readFileSync(join(dir, 'src/bike.dto.ts'), 'utf8').split('\\n').filter((l) => l.includes('@Field')));`,
+// hide-end
+
+const empty = unfilledFields(bikeDir);
+out('empty', empty.map((field) => \`\${field.file}:\${field.line} \${field.member}\`));
+
+const { changes } = fillTypes(bikeDir, [], { isWrite: true });
+out('written', changes.map((change) => \`\${change.member}: \${change.after}\`));`,
       },
     ],
     nest: 'No counterpart: class-validator and Swagger read the types through `emitDecoratorMetadata`, which loses unions, literals and the item types of arrays.',
@@ -240,7 +305,7 @@ out('the file after', readFileSync(join(dir, 'src/bike.dto.ts'), 'utf8').split('
     level: 'guru',
     label: 'The format',
     summary:
-      '`dist/leyyo.manifest.json` is JSON with `version` (1, raised when the format changes), `package` (`name`, `version`), `project` (the project group: `leyyo.project` of package.json, else the `{name}` of the `{name}-mono` it is built in), `fqnPrefix`, `entries` (one per definition: `kind`, `name`, `fqn`, `file`, `line`, `isExported`, and the fields of its kind: `parent`, `status`, `message`, `params`, `values`, `prefix`, `fields`, `path`, `routes`, `handlers`, `targets`, `repeat`, ...), `classes` (the number of classes per file, for the one-class-per-file rule), `usages` (the decorators used on each class and member) and `ruleRelations` (what a rule covers or equals). `MANIFEST_FILE` names the path; a reader of your own loads the file of each installed package and uses the types `Manifest` and `ManifestEntry` of `@leyyo/cli-manifest`.',
+      '`dist/leyyo.manifest.json` is JSON with `version` (1, raised when the format changes), `package` (`name`, `version`), `project` (the project group: `leyyo.project` of package.json, else the `{name}` of the `{name}-mono` it is built in), `fqnPrefix`, `namespace` (the prefix and the package name a `defineNamespace()` derived it from, read by `@leyyo/core` as the lock of the package), `entries` (one per definition: `kind`, `name`, `fqn`, `file`, `line`, `isExported`, and the fields of its kind: `parent`, `status`, `message`, `params`, `values`, `prefix`, `fields`, `path`, `routes`, `handlers`, `targets`, `repeat`, ...), `classes` (the number of classes per file, for the one-class-per-file rule), `usages` (the decorators used on each class and member) and `ruleRelations` (what a rule covers or equals). `MANIFEST_FILE` names the path; a reader of your own loads the file of each installed package and uses the types `Manifest` and `ManifestEntry` of `@leyyo/cli-manifest`.',
     examples: [],
     nest: 'No counterpart.',
   },

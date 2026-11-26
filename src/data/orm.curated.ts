@@ -4,9 +4,10 @@
  * the classes of SQL, Prisma, MikroORM and Mongoose, the lifecycle, health and metrics, moving to
  * Leyyo's own data layer; what an adapter is made of. The examples run TypeORM, Sequelize and
  * Drizzle on SQLite in memory (nothing to install); Prisma, MikroORM and Mongoose are code. Each
- * example's code is shown as it is written here and run as it is by
- * `npm run examples:generate orm` (`commands/examples.cjs`); its outputs go into
- * `orm.generated.json`.
+ * example's code is run as it is by `npm run examples:generate orm` (`commands/examples.cjs`); its
+ * outputs go into `orm.generated.json`. The page draws them `natural`
+ * (`src/components/natural.ts`): each `out('label', expr);` is shown as `console.log(expr);`, one
+ * scenario each; the stop of the test kit is a hidden line.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -52,9 +53,45 @@ await bikes.save([
   { model: 'City Glide', kind: 'city', hourlyEur: 6 },
   { model: 'Volt City', kind: 'e-bike', hourlyEur: 11 },
 ]);
-out('under 10 EUR, cheapest first', await bikes.find({ where: { hourlyEur: typeorm.LessThan(10) }, order: { hourlyEur: 'ASC' } }));
-out('by id', await bikes.findOneBy({ id: 3 }));
-await app.stop();`,
+
+const cheap = await bikes.find({ where: { hourlyEur: typeorm.LessThan(10) }, order: { hourlyEur: 'ASC' } });
+out('cheap', cheap);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'orm-connect-one',
+        title: 'One bike by its id',
+        intro: 'The repository is TypeORM’s own.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field } from '@leyyo/core';
+import { OrmTypeorm, OrmTypeormHost, PrimaryKey, TypeormEntity, typeorm, typeorms } from '@leyyo/orm-typeorm';
+import { testKit } from '@leyyo/test';
+
+@TypeormEntity('bikes')
+class Bike {
+  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
+  @Field('string') model!: string;
+  @Field("'city' | 'mtb' | 'e-bike'") kind!: 'city' | 'mtb' | 'e-bike';
+  @Field('number') hourlyEur!: number;
+}
+
+const app = await testKit.app({
+  classes: [OrmTypeormHost],
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).attach();
+  },
+});
+const bikes = typeorms.get().repository(Bike);
+await bikes.save([
+  { model: 'Trail Blazer', kind: 'mtb', hourlyEur: 9 },
+  { model: 'City Glide', kind: 'city', hourlyEur: 6 },
+  { model: 'Volt City', kind: 'e-bike', hourlyEur: 11 },
+]);
+
+const bike = await bikes.findOneBy({ id: 3 });
+out('bike', bike);
+await app.stop(); // hide`,
       },
     ],
     nest: '`TypeOrmModule.forRoot(...)` with decorated entities (`@Entity`, `@Column`, `experimentalDecorators`, `reflect-metadata`), its connection read by hand.',
@@ -65,12 +102,12 @@ await app.stop();`,
     level: 'beginner',
     label: 'Columns from `@Field`, and from the validators',
     summary:
-      'One class is the DTO of the API, the type of the validators and the entity of the ORM. The adapter reads its `@Field`s: the type gives the column (`string` a text, `leyyo.core.Integer` an integer, `number` a double, a union of literals an enum, a `List` or a DTO class JSON), `undefined` or `null` in the type makes it nullable, and the validators give their limits (`@MaxLength(40)` a `varchar(40)`). The table is the class name in snake_case unless the entity decorator names it. A type name the platform does not know (`text`, `integer`) is read as `unknown`, so a field takes the platform’s names: `string`, `leyyo.core.Integer`, `number`, `boolean`, `date`.',
+      'One class is the DTO of the API, the type of the validators and the entity of the ORM. The adapter reads its `@Field`s: the type gives the column (`string` a text, `leyyo.core.Integer` an integer, `number` a double, a union of literals an enum (TypeORM’s `simple-enum` on SQLite), a `List` or a DTO class JSON (`simple-json`), `date` a `datetime`), `undefined` or `null` in the type makes it nullable, and the validators give their limits (`@MaxLength(40)` a `varchar(40)`). The table is the class name in snake_case unless the entity decorator names it. A type name the platform does not know (`text`, `integer`) is read as `unknown`, so a field takes the platform’s names: `string`, `leyyo.core.Integer`, `number`, `boolean`, `date`.',
     examples: [
       {
         id: 'orm-fields',
-        title: 'The columns TypeORM was given',
-        intro: 'The metadata of the data source, read back after the start.',
+        title: 'The table TypeORM made',
+        intro: 'Read back from SQLite after the start; `synchronize` made it from the `@Field`s.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
@@ -90,13 +127,15 @@ class RentalShop {
 
 const app = await testKit.app({
   classes: [OrmTypeormHost],
-  setup: () => void OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(RentalShop).native({ synchronize: true }).attach(),
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(RentalShop).native({ synchronize: true }).attach();
+  },
 });
-const meta = typeorms.get().native.getMetadata(RentalShop);
-out('table', meta.tableName);
-out('columns', meta.columns.map((c) => ({ name: c.databaseName, type: String(c.type), length: c.length || undefined, nullable: c.isNullable, enum: c.enum })));
-out('unique indexes', meta.indices.filter((i) => i.isUnique).map((i) => i.columns.map((c) => c.databaseName)));
-await app.stop();`,
+const shops = typeorms.get().native.getMetadata(RentalShop);
+out('table', shops.tableName);
+out('columns', shops.columns.map((column) => \`\${column.databaseName} \${column.type}\${column.length ? \`(\${column.length})\` : ''}\${column.isNullable ? ' null' : ''}\`));
+out('state', shops.findColumnWithPropertyName('state')?.enum);
+await app.stop(); // hide`,
       },
     ],
     nest: 'An entity class beside the DTO class, the same fields written twice, with `@Column({ length: 40 })` beside `@MaxLength(40)`.',
@@ -111,7 +150,7 @@ await app.stop();`,
       {
         id: 'orm-drizzle',
         title: 'Drizzle on the SQLite connection the service already has',
-        intro: 'One connection in the pool of SQL; Drizzle runs on it.',
+        intro: 'A typed query of Drizzle.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
@@ -134,11 +173,57 @@ const app = await testKit.app({
 });
 await sqls.get().execute('CREATE TABLE bikes (id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT NOT NULL, hourly_eur INTEGER NOT NULL)');
 const db = drizzles.get().native;
-await db.insert(bikes).values([{ model: 'Trail Blazer', hourlyEur: 9 }, { model: 'City Glide', hourlyEur: 6 }, { model: 'Volt City', hourlyEur: 11 }]);
-out('under 10 EUR', await db.select({ model: bikes.model, eur: bikes.hourlyEur }).from(bikes).where(drizzle.lt(bikes.hourlyEur, 10)).orderBy(bikes.hourlyEur));
-out('connections in the pool of SQL', sqls.list().map((c) => c.name));
-out('seen through the leyyo connection', (await sqls.get().execute('SELECT count(*) AS n FROM bikes')).rows);
-await app.stop();`,
+await db.insert(bikes).values([
+  { model: 'Trail Blazer', hourlyEur: 9 },
+  { model: 'City Glide', hourlyEur: 6 },
+  { model: 'Volt City', hourlyEur: 11 },
+]);
+
+const cheap = await db
+  .select({ model: bikes.model, eur: bikes.hourlyEur })
+  .from(bikes)
+  .where(drizzle.lt(bikes.hourlyEur, 10))
+  .orderBy(bikes.hourlyEur);
+out('cheap', cheap);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'orm-drizzle-shared',
+        title: 'One connection for both',
+        intro: 'The pool of SQL has one connection; what Drizzle wrote is there.',
+        kind: 'run',
+        logs: false,
+        code: `import { SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { OrmDrizzle, OrmDrizzleHost, drizzle, drizzles, sqlite } from '@leyyo/orm-drizzle';
+import { testKit } from '@leyyo/test';
+
+const bikes = sqlite.sqliteTable('bikes', {
+  id: sqlite.integer().primaryKey({ autoIncrement: true }),
+  model: sqlite.text().notNull(),
+  hourlyEur: sqlite.integer('hourly_eur').notNull(),
+});
+
+const app = await testKit.app({
+  classes: [SqlHost, OrmDrizzleHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+    OrmDrizzle.create().configure('sqlite', { file: ':memory:' }).schema({ bikes }).attach(); // the same parameters: shared
+  },
+});
+await sqls.get().execute('CREATE TABLE bikes (id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT NOT NULL, hourly_eur INTEGER NOT NULL)');
+const db = drizzles.get().native;
+await db.insert(bikes).values([
+  { model: 'Trail Blazer', hourlyEur: 9 },
+  { model: 'City Glide', hourlyEur: 6 },
+  { model: 'Volt City', hourlyEur: 11 },
+]);
+
+out('connections', sqls.list().map((connection) => connection.name));
+
+const { rows } = await sqls.get().execute('SELECT model FROM bikes ORDER BY id');
+out('rows', rows);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Drizzle on a pool created by hand beside the one the rest of the service uses.',
@@ -178,18 +263,22 @@ class Bike {
 
 const app = await testKit.app({
   classes: [OrmSequelizeHost],
-  setup: () => void OrmSequelize.create().configure('sqlite', { file: ':memory:' }).models(Shop, Bike).attach(),
+  setup: () => {
+    OrmSequelize.create().configure('sqlite', { file: ':memory:' }).models(Shop, Bike).attach();
+  },
 });
 const db = sequelizes.get();
 await db.native.sync();
+
 const kadikoy = await db.model(Shop).create({ name: 'Kadikoy' });
 await db.model(Bike).bulkCreate([
   { model: 'Trail Blazer', hourlyEur: 9, shopId: kadikoy.get('id') },
   { model: 'Volt City', hourlyEur: 11, shopId: kadikoy.get('id') },
 ]);
+
 const cheap = await db.model(Bike).findAll({ where: { hourlyEur: { [sequelize.Op.lt]: 10 } }, include: 'shop' });
-out('under 10 EUR, with the shop', cheap.map((b) => ({ model: b.get('model'), shop: (b.get('shop') as { get: (k: string) => unknown }).get('name') })));
-await app.stop();`,
+out('cheap', cheap.map((bike) => \`\${bike.get('model')} at \${(bike.get('shop') as typeof kadikoy).get('name')}\`));
+await app.stop(); // hide`,
       },
     ],
     nest: '`@nestjs/sequelize` with `sequelize-typescript` models (legacy decorators) beside the DTOs.',
@@ -203,8 +292,9 @@ await app.stop();`,
     examples: [
       {
         id: 'orm-pairs-search',
-        title: 'A bike picker, and a search over the bikes',
-        intro: 'TypeORM on SQLite, the memory search engine of `@leyyo/search`.',
+        title: 'A bike picker',
+        intro:
+          'TypeORM on SQLite, the memory search engine of `@leyyo/search`; the picker types "trail".',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
@@ -221,17 +311,99 @@ class Bike {
 }
 
 const engine = SearchMemory.configure({}).attach();
-await engine.connect(); // open before the start, as the adapter's own tests do (see the summary)
+await engine.connect(); // opened before the start (see the summary)
 const app = await testKit.app({
   classes: [OrmTypeormHost, SearchHost],
-  setup: () => void OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).search().attach(),
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).search().attach();
+  },
 });
 const db = typeorms.get();
-await db.repository(Bike).save([{ model: 'Trail Blazer', kind: 'mtb' }, { model: 'Volt Trail', kind: 'e-bike' }, { model: 'City Glide', kind: 'city' }]);
-out('pairs of "trail"', await db.pairs(Bike, { query: 'trail', offset: 0, limit: 10 }));
-out('pairs of ids, in their order', (await db.pairsOf(Bike, ['3', '1'])).map((p) => p.name));
-out('search e-bikes', (await db.search(Bike, { where: [{ name: 'kind', op: 'eq', values: ['e-bike'] }] })).items.map((i) => i.model));
-await app.stop();`,
+await db.repository(Bike).save([
+  { model: 'Trail Blazer', kind: 'mtb' },
+  { model: 'Volt Trail', kind: 'e-bike' },
+  { model: 'City Glide', kind: 'city' },
+]);
+
+const page = await db.pairs(Bike, { query: 'trail', offset: 0, limit: 10 });
+out('page', page);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'orm-pairs-of',
+        title: 'The pairs of some ids',
+        intro: 'In the order of the ids, as a form shows the bikes it holds.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field } from '@leyyo/core';
+import { InPair, Search } from '@leyyo/orm';
+import { SearchHost, SearchMemory } from '@leyyo/search';
+import { OrmTypeorm, OrmTypeormHost, PrimaryKey, TypeormEntity, typeorms } from '@leyyo/orm-typeorm';
+import { testKit } from '@leyyo/test';
+
+@TypeormEntity('bikes')
+class Bike {
+  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
+  @Field('string') @InPair() @Search('high') model!: string;
+  @Field("'city' | 'mtb' | 'e-bike'") @Search('middle') kind!: 'city' | 'mtb' | 'e-bike';
+}
+
+const engine = SearchMemory.configure({}).attach();
+await engine.connect(); // opened before the start (see the summary)
+const app = await testKit.app({
+  classes: [OrmTypeormHost, SearchHost],
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).search().attach();
+  },
+});
+const db = typeorms.get();
+await db.repository(Bike).save([
+  { model: 'Trail Blazer', kind: 'mtb' },
+  { model: 'Volt Trail', kind: 'e-bike' },
+  { model: 'City Glide', kind: 'city' },
+]);
+
+const pairs = await db.pairsOf(Bike, ['3', '1']);
+out('pairs', pairs);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'orm-search',
+        title: 'A search over the bikes',
+        intro: 'The filter of a list page, answered by the engine.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field } from '@leyyo/core';
+import { InPair, Search } from '@leyyo/orm';
+import { SearchHost, SearchMemory } from '@leyyo/search';
+import { OrmTypeorm, OrmTypeormHost, PrimaryKey, TypeormEntity, typeorms } from '@leyyo/orm-typeorm';
+import { testKit } from '@leyyo/test';
+
+@TypeormEntity('bikes')
+class Bike {
+  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
+  @Field('string') @InPair() @Search('high') model!: string;
+  @Field("'city' | 'mtb' | 'e-bike'") @Search('middle') kind!: 'city' | 'mtb' | 'e-bike';
+}
+
+const engine = SearchMemory.configure({}).attach();
+await engine.connect(); // opened before the start (see the summary)
+const app = await testKit.app({
+  classes: [OrmTypeormHost, SearchHost],
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).search().attach();
+  },
+});
+const db = typeorms.get();
+await db.repository(Bike).save([
+  { model: 'Trail Blazer', kind: 'mtb' },
+  { model: 'Volt Trail', kind: 'e-bike' },
+  { model: 'City Glide', kind: 'city' },
+]);
+
+const found = await db.search(Bike, { where: [{ name: 'kind', op: 'eq', values: ['e-bike'] }] });
+out('models', found.items.map((bike) => bike.model));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Pickers and search written per entity: a query for the names, a search engine fed by hand.',
@@ -242,15 +414,16 @@ await app.stop();`,
     level: 'expert',
     label: 'Errors as the classes of SQL',
     summary:
-      'Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.',
+      'Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.',
     examples: [
       {
         id: 'orm-errors',
         title: 'A shop name taken twice',
-        intro: 'TypeORM’s error, and what `mapError` makes of it.',
+        intro: 'TypeORM throws its `QueryFailedError`; `mapError` makes the class of SQL of it.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
+import { SqlDuplicateError } from '@leyyo/sql';
 import { Index, OrmTypeorm, OrmTypeormHost, PrimaryKey, TypeormEntity, typeorms } from '@leyyo/orm-typeorm';
 import { testKit } from '@leyyo/test';
 
@@ -262,18 +435,22 @@ class Shop {
 
 const app = await testKit.app({
   classes: [OrmTypeormHost],
-  setup: () => void OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Shop).native({ synchronize: true }).attach(),
+  setup: () => {
+    OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Shop).native({ synchronize: true }).attach();
+  },
 });
 const db = typeorms.get();
 await db.repository(Shop).save({ name: 'Kadikoy' });
+
 try {
   await db.repository(Shop).insert({ name: 'Kadikoy' });
 } catch (e) {
-  const mapped = db.mapError(e) as Error & { params?: Record<string, unknown> };
-  out('the ORM threw', (e as Error).name);
-  out('mapError made', { error: mapped.name, status: mapped.params?.['$status'] });
+  const error = db.mapError(e);
+  if (error instanceof SqlDuplicateError) {
+    out('error', error.name);
+  }
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: "An exception filter per ORM, matching `QueryFailedError` with `code === '23505'` or Prisma’s `P2002` by hand.",
@@ -377,13 +554,13 @@ class Bike {
     level: 'guru',
     label: 'What an adapter is made of',
     summary:
-      'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s, `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for pairs and search.',
+      'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name the platform does not know is the kind `unknown`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for pairs and search.',
     examples: [
       {
         id: 'orm-own-adapter',
         title: 'What `ormModel.fields` gives an adapter',
         intro:
-          'The model of a class, from which an adapter builds its schema; the last field shows a type name the platform does not know.',
+          'The model of a class, from which an adapter builds its schema; `note` has a type name the platform does not know.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
@@ -398,7 +575,12 @@ class Rental {
   @Field('List<string>') stops!: string[];
   @Field('text') note!: string; // not a type of the platform
 }
-out('the model', ormModel.fields(Rental).map((f) => ({ name: f.name, kind: f.kind, isRequired: f.isRequired, isNullable: f.isNullable, values: f.values, maxLength: f.maxLength, minimum: f.minimum, maximum: f.maximum })));`,
+
+const fields = ormModel.fields(Rental);
+out('kinds', fields.map((field) => \`\${field.name}: \${field.kind}\${field.isNullable ? ' | null' : ''}\`));
+
+const hours = fields.find((field) => field.name === 'hours')!;
+out('hours', { minimum: hours.minimum, maximum: hours.maximum, isRequired: hours.isRequired });`,
       },
     ],
     nest: 'Each ORM integration written from scratch, with its own module, configuration and error filter.',

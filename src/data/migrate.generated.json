@@ -2,68 +2,70 @@
   "outputs": {
     "migrate-connect": [
       {
-        "label": "first run",
-        "code": "[\n  {\n    \"connection\": \"main\",\n    \"applied\": [\n      \"V1 bikes\",\n      \"V2 bikes-hourly-eur\"\n    ]\n  }\n]"
+        "label": "applied",
+        "code": "[\n  \"V1 bikes\",\n  \"V2 bikes-hourly-eur\"\n]"
       },
       {
-        "label": "second run",
-        "code": "[\n  {\n    \"connection\": \"main\",\n    \"applied\": []\n  }\n]"
+        "label": "applied next time",
+        "code": "[]"
       },
       {
-        "label": "the history",
+        "label": "history",
         "code": "[\n  {\n    \"kind\": \"migration\",\n    \"version\": 1,\n    \"name\": \"bikes\",\n    \"checksum\": null\n  },\n  {\n    \"kind\": \"migration\",\n    \"version\": 2,\n    \"name\": \"bikes-hourly-eur\",\n    \"checksum\": null\n  }\n]"
-      },
-      {
-        "label": "the table",
-        "code": "[\n  \"id\",\n  \"model\",\n  \"hourly_eur\"\n]"
       }
     ],
     "migrate-files": [
       {
-        "label": "PostgreSQL",
-        "code": "[\n  \"-- V003__rentals.sql CREATE TABLE rentals (id TEXT PRIMARY KEY, note TEXT DEFAULT 'a; b')\",\n  \"CREATE FUNCTION touch() RETURNS trigger AS $$ BEGIN NEW.updated_at := now(); RETURN NEW; END; $$ LANGUAGE plpgsql\",\n  \"/* done; */ CREATE INDEX ix_rentals_note ON rentals (note)\"\n]"
-      },
+        "label": "statements",
+        "code": "[\n  \"CREATE TABLE rentals (id TEXT PRIMARY KEY, note TEXT DEFAULT 'a; b')\",\n  \"CREATE FUNCTION touch() RETURNS trigger AS $$\\n  BEGIN NEW.updated_at := now(); RETURN NEW; END;\\n  $$ LANGUAGE plpgsql\",\n  \"/* done; */ CREATE INDEX ix_rentals_note ON rentals (note)\"\n]"
+      }
+    ],
+    "migrate-files-mssql": [
       {
-        "label": "SQL Server",
+        "label": "statements",
         "code": "[\n  \"CREATE TABLE shops (id INT PRIMARY KEY)\",\n  \"CREATE VIEW open_shops AS SELECT id FROM shops\"\n]"
       }
     ],
     "migrate-checksums": [
       {
+        "label": "error",
+        "code": "\"The migration 1 (shops) of sqlite/main changed after it was applied\""
+      }
+    ],
+    "migrate-checksums-crlf": [
+      {
         "label": "applied",
-        "code": "[\n  \"shops\"\n]"
-      },
-      {
-        "label": "after an edit",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"The migration 1 (shops) of sqlite/main changed after it was applied\"\n}"
-      },
-      {
-        "label": "the same file with Windows line ends",
-        "code": "0"
+        "code": "[]"
       }
     ],
     "migrate-seeds": [
       {
-        "label": "seeds applied",
+        "label": "seeded",
         "code": "[\n  \"S1 demo-shops\"\n]"
       },
       {
         "label": "shops",
         "code": "[\n  {\n    \"name\": \"Demo Kadikoy\"\n  },\n  {\n    \"name\": \"Demo Moda\"\n  }\n]"
-      },
-      {
-        "label": "the seeds in the history",
-        "code": "[\n  {\n    \"kind\": \"seed\",\n    \"version\": 1,\n    \"name\": \"demo-shops\"\n  }\n]"
       }
     ],
     "migrate-one-pod": [
       {
-        "label": "one at a time",
-        "code": "[\n  \"pod-a runs the steps\",\n  \"pod-b runs the steps\",\n  \"pod-c runs the steps\"\n]"
+        "label": "running",
+        "code": "\"pod-a\""
       },
       {
-        "label": "waiting longer than allowed",
-        "code": "{\n  \"error\": \"MigrateLockTimeoutError\",\n  \"message\": \"The migrations of main were locked by another process for longer than 100 ms\"\n}"
+        "label": "running",
+        "code": "\"pod-b\""
+      },
+      {
+        "label": "running",
+        "code": "\"pod-c\""
+      }
+    ],
+    "migrate-one-pod-timeout": [
+      {
+        "label": "error",
+        "code": "\"The migrations of main were locked by another process for longer than 100 ms\""
       }
     ]
   }
