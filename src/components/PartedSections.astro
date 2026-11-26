@@ -7,6 +7,7 @@
  */
 import type { PiiSink } from '../data/pii.curated';
 import ExampleSection from './ExampleSection.astro';
+import MistakeLines from './MistakeLines.astro';
 import { LEVEL_PARTS, LEVELS, OVERVIEW_PART } from './parts';
 
 interface Props {
@@ -64,6 +65,8 @@ for (const s of sections) {
     ))}
   </section>
 ))}
+
+<MistakeLines page={page} isEnd />
 
 <style>
   .ly-parts {

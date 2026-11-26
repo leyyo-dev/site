@@ -76,3 +76,4 @@ src/data/from-nestjs.generated.json
 src/data/removed.json
 src/data/test-coverage.generated.json
 src/data/real-runs.generated.json
+src/data/mistake-places.generated.json

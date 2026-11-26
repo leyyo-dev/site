@@ -14,6 +14,7 @@ import { partsOf } from './inline';
 import { exampleDisplay } from './natural';
 import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
+import MistakeLines from './MistakeLines.astro';
 import numbers from '../data/example-numbers.json';
 
 /** The compiled parts of the examples (`compiled`), by page id and example id. */
@@ -166,6 +167,7 @@ const shownOf = (
     <Kind kind="alternative" name="NestJS 12.6" />{' '}
     {partsOf(section.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
   </p>
+  <MistakeLines page={page} section={section.id} />
   <SeeAlso section={section.id} />
 </section>
 

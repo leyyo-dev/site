@@ -1,0 +1,684 @@
+{
+  "places": {
+    "brokers": {
+      "sections": {
+        "drivers": [
+          "broker-d264",
+          "broker-d270"
+        ],
+        "listeners": [
+          "broker-d266",
+          "broker-d274"
+        ],
+        "lease": [
+          "broker-d268"
+        ],
+        "retries": [
+          "broker-d277"
+        ],
+        "connect": [
+          "broker-d279",
+          "broker-d283"
+        ]
+      },
+      "rest": [
+        "broker-d272"
+      ]
+    },
+    "cloud": {
+      "sections": {
+        "aws": [
+          "cloud-d53"
+        ],
+        "azure": [
+          "cloud-d55"
+        ],
+        "gcp": [
+          "cloud-d57"
+        ],
+        "fields": [
+          "cloud-d59"
+        ]
+      },
+      "rest": []
+    },
+    "config": {
+      "sections": {
+        "config-server": [
+          "common-d1197"
+        ],
+        "copies": [
+          "common-d1252"
+        ],
+        "define": [
+          "common-d1254"
+        ],
+        "changes": [
+          "common-d1258"
+        ]
+      },
+      "rest": []
+    },
+    "headers": {
+      "sections": {
+        "trust": [
+          "common-d1199"
+        ]
+      },
+      "rest": []
+    },
+    "di": {
+      "sections": {
+        "basics": [
+          "common-d1200"
+        ],
+        "authors": [
+          "common-d1235"
+        ]
+      },
+      "rest": []
+    },
+    "decorators": {
+      "sections": {
+        "rules-of-use": [
+          "common-d1202"
+        ]
+      },
+      "rest": []
+    },
+    "rules-driven": {
+      "sections": {
+        "presets": [
+          "common-d1204"
+        ]
+      },
+      "rest": []
+    },
+    "stereotypes": {
+      "sections": {
+        "fqn-in-code": [
+          "common-d1206"
+        ]
+      },
+      "rest": []
+    },
+    "types": {
+      "sections": {
+        "generics": [
+          "common-d1209"
+        ],
+        "checks": [
+          "common-d1216"
+        ]
+      },
+      "rest": [
+        "common-d1218",
+        "common-d1220"
+      ]
+    },
+    "literals": {
+      "sections": {
+        "define": [
+          "common-d1212"
+        ]
+      },
+      "rest": []
+    },
+    "dtos": {
+      "sections": {
+        "reflection": [
+          "common-d1214"
+        ],
+        "views": [
+          "common-d1223"
+        ],
+        "mapped": [
+          "common-d1225"
+        ]
+      },
+      "rest": []
+    },
+    "rules": {
+      "sections": {
+        "outside": [
+          "common-d1227"
+        ]
+      },
+      "rest": []
+    },
+    "errors": {
+      "sections": {
+        "classes": [
+          "common-d1229"
+        ],
+        "services": [
+          "common-d1231"
+        ],
+        "everywhere": [
+          "common-d1413"
+        ]
+      },
+      "rest": []
+    },
+    "asl": {
+      "sections": {
+        "call-scope": [
+          "common-d1237"
+        ],
+        "call-fields": [
+          "common-d1248"
+        ],
+        "across": [
+          "common-d1250"
+        ]
+      },
+      "rest": []
+    },
+    "override": {
+      "sections": {
+        "mistakes": [
+          "common-d1239"
+        ]
+      },
+      "rest": []
+    },
+    "lifecycle": {
+      "sections": {
+        "shutdown": [
+          "common-d1241"
+        ],
+        "tasks": [
+          "common-d1263"
+        ]
+      },
+      "rest": []
+    },
+    "lazy": {
+      "sections": {
+        "unit": [
+          "common-d1243"
+        ]
+      },
+      "rest": []
+    },
+    "handlers": {
+      "sections": {
+        "transport-tools": [
+          "common-d1245",
+          "common-d1246"
+        ]
+      },
+      "rest": []
+    },
+    "providers": {
+      "sections": {
+        "connections": [
+          "common-d1256",
+          "common-d1261"
+        ]
+      },
+      "rest": []
+    },
+    "hub": {
+      "sections": {
+        "start": [
+          "common-d1265"
+        ]
+      },
+      "rest": []
+    },
+    "http-api": {
+      "sections": {
+        "input-shapes": [
+          "common-d1267"
+        ],
+        "lists": [
+          "common-d1271"
+        ],
+        "versions": [
+          "common-d1273",
+          "server-d289"
+        ],
+        "bodies": [
+          "server-d365",
+          "server-d369"
+        ],
+        "static-files": [
+          "server-d291",
+          "server-d299"
+        ],
+        "streams": [
+          "server-d294"
+        ],
+        "answers": [
+          "server-d297"
+        ],
+        "pages": [
+          "server-d301"
+        ],
+        "route-checks": [
+          "server-d305",
+          "server-d307",
+          "server-d312"
+        ]
+      },
+      "rest": [
+        "server-d288",
+        "server-d309"
+      ]
+    },
+    "remote": {
+      "sections": {
+        "contract": [
+          "common-d1269",
+          "http-d245",
+          "http-d253"
+        ],
+        "limits": [
+          "http-d237"
+        ],
+        "client": [
+          "http-d239",
+          "http-d256"
+        ],
+        "retry": [
+          "http-d242",
+          "http-d258"
+        ],
+        "tokens": [
+          "http-d248",
+          "http-d250"
+        ],
+        "signers": [
+          "http-d252"
+        ]
+      },
+      "rest": []
+    },
+    "texts": {
+      "sections": {
+        "checks": [
+          "common-d1275"
+        ]
+      },
+      "rest": []
+    },
+    "locales": {
+      "sections": {
+        "attach": [
+          "common-d1277"
+        ]
+      },
+      "rest": []
+    },
+    "resilience": {
+      "sections": {
+        "retryable": [
+          "common-d1279"
+        ]
+      },
+      "rest": []
+    },
+    "dev-errors": {
+      "sections": {
+        "warnings": [
+          "common-d1281"
+        ]
+      },
+      "rest": []
+    },
+    "webhook-receivers": {
+      "sections": {
+        "verify": [
+          "common-d1388"
+        ]
+      },
+      "rest": []
+    },
+    "data-protection": {
+      "sections": {
+        "users": [
+          "common-d1283"
+        ]
+      },
+      "rest": []
+    },
+    "graphql": {
+      "sections": {
+        "schema": [
+          "common-d1407",
+          "graphql-d206"
+        ]
+      },
+      "rest": []
+    },
+    "api-docs": {
+      "sections": {},
+      "rest": [
+        "doc-d129"
+      ]
+    },
+    "email": {
+      "sections": {
+        "errors": [
+          "email-d230"
+        ],
+        "checks": [
+          "email-d232"
+        ],
+        "send": [
+          "email-d233"
+        ],
+        "templates": [
+          "email-d236"
+        ],
+        "drivers": [
+          "email-d239",
+          "email-d244",
+          "email-d245"
+        ]
+      },
+      "rest": []
+    },
+    "entity": {
+      "sections": {
+        "events": [
+          "entity-d521",
+          "entity-d523",
+          "entity-d532"
+        ],
+        "define": [
+          "entity-d525"
+        ],
+        "search": [
+          "entity-d527",
+          "entity-d529"
+        ]
+      },
+      "rest": []
+    },
+    "outbox": {
+      "sections": {
+        "temporal": [
+          "saga-d34"
+        ]
+      },
+      "rest": []
+    },
+    "mqtt": {
+      "sections": {
+        "subscribers": [
+          "mqtt-d174",
+          "mqtt-d182"
+        ],
+        "broker": [
+          "mqtt-d177"
+        ],
+        "drivers": [
+          "mqtt-d179"
+        ],
+        "formats": [
+          "mqtt-d184"
+        ],
+        "timeouts": [
+          "mqtt-d186"
+        ],
+        "checks": [
+          "mqtt-d189"
+        ]
+      },
+      "rest": []
+    },
+    "payments": {
+      "sections": {
+        "checkout": [
+          "payment-d274"
+        ],
+        "checks": [
+          "payment-d276"
+        ],
+        "notifications": [
+          "payment-d279",
+          "payment-d289"
+        ],
+        "life": [
+          "payment-d282"
+        ]
+      },
+      "rest": [
+        "payment-d284",
+        "payment-d291"
+      ]
+    },
+    "pubsub": {
+      "sections": {
+        "subscribers": [
+          "pubsub-d139"
+        ],
+        "drivers": [
+          "pubsub-d141"
+        ],
+        "checks": [
+          "pubsub-d143",
+          "pubsub-d150"
+        ],
+        "timeouts": [
+          "pubsub-d144"
+        ],
+        "slow": [
+          "pubsub-d146"
+        ]
+      },
+      "rest": []
+    },
+    "queues": {
+      "sections": {
+        "drivers": [
+          "queue-d168"
+        ],
+        "connect": [
+          "queue-d169",
+          "queue-d170"
+        ],
+        "lease": [
+          "queue-d172"
+        ],
+        "checks": [
+          "queue-d174"
+        ],
+        "workers": [
+          "queue-d176"
+        ],
+        "operations": [
+          "queue-d179"
+        ],
+        "errors": [
+          "queue-d181"
+        ]
+      },
+      "rest": []
+    },
+    "sms": {
+      "sections": {
+        "senders": [
+          "sms-d258",
+          "sms-d266",
+          "sms-d272"
+        ],
+        "checks": [
+          "sms-d260",
+          "sms-d264"
+        ],
+        "send": [
+          "sms-d262"
+        ],
+        "reports": [
+          "sms-d269"
+        ]
+      },
+      "rest": [
+        "sms-d271"
+      ]
+    },
+    "websocket": {
+      "sections": {
+        "live-calls": [
+          "websocket-d162",
+          "websocket-d163"
+        ],
+        "live-events": [
+          "websocket-d164",
+          "websocket-d165"
+        ],
+        "contract": [
+          "websocket-d166"
+        ]
+      },
+      "rest": []
+    }
+  },
+  "titles": {
+    "broker-d264": "One API over six brokers",
+    "broker-d266": "The same retries and dead letters on every broker",
+    "broker-d268": "Handler timeout, abort signal and grace",
+    "broker-d270": "Correlation, data version and baggage in headers",
+    "broker-d272": "Broadcast groups, one per pod",
+    "broker-d274": "Listeners and producers through the handler pipeline",
+    "broker-d277": "Endpoint reports and topic policies",
+    "broker-d279": "The hook transport over a broker",
+    "broker-d283": "At parity with NestJS",
+    "cli-d373": "Many monorepos as one cluster: `cluster.yaml` and `leyyo-all` (2026-11-01)",
+    "cli-d375": "The cascade publish (2026-11-01)",
+    "cli-d377": "Versions per package, with a guard in the hook (2026-11-14)",
+    "cli-d411": "`leyyo convert nest` (built 2026-11-20, markers and records 2026-11-21; growing in todo [3])",
+    "cloud-d53": "AWS credentials, one config for every driver (2026-11-22)",
+    "cloud-d55": "Azure credentials without secrets in the cluster (2026-11-22)",
+    "cloud-d57": "Google Cloud credentials: ADC, a key or impersonation (2026-11-22)",
+    "cloud-d59": "One copy of a credential package per process (2026-11-22)",
+    "common-d1197": "Company-wide config values in code: `config.preset` (2026-11-17)",
+    "common-d1199": "A gateway that sends the caller under another header (2026-11-17)",
+    "common-d1200": "Standard decorators, no `reflect-metadata`",
+    "common-d1202": "Decorators that check where they are put",
+    "common-d1204": "Parametric base classes and decorator presets",
+    "common-d1206": "Names and roles every tool can read: FQNs and stereotypes",
+    "common-d1209": "Type expressions checked at every level",
+    "common-d1212": "Enums and literals known by name",
+    "common-d1214": "Interfaces and type aliases as DTOs (2026-11-15)",
+    "common-d1216": "Unions picked by a field or a key (2026-11-18)",
+    "common-d1218": "Rules written on the type: format types and tags (2026-11-15)",
+    "common-d1220": "A format says what its values are: the primitive and the wire form (2026-11-19)",
+    "common-d1223": "Output is a whitelist",
+    "common-d1225": "One rule pipeline for input, output and logs",
+    "common-d1227": "Rule options read from config",
+    "common-d1229": "Errors as classes with params, causes and a public face",
+    "common-d1231": "Errors revived across services by class",
+    "common-d1235": "Dependency injection without string tokens or `forwardRef`",
+    "common-d1237": "A call scope that does not spread (2026-11-09)",
+    "common-d1239": "Replacing or copying a library class",
+    "common-d1241": "A lifecycle with draining, ordered hooks and time limits",
+    "common-d1243": "Lazy units found by name",
+    "common-d1245": "One middleware model on every transport",
+    "common-d1246": "Time limits on every call",
+    "common-d1248": "A context in every call, with typed fields",
+    "common-d1250": "Context across services: correlation, baggage and traces",
+    "common-d1252": "Config sections as typed classes",
+    "common-d1254": "Secrets in config",
+    "common-d1256": "Driver config: aliases, fallbacks and sections read on demand",
+    "common-d1258": "Settings next to config, and listeners of changes",
+    "common-d1261": "Optional connections and health without a hard dependency",
+    "common-d1263": "Tasks that run with the application's config",
+    "common-d1265": "Hooks to a central application, never in the way (2026-11-08, hub 2026-11-10)",
+    "common-d1267": "One HTTP contract for the server and the client",
+    "common-d1269": "One input DTO with a source per field",
+    "common-d1271": "Lists with paging and filters by contract",
+    "common-d1273": "API versions in the media type (2026-11-06, rules 2026-11-13)",
+    "common-d1275": "Texts in layers, from files to a text server",
+    "common-d1277": "The call's language on every transport, for errors and values (2026-11-14)",
+    "common-d1279": "Retries, breakers, transactions and caching on methods",
+    "common-d1281": "Developer warnings that can be silenced on purpose (done 2026-11-18)",
+    "common-d1388": "Developer warnings that can be silenced on purpose (done 2026-11-18)",
+    "common-d1283": "A data protection key ring",
+    "common-d1407": "Contract names the same on every run (2026-11-26)",
+    "common-d1413": "The `$` params of an error stay on the server (2026-11-26)",
+    "doc-d129": "Definition names that never move (2026-11-26)",
+    "email-d230": "E-mail providers as named connections (2026-11-21)",
+    "email-d232": "Messages checked before they leave (2026-11-21)",
+    "email-d233": "Testing code that sends mail (2026-11-21)",
+    "email-d236": "Templates stored at the provider (2026-11-21)",
+    "email-d239": "A wrong key found at the start, not at the first receipt (2026-11-21)",
+    "email-d244": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
+    "email-d245": "Amazon SES and Yandex Postbox with the AWS credential chain (2026-11-21)",
+    "entity-d521": "A transactional outbox (2026-11-02, claims 2026-11-15)",
+    "entity-d523": "Events of the caller in the record's transaction (2026-11-18)",
+    "entity-d525": "Workers that are safe to run twice (2026-11-02)",
+    "entity-d527": "Search fed from the outbox (2026-11-08)",
+    "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
+    "entity-d532": "Lifecycle events for a history service (2026-11-18)",
+    "saga-d34": "Saga definitions checked at startup",
+    "graphql-d206": "Schema names that never move, generics included (2026-11-06, 2026-11-26)",
+    "http-d237": "The same time and size limits with every library",
+    "http-d239": "No redirects, no credentials in the address, no token to another host",
+    "http-d242": "Retries that are safe by default",
+    "http-d245": "Calling a service through its contract: `@Remote`",
+    "http-d248": "Service-to-service tokens: `oidcClientCredentials`",
+    "http-d250": "Calls on behalf of the user: `oidcTokenExchange`",
+    "http-d252": "Signed requests for cloud APIs: `signer`",
+    "http-d253": "Each called service defined once: `@RemoteService`",
+    "http-d256": "Tests without the network",
+    "http-d258": "At parity with NestJS",
+    "mqtt-d174": "Acknowledged once the handler ran",
+    "mqtt-d177": "A broker inside the process",
+    "mqtt-d179": "AWS IoT Core with X.509, SigV4 and custom authorizers (acc, todo [1])",
+    "mqtt-d182": "Topic templates for publishers",
+    "mqtt-d184": "Correlation id and data version as MQTT 5 user properties",
+    "mqtt-d186": "A time limit for every handler, and a bounded backlog",
+    "mqtt-d189": "Topic policies and endpoint reports",
+    "payment-d274": "A hosted page instead of a card form (2026-11-21)",
+    "payment-d276": "Money without floating point (2026-11-21)",
+    "payment-d279": "Webhooks that cannot be forged (2026-11-21)",
+    "payment-d282": "Authorize now, capture when the bike comes back (2026-11-21)",
+    "payment-d284": "Partial refunds (2026-11-21)",
+    "payment-d289": "A wrong key found at the start (2026-11-21)",
+    "payment-d291": "Turkish payment providers (2026-11-21)",
+    "pubsub-d139": "Signals every pod must see, on Redis, NATS or PostgreSQL",
+    "pubsub-d141": "Sharing the connection of the cache or the database",
+    "pubsub-d143": "Correlation id, data version and baggage in headers",
+    "pubsub-d144": "A time limit for every handler, with an abort signal",
+    "pubsub-d146": "Bounded memory: pending messages and channel markers",
+    "pubsub-d150": "Channel policies and endpoint reports",
+    "queue-d168": "Job queues on PostgreSQL, Redis or SQS behind one API",
+    "queue-d169": "BullMQ's features on pg-boss too",
+    "queue-d170": "Capability flags instead of silent no-ops",
+    "queue-d172": "Job timeout, abort signal and grace",
+    "queue-d174": "Correlation and data version on every job",
+    "queue-d176": "Workers and dispatchers through the handler pipeline",
+    "queue-d179": "Queue policies and endpoint reports",
+    "queue-d181": "A time limit on every call to the server",
+    "server-d288": "Lambda, Azure Functions and Cloud Run functions without an adapter",
+    "server-d289": "Tests that answer requests without a network",
+    "server-d365": "Tests that answer requests without a network",
+    "server-d291": "Paths that cannot slip past a gateway rule",
+    "server-d369": "Bodies and uploads within limits, refused cleanly",
+    "server-d294": "Streams with back pressure: NDJSON and server-sent events",
+    "server-d297": "Redirects that never lead away, and downloads",
+    "server-d299": "Static files served by Leyyo, on functions too",
+    "server-d301": "Pages from templates, with error pages by name (`@leyyo/server-render`)",
+    "server-d305": "Routes matched by specificity on every provider (2026-11-18)",
+    "server-d307": "Route checks at startup (2026-11-18)",
+    "server-d309": "Signed URLs (2026-11-18)",
+    "server-d312": "At parity with NestJS",
+    "sms-d258": "SMS providers as named connections (2026-11-21)",
+    "sms-d260": "Numbers and texts checked before they cost money (2026-11-21)",
+    "sms-d262": "Testing code that sends SMS (2026-11-21)",
+    "sms-d264": "Providers that send only approved templates (2026-11-21)",
+    "sms-d266": "Turkish operators and İYS (2026-11-21)",
+    "sms-d269": "A wrong account found at the start (2026-11-21)",
+    "sms-d271": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
+    "sms-d272": "Amazon SMS with the AWS credential chain (2026-11-21)",
+    "websocket-d162": "Calling the routes through the socket (2026-11-26)",
+    "websocket-d163": "Calling the routes through the socket (2026-11-26)",
+    "websocket-d164": "Records that changed, told to the screens that show them (2026-11-26)",
+    "websocket-d165": "Catching up after a reconnect (2026-11-26)",
+    "websocket-d166": "A message contract shared with the front ends (2026-11-26)"
+  }
+}

@@ -430,7 +430,7 @@ code {
     [href^='/n-'],
     [href^='/c-'],
     [href^='/p-']
-  ):not(.ly-see a)::before {
+  ):not(.ly-see a, .ly-mis a)::before {
   content: '›';
   display: inline-block;
   margin-inline-end: 0.2rem;
@@ -447,7 +447,7 @@ code {
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='http']:not(.ly-rsmall, .ly-small, .ly-k):not(.ly-see a)::before {
+  > a[href^='http']:not(.ly-rsmall, .ly-small, .ly-k):not(.ly-see a, .ly-mis a)::before {
   background: var(--ly-k-external-bg);
   color: var(--ly-k-external-fg);
 }
