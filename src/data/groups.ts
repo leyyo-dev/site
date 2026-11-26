@@ -53,8 +53,6 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/error-classes/', label: 'Errors' },
       { link: '/developer-errors/', label: 'Developer errors and warnings' },
-      { link: '/developer-error-keys/', label: 'Developer error keys' },
-      { link: '/error-catalog/', label: 'Error catalog' },
     ],
     planned: [],
   },
@@ -79,17 +77,13 @@ export const GROUPS: readonly Group[] = [
     platform:
       'Namespaces and FQNs, stereotypes, DTOs with types and rules, literals, the validators and pipes of the platform, generic DTOs and unions of DTOs.',
     pages: [
-      { link: '/stereotypes/', label: 'Stereotypes and FQNs' },
       { link: '/dtos/', label: 'DTOs' },
       { link: '/types/', label: 'Types' },
       { link: '/literals/', label: 'Literals' },
-      { link: '/business-rules/', label: 'Rules' },
-      { link: '/validators/', label: 'Validators' },
-      { link: '/pipes/', label: 'Pipes' },
-      { link: '/text-tools/', label: 'Text tools' },
+      { link: '/entity/', label: 'Entities' },
+      { link: '/portions-and-pairs/', label: 'Portions and pairs' },
+      { link: '/history/', label: 'Record history' },
       { link: '/cqrs/', label: 'Commands and queries' },
-      { link: '/literal-catalog/', label: 'Literal catalog' },
-      { link: '/stereotype-catalog/', label: 'Stereotype catalog' },
     ],
     planned: ['entities and their repositories'],
   },
@@ -100,7 +94,13 @@ export const GROUPS: readonly Group[] = [
     idea: 'What a team writes again and again (the same routes under every record, the same five decorators on every title, the same CRUD in every controller) is written once as a rule, and every place takes it in one line; a decision is changed in one place and reaches all of them.',
     platform:
       'Presets that make many decorators one, class rules that are base classes with parameters (routes, fields, injections, hooks), rules stacked with `rules(...)`, what a class is built on with `rulesOf`, and `leyyo generate rule` and `preset`.',
-    pages: [{ link: '/class-rules/', label: 'Class rules and presets' }],
+    pages: [
+      { link: '/business-rules/', label: 'Rules' },
+      { link: '/class-rules/', label: 'Class rules and presets' },
+      { link: '/validators/', label: 'Validators' },
+      { link: '/pipes/', label: 'Pipes' },
+      { link: '/text-tools/', label: 'Text tools' },
+    ],
     planned: ['the rules the platform ships: entity CRUD, paging, soft delete, history'],
   },
   {
@@ -113,7 +113,6 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/http-server/', label: 'HTTP server' },
       { link: '/remote-client/', label: 'Remote client' },
-      { link: '/address-guard/', label: 'The address guard' },
       { link: '/server-and-remote/', label: 'Server and remote together' },
       { link: '/reading-headers/', label: 'Reading headers' },
       { link: '/behind-a-gateway/', label: 'Behind a gateway' },
@@ -166,10 +165,9 @@ export const GROUPS: readonly Group[] = [
     platform:
       'JSDoc with `@see` to the standards it follows, the manifest of every package, the catalogs of this site, OpenAPI of the routes, AsyncAPI of the events, and the editor that tells while the code is written.',
     pages: [
-      { link: '/editor/', label: 'Editor support' },
-      { link: '/manifest/', label: 'The manifest of a package' },
-      { link: '/standards/', label: 'Standards the code follows' },
       { link: '/api-docs/', label: 'OpenAPI and AsyncAPI documents' },
+      { link: '/manifest/', label: 'The manifest of a package' },
+      { link: '/editor/', label: 'Editor support' },
     ],
     planned: [],
   },
@@ -199,8 +197,6 @@ export const GROUPS: readonly Group[] = [
       { link: '/personal-data/', label: 'Personal data' },
       { link: '/cookies-sessions-limits/', label: 'Cookies, sessions and limits' },
       { link: '/data-protection/', label: 'Data protection' },
-      { link: '/webhook-signatures/', label: 'Webhook signatures' },
-      { link: '/webhook-receivers/', label: 'Receiving webhooks' },
       { link: '/address-guard/', label: 'The address guard' },
     ],
     planned: ['the central IAM'],
@@ -215,9 +211,6 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/config/', label: 'Config' },
       { link: '/settings/', label: 'Settings' },
-      { link: '/hub/', label: 'The hub' },
-      { link: '/overrider/', label: 'Overrider' },
-      { link: '/environment-keys/', label: 'Environment keys' },
     ],
     planned: ['the central config server'],
   },

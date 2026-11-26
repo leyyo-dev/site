@@ -6,6 +6,18 @@ import { GROUPS, MOVED } from './src/data/groups.ts';
 import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 import { errorKeyTool } from './src/data/error-keys.ts';
 
+/** The sidebar entry of a group of src/data/groups.ts: its overview page, then its pages. */
+/** @param {string} slug */
+const group = (slug) => {
+  const g = GROUPS.find((x) => x.slug === slug);
+  if (g === undefined) throw new TypeError(`no group ${slug} in src/data/groups.ts`);
+  return {
+    label: g.label,
+    collapsed: true,
+    items: [{ label: 'Overview', link: `/${g.slug}/` }, ...g.pages],
+  };
+};
+
 export default defineConfig({
   site: 'https://leyyo.dev',
   // Keep the line breaks of the source as spaces: with compression, a line that ends with an
@@ -54,6 +66,10 @@ export default defineConfig({
         './src/styles/brand.css',
         './src/styles/compare.css',
       ],
+      // The sidebar is a path through the platform (the user, 2026-11-27: "çorbaya dönmüş"): start,
+      // compare, the platform itself, modelling, exposing it, events, flows, storing, securing,
+      // running it, integrations, tools, and the reference at the end. Each page is in one group
+      // only; addresses have one segment, so moving a page here changes no link.
       sidebar: [
         {
           label: 'Start here',
@@ -63,41 +79,91 @@ export default defineConfig({
             { label: 'Tutorial: events and jobs', link: '/tutorial-events/' },
             { label: 'Tutorial: security', link: '/tutorial-security/' },
             { label: 'Which one to use', link: '/which-one/' },
-            { label: 'Packages', link: '/packages/' },
-            { label: 'Package status', link: '/package-status/' },
-            { label: 'Symbols', link: '/symbols/' },
           ],
         },
         {
-          label: 'Compare',
+          label: 'Compare with NestJS',
           items: [
             { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
             { label: 'Deliberate trade-offs', link: '/trade-offs/' },
-            { label: 'Principles', link: '/principles/' },
-            { label: 'Glossary', link: '/glossary/' },
           ],
         },
-        // The ways of building a service, each with its overview page (src/data/groups.ts).
-        ...GROUPS.map((g) => ({
-          label: g.label,
-          collapsed: true,
-          items: [{ label: 'Overview', link: `/${g.slug}/` }, ...g.pages],
-        })),
         {
           label: 'Platform',
           collapsed: true,
           items: [
-            { label: 'Call context', link: '/call-context/' },
-            { label: 'Carrying values', link: '/carrying-values/' },
+            { label: 'Stereotypes and FQNs', link: '/stereotypes/' },
             { label: 'Dependency injection', link: '/dependency-injection/' },
             { label: 'Decorator utilities', link: '/decorator-utilities/' },
-            { label: 'Lazy loading', link: '/lazy-loading/' },
+            { label: 'Call context', link: '/call-context/' },
+            { label: 'Carrying values', link: '/carrying-values/' },
             { label: 'Handlers and middleware', link: '/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/lifecycle/' },
             { label: 'Providers and connections', link: '/providers/' },
+            { label: 'Lazy loading', link: '/lazy-loading/' },
+            { label: 'Overrider', link: '/overrider/' },
+            { label: 'The hub', link: '/hub/' },
             { label: 'Utilities', link: '/utilities/' },
+          ],
+        },
+        group('domain'),
+        group('rules'),
+        group('api'),
+        group('events'),
+        group('flow'),
+        {
+          label: 'Data sources',
+          collapsed: true,
+          items: [
+            { label: 'How data sources work', link: '/data-sources/' },
+            { label: 'SQL', link: '/sql/' },
+            { label: 'NewSQL databases', link: '/newsql/' },
+            { label: 'ORM adapters', link: '/orm/' },
+            { label: 'Document stores', link: '/document/' },
+            { label: 'Caches', link: '/cache/' },
+            { label: 'Search engines', link: '/search/' },
+            { label: 'Vector stores', link: '/vector/' },
+            { label: 'Columnar databases', link: '/columnar/' },
+            { label: 'Wide-column databases', link: '/widecolumn/' },
+            { label: 'Time series databases', link: '/timeseries/' },
+            { label: 'Graph databases', link: '/graphdb/' },
+            { label: 'Object storage', link: '/bucket/' },
+            { label: 'File uploads', link: '/uploads/' },
+            { label: 'Virus scanners', link: '/scanners/' },
+            { label: 'Migrations and seeds', link: '/migrate/' },
+          ],
+        },
+        group('security'),
+        {
+          label: 'Webhooks',
+          collapsed: true,
+          items: [
+            { label: 'Sending webhooks', link: '/webhooks/' },
+            { label: 'Webhook stores', link: '/webhook-stores/' },
+            { label: 'Webhook routes', link: '/webhook-routes/' },
+            { label: 'Webhook signatures', link: '/webhook-signatures/' },
+            { label: 'Receiving webhooks', link: '/webhook-receivers/' },
+          ],
+        },
+        group('errors'),
+        group('observability'),
+        group('configuration'),
+        group('i18n'),
+        group('testing'),
+        group('documentation'),
+        {
+          label: 'Integrations',
+          collapsed: true,
+          items: [
+            { label: 'E-mail', link: '/email/' },
+            { label: 'SMS', link: '/sms/' },
+            { label: 'Payments', link: '/payments/' },
+            { label: 'LLMs', link: '/llm/' },
+            { label: 'Cloud credentials', link: '/cloud/' },
+            { label: 'Templates', link: '/templates/' },
+            { label: 'Legacy systems', link: '/legacy-systems/' },
           ],
         },
         // The CLI section: one page per command (src/data/cli/), by category.
@@ -118,54 +184,22 @@ export default defineConfig({
             })).filter((c) => c.items.length > 0),
           ],
         },
+        // The appendix: words, principles, symbols, standards, packages and the catalogs.
         {
-          label: 'Integrations',
+          label: 'Reference',
           collapsed: true,
           items: [
-            { label: 'E-mail', link: '/email/' },
-            { label: 'SMS', link: '/sms/' },
-            { label: 'Payments', link: '/payments/' },
-            { label: 'Cloud credentials', link: '/cloud/' },
-            { label: 'Templates', link: '/templates/' },
-            { label: 'Legacy systems', link: '/legacy-systems/' },
-          ],
-        },
-        {
-          label: 'Webhooks',
-          collapsed: true,
-          items: [
-            { label: 'Sending webhooks', link: '/webhooks/' },
-            { label: 'Webhook stores', link: '/webhook-stores/' },
-            { label: 'Webhook routes', link: '/webhook-routes/' },
-            { label: 'Webhook signatures', link: '/webhook-signatures/' },
-            { label: 'Receiving webhooks', link: '/webhook-receivers/' },
-            { label: 'The address guard', link: '/address-guard/' },
-          ],
-        },
-        {
-          label: 'Data sources',
-          collapsed: true,
-          items: [
-            { label: 'How data sources work', link: '/data-sources/' },
-            { label: 'Entities', link: '/entity/' },
-            { label: 'Record history', link: '/history/' },
-            { label: 'Portions and pairs', link: '/portions-and-pairs/' },
-            { label: 'SQL', link: '/sql/' },
-            { label: 'NewSQL databases', link: '/newsql/' },
-            { label: 'ORM adapters', link: '/orm/' },
-            { label: 'Document stores', link: '/document/' },
-            { label: 'Caches', link: '/cache/' },
-            { label: 'Object storage', link: '/bucket/' },
-            { label: 'File uploads', link: '/uploads/' },
-            { label: 'Virus scanners', link: '/scanners/' },
-            { label: 'Search engines', link: '/search/' },
-            { label: 'Vector stores', link: '/vector/' },
-            { label: 'LLMs', link: '/llm/' },
-            { label: 'Columnar databases', link: '/columnar/' },
-            { label: 'Wide-column databases', link: '/widecolumn/' },
-            { label: 'Time series databases', link: '/timeseries/' },
-            { label: 'Graph databases', link: '/graphdb/' },
-            { label: 'Migrations and seeds', link: '/migrate/' },
+            { label: 'Glossary', link: '/glossary/' },
+            { label: 'Principles', link: '/principles/' },
+            { label: 'Symbols', link: '/symbols/' },
+            { label: 'Standards the code follows', link: '/standards/' },
+            { label: 'Packages', link: '/packages/' },
+            { label: 'Package status', link: '/package-status/' },
+            { label: 'Stereotype catalog', link: '/stereotype-catalog/' },
+            { label: 'Literal catalog', link: '/literal-catalog/' },
+            { label: 'Error catalog', link: '/error-catalog/' },
+            { label: 'Developer error keys', link: '/developer-error-keys/' },
+            { label: 'Environment keys', link: '/environment-keys/' },
           ],
         },
       ],
