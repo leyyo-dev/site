@@ -326,7 +326,7 @@ await app.stop();`,
     level: 'expert',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s answers to the same classes: a server that cannot be reached, or a failed ping, is `MqttUnavailableError` (503) and marks the connection down; a message over the server’s packet limit `MqttMessageTooLargeError` (413); a message or a filter the server refused `MqttPublishRefusedError` or `MqttSubscriptionRefusedError` (403); a quota `MqttQuotaError` (429); an acknowledgement that did not come in time `MqttTimeoutError` (504); refused credentials `MqttAuthenticationError` (the CONNACK codes 4, 5, 0x86, 0x87, 0x8C). `.optional()` lets the service start without the connection. A persistent session (`clean: false`) keeps its subscriptions on the server with the messages queued for them while the service is away.',
+      'Every driver maps its library’s answers to the same classes: a server that cannot be reached, or a failed ping, is `MqttUnavailableError` (503) and marks the connection down; a message over the server’s packet limit `MqttMessageTooLargeError` (413); a message or a filter the server refused `MqttPublishRefusedError` or `MqttSubscriptionRefusedError` (403); a quota `MqttQuotaError` (429); an acknowledgement that did not come in time `MqttTimeoutError` (504); refused credentials `MqttAuthenticationError` (the CONNACK codes 4, 5, 0x86, 0x87, 0x8C). `.optional()` lets the service start without the connection. A persistent session (`clean: false`) keeps its subscriptions on the server with the messages queued for them while the service is away. MQTT 5 ends a session without an expiry when its connection closes, so the MQTT.js driver sends one with the CONNECT of a persistent session: `sessionExpirySeconds` (`MQTT_JS_SESSION_EXPIRY_SECONDS`, read at every connect), else `properties.sessionExpiryInterval` of `.native(...)`, else one day (86 400); past it the server drops the session and its queued messages, so a service away longer starts afresh. MQTT 3.1.1 has no expiry (the server keeps the session as long as it wants), and a clean session sends none.',
     examples: [
       {
         id: 'mqtt-errors',
@@ -357,7 +357,8 @@ await app.stop();`,
         code: `import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
 
 MqttJs.named('devices').configure(MQTT_JS_CONFIG).optional().attach();
-// MQTT_JS_DEVICES_CLEAN=false: a persistent session keeps the subscriptions and the queued messages on the server`,
+// MQTT_JS_DEVICES_CLEAN=false: a persistent session keeps the subscriptions and the queued messages on the server
+// MQTT_JS_DEVICES_SESSION_EXPIRY_SECONDS=604800: for a week after the connection closed (MQTT 5; one day by default)`,
       },
     ],
     nest: 'The CONNACK codes and errors of the client, mapped by hand.',
@@ -430,7 +431,7 @@ out('the hook heard', heard);`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A broker client the platform has no driver for gets one by extending `MqttBase`, with a setup of `MqttSetup`: the driver opens and closes its client, publishes an outgoing message (`MqttWireOutgoing`: topic, payload, QoS, retain, properties), subscribes and unsubscribes filters (`MqttWireFilter`) and hands the incoming messages (`MqttWireIncoming`) to the base with a way to acknowledge them, pings the server and maps its library’s answers (`errorClassOf`); it says whether it carries properties (`hasProperties`). A broker inside the process is a provider of the `mqtt-broker` area (`MqttBrokerProvider`). The base gives the rest: the topic and filter checks, formats, the correlation id and baggage, acknowledgements after the handler, `maxPending`, handler timeouts, subscribers and publishers, metrics, health and hooks. `mqttSuite` of `@leyyo/mqtt/testing` is the shared suite every driver passes.',
+      'A broker client the platform has no driver for gets one by extending `MqttBase`, with a setup of `MqttSetup`: the driver opens and closes its client, publishes an outgoing message (`MqttWireOutgoing`: topic, payload, QoS, retain, properties), subscribes and unsubscribes filters (`MqttWireFilter`) and hands the incoming messages (`MqttWireIncoming`) to the base with a way to acknowledge them, pings the server and maps its library’s answers (`errorClassOf`); it says whether it carries properties (`hasProperties`). A broker inside the process is a provider of the `mqtt-broker` area (`MqttBrokerProvider`). The base gives the rest: the topic and filter checks, formats, the correlation id and baggage, acknowledgements after the handler, `maxPending`, handler timeouts, subscribers and publishers, metrics, health and hooks. `mqttSuite` of `@leyyo/mqtt/testing/suite` is the shared suite every driver passes (`@leyyo/mqtt/testing` keeps only `MqttMemory` and loads without Vitest).',
     examples: [
       {
         id: 'mqtt-own-driver',
@@ -451,7 +452,7 @@ export class MqttAcme extends MqttBase<AcmeClient, MqttAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts (mqttSuite of @leyyo/mqtt/testing/suite)
 mqttSuite(3, () => MqttAcme.create().configure({ url: process.env.MQTT_ACME_URL! }));`,
       },
     ],

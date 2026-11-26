@@ -173,8 +173,11 @@ const PROVIDERS: readonly { pkg: string; guards: string }[] = [
     <p class="ly-small">
       The guard is part of <code>@leyyo/http</code> from 2.0.29 and uses only <code>node:dns</code>
       and <code>node:net</code> (<code>BlockList</code>). It decides by address, not by name: a name
-      of <code>allowHosts</code> is trusted with whatever it resolves to. A request through a proxy
-      is checked where the socket goes, so keep proxies out of the clients that carry the guard.
+      of <code>allowHosts</code> is trusted with whatever it resolves to. A guarded request never
+      goes through a proxy, where the guard would check the proxy’s address instead of the target’s:
+      the axios provider turns off <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and its
+      <code>proxy</code> option for it (<code>@leyyo/http-axios</code> 2.0.19), and the other
+      providers that guard read no proxy from the environment.
     </p>
   </PartedSections>
 

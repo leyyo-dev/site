@@ -116,6 +116,67 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/remote-client/#bulk',
+    b: '/cookies-sessions-limits/#limit-bulk',
+    about:
+      'each bulk entry counts in its route’s limit and in the app-wide limit; the bulk call counts once',
+  },
+  {
+    a: '/flow-engine/#export-import',
+    b: '/flow-engine/#flow-calls',
+    about: 'a manifest carries the latest published version a call names',
+  },
+  {
+    a: '/outbox-sagas/#saga-replies',
+    b: '/cqrs/#queue-replies',
+    about: 'a saga step waits for the reply of a queued command',
+  },
+  {
+    a: '/outbox-sagas/#saga-replies',
+    b: '/outbox-sagas/#saga-waits',
+    about: 'a reply wait is a waitFor of leyyo.cqrs.reply keyed by the job id',
+  },
+  {
+    a: '/flow-engine/#tasks',
+    b: '/flow-engine/#delayer',
+    about: 'reminders and escalations run on a delayer',
+  },
+  {
+    a: '/flow-engine/#simulation',
+    b: '/flow-engine/#blueprint-life',
+    about: 'samples are kept with a version (saveSamples)',
+  },
+  {
+    a: '/flow-engine/#tables',
+    b: '/entity/#stores',
+    about: 'named tables kept as entity records (entityTableStore)',
+  },
+  {
+    a: '/cqrs/#queue-replies',
+    b: '/outbox-sagas/#saga-waits',
+    about: 'a saga step waits for the reply of a queued command (awaitReply, sagas.reply)',
+  },
+  {
+    a: '/cqrs/#queue-replies',
+    b: '/queues/#retries',
+    about: 'a refusal ends the job; a runtime failure is tried again before the reply',
+  },
+  {
+    a: '/cqrs/#queue-replies',
+    b: '/queues/#drivers',
+    about: 'the reply round trip on BullMQ and SQS',
+  },
+  {
+    a: '/entity/#isolation',
+    b: '/state-machines/#record-timeouts',
+    about: 'a timeout writes a record of its tenant with entityContext.runIn',
+  },
+  {
+    a: '/entity/#isolation',
+    b: '/scheduler/#jobs',
+    about: 'a job writing records of a tenant with entityContext.runIn',
+  },
+  {
     a: '/webhooks/#start',
     b: '/webhook-stores/#choose',
     about: 'the store a service attaches for its webhooks',

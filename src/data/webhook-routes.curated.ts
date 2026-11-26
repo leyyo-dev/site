@@ -1,5 +1,5 @@
 /**
- * The webhook routes page (`/webhook-routes/`): `@leyyo/webhook-http` 0.1.2 and
+ * The webhook routes page (`/webhook-routes/`): `@leyyo/webhook-http` 0.1.4 (the routes of 0.1.2) and
  * `@leyyo/webhook-types` of leyyo/webhook-mono. The two controllers an application declares with
  * its own `@Controller()` and `@Authenticate()` (`WebhookControllers({ ownerOf })`); the routes of
  * the endpoints (`WebhookEndpointApi`); the owner of a call and the records of another owner;
@@ -132,13 +132,13 @@ await app.stop();`,
     principles: ['least-privilege'],
     label: 'The routes of the endpoints',
     summary:
-      "`WebhookEndpointApi`: `GET /endpoints?limit&offset` (the owner's endpoints, the oldest first), `POST /endpoints` (201, `CreatedEndpoint` with the secret shown only here; body `CreateEndpointRequest`: `url`, `types`, `description`), `GET /endpoints/:endpointId` (never the secret), `PATCH /endpoints/:endpointId` (`UpdateEndpointRequest`: `url`, `types`, or `description`, `null` clears it), `DELETE /endpoints/:endpointId` (204; its waiting deliveries die), `POST .../pause` (`PauseEndpointRequest`: `{ ms }`, or until resumed), `POST .../resume` (active again, failures forgotten), `POST .../disable` (by its owner), `POST .../rotate-secret` (`RotatedSecret`; the old secret signs for a day) and `POST .../send-test` (202; a message of `testType` to this endpoint alone, whatever its types, through `endpointIds` of `webhooks.emit`; `QueuedDeliveries`: `messageId`, `deliveryIds`). The input classes are `EndpointListQuery`, `CreateEndpointBody`, `EndpointPath`, `UpdateEndpointBody` and `PauseEndpointBody`. A URL the rules refuse, an event type that is not valid or no type at all answers 400.",
+      "`WebhookEndpointApi`: `GET /endpoints?limit&offset` (the owner's endpoints, the oldest first), `POST /endpoints` (201, `CreatedEndpoint` with the secret shown only here; body `CreateEndpointRequest`: `url`, `types`, `description`), `GET /endpoints/:endpointId` (never the secret), `PATCH /endpoints/:endpointId` (`UpdateEndpointRequest`: `url`, `types`, or `description`, `null` clears it), `DELETE /endpoints/:endpointId` (204; its waiting deliveries die), `POST .../pause` (`PauseEndpointRequest`: `{ ms }`, or until resumed), `POST .../resume` (active again, failures forgotten), `POST .../disable` (by its owner), `POST .../rotate-secret` (`RotatedSecret`; the old secret signs for a day) and `POST .../send-test` (202; a message of `testType` to this endpoint alone, whatever its types, through `endpointIds` of `webhooks.emit`; `QueuedDeliveries`: `messageId`, `deliveryIds`). The input classes are `EndpointListQuery`, `CreateEndpointBody`, `EndpointPath`, `UpdateEndpointBody` and `PauseEndpointBody`. A URL the rules refuse, an event type that is not valid or no type at all answers 400 with the error of `@leyyo/webhook` (`WebhookUrlInvalidError`, `WebhookTypeInvalidError`); an input that does not fit its field (a `limit` that is no number, a `?status=` that is no delivery status) is 422 `ValidationError`, as on every route of a contract.",
     examples: [
       {
         id: 'webhook-routes-endpoints',
         title: 'Managing an endpoint',
         intro:
-          'Each route answers the endpoint as it is now; wrong input is 400 with the error’s name.',
+          'Each route answers the endpoint as it is now; a URL or a type the rules refuse is 400 with the error’s name.',
         kind: 'run',
         logs: false,
         code: `${IMPORTS}

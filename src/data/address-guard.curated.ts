@@ -1,8 +1,9 @@
 /**
- * The address guard page (`/address-guard/`): `addressGuard` of `@leyyo/http` (2.0.29), the guard
- * of the clients that call URLs a user gave (SSRF). A client with the guard, the ranges that are
- * refused (RFC 6890), host names checked when they are resolved, `allowHosts`, the providers that
- * support it and those that refuse, the sender of `@leyyo/webhook`, and a provider of your own.
+ * The address guard page (`/address-guard/`): `addressGuard` of `@leyyo/http` (2.0.29; 2.0.31 for
+ * IPv6 in `allowHosts`, 2.0.32 for all of `::/8` and `fec0::/10`, and `@leyyo/http-axios` 2.0.19 with no proxy), the guard of the clients
+ * that call URLs a user gave (SSRF). A client with the guard, the ranges that are refused (RFC
+ * 6890), host names checked when they are resolved, `allowHosts`, the providers that support it
+ * and those that refuse, the sender of `@leyyo/webhook`, and a provider of your own.
  * Nothing reaches the outside network: an IP in a URL is refused before any request, the memory
  * provider of `@leyyo/http/testing` stands for a receiver, and the one example that connects
  * resolves `localhost` and talks to a server of its own on the loopback address.
@@ -67,21 +68,23 @@ out('requests that reached a receiver', reached);`,
     level: 'beginner',
     label: 'What is refused',
     summary:
-      '`addressGuard.isPublic(address)` answers whether an IPv4 or IPv6 address may be called; text that is no IP is `false`. Refused are the special-purpose ranges of RFC 6890 and the IANA registries: this network (`0.0.0.0/8`), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), shared address space of carrier-grade NAT (`100.64.0.0/10`), loopback (`127.0.0.0/8`, `::1`), link-local (`169.254.0.0/16` with the metadata services of the clouds, `fe80::/10`), the IETF protocol assignments (`192.0.0.0/24`, `2001::/23`), documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`), benchmarking (`198.18.0.0/15`), the 6to4 relay (`192.88.99.0/24`), multicast (`224.0.0.0/4`, `ff00::/8`), reserved and broadcast (`240.0.0.0/4`), unspecified (`::`), discard (`100::/64`). IPv4 mapped in IPv6 (`::ffff:0:0/96`), NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) and 6to4 (`2002::/16`) are refused as a whole: they can carry a private IPv4, and a public receiver never needs them. So `::ffff:8.8.8.8` is refused while `8.8.8.8` passes.',
+      '`addressGuard.isPublic(address)` answers whether an IPv4 or IPv6 address may be called; text that is no IP is `false`. Refused are the special-purpose ranges of RFC 6890 and the IANA registries: this network (`0.0.0.0/8`), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), shared address space of carrier-grade NAT (`100.64.0.0/10`), loopback (`127.0.0.0/8`, `::1`), link-local (`169.254.0.0/16` with the metadata services of the clouds, `fe80::/10`), the IETF protocol assignments (`192.0.0.0/24`, `2001::/23`), documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`), benchmarking (`198.18.0.0/15`), the 6to4 relay (`192.88.99.0/24`), multicast (`224.0.0.0/4`, `ff00::/8`), reserved and broadcast (`240.0.0.0/4`), site-local (`fec0::/10`, deprecated), discard (`100::/64`). Every form that carries an IPv4 in IPv6 is refused as a whole: all of `::/8` (unspecified `::`, loopback `::1`, IPv4-compatible `::/96`, IPv4 mapped `::ffff:0:0/96`, IPv4-translated `::ffff:0:0:0/96`, and the rest of it, which the IETF reserved), NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) and 6to4 (`2002::/16`): they can carry a private IPv4, and a public receiver never needs them (2.0.32; before, only `::`, `::1` and the mapped range were refused, so `::127.0.0.1` passed). So `::ffff:8.8.8.8` is refused while `8.8.8.8` passes. Each family is checked against a list of its own, so refusing `::/8` takes no public IPv4 with it.',
     examples: [
       {
         id: 'address-guard-refused',
         title: 'Addresses, public or not',
-        intro: 'Every range once, and the spellings that hide an IPv4 address in an IPv6 one.',
+        intro:
+          'Every range once, and the spellings that hide an IPv4 address in an IPv6 one: compatible (`::127.0.0.1`, `::a00:1` is `10.0.0.1`), mapped, translated (`::ffff:0:a00:1`), and an address of `::/8` that carries nothing (`::2`).',
         kind: 'run',
         logs: false,
         code: `import { addressGuard } from '@leyyo/http';
 
 const addresses = [
-  '8.8.8.8', '1.1.1.1', '2606:4700:4700::1111',
+  '8.8.8.8', '1.1.1.1', '2606:4700:4700::1111', '2a00:1450:4001::1',
   '0.0.0.0', '10.1.2.3', '100.64.0.1', '127.0.0.1', '169.254.169.254', '172.20.0.5', '192.0.0.8', '192.0.2.1', '192.88.99.1',
   '192.168.1.1', '198.18.0.1', '198.51.100.7', '203.0.113.9', '224.0.0.1', '255.255.255.255',
-  '::', '::1', '::ffff:127.0.0.1', '::ffff:8.8.8.8', '64:ff9b::808:808', '100::1', '2001:db8::1', '2002:808:808::1', 'fd12:3456::1', 'fe80::1', 'ff02::1',
+  '::', '::1', '::127.0.0.1', '::a00:1', '::2', '::ffff:127.0.0.1', '::ffff:8.8.8.8', '::ffff:0:a00:1',
+  '64:ff9b::808:808', '100::1', '2001:db8::1', '2002:808:808::1', 'fd12:3456::1', 'fe80::1', 'fec0::1', 'ff02::1',
   'metadata.google.internal', '',
 ];
 out('public', addresses.filter((a) => addressGuard.isPublic(a)));
@@ -144,7 +147,7 @@ server.close();`,
     level: 'expert',
     label: 'Hosts you trust',
     summary:
-      'Some receivers are inside on purpose: a service of the same company behind the cluster’s DNS, a mock receiver in a staging environment. `addressGuard: { allowHosts: [...] }` lets exactly those host names through without a check, compared without case; every other host is still guarded. A name in the list is matched as the URL writes its host, so an IP is allowed by writing it (`10.0.4.17`), and an IPv6 address only in its brackets (`[::1]`), as a URL holds it; `::1` alone matches nothing. Keep the list in the config of the environment, short, and of names you own: a name of the list resolving to anything is trusted. The webhooks sender takes it from `allowHosts` of its settings.',
+      'Some receivers are inside on purpose: a service of the same company behind the cluster’s DNS, a mock receiver in a staging environment. `addressGuard: { allowHosts: [...] }` lets exactly those host names through without a check, compared without case; every other host is still guarded. An IP is allowed by writing it (`10.0.4.17`): it is that one address, not its network. An IPv6 address may be written with or without the brackets a URL puts around it, so `::1` and `[::1]` are the same entry (2.0.31; before, only `[::1]` matched). Keep the list in the config of the environment, short, and of names you own: a name of the list resolving to anything is trusted. The webhooks sender takes it from `allowHosts` of its settings.',
     examples: [
       {
         id: 'address-guard-allow-hosts',
@@ -169,7 +172,8 @@ const call = async (url: string, allowHosts: string[]): Promise<unknown> => {
 out('an allowed IP', await call('http://10.0.4.17:8080/hooks', ['10.0.4.17']));
 out('another IP of the same network', await call('http://10.0.4.18:8080/hooks', ['10.0.4.17']));
 out('IPv6 written without brackets', await call('http://[::1]:8080/hooks', ['::1']));
-out('IPv6 written as the URL holds it', await call('http://[::1]:8080/hooks', ['[::1]']));`,
+out('IPv6 written as the URL holds it', await call('http://[::1]:8080/hooks', ['[::1]']));
+out('another private IPv6 address', await call('http://[fd12::1]:8080/hooks', ['::1']));`,
       },
     ],
     nest: 'An exception list next to the hand-written check, often matched with `includes` on the whole URL.',
@@ -180,7 +184,7 @@ out('IPv6 written as the URL holds it', await call('http://[::1]:8080/hooks', ['
     level: 'expert',
     label: 'Which providers guard',
     summary:
-      'The guard needs a library that lets leyyo pick the address a socket connects to. undici (a guarded `Agent` with the lookup in its `connect` options), axios (its `lookup` option), got (`dnsLookup`) and superagent (Node.js agents with the lookup) do: `supportsAddressGuard` is `true` on their providers, and each keeps one guarded agent per lookup. fetch and ky give no lookup: a guarded request through them is the developer error `leyyo.http.client.address-guard-unsupported`, thrown before anything is sent; it is never sent unguarded. undici with a connector function in `.undici({ connect })` opens sockets leyyo cannot see, so a guarded request there is `leyyo.http.undici.address-guard-connector`; give `connect` as options instead. A client without the guard works the same on every provider. The memory and fake providers of `@leyyo/http/testing` open no socket and check only an IP in the URL.',
+      'The guard needs a library that lets leyyo pick the address a socket connects to. undici (a guarded `Agent` with the lookup in its `connect` options), axios (its `lookup` option, with no proxy), got (`dnsLookup`) and superagent (Node.js agents with the lookup) do: `supportsAddressGuard` is `true` on their providers, and each keeps one guarded agent per lookup. A guarded request never goes through a proxy: through one, the guard would check the proxy’s address, not the target’s. axios alone follows `HTTP_PROXY` and `HTTPS_PROXY` of the environment and its own `proxy` option, so its provider turns both off for a guarded request (2.0.19 of `@leyyo/http-axios`); its unguarded requests still use them. undici, got and superagent read no proxy from the environment. fetch and ky give no lookup: a guarded request through them is the developer error `leyyo.http.client.address-guard-unsupported`, thrown before anything is sent; it is never sent unguarded. undici with a connector function in `.undici({ connect })` opens sockets leyyo cannot see, so a guarded request there is `leyyo.http.undici.address-guard-connector`; give `connect` as options instead. A client without the guard works the same on every provider. The memory and fake providers of `@leyyo/http/testing` open no socket and check only an IP in the URL.',
     examples: [
       {
         id: 'address-guard-providers',

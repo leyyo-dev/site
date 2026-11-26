@@ -162,7 +162,7 @@ out('the result', { isBikeDto: bike instanceof BikeDto, model: bike.model, since
     level: 'expert',
     label: 'Trying again, and a circuit that opens',
     summary:
-      'A request that did not reach the service, got no answer in time, or got a 502, 503 or 504 is tried again when the client says so (`retry: { times }`), only for methods that change nothing when they arrive twice (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`); a `POST` is tried again only when its `methods` name it, because the service makes it safe (an idempotency key). The waits grow with full jitter, so clients that failed together do not come back together, and a `Retry-After` of the answer is waited as it is. A `circuit` stops calling a service that keeps failing: after too many failures in its window the next calls fail at once with `CircuitOpenError` (503) for `openMs`, then a few trial calls close it again; a 4xx never counts as a failure.',
+      "A request that did not reach the service, got no answer in time, or got a 502, 503 or 504 is tried again when the client says so (`retry: { times }`), only for methods that change nothing when they arrive twice (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`); a `POST` is tried again only when its `methods` name it, because the service makes it safe (an idempotency key); on a remote, `@Retry` of a route wins over the `retry` of `@Remote`, and a `@Retry` on a `POST` or `PATCH` that does not name its method fails the start (`leyyo.http.remote.unsafe-retry`). An `@EventStream` route of a remote connects again when its stream breaks, with the last id in `Last-Event-ID`, up to 5 times in a row (`@Retry` sets the times and the delay), on the same terms: a `GET` stream connects again by default, a `POST` or `PATCH` stream is sent once (since 2.0.30 of `@leyyo/http`), because connecting again would send it again, unless its `@Retry` names the method (`@Retry({ times: 5, methods: ['POST'] })`). The waits grow with full jitter, so clients that failed together do not come back together, and a `Retry-After` of the answer is waited as it is. A `circuit` stops calling a service that keeps failing: after too many failures in its window the next calls fail at once with `CircuitOpenError` (503) for `openMs`, then a few trial calls close it again; a 4xx never counts as a failure.",
     examples: [
       {
         id: 'remote-retry',
@@ -494,16 +494,16 @@ FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach();`,
     level: 'expert',
     label: 'Many calls in one request: bulk',
     summary:
-      'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. An entry inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection; its own headers win, but never for where the call comes from and who the caller is (`BULK_ENTRY_DENIED_HEADERS`). An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`.',
+      'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The route itself declares no security: each entry passes the security of the route it names, and since `@leyyo/app-bulk` 2.0.10 the controller has a `leyyo.` FQN (`leyyo.bulk.BulkController`), so the unsecured-route check leaves it open in every environment. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. Every entry runs as the caller of the bulk request: it inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection, and may set only the headers `BULK_ENTRY_HEADERS` lists (by default `accept`, `accept-language`, the four conditional `if-*` headers, `idempotency-key` and `prefer`), which win over the inherited ones; another header refuses that entry alone with `BulkHeaderNotAllowedError` (400). The headers of who the caller is and where the call comes from (`authorization`, `cookie`, `dpop`, `host`, `forwarded`, every `x-forwarded-*`, `x-real-ip`, `caller`, `traceparent`, `baggage`, `correlation-id` and those of the body and connection) are refused whatever the list says, and a `BULK_ENTRY_HEADERS` that names one stops the start (`leyyo.bulk.header-not-allowable`); `BULK_ENTRY_DENIED_HEADERS` (empty by default) only adds names to them, such as a gateway header that was renamed. An entry never sends a cookie of its own: it gets the cookies of the bulk request, or only those `BULK_INHERITED_COOKIES` names. A result keeps only the headers that describe its answer (`cache-control`, `correlation-id`, `content-language`, `content-location`, `deprecation`, `etag`, `expires`, `last-modified`, `link`, `location`, `retry-after`, `sunset`, `vary`): a `Set-Cookie` of an entry never reaches the JSON body, where script could read an `HttpOnly` cookie. Limits keep one bulk request from holding the service: an entry with more than `BULK_ENTRY_MAX_HEADERS` headers or `BULK_ENTRY_MAX_HEADER_BYTES` bytes of them is `BulkHeadersTooLargeError` (431) alone; an entry not answered within `BULK_TIMEOUT_MS` of the bulk request is `BulkTimeoutError` (504), its call going on in the background with its answer dropped; a result that takes the bodies past `BULK_MAX_RESPONSE_BYTES` is `BulkResultTooLargeError` (507) without its body. After a timeout or a full answer the entries left are not run, each answered with the same error. Like every 5xx answer, a 504 or 507 says `InternalError` in its body; the status tells them apart. An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). A bulk request with a single entry is answered as usual, but since `@leyyo/app-bulk` 2.0.12 it is warned of once per process (the developer warning `leyyo.bulk.single.entry`, with the method and path of the entry): it only adds the bulk round (one more call of the limits, the results wrapped in JSON) to a call its route answers directly, so call the route itself and keep the bulk route for two calls or more. Rate limits see through a bulk request: the bulk call counts once in the app-wide limit, and each entry counts as a call of its own, in the app-wide limit and in the limit of the route it names, so an entry over its route’s limit is a 429 of its own and the others go on. The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`.',
     examples: [
       {
         id: 'remote-bulk',
-        title: 'An order, a refused change and a nested bulk, in one request',
+        title: 'An order, a refused change and a nested bulk in one request, then a single entry',
         intro:
-          'The kit sends the client’s requests to the service’s own in-memory server (`remote: true`); the error bodies are cut to their names.',
+          'The kit sends the client’s requests to the service’s own in-memory server (`remote: true`); the error bodies are cut to their names. Two bulk requests of one entry follow: both are answered, and the log gets the warning once.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, Field, Output, provider } from '@leyyo/core';
+        code: `import { ConflictError, Field, logger, Output, provider } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { BULK_PATH, BulkController } from '@leyyo/app-bulk';
@@ -555,7 +555,71 @@ out('the answer', {
     ]),
   ),
 });
+
+// One entry is answered too, with a warning, once per process: the route answers it directly.
+const lines = logger.$testCapture();
+for (let n = 0; n < 2; n++) {
+  const single = await orders.post<BulkResponseBody>(BULK_PATH, { order: { method: 'GET', path: '/orders/o-7' } });
+  out(\`a single entry, call \${n + 1}\`, single.body['order']?.status);
+}
+out(
+  'the warning',
+  lines.filter((l) => l.level === 'warn').map((l) => ({ code: l.error?.code ?? (l.error as { key?: string } | undefined)?.key, message: l.error?.message ?? l.message })),
+);
 await app.stop();`,
+      },
+      {
+        id: 'remote-bulk-headers',
+        title: 'A header an entry may not set, a result without its cookie, too many headers',
+        intro:
+          'The route sets an `ETag`, a cookie and a header of its own; the bulk request carries two cookies, of which the entries get `sid` only, and a correlation id, which every entry inherits. A second start lists `authorization` among the headers an entry may set.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HTTP_REQUEST, HTTP_RESPONSE, HttpServerHost } from '@leyyo/server';
+import { BULK_PATH, BulkController } from '@leyyo/app-bulk';
+import type { BulkRequestBody, BulkResponseBody } from '@leyyo/app-types';
+import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
+
+class BikeView {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText | undefined') cookie?: string;
+}
+
+@Controller({ path: '/bikes' })
+@Public() // open on purpose; a route without security is closed in production
+class BikeController {
+  @Get('/b-7')
+  @NoInput()
+  @Output(BikeView)
+  one(_input: undefined, ctx: HandlerContext): BikeView {
+    const answer = ctx.find(HTTP_RESPONSE);
+    answer?.setHeader('ETag', '"v3"');
+    answer?.setHeader('Served-By', 'rentals-7d9f');
+    answer?.setCookie('last-bike', 'b-7', { httpOnly: true });
+    return Object.assign(new BikeView(), { id: 'b-7', cookie: ctx.find(HTTP_REQUEST)?.headers['cookie'] });
+  }
+}
+
+const classes = [BikeController, BulkController, HttpServerHost];
+const app = await testKit.app({ classes, config: { BULK_INHERITED_COOKIES: ['sid'], BULK_ENTRY_MAX_HEADERS: 2 } });
+const body: BulkRequestBody = {
+  listed: { method: 'GET', path: '/bikes/b-7', headers: { 'Accept-Language': 'tr' } },
+  spoofed: { method: 'GET', path: '/bikes/b-7', headers: { 'X-Forwarded-For': '10.0.0.1' } },
+  crowded: { method: 'GET', path: '/bikes/b-7', headers: { Accept: 'application/json', 'Accept-Language': 'tr', Prefer: 'return=minimal' } },
+};
+const answer = await app.inject({ method: 'POST', path: BULK_PATH, headers: { cookie: 'sid=s-7f3a; tracker=t-91', 'correlation-id': 'c-7f3a91' }, body });
+for (const [key, r] of Object.entries(answer.body as BulkResponseBody)) {
+  const error = r.body as { name?: string; params?: unknown };
+  out(key, r.status < 400 ? { status: r.status, headers: r.headers, body: r.body } : { status: r.status, name: error.name, params: error.params });
+}
+await app.stop();
+
+// Who the caller is can never be an entry's own header: the start stops.
+const refused = await testKit.app({ classes, config: { BULK_ENTRY_HEADERS: ['accept', 'authorization'] } }).catch((e: unknown) => e);
+out('BULK_ENTRY_HEADERS with authorization', (refused as { code?: string }).code);`,
       },
     ],
     nest: 'No batch endpoint: a route per batch, written by hand, which skips the guards of the real routes, and one failure fails all.',
@@ -565,7 +629,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A provider of your own',
     summary:
-      'A library leyyo has no package for is wrapped in a provider: it extends `HttpClientProvider`, its setup extends `HttpClientSetup`, and its `send(request)` gets the full URL, the headers, the encoded body, the time limit and the signal, and answers every status as `{ status, headers, body }`. It throws only the timeout, network and canceled errors, through `this.failure(e, request, kind)`; everything else (retries, the token, errors by class, metrics, limits) is `HttpClient`’s, the same for every provider. The shared tests of `@leyyo/http/testing` (`httpClientSuite`) check a provider against the behaviour the others have.',
+      'A library leyyo has no package for is wrapped in a provider: it extends `HttpClientProvider`, its setup extends `HttpClientSetup`, and its `send(request)` gets the full URL, the headers, the encoded body, the time limit and the signal, and answers every status as `{ status, headers, body }`. It throws only the timeout, network and canceled errors, through `this.failure(e, request, kind)`; everything else (retries, the token, errors by class, metrics, limits) is `HttpClient`’s, the same for every provider. The shared tests of `@leyyo/http/testing/suite` (`httpClientSuite`, it loads Vitest) check a provider against the behaviour the others have.',
     examples: [
       {
         id: 'remote-own-provider',

@@ -37,7 +37,11 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/scheduler/testing',
-    what: '`schedulerTesting.run(Job)` and `reset()`, `ManualSchedulerProvider` (a provider a test drives with `tick`), the shared suites `schedulerSuite` and `schedulerStoreSuite`',
+    what: '`schedulerTesting.run(Job)` and `reset()`, `ManualSchedulerProvider` (a provider a test drives with `tick`); loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/scheduler/testing/suite',
+    what: 'the shared suites `schedulerSuite` and `schedulerStoreSuite` (it loads Vitest)',
   },
   {
     pkg: '@leyyo/scheduler-croner',

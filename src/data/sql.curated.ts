@@ -310,7 +310,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for (a fork of PostgreSQL, a SQL engine of a cloud) gets one by extending `SqlBase` and `SqlSetup`: the driver opens its library’s client, runs a statement, maps its library’s errors to the classes above (`mapError`, with `isConstraintFailure`, `fieldOf` and the socket codes the base knows), and names its config by the `dsr` rule (`Sql{Driver}Config`, `SQL_{DRIVER}_*`). The lifecycle, the pool, the names, the health check, the metrics, the hooks, transactions and `@Transactional`, streams and batches are the base’s. `sqlSuite` of `@leyyo/sql/testing` runs the tests every driver passes, and the shared data source suite the contract of the area.',
+      'A database the platform has no driver for (a fork of PostgreSQL, a SQL engine of a cloud) gets one by extending `SqlBase` and `SqlSetup`: the driver opens its library’s client, runs a statement, maps its library’s errors to the classes above (`mapError`, with `isConstraintFailure`, `fieldOf` and the socket codes the base knows), and names its config by the `dsr` rule (`Sql{Driver}Config`, `SQL_{DRIVER}_*`). The lifecycle, the pool, the names, the health check, the metrics, the hooks, transactions and `@Transactional`, streams and batches are the base’s. `sqlSuite` of `@leyyo/sql/testing/suite` runs the tests every driver passes, and the shared data source suite the contract of the area.',
     examples: [
       {
         id: 'sql-own-driver',

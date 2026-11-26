@@ -78,7 +78,10 @@ const MORE = [
     pkg: '@leyyo/columnar',
     what: 'the base: the pool (`columnars`), `@InjectColumnar`, `ColumnarHost`, the errors, `columnarMetrics`',
   },
-  { pkg: '@leyyo/columnar/testing', what: '`columnarSuite`, the shared suite of every driver' },
+  {
+    pkg: '@leyyo/columnar/testing/suite',
+    what: '`columnarSuite`, the shared suite of every driver (it loads Vitest)',
+  },
   {
     pkg: '@leyyo/columnar-migrate',
     what: 'migrations and seeds as SQL files or steps in code, under a lease record (`COLUMNAR_MIGRATE_ON_START`, `COLUMNAR_SEED_ON_START`)',

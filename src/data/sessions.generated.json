@@ -91,6 +91,20 @@
         "label": "the lists",
         "code": "{\n  \"RateLimitFieldItems\": [\n    \"ip\",\n    \"user\",\n    \"client\",\n    \"session\"\n  ],\n  \"RateLimitAnonymousItems\": [\n    \"by-ip\",\n    \"skip\",\n    \"shared\"\n  ]\n}"
       }
+    ],
+    "sessions-limit-bulk": [
+      {
+        "label": "/stock three times",
+        "code": "{\n  \"status\": 200,\n  \"results\": {\n    \"a\": 204,\n    \"b\": 204,\n    \"c\": {\n      \"status\": 429,\n      \"retryAfter\": \"60\",\n      \"name\": \"leyyo.core.TooManyRequestsError\"\n    }\n  }\n}"
+      },
+      {
+        "label": "/models twice",
+        "code": "{\n  \"status\": 200,\n  \"results\": {\n    \"d\": 204,\n    \"e\": {\n      \"status\": 429,\n      \"retryAfter\": \"60\",\n      \"name\": \"leyyo.core.TooManyRequestsError\"\n    }\n  }\n}"
+      },
+      {
+        "label": "the bulk call itself, once the app-wide limit is used up",
+        "code": "{\n  \"status\": 429,\n  \"retryAfter\": \"60\"\n}"
+      }
     ]
   }
 }

@@ -860,7 +860,7 @@ out('the drain budget, ms', scheduler.drainBudgetMs);`,
     principles: ['solid-o', 'solid-l'],
     label: 'A timing provider of your own',
     summary:
-      "A timing library becomes a provider by extending `SchedulerProvider` (its area is `scheduler`, one per process) with `check(pattern, timezone)` (throws `DeveloperError` `leyyo.scheduler.invalid-pattern`), `addJob(job)` (a `SchedulerProviderJob`: `id`, `pattern`, `timezone`, `due(scheduledAt)`), `start()`, `stop()` and `native`, and optionally `lastDue(pattern, timezone, after, before)` for `misfirePolicy: 'run-once'`. Its setup is a `SchedulerSetup` (a subclass adds the library’s own method, as `CronerSetup.croner` does) made by a static `create(name?)`; the constructor passes `options.scheduler` to the base, which checks the numbers (`leyyo.scheduler.invalid-options`) and holds `store`, `extensions`, `maxConcurrency`, `shutdownWaitMs`, `closeTimeoutMs`, `openTimeoutMs`, `heartbeatMs` and `openRetry`. A provider only says that a job is due, with the time of the pattern, never of the call: the claim, the overlap check, the limits, the context and the record are the scheduler’s. `schedulerSuite(file, create)` of `@leyyo/scheduler/testing` is the behaviour every provider passes (whole seconds, nothing after `stop`, an invalid pattern, the options, `lastDue`); packages written outside Leyyo are named `leyyo-scheduler-<tech>`.",
+      "A timing library becomes a provider by extending `SchedulerProvider` (its area is `scheduler`, one per process) with `check(pattern, timezone)` (throws `DeveloperError` `leyyo.scheduler.invalid-pattern`), `addJob(job)` (a `SchedulerProviderJob`: `id`, `pattern`, `timezone`, `due(scheduledAt)`), `start()`, `stop()` and `native`, and optionally `lastDue(pattern, timezone, after, before)` for `misfirePolicy: 'run-once'`. Its setup is a `SchedulerSetup` (a subclass adds the library’s own method, as `CronerSetup.croner` does) made by a static `create(name?)`; the constructor passes `options.scheduler` to the base, which checks the numbers (`leyyo.scheduler.invalid-options`) and holds `store`, `extensions`, `maxConcurrency`, `shutdownWaitMs`, `closeTimeoutMs`, `openTimeoutMs`, `heartbeatMs` and `openRetry`. A provider only says that a job is due, with the time of the pattern, never of the call: the claim, the overlap check, the limits, the context and the record are the scheduler’s. `schedulerSuite(file, create)` of `@leyyo/scheduler/testing/suite` is the behaviour every provider passes (whole seconds, nothing after `stop`, an invalid pattern, the options, `lastDue`); packages written outside Leyyo are named `leyyo-scheduler-<tech>`.",
     examples: [
       {
         id: 'scheduler-own-provider',
@@ -928,7 +928,7 @@ await scheduler.drain();`,
         title: 'The shared suite in the provider’s tests',
         intro: 'A Vitest file of the provider’s package.',
         kind: 'code',
-        code: `import { schedulerSuite } from '@leyyo/scheduler/testing';
+        code: `import { schedulerSuite } from '@leyyo/scheduler/testing/suite';
 import { PlatformTimerProvider } from '../src/platform-timer.ts';
 
 schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options).attach());`,
@@ -944,7 +944,7 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
     principles: ['solid-d'],
     label: 'A store and a plug of your own',
     summary:
-      "Another database becomes a store by implementing `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl`. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler/testing` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
+      "Another database becomes a store by implementing `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl`. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler/testing/suite` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
     examples: [
       {
         id: 'scheduler-own-store',
@@ -1022,7 +1022,7 @@ for (const ref of ['archive', notALedger]) {
         title: 'The shared suite in the store’s tests',
         intro: 'A new, opened and empty store for each test.',
         kind: 'code',
-        code: `import { schedulerStoreSuite } from '@leyyo/scheduler/testing';
+        code: `import { schedulerStoreSuite } from '@leyyo/scheduler/testing/suite';
 import { redisSchedulerStore } from '../src/redis-store.ts';
 
 schedulerStoreSuite(1, async () => {

@@ -90,6 +90,36 @@
         "code": "{\n  \"memory\": [\n    \"b-1\",\n    \"b-2\"\n  ],\n  \"minisearch\": [\n    \"b-1\",\n    \"b-2\"\n  ]\n}"
       }
     ],
+    "search-fold": [
+      {
+        "label": "the words",
+        "code": "[\n  \"izmir\",\n  \"isparta\",\n  \"ısparta\",\n  \"café\"\n]"
+      },
+      {
+        "label": "\"izmir\"",
+        "code": "[\n  \"s-1\"\n]"
+      },
+      {
+        "label": "\"IZMIR\"",
+        "code": "[\n  \"s-1\"\n]"
+      },
+      {
+        "label": "\"İzm\"",
+        "code": "[\n  \"s-1\"\n]"
+      },
+      {
+        "label": "\"ISPARTA\"",
+        "code": "[\n  \"s-2\"\n]"
+      },
+      {
+        "label": "\"ısparta\"",
+        "code": "[\n  \"s-3\"\n]"
+      },
+      {
+        "label": "highlighted",
+        "code": "{\n  \"s-1\": {\n    \"city\": \"<em>İzmir</em>\"\n  }\n}"
+      }
+    ],
     "search-nested": [
       {
         "label": "in istanbul, by district",

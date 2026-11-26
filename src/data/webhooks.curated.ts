@@ -273,13 +273,13 @@ await app.stop();`,
     principles: ['retry-backoff', 'timeouts'],
     label: 'The sender: tries and waits',
     summary:
-      "Every pod may run the sender. Each round reads the due deliveries (`pending`, or `failed` with `nextAt` passed, no claim that holds), at most `batchSize` (100), by `nextAt`, and claims them for `leaseMs` (60 s) under the store's guard, so two pods never send one delivery at once; it sends `concurrency` (10) at a time, and starts the next round at once after a full batch, else after `intervalMs` (1 s). Each call is a `POST` with `webhook-id` (the message id, the same on every try), `webhook-timestamp`, `webhook-signature`, `content-type: application/json` and `user-agent` (`leyyo-webhook`), within `timeoutMs` (15 s), without redirects; the answer is read up to 1 MiB and its first 1 KiB is kept with the attempt. A 2xx is `succeeded`. Anything else, no answer or a timeout is `failed` and waits for the next step of `schedule`, Svix's by default: 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, so 8 tries over about a day, each wait ±`jitter` (10 %); after the last try the delivery is `dead` (no try left; only a replay sends it again). A `429` or `503` with `Retry-After` (seconds or an HTTP date) waits what it asks, without jitter, but at most twice the wait of the schedule, so a receiver cannot park a delivery for a week; a shorter one is taken as it is. Not tried again: `410 Gone` kills the delivery and disables the endpoint (`disabledReason: 'gone'`); an address the guard refuses (`HttpClientAddressRefusedError`) kills it at once, and the endpoint stays for its owner to fix. Delivery is at least once (a pod that dies after the call and before the write sends it again; the receiver drops repeats by `webhook-id`) and not in order (a retry may arrive after a later message; the receiver reads `timestamp`, or fetches the current state). `webhooks.runDue(at)` runs one round at `at` and answers a `SendRound`: the count of each `DeliveryOutcome` (`succeeded`, `failed`, `dead`, `postponed`).",
+      "Every pod may run the sender. Each round reads the due deliveries (`pending`, or `failed` with `nextAt` passed, no claim that holds), at most `batchSize` (100), by `nextAt`, and claims them for `leaseMs` (60 s) under the store's guard, so two pods never send one delivery at once; it sends `concurrency` (10) at a time, and starts the next round at once after a full batch, else after `intervalMs` (1 s). Each call is a `POST` with `webhook-id` (the message id, the same on every try), `webhook-timestamp`, `webhook-signature`, `content-type: application/json` and `user-agent` (`leyyo-webhook`), within `timeoutMs` (15 s), without redirects; the answer is read up to 1 MiB and its first 1 KiB is kept with the attempt. A 2xx is `succeeded`. Anything else, no answer or a timeout is `failed` and waits for the next step of `schedule`, Svix's by default: 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h, so 8 tries over about a day, each wait ±`jitter` (10 %); after the last try the delivery is `dead` (no try left; only a replay sends it again). A `429` or `503` with `Retry-After` waits what it asks, as it is and without jitter (the receiver chose it): seconds count from the round's time, an HTTP date is a time of its own, never before the round. It is held to at most twice the wait of the schedule, so a receiver cannot park a delivery for a week; a shorter one is taken as it is, sooner than the schedule (0.1.4; before, a date was turned into a wait from the clock of the pod, not from the round). Not tried again: `410 Gone` kills the delivery and disables the endpoint (`disabledReason: 'gone'`); an address the guard refuses (`HttpClientAddressRefusedError`) kills it at once, and the endpoint stays for its owner to fix. Delivery is at least once (a pod that dies after the call and before the write sends it again; the receiver drops repeats by `webhook-id`) and not in order (a retry may arrive after a later message; the receiver reads `timestamp`, or fetches the current state). `webhooks.runDue(at)` runs one round at `at` and answers a `SendRound`: the count of each `DeliveryOutcome` (`succeeded`, `failed`, `dead`, `postponed`).",
     examples: [
       {
         id: 'webhooks-retries',
         title: 'A receiver that is down, then busy, then back',
         intro:
-          'Each round runs when the delivery is due; the waits are those of the schedule, then those `Retry-After` asked within twice the schedule.',
+          'Each round runs when the delivery is due. The waits are those of the schedule, then those `Retry-After` asked within twice the schedule: seconds from the round, a date 90 s after the round taken as it is (the schedule would wait 2 h), a date already past taken as the round itself.',
         kind: 'run',
         logs: false,
         code: `${BASE}
@@ -292,22 +292,26 @@ ${WAIT}
 await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
 const { messageId } = await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-77' } });
 
+// Each answer is made at its round: an HTTP date names a time, seconds count from the round.
 const answers = [
-  reply(500, {}, 'database is down'),
-  reply(503, { 'retry-after': '120' }, 'deploying'),
-  reply(429, { 'retry-after': '7200' }, 'slow down'),
-  reply(200, {}, 'ok'),
+  () => reply(500, {}, 'database is down'),
+  () => reply(503, { 'retry-after': '120' }, 'deploying'),
+  () => reply(429, { 'retry-after': '7200' }, 'slow down'),
+  (at: Date) => reply(503, { 'retry-after': new Date(at.getTime() + 90_000).toUTCString() }, 'back at a time'),
+  (at: Date) => reply(503, { 'retry-after': new Date(at.getTime() - 3_600_000).toUTCString() }, 'a time gone by'),
+  () => reply(200, {}, 'ok'),
 ];
 const rounds: unknown[] = [];
-let round = new Date();
-for (const answer of answers) {
+let round = new Date(Math.ceil(Date.now() / 1000) * 1000); // whole seconds, as an HTTP date has them
+for (const answerAt of answers) {
+  const answer = answerAt(round);
   receiver.answer = () => answer;
   const outcome = await webhooks.runDue(round);
   const [d] = (await webhooks.listDeliveries({ messageId })).items;
-  rounds.push({ answered: answer.status, status: d.status, attempt: d.attempt, nextTryIn: waitAfter(d.nextAt, round), outcome });
+  rounds.push({ answered: answer.status, retryAfter: answer.headers['retry-after'] === undefined ? null : answer.headers['retry-after'].includes(' ') ? 'a date' : answer.headers['retry-after'], status: d.status, attempt: d.attempt, nextTryIn: waitAfter(d.nextAt, round), outcome });
   if (d.nextAt !== undefined) round = new Date(d.nextAt);
 }
-out('four rounds', rounds);
+out('six rounds', rounds);
 out('one webhook-id for every try', new Set(receiver.calls.map((c) => c.headers['webhook-id'])).size === 1);
 const [delivery] = (await webhooks.listDeliveries({ messageId })).items;
 out('the attempts kept', (await webhooks.listAttempts(delivery.id)).map((a) => ({ attempt: a.attempt, status: a.status, responseHead: a.responseHead })));
@@ -363,7 +367,7 @@ await app.stop();`,
     principles: ['graceful-degradation', 'circuit-breaker'],
     label: 'Endpoint health: pause and disable',
     summary:
-      "A receiver that keeps failing should not take the sender's time, and its owner should hear of it. `failureStreak` counts the dead deliveries of an endpoint in a row, and any success sets it back to 0 with `failingSince`. At `pauseAfter` (3) the sender pauses the endpoint for `pauseMs` (30 min): its deliveries are not tried, they are put back to the end of the pause (`postponed` in the round), and the first round after it makes the endpoint `active` again and sends them; one more dead delivery pauses it again, since the streak only goes back to 0 on a success. An endpoint that has failed for `disableAfterMs` (5 days) without a success is disabled (`disabledReason: 'failing'`), and its waiting deliveries die with `endpoint-disabled`. Deliveries die without a try, with the reason as `lastError`, when their endpoint was removed (`endpoint-removed`) or disabled, their message is gone (`message-removed`) or the secret cannot be read (its key revoked in `@leyyo/protect`: `ProtectionKeyRevokedError`). One endpoint gets at most `perEndpoint` (4) calls at a time from a pod; the rest of the round's deliveries to it are put back to now, so one slow receiver neither takes every slot nor gets flooded [webhook-t46]. A pause by the owner (`webhookEndpoints.pause(id)` without `ms`) keeps the deliveries waiting until `resume`. The sender tells `webhooks.hook(...)` (a `WebhookHook`, or a `HookTransport` of `@leyyo/core`; only the application attaches) after the write, without waiting: `endpointPaused` and `endpointDisabled` with a `WebhookEndpointEvent` (`endpointId`, `owner`, `failureStreak`, `pausedUntil` or `reason`, `at`), and `deliveryDead` with a `WebhookDeliveryEvent` (`deliveryId`, `messageId`, `endpointId`, `owner`, `attempt`, `lastStatus`, `lastError`, `at`), so the service can tell the owner. The writes of one endpoint's health run one by one within a round; two pods may still race on the streak, and the next dead delivery corrects it.",
+      "A receiver that keeps failing should not take the sender's time, and its owner should hear of it. `failureStreak` counts the dead deliveries of an endpoint in a row, and any success sets it back to 0 with `failingSince`. At `pauseAfter` (3) the sender pauses the endpoint for `pauseMs` (30 min): its deliveries are not tried, they are put back to the end of the pause (`postponed` in the round), and the first round after it makes the endpoint `active` again and sends them; one more dead delivery pauses it again, since the streak only goes back to 0 on a success. An endpoint that has failed for `disableAfterMs` (5 days) without a success is disabled (`disabledReason: 'failing'`), and its waiting deliveries die with `endpoint-disabled`. Deliveries die without a try, with the reason as `lastError`, when their endpoint was removed (`endpoint-removed`) or disabled, their message is gone (`message-removed`) or the secret cannot be read (its key revoked in `@leyyo/protect`: `ProtectionKeyRevokedError`). One endpoint gets at most `perEndpoint` (4) calls at a time from a pod; the rest of the round's deliveries to it are put back to now, so one slow receiver neither takes every slot nor gets flooded [webhook-t46]. A pause by the owner (`webhookEndpoints.pause(id)` without `ms`) keeps the deliveries waiting until `resume`. The sender tells `webhooks.hook(...)` (a `WebhookHook`, or a `HookTransport` of `@leyyo/core`; only the application attaches) after the write, without waiting: `endpointPaused` and `endpointDisabled` with a `WebhookEndpointEvent` (`endpointId`, `owner`, `failureStreak`, `pausedUntil` or `reason`, `at`), and `deliveryDead` with a `WebhookDeliveryEvent` (`deliveryId`, `messageId`, `endpointId`, `owner`, `attempt`, `lastStatus`, `lastError`, `at`), so the service can tell the owner. The writes of one endpoint's health run one by one within a round; two pods may still race on the streak, and the next dead delivery corrects it. Before each call the sender reads the endpoint again from what the round has written: once a try of the round pauses or disables it (a `410`, the streak, `disableAfterMs`), the round's next deliveries to it are not sent, they wait for the end of the pause or die with `endpoint-disabled`; a call already on its way finishes (0.1.4; before, the whole round was sent) [webhook-t110].",
     examples: [
       {
         id: 'webhooks-pause',
@@ -411,14 +415,14 @@ await app.stop();`,
         id: 'webhooks-disable',
         title: 'Failing for six days disables it',
         intro:
-          'The first try fails now; the next tries run six days later (the round of a service that was down), still fail, and the endpoint is disabled; the deliveries still waiting die in the next round, without a call.',
+          'The first try fails now; the next round runs six days later (the round of a service that was down), one delivery at a time (`concurrency: 1`) by `nextAt`. The second message, due first, fails, and the endpoint is disabled; the first one, due next, dies in the same round without a call (its `attempt` stays 1). The delivery that failed dies in the round after.',
         kind: 'run',
         logs: false,
         code: `${BASE}
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing';
 
-${appOf()}
+${appOf(', concurrency: 1')}
 ${REPLY}
 ${SETTLE}
 const DAY = 24 * 60 * 60 * 1000;
@@ -656,13 +660,13 @@ export const scheduled = async (): Promise<void> => {
     principles: ['single-source'],
     label: 'A webhook that leaves with a record’s change',
     summary:
-      "`emit` writes to the webhook store and does not join a transaction of the caller, so an emit after a record's write can be lost when the pod dies in between, and an emit before it can tell of a change that was rolled back. A webhook that must leave exactly when a record changes is emitted from the record's event through the outbox of `@leyyo/entity`: the event is written with the record, in its transaction, and a handler of the relay emits the webhook. The relay delivers at least once, so the emit takes a `key` that is the same for every delivery of the event, and a repeated event emits nothing: a key of the business fact (`invoice-paid:inv-1042`, an invoice is paid once), the record's id and `revision` of a lifecycle event, or the event's id that a broker carries in its `event-id` header. A handler in the process gets the topic and the data of the event, not its id.",
+      "`emit` writes to the webhook store and does not join a transaction of the caller, so an emit after a record's write can be lost when the pod dies in between, and an emit before it can tell of a change that was rolled back. A webhook that must leave exactly when a record changes is emitted from the record's event through the outbox of `@leyyo/entity`: the event is written with the record, in its transaction, and a handler of the relay emits the webhook. The relay delivers at least once, so the emit takes a `key` that names the change, the same for every delivery of the event, and a repeated event emits nothing: the record's id and its `revision` (`invoice-paid:${id}:${revision}`), which name one change of one record; a key of the business fact when it happens once (`invoice-paid:inv-1042`, an invoice is paid once, as in the example); or the event's id that a broker carries in its `event-id` header. A handler of the relay in the process gets the topic and the data of the event, no event id, so its key comes from the data.",
     examples: [
       {
         id: 'webhooks-outbox',
         title: 'An invoice paid, its webhook relayed',
         intro:
-          'The update writes the record and its event together; the relay hands the event to a handler that emits; the same event handled again emits nothing. The sender is left out here: the testing entries of `@leyyo/http` and `@leyyo/entity` each bring their own copy of Vitest and cannot load in one script.',
+          'The update writes the record and its event together; the relay hands the event to a handler that emits; the same event handled again emits nothing. The sender is left out here, so the example stays on the outbox.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';

@@ -520,7 +520,7 @@ out('the hook heard', heard);`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A queue system the platform has no driver for gets one by extending `QueueBase`, with a setup of `QueueSetup`: the driver opens and closes its client, adds jobs on the wire (`WireJob`: queue, payload, headers, delay, priority, key), starts a processor (`WireProcessor`) that hands it the jobs it receives (`WireReceived`) and tells it the outcome, reads a job’s state, and maps its library’s errors (`errorClassOf`); it says what it can do (`hasPriority`, `hasDebounce`, `hasFlows`, ...). The base gives it the rest: the name and header checks, the correlation id, data versions and baggage, retries and their waits, job timeouts and their grace, `callTimeoutMs`, workers and dispatchers, metrics, health and hooks. `queueSuite` of `@leyyo/queue/testing` is the shared suite every driver passes.',
+      'A queue system the platform has no driver for gets one by extending `QueueBase`, with a setup of `QueueSetup`: the driver opens and closes its client, adds jobs on the wire (`WireJob`: queue, payload, headers, delay, priority, key), starts a processor (`WireProcessor`) that hands it the jobs it receives (`WireReceived`) and tells it the outcome, reads a job’s state, and maps its library’s errors (`errorClassOf`); it says what it can do (`hasPriority`, `hasDebounce`, `hasFlows`, ...). The base gives it the rest: the name and header checks, the correlation id, data versions and baggage, retries and their waits, job timeouts and their grace, `callTimeoutMs`, workers and dispatchers, metrics, health and hooks. `queueSuite` of `@leyyo/queue/testing/suite` is the shared suite every driver passes.',
     examples: [
       {
         id: 'queues-own-driver',

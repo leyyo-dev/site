@@ -589,8 +589,8 @@ await app.stop();`,
         id: 'delayed-document',
         title: 'On a document store',
         intro:
-          'One document per job; the memory store of `@leyyo/document/testing` stands in for MongoDB. Shown as code: its testing entry and the memory entity store of the examples below cannot load in one script, each brings its own copy of Vitest; the result is that of a run of this code.',
-        kind: 'code',
+          'One document per job; the memory store of `@leyyo/document/testing` stands in for MongoDB.',
+        kind: 'run',
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { documentDelayedStore } from '@leyyo/delayed-document';
@@ -620,9 +620,6 @@ out('the document', Object.keys(read?.value ?? {}).sort());
 out('a round in two hours', await delayedJobs.runDue(later(2 * HOUR)));
 out('the document after', await documents.get().collection('delayed_jobs').get(id));
 await app.stop();`,
-        result: `the document: ['attempt', 'availableAt', 'createdAt', 'data', 'id', 'job', 'key', 'runAt']
-a round in two hours: { ran: 1, skipped: 0, failed: 0, parked: 0, cancelled: 0 }
-the document after: null`,
       },
     ],
     nest: 'BullMQ keeps delayed jobs in Redis only, which must then be kept like a database; `@nestjs/schedule` keeps nothing.',

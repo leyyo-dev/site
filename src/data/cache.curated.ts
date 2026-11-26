@@ -117,7 +117,7 @@ out('read back', { since: back.since instanceof Date, odometerM: typeof back.odo
     level: 'beginner',
     label: '@Cacheable and @CacheEvict on service methods',
     summary:
-      'The same cache-aside on any async method of a class, Spring’s way: `@Cacheable({ name })` keeps the answer under the method’s one string or number argument (or `key` for other methods), `@CacheEvict({ name })` drops it once its own method succeeded. `context` names fields of the call’s context the answer depends on beside its arguments, the tenant, the language, the user: their values become part of the key, so callers of another tenant never get each other’s values, and a field marked as personal data goes in as a hash. Methods that share a name share their values; calls of one key at the same time run the method once.',
+      'The same cache-aside on any async method of a class, Spring’s way: `@Cacheable({ name })` keeps the answer under the method’s one string or number argument (or `key` for other methods), `@CacheEvict({ name })` drops it once its own method succeeded. `context` names fields of the call’s context the answer depends on beside its arguments, the tenant, the language, the user: their values become part of the key, so callers of another tenant never get each other’s values, and a field marked as personal data goes in as a hash. Methods that share a name share their values; calls of one key at the same time run the method once. `@CacheEvict` builds its key from the options of the `@Cacheable` of its name (its context fields, its connection), taken when that class is defined, so a pod that never read the name still drops the key another pod put into the shared cache; a local layer (`local` of `CacheAside`) of another pod is not reached, which is what `broadcast` is for. A name that no `@Cacheable` of the process has is a developer error, `leyyo.cache.aside.evict-unknown`: the key could not be built, so nothing would be dropped. It is thrown when the evicting method is called, before the method itself runs, so the call fails without making its change; a test of the method finds it at once.',
     examples: [
       {
         id: 'cache-cacheable',
@@ -160,6 +160,43 @@ out('ankara', await as('ankara', () => service.rate('city')));
 out('the method ran', calls);
 await as('izmir', () => service.setRate('city', 5));
 out('after izmir changed its rate', { izmir: await as('izmir', () => service.rate('city')), ankara: await as('ankara', () => service.rate('city')), calls });
+await app.stop();`,
+      },
+      {
+        id: 'cache-evict-unknown',
+        title: 'An eviction under a misspelled name',
+        intro:
+          'The rates are cached as `hourly-rate`; the method that changes them drops `hourly-rates`. The call fails before its write, so the rate stays 6.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { CacheHost } from '@leyyo/cache';
+import { CacheMemory } from '@leyyo/cache/testing';
+import { CacheEvict, Cacheable } from '@leyyo/cache-aside';
+import { testKit } from '@leyyo/test';
+
+const rates: Record<string, number> = { city: 6 };
+
+class RateService {
+  @Cacheable({ name: 'hourly-rate', ttlSeconds: 300 })
+  async rate(kind: string): Promise<number | undefined> {
+    return rates[kind];
+  }
+
+  @CacheEvict({ name: 'hourly-rates' })
+  async setRate(kind: string, eur: number): Promise<void> {
+    rates[kind] = eur;
+  }
+}
+
+const app = await testKit.app({ classes: [CacheHost], setup: () => void CacheMemory.configure({ prefix: 'bikes' }).attach() });
+const service = new RateService();
+out('the rate', await service.rate('city'));
+await service.setRate('city', 5).catch((e: unknown) =>
+  out('setRate', e instanceof DeveloperError ? { error: e.code, name: e.params['name'], target: e.params['target'] } : e),
+);
+out('the store still has', rates.city);
+out('the rate, still cached', await service.rate('city'));
 await app.stop();`,
       },
     ],
@@ -630,7 +667,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A cache the platform has no driver for (Valkey speaks Redis already; a cloud cache with its own protocol does not) gets one by extending `CacheBase`, with a setup of `CacheSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the lifecycle and the hooks), reads and writes keys (`readOne`, `readMany`, `writeMany`, `writeIfNewer`, `writeRetired`, `remove`, `addMembers`, `readMembers`) and maps its library’s failures in `errorClassOf`. The base gives it the rest: the pool, the prefix, the checks of every key and TTL, the links and references in steps, health checks, metrics and hooks. `cacheSuite` of `@leyyo/cache/testing` is the shared suite every driver passes.',
+      'A cache the platform has no driver for (Valkey speaks Redis already; a cloud cache with its own protocol does not) gets one by extending `CacheBase`, with a setup of `CacheSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the lifecycle and the hooks), reads and writes keys (`readOne`, `readMany`, `writeMany`, `writeIfNewer`, `writeRetired`, `remove`, `addMembers`, `readMembers`) and maps its library’s failures in `errorClassOf`. The base gives it the rest: the pool, the prefix, the checks of every key and TTL, the links and references in steps, health checks, metrics and hooks. `cacheSuite` of `@leyyo/cache/testing/suite` is the shared suite every driver passes (`@leyyo/cache/testing` keeps only `CacheMemory` and loads without Vitest).',
     examples: [
       {
         id: 'cache-own-driver',
@@ -663,7 +700,7 @@ export class CacheAcme extends CacheBase<AcmeClient, CacheAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts (cacheSuite of @leyyo/cache/testing/suite)
 cacheSuite(3, () => CacheAcme.create().configure({ url: process.env.CACHE_ACME_URL! }));`,
       },
     ],

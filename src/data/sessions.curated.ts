@@ -413,7 +413,7 @@ await app.stop();`,
     id: 'limit',
     label: '@RateLimit: so many calls per caller',
     summary:
-      '`@RateLimit` lets each caller make `points` calls in a window, counted by IP (with `@CallerIp`), user, client, session or a function of the call. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; the call over the limit gets 429 with `Retry-After`. A route’s own options count in a bucket of its own; on the pipeline it counts every call. Counters are in memory, or in Redis so every instance counts together, and the instance takes over while Redis is down or does not answer within `CALLER_LIMIT_REDIS_TIMEOUT_MS` (1 s). A caller that can not be told apart is counted by its IP (`CALLER_LIMIT_ANONYMOUS=by-ip`), never silently with everyone else.',
+      '`@RateLimit` lets each caller make `points` calls in a window, counted by IP (with `@CallerIp`), user, client, session or a function of the call. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; the call over the limit gets 429 with `Retry-After`. A route’s own options count in a bucket of its own; on the pipeline (`pipeline.use(registry.get(RateLimit))`, before the routes are mounted) it counts every call, each entry of a bulk request as a call of its own. Counters are in memory, or in Redis so every instance counts together, and the instance takes over while Redis is down or does not answer within `CALLER_LIMIT_REDIS_TIMEOUT_MS` (1 s). A caller that can not be told apart is counted by its IP (`CALLER_LIMIT_ANONYMOUS=by-ip`), never silently with everyone else.',
     examples: [
       {
         id: 'sessions-limit',
@@ -514,5 +514,72 @@ await app.stop();`,
       },
     ],
     nest: 'ThrottlerGuard counts by IP; another key is an override of `getTracker`, a request without one is counted under whatever it returns, and the Redis storage is a package of its own (`@nest-lab/throttler-storage-redis`).',
+  },
+  {
+    id: 'limit-bulk',
+    level: 'expert',
+    label: 'Limits and bulk requests',
+    summary:
+      'A bulk request of `@leyyo/app-bulk` (`POST /bulk`, several calls in one request) never gets around a limit. Each entry runs as a call of its own, so it counts in the limit of the route it names and in the app-wide limit; the bulk call itself counts once in the app-wide limit, as the call it is. An entry over its route’s limit is refused alone, a 429 among the results with its `Retry-After`, while the bulk answer stays 200 and the other entries go on. The app-wide limiter must be in the pipeline before the routes are mounted: the handlers, the bulk route’s among them, are compiled at the mount, so a `pipeline.use(registry.get(RateLimit))` after it counts nothing; with the test kit, call it before the app is made, as here. Once the app-wide limit of a caller is used up, the bulk call itself is refused with 429 and none of its entries runs.',
+    examples: [
+      {
+        id: 'sessions-limit-bulk',
+        title: 'Three entries of a route that allows two',
+        intro:
+          '`/stock` allows two calls a minute per address, the app six to every address. The first bulk request asks `/stock` three times: four calls of the app-wide limit, the bulk call and its entries. The second asks a route without a limit of its own twice and meets the app-wide one with its second entry; the third bulk request is refused as a whole.',
+        kind: 'run',
+        logs: false,
+        code: `import { pipeline, registry } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { CallerIp } from '@leyyo/caller-ip';
+import { RateLimit } from '@leyyo/caller-limit';
+import { BULK_PATH, BulkController } from '@leyyo/app-bulk';
+import type { BulkRequestBody, BulkResponseBody } from '@leyyo/app-types';
+import { testKit } from '@leyyo/test';
+import { Public } from '@leyyo/security';
+
+@Controller({ path: '/bikes' })
+@Public()
+class BikeController {
+  @Get('/stock')
+  @RateLimit({ points: 2, windowMs: 60_000, by: 'ip' })
+  stock(): void {}
+  @Get('/models')
+  models(): void {}
+}
+
+// Before the app is made: the handlers are compiled when the routes are mounted.
+pipeline.use(registry.get(CallerIp)).use(registry.get(RateLimit));
+const app = await testKit.app({
+  classes: [BikeController, BulkController, HttpServerHost],
+  config: { CALLER_LIMIT_POINTS: 6, CALLER_LIMIT_WINDOW_MS: 60_000 },
+});
+const bulk = async (body: BulkRequestBody) => {
+  const answer = await app.inject({ method: 'POST', path: BULK_PATH, ip: '203.0.113.9', body });
+  if (answer.status !== 200) return { status: answer.status, retryAfter: answer.headers['Retry-After'] };
+  const results = Object.entries(answer.body as BulkResponseBody).map(([key, r]) => [
+    key,
+    r.status < 400 ? r.status : { status: r.status, retryAfter: r.headers['Retry-After'], name: (r.body as { name?: string }).name },
+  ]);
+  return { status: answer.status, results: Object.fromEntries(results) };
+};
+out('/stock three times', await bulk({
+  a: { method: 'GET', path: '/bikes/stock' },
+  b: { method: 'GET', path: '/bikes/stock' },
+  c: { method: 'GET', path: '/bikes/stock' },
+}));
+out('/models twice', await bulk({
+  d: { method: 'GET', path: '/bikes/models' },
+  e: { method: 'GET', path: '/bikes/models' },
+}));
+out('the bulk call itself, once the app-wide limit is used up', await bulk({
+  f: { method: 'GET', path: '/bikes/models' },
+  g: { method: 'GET', path: '/bikes/models' },
+}));
+await app.stop();`,
+      },
+    ],
+    nest: 'No bulk route of its own; a batch endpoint written by hand calls the services directly, so `ThrottlerGuard` sees one request and the limits of the routes it stands for are never counted.',
   },
 ];

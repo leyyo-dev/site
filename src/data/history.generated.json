@@ -72,6 +72,12 @@
         "code": "{\n  \"entries\": [],\n  \"total\": 0\n}"
       }
     ],
+    "history-isolation": [
+      {
+        "label": "bike-42",
+        "code": "{\n  \"entries\": [\n    [\n      \"record-created\",\n      {\n        \"branch\": \"besiktas\"\n      }\n    ],\n    [\n      \"record-created\",\n      {\n        \"branch\": \"kadikoy\"\n      }\n    ]\n  ],\n  \"total\": 2\n}"
+      }
+    ],
     "history-protected": [
       {
         "label": "the entry",

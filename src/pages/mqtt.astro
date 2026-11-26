@@ -66,7 +66,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/mqtt/testing',
-    what: '`MqttMemory`, a server in memory for tests (`hasProperties: false` acts as MQTT 3.1.1), and `mqttSuite`, the shared suite of every driver',
+    what: '`MqttMemory`, a server in memory for tests (`hasProperties: false` acts as MQTT 3.1.1); it loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/mqtt/testing/suite',
+    what: '`mqttSuite`, the shared suite of every driver (Vitest)',
   },
 ];
 ---

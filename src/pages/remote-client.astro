@@ -177,6 +177,58 @@ const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
     text: 'A call longer than this has the duration kind `error`.',
   },
 };
+/** The variables of `@leyyo/app-bulk` (`BulkConfig`). */
+const BULK_ENVS: readonly { env: string; initial: string; text: string }[] = [
+  {
+    env: 'BULK_MAX_ENTRIES',
+    initial: '50',
+    text: 'The most entries of one request; more is `BulkTooLargeError` (413).',
+  },
+  { env: 'BULK_CONCURRENCY', initial: '10', text: 'The entries run at the same time.' },
+  {
+    env: 'BULK_ENTRY_HEADERS',
+    initial:
+      '`accept`, `accept-language`, `if-match`, `if-none-match`, `if-modified-since`, `if-unmodified-since`, `idempotency-key`, `prefer`',
+    text: 'The headers an entry may set itself, in any case; another one is `BulkHeaderNotAllowedError` (400) for that entry. A header of who the caller is or where the call comes from in the list stops the start (`leyyo.bulk.header-not-allowable`).',
+  },
+  {
+    env: 'BULK_ENTRY_DENIED_HEADERS',
+    initial: 'none',
+    text: 'More headers no entry may set, beside the fixed ones: a gateway header that was renamed, another header a proxy writes.',
+  },
+  {
+    env: 'BULK_INHERITED_COOKIES',
+    initial: 'all',
+    text: 'The cookies of the bulk request its entries get, by name; none when empty.',
+  },
+  {
+    env: 'BULK_ENTRY_MAX_HEADERS',
+    initial: '20',
+    text: 'The most headers an entry may set; more is `BulkHeadersTooLargeError` (431).',
+  },
+  {
+    env: 'BULK_ENTRY_MAX_HEADER_BYTES',
+    initial: '8192',
+    text: 'The most bytes of the names and values of an entry’s headers; more is 431 too.',
+  },
+  {
+    env: 'BULK_TIMEOUT_MS',
+    initial: '30000',
+    text: 'The time one bulk request may take: an entry not answered by then is `BulkTimeoutError` (504), one not started is not run.',
+  },
+  {
+    env: 'BULK_MAX_RESPONSE_BYTES',
+    initial: '5 MiB',
+    text: 'The most bytes of the bodies of the results, as JSON: the result past it is `BulkResultTooLargeError` (507) without its body, and the entries not started are not run.',
+  },
+];
+const bulkUnnoted = catalogs.configs
+  .filter((c) => c.package === '@leyyo/app-bulk')
+  .flatMap((c) => c.fields.map((f) => f.env))
+  .filter((env) => !BULK_ENVS.some((b) => b.env === env));
+if (bulkUnnoted.length > 0)
+  throw new TypeError(`bulk variables without a note: ${bulkUnnoted.join(', ')}`);
+
 const envs = catalogs.configs
   .filter((c) => c.package === '@leyyo/http')
   .flatMap((c) => c.fields.map((f) => f.env));
@@ -342,6 +394,31 @@ if (unnoted.length > 0)
       </div>
     </Fragment>
 
+    <Fragment slot="after-bulk">
+      <h3 id="every-bulk-variable">Every bulk variable</h3>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BULK_ENVS.map((b) => (
+              <tr>
+                <td>
+                  <code>{b.env}</code>
+                </td>
+                <td>{inline(b.initial).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(b.text).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
     <Fragment slot="after-provider-setup">
       <h3 id="every-setup">Every setup</h3>
       <div class="ly-table">

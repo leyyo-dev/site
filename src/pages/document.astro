@@ -59,7 +59,11 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/document');
 const MORE = [
   {
     pkg: '@leyyo/document/testing',
-    what: '`DocumentMemory`, a store in memory for tests, and `documentSuite`, the shared suite of every driver',
+    what: '`DocumentMemory`, a store in memory for tests; loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/document/testing/suite',
+    what: '`documentSuite`, the shared suite of every driver (it loads Vitest)',
   },
   {
     pkg: '@leyyo/document-migrate',

@@ -5,7 +5,7 @@
  * attaches, what an editor sees of it, running a flow, references), in production (one step run by
  * `execute`, ports, triggers, blueprints and their check, logic nodes, loops, waits and signals, the
  * delayer, leases and recovery, the engine in an application, the queue, the life of a version,
- * flows that call flows, human tasks, tables, expressions, code, simulation, made ids and metrics,
+ * flows that call flows, moving flows between environments, human tasks, tables, expressions, code, simulation, made ids and metrics,
  * retries and step timeouts, testing)
  * and extending (what the engine does not do yet). The examples are in
  * `src/data/flow-engine.curated.ts`; their outputs are in `src/data/flow-engine.generated.json`.
@@ -64,7 +64,7 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.invalid-blueprint',
-    when: '`check` or `start` of a blueprint with a node id twice, a connector not attached, node inputs its connector’s `check` refuses (a logic node’s missing list, unknown operator or mode), wrong node ports, an edge from an unknown port or to an unknown node, an edge into a trigger, no start, or a reference (`{{`) in an input its connector takes as written (`literalInputs`: the code of `Code`, the expression of `Expression`)',
+    when: '`check` or `start` of a blueprint with a node id twice, a connector not attached, node inputs its connector’s `check` refuses (a logic node’s missing list, unknown operator or mode, a task’s `remindMs` or `escalations` of the wrong form), wrong node ports, a `FlowCall` whose `flow` is neither `fqn` nor `fqn@version`, an edge from an unknown port or to an unknown node, an edge into a trigger, no start, or a reference (`{{`) in an input its connector takes as written (`literalInputs`: the code of `Code`, the expression of `Expression`)',
   },
   {
     key: 'leyyo.flow.engine.invalid-logic',
@@ -76,11 +76,19 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.unknown-flow',
-    when: '`checkCalls` (and `flowBlueprints.publish`) of a blueprint whose `FlowCall` names a flow that is not kept',
+    when: '`checkCalls` (and `flowBlueprints.publish`) of a blueprint whose `FlowCall` names a flow that is not kept (a name without a version: no published version, or a blueprint store without `findLatest`), and `flowExports.manifest` (and `flowBlueprints.export`) of a flow whose callee is not kept (`flow`)',
   },
   {
     key: 'leyyo.flow.engine.call-cycle',
-    when: '`checkCalls` of flows that call each other (`chain` in its params)',
+    when: '`checkCalls` of flows that call each other, found by FQN whatever the versions (`chain` in its params)',
+  },
+  {
+    key: 'leyyo.flow.engine.import-refused',
+    when: '`flowExports.import` (and `flowBlueprints.import`) of a manifest its preflight finds problems in (`problems`: a connector not attached, a flow not valid, a callee neither carried nor kept, a version kept with other contents); nothing is kept',
+  },
+  {
+    key: 'leyyo.flow.engine.unconnected-port',
+    when: '`checkPublishing` (and `flowBlueprints.publish`) of a blueprint with a button of a task that leads nowhere: an own port of a node whose connector has `isEveryPortConnected` without an edge (`flow`, `node`, `port` in the params)',
   },
   {
     key: 'leyyo.flow.engine.unknown-table',
@@ -100,7 +108,7 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.no-sample',
-    when: 'a simulation reached a node with side effects that has no sample and no `examples` in its output schema; it fails the simulation',
+    when: 'a simulation reached a node with side effects that has no sample and no `examples` in its output schema, or a flow call whose callee ended `waiting`; it fails the simulation and takes no `error` edge',
   },
   {
     key: 'leyyo.flow.engine.unknown-sample',
@@ -113,6 +121,14 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   {
     key: 'leyyo.flow.entity.unknown-delayer',
     when: 'a wake job of `delayedDelayer` ran in a process that made no delayer of its name (`@leyyo/flow-entity`)',
+  },
+  {
+    key: 'leyyo.flow.entity.invalid-table-ref',
+    when: '`save` of `entityTableStore` with a name without its version (`velo.tax.Rates` for `velo.tax.Rates@2`) (`@leyyo/flow-entity`)',
+  },
+  {
+    key: 'leyyo.flow.entity.changed-table',
+    when: '`save` of `entityTableStore` with other contents under a version kept already (compared as canonical JSON, keys sorted); a change is a new version (`@leyyo/flow-entity`)',
   },
   {
     key: 'leyyo.flow.expression.invalid',
@@ -148,14 +164,14 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       editor and run one step at a time with its checks, and the runner,
       <code>flowEngine</code>, which runs a blueprint step by step and keeps each run as one record
       with its revision and lease, with the logic nodes If, Switch, Merge, Foreach, While, Delay and
-      Wait, flows that call flows, human tasks and tables built in, driven in one process or on
-      every pod through a queue, and tried without side effects by a simulation.{' '}
-      <Kind kind="package" name="@leyyo/flow-types" /> holds the JSON shapes of blueprints and
-      connector descriptors for Node.js and front ends alike,
+      Wait, flows that call flows, human tasks and tables built in, flows moved between environments
+      with a preflight, driven in one process or on every pod through a queue, and tried without
+      side effects by a simulation. <Kind kind="package" name="@leyyo/flow-types" /> holds the JSON
+      shapes of blueprints and connector descriptors for Node.js and front ends alike,
       <Kind kind="package" name="@leyyo/flow" /> what the flows share (the recovery host, and the
       contracts of the delayer and of the queue), and{' '}
-      <Kind kind="package" name="@leyyo/flow-entity" /> the runs, blueprints and tasks on entities,
-      the life of a version from draft to archived, and the delayer on delayed jobs;{' '}
+      <Kind kind="package" name="@leyyo/flow-entity" /> the runs, blueprints, tasks and named tables
+      on entities, the life of a version from draft to archived, and the delayer on delayed jobs;{' '}
       <Kind kind="package" name="@leyyo/flow-expression" /> computes values with JSONata and{' '}
       <Kind kind="package" name="@leyyo/flow-code" /> runs code typed into a flow in a sandbox, off
       by default. What is still to come is the last section. A status that moves along fixed paths
@@ -310,13 +326,22 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       <code>@leyyo/flow-expression</code> takes <code>jsonata</code> and
       <code>@leyyo/flow-code</code> <code>quickjs-emscripten</code> as peers, each with
       <code>@leyyo/core</code> and <code>@leyyo/flow-engine</code>. The rules of this page are those
-      of <code>@leyyo/flow-engine</code> 0.1.7 (the literal inputs, the kept versions, who may
-      answer a task, the params of <code>invalid-logic</code>): <code>@leyyo/flow-expression</code>
-      0.1.2, <code>@leyyo/flow-code</code> 0.1.3 and <code>@leyyo/flow-entity</code> 0.1.6 need
-      <code>@leyyo/flow-engine</code> 0.1.6 or later as a peer (<code>^0.1.6</code>), the first that
-      leaves the code and the expressions unfilled; an older engine filled a reference in them.{' '}
-      <code>@leyyo/flow-types</code> holds types only: no dependencies and no code that runs, so a
-      front end imports it as it is.
+      of <code>@leyyo/flow-engine</code> 0.1.10 (a call without a version, <code>flowExports</code>,
+      the working time and the log of tasks since 0.1.10; task reminders and escalations, their time
+      order and a checked snooze since 0.1.9), <code>@leyyo/flow-types</code> 0.1.3 for
+      <code>FlowManifestJson</code>, and <code>@leyyo/flow-entity</code> 0.1.10 (the latest
+      published version, <code>export</code> and <code>import</code>, and the timeouts of isolated
+      records since 0.1.10, which needs <code>@leyyo/entity</code> 2.0.41 or later,{' '}
+      <code>^2.0.41</code>, for
+      <code>entityContext.runIn</code>; <code>entityTableStore</code> and the samples of a version
+      before). Its peer range on <code>@leyyo/flow-engine</code> is <code>^0.1.8</code>, the first
+      with
+      <code>checkPublishing</code>, while its <code>export</code> and <code>import</code> call
+      <code>flowExports</code> of 0.1.10. <code>@leyyo/flow-expression</code> 0.1.2 and
+      <code>@leyyo/flow-code</code> 0.1.3 need <code>@leyyo/flow-engine</code> 0.1.6 or later (
+      <code>^0.1.6</code>), the first that leaves the code and the expressions unfilled; an older
+      engine filled a reference in them. <code>@leyyo/flow-types</code> holds types only: no
+      dependencies and no code that runs, so a front end imports it as it is.
     </p>
   </PartedSections>
 

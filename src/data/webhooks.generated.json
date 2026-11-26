@@ -104,8 +104,8 @@
     ],
     "webhooks-retries": [
       {
-        "label": "four rounds",
-        "code": "[\n  {\n    \"answered\": 500,\n    \"status\": \"failed\",\n    \"attempt\": 1,\n    \"nextTryIn\": \"5 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 503,\n    \"status\": \"failed\",\n    \"attempt\": 2,\n    \"nextTryIn\": \"120 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 429,\n    \"status\": \"failed\",\n    \"attempt\": 3,\n    \"nextTryIn\": \"3600 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 200,\n    \"status\": \"succeeded\",\n    \"attempt\": 4,\n    \"nextTryIn\": null,\n    \"outcome\": {\n      \"succeeded\": 1,\n      \"failed\": 0,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  }\n]"
+        "label": "six rounds",
+        "code": "[\n  {\n    \"answered\": 500,\n    \"retryAfter\": null,\n    \"status\": \"failed\",\n    \"attempt\": 1,\n    \"nextTryIn\": \"5 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 503,\n    \"retryAfter\": \"120\",\n    \"status\": \"failed\",\n    \"attempt\": 2,\n    \"nextTryIn\": \"120 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 429,\n    \"retryAfter\": \"7200\",\n    \"status\": \"failed\",\n    \"attempt\": 3,\n    \"nextTryIn\": \"3600 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 503,\n    \"retryAfter\": \"a date\",\n    \"status\": \"failed\",\n    \"attempt\": 4,\n    \"nextTryIn\": \"90 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 503,\n    \"retryAfter\": \"a date\",\n    \"status\": \"failed\",\n    \"attempt\": 5,\n    \"nextTryIn\": \"0 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 200,\n    \"retryAfter\": null,\n    \"status\": \"succeeded\",\n    \"attempt\": 6,\n    \"nextTryIn\": null,\n    \"outcome\": {\n      \"succeeded\": 1,\n      \"failed\": 0,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  }\n]"
       },
       {
         "label": "one webhook-id for every try",
@@ -113,7 +113,7 @@
       },
       {
         "label": "the attempts kept",
-        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 500,\n    \"responseHead\": \"database is down\"\n  },\n  {\n    \"attempt\": 2,\n    \"status\": 503,\n    \"responseHead\": \"deploying\"\n  },\n  {\n    \"attempt\": 3,\n    \"status\": 429,\n    \"responseHead\": \"slow down\"\n  },\n  {\n    \"attempt\": 4,\n    \"status\": 200,\n    \"responseHead\": \"ok\"\n  }\n]"
+        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 500,\n    \"responseHead\": \"database is down\"\n  },\n  {\n    \"attempt\": 2,\n    \"status\": 503,\n    \"responseHead\": \"deploying\"\n  },\n  {\n    \"attempt\": 3,\n    \"status\": 429,\n    \"responseHead\": \"slow down\"\n  },\n  {\n    \"attempt\": 4,\n    \"status\": 503,\n    \"responseHead\": \"back at a time\"\n  },\n  {\n    \"attempt\": 5,\n    \"status\": 503,\n    \"responseHead\": \"a time gone by\"\n  },\n  {\n    \"attempt\": 6,\n    \"status\": 200,\n    \"responseHead\": \"ok\"\n  }\n]"
       }
     ],
     "webhooks-not-retried": [
@@ -167,7 +167,7 @@
       },
       {
         "label": "a round six days later",
-        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 2,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 1,\n  \"dead\": 1,\n  \"postponed\": 0\n}"
       },
       {
         "label": "the endpoint",
@@ -175,11 +175,11 @@
       },
       {
         "label": "the next round",
-        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 2,\n  \"postponed\": 0\n}"
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 1,\n  \"postponed\": 0\n}"
       },
       {
         "label": "the deliveries",
-        "code": "{\n  \"first\": {\n    \"status\": \"dead\",\n    \"attempt\": 2,\n    \"lastError\": \"endpoint-disabled\"\n  },\n  \"second\": {\n    \"status\": \"dead\",\n    \"attempt\": 1,\n    \"lastError\": \"endpoint-disabled\"\n  }\n}"
+        "code": "{\n  \"first\": {\n    \"status\": \"dead\",\n    \"attempt\": 1,\n    \"lastError\": \"endpoint-disabled\"\n  },\n  \"second\": {\n    \"status\": \"dead\",\n    \"attempt\": 1,\n    \"lastError\": \"endpoint-disabled\"\n  }\n}"
       },
       {
         "label": "endpointDisabled",

@@ -392,7 +392,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A store the platform has no driver for gets one by extending `DocumentBase` and `DocumentCollection`, with a setup class of `DocumentSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the hooks and the lifecycle), reads and writes documents (`readOne`, `writeNew`, `writeReplace`, ...), compiles the native part of a query and maps its library’s errors to the classes of the area (`mapError`). The base gives it the rest: the pool, the lifecycle, health checks, metrics, hooks, the checks of every query, patches and buffered transactions for stores that lack them, and the scan. `documentSuite` of `@leyyo/document/testing` is the shared suite every driver passes, so a new one proves it behaves like its siblings.',
+      'A store the platform has no driver for gets one by extending `DocumentBase` and `DocumentCollection`, with a setup class of `DocumentSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the hooks and the lifecycle), reads and writes documents (`readOne`, `writeNew`, `writeReplace`, ...), compiles the native part of a query and maps its library’s errors to the classes of the area (`mapError`). The base gives it the rest: the pool, the lifecycle, health checks, metrics, hooks, the checks of every query, patches and buffered transactions for stores that lack them, and the scan. `documentSuite` of `@leyyo/document/testing/suite` is the shared suite every driver passes, so a new one proves it behaves like its siblings.',
     examples: [
       {
         id: 'document-own-driver',

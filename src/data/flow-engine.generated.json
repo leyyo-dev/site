@@ -488,6 +488,18 @@
         "code": "[\n  \"draft\",\n  \"published\",\n  \"archived\"\n]"
       },
       {
+        "label": "the samples of version 2",
+        "code": "{\n  \"samples\": {\n    \"note\": {\n      \"noted\": {\n        \"output\": {\n          \"sampled\": true\n        }\n      }\n    }\n  },\n  \"simulated\": [\n    \"hook ran\",\n    \"note sampled\"\n  ]\n}"
+      },
+      {
+        "label": "samples of a version nobody saved",
+        "code": "{\n  \"status\": 404,\n  \"name\": \"leyyo.entity.RecordNotFoundError\",\n  \"message\": \"leyyo.flow.entity.FlowBlueprintRecord velo.shop.OnOrder@9 was not found\"\n}"
+      },
+      {
+        "label": "publishing a task whose reject leads nowhere",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unconnected-port\",\n  \"port\": \"reject\"\n}"
+      },
+      {
         "label": "after the drain",
         "code": "{\n  \"listening\": 0\n}"
       }
@@ -510,16 +522,16 @@
         "code": "{\n  \"status\": \"completed\",\n  \"pay\": [\n    \"runId\"\n  ],\n  \"callee\": \"completed\"\n}"
       },
       {
-        "label": "a callee without its version",
-        "code": "{\n  \"code\": \"leyyo.flow.engine.invalid-blueprint\",\n  \"problem\": \"The flow velo.shop.Order@3 is not valid: the node pay names the flow velo.shop.Payment without its version (fqn@version)\"\n}"
+        "label": "a callee that is no fqn or fqn@version",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.invalid-blueprint\",\n  \"problem\": \"The flow velo.shop.Order@3 is not valid: the node pay names the flow velo.shop.Payment@latest, which is no fqn or fqn@version\"\n}"
       },
       {
         "label": "a callee not kept",
         "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-flow\",\n  \"problem\": \"The flow velo.shop.Refund@1, which velo.shop.Order@4 calls, is not kept\"\n}"
       },
       {
-        "label": "flows that call each other",
-        "code": "{\n  \"code\": \"leyyo.flow.engine.call-cycle\",\n  \"problem\": \"The flows call each other: velo.shop.Order@5 -> velo.shop.Audit@1 -> velo.shop.Order@5\"\n}"
+        "label": "flows that call each other, found by FQN",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.call-cycle\",\n  \"problem\": \"The flows call each other: velo.shop.Order@5 -> velo.shop.Audit@1 -> velo.shop.Order\"\n}"
       },
       {
         "label": "the order flow",
@@ -544,6 +556,94 @@
       {
         "label": "a flow that calls itself by a reference",
         "code": "{\n  \"status\": \"failed\",\n  \"error\": \"leyyo.flow.engine.FlowCallDepthError\"\n}"
+      },
+      {
+        "label": "the order flow naming no version",
+        "code": "\"valid\""
+      },
+      {
+        "label": "the latest version",
+        "code": "{\n  \"before\": \"velo.shop.Payment@2\",\n  \"after\": \"velo.shop.Payment@3\",\n  \"status\": [\n    \"completed\",\n    \"completed\"\n  ]\n}"
+      }
+    ],
+    "engine-export-import": [
+      {
+        "label": "the manifest",
+        "code": "{\n  \"kind\": \"leyyo.flow.manifest\",\n  \"version\": 1,\n  \"flows\": [\n    \"velo.shop.Order@4\",\n    \"velo.shop.Payment@2\"\n  ],\n  \"connectors\": [\n    \"leyyo.flow.engine.FlowCall@1\",\n    \"velo.shop.ChargeCard@1\",\n    \"velo.shop.FraudCheck@1\",\n    \"velo.shop.Send@1\"\n  ],\n  \"samples\": [\n    \"velo.shop.Order@4\"\n  ]\n}"
+      },
+      {
+        "label": "a callee that is not kept",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-flow\",\n  \"flow\": \"velo.shop.Refund@1\"\n}"
+      },
+      {
+        "label": "the preflight on the older build",
+        "code": "[\n  \"the connector velo.shop.FraudCheck@1 is not attached\",\n  \"velo.shop.Order@4: the node fraud names velo.shop.FraudCheck@1, which is not attached\"\n]"
+      },
+      {
+        "label": "a file that is no manifest",
+        "code": "[\n  \"the file is no flow manifest of version 1\"\n]"
+      },
+      {
+        "label": "its import",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.import-refused\",\n  \"problems\": [\n    \"the connector velo.shop.FraudCheck@1 is not attached\",\n    \"velo.shop.Order@4: the node fraud names velo.shop.FraudCheck@1, which is not attached\"\n  ]\n}"
+      },
+      {
+        "label": "the preflight on the new build",
+        "code": "[]"
+      },
+      {
+        "label": "without the payment flow",
+        "code": "[\n  \"velo.shop.Order@4 calls velo.shop.Payment, which is neither in the manifest nor kept here\"\n]"
+      },
+      {
+        "label": "imported",
+        "code": "[\n  \"velo.shop.Order@4\",\n  \"velo.shop.Payment@2\"\n]"
+      },
+      {
+        "label": "imported again",
+        "code": "[\n  \"velo.shop.Order@4\",\n  \"velo.shop.Payment@2\"\n]"
+      },
+      {
+        "label": "a run in production",
+        "code": "{\n  \"status\": \"completed\",\n  \"callee\": \"velo.shop.Payment@2\"\n}"
+      },
+      {
+        "label": "a kept version with other contents",
+        "code": "[\n  \"velo.shop.Payment@2 is kept here with other contents; a change is a new version\"\n]"
+      }
+    ],
+    "engine-export-import-entities": [
+      {
+        "label": "the export",
+        "code": "{\n  \"flows\": [\n    \"velo.shop.Order@1\",\n    \"velo.shop.Payment@1\"\n  ],\n  \"samples\": {\n    \"velo.shop.Order@1\": {\n      \"ship\": {\n        \"sent\": {\n          \"output\": {}\n        }\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "imported",
+        "code": "[\n  \"velo.shop.Payment@2\"\n]"
+      },
+      {
+        "label": "payment 2",
+        "code": "{\n  \"status\": \"draft\",\n  \"samples\": {\n    \"charge\": {\n      \"paid\": {\n        \"output\": {}\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "the order calls",
+        "code": "\"velo.shop.Payment@1\""
+      },
+      {
+        "label": "published by a person, the order calls",
+        "code": "\"velo.shop.Payment@2\""
+      },
+      {
+        "label": "imported again",
+        "code": "{\n  \"refs\": [\n    \"velo.shop.Payment@2\"\n  ],\n  \"status\": \"published\"\n}"
+      },
+      {
+        "label": "payment 2 with other contents",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.import-refused\",\n  \"problems\": [\n    \"velo.shop.Payment@2 is kept here with other contents; a change is a new version\"\n  ]\n}"
+      },
+      {
+        "label": "a version nobody saved",
+        "code": "\"RecordNotFoundError\""
       }
     ],
     "engine-tasks": [
@@ -648,6 +748,110 @@
         "code": "[\n  \"open\",\n  \"done\",\n  \"expired\",\n  \"cancelled\"\n]"
       }
     ],
+    "engine-task-reminders": [
+      {
+        "label": "the task opened",
+        "code": "{\n  \"nextRemindAt\": 1,\n  \"reminded\": 0,\n  \"escalated\": 0,\n  \"assignees\": {\n    \"users\": [\n      \"deniz\"\n    ]\n  }\n}"
+      },
+      {
+        "label": "its escalations, in days",
+        "code": "[\n  2,\n  2.5\n]"
+      },
+      {
+        "label": "the delayer was asked",
+        "code": "[\n  \"task:{task}:remind at 1\",\n  \"task:{task}:escalate:0 at 2\",\n  \"task:{task}:escalate:1 at 2.5\"\n]"
+      },
+      {
+        "label": "a day later",
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": 2,\n    \"reminded\": 1,\n    \"escalated\": 0,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ]\n    }\n  },\n  \"told\": [\n    \"remind deniz (1)\"\n  ],\n  \"planned\": [\n    \"task:{task}:remind at 2\"\n  ]\n}"
+      },
+      {
+        "label": "aiko snoozes her own claim",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\"\n}"
+      },
+      {
+        "label": "the finance lead before two days",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\"\n}"
+      },
+      {
+        "label": "a snooze of 0 ms",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\"\n}"
+      },
+      {
+        "label": "deniz: remind me later",
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": 2.5,\n    \"reminded\": 1,\n    \"escalated\": 0,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ]\n    }\n  },\n  \"planned\": [\n    \"task:{task}:remind at 2.5\"\n  ]\n}"
+      },
+      {
+        "label": "the old time of the reminder",
+        "code": "[]"
+      },
+      {
+        "label": "after two days",
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": 2.5,\n    \"reminded\": 1,\n    \"escalated\": 1,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"escalated to {\\\"users\\\":[\\\"deniz\\\"],\\\"roles\\\":[\\\"finance-lead\\\"],\\\"groups\\\":[]}\"\n  ]\n}"
+      },
+      {
+        "label": "the snoozed reminder, the last before the deadline",
+        "code": "{\n  \"task\": {\n    \"nextRemindAt\": null,\n    \"reminded\": 2,\n    \"escalated\": 1,\n    \"assignees\": {\n      \"users\": [\n        \"deniz\"\n      ],\n      \"roles\": [\n        \"finance-lead\"\n      ],\n      \"groups\": []\n    }\n  },\n  \"told\": [\n    \"remind deniz (2)\"\n  ],\n  \"planned\": []\n}"
+      },
+      {
+        "label": "the finance lead approves",
+        "code": "{\n  \"run\": \"completed\",\n  \"visited\": [\n    \"pay\"\n  ]\n}"
+      },
+      {
+        "label": "a task without remindMs, snoozed",
+        "code": "{\n  \"reminded\": 1,\n  \"nextRemindAt\": null,\n  \"told\": [\n    \"remind deniz (1)\"\n  ],\n  \"planned\": 1\n}"
+      },
+      {
+        "label": "a remindMs of 0",
+        "code": "\"The flow velo.shop.ApproveClaim@2 is not valid: the node approve has a remindMs that is not a whole number of milliseconds from 1\""
+      },
+      {
+        "label": "check of a free button",
+        "code": "\"valid\""
+      },
+      {
+        "label": "publishing it",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unconnected-port\",\n  \"flow\": \"velo.shop.ApproveClaim@3\",\n  \"node\": \"approve\",\n  \"port\": \"reject\",\n  \"fix\": \"Lead the port to the node that handles it, or remove the button.\"\n}"
+      },
+      {
+        "label": "publishing the whole claim",
+        "code": "\"valid\""
+      }
+    ],
+    "engine-task-calendar": [
+      {
+        "label": "working time, in local time",
+        "code": "{\n  \"Fri 2026-10-23 17:00 + 2 h\": \"Mon 2026-10-26 10:00\",\n  \"Wed 2026-10-28 08:00 + 9 h\": \"Wed 2026-10-28 18:00\",\n  \"Wed 2026-10-28 08:00 + 10 h (Thursday is off)\": \"Fri 2026-10-30 10:00\",\n  \"Sat 2026-10-24 13:00 + 1 h\": \"Mon 2026-10-26 10:00\"\n}"
+      },
+      {
+        "label": "counted in working time",
+        "code": "{\n  \"dueAt\": true,\n  \"nextRemindAt\": true,\n  \"escalation\": true,\n  \"allInWorkingHours\": true,\n  \"runWaitsUntilTheDeadline\": true\n}"
+      },
+      {
+        "label": "snoozed for two working hours",
+        "code": "true"
+      },
+      {
+        "label": "the log of the task",
+        "code": "[\n  [\n    \"opened\",\n    \"\",\n    \"\"\n  ],\n  [\n    \"claimed\",\n    \"deniz\",\n    \"\"\n  ],\n  [\n    \"released\",\n    \"deniz\",\n    \"\"\n  ],\n  [\n    \"delegated\",\n    \"deniz\",\n    \"selin\"\n  ],\n  [\n    \"snoozed\",\n    \"selin\",\n    \"\"\n  ],\n  [\n    \"reminded\",\n    \"\",\n    \"\"\n  ],\n  [\n    \"escalated\",\n    \"\",\n    \"0\"\n  ],\n  [\n    \"answered\",\n    \"selin\",\n    \"approve\"\n  ],\n  [\n    \"done\",\n    \"\",\n    \"approve\"\n  ]\n]"
+      },
+      {
+        "label": "handed to onLogged",
+        "code": "[\n  \"claimed deniz\",\n  \"released deniz\",\n  \"delegated deniz selin\",\n  \"snoozed selin\",\n  \"reminded\",\n  \"escalated 0\",\n  \"answered selin approve\",\n  \"done approve\"\n]"
+      },
+      {
+        "label": "every entry has a time",
+        "code": "true"
+      },
+      {
+        "label": "a cancelled task",
+        "code": "[\n  \"opened\",\n  \"cancelled\"\n]"
+      },
+      {
+        "label": "the kinds",
+        "code": "[\n  \"opened\",\n  \"claimed\",\n  \"released\",\n  \"delegated\",\n  \"answered\",\n  \"snoozed\",\n  \"reminded\",\n  \"escalated\",\n  \"done\",\n  \"expired\",\n  \"cancelled\"\n]"
+      }
+    ],
     "engine-tables": [
       {
         "label": "a VIP in Türkiye",
@@ -688,6 +892,40 @@
       {
         "label": "a row on a column it lacks",
         "code": "\"The flow velo.shop.Rules@6 is not valid: the node rule has a row on the column country, which it does not have\""
+      }
+    ],
+    "engine-entity-tables": [
+      {
+        "label": "the same rates saved again",
+        "code": "\"saved\""
+      },
+      {
+        "label": "version 2 changed",
+        "code": "{\n  \"code\": \"leyyo.flow.entity.changed-table\",\n  \"message\": \"The table velo.tax.Rates@2 is kept with other contents; a change is a new version\"\n}"
+      },
+      {
+        "label": "the same rates, keys in another order",
+        "code": "\"saved\""
+      },
+      {
+        "label": "a name without its version",
+        "code": "{\n  \"code\": \"leyyo.flow.entity.invalid-table-ref\",\n  \"message\": \"velo.tax.Rates is no name of a table with its version\"\n}"
+      },
+      {
+        "label": "the flow on version 2",
+        "code": "{\n  \"value\": 0.2\n}"
+      },
+      {
+        "label": "the flow on version 3",
+        "code": "{\n  \"value\": 0.18\n}"
+      },
+      {
+        "label": "a version nobody saved",
+        "code": "{\n  \"found\": null,\n  \"run\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"No table is kept as velo.tax.Rates@9\",\n    \"node\": \"tax\"\n  }\n}"
+      },
+      {
+        "label": "the records",
+        "code": "[\n  {\n    \"id\": \"velo.tax.Rates@2\",\n    \"table\": {\n      \"TR\": 0.2,\n      \"NL\": 0.21\n    }\n  },\n  {\n    \"id\": \"velo.tax.Rates@3\",\n    \"table\": {\n      \"TR\": 0.18,\n      \"NL\": 0.21\n    }\n  }\n]"
       }
     ],
     "engine-expressions": [
@@ -810,6 +1048,44 @@
       {
         "label": "a scenario for a node without samples",
         "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-sample\",\n  \"message\": \"The node sms has no sample delivered\"\n}"
+      },
+      {
+        "label": "what really went out",
+        "code": "[]"
+      }
+    ],
+    "engine-simulate-scenarios": [
+      {
+        "label": "the payment flow with its own samples",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"pay ran default\",\n    \"lines ran each\",\n    \"pack ran default\",\n    \"lines ran each\",\n    \"pack ran default\",\n    \"lines ran done\",\n    \"mail sampled default\"\n  ],\n  \"problems\": [],\n  \"pay\": {\n    \"port\": \"default\",\n    \"output\": {\n      \"card\": {\n        \"paymentId\": \"p-sample\"\n      }\n    },\n    \"callee\": {\n      \"status\": \"completed\",\n      \"steps\": [\n        \"card sampled default\"\n      ],\n      \"problems\": []\n    }\n  }\n}"
+      },
+      {
+        "label": "the states of the loop",
+        "code": "[\n  {\n    \"port\": \"each\",\n    \"state\": {\n      \"items\": [\n        \"chain\",\n        \"brake\"\n      ],\n      \"next\": 1\n    }\n  },\n  {\n    \"port\": \"each\",\n    \"state\": {\n      \"items\": [\n        \"chain\",\n        \"brake\"\n      ],\n      \"next\": 2\n    }\n  },\n  {\n    \"port\": \"done\",\n    \"state\": null\n  }\n]"
+      },
+      {
+        "label": "the card service down in the payment flow",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"pay ran leyyo.core.ServiceUnavailableError\",\n    \"sorry sampled default\"\n  ],\n  \"problems\": []\n}"
+      },
+      {
+        "label": "no samples for the payment flow",
+        "code": "{\n  \"status\": \"failed\",\n  \"steps\": [\n    \"pay ran leyyo.flow.engine.no-sample\"\n  ],\n  \"problems\": [\n    \"the node pay has side effects and no sample\"\n  ]\n}"
+      },
+      {
+        "label": "a payment flow that ends waiting",
+        "code": "{\n  \"status\": \"failed\",\n  \"steps\": [\n    \"pay ran leyyo.flow.engine.no-sample\"\n  ],\n  \"problems\": [\n    \"in velo.shop.Charge@2: the node confirmed waits for a signal that no sample answers\"\n  ]\n}"
+      },
+      {
+        "label": "the scenarios of failures",
+        "code": "[\n  {\n    \"name\": \"pay:failed\",\n    \"scenario\": {\n      \"pay\": \"failed\"\n    }\n  },\n  {\n    \"name\": \"mail:bounced\",\n    \"scenario\": {\n      \"mail\": \"bounced\"\n    }\n  }\n]"
+      },
+      {
+        "label": "pay:failed",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"pay sampled velo.shop.ChargeFailedError\",\n    \"sorry sampled default\"\n  ],\n  \"problems\": []\n}"
+      },
+      {
+        "label": "mail:bounced",
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"pay sampled default\",\n    \"lines ran each\",\n    \"pack ran default\",\n    \"lines ran each\",\n    \"pack ran default\",\n    \"lines ran done\",\n    \"mail sampled bounced\"\n  ],\n  \"problems\": []\n}"
       },
       {
         "label": "what really went out",

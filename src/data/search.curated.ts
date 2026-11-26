@@ -181,7 +181,7 @@ await app.stop();`,
     level: 'expert',
     label: 'How an engine reads text: typos, synonyms, weights, languages',
     summary:
-      "An index spec may say how its text is read, on the engines that can: `language` (`en`, `tr`, `de`, ...) for stems and stop words, for the index or per field; `weight` of a text field, 1 to 10, so a match in the model counts more than one in the note; `synonyms` (`[['bike', 'bicycle']]`); `typos`, whether a word also finds words a letter or two away. An engine that cannot do one refuses the spec with `leyyo.search.unsupported-setting` instead of ignoring it, so a setting never silently does nothing. The memory engine matches words as they are; MiniSearch, in the process too, takes typos, synonyms and weights.",
+      "An index spec may say how its text is read, on the engines that can: `language` (`en`, `tr`, `de`, ...) for stems and stop words, for the index or per field; `weight` of a text field, 1 to 10, so a match in the model counts more than one in the note; `synonyms` (`[['bike', 'bicycle']]`); `typos`, whether a word also finds words a letter or two away. An engine that cannot do one refuses the spec with `leyyo.search.unsupported-setting` instead of ignoring it, so a setting never silently does nothing. The memory engine matches words as they are, folded; MiniSearch, in the process too, takes typos, synonyms and weights. Folding a word (`searchMatcher.fold`, used by the memory engine, its highlights and the synonym groups) composes it, lowercases it and turns the Turkish `İ` into `i`, so `İzmir`, `IZMIR` and `izmir` are one word; `searchMatcher.words` splits a text into runs of letters and digits that keep their combining marks (`café`). The dotless `ı` stays a letter of its own (`ısparta` is not `isparta`), and `I` lowercases to `i` whatever the language, since a Turkish-only rule would need the language of every field. The engines that analyze text themselves keep their own analyzers.",
     examples: [
       {
         id: 'search-text',
@@ -223,6 +223,31 @@ for (const query of ['blazr', 'bike', 'trail']) {
     minisearch: (await smart.search('bikes', { query })).items.map((i) => i.id),
   });
 }
+await app.stop();`,
+      },
+      {
+        id: 'search-fold',
+        title: 'Cities in Turkish, typed any way',
+        intro:
+          'Isparta written with the dotless `ı` by mistake is another word; İzmir in capitals is the same one.',
+        kind: 'run',
+        logs: false,
+        code: `import { SearchHost, SearchMemory, searchMatcher, searches } from '@leyyo/search';
+import { testKit } from '@leyyo/test';
+
+const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const shops = searches.get();
+await shops.ensureIndex('shops', { fields: { city: 'text' } });
+await shops.upsert('shops', [
+  { id: 's-1', city: 'İzmir' },
+  { id: 's-2', city: 'Isparta' },
+  { id: 's-3', city: 'ısparta' },
+]);
+out('the words', searchMatcher.words('İZMİR, Isparta ısparta café'));
+for (const query of ['izmir', 'IZMIR', 'İzm', 'ISPARTA', 'ısparta']) {
+  out(\`"\${query}"\`, (await shops.search('shops', { query })).items.map((i) => i.id));
+}
+out('highlighted', (await shops.search('shops', { query: 'izmir', highlight: {} })).highlights);
 await app.stop();`,
       },
     ],
@@ -430,7 +455,7 @@ await app.stop();`,
     level: 'expert',
     label: 'The drivers, and indexes changed by migrations',
     summary:
-      'The engines that run as servers (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, Manticore), the full-text search of a database the service already has (PostgreSQL, MongoDB Atlas Search, Couchbase Search, the Redis Query Engine), the cloud services (Algolia, Azure AI Search) and the libraries in the process (FlexSearch, Fuse.js, MiniSearch, Orama). A driver on a database shares a connection the service attached already when its parameters match (`sharedWith` in its hook), so one PostgreSQL pool serves the SQL and the search. `ensureIndex` at the start keeps making what a process declares; what must happen once (a reindex into a new index and the switch of an alias) is a step of `@leyyo/search-migrate`, run under a lease record, or from a task on an engine without records.',
+      'The engines that run as servers (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, Manticore), the full-text search of a database the service already has (PostgreSQL, MongoDB Atlas Search, Couchbase Search, the Redis Query Engine), the cloud services (Algolia, Azure AI Search) and the libraries in the process (FlexSearch, Fuse.js, MiniSearch, Orama). A driver on a database shares a connection the service attached already when its parameters match (`sharedWith` in its hook), so one PostgreSQL pool serves the SQL and the search. `ensureIndex` at the start keeps making what a process declares; what must happen once (a reindex into a new index and the switch of an alias) is a step of `@leyyo/search-migrate`, run under a lease record, or from a task on an engine without records. The drivers on a database the application may use for its own data (MongoDB, Couchbase, PostgreSQL) name every collection or table they make after the index behind a sealed prefix, `search_` by default (`prefix` of the options, `SEARCH_MONGO_PREFIX`, `SEARCH_COUCHBASE_PREFIX`, `SEARCH_POSTGRES_PREFIX`; an empty prefix for none), so the index `products` is `search_products` and never takes the name of a collection of the application; a driver of your own does the same with `prefixedName` of `SearchBase`. They never take a collection or a table they did not make for an index, nor drop it: PostgreSQL looks for the comment of its table, MongoDB for its search index `search` (and makes an index only of an empty collection), Couchbase for its `leyyo_words` analyzer and the type mapping of the collection. Their records store is prefixed too (`search_leyyo_search_records`). A prefix that is not lowercase snake_case of up to 30 characters is `leyyo.search.invalid-prefix`, and a name the prefix makes longer than PostgreSQL’s 63 characters `leyyo.search.long-index-name`. Coming from a version before the prefix (`@leyyo/search` 2.0.20), the indexes and the records are found under their new names, empty: reindex, or set an empty `prefix` to keep the old names.',
     examples: [
       {
         id: 'search-drivers',
@@ -458,6 +483,22 @@ searchMigrations.define({
     // copy bikes_v1 into bikes_v2, then switch the alias through catalog.native
   },
 });`,
+      },
+      {
+        id: 'search-prefix',
+        title: 'A search index next to the tables of the service',
+        intro:
+          'The orders service keeps its own `products` table; its search index of the same name gets the prefix.',
+        kind: 'code',
+        code: `import { SEARCH_POSTGRES_CONFIG, SearchPostgres } from '@leyyo/search-postgres';
+
+SearchPostgres.named('orders').configure(SEARCH_POSTGRES_CONFIG).attach(); // SEARCH_POSTGRES_ORDERS_PREFIX unset: search_
+
+await searches.get('orders').ensureIndex('products', { fields: { name: 'text' } }); // the table search_products
+// SEARCH_POSTGRES_ORDERS_PREFIX=Search-  -> leyyo.search.invalid-prefix at the first call
+// SEARCH_POSTGRES_ORDERS_PREFIX=''       -> the table products, as before 2.0.20`,
+        result:
+          'The index lives in the table `search_products`, marked by its comment; the service’s `products` table is never read or dropped as an index.',
       },
     ],
     nest: 'One client per engine, its configuration read by hand; migrations of an index written as scripts of their own.',
@@ -504,7 +545,7 @@ out('the hook heard', heard);`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'An engine the platform has no driver for gets one by extending `SearchBase`, with a setup of `SearchSetup`: the driver opens and closes its client (`open`, `shut`), checks it (`check`), makes, changes and removes indexes from their shape (`makeIndex`, `updateIndex`, `removeIndex`), writes, reads, deletes and counts documents, runs a search and maps its library’s errors (`errorClassOf`). It says what it runs (`filterOps`, `hasFilterGroups`, `hasFacets`, `languages`, ...), and the base refuses the rest before it is called. The base gives it the checks of every document, condition and sort, the flattening of nested fields, batches, highlights, pages, metrics, health and hooks. `searchMatcher` filters, sorts and pages documents in the process, for a driver that keeps them there; `searchQueryDsl` builds the query and the mapping Elasticsearch and OpenSearch share, for a driver of another engine of that family. `searchSuite` of `@leyyo/search/testing` is the shared suite every driver passes.',
+      'An engine the platform has no driver for gets one by extending `SearchBase`, with a setup of `SearchSetup`: the driver opens and closes its client (`open`, `shut`), checks it (`check`), makes, changes and removes indexes from their shape (`makeIndex`, `updateIndex`, `removeIndex`), writes, reads, deletes and counts documents, runs a search and maps its library’s errors (`errorClassOf`). It says what it runs (`filterOps`, `hasFilterGroups`, `hasFacets`, `languages`, ...), and the base refuses the rest before it is called. The base gives it the checks of every document, condition and sort, the flattening of nested fields, batches, highlights, pages, metrics, health and hooks. `searchMatcher` filters, sorts and pages documents in the process, for a driver that keeps them there; `searchQueryDsl` builds the query and the mapping Elasticsearch and OpenSearch share, for a driver of another engine of that family. `searchSuite` of `@leyyo/search/testing/suite` is the shared suite every driver passes (`@leyyo/search/testing` keeps only `SearchMemory` and loads without Vitest).',
     examples: [
       {
         id: 'search-own-driver',
@@ -530,8 +571,8 @@ export class SearchAcme extends SearchBase<AcmeClient, SearchAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
-searchSuite(3, () => SearchAcme.create().configure({ url: process.env.SEARCH_ACME_URL! }));`,
+// test/acme.test.ts (searchSuite of @leyyo/search/testing/suite)
+searchSuite(3, { attach: (name) => SearchAcme.create(name).configure({ url: process.env.SEARCH_ACME_URL! }).attach() });`,
       },
     ],
     nest: 'A service of your own around the client; nothing it shares with the services of other engines.',

@@ -379,7 +379,8 @@ entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { ten
 const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes' }); } })();
 const bike = await bikes.insert({ frameNo: 'VX-1042', batteryPercent: 64, notes: 'new brake pads', dock: { city: 'Istanbul', slot: 7 } });
 
-const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+// The environment is stated, as on a developer machine; until it is, the core keeps open-by-default things closed.
+const app = await testKit.app({ classes: [BikeController, HttpServerHost], config: { DEPLOY_ENV: 'development' } });
 const get = async (path: string) => {
   const res = await app.inject({ method: 'GET', path });
   const body = res.body as Record<string, unknown>;
@@ -408,7 +409,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Isolation: one store, records that never mix',
     summary:
-      "An entity with `isolation: ['tenant']` (or several names: a tenant and a branch) keeps the isolation in every key and every query: the value comes from `entityContext` at each call, so a read, a list, a cache key and an event of one tenant never reach another’s records, and a code never forgets a `where tenant =`. A call without the value fails with `IsolationMissingError`. Reading across isolations is a separate, read-only view, `repo.across()`, that asks the permission `<entity FQN>:across` and logs every call.",
+      "An entity with `isolation: ['tenant']` (or several names: a tenant and a branch) keeps the isolation in every key and every query: the value comes from `entityContext` at each call, so a read, a list, a cache key and an event of one tenant never reach another’s records, and a code never forgets a `where tenant =`. A call without the value fails with `IsolationMissingError`. Reading across isolations is a separate, read-only view, `repo.across()`, that asks the permission `<entity FQN>:across` and logs every call. Work that no call carries (a nightly job, an event handler, a timeout of a state machine of `@leyyo/flow-entity`) knows the tenant itself and says it with `entityContext.runIn(isolation, work)`: inside `work` the isolation readers are not asked for the names given, so the repositories read, write and key records in that isolation, through every await of `work` and nowhere else; it resolves with what `work` resolves. Names it leaves out are read as usual, and a `runIn` inside another keeps the outer values it does not replace. It checks no permission: the code that calls it is trusted to know the tenant, so it belongs in jobs and event handlers that take the tenant from their own data, never where a caller’s input names it (reading across tenants stays `across()`). `Repo.readIn(isolation, id)` and `Repo.stateIn(isolation, id)` read one record in a given isolation past the cache, for event handlers; `runIn` covers everything else, writes included.",
     examples: [
       {
         id: 'entity-isolation',
@@ -438,6 +439,45 @@ tenant = 'velo-kobenhavn';
 await bikes.insert({ frameNo: 'KB-7' });
 out('the list of velo-kobenhavn', (await bikes.list()).items.map((b) => b.frameNo));
 out('the bike of velo-istanbul, read from velo-kobenhavn', (await bikes.find(istanbul.id)) ?? 'not found');`,
+      },
+      {
+        id: 'entity-run-in',
+        title: 'A nightly job closes the overdue rentals of a tenant',
+        intro:
+          'The job runs outside any call, so its reader of `tenant` finds nothing and every read or write fails closed, until `runIn` names the tenant.',
+        source:
+          'entity-mono/docs/use-cases.md (entity-u587), workspaces/base/test/run-in.test.ts (entity-t586)',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, entityContext, Filterable, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+const FQN = defineNamespace('velo.rentals');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Rental {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable() status!: string;
+}
+
+await MemoryEntityStore.create().attach().connect();
+// A job: no call names a tenant.
+entityContext.use({ client: () => 'rentals', user: () => 'nightly-job', isolation: { tenant: () => undefined } });
+const rentals = new (class extends Repo<Rental> { constructor() { super(Rental, { collection: 'rentals' }); } })();
+
+const id = await entityContext.runIn({ tenant: 'velo-istanbul' }, async () => {
+  const rental = await rentals.insert({ status: 'open' });
+  await rentals.update(rental.id, { status: 'overdue' });
+  return rental.id;
+});
+out('read in velo-istanbul', (await entityContext.runIn({ tenant: 'velo-istanbul' }, () => rentals.find(id)))?.status);
+out('read in velo-kobenhavn', (await entityContext.runIn({ tenant: 'velo-kobenhavn' }, () => rentals.find(id))) ?? 'not found');
+await rentals.find(id).catch((e: Error) => out('read outside runIn', e.name));
+out(
+  'a runIn inside another',
+  await entityContext.runIn({ tenant: 'velo-istanbul' }, () => entityContext.runIn({}, async () => entityContext.isolation('tenant'))),
+);`,
       },
     ],
     nest: 'A tenant column added to every query by hand, or a subscriber that adds it; a query that forgets it reads every tenant.',
@@ -524,7 +564,7 @@ out('read by its code', (await bikes.findBy('frameNo', 'VX-1042'))?.frameNo);`,
     level: 'expert',
     label: 'Every write leaves its event',
     summary:
-      'Every write of every entity leaves an event in the outbox, in the transaction of the write, on a topic of its entity: `{entity}.record-created`, `.record-updated` (with the fields that changed and the values of `@InHistory` fields), `.record-trashed`, `.record-recovered`, `.record-removed`. `OutboxRelay` sends them to a broker, or to handlers in the process, oldest first, each claimed so two pods never send one at once; a caller adds events of its own to a write (`events`), in the same transaction. A record is never saved without its event, and an event never goes out for a write that was rolled back.',
+      'Every write of every entity leaves an event in the outbox, in the transaction of the write, on a topic of its entity: `{entity}.record-created`, `.record-updated` (with the fields that changed and the values of `@InHistory` fields), `.record-trashed`, `.record-recovered`, `.record-removed`. `OutboxRelay` sends them to a broker, or to handlers in the process, oldest first, each claimed so two pods never send one at once; a caller adds events of its own to a write (`events`), in the same transaction. A record is never saved without its event, and an event never goes out for a write that was rolled back. An event keeps the correlation id of the call that wrote it (`correlationId` of its outbox row, missing for a write outside a call), and the relay sends it in a context of that id, so the history and the other services see the request that made the change; on a broker it also carries its own id in the `event-id` header (`EVENT_ID_HEADER`), so a consumer can drop a second copy by the event itself. A delete or portion event that misses a value of its entity’s isolation is skipped by `EntityWorker` with a warning (`an event without the isolation of its entity is skipped`): its jobs would otherwise reach the owners of every tenant.',
     examples: [
       {
         id: 'entity-events',
@@ -557,6 +597,48 @@ const relay = new OutboxRelay({
 });
 await drainOutbox(relay);
 out('the events', seen);`,
+      },
+      {
+        id: 'entity-event-correlation',
+        title: 'A rental’s event carries the request that made it',
+        intro:
+          'The write runs in a call with the correlation id `req-42`; the relay sends its event later, outside any call, on the memory broker.',
+        kind: 'run',
+        logs: false,
+        code: `import { asl, defineNamespace, Field } from '@leyyo/core';
+import { BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing';
+import { Entity, entityContext, EVENT_ID_HEADER, OutboxRelay, Repo } from '@leyyo/entity';
+import { drainOutbox, MemoryEntityStore } from '@leyyo/entity/testing';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.rentals');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Rental {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+${SETUP}
+const app = await testKit.app({ classes: [BrokerHost], setup: () => void BrokerMemory.configure({}).attach() });
+const rentals = new (class extends Repo<Rental> { constructor() { super(Rental, { collection: 'rentals' }); } })();
+
+const heard: unknown[] = [];
+await brokers.get('main').subscribe({
+  topics: 'velo.rentals.rental.record-created',
+  purpose: 'billing',
+  handler: async (m) =>
+    void heard.push({ correlation: asl.correlationId, hasEventId: typeof m.headers[EVENT_ID_HEADER] === 'string' }),
+});
+await asl.run('http', () => {
+  asl.setCorrelationId('req-42');
+  return rentals.insert({ bikeId: 'b-17' });
+});
+await drainOutbox(new OutboxRelay({ broker: brokers.get('main') }));
+for (let i = 0; i < 200 && heard.length === 0; i++) await new Promise((r) => setTimeout(r, 5));
+out('billing heard', heard);
+await app.stop();`,
       },
     ],
     nest: 'An event published after the save, lost when the process dies in between, or published for a transaction that was rolled back; an outbox table and its relay written per project.',
@@ -949,7 +1031,7 @@ out('GET /customers/c-9/raw', await raw('c-9'));`,
     level: 'guru',
     label: 'Search, reports and a replica',
     summary:
-      "Fields marked `@Search('high' | 'middle')` go into a search document per record, kept by a hook over an engine of `@leyyo/search` (`searchIndexHook`) and fed through the outbox by `EntitySearchFeeder`; `list({ query })` and the pair search then answer from the engine, `repo.reindex()` sends every document again. `repo.report(...)` groups and sums with the same checked filters, by `@DateParts` too. `@leyyo/entity-clickhouse` keeps a replica on ClickHouse, fed from the outbox, for reports that would load the store of the service.",
+      "Fields marked `@Search('high' | 'middle')` go into a search document per record, kept by a hook over an engine of `@leyyo/search` (`searchIndexHook`) and fed through the outbox by `EntitySearchFeeder`; `list({ query })` and the pair search then answer from the engine, `repo.reindex()` sends every document again. A search document is a copy outside the record, so it never holds a private field: an `@Encrypted` field is left out, and so is a `@Pii` field unless it is a `@Search` field, which says the entity wants it found on purpose; `repo.searchDocument(record)` shows the document a record gives. For the same reason an `@Encrypted` field can not be the pair source, also when it is the pair source by its name (`name`): the start fails with `leyyo.entity.encrypted-field`, the clash `@InPair`. `repo.report(...)` groups and sums with the same checked filters, by `@DateParts` too. `@leyyo/entity-clickhouse` keeps a replica on ClickHouse, fed from the outbox, for reports that would load the store of the service.",
     examples: [
       {
         id: 'entity-search',
@@ -968,6 +1050,32 @@ class Bike {
 
 entities.hook(searchIndexHook(searches.get('main')));
 entityLoops.add(new EntitySearchFeeder());`,
+      },
+      {
+        id: 'entity-search-private',
+        title: 'What a member’s search document leaves out',
+        intro:
+          'The e-mail is personal data and not searched; the nickname is personal data searched on purpose.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, Pii } from '@leyyo/core';
+import { Entity, entityContext, Repo, Search } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+const FQN = defineNamespace('velo.members');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Member {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Search('high') name!: string;
+  @Field('leyyo.core.PlainText') @Pii() email!: string;
+  @Field('leyyo.core.PlainText') @Pii() @Search('middle') nickname!: string;
+}
+
+${SETUP}
+const members = new (class extends Repo<Member> { constructor() { super(Member, { collection: 'members' }); } })();
+const member = await members.insert({ name: 'Ada Yilmaz', email: 'ada@example.com', nickname: 'ace' });
+out('the fields of the search document', Object.keys((await members.searchDocument(member)).data).sort());`,
       },
     ],
     nest: 'An engine client of your own, documents written next to every save, and a reindex script.',

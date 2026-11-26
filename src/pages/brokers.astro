@@ -84,7 +84,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/broker/testing',
-    what: '`BrokerMemory`, a broker in memory for tests (each group gets every message once, in order), and `brokerSuite`, the shared suite of every driver',
+    what: '`BrokerMemory`, a broker in memory for tests (each group gets every message once, in order); loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/broker/testing/suite',
+    what: '`brokerSuite`, the shared suite of every driver (it loads Vitest)',
   },
 ];
 ---

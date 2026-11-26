@@ -69,7 +69,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/pubsub/testing',
-    what: '`PubsubMemory`, pub/sub in memory for tests, and `pubsubSuite`, the shared suite of every driver',
+    what: '`PubsubMemory`, pub/sub in memory for tests; loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/pubsub/testing/suite',
+    what: '`pubsubSuite`, the shared suite of every driver (it loads Vitest)',
   },
 ];
 ---

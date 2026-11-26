@@ -148,7 +148,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/llm/testing',
-    what: '`LlmMemory`, a model in the process for tests, and `llmSuite`, the shared suite of every driver',
+    what: '`LlmMemory`, a model in the process for tests; loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/llm/testing/suite',
+    what: '`llmSuite`, the shared suite of every driver (it loads Vitest)',
   },
   {
     pkg: '@leyyo/llm-langchain',

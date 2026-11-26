@@ -168,7 +168,7 @@ await app.stop();`,
     principles: ['least-privilege'],
     label: 'Permissions, roles and @Public',
     summary:
-      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. A permission rule without `@Authenticate` in its chain fails the start, so a route can not be left open by mistake; `@Public` on a method opens it on purpose.",
+      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. Every rule that reads the caller needs `@Authenticate` in its chain (the app’s, the class’s or the method’s): the permission, role and group rules, `@LoadPermissions`, the claim rules, `@RequireScope` and the other token rules. One without it fails the start (`leyyo.security.auth.no-authentication`, naming the class or the method), since an anonymous call would reach it and the route would count as secured. The gates, the skips (`@SkipClaim`, `@SkipTokenCheck`) and the policies (`@LoadSubject`, `@Authorize`, whose subject comes from `loadSubject` of the provider) are left out of this check: a gate may hold on a public route. `@Public` on a method opens it on purpose.",
     examples: [
       {
         id: 'security-permissions',
@@ -323,14 +323,102 @@ for (const route of ['retire', 'repair']) {
 out('the answers', result);
 await app.stop();`,
       },
+      {
+        id: 'security-no-authentication',
+        title: 'A scope rule with nobody to read it from',
+        intro:
+          'The fleet API asks for a scope but never authenticates the caller; the opening hours are a gate, which needs no caller.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Gate, gates, RequireScope } from '@leyyo/security';
+import { JwtSecurityProvider } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test';
+
+JwtSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+gates.register('open-hours', () => true);
+
+@Controller({ path: '/fleet' })
+class FleetController {
+  @Get('/bikes')
+  @RequireScope('fleet.read')
+  bikes(): void {}
+
+  @Get('/stations')
+  @Gate('open-hours')
+  stations(): void {}
+}
+
+await testKit.app({ classes: [FleetController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }).then(
+  (app) => app.stop(),
+  (e: unknown) =>
+    out('the start', e instanceof DeveloperError ? { error: e.code, where: e.params['where'], rule: e.params['rule'] } : e),
+);`,
+      },
     ],
     nest: 'A `RolesGuard` of your own with `Reflector` and `@Roles(...)`; whether a route was meant to be open or forgotten is not checked.',
+  },
+  {
+    id: 'unsecured',
+    principles: ['secure-by-default', 'fail-fast'],
+    label: 'A route that says nothing, and the environment',
+    summary:
+      'Every route says who may call it: a security rule in its chain (the app’s, the class’s or the method’s), or `@Public` when it is open on purpose. One that says neither is a developer warning at the start (`leyyo.server.route.unsecured` of `@leyyo/server`), and where the environment is production or staging it is closed too: it answers every call with the developer error `leyyo.http.unsecured-route` (500), so a forgotten `@Authenticate` never ships an open route; the other routes run as usual. The environment is `deployment.environment` of `@leyyo/core`: `DEPLOY_ENV`, else `NODE_ENV`, and `production` until one of them says otherwise. A process that states nothing outside Kubernetes keeps the conveniences of a developer machine but not its openings: its routes without security stay closed, the metrics, the API document and GraphQL introspection need their tokens, and its start logs a warning, `DEPLOY_ENV is not set: the security checks act as in production`. In a pod an unstated environment fails the start (`leyyo.core.environment.unset`). `DEPLOY_ENV=development` (which `npm run dev` of `leyyo new` sets) or `test` turns the closing into the warning only; `SERVER_SHOULD_CLOSE_UNSECURED_ROUTES=false` keeps such routes open in production too, with the warning, for a service that has not marked its routes yet. Leyyo’s own controllers (health, metrics, hooks) are not checked: each package decides how its endpoints open.',
+    examples: [
+      {
+        id: 'security-unsecured',
+        title: 'A price list nobody marked',
+        intro:
+          'The same controller started twice: with no environment stated, then on a developer machine that says so.',
+        kind: 'run',
+        code: `import { DeveloperError } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Public } from '@leyyo/security';
+import { JwtSecurityProvider } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test';
+
+@Controller({ path: '/prices' })
+class PricesController {
+  @Get('/bikes')
+  bikes(): void {}
+
+  @Get('/scooters')
+  @Public()
+  scooters(): void {}
+}
+
+const answersOf = async (config: Record<string, string>) => {
+  JwtSecurityProvider.create()
+    .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+    .attach(); // once at startup; here once per start, since a stop detaches it
+  const app = await testKit.app({ classes: [PricesController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least', ...config } });
+  const result: Record<string, unknown> = {};
+  for (const path of ['/prices/bikes', '/prices/scooters']) {
+    result[path] = (await app.inject({ method: 'GET', path })).status;
+  }
+  // What the service logged about the route and the environment: the warnings, the error behind a 500.
+  result['logged'] = app.logs
+    .filter((l) => /unsecured|DEPLOY_ENV/.test(\`\${l.message} \${(l.error as { code?: string } | undefined)?.code}\`))
+    .map((l) => \`\${l.level}: \${(l.error as { code?: string } | undefined)?.code ?? l.message}\`);
+  await app.stop();
+  return result;
+};
+out('no environment stated', await answersOf({}));
+out('DEPLOY_ENV development', await answersOf({ DEPLOY_ENV: 'development' }));`,
+      },
+    ],
+    nest: 'A route without a guard is open, in every environment; a global guard closes all of them, and `@Public()` is a metadata key of your own that the guard reads.',
   },
   {
     id: 'claims',
     label: 'What the token itself must say',
     summary:
-      "Rules on the claims of the verified credential, each 403 with its own error (`ClaimRequiredError`, `ClaimDeniedError`) and the claim’s name, never its value: `@AllowClaim('tier', 'gold')`, `@DenyClaim`, `@RequireClaim`, `@CheckClaim(name, fn)`; values are compared strictly, a list claim matches when one element does, dotted names reach nested claims, and `claimTexts.of(value)` reads the text values of a claim the way the checks do (schemes use it for their own claims); and token checks for the rest of the standards: a user’s or a machine’s token (`@DenyM2m`, `@RequireM2m`), the strength of the sign-in (`@RequireAcr`, `@RequireAmr('mfa')`), its age (`@MaxAuthAge`), a delegated token (`@DenyDelegation`), a bound token (DPoP, mTLS).",
+      "Rules on the claims of the verified credential, each 403 with its own error (`ClaimRequiredError`, `ClaimDeniedError`) and the claim’s name, never its value: `@AllowClaim('tier', 'gold')`, `@DenyClaim`, `@RequireClaim`, `@CheckClaim(name, fn)` (only `true` from `fn` passes, so a test that answers a length or a promise refuses the call; an `async` test is a developer error where the decorator is written, `leyyo.security.claim.async-test`); values are compared strictly, a list claim matches when one element does, dotted names reach nested claims, and `claimTexts.of(value)` reads the text values of a claim the way the checks do (schemes use it for their own claims); and token checks for the rest of the standards: a user’s or a machine’s token (`@DenyM2m`, `@RequireM2m`), the strength of the sign-in (`@RequireAcr`, `@RequireAmr('mfa')`), its age (`@MaxAuthAge`), a delegated token (`@DenyDelegation`), a bound token (DPoP, mTLS).",
     examples: [
       {
         id: 'security-claims',
@@ -389,6 +477,59 @@ for (const [label, claims] of Object.entries(tokens)) {
     answer.status < 400 ? answer.status : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
 }
 out('the answers', result);
+await app.stop();`,
+      },
+      {
+        id: 'security-claims-test',
+        title: 'A claim test that answers a length',
+        intro:
+          'A test typed with `any` slips past TypeScript; the check reads its answer strictly instead.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Authenticate, CheckClaim } from '@leyyo/security';
+import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test';
+
+JwtSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+
+try {
+  // An async test, written in a decorator: refused before the class exists.
+  CheckClaim('licence', (async (v: unknown) => v !== undefined) as unknown as (v: unknown) => boolean);
+} catch (e) {
+  out('an async claim test', e instanceof DeveloperError ? e.code : e);
+}
+
+@Controller({ path: '/scooters' })
+@Authenticate()
+class ScootersController {
+  @Post('/loose')
+  @CheckClaim('licences', (v: any) => v.length) // 2 is not true
+  loose(): void {}
+
+  @Post('/strict')
+  @CheckClaim('licences', (v) => Array.isArray(v) && v.length > 0)
+  strict(): void {}
+}
+
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+const token = await new jose.SignJWT({ sub: 'ada', iss: 'https://id.velo.example', aud: 'rentals', licences: ['AM', 'B'] })
+  .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(new TextEncoder().encode(SECRET));
+
+const app = await testKit.app({ classes: [ScootersController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
+const result: Record<string, unknown> = {};
+for (const path of ['/scooters/loose', '/scooters/strict']) {
+  const answer = await app.inject({ method: 'POST', path, headers: { authorization: \`Bearer \${token}\` } });
+  result[path] = answer.status < 400 ? answer.status : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
+}
+out('licences AM and B', result);
 await app.stop();`,
       },
     ],
@@ -490,7 +631,7 @@ await app.stop();`,
     level: 'expert',
     label: 'Gates: named conditions of a call',
     summary:
-      "A gate is a named condition of the call (work hours, a recent MFA, a second approver), never free code in the data. `@GateHandler('work-hours')` on a public method of an injectable registers it at the start, or `gates.register(name, check)` in code (`GateCheck`, given a `GateQuestion`: the gate, the action, the resource and the `scope` of the call, which reads `AUTH_CLAIMS`, `PERMISSIONS` and the rest by token). `@Gate('work-hours', 'mfa-recent')` runs gates on an endpoint after the permissions are loaded; all must pass, else `GateClosedError` (403) naming the first closed one. A grant of IAM may carry gates too: the provider's evaluator asks `gates.passes(names, scope, action, resource)` for each allowing grant, and the provider can give gates of its own (`gates()`). A gate is synchronous: it reads the call, it never waits for a service. An unknown gate fails the start for `@Gate` (`leyyo.security.gate.unknown`).",
+      "A gate is a named condition of the call (work hours, a recent MFA, a second approver), never free code in the data. `@GateHandler('work-hours')` on a public method of an injectable registers it at the start, or `gates.register(name, check)` in code (`GateCheck`, given a `GateQuestion`: the gate, the action, the resource and the `scope` of the call, which reads `AUTH_CLAIMS`, `PERMISSIONS` and the rest by token). `@Gate('work-hours', 'mfa-recent')` runs gates on an endpoint after the permissions are loaded; all must pass, else `GateClosedError` (403) naming the first closed one. A grant of IAM may carry gates too: the provider's evaluator asks `gates.passes(names, scope, action, resource)` for each allowing grant, and the provider can give gates of its own (`gates()`). A gate is synchronous: it reads the call, it never waits for a service, and only `true` lets it pass (a truthy `1` or `'yes'` closes it). What it needs from outside is loaded into the call before the gates run, by an enricher or `@LoadPermissions`. An `async` check is a developer error, `leyyo.security.gate.async`, where it can first be seen: `gates.register` refuses an `async` function, an `async` `@GateHandler` method fails the start, and a plain function that answers a promise anyway fails the call when it is asked (500, never a pass). An unknown gate fails the start for `@Gate` (`leyyo.security.gate.unknown`). A gate reads no caller, so it may stand on a route without `@Authenticate`: a route open to everyone in work hours.",
     examples: [
       {
         id: 'security-gates',
@@ -560,6 +701,61 @@ for (const [label, c] of Object.entries(cases)) {
 out('the answers', result);
 out('the gates of the process', gates.names());
 await app.stop();`,
+      },
+      {
+        id: 'security-gates-sync',
+        title: 'A gate that waits for the database',
+        intro:
+          'An `async` gate would answer a promise, and a promise is not `true`; each mistake is caught at the earliest point it can be seen.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, Injectable } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Authenticate, Gate, GateHandler, gates, type GateCheck } from '@leyyo/security';
+import { JwtSecurityProvider } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test';
+
+JwtSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+
+const keyOf = (e: unknown) => (e instanceof DeveloperError ? e.code : e);
+const freeBikes = async () => 3; // a query of the store
+
+@Injectable()
+class RentalGates {
+  @GateHandler('bike-free')
+  async bikeFree(): Promise<boolean> {
+    return (await freeBikes()) > 0;
+  }
+}
+
+@Controller({ path: '/rentals' })
+@Authenticate()
+class RentalsController {
+  @Post()
+  @Gate('bike-free')
+  start(): void {}
+}
+
+await testKit
+  .app({ classes: [RentalGates, RentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } })
+  .then(
+    (app) => app.stop(),
+    (e: unknown) => out('the start, with an async @GateHandler', keyOf(e)),
+  );
+
+// Checks that only plain JavaScript (or a cast) lets through: a promise and a truthy value.
+const scope = { find: () => undefined };
+gates.register('one-bike', (() => 1) as unknown as GateCheck);
+out('a gate that answers 1', gates.passes(['one-bike'], scope));
+gates.register('bike-later', (() => freeBikes().then((n) => n > 0)) as unknown as GateCheck);
+try {
+  gates.passes(['bike-later'], scope);
+} catch (e) {
+  out('a gate that answers a promise, when it is asked', keyOf(e));
+}`,
       },
     ],
     nest: 'A guard per condition, written and wired by hand; a condition that a grant of IAM should carry has no place to live.',
@@ -724,7 +920,7 @@ await app.stop();`,
     principles: ['least-privilege'],
     label: 'Record markers and record rules',
     summary:
-      "A list that must keep `limit`, `offset` and `total` right can not be filtered after the read: the rules go into the query. The record class says what the rules may trust with markers: `@Owner()` (the owner, never denied), `@Parent()` (the parent record), `@Classification()` (compared with the caller's clearance), `@Boundary('location')` (a business object of a model) on fields, and `@Contains(Task)` on a class that may be the parent of other records (`RecordRef`). `recordMarking.of(cls)` gives them (`RecordMarkers`; `isMarked`), with those of parent classes; a marker on two fields is a developer error. `@AuthorizeQuery('see')` on an endpoint makes its lists and reports read only the records the caller may act on; `@AuthorizeRecord('update')` makes its reads of one record find only such a record (a hidden one is 404) and its writes refuse one (404, or 403 for a record stored where the caller could not see it). Both ask `recordSubject({ action, cls, markers })` of the provider (`RecordQuestion`): `'all'`, `'none'`, or a `RecordSubject` (the user, ACL `tokens`, `allowParents`, `denyParents`, `classifications`, `boundaries` as OR of AND terms), and `recordAccess.conditions(action, cls)` turns it into conditions on the record (`RecordCondition`: `RecordFieldCondition` or `RecordOrCondition`, with a `RecordConditionOp`); the ACL fields are `_auth.allowTokens`, `_auth.denyTokens`, `_auth.inheritLineage` and `_auth.lineage` (`RecordAccessConfig`, `SECURITY_RECORD_*`). The store applies them (`@leyyo/security-entity` for `@leyyo/entity`, which registers with `recordAccess.useApplier`); without a provider that answers `recordSubject`, or without an applier, the start fails. The markers are facts the rules trust, so the store guards them on a caller's writes: changing one needs `set-marker`.",
+      "A list that must keep `limit`, `offset` and `total` right can not be filtered after the read: the rules go into the query. The record class says what the rules may trust with markers: `@Owner()` (the owner, never denied), `@Parent()` (the parent record), `@Classification()` (compared with the caller's clearance), `@Boundary('location')` (a business object of a model) on fields, and `@Contains(Task)` on a class that may be the parent of other records (`RecordRef`). `recordMarking.of(cls)` gives them (`RecordMarkers`; `isMarked`), with those of parent classes; a marker on two fields is a developer error. `@AuthorizeQuery('see')` on an endpoint makes its lists and reports read only the records the caller may act on; `@AuthorizeRecord('update')` makes its reads of one record find only such a record (a hidden one is 404) and its writes refuse one (404, or 403 for a record stored where the caller could not see it). Both ask `recordSubject({ action, cls, markers })` of the provider (`RecordQuestion`): `'all'`, `'none'`, or a `RecordSubject` (the user, ACL `tokens`, `allowParents`, `denyParents`, `classifications`, `boundaries` as OR of AND terms), and `recordAccess.conditions(action, cls)` turns it into conditions on the record (`RecordCondition`: `RecordFieldCondition` or `RecordOrCondition`, with a `RecordConditionOp`); the ACL fields are `_auth.allowTokens`, `_auth.denyTokens`, `_auth.inheritLineage` and `_auth.lineage` (`RecordAccessConfig`, `SECURITY_RECORD_*`). The store applies them (`@leyyo/security-entity` for `@leyyo/entity`, which registers with `recordAccess.useApplier`); without a provider that answers `recordSubject`, or without an applier, the start fails (`leyyo.security.record.no-applier`), also for an `@AuthorizeQuery` added for the whole app with `pipeline.use(registry.get(AuthorizeQuery), 'see')`, whose error names `the app pipeline`. The markers are facts the rules trust, so the store guards them on a caller's writes: changing one needs `set-marker`.",
     examples: [
       {
         id: 'security-record-rules',
@@ -803,6 +999,47 @@ for (const user of ['ada', 'auditor']) {
   out(\`the conditions for \${user}\`, seen[0] ?? 'no conditions: every record');
 }
 await app.stop();`,
+      },
+      {
+        id: 'security-record-app-wide',
+        title: 'Every list of the app filtered, and no store to do it',
+        intro:
+          'The service adds `@AuthorizeQuery` to every route at once, but never installed the package of its store.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, pipeline, registry } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Authenticate, AuthorizeQuery, type RecordSubject } from '@leyyo/security';
+import { JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test';
+
+class WorkshopProvider extends JwtSecurityProvider {
+  static override create(name?: string): JwtSecuritySetup<WorkshopProvider> {
+    return new JwtSecuritySetup(name, (o, n) => new WorkshopProvider(n, o, 'workshop'));
+  }
+
+  override recordSubject(): RecordSubject | 'all' {
+    return 'all';
+  }
+}
+WorkshopProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+
+pipeline.use(registry.get(Authenticate));
+pipeline.use(registry.get(AuthorizeQuery), 'see'); // every list reads only what the caller may see
+
+@Controller({ path: '/tasks' })
+class TasksController {
+  @Get()
+  list(): void {}
+}
+
+await testKit.app({ classes: [TasksController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }).then(
+  (app) => app.stop(),
+  (e: unknown) => out('the start', e instanceof DeveloperError ? { error: e.code, where: e.params['where'], fix: e.params['fix'] } : e),
+);`,
       },
     ],
     nest: 'The filter is a `where` written in each repository by hand, after or inside the query; nothing ties it to the routes, and a list filtered after the read gives a wrong `total`.',

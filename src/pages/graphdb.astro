@@ -89,7 +89,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/graphdb/testing',
-    what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language), and `graphSuite`, the shared suite of every driver',
+    what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language); loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/graphdb/testing/suite',
+    what: '`graphSuite`, the shared suite of every driver (it loads Vitest)',
   },
   {
     pkg: '@leyyo/graphdb-migrate',

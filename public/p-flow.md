@@ -186,6 +186,19 @@ that stays.
 
 **flow-u137** flow-t133, flow-t134, flow-t135, flow-t136
 
+### Rates that finance changes: named tables on entities (2026-11-26)
+
+**Situation.** Finance publishes a new tax table every quarter; the flows that price orders name
+the table they were built on, and a running flow must never see its table change.
+
+**What Leyyo offers.** `entityTableStore()` of `@leyyo/flow-entity`: tables saved by name and
+version (`velo.tax.Rates@2`) in the service's database, a kept version never changing, read by the
+`Lookup` and `DecisionTable` nodes through `flowEngine.use({ tables })`.
+
+**What it brings.** Business tables that change without a deploy and without touching running flows.
+
+**flow-u195** flow-t194
+
 ### Totals without code: expressions (2026-11-26)
 
 **Situation.** The shop's flow needs the total of an order and a line for its invoice; a mapping

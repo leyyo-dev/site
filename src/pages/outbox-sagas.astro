@@ -159,10 +159,12 @@ const inline = (text: string) => partsOf(text);
       <code>leyyo.flow.temporal.not-prepared</code> (<code>signalWaiting</code> without
       <code>prepare</code>). The error classes of the sagas are <code>SagaStepTimeoutError</code>,
       <code>SagaWaitTimeoutError</code>, <code>SagaTimeoutError</code> and
-      <code>SagaRunNotFailedError</code>, and on Temporal <code>WorkflowClosedError</code>.
-      <code>@leyyo/flow-saga-temporal</code> 0.1.4 needs <code>@leyyo/flow-saga</code> 2.0.21 or
-      later (it uses <code>sagaMetrics</code>, public since 2.0.21), though its peer range still
-      says 2.0.19.
+      <code>SagaRunNotFailedError</code>, and on Temporal <code>WorkflowClosedError</code> and
+      <code>ReplyNotTakenError</code> (503, a reply no run waits for yet).
+      <code>@leyyo/flow-saga-temporal</code> 0.1.6 needs <code>@leyyo/flow-saga</code> 2.0.22 or
+      later (it uses <code>sagaMetrics</code>, public since 2.0.21, and <code>awaitReply</code> of a
+      step, typed from 2.0.22), and its peer range says so. Early replies are kept as
+      <code>SagaEarlyReply</code> from <code>@leyyo/flow-saga</code> 2.0.23.
     </p>
   </PartedSections>
 

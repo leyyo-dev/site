@@ -422,7 +422,7 @@ out('the hook heard', heard);`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks. `columnarSuite` of `@leyyo/columnar/testing` is the shared suite every driver passes; it runs against DuckDB in memory on every test run.',
+      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run.',
     examples: [
       {
         id: 'columnar-own-driver',

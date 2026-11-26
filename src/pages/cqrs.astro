@@ -35,7 +35,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/cqrs-queue',
-    what: '`cqrsQueue` (send as a job), `cqrsQueueWorker` (run the jobs of a queue), `CqrsQueueHost`',
+    what: '`cqrsQueue` (send as a job, with `reply` for an answer on a reply queue), `cqrsQueueWorker` (run the jobs of a queue), `cqrsQueueReplies` (take the replies), `CqrsQueueHost`',
     peers: '`@leyyo/core`, `@leyyo/cqrs`, `@leyyo/queue`',
   },
 ];
@@ -58,7 +58,8 @@ const TRANSPORTS = [
   {
     what: '`send` answers',
     http: 'what the handler of the other side returned, as JSON',
-    queue: 'the id of the job, once it is added',
+    queue:
+      'the id of the job, once it is added; with `reply`, the result or the refusal comes later on a reply queue, named by that id',
   },
   {
     what: 'the caller',
@@ -122,8 +123,8 @@ npm install @leyyo/queue @leyyo/cqrs-queue                                   # t
     <p class="ly-small">
       The packages register themselves with <code>packageGuard</code>, so a second copy in the
       process fails at its import. <code>@leyyo/cqrs-queue</code> needs a driver of{' '}
-      <code>@leyyo/queue</code> (pg-boss, BullMQ, SQS); so far the queue transport ran on the memory
-      queue and on pg-boss.
+      <code>@leyyo/queue</code> (pg-boss, BullMQ, SQS); the queue transport ran on the memory queue,
+      on pg-boss, on BullMQ (Redis) and on SQS (ElasticMQ).
     </p>
 
     <h3 id="the-packages">The packages</h3>

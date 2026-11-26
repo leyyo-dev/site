@@ -452,7 +452,7 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A driver extends `EmailBase<N, O, C>` and implements `open()` (the client: a nodemailer transport, an `HttpClient`), `disconnect(native)`, `deliver(native, wire, signal)` and `errorClassOf(e)`, with `pingServer` optional. The base gives `isNetworkCode(code)` and `classOfStatus(status)` for the mapping, `refuseTemplate(wire)` for a provider without stored templates and `numericTemplateId(template)` for one that numbers them. `emailSuite` of `@leyyo/email/testing` is the behaviour every driver must have, run against the driver’s own fake: the checks, the classes of its errors, the fields its provider cannot take (`refuses`), its template message.',
+      'A driver extends `EmailBase<N, O, C>` and implements `open()` (the client: a nodemailer transport, an `HttpClient`), `disconnect(native)`, `deliver(native, wire, signal)` and `errorClassOf(e)`, with `pingServer` optional. The base gives `isNetworkCode(code)` and `classOfStatus(status)` for the mapping, `refuseTemplate(wire)` for a provider without stored templates and `numericTemplateId(template)` for one that numbers them. `emailSuite` of `@leyyo/email/testing/suite` is the behaviour every driver must have, run against the driver’s own fake: the checks, the classes of its errors, the fields its provider cannot take (`refuses`), its template message.',
     examples: [],
     nest: 'A custom nodemailer transport, or a service around the provider’s SDK.',
   },

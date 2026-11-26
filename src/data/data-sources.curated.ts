@@ -253,6 +253,8 @@ import { testKit } from '@leyyo/test';
 
 const app = await testKit.app({
   classes: [SqlHost],
+  // A developer machine; without it the start warns that the environment is not stated.
+  config: { DEPLOY_ENV: 'development' },
   setup: () => void SqlSqlite.configure({ file: ':memory:' }).native({ readOnly: true, timeout: 2000 }),
 });
 const db = sqls.get(SqlSqlite);

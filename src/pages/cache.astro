@@ -80,7 +80,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/cache/testing',
-    what: '`CacheMemory`, a cache in memory that behaves like Redis, TTLs included, and `cacheSuite`, the shared suite of every driver',
+    what: '`CacheMemory`, a cache in memory that behaves like Redis, TTLs included; it loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/cache/testing/suite',
+    what: '`cacheSuite`, the shared suite of every driver (Vitest)',
   },
   {
     pkg: '@leyyo/cache-aside',

@@ -81,7 +81,14 @@ const MORE = [
     pkg: '@leyyo/search',
     what: 'the base: the pool (`searches`), `@InjectSearch`, `SearchHost`, `SearchMemory`, the errors, `searchMatcher`, `searchQueryDsl`, `searchMetrics`',
   },
-  { pkg: '@leyyo/search/testing', what: '`searchSuite`, the shared suite of every driver' },
+  {
+    pkg: '@leyyo/search/testing',
+    what: '`SearchMemory`, the engine in memory (also exported from `@leyyo/search`); it loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/search/testing/suite',
+    what: '`searchSuite`, the shared suite of every driver, with its helpers (Vitest)',
+  },
   {
     pkg: '@leyyo/search-migrate',
     what: 'migrations and seeds of the engines, under a lease record (`SEARCH_MIGRATE_ON_START`, `SEARCH_SEED_ON_START`)',

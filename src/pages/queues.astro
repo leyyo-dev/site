@@ -72,7 +72,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/queue/testing',
-    what: '`QueueMemory`, a queue in memory for tests (one worker per job, priorities, delays, keys), and `queueSuite`, the shared suite of every driver',
+    what: '`QueueMemory`, a queue in memory for tests (one worker per job, priorities, delays, keys); loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/queue/testing/suite',
+    what: '`queueSuite`, the shared suite of every driver (it loads Vitest)',
   },
 ];
 ---

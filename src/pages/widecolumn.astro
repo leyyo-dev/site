@@ -65,7 +65,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/widecolumn/testing',
-    what: '`WidecolumnMemory`, rows in memory sorted like Bigtable and HBase, and `widecolumnSuite`, the shared suite of every driver',
+    what: '`WidecolumnMemory`, rows in memory sorted like Bigtable and HBase; loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/widecolumn/testing/suite',
+    what: '`widecolumnSuite`, the shared suite of every driver (it loads Vitest)',
   },
   {
     pkg: '@leyyo/widecolumn-migrate',

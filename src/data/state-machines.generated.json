@@ -224,6 +224,16 @@
         "code": "[\n  {\n    \"topic\": \"velo.booking.bike-state.moved\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"from\": \"reserved\",\n      \"to\": \"available\",\n      \"cause\": \"timeout\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.bike-state.moved\",\n    \"data\": {\n      \"id\": \"b-30\",\n      \"from\": \"reserved\",\n      \"to\": \"available\",\n      \"cause\": \"timeout\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.rental-overdue\",\n    \"data\": {\n      \"id\": \"b-21\",\n      \"state\": \"rented\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.reservation-lapsed\",\n    \"data\": {\n      \"id\": \"b-17\",\n      \"state\": \"reserved\"\n    }\n  },\n  {\n    \"topic\": \"velo.booking.reservation-lapsed\",\n    \"data\": {\n      \"id\": \"b-30\",\n      \"state\": \"reserved\"\n    }\n  }\n]"
       }
     ],
+    "fsm-isolated-timeout": [
+      {
+        "label": "the job",
+        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.tenants.HoldState:b-17:held\",\n    \"outcome\": \"ran\"\n  }\n]"
+      },
+      {
+        "label": "b-17 of each company",
+        "code": "{\n  \"velo\": \"free\",\n  \"bike-co\": \"free\"\n}"
+      }
+    ],
     "fsm-invalid": [
       {
         "label": "a missing guard",

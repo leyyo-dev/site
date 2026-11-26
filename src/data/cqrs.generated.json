@@ -101,7 +101,7 @@
       },
       {
         "label": "routed",
-        "code": "{\n  \"LockBike\": true,\n  \"handledHere\": false\n}"
+        "code": "{\n  \"LockBike\": true,\n  \"UnlockBike\": true,\n  \"handledHere\": false\n}"
       },
       {
         "label": "refused",
@@ -110,6 +110,18 @@
       {
         "label": "refused",
         "code": "\"leyyo.cqrs.transport-kind\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.cqrs.duplicate-route\""
+      },
+      {
+        "label": "refused",
+        "code": "\"leyyo.cqrs.duplicate-route\""
+      },
+      {
+        "label": "ReportBike, after the refused lists",
+        "code": "{\n  \"routed\": false,\n  \"handledHere\": true\n}"
       }
     ],
     "cqrs-over-http": [
@@ -180,6 +192,32 @@
       {
         "label": "a route naming data-version",
         "code": "\"leyyo.queue.reserved-header\""
+      }
+    ],
+    "cqrs-queue-replies": [
+      {
+        "label": "the reply worker",
+        "code": "\"PaymentsRepliesReplyWorker\""
+      },
+      {
+        "label": "the reply for r-10",
+        "code": "{\n  \"command\": \"ChargeCard\",\n  \"result\": \"pay-r-10\"\n}"
+      },
+      {
+        "label": "the reply for r-11",
+        "code": "{\n  \"command\": \"ChargeCard\",\n  \"error\": {\n    \"name\": \"leyyo.core.ConflictError\",\n    \"message\": \"the card was declined\",\n    \"params\": {\n      \"rentalId\": \"r-11\"\n    }\n  }\n}"
+      },
+      {
+        "label": "the reply for r-12",
+        "code": "{\n  \"command\": \"ChargeCard\",\n  \"result\": \"pay-r-12\"\n}"
+      },
+      {
+        "label": "tries of the handler",
+        "code": "{\n  \"r-10\": 1,\n  \"r-11\": 1,\n  \"r-12\": 2\n}"
+      },
+      {
+        "label": "the declined job",
+        "code": "\"completed\""
       }
     ],
     "cqrs-start-and-stop": [

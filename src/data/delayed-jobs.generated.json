@@ -212,6 +212,20 @@
         "code": "\"leyyo.delayed.sql.not-found\""
       }
     ],
+    "delayed-document": [
+      {
+        "label": "the document",
+        "code": "[\n  \"attempt\",\n  \"availableAt\",\n  \"createdAt\",\n  \"data\",\n  \"id\",\n  \"job\",\n  \"key\",\n  \"runAt\"\n]"
+      },
+      {
+        "label": "a round in two hours",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "the document after",
+        "code": "null"
+      }
+    ],
     "delayed-schema": [
       {
         "label": "development",

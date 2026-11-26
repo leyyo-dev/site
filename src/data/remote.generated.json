@@ -120,6 +120,36 @@
       {
         "label": "the answer",
         "code": "{\n  \"status\": 200,\n  \"results\": {\n    \"order\": {\n      \"status\": 200,\n      \"body\": {\n        \"id\": \"o-7\",\n        \"status\": \"closed\"\n      }\n    },\n    \"close\": {\n      \"status\": 409,\n      \"body\": \"leyyo.core.ConflictError\"\n    },\n    \"again\": {\n      \"status\": 400,\n      \"body\": \"leyyo.bulk.NestedBulkError\"\n    }\n  }\n}"
+      },
+      {
+        "label": "a single entry, call 1",
+        "code": "200"
+      },
+      {
+        "label": "a single entry, call 2",
+        "code": "200"
+      },
+      {
+        "label": "the warning",
+        "code": "[\n  {\n    \"code\": \"leyyo.bulk.single.entry\",\n    \"message\": \"A bulk request with a single entry; call its route directly\"\n  }\n]"
+      }
+    ],
+    "remote-bulk-headers": [
+      {
+        "label": "listed",
+        "code": "{\n  \"status\": 200,\n  \"headers\": {\n    \"ETag\": \"\\\"v3\\\"\",\n    \"Correlation-Id\": \"c-7f3a91\"\n  },\n  \"body\": {\n    \"id\": \"b-7\",\n    \"cookie\": \"sid=s-7f3a\"\n  }\n}"
+      },
+      {
+        "label": "spoofed",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.bulk.BulkHeaderNotAllowedError\",\n  \"params\": {\n    \"header\": \"x-forwarded-for\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "crowded",
+        "code": "{\n  \"status\": 431,\n  \"name\": \"leyyo.bulk.BulkHeadersTooLargeError\",\n  \"params\": {\n    \"headers\": 3,\n    \"bytes\": 59,\n    \"maxHeaders\": 2,\n    \"maxBytes\": 8192,\n    \"$status\": 431\n  }\n}"
+      },
+      {
+        "label": "BULK_ENTRY_HEADERS with authorization",
+        "code": "\"leyyo.bulk.header-not-allowable\""
       }
     ],
     "remote-own-provider": [

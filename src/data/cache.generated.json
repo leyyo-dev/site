@@ -64,6 +64,24 @@
         "code": "{\n  \"izmir\": 5,\n  \"ankara\": 7,\n  \"calls\": 3\n}"
       }
     ],
+    "cache-evict-unknown": [
+      {
+        "label": "the rate",
+        "code": "6"
+      },
+      {
+        "label": "setRate",
+        "code": "{\n  \"error\": \"leyyo.cache.aside.evict-unknown\",\n  \"name\": \"hourly-rates\",\n  \"target\": \"RateService.setRate\"\n}"
+      },
+      {
+        "label": "the store still has",
+        "code": "6"
+      },
+      {
+        "label": "the rate, still cached",
+        "code": "6"
+      }
+    ],
     "cache-revisions": [
       {
         "label": "revision 5 written",

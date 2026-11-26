@@ -172,6 +172,44 @@
         "code": "{\n  \"status\": \"compensated\",\n  \"error\": {\n    \"name\": \"leyyo.flow.saga.SagaTimeoutError\",\n    \"message\": \"The saga velo.rental.PayByOpenTransfer took longer than 604800000 ms\"\n  },\n  \"commands\": [\n    \"hold b-19\",\n    \"free hold-b-19\"\n  ]\n}"
       }
     ],
+    "saga-replies": [
+      {
+        "label": "waiting for the reply",
+        "code": "{\n  \"status\": \"waiting\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-17\",\n    \"charge-card\": \"job-1\"\n  },\n  \"waitKey\": \"[\\\"leyyo.cqrs.reply\\\",\\\"job-1\\\"]\",\n  \"delayerAskedInDays\": [\n    1\n  ],\n  \"commands\": [\n    \"hold b-17\",\n    \"queued job-1: charge 12\"\n  ]\n}"
+      },
+      {
+        "label": "the reply of another job",
+        "code": "0"
+      },
+      {
+        "label": "the reply of its job",
+        "code": "1"
+      },
+      {
+        "label": "paid",
+        "code": "{\n  \"status\": \"completed\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-17\",\n    \"charge-card\": \"pay-12\",\n    \"open-lock\": null\n  },\n  \"commands\": [\n    \"open b-17\"\n  ]\n}"
+      },
+      {
+        "label": "a declined card",
+        "code": "{\n  \"status\": \"compensated\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-18\",\n    \"charge-card\": \"job-2\"\n  },\n  \"error\": {\n    \"step\": \"charge-card\",\n    \"name\": \"velo.payments.CardDeclinedError\",\n    \"message\": \"The card was declined\"\n  },\n  \"commands\": [\n    \"hold b-18\",\n    \"queued job-2: charge 9\",\n    \"free hold-b-18\"\n  ]\n}"
+      },
+      {
+        "label": "no reply in a day",
+        "code": "{\n  \"status\": \"compensated\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-19\",\n    \"charge-card\": \"job-3\"\n  },\n  \"error\": {\n    \"step\": \"charge-card\",\n    \"name\": \"leyyo.flow.saga.SagaWaitTimeoutError\",\n    \"message\": \"The step charge-card of the saga velo.rental.RentByCard waited longer than 86400000 ms\"\n  },\n  \"commands\": [\n    \"hold b-19\",\n    \"queued job-3: charge 7\",\n    \"refund job-3\",\n    \"free hold-b-19\"\n  ]\n}"
+      },
+      {
+        "label": "a reply before the wait",
+        "code": "{\n  \"sagasReplyAnswered\": [\n    0\n  ],\n  \"status\": \"completed\",\n  \"results\": {\n    \"hold-bike\": \"hold-b-20\",\n    \"charge-card\": \"pay-5\",\n    \"open-lock\": null\n  },\n  \"waitKey\": \"[\\\"leyyo.cqrs.reply\\\",\\\"job-4\\\"]\",\n  \"commands\": [\n    \"hold b-20\",\n    \"queued job-4: charge 5\",\n    \"open b-20\"\n  ]\n}"
+      },
+      {
+        "label": "replies still kept",
+        "code": "[\n  \"job-9\"\n]"
+      },
+      {
+        "label": "awaitReply on a wait",
+        "code": "{\n  \"code\": \"leyyo.flow.saga.invalid-step\",\n  \"message\": \"Invalid awaitReply in a step of the saga velo.rental.Odd\"\n}"
+      }
+    ],
     "saga-failed": [
       {
         "label": "failed",

@@ -146,7 +146,7 @@ export const GROUPS: readonly Group[] = [
     isEstablished: false,
     idea: 'Work that takes more than one step, more than one try or more than one service is described as a flow: what may come next, what is tried again, what is undone when a later step fails, and what waits for its time. The steps stay plain code; the flow is declared, so it is checked, logged and shown.',
     platform:
-      'State machines over the status of a record, one-off jobs at a time tied to records, retries and circuit breakers around any call, outboxes that never lose an event, sagas that undo what was done, wait for events and keep deadlines, in the service’s own database or on a Temporal cluster, and a flow engine that runs blueprints of connectors with branches, loops, waits and signals, triggers that listen with the application, flows that call flows, human tasks with an inbox, lookups, decision tables, expressions and sandboxed code, tried by a simulation without side effects, its versions moving from draft to published to archived, its runs, blueprints and tasks on entities, driven on any pod through the service’s queue, woken by delayed jobs and taken over, with the sagas, by one recovery host when a pod dies, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-entity`, `@leyyo/delayed`, `@leyyo/flow-saga`, `@leyyo/flow-saga-temporal`, `@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/flow-engine`, `@leyyo/flow-expression`, `@leyyo/flow-code`, `@leyyo/flow`).',
+      'State machines over the status of a record, with timeouts that move it in its own tenant, one-off jobs at a time tied to records, retries and circuit breakers around any call, outboxes that never lose an event, sagas that undo what was done, wait for events, for the replies of queued commands and for deadlines, in the service’s own database or on a Temporal cluster, and a flow engine that runs blueprints of connectors with branches, loops, waits and signals, triggers that listen with the application, flows that call flows, by a fixed version or the latest published one, human tasks with an inbox, reminders and escalations, deadlines in working hours and a log of who did what, lookups, decision tables with named tables on entities, expressions and sandboxed code, tried by a simulation without side effects that makes the scenarios of failures and simulates the flows it calls, its versions moving from draft to published to archived with every button of a task connected and their samples kept, moved between environments as a manifest with the flows they call, checked by a preflight before they are imported as drafts, its runs, blueprints and tasks on entities, driven on any pod through the service’s queue, woken by delayed jobs and taken over, with the sagas, by one recovery host when a pod dies, gathered here although they live in different packages (`@leyyo/flow-fsm`, `@leyyo/flow-entity`, `@leyyo/delayed`, `@leyyo/flow-saga`, `@leyyo/flow-saga-temporal`, `@leyyo/util-retry`, `@leyyo/util-circuit`, `@leyyo/flow-engine`, `@leyyo/flow-expression`, `@leyyo/flow-code`, `@leyyo/flow`).',
     pages: [
       { link: '/state-machines/', label: 'State machines' },
       { link: '/delayed-jobs/', label: 'Delayed jobs' },
@@ -155,10 +155,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/flow-engine/', label: 'Flow engine' },
     ],
     planned: [
-      'export and import of flows with a preflight check of the connectors and the called flows they need',
-      'reminders, escalation and a business calendar for human tasks',
-      'samples kept with a draft, and scenarios made from the negative ports',
-      'named tables on entities with their versions, and calls to the latest published version of a flow',
+      'names made for flows in a blueprint store and for the events of a state machine, as they are for nodes and edges',
     ],
   },
   {

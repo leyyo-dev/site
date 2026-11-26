@@ -33,7 +33,7 @@ const app = await testKit.app({
   config: { HISTORY_ENTITIES: 'velo.catalog.Bike;velo.orders.Order', SQL_MIGRATE_ON_START: 'true' },
   http: { contextPath: 'history-service' },
   setup: () => {
-    packageAssets.useAppDir(fileURLToPath(service)); // its migrations: V001__histories.sql to V003__histories_by_kind.sql
+    packageAssets.useAppDir(fileURLToPath(service)); // its migrations: V001__histories.sql to V004__histories_event_isolation.sql
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     BrokerMemory.create().configure({}).attach();
   },
@@ -195,7 +195,7 @@ for (const where of [[{ name: 'byClient', op: 'eq', values: ['velo-backoffice'] 
     level: 'expert',
     label: 'At least once, in any order',
     summary:
-      'The relay and the broker deliver at least once, so the same event may come twice: an entry is unique by `(entity, record_id, revision, event)` and a second copy is dropped (`INSERT ... ON CONFLICT DO NOTHING`), logged at debug. Events of one record keep their order on the broker (their key is the record’s URN, `{entity}:{id}`), but the history never depends on it: entries are read by `at` and `revision`, so an event that comes late takes its place. Data that is not a record event (another shape, a topic of another kind) is skipped, with a `warn` line of `leyyo.entity.EntityEventCheck` for another shape, and the consumer goes on with the next message. An event without a time takes the time it is kept. An event of an older `@leyyo/entity` (before 2.0.28), still in an outbox or a topic, carries who wrote as the tuple `[client, user?, actor?]`; it is read too and kept as the same parts, without `kind` and `source`. The correlation id of the message (its `correlation-id` header, which the broker writes from the context of the request that wrote the record) is kept with the entry, answered as `correlationId` and found by the filter (`eq`, `in`), so a row can be tied to the request that made it; an event without the header has none.',
+      'The relay and the broker deliver at least once, so the same event may come twice: an entry is unique by `(entity, record_id, revision, event)` in its isolation (an entry without one counts as an empty isolation), and a second copy is dropped (`INSERT ... ON CONFLICT DO NOTHING`), logged at debug. Events of one record keep their order on the broker (their key is the record’s URN, `{entity}:{id}`), but the history never depends on it: entries are read by `at` and `revision`, so an event that comes late takes its place. The isolation is part of the key since record ids may repeat across tenants (a counter id): the same event of record `42` in two tenants is two entries, never one copy dropped. Data that is not a record event (another shape, a topic of another kind) is skipped, with a `warn` line of `leyyo.entity.EntityEventCheck` for another shape, and the consumer goes on with the next message. An event without a time takes the time it is kept. An event of an older `@leyyo/entity` (before 2.0.28), still in an outbox or a topic, carries who wrote as the tuple `[client, user?, actor?]`; it is read too and kept as the same parts, without `kind` and `source`. The correlation id of the message (its `correlation-id` header, which the broker writes from the context of the request that wrote the record) is kept with the entry, answered as `correlationId` and found by the filter (`eq`, `in`), so a row can be tied to the request that made it; an event without the header has none.',
     examples: [
       {
         id: 'history-delivery',
@@ -224,6 +224,31 @@ const history = async (id: string): Promise<unknown> => {
 };
 out('bike-2', await history('bike-2'));
 out('bike-3', await history('bike-3'));`,
+      },
+      {
+        id: 'history-isolation',
+        title: 'Bike 42 of two branches',
+        intro:
+          'Each branch numbers its bikes with a counter, so both have a `bike-42`; their creations are two events, not one sent twice.',
+        kind: 'run',
+        logs: false,
+        code: `${APP_IMPORTS}
+
+${APP}
+
+const BIKE = 'velo.catalog.Bike';
+const created = { entity: BIKE, id: 'bike-42', revision: 1, at: at(1), by: { user: 'defne-yildirim', client: 'velo-backoffice' }, isSystem: false };
+await publish('record-created', { ...created, isolation: { branch: 'kadikoy' } });
+await publish('record-created', { ...created, isolation: { branch: 'besiktas' } });
+await publish('record-created', { ...created, isolation: { branch: 'besiktas' } }); // a second copy
+
+const reply = await app.inject({ method: 'GET', path: \`/history-service/histories/\${BIKE}/bike-42\` });
+const { items, pagination } = reply.body as { items: { event: string; isolation?: unknown }[]; pagination: { total: number } };
+// Sorted by branch: the two entries come back in the order of their ids.
+out('bike-42', {
+  entries: items.map((i) => [i.event, i.isolation]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+  total: pagination.total,
+});`,
       },
     ],
     nest: 'A consumer of your own that inserts every message, so a retry writes the row twice, and an order of arrival that becomes the order of the audit.',
@@ -269,7 +294,7 @@ out('the entry', { by: entry?.['by'], isolation: entry?.['isolation'], values: e
     principles: ['12f-3', '12f-4'],
     label: 'Running the service',
     summary:
-      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql`, the table, `V002__histories_correlation.sql`, the index on the correlation id, and `V003__histories_by_kind.sql`, the columns `by_kind` and `by_source` of who wrote; for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes have no permissions yet: run it behind the gateway, never open to the internet.",
+      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql`, the table, `V002__histories_correlation.sql`, the index on the correlation id, `V003__histories_by_kind.sql`, the columns `by_kind` and `by_source` of who wrote, and `V004__histories_event_isolation.sql`, the isolation in the key of an event; for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes have no permissions yet: run it behind the gateway, never open to the internet.",
     examples: [
       {
         id: 'history-env',
@@ -297,7 +322,7 @@ PRJ_CONTEXT_PATH=history-service`,
         id: 'history-table',
         title: 'The table',
         intro:
-          'One table, append-only, grown by three migrations; the same on PostgreSQL and SQLite.',
+          'One table, append-only, grown by four migrations; the same on PostgreSQL and SQLite.',
         kind: 'code',
         code: `CREATE TABLE histories (
   id UUID PRIMARY KEY,
@@ -319,10 +344,14 @@ CREATE INDEX ix_histories_at ON histories (at);
 CREATE INDEX ix_histories_correlation ON histories (correlation_id);
 -- V003__histories_by_kind.sql: the kind of the call and what it was (http and PUT /bikes/:id)
 ALTER TABLE histories ADD COLUMN by_kind TEXT;
-ALTER TABLE histories ADD COLUMN by_source TEXT;`,
+ALTER TABLE histories ADD COLUMN by_source TEXT;
+-- V004__histories_event_isolation.sql: record ids may repeat across tenants
+ALTER TABLE histories DROP CONSTRAINT uq_histories_event;
+CREATE UNIQUE INDEX uq_histories_event
+  ON histories (entity, record_id, revision, event, (COALESCE(isolation, '')));`,
         source: 'history-mono/workspaces/service/src/assets/migrations/postgres/main/',
         result:
-          'The unique constraint drops a second copy of an event; the indexes serve the history of a record, a filter by time and a filter by the correlation id (`eq`, `in`). The rows kept before V003 have no kind and no source: their `by` is answered with the parts they have.',
+          'The unique index drops a second copy of an event in its isolation (SQLite builds the table again for V004, since it drops a constraint no other way); the indexes serve the history of a record, a filter by time and a filter by the correlation id (`eq`, `in`). The rows kept before V003 have no kind and no source: their `by` is answered with the parts they have.',
       },
     ],
     nest: 'Each service carries its audit table, its migrations and its writes; nothing is shared.',

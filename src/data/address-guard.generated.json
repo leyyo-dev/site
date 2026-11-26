@@ -3,15 +3,15 @@
     "address-guard-guard": [
       {
         "label": "the metadata service of the cloud",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"169.254.169.254 resolves to 169.254.169.254, which is not a public address\",\n  \"host\": \"169.254.169.254\",\n  \"address\": \"169.254.169.254\"\n}"
+        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"169.254.169.254 is not a public address (169.254.169.254)\",\n  \"host\": \"169.254.169.254\",\n  \"address\": \"169.254.169.254\"\n}"
       },
       {
         "label": "a service of the cluster",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"10.0.4.17 resolves to 10.0.4.17, which is not a public address\",\n  \"host\": \"10.0.4.17\",\n  \"address\": \"10.0.4.17\"\n}"
+        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"10.0.4.17 is not a public address (10.0.4.17)\",\n  \"host\": \"10.0.4.17\",\n  \"address\": \"10.0.4.17\"\n}"
       },
       {
         "label": "the pod itself, over IPv6",
-        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"[::1] resolves to ::1, which is not a public address\",\n  \"host\": \"[::1]\",\n  \"address\": \"::1\"\n}"
+        "code": "{\n  \"error\": \"HttpClientAddressRefusedError\",\n  \"isForbidden\": true,\n  \"message\": \"[::1] is not a public address (::1)\",\n  \"host\": \"[::1]\",\n  \"address\": \"::1\"\n}"
       },
       {
         "label": "a public address",
@@ -25,11 +25,11 @@
     "address-guard-refused": [
       {
         "label": "public",
-        "code": "[\n  \"8.8.8.8\",\n  \"1.1.1.1\",\n  \"2606:4700:4700::1111\"\n]"
+        "code": "[\n  \"8.8.8.8\",\n  \"1.1.1.1\",\n  \"2606:4700:4700::1111\",\n  \"2a00:1450:4001::1\"\n]"
       },
       {
         "label": "refused",
-        "code": "[\n  \"0.0.0.0\",\n  \"10.1.2.3\",\n  \"100.64.0.1\",\n  \"127.0.0.1\",\n  \"169.254.169.254\",\n  \"172.20.0.5\",\n  \"192.0.0.8\",\n  \"192.0.2.1\",\n  \"192.88.99.1\",\n  \"192.168.1.1\",\n  \"198.18.0.1\",\n  \"198.51.100.7\",\n  \"203.0.113.9\",\n  \"224.0.0.1\",\n  \"255.255.255.255\",\n  \"::\",\n  \"::1\",\n  \"::ffff:127.0.0.1\",\n  \"::ffff:8.8.8.8\",\n  \"64:ff9b::808:808\",\n  \"100::1\",\n  \"2001:db8::1\",\n  \"2002:808:808::1\",\n  \"fd12:3456::1\",\n  \"fe80::1\",\n  \"ff02::1\",\n  \"metadata.google.internal\",\n  \"\"\n]"
+        "code": "[\n  \"0.0.0.0\",\n  \"10.1.2.3\",\n  \"100.64.0.1\",\n  \"127.0.0.1\",\n  \"169.254.169.254\",\n  \"172.20.0.5\",\n  \"192.0.0.8\",\n  \"192.0.2.1\",\n  \"192.88.99.1\",\n  \"192.168.1.1\",\n  \"198.18.0.1\",\n  \"198.51.100.7\",\n  \"203.0.113.9\",\n  \"224.0.0.1\",\n  \"255.255.255.255\",\n  \"::\",\n  \"::1\",\n  \"::127.0.0.1\",\n  \"::a00:1\",\n  \"::2\",\n  \"::ffff:127.0.0.1\",\n  \"::ffff:8.8.8.8\",\n  \"::ffff:0:a00:1\",\n  \"64:ff9b::808:808\",\n  \"100::1\",\n  \"2001:db8::1\",\n  \"2002:808:808::1\",\n  \"fd12:3456::1\",\n  \"fe80::1\",\n  \"fec0::1\",\n  \"ff02::1\",\n  \"metadata.google.internal\",\n  \"\"\n]"
       }
     ],
     "address-guard-dns": [
@@ -65,11 +65,15 @@
       },
       {
         "label": "IPv6 written without brackets",
-        "code": "\"HttpClientAddressRefusedError\""
+        "code": "204"
       },
       {
         "label": "IPv6 written as the URL holds it",
         "code": "204"
+      },
+      {
+        "label": "another private IPv6 address",
+        "code": "\"HttpClientAddressRefusedError\""
       }
     ],
     "address-guard-providers": [

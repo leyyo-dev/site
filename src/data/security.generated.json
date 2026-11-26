@@ -28,10 +28,36 @@
         "code": "{\n  \"eda retires\": 204,\n  \"can retires\": \"403 leyyo.core.ForbiddenError\",\n  \"ali retires\": \"403 leyyo.core.ForbiddenError\",\n  \"ece retires\": \"403 leyyo.core.ForbiddenError\",\n  \"eda repairs\": \"403 leyyo.core.ForbiddenError\",\n  \"can repairs\": \"403 leyyo.core.ForbiddenError\",\n  \"ali repairs\": 204,\n  \"ece repairs\": \"403 leyyo.core.ForbiddenError\"\n}"
       }
     ],
+    "security-no-authentication": [
+      {
+        "label": "the start",
+        "code": "{\n  \"error\": \"leyyo.security.auth.no-authentication\",\n  \"where\": \"FleetController.bikes\",\n  \"rule\": \"leyyo.security.RequireScope\"\n}"
+      }
+    ],
+    "security-unsecured": [
+      {
+        "label": "no environment stated",
+        "code": "{\n  \"/prices/bikes\": 500,\n  \"/prices/scooters\": 204,\n  \"logged\": [\n    \"warn: DEPLOY_ENV is not set: the security checks act as in production\",\n    \"warn: leyyo.server.route.unsecured\",\n    \"error: leyyo.http.unsecured-route\"\n  ]\n}"
+      },
+      {
+        "label": "DEPLOY_ENV development",
+        "code": "{\n  \"/prices/bikes\": 204,\n  \"/prices/scooters\": 204,\n  \"logged\": [\n    \"warn: leyyo.server.route.unsecured\"\n  ]\n}"
+      }
+    ],
     "security-claims": [
       {
         "label": "the answers",
         "code": "{\n  \"gold, mfa\": 204,\n  \"silver, mfa\": \"403 leyyo.security.ClaimRequiredError\",\n  \"gold, password only\": \"403 leyyo.security.AuthMethodRequiredError\",\n  \"a service\": \"403 leyyo.security.MachineTokenDeniedError\"\n}"
+      }
+    ],
+    "security-claims-test": [
+      {
+        "label": "an async claim test",
+        "code": "\"leyyo.security.claim.async-test\""
+      },
+      {
+        "label": "licences AM and B",
+        "code": "{\n  \"/scooters/loose\": \"403 leyyo.security.ClaimRequiredError\",\n  \"/scooters/strict\": 204\n}"
       }
     ],
     "security-token-checks": [
@@ -48,6 +74,20 @@
       {
         "label": "the gates of the process",
         "code": "[\n  \"mfa-recent\",\n  \"work-hours\"\n]"
+      }
+    ],
+    "security-gates-sync": [
+      {
+        "label": "the start, with an async @GateHandler",
+        "code": "\"leyyo.security.gate.async\""
+      },
+      {
+        "label": "a gate that answers 1",
+        "code": "false"
+      },
+      {
+        "label": "a gate that answers a promise, when it is asked",
+        "code": "\"leyyo.security.gate.async\""
       }
     ],
     "security-policies": [
@@ -94,6 +134,12 @@
       {
         "label": "the conditions for auditor",
         "code": "\"no conditions: every record\""
+      }
+    ],
+    "security-record-app-wide": [
+      {
+        "label": "the start",
+        "code": "{\n  \"error\": \"leyyo.security.record.no-applier\",\n  \"where\": \"the app pipeline\",\n  \"fix\": \"Install the package of your store at startup: securityEntity.install() of @leyyo/security-entity.\"\n}"
       }
     ],
     "security-fields": [

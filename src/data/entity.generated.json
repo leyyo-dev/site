@@ -116,6 +116,24 @@
         "code": "\"not found\""
       }
     ],
+    "entity-run-in": [
+      {
+        "label": "read in velo-istanbul",
+        "code": "\"overdue\""
+      },
+      {
+        "label": "read in velo-kobenhavn",
+        "code": "\"not found\""
+      },
+      {
+        "label": "read outside runIn",
+        "code": "\"IsolationMissingError\""
+      },
+      {
+        "label": "a runIn inside another",
+        "code": "\"velo-istanbul\""
+      }
+    ],
     "entity-trash": [
       {
         "label": "in the trash",
@@ -144,6 +162,12 @@
       {
         "label": "the events",
         "code": "[\n  {\n    \"topic\": \"velo.fleet.bike.record-created\",\n    \"values\": {\n      \"status\": {\n        \"after\": \"ready\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-updated\",\n    \"fields\": [\n      \"status\"\n    ],\n    \"values\": {\n      \"status\": {\n        \"before\": \"ready\",\n        \"after\": \"rented\"\n      }\n    }\n  },\n  {\n    \"topic\": \"velo.fleet.bike.record-trashed\"\n  }\n]"
+      }
+    ],
+    "entity-event-correlation": [
+      {
+        "label": "billing heard",
+        "code": "[\n  {\n    \"correlation\": \"req-42\",\n    \"hasEventId\": true\n  }\n]"
       }
     ],
     "entity-internal-fields": [
@@ -228,6 +252,12 @@
       {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.entity.Repo\",\n  \"message\": \"a record is read as stored\",\n  \"fields\": {\n    \"entity\": \"velo.rentals.Customer\",\n    \"id\": \"c-1\",\n    \"caller\": {\n      \"user\": \"u-emma\"\n    }\n  }\n}"
+      }
+    ],
+    "entity-search-private": [
+      {
+        "label": "the fields of the search document",
+        "code": "[\n  \"createdAt\",\n  \"createdBy\",\n  \"id\",\n  \"name\",\n  \"nickname\",\n  \"updatedAt\",\n  \"updatedBy\"\n]"
       }
     ]
   }

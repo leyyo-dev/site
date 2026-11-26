@@ -72,7 +72,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/timeseries/testing',
-    what: '`TimeseriesMemory`, points in memory (`native.select` reads them), and `timeseriesSuite`, the shared suite of every driver',
+    what: '`TimeseriesMemory`, points in memory (`native.select` reads them); loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/timeseries/testing/suite',
+    what: '`timeseriesSuite`, the shared suite of every driver (it loads Vitest)',
   },
   {
     pkg: '@leyyo/timeseries-migrate',

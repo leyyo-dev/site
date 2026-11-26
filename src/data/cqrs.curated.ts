@@ -1,7 +1,7 @@
 /**
  * The commands and queries page (`/cqrs/`): `@leyyo/cqrs` (`@Command` / `@Query` DTOs, one handler
  * each, `commands.send` / `queries.ask`), `@leyyo/cqrs-http` (`cqrsHttp`, `cqrsHttpReceiver`) and
- * `@leyyo/cqrs-queue` (`cqrsQueue`, `cqrsQueueWorker`). The examples run as they are shown, one
+ * `@leyyo/cqrs-queue` (`cqrsQueue`, `cqrsQueueWorker`, `cqrsQueueReplies`). The examples run as they are shown, one
  * process each (`npm run examples:generate cqrs`, `isolate`), in memory: `testKit.app` of
  * `@leyyo/test` for the application, its in-memory HTTP server for the other service, and
  * `QueueMemory` of `@leyyo/queue/testing` for the job queue. Their outputs go into
@@ -294,17 +294,17 @@ await app.stop();`,
     principles: ['solid-d', 'bounded-context'],
     label: 'One call wherever the handler is',
     summary:
-      'A command or a query may be handled by another service. The service that sends it routes its class to a transport once, before the start: `commands.route(Class, transport)`, `queries.route(Class, transport)`. `commands.send` and `queries.ask` stay the one call: the message is validated here (an invalid one never leaves) and handed to the transport instead of a local handler, and the call is logged, counted and traced as a local one, with `transport` in its line. On the other side the transport’s receiver runs the local handler through `commands.receive(Class, data, received?)` (`queries.receive`): the fields are cast back into the class and validated again, and the transaction, the line, the metrics and the span apply as for a local call. A routed class needs no handler here, and one here as well fails the start (`leyyo.cqrs.routed-and-handled`): a class is handled in one place. A class routed twice is `leyyo.cqrs.duplicate-route`, a class without `@Command()` / `@Query()` `leyyo.cqrs.not-a-message`, and a query routed to a transport that brings no answer back (a queue) `leyyo.cqrs.transport-kind`. `commands.isRouted(Class)` tells a routed class. The classes are the handling service’s contract: they live in its `{name}-contracts` package, as its gRPC contracts do, and both sides import the same class with the same field rules. On the wire a class is named by its class name, so a name is used once per service. Moving a handler to another service changes one line at start, never the callers.',
+      'A command or a query may be handled by another service. The service that sends it routes its class to a transport once, before the start: `commands.route(Class, transport)`, `queries.route(Class, transport)`, or a list of classes for the same transport (`commands.route([LockBike, UnlockBike], fleet)`). A list is routed all or none: every class is checked first, a class given twice in it too, so one wrong class leaves the others unrouted and the start never runs with half a list. There is no way to route a whole contracts package at once, on purpose: what leaves a service stays named in its code. `commands.send` and `queries.ask` stay the one call: the message is validated here (an invalid one never leaves) and handed to the transport instead of a local handler, and the call is logged, counted and traced as a local one, with `transport` in its line. On the other side the transport’s receiver runs the local handler through `commands.receive(Class, data, received?)` (`queries.receive`): the fields are cast back into the class and validated again, and the transaction, the line, the metrics and the span apply as for a local call. A routed class needs no handler here, and one here as well fails the start (`leyyo.cqrs.routed-and-handled`): a class is handled in one place. A class routed twice is `leyyo.cqrs.duplicate-route`, a class without `@Command()` / `@Query()` `leyyo.cqrs.not-a-message`, and a query routed to a transport that brings no answer back (a queue) `leyyo.cqrs.transport-kind`. `commands.isRouted(Class)` tells a routed class. The classes are the handling service’s contract: they live in its `{name}-contracts` package, as its gRPC contracts do, and both sides import the same class with the same field rules. On the wire a class is named by its class name, so a name is used once per service. Moving a handler to another service changes one line at start, never the callers.',
     examples: [
       {
         id: 'cqrs-routes',
         title: 'The fleet service moves out of the rentals service',
         intro:
-          'Two transports ship with Leyyo, HTTP and a job queue (both below); this one is a stand-in that records what it carries. Routing a query to a queue shows the check.',
+          'Two transports ship with Leyyo, HTTP and a job queue (both below); this one is a stand-in that records what it carries. Routing a query to a queue shows the check, and two refused lists show that a list is routed all or none.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, Field } from '@leyyo/core';
-import { Command, CommandDto, commands, queries, Query, QueryDto, type CqrsCall, type CqrsTransport } from '@leyyo/cqrs';
+import { Command, CommandDto, CommandHandler, commands, queries, Query, QueryDto, type CommandExecutor, type CqrsCall, type CqrsTransport } from '@leyyo/cqrs';
 import { cqrsQueue } from '@leyyo/cqrs-queue';
 import { testKit } from '@leyyo/test';
 
@@ -312,6 +312,19 @@ import { testKit } from '@leyyo/test';
 @Command()
 class LockBike extends CommandDto<string> {
   @Field('leyyo.core.PlainText') bikeId!: string;
+}
+@Command()
+class UnlockBike extends CommandDto<string> {
+  @Field('leyyo.core.PlainText') bikeId!: string;
+}
+// Handled in this service.
+@Command()
+class ReportBike extends CommandDto {
+  @Field('leyyo.core.PlainText') bikeId!: string;
+}
+@CommandHandler(ReportBike)
+class ReportBikeHandler implements CommandExecutor<ReportBike> {
+  execute(): void {}
 }
 @Query()
 class FindBike extends QueryDto<{ id: string; isLocked: boolean }> {
@@ -327,23 +340,29 @@ const fleet: CqrsTransport = {
     return call.isQuery ? { id: 'b-17', isLocked: true } : 'locked';
   },
 };
-commands.route(LockBike, fleet);
+commands.route([LockBike, UnlockBike], fleet); // a list: all or none
 queries.route(FindBike, fleet);
 
-const app = await testKit.app({ classes: [] }); // no handler here, and none is needed
+const app = await testKit.app({ classes: [ReportBikeHandler] }); // none for the routed classes
 out('send', await commands.send(Object.assign(new LockBike(), { bikeId: 'b-17' })));
 out('ask', await queries.ask(Object.assign(new FindBike(), { bikeId: 'b-17' })));
 await commands.send(Object.assign(new LockBike(), {})).catch((e: Error) => out('invalid, never carried', e.name));
 out('what the transport carried', carried);
-out('routed', { LockBike: commands.isRouted(LockBike), handledHere: commands.has(LockBike) });
+out('routed', { LockBike: commands.isRouted(LockBike), UnlockBike: commands.isRouted(UnlockBike), handledHere: commands.has(LockBike) });
 
-for (const route of [() => commands.route(LockBike, fleet), () => queries.route(FindBike, cqrsQueue('fleet.find-bike'))]) {
+for (const route of [
+  () => commands.route(LockBike, fleet),
+  () => queries.route(FindBike, cqrsQueue('fleet.find-bike')),
+  () => commands.route([ReportBike, UnlockBike], fleet), // UnlockBike is routed already
+  () => commands.route([ReportBike, ReportBike], fleet), // the same class twice
+]) {
   try {
     route();
   } catch (e) {
     out('refused', (e as DeveloperError).code);
   }
 }
+out('ReportBike, after the refused lists', { routed: commands.isRouted(ReportBike), handledHere: commands.has(ReportBike) });
 await app.stop();`,
       },
     ],
@@ -505,7 +524,7 @@ await app.stop();`,
     principles: ['retry-backoff', 'least-privilege'],
     label: 'Commands through a job queue',
     summary:
-      "`@leyyo/cqrs-queue` carries commands that must survive a restart and may run later. The sending side routes with `cqrsQueue(target)`: every command sent is validated, then added as a job with its fields as JSON (bigints as digits, dates as ISO text) on the `main` connection of `@leyyo/queue`; `{ queue, connection, job }` names another connection and the options of every job (`CqrsJobOptions`: `priority`, `delayMs`, `retries`, `retryDelayMs`, `isBackoff`, `dataVersion`, `headers`), and the queue may be given by its `MessagingPolicy`. A malformed queue name fails where the route is written. `send` resolves with the id of the job once it is added; the handler runs later in the other service and what it returns goes nowhere, so a queued command returns nothing (`extends CommandDto`). Queries cannot go through a queue (`leyyo.cqrs.transport-kind`). The handling side calls `cqrsQueueWorker(Class, target, { concurrency, authorize })` at import: it makes a `@Worker` class with one `@OnJob` for the queue, named `{Class}QueueWorker`, which `QueueHost` starts with the other workers (an application that lists its own `classes` lists it too). Every job runs the local handler through `commands.receive`, in an `event` context with the correlation id of the call that sent it. Data that fails the field rules fails the job at once (`ValidationError`); an error of the handler is a failed try, tried again as the queue says. The job’s `dataVersion` reaches the handler as the second argument of `execute` (`CqrsReceived`), while the fields are still validated with the current class, so a breaking change rolls out while old jobs drain. A queue carries no caller: without `authorize` whoever can add jobs is trusted and the command runs as the system, so keep the writers of the queue to the services of its policy. `authorize(call, ctx)` sees a `CqrsQueueCall` (`type`, `name`, `queue`, `jobId`, `attempt`, `dataVersion`, `headers`, `data`); `false` fails the try with `ForbiddenError` (tried again as the queue says), and an error it throws fails the try with that error. So the sender can name itself, its route gives every job own headers: `cqrsQueue({ queue, job: { headers: { Caller: 'sales-service' } } })`, which `authorize` reads as `call.headers['Caller']`. The connection writes `content-type`, the correlation id and `data-version` itself; a route that names one of them (in any case) fails at its first send with `leyyo.queue.reserved-header`. Nothing else of the call travels: no token and no headers of the HTTP request that led to the command, since a token would sit in the queue’s store and could expire before the last retry. A header is a claim, not a proof: whoever can add jobs to the queue can write it too, so `authorize` sorts the jobs of the services that keep to the contract (a sender of another service, an old version), and the writers of the queue are still kept to its policy. Delivery is at least once, as on every queue: a handler is safe to run twice (the Job queues page).",
+      "`@leyyo/cqrs-queue` carries commands that must survive a restart and may run later. The sending side routes with `cqrsQueue(target)`: every command sent is validated, then added as a job with its fields as JSON (bigints as digits, dates as ISO text) on the `main` connection of `@leyyo/queue`; `{ queue, connection, job }` names another connection and the options of every job (`CqrsJobOptions`: `priority`, `delayMs`, `retries`, `retryDelayMs`, `isBackoff`, `dataVersion`, `headers`), and the queue may be given by its `MessagingPolicy`. A malformed queue name fails where the route is written. `send` resolves with the id of the job once it is added; the handler runs later in the other service and what it returns goes nowhere, unless the route names a reply queue (`reply`, next section). Queries cannot go through a queue (`leyyo.cqrs.transport-kind`). The handling side calls `cqrsQueueWorker(Class, target, { concurrency, authorize })` at import: it makes a `@Worker` class with one `@OnJob` for the queue, named `{Class}QueueWorker`, which `QueueHost` starts with the other workers (an application that lists its own `classes` lists it too). Every job runs the local handler through `commands.receive`, in an `event` context with the correlation id of the call that sent it. Data that fails the field rules fails the job at once (`ValidationError`); an error of the handler is a failed try, tried again as the queue says. The job’s `dataVersion` reaches the handler as the second argument of `execute` (`CqrsReceived`), while the fields are still validated with the current class, so a breaking change rolls out while old jobs drain. A queue carries no caller: without `authorize` whoever can add jobs is trusted and the command runs as the system, so keep the writers of the queue to the services of its policy. `authorize(call, ctx)` sees a `CqrsQueueCall` (`type`, `name`, `queue`, `jobId`, `attempt`, `dataVersion`, `headers`, `data`); `false` fails the try with `ForbiddenError` (tried again as the queue says), and an error it throws fails the try with that error. So the sender can name itself, its route gives every job own headers: `cqrsQueue({ queue, job: { headers: { Caller: 'sales-service' } } })`, which `authorize` reads as `call.headers['Caller']`. The connection writes `content-type`, the correlation id and `data-version` itself; a route that names one of them (in any case) fails at its first send with `leyyo.queue.reserved-header`. Nothing else of the call travels: no token and no headers of the HTTP request that led to the command, since a token would sit in the queue’s store and could expire before the last retry. A header is a claim, not a proof: whoever can add jobs to the queue can write it too, so `authorize` sorts the jobs of the services that keep to the contract (a sender of another service, an old version), and the writers of the queue are still kept to its policy. Delivery is at least once, as on every queue: a handler is safe to run twice (the Job queues page).",
     examples: [
       {
         id: 'cqrs-through-a-queue',
@@ -578,6 +597,104 @@ await app.stop();`,
       },
     ],
     nest: 'A `@nestjs/bullmq` producer on one side and a `@Processor` on the other that calls the handler by hand; validation, the transaction and the logging of the bus are skipped, and nothing asks who added the job.',
+  },
+  {
+    id: 'queue-replies',
+    level: 'expert',
+    principles: ['retry-backoff', 'fail-fast'],
+    label: 'The result of a queued command: a reply queue',
+    summary:
+      "A command through a queue resolves with the id of its job, but the sender sometimes needs what the handler returned (the id of a payment) and must not wait for it in memory: the pod that sent it may stop before the answer comes. A route with `reply` names a queue for the answers: `cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' })` adds the header `Reply-To` to every job, and the worker of the other service, `cqrsQueueWorker` as before, answers there once per job with a `CqrsQueueReply`: `jobId` (the id that `commands.send` answered, so the sender matches the reply to what it sent), `command` (the class name) and either `result` (what the handler returned, as JSON; `null` for nothing) or `error` (`name`, the FQN of the error class; `message`; `params`, without the error’s own `$` fields such as its HTTP status `$status`, which stay inside the service). Only a refusal is answered as an error: a `DeveloperError` or a 4xx error other than 408 and 429 (`ConflictError`, `ForbiddenError`, `ValidationError` of data that breaks the field rules). A refusal ends the job without another try, since trying again would refuse again. A runtime failure (a 5xx error, 408, 429, an error that is not of Leyyo) fails the try as usual and is answered only when a later try succeeds or refuses; a job that fails for good sends no reply, so the sender waits with a timeout. The sending service takes the replies with `cqrsQueueReplies(queue, handle, { connection?, concurrency? })`, called at import like `cqrsQueueWorker`: it makes a `@Worker` class named after the queue (`PaymentsRepliesReplyWorker`) that hands every reply to `handle` (`CqrsQueueReplyHandler`) on whichever pod takes it; nothing waits in memory, so a reply survives the pod that sent the command, and an error of `handle` fails the try, tried again as the queue says. The worker answers on its own connection, so both services share the queue system. The types do not tell a queued answer from a handler’s: `ChargeCard extends CommandDto<string>` keeps the handler’s result (the payment id), and `commands.send` is typed with it on every route, while through a queue it resolves with the job id, a string as well; the route decides, so write it next to the route. A `@leyyo/flow-saga` step waits for the reply with `awaitReply` (`cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`), and a refusal undoes the steps before it. The same round trip ran on the memory queue, on BullMQ (Redis) and on SQS (ElasticMQ).",
+    examples: [
+      {
+        id: 'cqrs-queue-replies',
+        title: 'Charging a rental through the payments queue',
+        intro:
+          'One process plays both services on the memory queue, as above. Three charges: one the bank takes, one it declines (a `ConflictError`, a refusal), and one that meets a busy bank first (a `ServiceUnavailableError`, a runtime failure) and passes on the second try. Job ids differ on every run, so the replies are shown by what was sent.',
+        source:
+          'cqrs-mono/docs/use-cases.md (cqrs-u11), workspaces/queue/test/queue.test.ts (cqrs-t59, cqrs-t60)',
+        kind: 'run',
+        logs: false,
+        code: `import { ConflictError, Field, ServiceUnavailableError } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
+import { cqrsQueue, CqrsQueueHost, cqrsQueueReplies, cqrsQueueWorker, type CqrsQueueReply } from '@leyyo/cqrs-queue';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing';
+import { testKit } from '@leyyo/test';
+
+// The handler returns the id of the payment; through the queue, send answers the job id.
+const contract = () => {
+  @Command()
+  class ChargeCard extends CommandDto<string> {
+    @Field('leyyo.core.PlainText') rentalId!: string;
+    @Field('leyyo.core.Integer') amountCents!: number;
+  }
+  return ChargeCard;
+};
+const Sent = contract();
+const Handled = contract();
+
+// The payments service.
+const tries: Record<string, number> = {};
+@CommandHandler(Handled)
+class ChargeCardHandler implements CommandExecutor<InstanceType<typeof Handled>> {
+  execute(command: InstanceType<typeof Handled>): string {
+    tries[command.rentalId] = (tries[command.rentalId] ?? 0) + 1;
+    if (command.amountCents > 10_000) throw new ConflictError('the card was declined', { rentalId: command.rentalId });
+    if (command.rentalId === 'r-12' && tries['r-12'] === 1) throw new ServiceUnavailableError('the bank is busy');
+    return \`pay-\${command.rentalId}\`;
+  }
+}
+const worker = cqrsQueueWorker(Handled, 'payments.charge-card');
+
+// The rentals service: the route names the reply queue, and a worker of its own takes the replies.
+commands.route(Sent, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies', job: { retries: 2, retryDelayMs: 1 } }));
+const replies: CqrsQueueReply[] = [];
+const replyWorker = cqrsQueueReplies('payments.replies', (reply) => {
+  replies.push(reply); // a saga goes on here: sagas.reply(reply)
+});
+
+const app = await testKit.app({
+  classes: [QueueHost, CqrsQueueHost, worker, replyWorker, ChargeCardHandler],
+  setup: () => void QueueMemory.configure({}).attach(),
+});
+out('the reply worker', replyWorker.name);
+const sent = new Map<unknown, string>();
+for (const [rentalId, amountCents] of [['r-10', 4_500], ['r-11', 25_000], ['r-12', 3_000]] as const) {
+  const jobId = await commands.send(Object.assign(new Sent(), { rentalId, amountCents }));
+  sent.set(jobId, rentalId);
+}
+for (let i = 0; i < 400 && replies.length < 3; i++) await new Promise((r) => setTimeout(r, 5));
+for (const reply of [...replies].sort((a, b) => (sent.get(a.jobId) ?? '').localeCompare(sent.get(b.jobId) ?? ''))) {
+  const { jobId, ...rest } = reply;
+  out(\`the reply for \${sent.get(jobId) ?? '?'}\`, rest);
+}
+out('tries of the handler', tries);
+const declined = [...sent].find(([, rentalId]) => rentalId === 'r-11')?.[0] as string;
+out('the declined job', (await queues.get().findJob('payments.charge-card', declined))?.state);
+await app.stop();`,
+      },
+      {
+        id: 'cqrs-queue-replies-servers',
+        title: 'The same route on BullMQ or SQS',
+        intro:
+          'Only the connection changes; the route, the worker and the reply worker stay as above. Both services attach a connection to the same queue system (the names of the queues are the contract).',
+        kind: 'code',
+        code: `import { QUEUE_BULLMQ_CONFIG, QueueBullmq } from '@leyyo/queue-bullmq';
+import { QUEUE_AWS_CONFIG, QueueAws } from '@leyyo/queue-aws';
+
+// BullMQ: QUEUE_BULLMQ_URL, a Redis that keeps its data (AOF), not the cache.
+QueueBullmq.create().configure(QUEUE_BULLMQ_CONFIG).attach();
+// or SQS: QUEUE_AWS_REGION (and QUEUE_AWS_ENDPOINT for ElasticMQ on a developer machine).
+QueueAws.create().configure(QUEUE_AWS_CONFIG).attach();
+
+commands.route(ChargeCard, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' }));
+cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));`,
+        result:
+          "The tests of cqrs-mono (cqrs-t64, cqrs-t65) run this round trip on BullMQ (`my-redis`) and SQS (`my-elasticmq`): one command sent, `{ jobId, command: 'PackOrder', result: 'box-o-b1' }` back on the reply queue, the `jobId` the one `commands.send` answered.",
+      },
+    ],
+    nest: '`ClientProxy.send` with a `@MessagePattern` gives request and reply, but the caller waits in memory: a reply that comes after its pod stopped is lost, and a refusal and a runtime failure come back alike.',
   },
   {
     id: 'start-and-stop',
@@ -744,8 +861,8 @@ export const CQRS_MEMBERS = [
     what: 'how a transaction runs, for handlers with `{ transaction: true }`; call before the start',
   },
   {
-    member: 'commands.route(Class, transport), queries.route',
-    what: 'sends the class through a transport instead of a local handler; call before the start',
+    member: 'commands.route(Class | Class[], transport), queries.route',
+    what: 'sends the class, or each class of a list, through a transport instead of a local handler; a list all or none (every class checked first); call before the start',
   },
   {
     member: 'commands.receive(Class, data, received?), queries.receive',
@@ -784,7 +901,10 @@ export const CQRS_DEV_ERRORS = [
     key: 'leyyo.cqrs.routed-and-handled',
     when: 'a class routed and handled in one service, at start',
   },
-  { key: 'leyyo.cqrs.duplicate-route', when: 'a class routed twice' },
+  {
+    key: 'leyyo.cqrs.duplicate-route',
+    when: 'a class routed twice, or given twice in one list; a list with one refused class routes none of it',
+  },
   {
     key: 'leyyo.cqrs.transport-kind',
     when: 'a query routed to a transport without answers (a queue)',

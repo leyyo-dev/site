@@ -188,7 +188,11 @@ const MORE = [
   },
   {
     pkg: '@leyyo/bucket/testing',
-    what: '`BucketMemory`, a bucket in memory for tests, and `bucketSuite`, the shared suite of every driver',
+    what: '`BucketMemory`, a bucket in memory for tests; loads without Vitest',
+  },
+  {
+    pkg: '@leyyo/bucket/testing/suite',
+    what: '`bucketSuite`, the shared suite of every driver (it loads Vitest)',
   },
 ];
 ---

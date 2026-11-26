@@ -355,7 +355,7 @@ out('versions and signatures', { adyen: PAYMENT_ADYEN_API_VERSION, square: PAYME
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A driver extends `PaymentBase` and implements the operations its provider has, listing them in `features`, with `errorClassOf(e)` mapping its provider’s codes first and `classOfStatus(status)` after. It gets every request checked and in its wire form (the amount with its exponent and decimal text, the items always there, the idempotency key), refuses what its provider cannot take before the call, and checks signatures with `paymentWebhookTool`. `paymentSuite` of `@leyyo/payment/testing` is the behaviour every driver passes against a fake of its provider: the checks, the statuses, refunds and captures, idempotency, a notification and a tampered one.',
+      'A driver extends `PaymentBase` and implements the operations its provider has, listing them in `features`, with `errorClassOf(e)` mapping its provider’s codes first and `classOfStatus(status)` after. It gets every request checked and in its wire form (the amount with its exponent and decimal text, the items always there, the idempotency key), refuses what its provider cannot take before the call, and checks signatures with `paymentWebhookTool`. `paymentSuite` of `@leyyo/payment/testing/suite` is the behaviour every driver passes against a fake of its provider: the checks, the statuses, refunds and captures, idempotency, a notification and a tampered one.',
     examples: [],
     nest: 'A service around the provider’s SDK.',
   },

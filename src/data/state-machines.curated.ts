@@ -3,10 +3,12 @@
  * machine over the status of a document; its states and moves, guards and the payload, the two
  * errors of a move that cannot happen; the copy it works on and the record the caller saves with
  * its revision, the hooks and the events after a move, timeouts, the machine bound to the state
- * field of an entity by `@leyyo/flow-entity` and its timeouts as delayed jobs, the check at
+ * field of an entity by `@leyyo/flow-entity` and its timeouts as delayed jobs (isolated records in
+ * their isolation), the check at
  * creation, testing; a machine that extends another, a machine kept as JSON, and how it relates to
  * the sagas and the flow engine. The examples run in memory (the record examples on the
- * memory entity store of `@leyyo/entity`, the delayed jobs on SQLite in memory); each example's code is run as it is shown by
+ * memory entity store of `@leyyo/entity`, the delayed jobs on SQLite in memory or the memory store
+ * of delayed jobs); each example's code is run as it is shown by
  * `node commands/examples.cjs state-machines`, and its outputs go into
  * `state-machines.generated.json`.
  *
@@ -595,7 +597,7 @@ out(
     principles: ['single-source', 'fail-fast'],
     label: 'A machine on the state field of an entity',
     summary:
-      'The read, the move and the save of the sections above are the same in every service, so `@leyyo/flow-entity` does them for a record of `@leyyo/entity`. `entityMachines.bind(machine, { entity, field, topic? })` (`BindOptions`) gives an `EntityMachine`, with its `machine`, `entity`, `field` and `topic`. `create(input, options?)` inserts a record in the machine’s `initial` state, or in the state `input` gives, which must be one of the machine’s (`TransitionNotAllowedError` from `(new)` otherwise). `move(id, { to, payload?, revision? })` (`MoveInput`) and `send(id, { event, payload?, revision? })` (`SendInput`) read the record, ask the machine, and write in one write, on the revision that was read or on the `revision` the caller gives (the one its screen showed): the fields the action changed or deleted (the store’s `_` fields aside), the new state, and the moved event `{ id, from, to, event?, cause? }` (`MovedEventData`) in the outbox under the machine’s topic. The topic comes from the machine’s name, `velo.rental.BikeState` gives `velo.rental.bike-state.moved`; `topic` gives another, and a topic that is not dotted lowercase kebab-case or starts with `leyyo.` is `leyyo.flow.entity.invalid-topic` when the machine is bound. A write in between fails with `RevisionConflictError` of `@leyyo/entity`; a refusal of the machine (`TransitionNotAllowedError`, `TransitionRefusedError`, `EventNotAllowedError`) writes nothing. So that no endpoint can go around the machine, the repository calls `checkUpdate(next, current)` from its `beforeUpdate`: an `update` or `replace` that changes the field outside the machine is `StateChangeDeniedError` (`leyyo.flow.entity.StateChangeDeniedError`, a `ConflictError`, so `409`, with the params `entity`, `id`, `field`, `from` and `to`), while its other fields still change; the machine’s own writes pass. The repository is the application’s, so this is one line of its own. A machine name is bound once per process (`leyyo.flow.entity.duplicate`), since its timeout jobs find it by name. Records of an isolated entity are not supported yet.',
+      'The read, the move and the save of the sections above are the same in every service, so `@leyyo/flow-entity` does them for a record of `@leyyo/entity`. `entityMachines.bind(machine, { entity, field, topic? })` (`BindOptions`) gives an `EntityMachine`, with its `machine`, `entity`, `field` and `topic`. `create(input, options?)` inserts a record in the machine’s `initial` state, or in the state `input` gives, which must be one of the machine’s (`TransitionNotAllowedError` from `(new)` otherwise). `move(id, { to, payload?, revision? })` (`MoveInput`) and `send(id, { event, payload?, revision? })` (`SendInput`) read the record, ask the machine, and write in one write, on the revision that was read or on the `revision` the caller gives (the one its screen showed): the fields the action changed or deleted (the store’s `_` fields aside), the new state, and the moved event `{ id, from, to, event?, cause? }` (`MovedEventData`) in the outbox under the machine’s topic. The topic comes from the machine’s name, `velo.rental.BikeState` gives `velo.rental.bike-state.moved`; `topic` gives another, and a topic that is not dotted lowercase kebab-case or starts with `leyyo.` is `leyyo.flow.entity.invalid-topic` when the machine is bound. A write in between fails with `RevisionConflictError` of `@leyyo/entity`; a refusal of the machine (`TransitionNotAllowedError`, `TransitionRefusedError`, `EventNotAllowedError`) writes nothing. So that no endpoint can go around the machine, the repository calls `checkUpdate(next, current)` from its `beforeUpdate`: an `update` or `replace` that changes the field outside the machine is `StateChangeDeniedError` (`leyyo.flow.entity.StateChangeDeniedError`, a `ConflictError`, so `409`, with the params `entity`, `id`, `field`, `from` and `to`), while its other fields still change; the machine’s own writes pass. The repository is the application’s, so this is one line of its own. A machine name is bound once per process (`leyyo.flow.entity.duplicate`), since its timeout jobs find it by name. A record of an isolated entity (`isolation` in the options of its `@Entity`, a tenant for one) is bound the same way: the calls of a tenant read and write it in their isolation, and its timeouts run in it too (see timeouts on a record).',
     examples: [
       {
         id: 'fsm-entity',
@@ -673,7 +675,7 @@ await app.stop();`,
     principles: ['separation-of-concerns'],
     label: 'Timeouts on a record',
     summary:
-      "On a bound machine the timeouts run by themselves, as delayed jobs of `@leyyo/delayed-entity` (see the delayed jobs page), with no timer and no scanning job of the application’s: they wait in its database, survive restarts and run once across pods. When a record enters a state with a timeout (by `create`, `move`, `send` or another timeout), the bound machine schedules one job for that record and state, with the key `flow-timeout:{machine}:{id}:{state}`, tied to the record with `recordTies.of(Entity, id, { field, values: [state] })`; entering the same state again replaces its waiting job with a new time. Right before it runs, the record is read past the cache: one that left the state is skipped for good with `record-moved-on` (or `record-trashed`, `record-removed`) and nothing changes, so a pick-up that wins the race is never undone. The job of a state the record left is never cancelled, whether the new state has a timeout or not: it waits until it is due and is skipped then. The job of the new state is scheduled before the move is written, so a move whose write fails (a `RevisionConflictError` because another write came in between, a refusal of the repository’s `beforeUpdate`) leaves the record with the job of the state it is still in, and the job of the state it never reached is skipped as moved on when due. Otherwise the job fires the timeout on the record it read: the move or the action is saved like any move, on that revision, with `cause: 'timeout'` in the moved event and the `trigger` as a second outbox event `{ id, state }` of the same write, so a timeout that is not saved sends nothing. A guard that refuses the timeout’s move changes nothing and is logged. A timeout fires once each time the record enters its state; entering it again schedules it again. The application attaches a store of `@leyyo/delayed` (`delayedJobs.use(...)`), and every process that runs delayed jobs binds the machines: a job of a machine this process did not bind fails its try with `leyyo.flow.entity.unknown-machine`. `delayedJobs.hook({ finished })` hears each run and each skip with its reason.",
+      "On a bound machine the timeouts run by themselves, as delayed jobs of `@leyyo/delayed-entity` (see the delayed jobs page), with no timer and no scanning job of the application’s: they wait in its database, survive restarts and run once across pods. When a record enters a state with a timeout (by `create`, `move`, `send` or another timeout), the bound machine schedules one job for that record and state, with the key `flow-timeout:{machine}:{id}:{state}`, tied to the record with `recordTies.of(Entity, id, { field, values: [state] })`; entering the same state again replaces its waiting job with a new time. Right before it runs, the record is read past the cache: one that left the state is skipped for good with `record-moved-on` (or `record-trashed`, `record-removed`) and nothing changes, so a pick-up that wins the race is never undone. The job of a state the record left is never cancelled, whether the new state has a timeout or not: it waits until it is due and is skipped then. The job of the new state is scheduled before the move is written, so a move whose write fails (a `RevisionConflictError` because another write came in between, a refusal of the repository’s `beforeUpdate`) leaves the record with the job of the state it is still in, and the job of the state it never reached is skipped as moved on when due. Otherwise the job fires the timeout on the record it read: the move or the action is saved like any move, on that revision, with `cause: 'timeout'` in the moved event and the `trigger` as a second outbox event `{ id, state }` of the same write, so a timeout that is not saved sends nothing. A guard that refuses the timeout’s move changes nothing and is logged. A timeout fires once each time the record enters its state; entering it again schedules it again. The application attaches a store of `@leyyo/delayed` (`delayedJobs.use(...)`), and every process that runs delayed jobs binds the machines: a job of a machine this process did not bind fails its try with `leyyo.flow.entity.unknown-machine`. `delayedJobs.hook({ finished })` hears each run and each skip with its reason. A record of an isolated entity has no call of its tenant when its job runs, so the job carries the record’s isolation values (from `ref` of its repository) in its data and in its tie: the check before the run reads the record in them, and the move is made inside `entityContext.runIn(isolation, ...)` of `@leyyo/entity` (2.0.41 or later, which `@leyyo/flow-entity` 0.1.10 asks for), so the timeout moves the record of its own tenant and no other.",
     examples: [
       {
         id: 'fsm-record-timeout',
@@ -760,6 +762,73 @@ out(
     .map((e) => ({ topic: e['topic'], data: e['data'] }))
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
 );
+await app.stop();`,
+      },
+      {
+        id: 'fsm-isolated-timeout',
+        title: 'A reservation that lapses in its own rental company',
+        intro:
+          'Every rental company of the platform keeps its own bikes, so the same bike id is a record in each. A reservation at one company lapses two hours later in a delayed job that no call of a company runs; the job moves the record of that company, and the free bike of the other company is not touched.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field } from '@leyyo/core';
+import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing';
+import { Entity, entityContext, EntityStoreHost, Repo } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { entityMachines } from '@leyyo/flow-entity';
+import { stateMachines } from '@leyyo/flow-fsm';
+import { testKit } from '@leyyo/test';
+
+const FQN = defineNamespace('velo.tenants');
+type HoldState = 'free' | 'held';
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Hold {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') state!: HoldState;
+}
+
+class HoldRepo extends Repo<Hold> {
+  constructor() {
+    super(Hold, { collection: 'holds', ids: 'given' });
+  }
+}
+
+const holdMachine = stateMachines.define<HoldState, Hold>()({
+  name: FQN.of('HoldState'),
+  states: ['free', 'held'],
+  initial: 'free',
+  transitions: { free: { held: true }, held: { free: true } },
+  timeouts: { held: { after: 'PT2H', to: 'free' } },
+});
+const holds = entityMachines.bind(holdMachine, { entity: Hold, field: 'state' });
+
+let tenant: string | undefined; // the company of the call; none in a delayed job
+const heard: DelayedJobFinished[] = [];
+const app = await testKit.app({
+  classes: [EntityStoreHost],
+  setup: () => {
+    MemoryEntityStore.create().attach();
+    entityContext.use({ client: () => 'rental', user: () => 'mina', isolation: { tenant: () => tenant } });
+    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.hook({ finished: (e) => void heard.push(e) });
+  },
+});
+const repo = new HoldRepo();
+
+tenant = 'velo';
+await holds.create({ id: 'b-17' });
+await holds.move('b-17', { to: 'held' });
+tenant = 'bike-co';
+await holds.create({ id: 'b-17' }); // the same id at another company, free
+
+tenant = undefined; // the job runs outside any call of a company
+await delayedJobs.runDue(new Date(Date.now() + 3 * 3_600_000));
+for (let wait = 0; wait < 50 && heard.length === 0; wait++) await new Promise((resolve) => setTimeout(resolve, 5));
+out('the job', heard.map((e) => ({ key: e.key, outcome: e.outcome })));
+const stateIn = (value: string) => entityContext.runIn({ tenant: value }, async () => (await repo.find('b-17'))?.state);
+out('b-17 of each company', { velo: await stateIn('velo'), 'bike-co': await stateIn('bike-co') });
 await app.stop();`,
       },
     ],

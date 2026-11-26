@@ -17,7 +17,7 @@ export const OBSERVABILITY_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Probes and the readiness report',
     summary:
-      '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it. The report is for the holder of the metrics credentials (`INFRA_METRICS_TOKEN`); an anonymous call gets `{ status }` only, so a probe tells no one what the service runs on (`INFRA_PUBLIC_READY_DETAILS=true` opens it). On a developer machine, as in the examples here, every call sees it.',
+      '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it. The report is for the holder of the metrics credentials (`INFRA_METRICS_TOKEN`); an anonymous call gets `{ status }` only, so a probe tells no one what the service runs on (`INFRA_PUBLIC_READY_DETAILS=true` opens it). A developer machine (`DEPLOY_ENV=development`, as in the examples here; `npm run dev` of `leyyo new` sets it) shows it to every call; a process that states no environment counts as production and keeps it closed.',
     examples: [
       {
         id: 'observability-health',
@@ -40,7 +40,11 @@ healthChecks.register({
   },
 });
 
-const app = await testKit.app({ classes: [InfraController, InfraHost, HttpServerHost] });
+const app = await testKit.app({
+  classes: [InfraController, InfraHost, HttpServerHost],
+  // A developer machine: every call sees the whole report (production answers \`{ status }\` only).
+  config: { DEPLOY_ENV: 'development' },
+});
 const live = await app.inject({ method: 'GET', path: '/infra/live' });
 out('/infra/live', { status: live.status, body: live.body });
 const ready = await app.inject({ method: 'GET', path: '/infra/ready' });
@@ -63,7 +67,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Metrics',
     summary:
-      'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token outside a developer machine (`INFRA_METRICS_TOKEN`).',
+      'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token (`INFRA_METRICS_TOKEN`) unless the process runs on a developer machine (`IS_LOCAL=true`, as in the example) or states `DEPLOY_ENV=development`; a process with neither `DEPLOY_ENV` nor `NODE_ENV` counts as production, and its start logs a warning.',
     examples: [
       {
         id: 'observability-metrics',
@@ -367,7 +371,11 @@ import { HttpServerHost } from '@leyyo/server';
 import { InfraController, InfraHost, serviceInfoReader } from '@leyyo/app-infra';
 import { testKit } from '@leyyo/test';
 
-const app = await testKit.app({ classes: [InfraController, InfraHost, HttpServerHost] });
+const app = await testKit.app({
+  classes: [InfraController, InfraHost, HttpServerHost],
+  // A developer machine: every call sees the whole report (production answers \`{ status }\` only).
+  config: { DEPLOY_ENV: 'development' },
+});
 
 // What the scheduler package does when its host boots:
 connections.markOptional('scheduler', 'jobs');
