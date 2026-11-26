@@ -2,79 +2,63 @@
   "outputs": {
     "api-docs-openapi": [
       {
-        "label": "version",
-        "code": "\"3.1.0\""
-      },
-      {
         "label": "info",
         "code": "{\n  \"title\": \"Rentals\",\n  \"version\": \"1.4.0\"\n}"
       },
       {
-        "label": "parameters of GET /rentals/{rentalId}",
-        "code": "[\n  {\n    \"name\": \"rentalId\",\n    \"in\": \"path\",\n    \"required\": true,\n    \"schema\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    },\n    \"example\": \"i5pmopfo06qhq\"\n  }\n]"
-      },
-      {
-        "label": "answers of POST /rentals",
+        "label": "startRental.responses",
         "code": "[\n  \"201\",\n  \"422\"\n]"
       },
       {
-        "label": "schemas",
+        "label": "doc.components.schemas",
         "code": "[\n  \"velo.rentals.Rental\",\n  \"leyyo.http.Error\"\n]"
       }
     ],
     "api-docs-asyncapi": [
       {
-        "label": "version",
-        "code": "\"3.0.0\""
-      },
-      {
-        "label": "operations",
+        "label": "doc.operations",
         "code": "[\n  \"RentalEventsProducer.started\",\n  \"InvoiceListener.started\"\n]"
       },
       {
-        "label": "the listener",
+        "label": "billing",
         "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-started\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-started/messages/rentals.rental-started\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals-service.billing\",\n  \"bindings\": {\n    \"kafka\": {\n      \"groupId\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"rentals-service.billing\"\n        ]\n      },\n      \"bindingVersion\": \"0.5.0\"\n    }\n  }\n}"
       },
       {
-        "label": "headers of the message",
+        "label": "message.headers",
         "code": "[\n  \"correlation-id\",\n  \"data-version\",\n  \"content-type\"\n]"
       }
     ],
     "api-docs-websocket": [
       {
-        "label": "operations",
+        "label": "doc.operations",
         "code": "[\n  \"ws.auth\",\n  \"live.http\",\n  \"live.subscribe\",\n  \"live.unsubscribe\",\n  \"live.rental.record-updated\",\n  \"live.resync\"\n]"
       },
       {
-        "label": "the topic",
+        "label": "rentalUpdated",
         "code": "{\n  \"action\": \"send\",\n  \"channel\": {\n    \"$ref\": \"#/channels/ws\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/ws/messages/ws.rental.record-updated\"\n    }\n  ],\n  \"x-leyyo-message-type\": \"rental.record-updated\",\n  \"x-leyyo-plug\": \"live\",\n  \"x-leyyo-topic\": true,\n  \"x-leyyo-permission\": {\n    \"action\": \"list\",\n    \"resource\": \"velo.rentals.Rental\"\n  },\n  \"x-leyyo-isolation\": [\n    \"tenant\"\n  ],\n  \"summary\": \"A record changed: its id and revision, with its position in the envelope for since\"\n}"
       }
     ],
     "api-docs-serving": [
       {
-        "label": "status",
-        "code": "200"
-      },
-      {
-        "label": "paths",
-        "code": "[\n  \"/status\"\n]"
+        "label": "answer",
+        "code": "{\n  \"status\": 200,\n  \"info\": {\n    \"title\": \"Rentals\",\n    \"version\": \"1.4.0\"\n  },\n  \"paths\": [\n    \"/status\"\n  ]\n}"
       }
     ],
     "api-docs-decorators": [
       {
-        "label": "summary",
+        "label": "getBike.summary",
         "code": "\"One bike\""
       },
       {
-        "label": "tags",
+        "label": "getBike.tags",
         "code": "[\n  \"fleet\"\n]"
       },
       {
-        "label": "operationId",
+        "label": "getBike.operationId",
         "code": "\"BikeController.one\""
       },
       {
-        "label": "BikeDto",
+        "label": "bike",
         "code": "{\n  \"type\": \"object\",\n  \"description\": \"A bike of the fleet\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"examples\": [\n        \"b-17\"\n      ]\n    },\n    \"station\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"description\": \"Where it was last locked\",\n      \"examples\": [\n        \"Kadıköy pier\"\n      ]\n    },\n    \"dock\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"station\"\n  ]\n}"
       }
     ],
@@ -86,19 +70,15 @@
     ],
     "api-docs-generics": [
       {
-        "label": "answer of GET /rentals",
-        "code": "{\n  \"$ref\": \"#/components/schemas/leyyo.http.HttpList_velo.rentals.RentalRow\"\n}"
-      },
-      {
-        "label": "definitions",
+        "label": "schemas",
         "code": "[\n  \"velo.rentals.RentalRow\",\n  \"leyyo.http.HttpPagination\",\n  \"leyyo.http.HttpList_velo.rentals.RentalRow\",\n  \"velo.rentals.Slice_velo.rentals.RentalRow\",\n  \"leyyo.http.Error\"\n]"
       },
       {
-        "label": "HttpList of RentalRow",
+        "label": "rentalList",
         "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/velo.rentals.RentalRow\"\n      }\n    },\n    \"pagination\": {\n      \"$ref\": \"#/components/schemas/leyyo.http.HttpPagination\"\n    }\n  },\n  \"required\": [\n    \"items\",\n    \"pagination\"\n  ]\n}"
       },
       {
-        "label": "Slice of RentalRow",
+        "label": "rentalSlice",
         "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/velo.rentals.RentalRow\"\n      }\n    },\n    \"next\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    }\n  },\n  \"required\": [\n    \"items\"\n  ]\n}"
       }
     ],
@@ -110,15 +90,15 @@
     ],
     "api-docs-errors": [
       {
-        "label": "statuses",
+        "label": "answers",
         "code": "[\n  \"201\",\n  \"404\",\n  \"409\",\n  \"422\"\n]"
       },
       {
-        "label": "409",
+        "label": "conflicts",
         "code": "\"BikeTakenError, RentalClosedError\""
       },
       {
-        "label": "error body",
+        "label": "errorBody",
         "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"description\": \"The FQN of the error, or its class name without one; tells errors apart.\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"In the caller's language.\"\n    },\n    \"params\": {\n      \"type\": \"object\"\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"The errors of a multiple error, one level.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\",\n            \"description\": \"The FQN of the error, or its class name without one; tells errors apart.\"\n          },\n          \"message\": {\n            \"type\": \"string\",\n            \"description\": \"In the caller's language.\"\n          },\n          \"params\": {\n            \"type\": \"object\"\n          }\n        },\n        \"required\": [\n          \"name\",\n          \"message\",\n          \"params\"\n        ]\n      }\n    },\n    \"status\": {\n      \"type\": \"integer\",\n      \"minimum\": 400,\n      \"maximum\": 599,\n      \"description\": \"The status of the answer, as the HTTP status gives it.\"\n    },\n    \"time\": {\n      \"type\": \"integer\",\n      \"description\": \"When the answer was made, UTC epoch milliseconds.\"\n    },\n    \"correlation\": {\n      \"type\": \"string\",\n      \"description\": \"The correlation id of the call.\"\n    },\n    \"services\": {\n      \"type\": \"array\",\n      \"description\": \"The services the error went through: the first threw it, the last answered.\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"name\",\n    \"message\",\n    \"params\",\n    \"time\"\n  ]\n}"
       }
     ]

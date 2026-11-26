@@ -16,53 +16,45 @@
     ],
     "rules-crud": [
       {
-        "label": "bikes",
+        "label": "bikes.body",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
       {
-        "label": "shop",
-        "code": "{\n  \"id\": \"s-1\",\n  \"city\": \"izmir\"\n}"
-      },
-      {
-        "label": "without a model",
+        "label": "noModel.status",
         "code": "422"
       }
     ],
     "rules-child-controller": [
       {
-        "label": "rental",
-        "code": "{\n  \"on\": \"rental r-1042\",\n  \"comments\": [\n    \"Returned with a flat tyre\"\n  ]\n}"
-      },
-      {
-        "label": "bike",
+        "label": "bike.body",
         "code": "{\n  \"on\": \"bike b-17\",\n  \"comments\": [\n    \"Brakes checked\",\n    \"New chain\"\n  ]\n}"
       },
       {
-        "label": "shop",
-        "code": "{\n  \"on\": \"shop s-1\",\n  \"comments\": []\n}"
+        "label": "rental.body",
+        "code": "{\n  \"on\": \"rental r-1042\",\n  \"comments\": [\n    \"Returned with a flat tyre\"\n  ]\n}"
       },
       {
-        "label": "too short",
+        "label": "tooShort.status",
         "code": "422"
       }
     ],
     "rules-stacking": [
       {
-        "label": "fleet",
+        "label": "fleet.body",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"inService\": true\n  }\n]"
       },
       {
-        "label": "notes",
+        "label": "notesOfB17.body",
         "code": "[\n  \"Brakes checked\"\n]"
       },
       {
-        "label": "rules",
+        "label": "rulesOf(FleetController).map((rule) => rule.fqn)",
         "code": "[\n  \"velo.shop.List\",\n  \"velo.shop.Notes\"\n]"
       }
     ],
     "rules-package": [
       {
-        "label": "code",
+        "label": "the start stops with",
         "code": "\"velo.rules.attachments.invalid-size\""
       },
       {

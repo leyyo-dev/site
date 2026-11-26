@@ -2,51 +2,51 @@
   "outputs": {
     "headers-caller": [
       {
-        "label": "me",
-        "code": "{\n  \"language\": \"tr\",\n  \"browser\": \"Mobile Safari\",\n  \"os\": \"iOS\",\n  \"deviceType\": \"mobile\",\n  \"appName\": \"velo-app\",\n  \"appVersion\": \"3.2.0\",\n  \"originHost\": \"shop.velo.example\"\n}"
+        "label": "ticket.body",
+        "code": "{\n  \"id\": \"t-311\",\n  \"language\": \"tr\",\n  \"os\": \"iOS\",\n  \"deviceType\": \"mobile\",\n  \"appName\": \"velo-app\",\n  \"appVersion\": \"3.2.0\",\n  \"originHost\": \"shop.velo.example\"\n}"
       }
     ],
     "headers-language": [
       {
-        "label": "zurich",
-        "code": "{\n  \"language\": \"de\",\n  \"locale\": \"de\"\n}"
+        "label": "zurich.body",
+        "code": "{\n  \"rentalId\": \"r-1042\",\n  \"writtenIn\": \"de\"\n}"
       },
       {
-        "label": "klingon",
-        "code": "{\n  \"language\": \"en\",\n  \"locale\": \"en\"\n}"
+        "label": "klingon.body",
+        "code": "{\n  \"rentalId\": \"r-1042\",\n  \"writtenIn\": \"en\"\n}"
       }
     ],
     "headers-agent": [
       {
-        "label": "iPhone",
+        "label": "fromPhone.body",
         "code": "{\n  \"browser\": \"Mobile Safari\",\n  \"browserVersion\": \"17.5\",\n  \"os\": \"iOS\",\n  \"osVersion\": \"17.5\",\n  \"deviceType\": \"mobile\",\n  \"deviceVendor\": \"Apple\",\n  \"deviceModel\": \"iPhone\",\n  \"engine\": \"WebKit\"\n}"
       },
       {
-        "label": "curl",
+        "label": "fromScript.body",
         "code": "{}"
       }
     ],
     "headers-app-read": [
       {
-        "label": "velo-app/2.9.0",
+        "label": "old.body",
         "code": "{\n  \"appName\": \"velo-app\",\n  \"appVersion\": \"2.9.0\",\n  \"isKnownApp\": true,\n  \"isOutdatedApp\": true\n}"
       },
       {
-        "label": "App-Expected-Version",
+        "label": "expected",
         "code": "\"3.0.0\""
       },
       {
-        "label": "fietsr/1.4.0",
+        "label": "other.body",
         "code": "{\n  \"appName\": \"fietsr\",\n  \"appVersion\": \"1.4.0\",\n  \"isKnownApp\": false,\n  \"isOutdatedApp\": false\n}"
       }
     ],
     "headers-app": [
       {
-        "label": "status",
+        "label": "old.status",
         "code": "403"
       },
       {
-        "label": "App-Expected-Version",
+        "label": "expected",
         "code": "\"3.0.0\""
       },
       {
@@ -54,27 +54,27 @@
         "code": "\"leyyo.caller.OutdatedAppError\""
       },
       {
-        "label": "prices",
+        "label": "current.body",
         "code": "{\n  \"name\": \"Spring\"\n}"
       }
     ],
     "headers-origin": [
       {
-        "label": "shop",
-        "code": "{\n  \"originHost\": \"shop.velo.example\",\n  \"originKind\": \"known\"\n}"
+        "label": "fromShop.body",
+        "code": "{\n  \"id\": \"o-77\",\n  \"originHost\": \"shop.velo.example\",\n  \"originKind\": \"known\"\n}"
       },
       {
-        "label": "developer",
-        "code": "{\n  \"originHost\": \"localhost\",\n  \"originKind\": \"dev\"\n}"
+        "label": "fromLaptop.body",
+        "code": "{\n  \"id\": \"o-77\",\n  \"originHost\": \"localhost\",\n  \"originKind\": \"dev\"\n}"
       }
     ],
     "headers-origin-check": [
       {
-        "label": "status",
+        "label": "fromShop.status",
         "code": "204"
       },
       {
-        "label": "status",
+        "label": "fromCopy.status",
         "code": "403"
       },
       {
@@ -84,65 +84,51 @@
     ],
     "headers-ip": [
       {
-        "label": "rider",
+        "label": "viaLoadBalancer.body",
         "code": "{\n  \"ip\": \"8.8.8.8\",\n  \"country\": \"US\",\n  \"timeZone\": \"America/Chicago\",\n  \"isKnownIp\": false,\n  \"isVpn\": false\n}"
       },
       {
-        "label": "stranger",
+        "label": "direct.body",
         "code": "{\n  \"ip\": \"203.0.113.9\",\n  \"isKnownIp\": false,\n  \"isVpn\": false\n}"
       }
     ],
     "headers-proxies": [
       {
-        "label": "client",
+        "label": "rider",
         "code": "\"8.8.8.8\""
       },
       {
-        "label": "forged",
+        "label": "faked",
         "code": "\"8.8.8.8\""
       },
       {
-        "label": "direct",
-        "code": "\"203.0.113.9\""
-      }
-    ],
-    "headers-proxies-forwarded": [
-      {
-        "label": "ipv4",
-        "code": "\"8.8.8.8\""
-      },
-      {
-        "label": "ipv6",
+        "label": "ipv6Rider",
         "code": "\"2001:db8::17\""
       },
       {
-        "label": "from the CDN",
+        "label": "viaCdn",
         "code": "\"8.8.4.4\""
       },
       {
-        "label": "from a stranger",
+        "label": "strangerWithCdnHeader",
         "code": "\"203.0.113.9\""
       }
     ],
     "headers-geo": [
       {
-        "label": "currency",
-        "code": "\"TRY\""
+        "label": "checkout",
+        "code": "{\n  \"currency\": \"TRY\",\n  \"utcOffsetMinutes\": 180\n}"
       },
       {
-        "label": "name in Turkish",
+        "label": "germany",
         "code": "\"Almanya\""
       },
       {
-        "label": "countries",
+        "label": "euroCountries",
         "code": "37"
       },
       {
-        "label": "offset",
-        "code": "180"
-      },
-      {
-        "label": "exchange currencies",
+        "label": "ExchangeCurrencyItems",
         "code": "[\n  \"try\",\n  \"usd\",\n  \"eur\",\n  \"inr\"\n]"
       }
     ],
@@ -154,29 +140,29 @@
     ],
     "headers-query": [
       {
-        "label": "from the query",
+        "label": "callback.body",
         "code": "{\n  \"language\": \"tr\",\n  \"appName\": \"velo-pay\",\n  \"appVersion\": \"1.0.0\"\n}"
       },
       {
-        "label": "the header wins",
+        "label": "withHeader.body",
         "code": "{\n  \"language\": \"de\"\n}"
       }
     ],
     "headers-own": [
       {
-        "label": "izmir",
+        "label": "izmir.body",
         "code": "{\n  \"tenantId\": \"izmir-shop\"\n}"
       },
       {
-        "label": "berlin",
+        "label": "fromLink.body",
         "code": "{\n  \"tenantId\": \"berlin-shop\"\n}"
       },
       {
-        "label": "status",
+        "label": "broken.status",
         "code": "200"
       },
       {
-        "label": "broken",
+        "label": "broken.body",
         "code": "{}"
       }
     ],
@@ -202,25 +188,21 @@
         "code": "{\n  \"isKnown\": true,\n  \"isVpn\": false\n}"
       },
       {
-        "label": "app, reader off",
+        "label": "appWhenOff",
         "code": "undefined"
       }
     ],
     "headers-authors": [
       {
-        "label": "size",
-        "code": "2"
-      },
-      {
-        "label": "evicted",
+        "label": "products.evicted",
         "code": "1"
       },
       {
-        "label": "contexts",
+        "label": "CALLER_CONTEXTS",
         "code": "[\n  \"http\",\n  \"graphql\",\n  \"ws\",\n  \"grpc\"\n]"
       },
       {
-        "label": "origin kinds",
+        "label": "OriginKindItems",
         "code": "[\n  \"known\",\n  \"forbidden\",\n  \"dev\",\n  \"other\"\n]"
       }
     ],
@@ -230,17 +212,17 @@
         "code": "{\n  \"accept\": \"application/json\",\n  \"Caller\": \"language=tr, locale=tr, is-known-ip=?0, is-vpn=?0, device-type=mobile, device-vendor=Apple, device-model=iPhone, browser=\\\"Mobile Safari\\\", browser-version=\\\"17.5\\\", os=iOS, os-version=\\\"17.5\\\", engine=WebKit, app-name=velo-app, app-version=\\\"3.2.0\\\", is-known-app, is-outdated-app=?0, origin-host=\\\"shop.velo.example\\\", origin-kind=known\"\n}"
       },
       {
-        "label": "caller",
+        "label": "orders.body",
         "code": "{\n  \"ip\": \"203.0.113.9\",\n  \"language\": \"tr\",\n  \"browser\": \"Mobile Safari\",\n  \"appName\": \"velo-app\",\n  \"isKnownApp\": true,\n  \"originKind\": \"known\"\n}"
       }
     ],
     "gateway-trust": [
       {
-        "label": "from the gateway",
+        "label": "fromGateway.body",
         "code": "{\n  \"ip\": \"198.51.100.7\",\n  \"deviceType\": \"mobile\",\n  \"browser\": \"Mobile Safari\",\n  \"isVpn\": true\n}"
       },
       {
-        "label": "from a stranger",
+        "label": "fromPentester.body",
         "code": "{\n  \"ip\": \"203.0.113.9\",\n  \"browser\": \"Chrome\",\n  \"isVpn\": false\n}"
       }
     ],
@@ -254,7 +236,7 @@
         "code": "{\n  \"country\": \"TR\"\n}"
       },
       {
-        "label": "fields",
+        "label": "fromPartner",
         "code": "{\n  \"country\": \"TR\"\n}"
       }
     ]

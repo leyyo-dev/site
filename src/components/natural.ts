@@ -106,9 +106,31 @@ class ExampleDisplayImpl implements ExampleDisplay {
   }
 
   plain(recorded: string): string {
-    return recorded.replace(RECORDED_TOKEN, (token, iso?: string) =>
+    const text = recorded.replace(RECORDED_TOKEN, (token, iso?: string) =>
       iso === undefined ? token : JSON.stringify(iso),
     );
+    return this._expandJsonText(text);
+  }
+
+  /**
+   * A value that is itself a JSON text (a body, a stored record) is shown indented, not as one
+   * escaped line (the user, 2026-11-26: "JSON beautified, not tangled").
+   */
+  private _expandJsonText(text: string): string {
+    let value: unknown;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      return text;
+    }
+    if (typeof value !== 'string') return text;
+    const inner = value.trim();
+    if (!(inner.startsWith('{') || inner.startsWith('['))) return text;
+    try {
+      return JSON.stringify(JSON.parse(inner), null, 2);
+    } catch {
+      return text;
+    }
   }
 
   visible(code: string): string {

@@ -47,9 +47,9 @@ export const TEXTS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'texts-files',
-        title: 'English and Turkish texts of a literal',
+        title: 'The bike filter, in the rider’s language',
         intro:
-          'The Turkish file holds only what is translated; `tr-TR` finds the `tr` texts, and German has no file. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
+          'Velo opened in Izmir, and the bike filter had to speak Turkish. The translator did the city and cargo bikes first, so the Turkish file holds only those; a phone set to `tr-TR` finds them under `tr`, and what is not translated yet is `undefined`, never an English text slipped in, so the screen decides what to show. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -61,10 +61,13 @@ packageWith('@velo/rentals-texts', {
   en: { 'velo.rentals.BikeKind': { city: 'City bike', cargo: 'Cargo bike', 'e-bike': 'E-bike' } },
   tr: { 'velo.rentals.BikeKind': { city: 'Şehir bisikleti', cargo: 'Yük bisikleti' } },
 });
-out('en', texts.find('velo.rentals.BikeKind', 'cargo', { language: 'en' }));
-out('tr-TR', texts.find('velo.rentals.BikeKind', 'cargo', { language: 'tr-TR' }));
-out('tr, not translated yet', texts.find('velo.rentals.BikeKind', 'e-bike', { language: 'tr' }));
-out('de', texts.find('velo.rentals.BikeKind', 'city', { language: 'de' }));`,
+
+// src/bikes/bike-filter.ts: the label of each chip, in the language of the phone
+const label = (kind: string, language: string) => texts.find('velo.rentals.BikeKind', kind, { language });
+
+out("label('cargo', 'tr-TR')", label('cargo', 'tr-TR')); // tr-TR falls back to tr
+out("label('e-bike', 'tr')", label('e-bike', 'tr')); // not translated yet
+out("label('city', 'de')", label('city', 'de')); // no German file at all`,
       },
     ],
     nest: "`nestjs-i18n` with JSON files per language and keys chosen by hand (`t('bikes.cargo')`); nothing ties a key to the class or value it belongs to.",
@@ -79,9 +82,9 @@ out('de', texts.find('velo.rentals.BikeKind', 'city', { language: 'de' }));`,
     examples: [
       {
         id: 'texts-stereotypes',
-        title: 'A literal with a hint, an entity and an error',
+        title: 'The station screen: a state, its hint, and an error',
         intro:
-          'Each root is an FQN; params are filled, a nested key is dotted, and a hint nobody wrote does not fall back to the label. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
+          'The station screen shows the state of each bike with a hint under it, the title of the page, and the error when a bike is locked by someone else. Nobody had to invent a key: each root is the FQN of what the text belongs to. The `repair` state has no hint yet, and it stays missing instead of repeating the label under itself. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -96,16 +99,16 @@ packageWith('@velo/fleet-texts', {
     'velo.fleet.error': { BikeLockedError: 'Bike {{bikeId}} is locked by {{lockedBy}}' },
   },
 });
+
+// src/stations/station-screen.ts
 const en = { language: 'en' };
-out('parked', texts.find('velo.fleet.BikeState', 'parked', en));
-out('parked hint', texts.find('velo.fleet.BikeState', 'parked#hint', en));
-out('repair hint', texts.find('velo.fleet.BikeState', 'repair#hint', en));
-out('station', texts.find('velo.fleet.Bike', 'station', en));
-out('plural', texts.find('velo.fleet.Bike', 'meta.plural', en));
-out(
-  'error',
-  texts.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } }),
-);`,
+const parked = { label: texts.find('velo.fleet.BikeState', 'parked', en), hint: texts.find('velo.fleet.BikeState', 'parked#hint', en) };
+out('parked', parked);
+out("texts.find('velo.fleet.BikeState', 'repair#hint', en)", texts.find('velo.fleet.BikeState', 'repair#hint', en)); // nobody wrote it yet
+out("texts.find('velo.fleet.Bike', 'meta.plural', en)", texts.find('velo.fleet.Bike', 'meta.plural', en)); // the page title
+
+const locked = texts.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } });
+out('locked', locked);`,
       },
     ],
     nest: 'Keys are strings chosen per call site; an error carries its message in code, translated (if at all) by a filter written for it.',
@@ -119,9 +122,9 @@ out(
     examples: [
       {
         id: 'texts-errors',
-        title: 'One error, two callers',
+        title: 'One locked bike, explained to two riders',
         intro:
-          'The application has a Turkish text for the error; the English one is the message of `@ErrorDef`. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
+          'Two riders tap the same bike: one from a phone in Turkish, one from a tourist’s phone in English. The service throws one error; each rider reads it in their own language. The application has a Turkish text for it, and English falls back to the message of `@ErrorDef`, so no answer is ever empty. `runInScope` stands for one call each, and `packageWith` for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -134,17 +137,17 @@ ${PACKAGE}
 
 packageWith('@velo/locks-texts', { tr: { 'velo.locks.error': { BikeHeldError: '{{bikeId}} başka bir kiralamada' } } });
 
-@ErrorDef(FQN, { message: 'Bike {{bikeId}} is in another rental' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is in another rental' }) // the default text; the Turkish one comes from velo.locks.error in tr.json
 class BikeHeldError extends ConflictError {}
 
 const error = new BikeHeldError({ bikeId: 'b-17' });
 await runInScope('test', async () => {
-  callLanguage.set('tr-TR'); // the caller packages set it from Accept-Language
-  out('tr-TR', errorTexts.localize(error));
+  callLanguage.set('tr-TR'); // done by the caller packages, from Accept-Language
+  out('errorTexts.localize(error)', errorTexts.localize(error)); // the Turkish rider
 });
 await runInScope('test', async () => {
   callLanguage.set('en-GB');
-  out('en-GB', errorTexts.localize(error));
+  out('errorTexts.localize(error)', errorTexts.localize(error)); // the tourist
 });`,
       },
     ],
@@ -160,9 +163,9 @@ await runInScope('test', async () => {
     examples: [
       {
         id: 'texts-layers',
-        title: 'One text, four layers',
+        title: 'Who gets to change the words on the station screen',
         intro:
-          'The package, the application, a text server, then a change while running; each layer overrides only the texts it has. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files. A temporary folder (`app`) stands for the application’s `dist/assets`.',
+          'The platform package says a station is “Full”. Velo’s product owner wanted “No free dock”, without forking the package; the translator fixed the night text on the text server, no deploy; and on launch day an operator reworded “Open” while the service ran. Each layer overrides only the texts it has, so “No free dock” survives the later ones. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files, and a temporary folder (`app`) for the application’s `dist/assets`.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -173,24 +176,24 @@ ${PACKAGE}
 
 packageWith('@velo/stations-texts', { en: { 'velo.stations.State': { full: 'Full', closed: 'Closed', open: 'Open' } } });
 const stateText = (key: string) => texts.find('velo.stations.State', key, { language: 'en' });
-out('package', stateText('full'));
+out("stateText('full')", stateText('full')); // the package's own wording
 
 // hide-start
 const app = mkdtempSync(join(tmpdir(), 'velo-app-'));
 mkdirSync(join(app, 'i18n'));
 writeFileSync(join(app, 'i18n', 'en.json'), JSON.stringify({ 'velo.stations.State': { full: 'No free dock' } }));
 // hide-end
-packageAssets.useAppDir(app); // the application's dist/assets: i18n/en.json has "full"
+packageAssets.useAppDir(app); // the application's dist/assets: its i18n/en.json words "full" its own way
 texts.load();
-out('application', stateText('full'));
+out("stateText('full')", stateText('full'));
 
 texts.useRemote({ name: 'text-server', load: async () => ({ en: { 'velo.stations.State': { closed: 'Closed for the night' } } }) });
 await texts.loadRemote();
-out('text server', stateText('closed'));
+out("stateText('closed')", stateText('closed')); // the translator's fix
 
-texts.ota.apply('en', { 'velo.stations.State': { open: 'Open, docks free' } }, { actor: 'ops' });
-out('while running', stateText('open'));
-out('untouched', stateText('full'));`,
+texts.ota.apply('en', { 'velo.stations.State': { open: 'Open, docks free' } }, { actor: 'ops' }); // launch day
+out("stateText('open')", stateText('open'));
+out("stateText('full')", stateText('full')); // still the application's`,
       },
     ],
     nest: 'Translations are files of the application; a change needs a deploy, or a custom loader written for it.',
@@ -204,9 +207,9 @@ out('untouched', stateText('full'));`,
     examples: [
       {
         id: 'texts-entries',
-        title: 'A select box of bike kinds, half translated',
+        title: 'A frame size picker that is only half translated',
         intro:
-          'Without a chain the Turkish list lacks the value nobody translated; with one ending in English it is complete. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
+          'The frame size picker of the rental form lists every size, and the Turkish file had only two of three. Without a fallback chain the Turkish rider could not pick a large frame at all; with a chain that ends in English the list is complete while the translation catches up. `runInScope` stands for a call, and `packageWith` for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -219,12 +222,13 @@ packageWith('@velo/catalog-texts', {
   en: { 'velo.catalog.Frame': { small: 'Small', medium: 'Medium', large: 'Large' } },
   tr: { 'velo.catalog.Frame': { small: 'Küçük', medium: 'Orta' } },
 });
-out('languages', texts.languages);
+out('texts.languages', texts.languages);
 await runInScope('test', async () => {
-  callLanguage.set('tr');
-  out('Turkish', texts.entries('velo.catalog.Frame'));
-  texts.useFallback((language) => [language, 'en']);
-  out('Turkish, then English', texts.entries('velo.catalog.Frame'));
+  callLanguage.set('tr'); // a Turkish rider
+  out("texts.entries('velo.catalog.Frame')", texts.entries('velo.catalog.Frame')); // no large frame to pick
+
+  texts.useFallback((language) => [language, 'en']); // set once at the start, normally by @leyyo/i18n-locale
+  out("texts.entries('velo.catalog.Frame')", texts.entries('velo.catalog.Frame'));
   texts.useFallback(undefined); // hide
 });`,
       },
@@ -241,9 +245,9 @@ await runInScope('test', async () => {
     examples: [
       {
         id: 'texts-checks',
-        title: 'A text file that is not texts',
+        title: 'A size that became a number in a merge',
         intro:
-          'A package whose `en.json` has a number where a text belongs; it is refused when the files are read, at the start of the application, which stops there (the folder of the package is shown as `<package>`). Once the file is fixed, the load passes.',
+          'A merge of the sizes package left `7` where the text “Large” belonged. Nobody noticed in review, but the application did not start: the files are read at the start, and the error names the file and the key, so the fix is one line, not a blank label in production. The folder of the package is shown as `<package>`.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -257,13 +261,10 @@ mkdirSync(join(dir, 'assets', 'i18n'), { recursive: true });
 writeFileSync(file, JSON.stringify({ 'velo.sizes.Size': { small: 'Small', large: 7 } }));
 packageGuard.register('@velo/sizes-texts', pathToFileURL(join(dir, 'guard.js')).href);
 // hide-end
-try {
-  texts.load();
-} catch (e) {
-  const error = e as DeveloperError;
-  out('name', error.name);
-  out('message', error.message.replace(dir, '<package>')); // hide
-}
+// src/main.ts: part of what the start runs
+try { // hide
+texts.load(); // reads the files of every package; a broken one stops the start here
+} catch (e) { out('the start stops with', \`\${(e as DeveloperError).name}: \${(e as DeveloperError).message.replace(dir, '<package>')}\`); } // hide
 // hide-start
 writeFileSync(file, JSON.stringify({ 'velo.sizes.Size': { small: 'Small', large: 'Large' } }));
 texts.load();
@@ -281,9 +282,9 @@ texts.load();
     examples: [
       {
         id: 'texts-fallback',
-        title: 'A legal wording over Brazilian over Portuguese',
+        title: 'The rental terms in Brazil, as the lawyers want them',
         intro:
-          'Without a chain the legal wording falls back to its base language `pt`, past `pt-BR`; the chain finds each text where it is. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
+          'Velo’s lawyers in São Paulo asked for one word of the rental terms to be theirs (`Avaria` for damage), and Brazilian riders say `Caução` for the deposit. Without a chain the legal wording falls back to its base language `pt`, skipping `pt-BR` and its `Caução`; the chain finds each text where it is. `packageWith` stands for an installed package whose `src/assets/i18n` holds these files.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -297,11 +298,14 @@ packageWith('@velo/terms-texts', {
   'pt-BR': { 'velo.terms.Rental': { deposit: 'Caução' } },
   'pt-BR-x-legal': { 'velo.terms.Rental': { damage: 'Avaria' } },
 });
-const termsIn = (language: string) => ['deposit', 'fee', 'damage'].map((key) => texts.find('velo.terms.Rental', key, { language }));
-out('without a chain', termsIn('pt-BR-x-legal'));
 
+// src/terms/rental-terms.ts
+const termsIn = (language: string) => ['deposit', 'fee', 'damage'].map((key) => texts.find('velo.terms.Rental', key, { language }));
+out("termsIn('pt-BR-x-legal')", termsIn('pt-BR-x-legal')); // Depósito: pt-BR was skipped
+
+// at the start; @leyyo/i18n-locale sets such a chain for every locale
 texts.useFallback((language) => (language === 'pt-BR-x-legal' ? ['pt-BR-x-legal', 'pt-BR', 'pt', 'en'] : [language, 'en']));
-out('with the chain', termsIn('pt-BR-x-legal'));
+out("termsIn('pt-BR-x-legal')", termsIn('pt-BR-x-legal'));
 texts.useFallback(undefined); // hide`,
       },
     ],

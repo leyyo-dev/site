@@ -11,6 +11,29 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
+/**
+ * The hidden harness of the examples: the test application with its config (what `.env` holds in
+ * an application) and `request`, a client calling the running service.
+ */
+const APP = (classes: string, config = '{}') => `// hide-start
+const app = await testKit.app({ classes: [${classes}, HttpServerHost], config: ${config} });
+interface Sent {
+  method?: 'GET' | 'POST';
+  headers?: Record<string, string>;
+  ip?: string;
+}
+const request = (path: string, sent: Sent = {}) =>
+  app.inject({ method: sent.method ?? 'GET', path, headers: sent.headers ?? {}, ...(sent.ip === undefined ? {} : { ip: sent.ip }) });
+// hide-end`;
+
+/** The hidden harness of an example without routes: the config, as `.env` gives it. */
+const CONFIG = (config: string) =>
+  `const app = await testKit.app({ classes: [], config: ${config} }); // hide`;
+
+/** The `User-Agent` of Safari on an iPhone. */
+const IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+
 /** The sections of `/reading-headers/`. */
 export const READING_SECTIONS: readonly PiiSink[] = [
   {
@@ -21,24 +44,26 @@ export const READING_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'headers-caller',
-        title: 'A request from the Velo app on an iPhone',
+        title: 'A support ticket that already knows the phone',
         intro:
-          'The handler reads `caller`; it parses no header itself. A header that is missing leaves its fields empty.',
+          'Support’s first three questions were always the same: which app version, which phone, which language. Now a ticket takes them from the call itself. The handler parses no header; it reads `caller`, which the decorators filled. `request` stands for the Velo app calling the service (hidden).',
         kind: 'run',
-        code: `import { Field, Output } from '@leyyo/core';
-import { Get } from '@leyyo/common-http';
+        logs: false,
+        code: `// src/support/ticket.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerAgent } from '@leyyo/caller-agent';
 import { CallerApp } from '@leyyo/caller-app';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { CallerOrigin } from '@leyyo/caller-origin';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class CallerView {
+class TicketDto {
+  @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText | undefined') language?: string;
-  @Field('leyyo.core.PlainText | undefined') browser?: string;
   @Field('leyyo.core.PlainText | undefined') os?: string;
   @Field('leyyo.core.PlainText | undefined') deviceType?: string;
   @Field('leyyo.core.PlainText | undefined') appName?: string;
@@ -46,41 +71,33 @@ class CallerView {
   @Field('leyyo.core.PlainText | undefined') originHost?: string;
 }
 
-@Controller({ path: '/whoami' })
+@Controller({ path: '/tickets' })
 @Public()
 @CallerLanguage()
 @CallerAgent()
 @CallerApp()
 @CallerOrigin()
-class WhoAmIController {
-  @Get()
-  @Output(CallerView)
-  read(): CallerView {
-    return {
-      language: caller.language,
-      browser: caller.browser,
-      os: caller.os,
-      deviceType: caller.deviceType,
-      appName: caller.appName,
-      appVersion: caller.appVersion,
-      originHost: caller.originHost,
-    };
+class TicketController {
+  @Post()
+  @Output(TicketDto)
+  open(): TicketDto {
+    // What support used to ask the rider; a header that was not sent leaves its field empty
+    const { language, os, deviceType, appName, appVersion, originHost } = caller;
+    return { id: 't-311', language, os, deviceType, appName, appVersion, originHost };
   }
 }
+${APP('TicketController')}
 
-const app = await testKit.app({ classes: [WhoAmIController, HttpServerHost] });
-const answer = await app.inject({
-  method: 'GET',
-  path: '/whoami',
+const ticket = await request('/tickets', {
+  method: 'POST',
   headers: {
     'accept-language': 'tr-TR,en;q=0.8',
-    'user-agent':
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+    'user-agent': '${IPHONE}',
     app: 'velo-app/3.2.0',
     origin: 'https://shop.velo.example',
   },
 });
-out('me', answer.body);
+out('ticket.body', ticket.body);
 await app.stop(); // hide`,
       },
     ],
@@ -94,41 +111,42 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-language',
-        title: 'A rider in Zurich and one in Klingon',
-        intro: 'The handler answers what `caller` holds.',
+        title: 'The receipt language for a rider in Zurich, and one in Klingon',
+        intro:
+          'Receipts are written in the rider’s language when Velo has it. A rider in Zurich sends Swiss German first; a fan sends Klingon, which Velo does not speak, and gets the default.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/rentals/receipt.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerLanguage } from '@leyyo/caller-language';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class LanguageView {
-  @Field('leyyo.core.PlainText | undefined') language?: string;
-  @Field('leyyo.core.PlainText | undefined') locale?: string;
+class ReceiptDto {
+  @Field('leyyo.core.PlainText') rentalId!: string;
+  @Field('leyyo.core.PlainText | undefined') writtenIn?: string;
 }
 
-@Controller({ path: '/language' })
+@Controller({ path: '/receipts' })
 @Public()
-@CallerLanguage()
-class LanguageController {
-  @Get()
-  @Output(LanguageView)
-  read(): LanguageView {
-    return { language: caller.language, locale: caller.locale };
+@CallerLanguage() // Accept-Language, through the language policy
+class ReceiptController {
+  @Get('/r-1042')
+  @Output(ReceiptDto)
+  receipt(): ReceiptDto {
+    return { rentalId: 'r-1042', writtenIn: caller.locale };
   }
 }
+${APP('ReceiptController')}
 
-const app = await testKit.app({ classes: [LanguageController, HttpServerHost] });
+const zurich = await request('/receipts/r-1042', { headers: { 'accept-language': 'de-CH, fr;q=0.5' } });
+out('zurich.body', zurich.body);
 
-const zurich = await app.inject({ method: 'GET', path: '/language', headers: { 'accept-language': 'de-CH, fr;q=0.5' } });
-out('zurich', zurich.body);
-
-const klingon = await app.inject({ method: 'GET', path: '/language', headers: { 'accept-language': 'tlh' } });
-out('klingon', klingon.body);
+const klingon = await request('/receipts/r-1042', { headers: { 'accept-language': 'tlh' } });
+out('klingon.body', klingon.body);
 await app.stop(); // hide`,
       },
     ],
@@ -142,19 +160,21 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-agent',
-        title: 'An iPhone and curl',
-        intro: 'The handler answers the fields the header filled.',
+        title: 'Which rentals came from a phone, and which from a script',
+        intro:
+          'The fraud team noticed bursts of rentals at night and asked where they came from. Each rental now keeps the device the call came from: a rider’s iPhone fills every field; a script with `curl` fills none, which is an answer too.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
-import { Get } from '@leyyo/common-http';
+        code: `// src/rentals/rental.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerAgent } from '@leyyo/caller-agent';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class DeviceView {
+class DeviceDto {
   @Field('leyyo.core.PlainText | undefined') browser?: string;
   @Field('leyyo.core.PlainText | undefined') browserVersion?: string;
   @Field('leyyo.core.PlainText | undefined') os?: string;
@@ -166,29 +186,24 @@ class DeviceView {
   @Field('leyyo.core.PlainText | undefined') cpu?: string;
 }
 
-@Controller({ path: '/device' })
+@Controller({ path: '/rentals' })
 @Public()
-@CallerAgent()
-class DeviceController {
-  @Get()
-  @Output(DeviceView)
-  read(): DeviceView {
+@CallerAgent() // User-Agent, parsed once per call
+class RentalController {
+  @Post()
+  @Output(DeviceDto)
+  start(): DeviceDto {
     const { browser, browserVersion, os, osVersion, deviceType, deviceVendor, deviceModel, engine, cpu } = caller;
-    return { browser, browserVersion, os, osVersion, deviceType, deviceVendor, deviceModel, engine, cpu };
+    return { browser, browserVersion, os, osVersion, deviceType, deviceVendor, deviceModel, engine, cpu }; // stored with the rental
   }
 }
+${APP('RentalController')}
 
-const app = await testKit.app({ classes: [DeviceController, HttpServerHost] });
+const fromPhone = await request('/rentals', { method: 'POST', headers: { 'user-agent': '${IPHONE}' } });
+out('fromPhone.body', fromPhone.body);
 
-const iPhone = await app.inject({
-  method: 'GET',
-  path: '/device',
-  headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' },
-});
-out('iPhone', iPhone.body);
-
-const curl = await app.inject({ method: 'GET', path: '/device', headers: { 'user-agent': 'curl/8.7.1' } });
-out('curl', curl.body);
+const fromScript = await request('/rentals', { method: 'POST', headers: { 'user-agent': 'curl/8.7.1' } });
+out('fromScript.body', fromScript.body);
 await app.stop(); // hide`,
       },
     ],
@@ -202,48 +217,48 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-app-read',
-        title: 'An old Velo app and an app of someone else',
-        intro: 'The list of Velo’s apps and their minimum come from the config.',
+        title: 'Old Velo apps, and an app that isn’t Velo’s',
+        intro:
+          'Before turning old apps away, the product owner wanted to know how many riders are still on a version under 3.0, and who else calls the API with an `App` header. The status endpoint answers what the header says; the list of Velo’s apps and the minimum come from the config.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/status/app-status.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerApp } from '@leyyo/caller-app';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class AppView {
+class AppStatusDto {
   @Field('leyyo.core.PlainText | undefined') appName?: string;
   @Field('leyyo.core.PlainText | undefined') appVersion?: string;
   @Field('boolean | undefined') isKnownApp?: boolean;
   @Field('boolean | undefined') isOutdatedApp?: boolean;
 }
 
-@Controller({ path: '/app' })
+@Controller({ path: '/app-status' })
 @Public()
 @CallerApp()
-class AppController {
+class AppStatusController {
   @Get()
-  @Output(AppView)
-  read(): AppView {
+  @Output(AppStatusDto)
+  status(): AppStatusDto {
     const { appName, appVersion, isKnownApp, isOutdatedApp } = caller;
     return { appName, appVersion, isKnownApp, isOutdatedApp };
   }
 }
 
-const app = await testKit.app({
-  classes: [AppController, HttpServerHost],
-  config: { CALLER_APP_KNOWN: 'velo-app; velo-courier', CALLER_APP_MINIMUM: 'velo-app=3.0.0' },
-});
+// .env: CALLER_APP_KNOWN="velo-app; velo-courier", CALLER_APP_MINIMUM="velo-app=3.0.0"
+${APP('AppStatusController', "{ CALLER_APP_KNOWN: 'velo-app; velo-courier', CALLER_APP_MINIMUM: 'velo-app=3.0.0' }")}
 
-const old = await app.inject({ method: 'GET', path: '/app', headers: { app: 'velo-app/2.9.0' } });
-out('velo-app/2.9.0', old.body);
-out('App-Expected-Version', old.headers['App-Expected-Version']);
+const old = await request('/app-status', { headers: { app: 'velo-app/2.9.0' } });
+out('old.body', old.body);
+out('expected', old.headers['App-Expected-Version']); // the app can ask its user to update
 
-const other = await app.inject({ method: 'GET', path: '/app', headers: { app: 'fietsr/1.4.0' } });
-out('fietsr/1.4.0', other.body);
+const other = await request('/app-status', { headers: { app: 'fietsr/1.4.0' } });
+out('other.body', other.body);
 await app.stop(); // hide`,
       },
     ],
@@ -257,46 +272,45 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-app',
-        title: 'velo-app 2.9.0 when 3.0.0 is the minimum',
+        title: 'Turn away the app that shows last year’s prices',
         intro:
-          'The answer of a refused call, with the header the app reads to ask its user to update.',
+          'Version 2.9 of the app still shows the old price list, and riders were charged what the new one says. From now on the price list refuses apps under 3.0.0; the answer tells the app which version it needs, so it can send its user to the store.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/prices/price.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerApp, CallerAppCheck } from '@leyyo/caller-app';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class PriceList {
+class PriceListDto {
   @Field('leyyo.core.PlainText') name!: string;
 }
 
 @Controller({ path: '/prices' })
 @Public()
 @CallerApp()
-@CallerAppCheck()
-class PricesController {
+@CallerAppCheck() // refuses an outdated app when the config says so
+class PriceController {
   @Get()
-  @Output(PriceList)
-  list(): PriceList {
+  @Output(PriceListDto)
+  list(): PriceListDto {
     return { name: 'Spring' };
   }
 }
 
-const app = await testKit.app({
-  classes: [PricesController, HttpServerHost],
-  config: { CALLER_APP_MINIMUM: 'velo-app=3.0.0', CALLER_APP_SHOULD_REFUSE: true },
-});
+// .env: CALLER_APP_MINIMUM="velo-app=3.0.0", CALLER_APP_SHOULD_REFUSE=true
+${APP('PriceController', "{ CALLER_APP_MINIMUM: 'velo-app=3.0.0', CALLER_APP_SHOULD_REFUSE: true }")}
 
-const old = await app.inject({ method: 'GET', path: '/prices', headers: { app: 'velo-app/2.9.0' } });
-out('status', old.status);
-out('App-Expected-Version', old.headers['App-Expected-Version']);
+const old = await request('/prices', { headers: { app: 'velo-app/2.9.0' } });
+out('old.status', old.status);
+out('expected', old.headers['App-Expected-Version']);
 out('error', (old.body as { name: string }).name);
 
-const current = await app.inject({ method: 'GET', path: '/prices', headers: { app: 'velo-app/3.2.0' } });
-out('prices', current.body);
+const current = await request('/prices', { headers: { app: 'velo-app/3.2.0' } });
+out('current.body', current.body);
 await app.stop(); // hide`,
       },
     ],
@@ -311,44 +325,46 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-origin',
-        title: 'The shop and a developer',
-        intro: 'The developer’s request has only a `Referer`.',
+        title: 'Orders from the shop, and from a developer’s laptop',
+        intro:
+          'The order statistics counted test orders from developers as real ones. Each order now notes where the call came from: the shop sends an `Origin`; a developer’s local front end, here with only a `Referer`, is marked `dev`.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
-import { Get } from '@leyyo/common-http';
+        code: `// src/orders/order.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerOrigin } from '@leyyo/caller-origin';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class OriginView {
+class OrderDto {
+  @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText | undefined') originHost?: string;
   @Field('leyyo.core.PlainText | undefined') originKind?: string;
 }
 
-@Controller({ path: '/origin' })
+@Controller({ path: '/orders' })
 @Public()
 @CallerOrigin()
-class OriginController {
-  @Get()
-  @Output(OriginView)
-  read(): OriginView {
-    return { originHost: caller.originHost, originKind: caller.originKind };
+class OrderController {
+  @Post()
+  @Output(OrderDto)
+  create(): OrderDto {
+    // The statistics leave out the orders whose originKind is dev
+    return { id: 'o-77', originHost: caller.originHost, originKind: caller.originKind };
   }
 }
 
-const app = await testKit.app({
-  classes: [OriginController, HttpServerHost],
-  config: { CALLER_ORIGIN_KNOWN: '*.velo.example', CALLER_ORIGIN_FORBIDDEN: 'scraper.example' },
-});
+// .env: CALLER_ORIGIN_KNOWN="*.velo.example", CALLER_ORIGIN_FORBIDDEN="scraper.example"
+${APP('OrderController', "{ CALLER_ORIGIN_KNOWN: '*.velo.example', CALLER_ORIGIN_FORBIDDEN: 'scraper.example' }")}
 
-const shop = await app.inject({ method: 'GET', path: '/origin', headers: { origin: 'https://shop.velo.example' } });
-out('shop', shop.body);
+const fromShop = await request('/orders', { method: 'POST', headers: { origin: 'https://shop.velo.example' } });
+out('fromShop.body', fromShop.body);
 
-const developer = await app.inject({ method: 'GET', path: '/origin', headers: { referer: 'http://localhost:4200/bikes' } });
-out('developer', developer.body);
+const fromLaptop = await request('/orders', { method: 'POST', headers: { referer: 'http://localhost:4200/bikes' } });
+out('fromLaptop.body', fromLaptop.body);
 await app.stop(); // hide`,
       },
     ],
@@ -362,20 +378,22 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-origin-check',
-        title: 'An order from the shop and one from a blocked site',
-        intro: 'A refused call names its error.',
+        title: 'Orders from a site that copies Velo’s shop',
+        intro:
+          'A site copied Velo’s shop and let its visitors order through Velo’s API. CORS only stops a browser from reading the answer; the order would still be placed. `@CallerOriginCheck` refuses the call itself.',
         kind: 'run',
         logs: false,
-        code: `import { Get, Post } from '@leyyo/common-http';
+        code: `// src/orders/order.controller.ts
+import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerOriginCheck } from '@leyyo/caller-origin';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 @Controller({ path: '/orders' })
 @Public()
 @CallerOriginCheck()
-class OrdersController {
+class OrderController {
   @Get()
   list(): void {}
 
@@ -383,21 +401,16 @@ class OrdersController {
   create(): void {}
 }
 
-const app = await testKit.app({
-  classes: [OrdersController, HttpServerHost],
-  config: {
-    CALLER_ORIGIN_KNOWN: '*.velo.example',
-    CALLER_ORIGIN_FORBIDDEN: 'scraper.example',
-    CALLER_ORIGIN_SHOULD_REFUSE: true,
-  },
-});
+// .env: CALLER_ORIGIN_KNOWN="*.velo.example", CALLER_ORIGIN_FORBIDDEN="scraper.example",
+//       CALLER_ORIGIN_SHOULD_REFUSE=true
+${APP('OrderController', "{ CALLER_ORIGIN_KNOWN: '*.velo.example', CALLER_ORIGIN_FORBIDDEN: 'scraper.example', CALLER_ORIGIN_SHOULD_REFUSE: true }")}
 
-const order = await app.inject({ method: 'POST', path: '/orders', headers: { origin: 'https://shop.velo.example' } });
-out('status', order.status);
+const fromShop = await request('/orders', { method: 'POST', headers: { origin: 'https://shop.velo.example' } });
+out('fromShop.status', fromShop.status);
 
-const scraped = await app.inject({ method: 'POST', path: '/orders', headers: { origin: 'https://scraper.example' } });
-out('status', scraped.status);
-out('error', (scraped.body as { name: string }).name);
+const fromCopy = await request('/orders', { method: 'POST', headers: { origin: 'https://scraper.example' } });
+out('fromCopy.status', fromCopy.status);
+out('error', (fromCopy.body as { name: string }).name);
 await app.stop(); // hide`,
       },
     ],
@@ -411,20 +424,21 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-ip',
-        title: 'A rider behind the load balancer, and a stranger',
+        title: 'The rider’s address, not the load balancer’s',
         intro:
-          '`ip` of `inject` is the address the connection comes from: the load balancer at 10.0.0.5, or someone straight from the internet.',
+          'Every rental was logged from `10.0.0.5`, the load balancer. The real address is in `X-Forwarded-For`, but only the load balancer may be believed about it: someone calling straight from the internet can write any address there. The last argument of `request` is the address the connection comes from.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/rentals/rental-origin.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerIp } from '@leyyo/caller-ip';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class WhereView {
+class WhereDto {
   @Field('leyyo.core.PlainText | undefined') ip?: string;
   @Field('leyyo.core.PlainText | undefined') country?: string;
   @Field('leyyo.core.PlainText | undefined') timeZone?: string;
@@ -437,27 +451,23 @@ class WhereView {
 @CallerIp()
 class WhereController {
   @Get()
-  @Output(WhereView)
-  read(): WhereView {
+  @Output(WhereDto)
+  read(): WhereDto {
     const { ip, country, timeZone, isKnownIp, isVpn } = caller;
     return { ip, country, timeZone, isKnownIp, isVpn };
   }
 }
 
-const app = await testKit.app({
-  classes: [WhereController, HttpServerHost],
-  config: {
-    CALLER_IP_TRUSTED_PROXIES: '10.0.0.0/8',
-    CALLER_IP_KNOWN: '192.0.2.0/24',
-    CALLER_IP_VPN: '198.51.100.0/24',
-  },
-});
+// .env: CALLER_IP_TRUSTED_PROXIES=10.0.0.0/8, CALLER_IP_KNOWN=192.0.2.0/24 (the office),
+//       CALLER_IP_VPN=198.51.100.0/24
+${APP('WhereController', "{ CALLER_IP_TRUSTED_PROXIES: '10.0.0.0/8', CALLER_IP_KNOWN: '192.0.2.0/24', CALLER_IP_VPN: '198.51.100.0/24' }")}
 
-const rider = await app.inject({ method: 'GET', path: '/where', ip: '10.0.0.5', headers: { 'x-forwarded-for': '8.8.8.8' } });
-out('rider', rider.body);
+const viaLoadBalancer = await request('/where', { ip: '10.0.0.5', headers: { 'x-forwarded-for': '8.8.8.8' } });
+out('viaLoadBalancer.body', viaLoadBalancer.body);
 
-const stranger = await app.inject({ method: 'GET', path: '/where', ip: '203.0.113.9', headers: { 'x-forwarded-for': '8.8.8.8' } });
-out('stranger', stranger.body);
+// The same header, written by someone who calls directly
+const direct = await request('/where', { ip: '203.0.113.9', headers: { 'x-forwarded-for': '8.8.8.8' } });
+out('direct.body', direct.body);
 await app.stop(); // hide`,
       },
     ],
@@ -469,58 +479,41 @@ await app.stop(); // hide`,
     principles: ['secure-by-default'],
     label: 'Trusted proxies: which hop is the client',
     summary:
-      'Every proxy on the way (a load balancer, the gateway) adds the address it got the call from to `X-Forwarded-For`; a client can write that header too, so only the right end of it is true, and only as far as the hops are yours. `ipResolver` starts at the connection’s own address (the peer): when the peer is not in `CALLER_IP_TRUSTED_PROXIES` it is the client, whatever the headers say. When it is, the header is walked from the right, through every hop in the list, and the first hop that is not in it is the client; when every hop is trusted, the leftmost one is (`10.0.0.5` alone gives `10.0.0.5`). So a hop a client writes in front of the real ones never wins, and a client that reaches the service directly can not choose its address. The list takes addresses, CIDR ranges and the names `loopback`, `linklocal`, `uniquelocal` (by proxy-addr), separated by `;`; empty (the default) means no proxy is trusted and the headers are never read. `CALLER_IP_FORWARDED_HEADERS` names the headers the proxies write: `X-Forwarded-For` by default, `Forwarded` (RFC 7239) when they write that one, both only when every proxy writes both; a header not listed is never read, so a client can not slip in the one the proxies leave alone (by default a `Forwarded` alone gives the peer). With both, two addresses that differ are both doubted and the peer counts. An `unknown` or obfuscated (`_hidden`) node of `Forwarded` gives no address at all, never a wrong one. `CALLER_IP_CLIENT_HEADER` names a header a CDN fills with the client alone (`CF-Connecting-IP`), believed only when the peer is trusted. An IPv4 address mapped into IPv6 (`::ffff:10.0.12.5`) is read as IPv4. A malformed range (`10.0.0.0/33`, `leyyo.caller.ip.invalid-address`) or an unknown header (`X-Real-Ip`, `leyyo.caller.ip.unknown-forwarded-header`) fails the config load, or `ipResolver.settings.configure(...)` with a `DeveloperError`, never a call. `proxyAddr`, the proxy-addr package the lists are matched with, is re-exported by `@leyyo/caller-ip` for code that has to match the same lists. Behind a gateway the gateway’s own header has a list of its own: see behind a gateway.',
+      'Every proxy on the way (a load balancer, the gateway) adds the address it got the call from to `X-Forwarded-For`; a client can write that header too, so only the right end of it is true, and only as far as the hops are yours. `ipResolver` starts at the connection’s own address (the peer): when the peer is not in `CALLER_IP_TRUSTED_PROXIES` it is the client, whatever the headers say. When it is, the header is walked from the right, through every hop in the list, and the first hop that is not in it is the client; when every hop is trusted, the leftmost one is (`10.0.0.5` alone gives `10.0.0.5`). So a hop a client writes in front of the real ones never wins, and a client that reaches the service directly can not choose its address. The list takes addresses, CIDR ranges and the names `loopback`, `linklocal`, `uniquelocal` (by proxy-addr), separated by `;`; empty (the default) means no proxy is trusted and the headers are never read. `CALLER_IP_FORWARDED_HEADERS` names the headers the proxies write: `X-Forwarded-For` by default, `Forwarded` (RFC 7239) when they write that one, both only when every proxy writes both; a header not listed is never read, so a client can not slip in the one the proxies leave alone (by default a `Forwarded` alone gives the peer). With both, two addresses that differ are both doubted and the peer counts. An `unknown` or obfuscated (`_hidden`) node of `Forwarded` gives no address at all, never a wrong one. `CALLER_IP_CLIENT_HEADER` names a header a CDN fills with the client alone (`CF-Connecting-IP`), believed only when the peer is trusted. An IPv4 address mapped into IPv6 (`::ffff:10.0.12.5`) is read as IPv4. A malformed range (`10.0.0.0/33`, `leyyo.caller.ip.invalid-address`) or an unknown header (`X-Real-Ip`, `leyyo.caller.ip.unknown-forwarded-header`) fails the config load, or `ipResolver.settings.configure(...)` with a `DeveloperError`, never a call. `proxyAddr`, the proxy-addr package the lists are matched with, is re-exported by `@leyyo/caller-ip` for code that has to match the same lists. Behind a gateway the gateway’s own header has a list of its own: see behind a gateway. Why from the right: the client writes the left end of `X-Forwarded-For` itself, and every trusted proxy appends to the right, so the first hop from the right that is not a trusted proxy is the last address anyone vouched for. Both forwarded headers go through the same walk, so they never differ in whom they trust, and only the listed headers are read: a header the proxy leaves alone passes from the client and would let it choose its address.',
     examples: [
       {
         id: 'headers-proxies',
-        title: 'Behind a load balancer and the gateway',
+        title: 'Checking the proxy list before the move behind the gateway',
         intro:
-          '`ipResolver.resolve(peer, headers)` is what `@CallerIp` runs for each call, here called by hand: the peer is the gateway at 10.0.12.5, the load balancer before it 10.0.0.5.',
+          'Velo was moving its services behind a gateway (10.0.12.0/24), with the load balancer (10.0.0.5) in front of it. Before the change went out, ops wanted to see whom the service would take for the client. `ipResolver.resolve(peer, headers)` is what `@CallerIp` runs for every call; here it runs by hand, the peer being the gateway at 10.0.12.5.',
         kind: 'run',
         logs: false,
-        code: `import { ipResolver } from '@leyyo/caller-ip';
-import { testKit } from '@leyyo/test';
+        code: `// scripts/check-proxies.ts
+import { ipResolver } from '@leyyo/caller-ip';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [],
-  config: { CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_GEO: false },
-});
+// .env: CALLER_IP_TRUSTED_PROXIES="10.0.0.5; 10.0.12.0/24", CALLER_IP_GEO=false
+${CONFIG("{ CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_GEO: false }")}
 const gateway = '10.0.12.5';
 
-const client = ipResolver.resolve(gateway, { 'x-forwarded-for': '8.8.8.8, 10.0.0.5' });
-out('client', client);
+const rider = ipResolver.resolve(gateway, { 'x-forwarded-for': '8.8.8.8, 10.0.0.5' });
+out('rider', rider);
 
-const forged = ipResolver.resolve(gateway, { 'x-forwarded-for': '1.2.3.4, 8.8.8.8, 10.0.0.5' });
-out('forged', forged);
+// A client that adds a fake address in front: the first untrusted hop from the right wins
+const faked = ipResolver.resolve(gateway, { 'x-forwarded-for': '1.2.3.4, 8.8.8.8, 10.0.0.5' });
+out('faked', faked);
 
-const direct = ipResolver.resolve('203.0.113.9', { 'x-forwarded-for': '8.8.8.8' });
-out('direct', direct);
-await app.stop(); // hide`,
-      },
-
-      {
-        id: 'headers-proxies-forwarded',
-        title: 'Forwarded and a header of the CDN',
-        intro:
-          'The proxies write `Forwarded` (RFC 7239) instead, and a CDN in front of them names the client in `CF-Connecting-IP`.',
-        kind: 'run',
-        logs: false,
-        code: `import { ipResolver } from '@leyyo/caller-ip';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [],
-  config: { CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_GEO: false },
-});
-const gateway = '10.0.12.5';
-
+// Next step: the proxies write Forwarded (RFC 7239), and a CDN names the client in its own header
 ipResolver.settings.configure({ forwardedHeaders: ['Forwarded'] });
-out('ipv4', ipResolver.resolve(gateway, { forwarded: 'for=8.8.8.8;proto=https, for=10.0.0.5' }));
-out('ipv6', ipResolver.resolve(gateway, { forwarded: 'for="[2001:db8::17]:4711", for=10.0.0.5' }));
+const ipv6Rider = ipResolver.resolve(gateway, { forwarded: 'for="[2001:db8::17]:4711", for=10.0.0.5' });
+out('ipv6Rider', ipv6Rider);
 
 ipResolver.settings.configure({ clientHeader: 'CF-Connecting-IP' });
-out('from the CDN', ipResolver.resolve(gateway, { 'cf-connecting-ip': '8.8.4.4' }));
-out('from a stranger', ipResolver.resolve('203.0.113.9', { 'cf-connecting-ip': '8.8.4.4' }));
+const viaCdn = ipResolver.resolve(gateway, { 'cf-connecting-ip': '8.8.4.4' });
+out('viaCdn', viaCdn);
+
+const strangerWithCdnHeader = ipResolver.resolve('203.0.113.9', { 'cf-connecting-ip': '8.8.4.4' });
+out('strangerWithCdnHeader', strangerWithCdnHeader); // only believed from a trusted proxy
 await app.stop(); // hide`,
       },
     ],
@@ -534,43 +527,42 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-geo',
-        title: 'Türkiye, the euro and Istanbul’s time',
-        intro: 'A code is found in any of its forms.',
+        title: 'The currency and the clock of a rider’s country',
+        intro:
+          'Checkout opened in dollars for a rider in Istanbul. The country is known from the call, so the currency and the time zone follow from it; and the support tool shows country names in the agent’s language.',
         kind: 'run',
         logs: false,
-        code: `import { ExchangeCurrencyItems, geo } from '@leyyo/caller-geo';
+        code: `// src/checkout/checkout-defaults.ts
+import { ExchangeCurrencyItems, geo } from '@leyyo/caller-geo';
 
-const turkey = geo.findCountry('tur');
-out('currency', turkey?.currency);
-out('name in Turkish', geo.countryName('DE', 'tr'));
-
-const euro = geo.findCurrency('EUR');
-out('countries', euro?.countries.length);
-
+const turkey = geo.findCountry('tur'); // any form of the code: TR, TUR, tr
 const istanbul = geo.findTimeZone('Europe/Istanbul');
-out('offset', istanbul?.utcOffsetMinutes);
+const checkout = { currency: turkey?.currency, utcOffsetMinutes: istanbul?.utcOffsetMinutes };
+out('checkout', checkout);
 
-out('exchange currencies', ExchangeCurrencyItems);`,
+out('germany', geo.countryName('DE', 'tr')); // for the support agent in Istanbul
+out('euroCountries', geo.findCurrency('EUR')?.countries.length);
+out('ExchangeCurrencyItems', ExchangeCurrencyItems); // the currencies the exchange rates cover`,
       },
-
       {
         id: 'headers-geo-validators',
-        title: 'An address with codes as a user typed them',
+        title: 'An address form that stores one spelling',
         intro:
-          'The validators refuse a code that is not in its canonical form: a field stores one form.',
+          'The invoices of one month had `tr`, `TR` and `Turkey` in the country column. The address DTO now accepts only the canonical code, so the form normalises before it sends, and the column holds one spelling.',
         kind: 'run',
         logs: false,
-        code: `import { Field, parseInput, ValidationError } from '@leyyo/core';
+        code: `// src/billing/address.dto.ts
+import { Field, parseInput, ValidationError } from '@leyyo/core';
 import { IsCountry, IsCurrency, IsTimeZone } from '@leyyo/caller-geo';
 
 class AddressDto {
-  @Field('leyyo.core.PlainText') @IsCountry() country!: string;
-  @Field('leyyo.core.PlainText') @IsCurrency() currency!: string;
-  @Field('leyyo.core.PlainText') @IsTimeZone() timeZone!: string;
+  @Field('leyyo.core.PlainText') @IsCountry() country!: string; // TR
+  @Field('leyyo.core.PlainText') @IsCurrency() currency!: string; // TRY
+  @Field('leyyo.core.PlainText') @IsTimeZone() timeZone!: string; // Europe/Istanbul
 }
 
 try {
-  parseInput({ country: 'tr', currency: 'TRY', timeZone: 'Istanbul' }, AddressDto);
+  parseInput({ country: 'tr', currency: 'TRY', timeZone: 'Istanbul' }, AddressDto); // as the rider typed it
 } catch (e) {
   const error = e as ValidationError;
   out('fields', error.items.map((i) => i.params['path']));
@@ -583,26 +575,27 @@ try {
     id: 'query',
     label: 'A header in the query, for who can not send one',
     summary:
-      'A webhook, a link in an email or an `<img>` can not set headers. Every caller middleware also reads a header from the query under the prefix `--`: `?--accept-language=tr` stands for `Accept-Language: tr`; the header wins when both are there. `CALLER_QUERY_PREFIX` changes the prefix, `CALLER_QUERY=off` turns it off. A fixed list never comes from the query, since a link could choose it and a URL ends up in logs and in the `Referer` of the next call: `Origin`, `Referer`, `Forwarded`, `X-Forwarded-For`, `X-Real-Ip`, `Authorization`, `Proxy-Authorization` and `Cookie`.',
+      'A webhook, a link in an email or an `<img>` can not set headers. Every caller middleware also reads a header from the query under the prefix `--`: `?--accept-language=tr` stands for `Accept-Language: tr`; the header wins when both are there. `CALLER_QUERY_PREFIX` changes the prefix, `CALLER_QUERY=off` turns it off. A fixed list never comes from the query, since a link could choose it and a URL ends up in logs and in the `Referer` of the next call: `Origin`, `Referer`, `Forwarded`, `X-Forwarded-For`, `X-Real-Ip`, `Authorization`, `Proxy-Authorization` and `Cookie`. Why only some headers may come from the query: `Origin`, `Referer` and the forwarded headers would let a link choose where the call seems to come from, and `Authorization` or `Cookie` in a URL end up in access logs, proxy logs, the browser’s history and the `Referer` of the next call. The list has no setting, because a switch would make the rule “off by default” instead of “never”.',
     examples: [
       {
         id: 'headers-query',
-        title: 'A webhook of a payment provider, with no headers of its own',
+        title: 'A payment callback that can’t send headers',
         intro:
-          'The URL given to the provider carries the app and the language; its `--origin` is ignored.',
+          'The payment provider calls Velo back on a URL it is given, and sends no headers Velo chooses. So the URL carries the language and the app in the query, with `--` in front of the header name. An `Origin` in the query is ignored, since anyone can write a link; and a real header wins over the query.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/payments/paid-callback.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerApp } from '@leyyo/caller-app';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { CallerOrigin } from '@leyyo/caller-origin';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class HookCaller {
+class PaidCallerDto {
   @Field('leyyo.core.PlainText | undefined') language?: string;
   @Field('leyyo.core.PlainText | undefined') appName?: string;
   @Field('leyyo.core.PlainText | undefined') appVersion?: string;
@@ -614,25 +607,21 @@ class HookCaller {
 @CallerLanguage()
 @CallerApp()
 @CallerOrigin()
-class PaidHookController {
+class PaidCallbackController {
   @Get()
-  @Output(HookCaller)
-  paid(): HookCaller {
-    const { language, appName, appVersion, originHost } = caller;
+  @Output(PaidCallerDto)
+  paid(): PaidCallerDto {
+    const { language, appName, appVersion, originHost } = caller; // the receipt mail goes out in this language
     return { language, appName, appVersion, originHost };
   }
 }
+${APP('PaidCallbackController')}
 
-const app = await testKit.app({ classes: [PaidHookController, HttpServerHost] });
+const callback = await request('/payments/paid?--accept-language=tr&--app=velo-pay/1.0.0&--origin=https://shop.velo.example');
+out('callback.body', callback.body);
 
-const hook = await app.inject({
-  method: 'GET',
-  path: '/payments/paid?--accept-language=tr&--app=velo-pay/1.0.0&--origin=https://shop.velo.example',
-});
-out('from the query', hook.body);
-
-const both = await app.inject({ method: 'GET', path: '/payments/paid?--accept-language=tr', headers: { 'accept-language': 'de' } });
-out('the header wins', both.body);
+const withHeader = await request('/payments/paid?--accept-language=tr', { headers: { 'accept-language': 'de' } });
+out('withHeader.body', withHeader.body);
 await app.stop(); // hide`,
       },
     ],
@@ -642,30 +631,32 @@ await app.stop(); // hide`,
     id: 'own',
     label: 'A middleware of your own',
     summary:
-      '`defineCallerEnricher` makes a middleware like the packages’: it runs in HTTP, GraphQL, WebSocket and gRPC calls, reads a header (or its query stand-in) with `callerHeaders.read`, and writes into a context of your own. It never ends a call: an error is logged as a warning (`caller middleware failed`, with the error and the middleware’s FQN) and the call goes on without the field. A check that must refuse a call is a guard, not an enricher.',
+      '`defineCallerEnricher` makes a middleware like the packages’: it runs in HTTP, GraphQL, WebSocket and gRPC calls, reads a header (or its query stand-in) with `callerHeaders.read`, and writes into a context of your own. It never ends a call: an error is logged as a warning (`caller middleware failed`, with the error and the middleware’s FQN) and the call goes on without the field. A check that must refuse a call is a guard, not an enricher. Why an enricher never ends a call: it only adds what it can read, and an error is logged as a warning; the checks that refuse calls classify the call themselves, so a missing enricher can never make one pass silently. For the same reason settings are checked when the config loads, not on a call.',
     examples: [
       {
         id: 'headers-own',
-        title: 'The tenant of the call, from a Tenant header',
+        title: 'The franchise shop of a call, from a Tenant header',
         intro:
-          'The field is marked `propagate`, so the services this call calls get it too. The last call sends a value the enricher refuses: a warning in the log, and the call goes on.',
+          'Velo’s franchise shops share one service, and each call names its shop in a `Tenant` header. A small enricher reads it into the call, marked `propagate` so the services this call calls get it too. A value that is no shop id is refused with a warning in the log, and the call goes on without a tenant rather than failing.',
         kind: 'run',
         logs: false,
-        code: `import { defineAslRules, defineNamespace, DeveloperError, Field, Output } from '@leyyo/core';
+        code: `// src/tenants/caller-tenant.ts
+import { defineAslRules, defineNamespace, DeveloperError, Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { callerHeaders, defineCallerEnricher } from '@leyyo/caller';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.shop');
 
+// The tenant travels with the call, and to every service it calls
 const callTenant = defineAslRules<{ tenantId: string }>(FQN.of('CallTenant'), {
   tenantId: { type: 'leyyo.core.PlainText', propagate: true },
 });
 
 const tenantDef = defineCallerEnricher(FQN.of('CallerTenant'), (ctx) => {
-  const value = callerHeaders.read(ctx, 'Tenant');
+  const value = callerHeaders.read(ctx, 'Tenant'); // the header, or --tenant in the query
   if (value === undefined) {
     return;
   }
@@ -676,32 +667,32 @@ const tenantDef = defineCallerEnricher(FQN.of('CallerTenant'), (ctx) => {
 });
 const CallerTenant = tenantDef.factory(() => tenantDef.decorate());
 
-class TenantView {
+// src/shops/shop.controller.ts
+class ShopDto {
   @Field('leyyo.core.PlainText | undefined') tenantId?: string;
 }
 
-@Controller({ path: '/tenant' })
+@Controller({ path: '/shop' })
 @Public()
 @CallerTenant()
-class TenantController {
+class ShopController {
   @Get()
-  @Output(TenantView)
-  read(): TenantView {
+  @Output(ShopDto)
+  read(): ShopDto {
     return { tenantId: callTenant.tenantId };
   }
 }
+${APP('ShopController')}
 
-const app = await testKit.app({ classes: [TenantController, HttpServerHost] });
+const izmir = await request('/shop', { headers: { tenant: 'izmir-shop' } });
+out('izmir.body', izmir.body);
 
-const izmir = await app.inject({ method: 'GET', path: '/tenant', headers: { tenant: 'izmir-shop' } });
-out('izmir', izmir.body);
+const fromLink = await request('/shop?--tenant=berlin-shop');
+out('fromLink.body', fromLink.body);
 
-const berlin = await app.inject({ method: 'GET', path: '/tenant?--tenant=berlin-shop' });
-out('berlin', berlin.body);
-
-const broken = await app.inject({ method: 'GET', path: '/tenant', headers: { tenant: 'DROP TABLE' } });
-out('status', broken.status);
-out('broken', broken.body);
+const broken = await request('/shop', { headers: { tenant: 'DROP TABLE' } });
+out('broken.status', broken.status);
+out('broken.body', broken.body);
 await app.stop(); // hide`,
       },
     ],
@@ -716,38 +707,36 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-readers',
-        title: 'A tablet, an app, a language, a page and an office',
-        intro: 'No request at all: the readers are called with the values themselves.',
+        title: 'The nightly import of yesterday’s access log',
+        intro:
+          'Some answers are needed long after the call: a nightly job reads yesterday’s access log and fills the device report. No request is in sight, so it calls the same readers the middleware use, with the values from the log and the same config.',
         kind: 'run',
         logs: false,
-        code: `import { agentParser } from '@leyyo/caller-agent';
+        code: `// src/reports/access-log.job.ts
+import { agentParser } from '@leyyo/caller-agent';
 import { appParser } from '@leyyo/caller-app';
 import { languageReader } from '@leyyo/caller-language';
 import { originClassifier } from '@leyyo/caller-origin';
 import { ipResolver } from '@leyyo/caller-ip';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [],
-  config: {
-    CALLER_APP_KNOWN: 'velo-app',
-    CALLER_APP_MINIMUM: 'velo-app=3.0.0',
-    CALLER_ORIGIN_KNOWN: '*.velo.example',
-    CALLER_IP_KNOWN: '192.0.2.0/24',
-  },
-});
+// .env: CALLER_APP_KNOWN=velo-app, CALLER_APP_MINIMUM="velo-app=3.0.0",
+//       CALLER_ORIGIN_KNOWN="*.velo.example", CALLER_IP_KNOWN=192.0.2.0/24
+${CONFIG("{ CALLER_APP_KNOWN: 'velo-app', CALLER_APP_MINIMUM: 'velo-app=3.0.0', CALLER_ORIGIN_KNOWN: '*.velo.example', CALLER_IP_KNOWN: '192.0.2.0/24' }")}
 
+// One line of the log
 const tablet = agentParser.parse(
   'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 );
 out('tablet', tablet);
-out('app', appParser.parse('velo-app/v2.9'));
+out('app', appParser.parse('velo-app/v2.9')); // a sloppy version still reads
 out('language', languageReader.resolve('de-CH, fr;q=0.5'));
-out('origin', originClassifier.classify('null', 'https://shop.velo.example/cart'));
+out('origin', originClassifier.classify('null', 'https://shop.velo.example/cart')); // Origin "null": the Referer decides
 out('office', ipResolver.classify('192.0.2.10'));
 
+// A reader turned off reads nothing, in the job as in the middleware
 appParser.settings.configure({ isEnabled: false });
-out('app, reader off', appParser.parse('velo-app/3.2.0'));
+out('appWhenOff', appParser.parse('velo-app/3.2.0'));
 await app.stop(); // hide`,
       },
     ],
@@ -762,24 +751,25 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'headers-authors',
-        title: 'A cache of two user agents, and the lists',
-        intro: 'The third agent pushes out the one used longest ago.',
+        title: 'A small cache for a reader of your own',
+        intro:
+          'A team writing a reader for a partner header wanted what the user-agent reader has: a bounded cache, so the same few values are parsed once and a flood of odd ones can’t fill the memory. `LruCache` is that cache; the third value pushes out the one used longest ago.',
         kind: 'run',
         logs: false,
-        code: `import { CALLER_CONTEXTS, LruCache, OriginKindItems } from '@leyyo/caller';
+        code: `// src/partners/partner-agent.reader.ts
+import { CALLER_CONTEXTS, LruCache, OriginKindItems } from '@leyyo/caller';
 
 const products = new LruCache<string, string>(2);
 const productOf = (agent: string): string => agent.split('/')[0] ?? agent;
 
 products.get('curl/8.7.1', productOf);
 products.get('okhttp/4.12.0', productOf);
-products.get('curl/8.7.1', productOf);
-products.get('Wget/1.24.5', productOf);
-out('size', products.size);
-out('evicted', products.evicted);
+products.get('curl/8.7.1', productOf); // used again, so it stays
+products.get('Wget/1.24.5', productOf); // okhttp goes
+out('products.evicted', products.evicted);
 
-out('contexts', CALLER_CONTEXTS);
-out('origin kinds', OriginKindItems);`,
+out('CALLER_CONTEXTS', CALLER_CONTEXTS); // where a caller middleware runs
+out('OriginKindItems', OriginKindItems);`,
       },
     ],
     nest: 'No shared base: each middleware and guard is written on its own, with its own cache and settings.',
@@ -795,16 +785,17 @@ export const GATEWAY_SECTIONS: readonly PiiSink[] = [
     id: 'header',
     label: 'One header from the gateway',
     summary:
-      'The gateway runs the caller middleware once, for the client’s own headers, and `callerGateway.write(headers)` puts what they found into the headers of the call it sends on, as one `Caller` header; any `Caller` the client sent is removed first, in any case. The service behind it runs `@CallerFromGateway`, best for every call (`pipeline.use(registry.get(CallerFromGateway))`): it writes the fields into `caller` and sets the language of the call through the language policy, as `@CallerLanguage` would. While it is on, `@CallerLanguage`, `@CallerAgent`, `@CallerApp` and `@CallerOrigin` read nothing, wherever they stand, and `@CallerIp` writes only `caller.ip`. The header carries every field of `caller` but the personal data and the token’s (`ip`, `userId`, `clientId`, `sessionId`, `actorId`): the address comes from the forwarded headers, and each service checks the token itself. A missing header gives no fields (a health probe that skips the gateway has none), a broken one no fields and a warning; the call is never refused for it. The checks that refuse a call (`@CallerAppCheck`, `@CallerOriginCheck`) keep reading their own headers. The carried fields are marked `propagate`, so they travel on in `baggage` to the services this one calls.',
+      'The gateway runs the caller middleware once, for the client’s own headers, and `callerGateway.write(headers)` puts what they found into the headers of the call it sends on, as one `Caller` header; any `Caller` the client sent is removed first, in any case. The service behind it runs `@CallerFromGateway`, best for every call (`pipeline.use(registry.get(CallerFromGateway))`): it writes the fields into `caller` and sets the language of the call through the language policy, as `@CallerLanguage` would. While it is on, `@CallerLanguage`, `@CallerAgent`, `@CallerApp` and `@CallerOrigin` read nothing, wherever they stand, and `@CallerIp` writes only `caller.ip`. The header carries every field of `caller` but the personal data and the token’s (`ip`, `userId`, `clientId`, `sessionId`, `actorId`): the address comes from the forwarded headers, and each service checks the token itself. A missing header gives no fields (a health probe that skips the gateway has none), a broken one no fields and a warning; the call is never refused for it. The checks that refuse a call (`@CallerAppCheck`, `@CallerOriginCheck`) keep reading their own headers. The carried fields are marked `propagate`, so they travel on in `baggage` to the services this one calls. Why one header: the gateway works the fields out once and every service reads that one header, and both sides live in one package, so the format cannot drift. It is not signed: it is information only, and no security decision rests on it.',
     examples: [
       {
         id: 'gateway-header',
-        title: 'The gateway and an orders service in one application',
+        title: 'The orders service stops parsing what the gateway already read',
         intro:
-          'The client calls the gateway from 203.0.113.9; the gateway calls the orders service from 10.0.12.5 with the header it wrote and a `User-Agent` of its own, which the service does not read. The `CALLER` the client slipped into the forwarded headers is gone.',
+          'Every service behind Velo’s gateway parsed the language, the user agent and the app again, and two of them disagreed about the same phone. Now the gateway reads them once and writes one `Caller` header; the orders service believes it from the gateway alone. Both run in one application here: the client calls the gateway from 203.0.113.9, the gateway calls the orders service from 10.0.12.5 with its own `User-Agent`, which the service does not read. The `CALLER` header a client slipped in is dropped.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output, pipeline, registry } from '@leyyo/core';
+        code: `// src/main.ts
+import { Field, Output, pipeline, registry } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
@@ -814,7 +805,7 @@ import { CallerLanguage } from '@leyyo/caller-language';
 import { CallerOrigin } from '@leyyo/caller-origin';
 import { CallerIp } from '@leyyo/caller-ip';
 import { callerGateway, CallerFromGateway } from '@leyyo/caller-gateway';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class Forwarded {
@@ -829,6 +820,7 @@ class OrdersCaller {
   @Field('leyyo.core.PlainText | undefined') originKind?: string;
 }
 
+// The gateway: reads every header once
 @Controller({ path: '/gateway' })
 @Public()
 @CallerLanguage()
@@ -839,17 +831,18 @@ class GatewayController {
   @Get()
   @Output(Forwarded)
   forward(): Forwarded {
-    // The headers of the call the gateway sends on, with a Caller the client wrote.
+    // The headers it sends on, with a Caller the client wrote itself
     const headers: Record<string, string> = { accept: 'application/json', CALLER: 'is-known-app=?1' };
-    callerGateway.write(headers);
+    callerGateway.write(headers); // replaces it with what the gateway read
     out('headers', headers);
     return { caller: headers['Caller'] ?? '' };
   }
 }
 
+// The orders service: takes the gateway's word
 @Controller({ path: '/orders' })
 @Public()
-@CallerAgent()
+@CallerAgent() // skipped: the gateway's header already holds the device
 class OrdersController {
   @Get()
   @Output(OrdersCaller)
@@ -859,41 +852,25 @@ class OrdersController {
   }
 }
 
+// .env: CALLER_GATEWAY_TRUSTED_PROXIES=10.0.12.0/24, CALLER_IP_TRUSTED_PROXIES=10.0.12.0/24, ...
 pipeline.use(registry.get(CallerFromGateway)).use(registry.get(CallerIp));
-const app = await testKit.app({
-  classes: [GatewayController, OrdersController, HttpServerHost],
-  config: {
-    CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24',
-    CALLER_IP_TRUSTED_PROXIES: '10.0.12.0/24',
-    CALLER_IP_GEO: false,
-    CALLER_APP_KNOWN: 'velo-app',
-    CALLER_ORIGIN_KNOWN: '*.velo.example',
-  },
-});
+${APP('GatewayController, OrdersController', "{ CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24', CALLER_IP_TRUSTED_PROXIES: '10.0.12.0/24', CALLER_IP_GEO: false, CALLER_APP_KNOWN: 'velo-app', CALLER_ORIGIN_KNOWN: '*.velo.example' }")}
 
-const atGateway = await app.inject({
-  method: 'GET',
-  path: '/gateway',
+const atGateway = await request('/gateway', {
   ip: '203.0.113.9',
   headers: {
     'accept-language': 'tr-TR,en;q=0.8',
-    'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+    'user-agent': '${IPHONE}',
     app: 'velo-app/3.2.0',
     origin: 'https://shop.velo.example',
   },
 });
 
-const orders = await app.inject({
-  method: 'GET',
-  path: '/orders',
+const orders = await request('/orders', {
   ip: '10.0.12.5',
-  headers: {
-    caller: (atGateway.body as Forwarded).caller,
-    'x-forwarded-for': '203.0.113.9',
-    'user-agent': 'velo-gateway/1.0',
-  },
+  headers: { caller: (atGateway.body as Forwarded).caller, 'x-forwarded-for': '203.0.113.9', 'user-agent': 'velo-gateway/1.0' },
 });
-out('caller', orders.body);
+out('orders.body', orders.body);
 await app.stop(); // hide`,
       },
     ],
@@ -905,23 +882,24 @@ await app.stop(); // hide`,
     principles: ['secure-by-default'],
     label: 'Whom the header is believed from',
     summary:
-      'The `Caller` header carries no signature, so it is believed only from the connection’s own address (the peer, never a forwarded one) when that is in `CALLER_GATEWAY_TRUSTED_PROXIES`; empty, the default, means never. From any other peer the call is read as if the service had no gateway: the header is ignored (a warning at most once a minute, with the number ignored since), the header middleware read the client’s own headers again and `@CallerIp` checks the address lists again, so a client that reaches the service directly can not write its fields. A call from the gateway without the header gets no fields, and the header middleware stay off for it. The header is never taken from the query (`?--caller=`), as the gateway only removes the header: such a call from the gateway gets the address and no other field. There are two lists, for two questions: `CALLER_GATEWAY_TRUSTED_PROXIES` names the gateways whose `Caller` is believed, `CALLER_IP_TRUSTED_PROXIES` every proxy whose forwarded hop is believed, the gateway and each load balancer before it (see trusted proxies on reading headers for how the hops are walked). A malformed list fails the config load (`leyyo.caller.gateway.invalid-address` in `callerGateway.settings.configure`), and so does `CALLER_GATEWAY_HEADER` when it is not a header name (`leyyo.caller.gateway.invalid-header`).',
+      'The `Caller` header carries no signature, so it is believed only from the connection’s own address (the peer, never a forwarded one) when that is in `CALLER_GATEWAY_TRUSTED_PROXIES`; empty, the default, means never. From any other peer the call is read as if the service had no gateway: the header is ignored (a warning at most once a minute, with the number ignored since), the header middleware read the client’s own headers again and `@CallerIp` checks the address lists again, so a client that reaches the service directly can not write its fields. A call from the gateway without the header gets no fields, and the header middleware stay off for it. The header is never taken from the query (`?--caller=`), as the gateway only removes the header: such a call from the gateway gets the address and no other field. There are two lists, for two questions: `CALLER_GATEWAY_TRUSTED_PROXIES` names the gateways whose `Caller` is believed, `CALLER_IP_TRUSTED_PROXIES` every proxy whose forwarded hop is believed, the gateway and each load balancer before it (see trusted proxies on reading headers for how the hops are walked). A malformed list fails the config load (`leyyo.caller.gateway.invalid-address` in `callerGateway.settings.configure`), and so does `CALLER_GATEWAY_HEADER` when it is not a header name (`leyyo.caller.gateway.invalid-header`). Why only from the trusted proxies: before, a client that reached a pod directly could set `isKnownIp`, `isVpn`, `originKind` and `isKnownApp` itself. The gateway removes a `Caller` the client sent, and the header is never read from the query, since `?--caller=` would pass a gateway that only removes the header.',
     examples: [
       {
         id: 'gateway-trust',
-        title: 'The gateway’s header from the gateway, and from a stranger',
+        title: 'The same header from the gateway, and from someone pretending',
         intro:
-          'Both calls send the gateway’s `Caller`, an `X-Forwarded-For` and a desktop `User-Agent`; only the peer changes. The load balancer at 10.0.0.5 is a trusted proxy too.',
+          'A pentester asked the obvious: what if I send a `Caller` header myself? Both calls below send the gateway’s header, an `X-Forwarded-For` and a desktop `User-Agent`; only the address they come from differs. From the gateway the header is believed; from anyone else it is ignored and the service reads the call itself. The load balancer at 10.0.0.5 is a trusted proxy too.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output, pipeline, registry } from '@leyyo/core';
+        code: `// src/stock/stock.controller.ts
+import { Field, Output, pipeline, registry } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { CallerAgent } from '@leyyo/caller-agent';
 import { CallerIp } from '@leyyo/caller-ip';
 import { CallerFromGateway } from '@leyyo/caller-gateway';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class StockCaller {
@@ -943,27 +921,22 @@ class StockController {
   }
 }
 
+// .env: CALLER_GATEWAY_TRUSTED_PROXIES=10.0.12.0/24, CALLER_IP_TRUSTED_PROXIES="10.0.0.5; 10.0.12.0/24",
+//       CALLER_IP_VPN=198.51.100.0/24
 pipeline.use(registry.get(CallerFromGateway)).use(registry.get(CallerIp));
-const app = await testKit.app({
-  classes: [StockController, HttpServerHost],
-  config: {
-    CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24',
-    CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24',
-    CALLER_IP_VPN: '198.51.100.0/24',
-    CALLER_IP_GEO: false,
-  },
-});
+${APP('StockController', "{ CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24', CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_VPN: '198.51.100.0/24', CALLER_IP_GEO: false }")}
+
 const headers = {
   caller: 'device-type=mobile, browser="Mobile Safari", is-vpn=?1',
   'x-forwarded-for': '198.51.100.7, 10.0.0.5',
   'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
 
-const fromGateway = await app.inject({ method: 'GET', path: '/stock', ip: '10.0.12.5', headers });
-out('from the gateway', fromGateway.body);
+const fromGateway = await request('/stock', { ip: '10.0.12.5', headers });
+out('fromGateway.body', fromGateway.body);
 
-const fromStranger = await app.inject({ method: 'GET', path: '/stock', ip: '203.0.113.9', headers });
-out('from a stranger', fromStranger.body);
+const fromPentester = await request('/stock', { ip: '203.0.113.9', headers });
+out('fromPentester.body', fromPentester.body);
 await app.stop(); // hide`,
       },
     ],
@@ -978,31 +951,37 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'gateway-format',
-        title: 'Writing and reading the header, and a gateway that speaks JSON',
-        intro: 'A value of the wrong type is left out with a warning.',
+        title: 'Reading the header by hand, and a gateway that speaks JSON',
+        intro:
+          'An older gateway of a partner writes the caller fields as JSON. The format is one setting, so the services read it without a fork. Values of the wrong type are left out with a warning, never guessed.',
         kind: 'run',
         logs: false,
-        code: `import { callerGateway, structuredFieldFormat } from '@leyyo/caller-gateway';
-import { testKit } from '@leyyo/test';
+        code: `// src/main.ts
+import { callerGateway, structuredFieldFormat } from '@leyyo/caller-gateway';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [] });
-
+${CONFIG('{}')}
+// What Velo's own gateway writes: structured fields (RFC 8941), safe for any header
 const header = structuredFieldFormat.format({
   language: 'tr',
   timeZone: 'Europe/Istanbul',
   isVpn: false,
   browser: 'Mobile Safari',
-  deviceModel: 'Ğ-phone',
+  deviceModel: 'Ğ-phone', // not ASCII: left out
   originKind: 'known',
 });
 out('header', header);
-out('fields', callerGateway.read('country=TR, is-vpn="no", origin-kind=partner'));
 
+const fields = callerGateway.read('country=TR, is-vpn="no", origin-kind=partner'); // "no" is no boolean, partner no kind
+out('fields', fields);
+
+// The partner's gateway
 callerGateway.useFormat({
   parse: (value) => JSON.parse(value) as Record<string, unknown>,
   format: (fields) => JSON.stringify(fields),
 });
-out('fields', callerGateway.read('{"country":"TR","isVpn":1}'));
+const fromPartner = callerGateway.read('{"country":"TR","isVpn":1}');
+out('fromPartner', fromPartner);
 callerGateway.useFormat(structuredFieldFormat); // hide
 await app.stop(); // hide`,
       },

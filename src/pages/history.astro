@@ -81,14 +81,15 @@ if (keys.length === 0) throw new TypeError('history keys: HistoryConfig is not i
   headings={partHeadings(HISTORY_SECTIONS)}
 >
   <p>
-    The examples run the service in memory, as its own tests do: the test kit of{' '}
-    <code>@leyyo/test</code>, SQLite in memory with the service's migrations and the memory broker
-    stand for PostgreSQL and Kafka, and each event is published as the outbox relay of the entities
-    publishes it. The service is an application, not a published package, so the examples load its
-    build. Lines the page leaves out start it as <code>app</code> and publish the events with a
-    <code>publish</code> of the same shape as the relay's; each example's intro says what they
-    published. The outputs come from running each example with
-    <code>npm run examples:generate</code>; the ids of the entries are left out of them.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run the service in memory, as its own tests do: SQLite in memory
+    with the service's migrations and the memory broker stand for PostgreSQL and Kafka, and each
+    event is published as the outbox relay of the entities publishes it. The service is an
+    application, not a published package, so the examples load its build. Lines the page leaves out
+    start it, publish the events with a <code>publish</code> of the same shape as the relay's, and
+    give the back office's HTTP client, <code>api</code>, that sends to it; each example's intro
+    says what was published. A <code>// →</code> comment shows what a line printed when the examples
+    were run; a longer value is shown under the code, without the ids of the entries.
   </p>
 
   <PartedSections sections={HISTORY_SECTIONS} outputs={outputs} page="history" natural>

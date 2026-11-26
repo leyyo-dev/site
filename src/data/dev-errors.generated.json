@@ -2,11 +2,11 @@
   "outputs": {
     "dev-errors-reading": [
       {
-        "label": "code",
+        "label": "error.code",
         "code": "\"leyyo.core.provider.invalid-name\""
       },
       {
-        "label": "address",
+        "label": "error.address",
         "code": "\"https://leyyo.dev/e-leyyo.core.provider.invalid-name/\""
       },
       {
@@ -16,11 +16,11 @@
     ],
     "dev-errors-answered": [
       {
-        "label": "status",
+        "label": "answer.status",
         "code": "500"
       },
       {
-        "label": "body",
+        "label": "(answer.body as ErrorResponse).message",
         "code": "\"Internal error\""
       },
       {
@@ -36,41 +36,27 @@
     ],
     "dev-errors-suppressions": [
       {
-        "label": "DepositReport.deposit",
+        "label": "silenced",
         "code": "\"the deposit column is filled from the next release on\""
       },
       {
-        "label": "FeeReport",
+        "label": "reported",
         "code": "undefined"
       }
     ],
     "dev-errors-todo": [
       {
-        "label": "on",
-        "code": "true"
-      },
-      {
         "label": ".TODO.md",
         "code": "[\n  \"## <time> leyyo.core.DeveloperError: No permission rental:refund is defined\",\n  \"```json\",\n  \"{\",\n  \"  \\\"permission\\\": \\\"rental:refund\\\",\",\n  \"  \\\"hint\\\": \\\"A route asks for a permission that no role grants.\\\",\",\n  \"  \\\"fix\\\": \\\"Add rental:refund to a role of the IAM, or ask for another permission.\\\",\"\n]"
       }
     ],
-    "dev-errors-todo-server": [
-      {
-        "label": "thrown",
-        "code": "\"velo.shop.permission-missing\""
-      }
-    ],
     "dev-errors-own": [
       {
-        "label": "code",
-        "code": "\"velo.catalog.unknown-unit\""
-      },
-      {
-        "label": "message",
+        "label": "error.message",
         "code": "\"The catalog has no unit \\\"accesories\\\"\""
       },
       {
-        "label": "fix",
+        "label": "error.params['fix']",
         "code": "\"Use one of bikes, parts, accessories.\""
       },
       {
@@ -81,19 +67,11 @@
     "dev-errors-late": [
       {
         "label": "before the start",
-        "code": "\"DeveloperError\""
-      },
-      {
-        "label": "code",
-        "code": "\"leyyo.core.decorator.requires-class\""
+        "code": "\"DeveloperError: leyyo.core.decorator.requires-class\""
       },
       {
         "label": "after the start",
-        "code": "\"LateSetupError\""
-      },
-      {
-        "label": "same code",
-        "code": "\"leyyo.core.decorator.requires-class\""
+        "code": "\"LateSetupError: leyyo.core.decorator.requires-class\""
       }
     ]
   }

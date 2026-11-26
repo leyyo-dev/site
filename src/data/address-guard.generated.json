@@ -2,12 +2,8 @@
   "outputs": {
     "address-guard-guard": [
       {
-        "label": "message",
+        "label": "e.message",
         "code": "\"169.254.169.254 is not a public address (169.254.169.254)\""
-      },
-      {
-        "label": "address",
-        "code": "\"169.254.169.254\""
       },
       {
         "label": "status",
@@ -17,60 +13,48 @@
     "address-guard-refused": [
       {
         "label": "public",
-        "code": "true"
+        "code": "undefined"
       },
       {
-        "label": "cloud metadata",
-        "code": "false"
+        "label": "private",
+        "code": "\"Velo can only call a public IP address\""
       },
       {
-        "label": "carrier-grade NAT",
-        "code": "false"
+        "label": "mapped",
+        "code": "\"Velo can only call a public IP address\""
       },
       {
-        "label": "private IPv6",
-        "code": "false"
-      },
-      {
-        "label": "IPv4 mapped in IPv6",
-        "code": "false"
-      },
-      {
-        "label": "a host name",
-        "code": "false"
+        "label": "name",
+        "code": "\"Velo can only call a public IP address\""
       }
     ],
     "address-guard-dns": [
       {
-        "label": "refused host",
+        "label": "e.params.host",
         "code": "\"localhost\""
       },
       {
-        "label": "status",
+        "label": "reply.status",
         "code": "200"
       }
     ],
     "address-guard-allow-hosts": [
       {
-        "label": "staging receiver",
+        "label": "mock",
         "code": "204"
       },
       {
-        "label": "receiver on the pod",
-        "code": "204"
-      },
-      {
-        "label": "the next address",
+        "label": "(e as Error).message",
         "code": "\"10.0.4.18 is not a public address (10.0.4.18)\""
       }
     ],
     "address-guard-providers": [
       {
-        "label": "supportsAddressGuard",
+        "label": "http.supportsAddressGuard",
         "code": "false"
       },
       {
-        "label": "error",
+        "label": "(e as Error).message",
         "code": "\"The fetch provider cannot guard the addresses of a request\""
       }
     ]

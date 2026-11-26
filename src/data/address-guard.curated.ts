@@ -27,13 +27,14 @@ export const ADDRESS_GUARD_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'address-guard-guard',
-        title: 'Velo’s import of rides from a link',
+        title: 'Import rides from a link without handing out the pod’s keys',
         intro:
-          'A rider pastes the address of a CSV file; the import fetches it with a guarded client. The memory provider of `@leyyo/http/testing` (hidden) stands for the receivers.',
+          'Riders moving from another app paste the link to their CSV export, and Velo fetches it. In the security review someone asked the obvious question: what if the link is `http://169.254.169.254/latest/meta-data`? On a cloud pod that address answers with the pod’s credentials. The import client now carries the guard. A stand-in receiver answers every allowed call here (hidden), so nothing leaves the machine.',
         kind: 'run',
         logs: false,
-        code: `import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
-import { MemoryHttpClientProvider } from '@leyyo/http/testing';
+        code: `// src/imports/ride-import.service.ts
+import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
+import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
 
 // hide-start
 MemoryHttpClientProvider.create()
@@ -41,21 +42,22 @@ MemoryHttpClientProvider.create()
   .handle(() => ({ status: 200, headers: {}, body: new Uint8Array() }))
   .attach();
 // hide-end
-async function importRides(url: string): Promise<number> {
+async function fetchExport(url: string): Promise<number> {
+  // The rider chose this URL, so the client may only connect to public addresses.
+  // The retry stays for flaky exports; a refused address is never tried again.
   const client = new HttpClient({ baseUrl: url, addressGuard: true, retry: { times: 3 } });
   const reply = await client.get('');
   return reply.status;
 }
 
 try {
-  await importRides('http://169.254.169.254/latest/meta-data');
+  await fetchExport('http://169.254.169.254/latest/meta-data');
 } catch (e) {
   if (!(e instanceof HttpClientAddressRefusedError)) throw e;
-  out('message', e.message);
-  out('address', e.params['address']);
+  out('e.message', e.message); // a 403 for the rider; nothing was sent
 }
 
-const status = await importRides('https://8.8.8.8/rides.csv');
+const status = await fetchExport('https://8.8.8.8/rides.csv');
 out('status', status);`,
       },
     ],
@@ -71,19 +73,23 @@ out('status', status);`,
     examples: [
       {
         id: 'address-guard-refused',
-        title: 'Checking an address of your own',
+        title: 'Say no in the form, not in the night',
         intro:
-          'A form that takes the IP of a station’s controller refuses one the service could not call.',
+          'Partners type the IP of their callback server into Velo’s admin form. When one typed a `10.x` address by habit, the first delivery failed at two in the morning and nobody saw why. The form now asks the guard the same question the client will ask later.',
         kind: 'run',
         logs: false,
-        code: `import { addressGuard } from '@leyyo/http';
+        code: `// src/partners/callback-address.validator.ts
+import { addressGuard } from '@leyyo/http';
 
-out('public', addressGuard.isPublic('8.8.8.8'));
-out('cloud metadata', addressGuard.isPublic('169.254.169.254'));
-out('carrier-grade NAT', addressGuard.isPublic('100.64.0.1'));
-out('private IPv6', addressGuard.isPublic('fd12:3456::1'));
-out('IPv4 mapped in IPv6', addressGuard.isPublic('::ffff:8.8.8.8'));
-out('a host name', addressGuard.isPublic('metadata.google.internal'));`,
+function callbackProblem(ip: string): string | undefined {
+  if (!addressGuard.isPublic(ip)) return 'Velo can only call a public IP address';
+  return undefined;
+}
+
+out('public', callbackProblem('8.8.8.8'));
+out('private', callbackProblem('10.0.4.17')); // a private network
+out('mapped', callbackProblem('::ffff:8.8.8.8')); // an IPv4 dressed as IPv6
+out('name', callbackProblem('hooks.partner.example')); // a name is no IP`,
       },
     ],
     nest: 'A list of private ranges kept by hand, usually without the IPv6 ones and without IPv4 mapped in IPv6.',
@@ -94,17 +100,18 @@ out('a host name', addressGuard.isPublic('metadata.google.internal'));`,
     level: 'expert',
     label: 'Host names: checked when they are resolved',
     summary:
-      'A host name says nothing until it is resolved: `hooks.example.com` may point to `127.0.0.1`, and a name with a short time to live may answer a public address to a check and a private one a moment later, when the request connects (DNS rebinding). So the guard does not check names ahead: the providers connect through `addressGuard.lookupOf(options)`, a `lookup` for `net.connect` that resolves like `dns.lookup`, refuses the host when any of its addresses is not public (`HttpClientAddressRefusedError` with that address), and hands the socket the address it checked; nothing resolves the name a second time. A host whose addresses are partly private is refused as a whole. A name that cannot be resolved fails as the library fails it, an `HttpClientNetworkError` (502), not a refusal. One lookup is made per set of `allowHosts` and kept, so the providers reuse their guarded agents. `addressGuard.checkUrl(url, options)` is the check of an IP in a URL; it leaves names to the lookup.',
+      'A host name says nothing until it is resolved: `hooks.example.com` may point to `127.0.0.1`, and a name with a short time to live may answer a public address to a check and a private one a moment later, when the request connects (DNS rebinding). So the guard does not check names ahead: the providers connect through `addressGuard.lookupOf(options)`, a `lookup` for `net.connect` that resolves like `dns.lookup`, refuses the host when any of its addresses is not public (`HttpClientAddressRefusedError` with that address), and hands the socket the address it checked; nothing resolves the name a second time. A host whose addresses are partly private is refused as a whole. A name that cannot be resolved fails as the library fails it, an `HttpClientNetworkError` (502), not a refusal. One lookup is made per set of `allowHosts` and kept, so the providers reuse their guarded agents. `addressGuard.checkUrl(url, options)` is the check of an IP in a URL; it leaves names to the lookup. Why on the socket and not on the URL: the socket connects to the very address that was checked, so a second answer of the DNS cannot swap it.',
     examples: [
       {
         id: 'address-guard-dns',
-        title: 'A receiver at localhost',
+        title: 'A name that points inside',
         intro:
-          'A server of the example listens on the loopback address (hidden). The guarded client is refused when `localhost` resolves, before it connects, so the server never sees the request; with the name in `allowHosts` it passes.',
+          'A partner’s callback is a host name, and the name resolves to `127.0.0.1`: a mistake, or someone testing what Velo will call. Checking the text of the URL would pass it; the guard checks the address the socket really connects to. A small server on the loopback address stands for what that name reaches (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { lookup } from 'node:dns/promises';
-import { createServer } from 'node:http';
+        code: `// src/partners/partner-callback.client.ts
+import { lookup } from 'node:dns/promises'; // hide
+import { createServer } from 'node:http'; // hide
 import { HttpClient, HttpClientAddressRefusedError } from '@leyyo/http';
 import { UndiciProvider } from '@leyyo/http-undici';
 
@@ -115,18 +122,20 @@ await new Promise<void>((done) => server.listen(0, loopback, done));
 const port = (server.address() as { port: number }).port;
 // hide-end
 const http = UndiciProvider.create().client({ timeoutMs: 2000 }).attach();
+const callbackUrl = 'http://localhost:' + port; // what the partner registered
 
-const hooks = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: true });
+const callback = new HttpClient({ baseUrl: callbackUrl, addressGuard: true });
 try {
-  await hooks.post('/hook', { type: 'rentals.rental-ended' });
+  await callback.post('/hook', { type: 'rentals.rental-ended' });
 } catch (e) {
   if (!(e instanceof HttpClientAddressRefusedError)) throw e;
-  out('refused host', e.params['host']);
+  out('e.params.host', e.params['host']); // refused when the name resolved; the server saw nothing
 }
 
-const trusted = new HttpClient({ baseUrl: 'http://localhost:' + port, addressGuard: { allowHosts: ['localhost'] } });
-const reply = await trusted.post('/hook', { type: 'rentals.rental-ended' });
-out('status', reply.status);
+// On a developer machine the receiver really is local: say so by name
+const local = new HttpClient({ baseUrl: callbackUrl, addressGuard: { allowHosts: ['localhost'] } });
+const reply = await local.post('/hook', { type: 'rentals.rental-ended' });
+out('reply.status', reply.status);
 
 await http.close(); // hide
 server.close(); // hide`,
@@ -144,13 +153,14 @@ server.close(); // hide`,
     examples: [
       {
         id: 'address-guard-allow-hosts',
-        title: 'Velo’s staging receivers',
+        title: 'Let staging’s own receiver through, and nothing next to it',
         intro:
-          'The list comes from the config of the staging environment. The memory provider (hidden) stands for the receivers; only the IP check runs, as nothing connects.',
+          'On staging the partner callbacks go to Velo’s own mock receiver at `10.0.4.17`, which the guard rightly refuses. The ops team put exactly that address in the staging config, not the network around it. The stand-in receiver is hidden again.',
         kind: 'run',
         logs: false,
-        code: `import { HttpClient } from '@leyyo/http';
-import { MemoryHttpClientProvider } from '@leyyo/http/testing';
+        code: `// src/partners/partner-notifier.ts
+import { HttpClient } from '@leyyo/http';
+import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
 
 // hide-start
 MemoryHttpClientProvider.create()
@@ -158,7 +168,7 @@ MemoryHttpClientProvider.create()
   .handle(() => ({ status: 204, headers: {}, body: new Uint8Array() }))
   .attach();
 // hide-end
-const allowHosts = ['10.0.4.17', '::1'];
+const allowHosts = ['10.0.4.17']; // from config/staging.json
 
 async function notify(url: string): Promise<number> {
   const client = new HttpClient({ baseUrl: url, addressGuard: { allowHosts } });
@@ -166,13 +176,13 @@ async function notify(url: string): Promise<number> {
   return reply.status;
 }
 
-out('staging receiver', await notify('http://10.0.4.17:8080/hooks'));
-out('receiver on the pod', await notify('http://[::1]:8080/hooks'));
+const mock = await notify('http://10.0.4.17:8080/hooks');
+out('mock', mock);
 
 try {
-  await notify('http://10.0.4.18:8080/hooks');
+  await notify('http://10.0.4.18:8080/hooks'); // the database next door
 } catch (e) {
-  out('the next address', (e as Error).message);
+  out('(e as Error).message', (e as Error).message);
 }`,
       },
     ],
@@ -184,26 +194,27 @@ try {
     level: 'expert',
     label: 'Which providers guard',
     summary:
-      'The guard needs a library that lets leyyo pick the address a socket connects to. undici (a guarded `Agent` with the lookup in its `connect` options), axios (its `lookup` option, with no proxy), got (`dnsLookup`) and superagent (Node.js agents with the lookup) do: `supportsAddressGuard` is `true` on their providers, and each keeps one guarded agent per lookup. A guarded request never goes through a proxy: through one, the guard would check the proxy’s address, not the target’s. axios alone follows `HTTP_PROXY` and `HTTPS_PROXY` of the environment and its own `proxy` option, so its provider turns both off for a guarded request (2.0.19 of `@leyyo/http-axios`); its unguarded requests still use them. undici, got and superagent read no proxy from the environment. fetch and ky give no lookup: a guarded request through them is the developer error `leyyo.http.client.address-guard-unsupported`, thrown before anything is sent; it is never sent unguarded. undici with a connector function in `.undici({ connect })` opens sockets leyyo cannot see, so a guarded request there is `leyyo.http.undici.address-guard-connector`; give `connect` as options instead. A client without the guard works the same on every provider. The memory and fake providers of `@leyyo/http/testing` open no socket and check only an IP in the URL.',
+      'The guard needs a library that lets leyyo pick the address a socket connects to. undici (a guarded `Agent` with the lookup in its `connect` options), axios (its `lookup` option, with no proxy), got (`dnsLookup`) and superagent (Node.js agents with the lookup) do: `supportsAddressGuard` is `true` on their providers, and each keeps one guarded agent per lookup. A guarded request never goes through a proxy: through one, the guard would check the proxy’s address, not the target’s. axios alone follows `HTTP_PROXY` and `HTTPS_PROXY` of the environment and its own `proxy` option, so its provider turns both off for a guarded request (2.0.19 of `@leyyo/http-axios`); its unguarded requests still use them. undici, got and superagent read no proxy from the environment. fetch and ky give no lookup: a guarded request through them is the developer error `leyyo.http.client.address-guard-unsupported`, thrown before anything is sent; it is never sent unguarded. undici with a connector function in `.undici({ connect })` opens sockets leyyo cannot see, so a guarded request there is `leyyo.http.undici.address-guard-connector`; give `connect` as options instead. A client without the guard works the same on every provider. The memory and fake providers of `@leyyo/http/testing` open no socket and check only an IP in the URL. Why fetch and ky refuse instead of sending: they give no lookup, so leyyo cannot see the address their socket connects to, and a guarded request is never sent unguarded.',
     examples: [
       {
         id: 'address-guard-providers',
-        title: 'A guarded client on fetch',
+        title: 'Why the guard will not run on fetch',
         intro:
-          'A service attached the fetch provider and then turned the guard on; the request stops before anything is sent.',
+          'To drop a dependency, someone switched the partner service to the fetch provider. The first guarded call failed at once, before anything went out, and that is the point: fetch gives no way to check the address its socket uses, and leyyo would rather stop than call unguarded.',
         kind: 'run',
         logs: false,
-        code: `import { HttpClient } from '@leyyo/http';
+        code: `// src/main.ts
+import { HttpClient } from '@leyyo/http';
 import { FetchProvider } from '@leyyo/http-fetch';
 
 const http = FetchProvider.create().client({ timeoutMs: 1000 }).attach();
-out('supportsAddressGuard', http.supportsAddressGuard);
+out('http.supportsAddressGuard', http.supportsAddressGuard);
 
-const hooks = new HttpClient({ baseUrl: 'https://8.8.8.8/hooks', addressGuard: true });
+const callback = new HttpClient({ baseUrl: 'https://8.8.8.8/hooks', addressGuard: true });
 try {
-  await hooks.get('/rides');
+  await callback.get('/rides');
 } catch (e) {
-  out('error', (e as Error).message);
+  out('(e as Error).message', (e as Error).message);
 }`,
       },
     ],
@@ -219,18 +230,23 @@ try {
     examples: [
       {
         id: 'address-guard-webhooks',
-        title: 'The provider of a service that sends webhooks',
-        intro: 'In `main.ts`; the sender checks it when it starts.',
+        title: 'Webhooks that can only go out guarded',
+        intro:
+          'Velo sends webhooks to URLs its partners register, which is exactly the case the guard is for, so the sender does not leave it to you: it checks the provider when the service starts.',
         kind: 'code',
         source: 'webhook-mono/workspaces/base/src/webhook-sender.ts, docs/design.md section 7',
-        code: `import { UndiciProvider } from '@leyyo/http-undici';
+        code: `// src/main.ts
+import { UndiciProvider } from '@leyyo/http-undici';
 
-UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // undici, axios, got or superagent
-// FetchProvider.create().attach(); // the sender would stop the start: leyyo.webhook.unguarded-http-client
+// undici, axios, got or superagent: each can check the address a socket connects to
+UndiciProvider.create().client({ timeoutMs: 15_000 }).attach();
 
-// settings of WebhookSettings: { "allowHosts": ["hooks.velo.internal"] } lets one internal receiver through`,
+// FetchProvider.create().attach(); // the start would stop: leyyo.webhook.unguarded-http-client
+
+// config/production.json, WebhookSettings: { "allowHosts": ["hooks.velo.internal"] }
+// lets Velo's own internal receiver through; every other host is guarded`,
         result:
-          'Every delivery is a `POST` with `addressGuard: { allowHosts }`; an endpoint whose host resolves to `10.0.4.17` gets its delivery marked `dead` with `HttpClientAddressRefusedError`, and no call leaves the pod.',
+          'Every delivery is a `POST` with `addressGuard: { allowHosts }`. A partner whose host resolves to `10.0.4.17` gets that delivery marked `dead` with `HttpClientAddressRefusedError`, and no call leaves the pod.',
       },
     ],
     nest: 'A webhook library of your choice, and its SSRF protection if it has one.',
@@ -245,11 +261,13 @@ UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // undici, axios
       {
         id: 'address-guard-own-provider',
         title: 'The guard in a provider over a library that takes a lookup',
-        intro: 'The shape of the undici and superagent providers.',
+        intro:
+          'A team wraps an in-house HTTP library as a provider. The library accepts an agent with a `lookup`, so the provider can guard: this is the shape of the undici and superagent providers.',
         kind: 'code',
         source:
           'http-mono/workspaces/undici/src/undici.ts, workspaces/superagent/src/superagent.ts',
-        code: `import type { LookupFunction } from 'node:net';
+        code: `// src/http/acme-http.provider.ts
+import type { LookupFunction } from 'node:net';
 import { HttpClientProvider, type HttpClientReply, type HttpClientRequest } from '@leyyo/http';
 
 export class AcmeHttpProvider extends HttpClientProvider<AcmeClient> {
@@ -257,16 +275,19 @@ export class AcmeHttpProvider extends HttpClientProvider<AcmeClient> {
   private readonly _guarded = new Map<LookupFunction, AcmeAgent>();
 
   async send(request: HttpClientRequest): Promise<HttpClientReply> {
-    const lookup = this.guardOf(request); // throws HttpClientAddressRefusedError for an IP in the URL
+    // Outside the try: a refused IP in the URL must not turn into a network error
+    const lookup = this.guardOf(request);
     const agent = lookup === undefined ? undefined : this._agentOf(lookup);
     try {
       return await this.native.request({ url: request.url, agent /* ... */ });
     } catch (e) {
-      throw this.failure(e, request, { isTimeout: false }); // a refusal of the lookup comes back as it is
+      // The library wraps the lookup's refusal; failure() digs it out and gives it back as it is
+      throw this.failure(e, request, { isTimeout: false });
     }
   }
 
   private _agentOf(lookup: LookupFunction): AcmeAgent {
+    // The same allowHosts give the same lookup, so one agent per lookup is enough
     let agent = this._guarded.get(lookup);
     if (agent === undefined) {
       agent = new AcmeAgent({ lookup }); // the socket connects to the address the lookup checked

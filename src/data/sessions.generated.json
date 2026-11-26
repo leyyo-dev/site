@@ -2,63 +2,55 @@
   "outputs": {
     "sessions-cookie": [
       {
-        "label": "Set-Cookie",
+        "label": "setCookie",
         "code": "[\n  \"theme=dark; Max-Age=86400; Path=/; HttpOnly; Secure; SameSite=Lax\",\n  \"cart=s:b-17.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc; Path=/; HttpOnly; Secure; SameSite=Lax\"\n]"
       },
       {
-        "label": "cart",
+        "label": "cart.body",
         "code": "{\n  \"bikeId\": \"b-17\"\n}"
       },
       {
-        "label": "forged",
+        "label": "edited.body",
         "code": "{}"
       }
     ],
     "sessions-cookie-defaults": [
       {
-        "label": "Set-Cookie",
+        "label": "setCookie",
         "code": "[\n  \"consent=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict\",\n  \"consent-withdrawn=yes; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict\"\n]"
-      },
-      {
-        "label": "defaults",
-        "code": "{\n  \"secure\": false,\n  \"httpOnly\": true,\n  \"sameSite\": \"strict\",\n  \"path\": \"/\"\n}"
       }
     ],
     "sessions-session": [
       {
-        "label": "Set-Cookie",
+        "label": "setCookie",
         "code": "undefined"
       },
       {
-        "label": "cart",
+        "label": "cart.body",
         "code": "{\n  \"bikes\": [\n    \"b-17\",\n    \"b-18\"\n  ]\n}"
       },
       {
-        "label": "cart",
+        "label": "afterSignOut.body",
         "code": "{\n  \"bikes\": []\n}"
       }
     ],
     "sessions-store": [
       {
-        "label": "size",
-        "code": "2"
-      },
-      {
-        "label": "evicted",
+        "label": "store.evicted",
         "code": "1"
       },
       {
-        "label": "cart of the first browser",
+        "label": "ayseCart.body",
         "code": "{\n  \"bikes\": []\n}"
       }
     ],
     "sessions-csrf": [
       {
-        "label": "status",
+        "label": "order.status",
         "code": "204"
       },
       {
-        "label": "status",
+        "label": "forged.status",
         "code": "403"
       },
       {
@@ -68,33 +60,25 @@
     ],
     "sessions-csrf-session": [
       {
-        "label": "cookies",
-        "code": "[\n  \"__Host-csrf\",\n  \"sid\"\n]"
-      },
-      {
-        "label": "status",
+        "label": "order.status",
         "code": "204"
       },
       {
-        "label": "status",
+        "label": "staleTab.status",
         "code": "403"
-      },
-      {
-        "label": "error",
-        "code": "\"leyyo.caller.CsrfTokenError\""
       }
     ],
     "sessions-limit": [
       {
-        "label": "RateLimit-Remaining",
+        "label": "remaining",
         "code": "\"2\""
       },
       {
-        "label": "status",
+        "label": "fourth.status",
         "code": "429"
       },
       {
-        "label": "Retry-After",
+        "label": "retryAfter",
         "code": "\"60\""
       },
       {
@@ -102,49 +86,45 @@
         "code": "\"leyyo.core.TooManyRequestsError\""
       },
       {
-        "label": "RateLimit-Remaining",
+        "label": "remaining",
         "code": "\"2\""
       }
     ],
     "sessions-limit-callers": [
       {
-        "label": "third export",
+        "label": "thirdExport.status",
         "code": "429"
       },
       {
-        "label": "third search",
+        "label": "thirdSearch.status",
         "code": "204"
       },
       {
-        "label": "skipped",
+        "label": "rateLimiter.skipped",
         "code": "3"
       }
     ],
     "sessions-limit-callers-key": [
       {
-        "label": "acme, third call",
+        "label": "acmeThird.status",
         "code": "429"
       },
       {
-        "label": "bikely, first call",
+        "label": "bikelyFirst.status",
         "code": "204"
       }
     ],
     "sessions-limit-bulk": [
       {
-        "label": "status",
+        "label": "stock.status",
         "code": "200"
       },
       {
-        "label": "b",
-        "code": "204"
-      },
-      {
-        "label": "c",
+        "label": "entries.c.status",
         "code": "429"
       },
       {
-        "label": "Retry-After of c",
+        "label": "retryAfter",
         "code": "\"60\""
       },
       {
@@ -152,7 +132,7 @@
         "code": "429"
       },
       {
-        "label": "status",
+        "label": "third.status",
         "code": "429"
       }
     ]

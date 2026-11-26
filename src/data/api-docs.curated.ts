@@ -19,16 +19,17 @@ export const API_DOCS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'The OpenAPI document of the routes',
     summary:
-      'The routes a service serves are already declared in code: the contract’s method, path, input DTO and output DTO, the errors it throws. `OpenApiProvider` of `@leyyo/doc-openapi` writes the OpenAPI 3.1 document from them, so it never drifts from what runs. Fields of the input become parameters (`path`, `query`, `header`) or the body, as the server reads them; the status follows the server (201 for `POST`, 204 without `@Output`, 200 otherwise, or `@Status`); the DTOs go into `components.schemas` as JSON Schema 2020-12, each named through `contractNames` of `@leyyo/core`, so the same code always gives the same names and a generated client changes only when the code does: a class by its FQN (`velo.fleet.Bike`), a class the framework makes by a name derived from its source (the view of an entity `velo.orders.OrderView`, the inputs of `EntityApi` `velo.orders.OrderCreate`, `OrderReplace`, `OrderPatch` and `OrderClone`, a mapped type `velo.orders.PartialOrderDto`), a class without an FQN by its class name with the warning `leyyo.core.fqn.missing`; two types of one name are the developer error `leyyo.core.contract.name-clash`, naming both, never a `_2`. An input typed by an interface (`create(input: NewRefund)`) is documented from its record in `types.json`, with its body or query and its 422 answer, as the server reads and checks it. `info` comes from `.doc({ title, version, description })`, or the application’s package name and version; `.openapi(...)` adds what Leyyo does not know (servers, security schemes, tags).',
+      'The routes a service serves are already declared in code: the contract’s method, path, input DTO and output DTO, the errors it throws. `OpenApiProvider` of `@leyyo/doc-openapi` writes the OpenAPI 3.1 document from them, so it never drifts from what runs. Fields of the input become parameters (`path`, `query`, `header`) or the body, as the server reads them; the status follows the server (201 for `POST`, 204 without `@Output`, 200 otherwise, or `@Status`); the DTOs go into `components.schemas` as JSON Schema 2020-12, each named through `contractNames` of `@leyyo/core`, so the same code always gives the same names and a generated client changes only when the code does: a class by its FQN (`velo.fleet.Bike`), a class the framework makes by a name derived from its source (the view of an entity `velo.orders.OrderView`, the inputs of `EntityApi` `velo.orders.OrderCreate`, `OrderReplace`, `OrderPatch` and `OrderClone`, a mapped type `velo.orders.PartialOrderDto`), a class without an FQN by its class name with the warning `leyyo.core.fqn.missing`; two types of one name are the developer error `leyyo.core.contract.name-clash`, naming both, never a `_2`. An input typed by an interface (`create(input: NewRefund)`) is documented from its record in `types.json`, with its body or query and its 422 answer, as the server reads and checks it. `info` comes from `.doc({ title, version, description })`, or the application’s package name and version; `.openapi(...)` adds what Leyyo does not know (servers, security schemes, tags). Why from the code: a document is useful only while it matches the code, and every decorator written only for the document is a second copy that drifts. Why an interface as the input is suggested: it lives in the service’s types package, so one interface is what the front end sends and what the server checks, with no class and interface pair to keep in step.',
     examples: [
       {
         id: 'api-docs-openapi',
-        title: 'Two routes of a rentals contract',
+        title: 'The mobile team asks for the rentals API, and it is already written',
         intro:
-          'The contract and its controller as the service has them; the document is built from them in the process.',
+          'The mobile team wanted a Swagger file to generate their client. Nobody had to write one: the contract and its controller already say every path, input, answer and error, and the provider reads them. The script prints the parts the mobile lead asked about.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/rentals/rental.api.ts
+import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
@@ -61,17 +62,19 @@ class RentalApi {
     return contract(input);
   }
 }
+// src/rentals/rental.controller.ts
 @Controller()
 class RentalController extends RentalApi {}
+
+// scripts/print-openapi.ts
 
 const openapi = OpenApiProvider.create('rentals').doc({ title: 'Rentals', version: '1.4.0' }).attach();
 const doc = openapi.document([RentalController]) as Record<string, any>;
 
-out('version', doc.openapi);
 out('info', doc.info);
-out('parameters of GET /rentals/{rentalId}', doc.paths['/rentals/{rentalId}'].get.parameters);
-out('answers of POST /rentals', Object.keys(doc.paths['/rentals'].post.responses));
-out('schemas', Object.keys(doc.components.schemas));`,
+const startRental = doc.paths['/rentals'].post;
+out('startRental.responses', Object.keys(startRental.responses)); // 201 for a POST, 422 since it has an input
+out('doc.components.schemas', Object.keys(doc.components.schemas)); // named by FQN, the same on every build`,
       },
     ],
     nest: '`@nestjs/swagger` builds the document when the application runs, from `@ApiProperty` on every field (or a CLI plugin that rewrites the build) and `@ApiResponse` on every route.',
@@ -86,11 +89,13 @@ out('schemas', Object.keys(doc.components.schemas));`,
     examples: [
       {
         id: 'api-docs-asyncapi',
-        title: 'A producer and a listener of one topic',
-        intro: 'The rentals service sends `rentals.rental-started`; its billing listener reads it.',
+        title: 'Billing wants to know what the rentals service sends',
+        intro:
+          'The billing team builds its invoices on `rentals.rental-started` and asked for a description of the event instead of a Slack thread. The producer and the listener are already declared, so the AsyncAPI document comes from them, with the consumer group billing reads in.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Input } from '@leyyo/core';
+        code: `// src/rentals/rental-events.producer.ts
+import { defineNamespace, Field, Fqn, Input } from '@leyyo/core';
 import { Listener, OnEvent, Producer, Publish, published, type ProduceOptions } from '@leyyo/broker';
 import { AsyncApiProvider } from '@leyyo/doc-asyncapi';
 
@@ -109,22 +114,25 @@ class RentalEventsProducer {
     return published(data, options);
   }
 }
+// src/billing/invoice.listener.ts
 @Listener({ purpose: 'billing' })
 class InvoiceListener {
   @OnEvent('rentals.rental-started') @Input(RentalStartedDto)
   async started(data: RentalStartedDto): Promise<void> {}
 }
 
+// scripts/print-asyncapi.ts
 const asyncapi = AsyncApiProvider.create('rental-events')
   .doc({ title: 'Rentals events', version: '1.4.0' })
   .asyncapi({ service: 'rentals-service', protocols: { broker: 'kafka' } })
   .attach();
 const doc = asyncapi.document([RentalEventsProducer, InvoiceListener]) as Record<string, any>;
 
-out('version', doc.asyncapi);
-out('operations', Object.keys(doc.operations));
-out('the listener', doc.operations['InvoiceListener.started']);
-out('headers of the message', Object.keys(doc.components.messages['rentals.rental-started'].headers.properties));`,
+out('doc.operations', Object.keys(doc.operations)); // one send, one receive
+out('billing', doc.operations['InvoiceListener.started']);
+
+const message = doc.components.messages['rentals.rental-started'];
+out('message.headers', Object.keys(message.headers.properties)); // what the broker area writes on every message`,
       },
     ],
     nest: '`@nestjs/microservices` has no AsyncAPI document; community packages read their own decorators at run time.',
@@ -138,12 +146,13 @@ out('headers of the message', Object.keys(doc.components.messages['rentals.renta
     examples: [
       {
         id: 'api-docs-websocket',
-        title: 'Live events of rentals, for the front-end team',
+        title: 'The front-end team asks what the socket sends',
         intro:
-          'The socket of the rentals service with Live on: calls up, `rental.record-updated` down to the riders of the same tenant.',
+          'The front-end team builds the live rental screen and asked which messages the socket takes and which ones it pushes. The rentals socket has Live on: calls go up, `rental.record-updated` comes down to riders of the same tenant, and the document lists them with who may subscribe.',
         kind: 'run',
         logs: false,
-        code: `import { OnAuthenticate, WsController } from '@leyyo/websocket';
+        code: `// src/rentals/rental.socket.ts
+import { OnAuthenticate, WsController } from '@leyyo/websocket';
 import { WsLibProvider } from '@leyyo/websocket-ws';
 import { wsLive } from '@leyyo/websocket-live';
 import { AsyncApiProvider } from '@leyyo/doc-asyncapi';
@@ -154,6 +163,7 @@ class RentalSocket {
   authenticated(): void {}
 }
 
+// src/main.ts
 const live = wsLive({
   calls: true,
   events: {
@@ -165,9 +175,10 @@ const live = wsLive({
 });
 WsLibProvider.create().ws({ path: '/ws', plugs: [live] }).attach();
 
+// scripts/print-asyncapi.ts
 const doc = AsyncApiProvider.create('rentals-live').attach().document([RentalSocket]) as Record<string, any>;
-out('operations', Object.keys(doc.operations));
-out('the topic', doc.operations['live.rental.record-updated']);`,
+out('doc.operations', Object.keys(doc.operations));
+out('rentalUpdated', doc.operations['live.rental.record-updated']); // who may subscribe, and per tenant`,
       },
     ],
     nest: 'Nothing reads a gateway’s events; nestjs-asyncapi needs a decorator per message, written a second time.',
@@ -177,19 +188,21 @@ out('the topic', doc.operations['live.rental.record-updated']);`,
     level: 'beginner',
     label: 'Serving and reading the documents',
     summary:
-      '`OpenApiHost` and `AsyncApiHost`, added next to the HTTP server, serve the documents at `/infra/openapi.json` and `/infra/asyncapi.json` below the context path, next to the probes and metrics, so the rule in front of a service that closes `/infra` closes them too. They are served only when `API_DOC_IS_SERVED` is on (by default on a developer machine and in `development`), and every request runs the application’s `http` middleware (authentication, caller checks) like a route. A document is built at its first request. `@leyyo/doc-swagger-ui` and `@leyyo/doc-asyncapi-ui` show them as pages (`/infra/openapi`, `/infra/asyncapi`). `leyyo openapi` and `leyyo asyncapi` write the same documents to a file without starting the service, for a CI step or a client generator.',
+      '`OpenApiHost` and `AsyncApiHost`, added next to the HTTP server, serve the documents at `/infra/openapi.json` and `/infra/asyncapi.json` below the context path, next to the probes and metrics, so the rule in front of a service that closes `/infra` closes them too. They are served only when `API_DOC_IS_SERVED` is on (by default on a developer machine and in `development`), and every request runs the application’s `http` middleware (authentication, caller checks) like a route. A document is built at its first request. `@leyyo/doc-swagger-ui` and `@leyyo/doc-asyncapi-ui` show them as pages (`/infra/openapi`, `/infra/asyncapi`). `leyyo openapi` and `leyyo asyncapi` write the same documents to a file without starting the service, for a CI step or a client generator. Why off by default outside development: before, the documents were served in every environment and ran no middleware (a breaking change of the security defaults of `@leyyo/doc`).',
     examples: [
       {
         id: 'api-docs-serving',
-        title: 'The document, asked over HTTP',
-        intro: 'A test application with the in-memory HTTP server and `API_DOC_IS_SERVED` on.',
+        title: 'Open the document on a developer machine, and nowhere else by accident',
+        intro:
+          'A new developer asked where the Swagger page is. On a laptop it is at `/infra/openapi.json`, behind the same middleware as every route; in production it stays off unless the config turns it on. `request` stands for a browser or curl calling the running service, and the config is given by the hidden test application.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
+        code: `// src/main.ts
+import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { OpenApiHost, OpenApiProvider } from '@leyyo/doc-openapi';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -197,6 +210,7 @@ const FQN = defineNamespace('velo.rentals');
 class HealthDto {
   @Field('leyyo.core.PlainText') status!: string;
 }
+// src/status/status.controller.ts
 @Controller({ path: '/status' })
 class StatusController {
   @Get() @Output(HealthDto)
@@ -205,14 +219,24 @@ class StatusController {
   }
 }
 
+// OpenApiHost sits next to the HTTP server; .env.development: API_DOC_IS_SERVED=true
+// main.ts calls this at startup
+const attachDocs = () => void OpenApiProvider.create().doc({ title: 'Rentals', version: '1.4.0' }).attach();
+// hide-start
 const app = await testKit.app({
   classes: [HttpServerHost, OpenApiHost, StatusController],
   config: { API_DOC_IS_SERVED: 'true' },
-  setup: () => void OpenApiProvider.create().doc({ title: 'Rentals', version: '1.4.0' }).attach(),
+  setup: attachDocs,
 });
-const answer = await app.inject({ method: 'GET', path: '/infra/openapi.json' });
-out('status', answer.status);
-out('paths', Object.keys((answer.body as Record<string, any>).paths));
+const request = async (path: string) => {
+  const answer = await app.inject({ method: 'GET', path });
+  const body = answer.body as Record<string, any>;
+  return { status: answer.status, info: body.info, paths: Object.keys(body.paths) };
+};
+// hide-end
+
+const answer = await request('/infra/openapi.json');
+out('answer', answer);
 await app.stop(); // hide`,
       },
     ],
@@ -227,11 +251,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'api-docs-decorators',
-        title: 'A described route and DTO',
-        intro: 'Summary, tag, description, example and deprecation in the document.',
+        title: 'Words for the client developers, without changing what runs',
+        intro:
+          'The partner developers kept asking what `station` means and whether `dock` still matters. The types already say the shape; the doc decorators add the words, and only the document changes.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.dto.ts
+import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { Deprecated, Description, Example, Summary, Tag } from '@leyyo/doc';
@@ -250,6 +276,7 @@ class BikeDto {
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
 }
+// src/fleet/bike.api.ts
 @HttpApi('/bikes')
 @Tag('fleet')
 class BikeApi {
@@ -261,12 +288,13 @@ class BikeApi {
 @Controller()
 class BikeController extends BikeApi {}
 
+// scripts/print-openapi.ts
 const doc = OpenApiProvider.create('fleet').attach().document([BikeController]) as Record<string, any>;
-const operation = doc.paths['/bikes/{bikeId}'].get;
-out('summary', operation.summary);
-out('tags', operation.tags);
-out('operationId', operation.operationId);
-out('BikeDto', doc.components.schemas['velo.fleet.Bike']);`,
+const getBike = doc.paths['/bikes/{bikeId}'].get;
+out('getBike.summary', getBike.summary);
+out('getBike.tags', getBike.tags);
+out('getBike.operationId', getBike.operationId); // the controller and its method, for generated clients
+out('bike', doc.components.schemas['velo.fleet.Bike']);`,
       },
     ],
     nest: '`@ApiProperty({ description, example, deprecated })` on every field, `@ApiOperation({ summary })` and `@ApiTags` on routes.',
@@ -281,12 +309,13 @@ out('BikeDto', doc.components.schemas['velo.fleet.Bike']);`,
     examples: [
       {
         id: 'api-docs-validators',
-        title: 'Rules, scoped rules, personal data and a secret',
+        title: 'The sign-up rules the app team used to copy by hand',
         intro:
-          'A sign-up DTO; every keyword below comes from a rule on a field, none is written for the document.',
+          'The app team kept the sign-up form’s rules in their own code, and when the minimum age changed on the server the form kept the old one for a week. Now they read the rules from the schema: every keyword below comes from a rule on a field, none was written for the document.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Pii, Secret } from '@leyyo/core';
+        code: `// src/accounts/sign-up.dto.ts
+import { defineNamespace, Field, Fqn, Pii, Secret } from '@leyyo/core';
 import { Max, MaxWords, Min, MinLength } from '@leyyo/rule-validator';
 import { schemaOf } from '@leyyo/doc';
 
@@ -302,7 +331,8 @@ class SignUpDto {
   @Secret() @MinLength(12) @Field('leyyo.core.PlainText') password!: string;
 }
 
-const schema = schemaOf(SignUpDto);
+// scripts/print-sign-up-schema.ts
+const schema = schemaOf(SignUpDto); // the classes it uses go into $defs
 out('schema', schema);`,
       },
     ],
@@ -317,11 +347,13 @@ out('schema', schema);`,
     examples: [
       {
         id: 'api-docs-generics',
-        title: 'The list of the platform and a generic of your own',
-        intro: 'Two routes answer `HttpList<RentalDto>`, a third one `SliceDto<RentalDto>`.',
+        title: 'A real type for every list, not an any',
+        intro:
+          'The client generator turned every paged answer into `any`, and the app crashed on a renamed field nobody noticed. With the arguments of a generic written at the route, each list gets a definition of its own.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Dto, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/rentals/rental-list.api.ts
+import { defineNamespace, Dto, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, HttpList, PageQuery } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
@@ -360,13 +392,13 @@ class RentalListApi {
 @Controller()
 class RentalListController extends RentalListApi {}
 
+// scripts/print-openapi.ts
 const doc = OpenApiProvider.create('lists').openapi({ samples: false }).attach().document([RentalListController]) as Record<string, any>;
 const schemas = doc.components.schemas;
 
-out('answer of GET /rentals', doc.paths['/rentals'].get.responses['200'].content['application/json'].schema);
-out('definitions', Object.keys(schemas));
-out('HttpList of RentalRow', schemas['leyyo.http.HttpList_velo.rentals.RentalRow']);
-out('Slice of RentalRow', schemas['velo.rentals.Slice_velo.rentals.RentalRow']);`,
+out('schemas', Object.keys(schemas)); // /rentals and /rentals/open share one HttpList of RentalRow
+out('rentalList', schemas['leyyo.http.HttpList_velo.rentals.RentalRow']);
+out('rentalSlice', schemas['velo.rentals.Slice_velo.rentals.RentalRow']);`,
       },
     ],
     nest: 'Generics are lost at run time: a paginated answer needs a hand-written class per type, or `ApiExtraModels` and `getSchemaPath` with `allOf` written for each route.',
@@ -380,11 +412,13 @@ out('Slice of RentalRow', schemas['velo.rentals.Slice_velo.rentals.RentalRow']);
     examples: [
       {
         id: 'api-docs-samples',
-        title: 'A sample booking for a mock server',
-        intro: 'An e-mail, a bounded number and an example; the same values on every call.',
+        title: 'A mock server that answers the same booking every time',
+        intro:
+          'The app team runs a mock server in their screenshot tests, and random samples made every screenshot differ. `sampleOf` builds a booking within the rules of each field, the same on every call.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
+        code: `// mocks/booking.mock.ts
+import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { Max, Min } from '@leyyo/rule-validator';
 import { Example, sampleOf } from '@leyyo/doc';
 
@@ -413,17 +447,20 @@ out('booking', booking);`,
     examples: [
       {
         id: 'api-docs-errors',
-        title: 'Two conflicts and a missing record',
-        intro: 'The answers of one route.',
+        title: 'Tell the app which conflicts to expect',
+        intro:
+          'The app showed “Something went wrong” for every 409, because nobody knew a taken bike and a closed rental were both conflicts. `@Throws` puts each error the route throws into the document, by status and by name.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Fqn, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `// src/rentals/rental-time.api.ts
+import { ConflictError, defineNamespace, ErrorDef, Field, Fqn, Input, NotFoundError, Output } from '@leyyo/core';
 import { contract, HttpApi, Path, Post, Throws } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
 const FQN = defineNamespace('velo.rentals');
 
+// Each message is the default text; errorTexts answers it in the caller's locale (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bike}} is taken' })
 class BikeTakenError extends ConflictError {}
 @ErrorDef(FQN, { message: 'Rental {{rentalId}} is closed' })
@@ -450,11 +487,12 @@ class RentalTimeApi {
 @Controller()
 class RentalTimeController extends RentalTimeApi {}
 
+// scripts/print-openapi.ts
 const doc = OpenApiProvider.create('times').attach().document([RentalTimeController]) as Record<string, any>;
 const answers = doc.paths['/rentals/{rentalId}/extend'].post.responses;
-out('statuses', Object.keys(answers));
-out('409', answers['409'].description);
-out('error body', doc.components.schemas['leyyo.http.Error']);`,
+out('answers', Object.keys(answers)); // 422 too: the route has an input
+out('conflicts', answers['409'].description);
+out('errorBody', doc.components.schemas['leyyo.http.Error']); // the same body every Leyyo service answers`,
       },
     ],
     nest: '`@ApiResponse({ status: 409 })` per route by hand; the body is `{ statusCode, message, error }` and tells two conflicts apart only by the message.',

@@ -20,29 +20,23 @@
       {
         "label": "turkish.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"İtalya\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
-      }
-    ],
-    "portions-pairs-rename": [
+      },
       {
-        "label": "view.brand.name",
+        "label": "after.brand.name",
         "code": "\"Corvelli Bici\""
-      }
-    ],
-    "portions-pairs-picker": [
-      {
-        "label": "options",
-        "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
       }
     ],
     "portions-pairs-fields": [
       {
-        "label": "row",
-        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\",\n      \"name\": \"Italy\",\n      \"icon\": \"it.svg\"\n    },\n    \"name\": \"Corvelli\"\n  }\n}"
-      }
-    ],
-    "portions-pairs-path": [
+        "label": "options",
+        "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
+      },
       {
-        "label": "row",
+        "label": "lean",
+        "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"id\": \"corvelli\",\n    \"country\": {\n      \"id\": \"IT\",\n      \"name\": \"Italy\",\n      \"icon\": \"it.svg\"\n    },\n    \"name\": \"Corvelli\"\n  }\n}"
+      },
+      {
+        "label": "ids",
         "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
       }
     ],
@@ -66,9 +60,7 @@
       {
         "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"?corvelli\"\n}"
-      }
-    ],
-    "portions-gone-write": [
+      },
       {
         "label": "error",
         "code": "\"velo.fleet.Bike.brand refers to a missing record rondine\""

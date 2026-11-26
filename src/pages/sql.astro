@@ -68,9 +68,11 @@ const MORE = [
   headings={partHeadings(SQL_SECTIONS)}
 >
   <p>
-    The examples run on SQLite in memory (<code>node:sqlite</code>, nothing to install); every
-    driver behaves the same. The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run on SQLite in memory (<code>node:sqlite</code>, nothing to
+    install) against the published packages; every driver behaves the same. A<code>// →</code>{' '}
+    comment shows what a line printed when the examples were run; a longer value is shown under the
+    code.
   </p>
 
   <PartedSections sections={SQL_SECTIONS} outputs={outputs} page="sql" natural>

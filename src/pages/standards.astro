@@ -97,55 +97,40 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
       <p class="ly-small">
         {inline(g.about).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
       </p>
-      <div class="ly-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Standard</th>
-              <th>What it governs</th>
-              <th>Packages</th>
-              <th>
-                <code>@see</code>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {g.rows.map((r) => (
-              <tr data-standards-row data-search={searchOf(r)}>
-                <td class="ly-rule">
-                  <Kind kind="standard" name={r.rule} />
-                </td>
-                <td>
-                  {inline(r.description).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
-                </td>
-                <td class="ly-pkgs">
-                  {r.packages.map((p, i) => (
-                    <>
-                      {i > 0 && ' '}
-                      {p.repo === null ? (
-                        <Kind kind="package" name={fullName(p.name)} />
-                      ) : (
-                        <Kind
-                          kind="package"
-                          name={fullName(p.name)}
-                          href={`/packages/#${p.repo}`}
-                        />
-                      )}
-                    </>
-                  ))}
-                </td>
-                <td class="ly-sees">
-                  {r.sees > 0 ? (
-                    r.sees
+      <ul class="ly-std not-content">
+        {g.rows.map((r) => (
+          <li data-standards-row data-search={searchOf(r)}>
+            <div class="ly-std-head">
+              <Kind kind="standard" name={r.rule} />
+              <span class="ly-sees">
+                {r.sees > 0 ? (
+                  <>
+                    <code>@see</code> {r.sees}
+                  </>
+                ) : (
+                  <span title="Followed by the code, not yet named by an @see tag">
+                    <code>@see</code> –
+                  </span>
+                )}
+              </span>
+            </div>
+            <p class="ly-std-text">
+              {inline(r.description).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+            </p>
+            <ul class="ly-pkgs" aria-label="Packages">
+              {r.packages.map((p) => (
+                <li>
+                  {p.repo === null ? (
+                    <Kind kind="package" name={fullName(p.name)} />
                   ) : (
-                    <span title="Followed by the code, not yet named by an @see tag">–</span>
+                    <Kind kind="package" name={fullName(p.name)} href={`/packages/#${p.repo}`} />
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     </section>
   ))}
 
@@ -209,25 +194,47 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
     background: var(--sl-color-bg);
     color: var(--sl-color-text);
   }
-  .ly-table {
-    overflow-x: auto;
+  .ly-std {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
   }
-  .ly-table td {
-    vertical-align: top;
+  .ly-std > li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .ly-std-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ly-std-text {
+    margin: 0.35rem 0 0.45rem;
     font-size: var(--sl-text-sm);
   }
-  .ly-rule {
-    white-space: nowrap;
-    font-weight: 500;
+  .ly-pkgs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.4rem;
+    margin: 0;
+    padding: 0 0 0 0.75rem;
+    border-left: 1px solid var(--sl-color-gray-5);
+    list-style: none;
   }
-  .ly-pkgs code {
-    font-size: var(--sl-text-xs);
+  .ly-pkgs li {
+    margin: 0;
   }
   .ly-sees {
-    text-align: right;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
   }
-  /* A row or group the search hides; above the table's own display. */
-  .ly-table tr[hidden],
+  /* A row or group the search hides. */
+  .ly-std li[hidden],
   section[hidden] {
     display: none;
   }
@@ -235,38 +242,5 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
   .ly-small {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
-  }
-  @media (max-width: 50rem) {
-    .ly-table table,
-    .ly-table tbody,
-    .ly-table tr,
-    .ly-table td {
-      display: block;
-      width: 100%;
-    }
-    .ly-table thead {
-      display: none;
-    }
-    .ly-table tr {
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--sl-color-gray-5);
-    }
-    .ly-table td {
-      border: none;
-      padding: 0.15rem 0;
-    }
-    .ly-rule {
-      white-space: normal;
-    }
-    .ly-sees::before {
-      content: '@see tags: ';
-      color: var(--sl-color-gray-3);
-    }
-    .ly-sees {
-      text-align: left;
-    }
-  }
-  .ly-table tr[hidden] {
-    display: none;
   }
 </style>

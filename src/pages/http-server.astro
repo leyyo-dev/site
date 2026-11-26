@@ -133,6 +133,14 @@ if (unnoted.length > 0)
       casts, the answer and the errors. The framework is a provider picked in
       <code>main.ts</code>; a controller never touches it.
     </p>
+    <p>
+      Why the routes can live in a contract class (<code>@HttpApi</code>) instead of in the
+      controller: the server serves that class and the remote client of another service calls it,
+      both reading the same metadata when they run, with no generation step and no second schema
+      language. Without it, the other side writes a client by hand: the URLs, the mapping of errors,
+      an answer that is cast but never checked. The contract is optional; a service that nobody
+      calls writes one class, its controller.
+    </p>
 
     <h3 id="the-path-of-a-request">The path of a request</h3>
     <ol class="ly-flow">

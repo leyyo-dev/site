@@ -16,6 +16,15 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
+/** The imports of the memory cache and the test kit, hidden: the page's stand-in for Redis. */
+const HARNESS = `import { CacheMemory } from '@leyyo/cache/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide`;
+
+/** Starts the memory cache as `main` with the prefix `bikes` (hidden). */
+const START = `const app = await testKit.app({ classes: [CacheHost], setup: () => { CacheMemory.configure({ prefix: 'bikes' }).attach(); } }); // hide`;
+
+const STOP = 'await app.stop(); // hide';
+
 export const CACHE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
@@ -23,57 +32,35 @@ export const CACHE_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A cache and its keys',
     summary:
-      'A cache is set up once in `main.ts` with its driver: `CacheRedis.configure(CACHE_REDIS_CONFIG)` reads `CACHE_REDIS_URL` at the start; `CacheHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `cache.get()` (`main`) or `cache.get(name)`. Every write carries a TTL in seconds (there is no key that lives for ever), values are strings (the caller serializes them), and every key starts with the name of the service (`bikes:bike:42`), so services sharing one Redis never read each other’s keys. `getMany` answers in the order of the keys, `undefined` for a missing one; `setMany` writes in one command.',
+      'A cache is set up once in `main.ts` with its driver: `CacheRedis.configure(CACHE_REDIS_CONFIG)` reads `CACHE_REDIS_URL` at the start; `CacheHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `cache.get()` (`main`) or `cache.get(name)`. Every write carries a TTL in seconds (there is no key that lives for ever, so a key nobody clears still goes away), values are strings (the caller serializes them), and every key starts with the name of the service (`bikes:bike:42`, `fullKey(key)` shows it), so services sharing one Redis never read each other’s keys. `getMany` answers in the order of the keys, `undefined` for a missing one; `setMany` writes in one command; `delete(keys)` answers how many keys were there. These rules come from the packages Leyyo replaced: there, values were written without a TTL and the TTL set later, fire and forget, and keys had no prefix, so a crash between the two left keys for ever and two services could read each other’s.',
     examples: [
       {
         id: 'cache-connect',
-        title: 'Rates of bikes in a cache',
-        intro: 'The memory cache here; the same code runs on Redis, ioredis and Memcached.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach(); // main.ts: CacheRedis.configure(CACHE_REDIS_CONFIG).attach()
-  },
-});
-const rates = cache.get();
-
-await rates.set('rate:b-17', '9', 600);
-await rates.setMany([['rate:b-21', '6'], ['rate:b-30', '8']], 600);
-
-out('b-17', await rates.get('rate:b-17'));
-out('three', await rates.getMany(['rate:b-30', 'rate:b-99', 'rate:b-21']));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-connect-delete',
-        title: 'Removed, and the key the server keeps',
+        title: 'Hourly rates on the map, without asking pricing every time',
         intro:
-          '`delete` answers how many keys were there; every key starts with the prefix of the service.',
+          'The map shows a rate on every bike pin, and the pricing service takes 200 ms to answer. Rates change twice a day, so ten minutes in the cache is plenty. This page runs on the memory cache of `@leyyo/cache/testing`, which behaves like the Redis driver; the code is the same on Redis, ioredis and Memcached.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+        code: `// src/map/rate-cache.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+// src/main.ts, once: CacheRedis.configure(CACHE_REDIS_CONFIG).attach();
+${START}
 const rates = cache.get();
-await rates.setMany([['rate:b-17', '9'], ['rate:b-21', '6']], 600);
 
+await rates.set('rate:b-17', '9', 600); // ten minutes, then pricing is asked again
+await rates.setMany([['rate:b-21', '6'], ['rate:b-30', '8']], 600); // one command for the batch
+
+// The pins on screen, in their order; b-99 has no rate cached yet
+const pins = await rates.getMany(['rate:b-30', 'rate:b-99', 'rate:b-21']);
+out('pins', pins);
+
+// b-21 was retired; b-99 was never there
 const removed = await rates.delete(['rate:b-21', 'rate:b-99']);
 out('removed', removed);
-out('full key', rates.fullKey('rate:b-17'));
-await app.stop(); // hide`,
+out('fullKey', rates.fullKey('rate:b-17')); // what Redis really holds: the service's name first
+${STOP}`,
       },
     ],
     nest: '`@nestjs/cache-manager` with a store of Keyv: `cache.set(key, value, ttl)`, a TTL in milliseconds that may be left out (a key that never expires), keys without a prefix unless a namespace is set by hand.',
@@ -84,19 +71,19 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Cache-aside, with "not found" kept too',
     summary:
-      '`CacheAside` of `@leyyo/cache-aside` is the read every service writes again: the cache first, then its entry of "not found", then the loader, and what the loader answered is kept: the value for `ttlSeconds` (10 minutes), "not found" for `missingTtlSeconds` (5 minutes), so an id that does not exist never reaches the database again and again. One `CacheAside` per kind of value, with its name and its loaders; code reads and forgets by id only. `forget(ids)` is the invalidation of every write, an insert too: a value and its "not found" share one key. Values are kept as tagged JSON (`cacheAsideCodec`), so a `Date` and a `bigint` come back as they went in (each read answers a new copy, never the object of an earlier read); `serialize` and `deserialize` of the options replace it, and their text never starts with `!`, the mark of "not found" (`leyyo.cache.aside.reserved-value`). A kept text that cannot be read (corrupt, or written by something else) is a miss, with a warning: the loader runs and its answer replaces it.',
+      '`CacheAside` of `@leyyo/cache-aside` is the read every service writes again: the cache first, then its entry of "not found", then the loader, and what the loader answered is kept: the value for `ttlSeconds` (10 minutes), "not found" for `missingTtlSeconds` (5 minutes), so an id that does not exist never reaches the database again and again. One `CacheAside` per kind of value, with its name and its loaders; code reads and forgets by id only. `forget(ids)` is the invalidation of every write, an insert too: a value and its "not found" share one key. Values are kept as tagged JSON (`cacheAsideCodec`: a `Date` is kept as `{"$leyyo:date": "..."}`, a `bigint` as `{"$leyyo:bigint": "..."}`), so they come back as they went in (each read answers a new copy, never the object of an earlier read); `serialize` and `deserialize` of the options replace it, and their text never starts with `!`, the mark of "not found" (`leyyo.cache.aside.reserved-value`). A kept text that cannot be read (corrupt, or written by something else) is a miss, with a warning: the loader runs and its answer replaces it. Why it is built in: the old cache packages had no negative cache, no single flight, and could write a stale value over a newer one, and every service wrote the read again around them; cache-aside with "not found" kept is now the one read of the platform.',
     examples: [
       {
         id: 'cache-aside',
-        title: 'A bike read through the cache',
+        title: 'The bike page, read from the database once',
         intro:
-          'A map stands for the database; the second read never reaches it, and the `Date` comes back as a `Date`.',
+          'Every open of a bike page read the bike from the database. Now the cache answers first, and the loader runs only when it has nothing; the `console.log` in the loader shows when the database is reached. A map stands for the database.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
+        code: `// src/fleet/bike.reader.ts
+import { CacheHost } from '@leyyo/cache';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 interface Bike {
   id: string;
@@ -106,52 +93,40 @@ interface Bike {
 }
 
 const db = new Map<string, Bike>([['b-17', { id: 'b-17', model: 'Trail Blazer', hourlyEur: 9, since: new Date('2026-03-01T00:00:00Z') }]]);
+${START}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
 const bikes = new CacheAside<Bike>({
   name: 'bike',
   load: async (id) => {
-    out('loading', \`loading \${id}\`);
+    out('loading', \`loading \${id}\`); // only on a miss
     return db.get(id);
   },
 });
 
-await bikes.read('b-17');
-const bike = await bikes.read('b-17');
-out('bike', bike);
-await app.stop(); // hide`,
+await bikes.read('b-17'); // the first rider: from the database
+const bike = await bikes.read('b-17'); // everyone after: from the cache
+out('bike', bike); // since is still a Date, not a string
+${STOP}`,
       },
       {
         id: 'cache-aside-missing',
-        title: 'A bike that does not exist, until it does',
-        intro: '"Not found" is kept too; the insert forgets it.',
+        title: 'A scraper asking for a bike that doesn’t exist',
+        intro:
+          'A scraper hammered `/bikes/b-99` all night, and every call went to the database. "Not found" is kept now too, for five minutes. When b-99 is finally added, the insert forgets it, so the new bike shows at once.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
+        code: `// src/fleet/bike.reader.ts
+import { CacheHost } from '@leyyo/cache';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 interface Bike {
   id: string;
   model: string;
-  hourlyEur: number;
-  since: Date;
 }
 
-const db = new Map<string, Bike>([['b-17', { id: 'b-17', model: 'Trail Blazer', hourlyEur: 9, since: new Date('2026-03-01T00:00:00Z') }]]);
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+const db = new Map<string, Bike>();
+${START}
 const bikes = new CacheAside<Bike>({
   name: 'bike',
   load: async (id) => {
@@ -160,30 +135,16 @@ const bikes = new CacheAside<Bike>({
   },
 });
 
-await bikes.read('b-99');
-await bikes.read('b-99'); // "not found", from the cache
+await bikes.read('b-99'); // the scraper, call 1: the database says no
+await bikes.read('b-99'); // calls 2 to 10 000: the cache says no
 
-db.set('b-99', { id: 'b-99', model: 'Volt City', hourlyEur: 11, since: new Date('2026-11-20T00:00:00Z') });
-await bikes.forget(['b-99']); // after the insert
+// src/fleet/bike.service.ts: the bike arrives, and every write forgets, an insert too
+db.set('b-99', { id: 'b-99', model: 'Volt City' });
+await bikes.forget(['b-99']);
 
 const added = await bikes.read('b-99');
 out('added.model', added?.model);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-codec',
-        title: 'What the cache keeps of a value',
-        intro:
-          'The default codec on its own: a `Date` and a `bigint` become tagged objects, and come back as they were.',
-        kind: 'run',
-        logs: false,
-        code: `import { cacheAsideCodec } from '@leyyo/cache-aside';
-
-const text = cacheAsideCodec.serialize({ id: 'b-17', since: new Date('2026-03-01T00:00:00Z'), odometerM: 9007199254740993n });
-out('text', text);
-
-const back = cacheAsideCodec.deserialize(text) as { since: Date; odometerM: bigint };
-out('back.since', back.since);`,
+${STOP}`,
       },
     ],
     nest: 'No such layer: `cache-manager` keeps what it is given; the read, a missing record (`undefined` is not kept), the TTLs and the invalidation are written in each service.',
@@ -197,128 +158,71 @@ out('back.since', back.since);`,
     examples: [
       {
         id: 'cache-cacheable',
-        title: 'Hourly rates of a shop, per tenant',
+        title: 'Each city its own rates, and a change that shows at once',
         intro:
-          'The rate depends on the tenant of the call: each tenant gets its own value, computed once.',
+          'Velo runs Izmir and Ankara as two tenants with their own prices. The rate method is cached per tenant, so Ankara never sees Izmir’s price, and when Izmir lowers its rate only Izmir’s value is dropped. Hidden lines play the HTTP transport: `asTenant` runs a call in a context with the caller’s tenant.',
         kind: 'run',
         logs: false,
-        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
+        code: `// src/pricing/rate.service.ts
+import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
 import { CacheEvict, Cacheable } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.shop');
 
+// The tenant of the call, set by the transport for every request
 const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantContext'), { tenant: 'leyyo.core.PlainText' });
-const rates: Record<string, number> = { 'izmir:city': 6, 'ankara:city': 7 };
+const rates: Record<string, number> = { 'izmir:city': 6, 'ankara:city': 7 }; // the pricing table
 
 class RateService {
-  @Cacheable({ name: 'hourly-rate', ttlSeconds: 300, context: [shop.tokens.tenant] })
+  @Cacheable({ name: 'hourly-rate', ttlSeconds: 300, context: [shop.tokens.tenant] }) // the tenant is part of the key
   async rate(kind: string): Promise<number | undefined> {
     out('computing', \`\${shop.tenant}:\${kind}\`);
     return rates[\`\${shop.tenant}:\${kind}\`];
   }
 
-  @CacheEvict({ name: 'hourly-rate' })
+  @CacheEvict({ name: 'hourly-rate' }) // drops the caller's tenant's value, after the write succeeded
   async setRate(kind: string, eur: number): Promise<void> {
     rates[\`\${shop.tenant}:\${kind}\`] = eur;
   }
 }
-
-/** What the HTTP transport does for each request: a context with the caller's tenant. */
+// hide-start
 function asTenant<T>(tenant: string, work: () => Promise<T>): Promise<T> {
   return asl.run('http', () => {
     shop.set('tenant', tenant);
     return work();
   });
 }
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+// hide-end
+${START}
 const service = new RateService();
 
 await asTenant('izmir', () => service.rate('city'));
-const izmir = await asTenant('izmir', () => service.rate('city'));
+const izmir = await asTenant('izmir', () => service.rate('city')); // cached
 out('izmir', izmir);
-
-const ankara = await asTenant('ankara', () => service.rate('city'));
+const ankara = await asTenant('ankara', () => service.rate('city')); // its own value
 out('ankara', ankara);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-cacheable-evict',
-        title: 'Izmir changes its rate',
-        intro: '`@CacheEvict` drops Izmir’s value only; Ankara’s stays cached.',
-        kind: 'run',
-        logs: false,
-        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
-import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { CacheEvict, Cacheable } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
 
-const FQN = defineNamespace('velo.shop');
-
-const shop = defineAslRules<{ tenant: string }>(FQN.of('ShopContext'), { tenant: 'leyyo.core.PlainText' });
-const rates: Record<string, number> = { 'izmir:city': 6, 'ankara:city': 7 };
-
-class RateService {
-  @Cacheable({ name: 'hourly-rate', ttlSeconds: 300, context: [shop.tokens.tenant] })
-  async rate(kind: string): Promise<number | undefined> {
-    out('computing', \`\${shop.tenant}:\${kind}\`);
-    return rates[\`\${shop.tenant}:\${kind}\`];
-  }
-
-  @CacheEvict({ name: 'hourly-rate' })
-  async setRate(kind: string, eur: number): Promise<void> {
-    rates[\`\${shop.tenant}:\${kind}\`] = eur;
-  }
-}
-
-/** What the HTTP transport does for each request: a context with the caller's tenant. */
-function asTenant<T>(tenant: string, work: () => Promise<T>): Promise<T> {
-  return asl.run('http', () => {
-    shop.set('tenant', tenant);
-    return work();
-  });
-}
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const service = new RateService();
-await asTenant('izmir', () => service.rate('city'));
-await asTenant('ankara', () => service.rate('city'));
-
-await asTenant('izmir', () => service.setRate('city', 5));
-
-const izmir = await asTenant('izmir', () => service.rate('city'));
-out('izmir', izmir);
-
-const ankara = await asTenant('ankara', () => service.rate('city'));
-out('ankara', ankara);
-await app.stop(); // hide`,
+await asTenant('izmir', () => service.setRate('city', 5)); // the Izmir manager's spring discount
+const izmirNow = await asTenant('izmir', () => service.rate('city'));
+out('izmirNow', izmirNow);
+const ankaraNow = await asTenant('ankara', () => service.rate('city')); // still cached
+out('ankaraNow', ankaraNow);
+${STOP}`,
       },
       {
         id: 'cache-evict-unknown',
-        title: 'An eviction under a misspelled name',
+        title: 'A typo that would have kept the old price for five minutes',
         intro:
-          'The rates are cached as `hourly-rate`; the method that changes them drops `hourly-rates`. The call fails before its write.',
+          'The rates are cached as `hourly-rate`; the method that changes them was written with `hourly-rates`. Silently it would drop nothing, and riders would see the old price until the TTL ends. Instead the call fails before its write, so the first test of `setRate` finds it.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// src/pricing/rate.service.ts
+import { DeveloperError } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
 import { CacheEvict, Cacheable } from '@leyyo/cache-aside';
+${HARNESS}
 
 const rates: Record<string, number> = { city: 6 };
 
@@ -328,29 +232,21 @@ class RateService {
     return rates[kind];
   }
 
-  @CacheEvict({ name: 'hourly-rates' })
+  @CacheEvict({ name: 'hourly-rates' }) // the typo
   async setRate(kind: string, eur: number): Promise<void> {
     rates[kind] = eur;
   }
 }
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+${START}
 const service = new RateService();
 
 try {
   await service.setRate('city', 5);
 } catch (e) {
-  if (e instanceof DeveloperError) {
-    out('error', e.message);
-  }
+  if (e instanceof DeveloperError) out('error', e.message);
 }
-out('rates.city', rates.city);
-await app.stop(); // hide`,
+out('rates.city', rates.city); // the write never happened
+${STOP}`,
       },
     ],
     nest: '`CacheInterceptor` with `@CacheKey` and `@CacheTTL` caches GET routes of controllers only, keyed by the URL; there is no eviction decorator and nothing keys by the tenant unless the interceptor is rewritten.',
@@ -361,74 +257,22 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'An old value never comes back',
     summary:
-      'A read that loaded a record and a write that changed it race: the read may put its old copy into the cache after the write cleared it, and the cache then serves it until its TTL ends. A write guarded by a revision closes the gap: `setIfNewer(key, value, revision, ttl)` is refused when a higher revision is cached or remembered, and `retire(key, revision, ttl)` removes the value but remembers its revision. `CacheAside` does it for you: every load writes with the time it started, `forget` retires with the time of its call, and a read after `forget` starts its own load instead of joining the one that runs. A value and its revision live in one key, so this is one command on every topology; Memcached checks and writes with its CAS tokens instead, and a write that keeps losing to other writers gives up with `CacheConflictError`. The details: a write of the same revision goes through, only a higher one refuses it; `retire` keeps the higher of the revision it finds and the one it is given, for the TTL it is given (`CacheAside` keeps it as long as its longer TTL, so a late load is refused for as long as it could have been kept); `forget` retires with the time of its call plus one millisecond plus `clockSkewMs` (1000 by default, a whole number from 0 up, else `leyyo.cache.aside.invalid-clock-skew`), so a load that started before it, in the same millisecond or on a pod whose clock is behind by up to that much, is refused too; the cost is that a load starting within that window after a `forget` is not kept; loads by a secondary key (`readBy`) write with their start time the same way, and `forget` leaves every running one behind, since a key may lead to any id. A `forget` the cache cannot take (down, slow, at a limit) is logged as a warning and skipped: its entries end with their TTL. `CacheAside` takes its revisions from the clock of each pod, so only with clocks further apart than `clockSkewMs` can a load win over a `forget` (raise it where the clocks drift more); code that has a version counter of the record (a `version` column) passes it to `setIfNewer` and `retire` itself, and a revision is any whole number from 0 up (`leyyo.cache.invalid-revision`).',
+      'A read that loaded a record and a write that changed it race: the read may put its old copy into the cache after the write cleared it, and the cache then serves it until its TTL ends. A write guarded by a revision closes the gap: `setIfNewer(key, value, revision, ttl)` is refused when a higher revision is cached or remembered (it answers whether it wrote), and `retire(key, revision, ttl)` removes the value but remembers its revision. `CacheAside` does it for you: every load writes with the time it started, `forget` retires with the time of its call, and a read after `forget` starts its own load instead of joining the one that runs. A value and its revision live in one key, so this is one command on every topology; Memcached checks and writes with its CAS tokens instead, and a write that keeps losing to other writers gives up with `CacheConflictError`. The details: a write of the same revision goes through, only a higher one refuses it; `retire` keeps the higher of the revision it finds and the one it is given, for the TTL it is given (`CacheAside` keeps it as long as its longer TTL, so a late load is refused for as long as it could have been kept); `forget` retires with the time of its call plus one millisecond plus `clockSkewMs` (1000 by default, a whole number from 0 up, else `leyyo.cache.aside.invalid-clock-skew`), so a load that started before it, in the same millisecond or on a pod whose clock is behind by up to that much, is refused too; the cost is that a load starting within that window after a `forget` is not kept; loads by a secondary key (`readBy`) write with their start time the same way, and `forget` leaves every running one behind, since a key may lead to any id. A `forget` the cache cannot take (down, slow, at a limit) is logged as a warning and skipped: its entries end with their TTL. `CacheAside` takes its revisions from the clock of each pod, so only with clocks further apart than `clockSkewMs` can a load win over a `forget` (raise it where the clocks drift more); code that has a version counter of the record (a `version` column) passes it to `setIfNewer` and `retire` itself, and a revision is any whole number from 0 up (`leyyo.cache.invalid-revision`).',
     examples: [
       {
-        id: 'cache-revisions',
-        title: 'Writes guarded by a revision',
-        intro: 'The version of the record, written with the value.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const bikes = cache.get();
-
-out('revision 5', await bikes.setIfNewer('bike:b-17', '{"hourlyEur":9}', 5, 600));
-out('revision 4', await bikes.setIfNewer('bike:b-17', '{"hourlyEur":8}', 4, 600));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-revisions-retire',
-        title: 'A delete that remembers its revision',
-        intro: 'Revision 7 is deleted; a late copy of revision 6 is refused.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const bikes = cache.get();
-await bikes.setIfNewer('bike:b-17', '{"hourlyEur":9}', 5, 600);
-
-await bikes.retire('bike:b-17', 7, 600);
-out('value', await bikes.get('bike:b-17'));
-out('revision 6', await bikes.setIfNewer('bike:b-17', '{"hourlyEur":7}', 6, 600));
-await app.stop(); // hide`,
-      },
-      {
         id: 'cache-revisions-race',
-        title: 'A slow read loses to a write',
+        title: 'The price that came back from the dead',
         intro:
-          'The read takes the record, then waits; meanwhile the rate changes and the bike is forgotten. `CacheAside` keeps the slow answer out.',
+          'Pricing raised b-21 from 9 € to 12 €, and for ten minutes the app kept showing 9. A slow read had taken the old record just before the write, and put it into the cache just after the write cleared it. `CacheAside` keeps such a late answer out. Hidden lines hold the slow read until the write is done.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
+        code: `// src/pricing/bike-price.reader.ts
+import { CacheHost } from '@leyyo/cache';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
+${START}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-
-let hourlyEur = 9;
+let hourlyEur = 9; // the price in the database
 // hide-start
 let isFirst = true;
 let started = () => {};
@@ -451,15 +295,40 @@ const bikes = new CacheAside<{ hourlyEur: number }>({
   },
 });
 
-const slow = bikes.read('b-21');
+const slow = bikes.read('b-21'); // a rider opens the page
 await isStarted; // hide
-hourlyEur = 12; // the write
-await bikes.forget(['b-21']);
+hourlyEur = 12; // pricing saves the new price
+await bikes.forget(['b-21']); // and forgets the old one
 open(); // hide
 
-out('slow', (await slow)?.hourlyEur);
-out('next', (await bikes.read('b-21'))?.hourlyEur);
-await app.stop(); // hide`,
+out('slow', (await slow)?.hourlyEur); // that rider saw the old price once...
+out('next', (await bikes.read('b-21'))?.hourlyEur); // ...but it never reached the cache
+${STOP}`,
+      },
+      {
+        id: 'cache-revisions',
+        title: 'Your own version column, used as the revision',
+        intro:
+          'The bikes table has a `version` column that grows with every write. Code that caches bikes by hand passes it along: a copy of version 4 can never replace version 5, and a delete of version 7 is remembered, so a late copy of version 6 stays out too.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike-cache.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
+${START}
+const bikes = cache.get();
+
+const wrote5 = await bikes.setIfNewer('bike:b-17', '{"hourlyEur":9}', 5, 600);
+out('wrote5', wrote5);
+const wrote4 = await bikes.setIfNewer('bike:b-17', '{"hourlyEur":8}', 4, 600); // an older copy, late
+out('wrote4', wrote4);
+
+await bikes.retire('bike:b-17', 7, 600); // the bike was deleted at version 7
+const cached = await bikes.get('bike:b-17');
+out('cached', cached);
+const wrote6 = await bikes.setIfNewer('bike:b-17', '{"hourlyEur":7}', 6, 600);
+out('wrote6', wrote6);
+${STOP}`,
       },
     ],
     nest: 'Not covered: `cache.del` after a write leaves the race open, and the old value stays until its TTL.',
@@ -469,18 +338,19 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Reads by a code, an email, a slug',
     summary:
-      'A record is often read by another key than its id: a bike by its frame number, a user by an email. `links` of a `CacheAside` say how to load by each and the key of a value; `readBy(link, key)` keeps a link from that key to the full key of the value, and a reference from the id to its links. `forget` by id reads the reference and drops the links with the value, so a frame number that changed leads nowhere at once. A link keeps "not found" too (`missingTtlSeconds`), and every `forget` moves a mark of the cache-aside that makes older "not found" entries count as misses, so a record added a moment ago, by another pod too, is found by its code at once. On Redis each step is one atomic script.',
+      'A record is often read by another key than its id: a bike by its frame number, a user by an email. `links` of a `CacheAside` say how to load by each and the key of a value (`idOf` gives its id); `readBy(link, key)` keeps a link from that key to the full key of the value, and a reference from the id to its links. `forget` by id reads the reference and drops the links with the value, so a frame number that changed leads nowhere at once. A link keeps "not found" too (`missingTtlSeconds`), and every `forget` moves a mark of the cache-aside that makes older "not found" entries count as misses, so a record added a moment ago, by another pod too, is found by its code at once. On Redis each step is one atomic script.',
     examples: [
       {
         id: 'cache-links',
-        title: 'A bike by its frame number',
-        intro: 'Loaded once by the frame number; the read by its id finds it in the cache too.',
+        title: 'The workshop scans a frame number',
+        intro:
+          'Mechanics don’t know bike ids; they scan the frame number. The bike is loaded once by it, and a read by its id finds the same cached value. When a damaged frame is replaced, forgetting the bike by its id drops the old frame number with it.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
+        code: `// src/workshop/bike-lookup.ts
+import { CacheHost } from '@leyyo/cache';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 interface Bike {
   id: string;
@@ -489,13 +359,7 @@ interface Bike {
 }
 
 const db = new Map<string, Bike>([['b-17', { id: 'b-17', frame: 'WTU-0042', model: 'Trail Blazer' }]]);
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+${START}
 const bikes = new CacheAside<Bike>({
   name: 'bike',
   load: async (id) => {
@@ -514,64 +378,18 @@ const bikes = new CacheAside<Bike>({
   },
 });
 
-await bikes.readBy('frame', 'WTU-0042');
-const byFrame = await bikes.readBy('frame', 'WTU-0042');
-out('byFrame.model', byFrame?.model);
-
-const byId = await bikes.read('b-17');
+await bikes.readBy('frame', 'WTU-0042'); // the scanner
+const byId = await bikes.read('b-17'); // the bike page: no load, the same value
 out('byId.model', byId?.model);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-links-change',
-        title: 'A new frame number',
-        intro: 'The old one is dropped with the value.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
 
-interface Bike {
-  id: string;
-  frame: string;
-  model: string;
-}
-
-const db = new Map<string, Bike>([['b-17', { id: 'b-17', frame: 'WTU-0042', model: 'Trail Blazer' }]]);
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const bikes = new CacheAside<Bike>({
-  name: 'bike',
-  load: async (id) => {
-    out('loading', \`loading \${id}\`);
-    return db.get(id);
-  },
-  idOf: (bike) => bike.id,
-  links: {
-    frame: {
-      load: async (frame) => {
-        out('loading', \`loading \${frame}\`);
-        return [...db.values()].find((bike) => bike.frame === frame);
-      },
-      keyOf: (bike) => bike.frame,
-    },
-  },
-});
-await bikes.readBy('frame', 'WTU-0042');
-
+// A new frame: the write forgets the bike by its id, and its links go with it
 db.set('b-17', { id: 'b-17', frame: 'WTU-0099', model: 'Trail Blazer' });
 await bikes.forget(['b-17']);
-
-out('old', await bikes.readBy('frame', 'WTU-0042'));
-out('new', (await bikes.readBy('frame', 'WTU-0099'))?.model);
-await app.stop(); // hide`,
+const old = await bikes.readBy('frame', 'WTU-0042');
+out('old', old);
+const scanned = await bikes.readBy('frame', 'WTU-0099');
+out('scanned', scanned?.model);
+${STOP}`,
       },
     ],
     nest: 'Each secondary key is a cache entry of its own, written and cleared by hand; a changed email still leads to the old record until its TTL ends.',
@@ -585,106 +403,70 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cache-single-flight',
-        title: 'Fifty reads at once',
-        intro: 'A popular bike whose entry just expired.',
+        title: 'Monday, 8:00: fifty riders, one expired bike, a database that blinks',
+        intro:
+          'The most popular bike’s entry expires just as the morning rush opens its page. Fifty reads arrive at once and the loader runs once. Later the database blinks while b-40 is read: that failure is not kept, so the next read simply tries again.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const bikes = new CacheAside<{ model: string }>({
-  name: 'bike',
-  load: async (id) => {
-    out('loading', \`loading \${id}\`);
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    return { model: 'Trail Blazer' };
-  },
-});
-
-const answers = await Promise.all(Array.from({ length: 50 }, () => bikes.read('b-17')));
-out('answers.length', answers.length);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-single-flight-batch',
-        title: 'A batch',
-        intro: 'The cache once, then `loadMany` once for the ids it did not have.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const models: Record<string, string> = { 'b-17': 'Trail Blazer', 'b-21': 'City Glide', 'b-30': 'Gravel One' };
-const bikes = new CacheAside<{ model: string }>({
-  name: 'bike',
-  load: async (id) => (models[id] === undefined ? undefined : { model: models[id] }),
-  loadMany: async (ids) => {
-    out('loading', ids);
-    return new Map(ids.filter((id) => models[id] !== undefined).map((id) => [id, { model: models[id]! }]));
-  },
-});
-await bikes.read('b-17');
-
-const found = await bikes.readMany(['b-17', 'b-21', 'b-30', 'b-99']);
-out('found', Object.fromEntries(found));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-single-flight-failure',
-        title: 'A source that fails',
-        intro: 'The failure keeps nothing: the next read tries the source again.',
-        kind: 'run',
-        logs: false,
-        code: `import { ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/fleet/bike.reader.ts
+import { ServiceUnavailableError } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
+${START}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-let isDown = true;
+let isDown = false;
 const bikes = new CacheAside<{ model: string }>({
   name: 'bike',
   load: async (id) => {
     out('loading', \`loading \${id}\`);
+    await new Promise((resolve) => setTimeout(resolve, 5)); // a database takes a while
     if (isDown) throw new ServiceUnavailableError('The database is down');
     return { model: 'Trail Blazer' };
   },
 });
 
+const pages = await Promise.all(Array.from({ length: 50 }, () => bikes.read('b-17'))); // the rush
+out('pages served', pages.length); // fifty pages, one "loading" above
+
+isDown = true; // the database blinks
 try {
   await bikes.read('b-40');
 } catch (e) {
-  if (e instanceof ServiceUnavailableError) {
-    out('error', e.message);
-  }
+  if (e instanceof ServiceUnavailableError) out('error', e.message);
 }
-
-isDown = false;
-const bike = await bikes.read('b-40');
+isDown = false; // and is back
+const bike = await bikes.read('b-40'); // loads again: the failure kept nothing
 out('bike', bike);
-await app.stop(); // hide`,
+${STOP}`,
+      },
+      {
+        id: 'cache-single-flight-batch',
+        title: 'A station screen of many bikes, one query for the misses',
+        intro:
+          'The station screen shows every bike at the dock. One of them is cached already; the others are loaded in one query, and an id the database doesn’t know is simply left out of the answer.',
+        kind: 'run',
+        logs: false,
+        code: `// src/stations/station-screen.ts
+import { CacheHost } from '@leyyo/cache';
+import { CacheAside } from '@leyyo/cache-aside';
+${HARNESS}
+${START}
+
+const models: Record<string, string> = { 'b-17': 'Trail Blazer', 'b-21': 'City Glide', 'b-30': 'Gravel One' };
+const bikes = new CacheAside<{ model: string }>({
+  name: 'bike',
+  load: async (id) => (models[id] === undefined ? undefined : { model: models[id] }),
+  loadMany: async (ids) => {
+    out('loading', ids); // one WHERE id IN (...) for the whole batch
+    return new Map(ids.filter((id) => models[id] !== undefined).map((id) => [id, { model: models[id]! }]));
+  },
+});
+await bikes.read('b-17'); // a rider looked at b-17 a minute ago
+
+const docked = await bikes.readMany(['b-17', 'b-21', 'b-30', 'b-99']);
+out('docked', Object.fromEntries(docked));
+${STOP}`,
       },
     ],
     nest: 'Not covered: every concurrent miss calls the source.',
@@ -699,12 +481,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cache-local',
-        title: 'Price plans kept in the process',
+        title: 'Price plans in the SDK that runs inside other services',
         intro:
-          'No cache server, two ids at most: "not found" counts as one, and the least recently read leaves first.',
+          'The pricing SDK is imported by six services, and none of them should need a Redis for it. It keeps price plans in the process: at most two ids here, where “not found” counts as one, and the plan read least recently leaves first.',
         kind: 'run',
         logs: false,
-        code: `import { CacheAside } from '@leyyo/cache-aside';
+        code: `// packages/pricing-sdk/src/plans.ts
+import { CacheAside } from '@leyyo/cache-aside';
 
 interface Plan {
   id: string;
@@ -719,22 +502,23 @@ const plans = new CacheAside<Plan>({
     out('loading', \`loading \${id}\`);
     return db.get(id);
   },
-  cache: false,
+  cache: false, // no cache server: only the process
   local: { maxEntries: 2 },
 });
 
-for (const id of ['p-day', 'p-none', 'p-day', 'p-none']) await plans.read(id);
-await plans.read('p-week'); // a third id: p-day was read least recently
-await plans.read('p-day');`,
+for (const id of ['p-day', 'p-none', 'p-day', 'p-none']) await plans.read(id); // two loads, then the layer
+await plans.read('p-week'); // a third id: p-day was read least recently, so it leaves
+await plans.read('p-day'); // loaded again`,
       },
       {
         id: 'cache-broadcast',
-        title: 'A forget heard by every pod',
+        title: 'A new price on one pod, heard by every pod',
         intro:
-          "Two cache-asides of one name stand for the same service on two pods; hidden lines give the hub a broker in memory, which stands for `hub.useTopics(brokerHubTopics('main'))`, and a `publish` that stands for the broker's.",
+          "With a copy in every pod, a price changed on pod A would stay old on pod B until its TTL. A broadcast makes the `forget` travel. Two cache-asides of one name stand for the same service on two pods; hidden lines give the hub a broker in memory, which stands for `hub.useTopics(brokerHubTopics('main'))`, and a `publish` that stands for the broker’s.",
         kind: 'run',
         logs: false,
-        code: `import { hub, type HubTopics } from '@leyyo/core';
+        code: `// packages/pricing-sdk/src/plans.ts
+import { hub, type HubTopics } from '@leyyo/core';
 import { CacheAside, type CacheAsideForgotten } from '@leyyo/cache-aside';
 
 interface Plan {
@@ -761,7 +545,7 @@ function onPod(pod: string): CacheAside<Plan> {
     },
     cache: false,
     local: { maxEntries: 1000 },
-    broadcast: { topic: 'pricing.plan-forgotten', publish },
+    broadcast: { topic: 'pricing.plan-forgotten', publish }, // every pod hears every forget
   });
 }
 const podA = onPod('pod-a');
@@ -772,10 +556,11 @@ await hub.whenSynced(); // hide
 await podA.read('p-day');
 await podB.read('p-day');
 
-db.set('p-day', { id: 'p-day', hourlyEur: 10 }); // the write, on pod A
+db.set('p-day', { id: 'p-day', hourlyEur: 10 }); // the new price, saved on pod A
 await podA.forget(['p-day']);
 
-out('pod-b', (await podB.read('p-day'))?.hourlyEur);
+const onB = await podB.read('p-day'); // pod B loads again
+out('onB', onB?.hourlyEur);
 await hub.stop(); // hide`,
       },
     ],
@@ -787,53 +572,21 @@ await hub.stop(); // hide`,
     level: 'expert',
     label: 'The errors of a cache, and a cache it can run without',
     summary:
-      'Every driver maps its library’s failures to the same classes: a lost connection is `CacheUnavailableError` (503), a command without an answer in time `CacheTimeoutError` (504, 2 s by default, `commandTimeoutMs`), a limit of the server (`OOM`, `BUSY`, `LOADING`, a value too large) `CacheQuotaError` (429), a write that keeps losing to other writers `CacheConflictError` (409), any other error reply `CacheServerError`. Only a lost connection marks the cache down. A cache is required like every connection: one that cannot open stops the start. `.optional()` says the service runs without it: it starts, is probed again in the background, and its calls fail at once until it is back. For `CacheAside` a failing cache only costs a load: nothing is logged per call, the read goes to the source. Mistakes in the code are developer errors, thrown before anything is sent: a TTL of 0 (`A cache TTL is a positive integer of seconds`), an empty key (`A cache key is not empty`), a revision of -1 (`A cache revision is a non-negative integer`).',
+      'Every driver maps its library’s failures to the same classes: a lost connection is `CacheUnavailableError` (503), a command without an answer in time `CacheTimeoutError` (504, 2 s by default, `commandTimeoutMs`), a limit of the server (`OOM`, `BUSY`, `LOADING`, a value too large) `CacheQuotaError` (429), a write that keeps losing to other writers `CacheConflictError` (409), any other error reply `CacheServerError`. Only a lost connection marks the cache down. A cache is required like every connection: one that cannot open stops the start. `.optional()` says the service runs without it: it starts, is probed again in the background, and its calls fail at once until it is back. For `CacheAside` a failing cache only costs a load: nothing is logged per call (a down cache would otherwise flood the logs), the read goes to the source. Mistakes in the code are developer errors, thrown before anything is sent: a TTL of 0 (`A cache TTL is a positive integer of seconds`), an empty key (`A cache key is not empty`), a revision of -1 (`A cache revision is a non-negative integer`). The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.',
     examples: [
       {
         id: 'cache-errors',
-        title: 'A cache that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        title: 'Redis restarted at lunchtime',
+        intro:
+          'During a Redis upgrade the cache was gone for a minute. Code that uses the cache directly gets a `CacheUnavailableError`, a 503; reads through `CacheAside` just went to the database, a little slower and without a line in the log per call. Closing the connection by hand stands for the restart.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, CacheUnavailableError, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const rates = cache.get();
-await rates.close(); // the server went away
-
-try {
-  await rates.get('rate:b-17');
-} catch (e) {
-  if (e instanceof CacheUnavailableError) {
-    out('error', e.message);
-  }
-}
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-errors-aside',
-        title: 'Cache-aside without its cache',
-        intro: 'Every read goes to the source; nothing is logged per call.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
+        code: `// src/fleet/bike.reader.ts
+import { CacheHost, CacheUnavailableError, cache } from '@leyyo/cache';
 import { CacheAside } from '@leyyo/cache-aside';
-import { testKit } from '@leyyo/test';
+${HARNESS}
+${START}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
 const bikes = new CacheAside<{ model: string }>({
   name: 'bike',
   load: async (id) => {
@@ -841,19 +594,27 @@ const bikes = new CacheAside<{ model: string }>({
     return { model: 'Trail Blazer' };
   },
 });
-await cache.get().close(); // the server went away
+await cache.get().close(); // Redis goes away
 
-await bikes.read('b-17');
+try {
+  await cache.get().get('rate:b-17'); // the direct call
+} catch (e) {
+  if (e instanceof CacheUnavailableError) out('error', e.message);
+}
+
+await bikes.read('b-17'); // through cache-aside: the source answers, every time
 const bike = await bikes.read('b-17');
 out('bike', bike);
-await app.stop(); // hide`,
+${STOP}`,
       },
       {
         id: 'cache-optional',
-        title: 'A cache the service can run without',
-        intro: 'Where it is defined, in \`main.ts\`; the rest of the code is the same.',
+        title: 'A service that starts even when Redis doesn’t',
+        intro:
+          'For the rates cache a missing Redis is an inconvenience, not a reason to stay down. One word in `main.ts` says so; the rest of the code is the same.',
         kind: 'code',
-        code: `import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
+        code: `// src/main.ts
+import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
 
 CacheRedis.configure(CACHE_REDIS_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background, back once it answers a ping;
@@ -872,28 +633,31 @@ CacheRedis.configure(CACHE_REDIS_CONFIG).optional().attach();
     examples: [
       {
         id: 'cache-named',
-        title: 'Records and sessions apart',
-        intro: 'Two memory caches with their own prefixes; on Redis each reads its own keys.',
+        title: 'Sessions on a Redis of their own',
+        intro:
+          'When the records cache filled up one evening, Redis evicted sessions too, and riders were logged out mid-ride. Sessions now live on a second Redis with its own name, its own keys and its own prefix. On this page two memory caches stand for the two servers.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+        code: `// src/auth/session.store.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach(); // CacheRedis.configure(CACHE_REDIS_CONFIG)
-    CacheMemory.named('sessions').configure({ prefix: 'auth' }).attach(); // CacheRedis.named('sessions').configure(CACHE_REDIS_CONFIG)
-  },
-});
+// src/main.ts
+function main(): void {
+  CacheMemory.configure({ prefix: 'bikes' }).attach(); // CacheRedis.configure(CACHE_REDIS_CONFIG)
+  CacheMemory.named('sessions').configure({ prefix: 'auth' }).attach(); // CacheRedis.named('sessions'): CACHE_REDIS_SESSIONS_*
+}
+const app = await testKit.app({ classes: [CacheHost], setup: main }); // hide
+
 const sessions = cache.get('sessions');
 await sessions.set('session:s-1', 'u-7', 1800);
 
-out('full key', sessions.fullKey('session:s-1'));
-out('in main', await cache.get().get('session:s-1'));
-out('reports', cache.find('reports'));
-await app.stop(); // hide`,
+out('fullKey', sessions.fullKey('session:s-1'));
+const inMain = await cache.get().get('session:s-1'); // the records cache never sees it
+out('inMain', inMain);
+const reports = cache.find('reports'); // nobody attached one
+out('reports', reports);
+${STOP}`,
       },
     ],
     nest: 'One `CacheModule.register` per store; a second Redis is a second module with its own token, its URL read by hand.',
@@ -907,25 +671,18 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cache-topology',
-        title: 'The three setups',
-        intro: 'In `main.ts`; nothing else in the code changes.',
+        title: 'Three Redis setups in one service, and the mistakes they refuse',
+        intro:
+          'Velo’s records cache is one server, the shared cache of the platform team a cluster, and the edge cache sits behind Twemproxy. Each says so once in `main.ts`; nothing else in the code changes. A setup that says it twice fails while it is written, before anything connects (shown, not run: a setup joins the pool once it is created).',
         kind: 'code',
-        code: `import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
+        code: `// src/main.ts
+import { CacheTopologyItems } from '@leyyo/cache';
+import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
 
 CacheRedis.configure(CACHE_REDIS_CONFIG).attach(); // one server, or a primary with Sentinel
 CacheRedis.named('shared').configure(CACHE_REDIS_CONFIG).cluster().attach(); // CACHE_REDIS_SHARED_URL: the first node
 CacheRedis.named('edge').configure(CACHE_REDIS_CONFIG).proxy().attach(); // behind Twemproxy
-
-// CACHE_REDIS_COMMAND_TIMEOUT_MS=2000 bounds every command (0: no limit)`,
-      },
-      {
-        id: 'cache-topology-checks',
-        title: 'Mistakes the setup refuses',
-        intro:
-          'In `main.ts`; the setup checks itself as it is written, before anything connects. (Shown, not run: a setup joins the pool once it is created.)',
-        kind: 'code',
-        code: `import { CacheTopologyItems } from '@leyyo/cache';
-import { CacheRedis } from '@leyyo/cache-redis';
+// CACHE_REDIS_COMMAND_TIMEOUT_MS=2000 bounds every command (0: no limit)
 
 CacheTopologyItems; // ['standalone', 'cluster', 'proxy']
 CacheRedis.create().cluster().proxy();
@@ -933,7 +690,7 @@ CacheRedis.create().cluster().proxy();
 CacheRedis.create('search').singleServer({ area: 'search', name: 'main' }).cluster();
 // DeveloperError leyyo.cache.topology-repeated: The topology is set once { topology: 'single-server', given: 'cluster' }`,
         result:
-          'Both lines throw while the setup is written; a connection set up as one server that turns out to be a cluster node or a proxy fails when it opens instead (`leyyo.cache.redis.wrong-topology`, or `leyyo.cache.redis.not-single-server` after `.singleServer(...)`).',
+          'The last two setups throw while they are written; a connection set up as one server that turns out to be a cluster node or a proxy fails when it opens instead (`leyyo.cache.redis.wrong-topology`, or `leyyo.cache.redis.not-single-server` after `.singleServer(...)`).',
       },
     ],
     nest: 'The store of Keyv takes the URL; a cluster is a client built by hand (`new Redis.Cluster(...)`), and nothing checks that the URL points to what the code expects.',
@@ -944,57 +701,52 @@ CacheRedis.create('search').singleServer({ area: 'search', name: 'main' }).clust
     level: 'expert',
     label: 'Health, metrics, hooks and a clear by hand',
     summary:
-      '`CacheHost` gives every connection a health check, `cache-<name>`, non-critical, and `cacheMetrics` counts its requests: `cache_requests_total` (`connection`, `op`, `result`: `hit`, `miss`, `ok`, `error`) and `cache_operation_duration_seconds`; they reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`cache.hook(...)`) is told when a connection opens and closes, with how it was configured and where each key came from; secret fields go out as an HMAC digest. `deleteByPrefix(prefix)` removes every key under a prefix with `SCAN`, for a clear asked by an operator; never in the path of a request.',
+      '`CacheHost` gives every connection a health check, `cache-<name>`, non-critical, and `cacheMetrics` counts its requests: `cache_requests_total` (`connection`, `op`, `result`: `hit`, `miss`, `ok`, `error`) and `cache_operation_duration_seconds`; they reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`cache.hook(...)`) is told when a connection opens and closes, with how it was configured and where each key came from; secret fields go out as an HMAC digest. `deleteByPrefix(prefix)` removes every key under a prefix with `SCAN`, for a clear asked by an operator; never in the path of a request, since a scan walks every key of the server.',
     examples: [
       {
         id: 'cache-operations',
-        title: 'A hook on the area',
-        intro: 'Attached before the start; told when each connection opens and closes.',
+        title: 'A line in the start-up log for every cache',
+        intro:
+          'Ops wanted to see in the start-up log which caches a pod opened, and in the shutdown log that they were closed. A hook on the area, attached in `main.ts` before the start, is told both.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+        code: `// src/main.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    cache.hook({
-      opened: (event) => {
-        out('opened', { area: event.area, tech: event.tech, name: event.name });
-      },
-      closed: (event) => {
-        out('closed', event.name);
-      },
-    });
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-
-await app.stop();`,
+function main(): void {
+  cache.hook({
+    opened: (event) => {
+      out('opened', { area: event.area, tech: event.tech, name: event.name });
+    },
+    closed: (event) => {
+      out('closed', event.name);
+    },
+  });
+  CacheMemory.configure({ prefix: 'bikes' }).attach(); // hide
+}
+const app = await testKit.app({ classes: [CacheHost], setup: main }); // hide
+await app.stop(); // hide`,
       },
       {
         id: 'cache-operations-prefix',
-        title: 'A clear by prefix',
-        intro: 'What an operator asks for when the rates changed in bulk.',
+        title: 'Clearing every rate after the spring price change',
+        intro:
+          'Pricing changed every rate at once for spring. Instead of waiting ten minutes, an operator runs a task that clears the keys under `rate:`; the bike models stay cached.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+        code: `// src/tasks/clear-rates.task.ts, run by an operator
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
+${START}
 const bikes = cache.get();
-await bikes.setMany([['rate:b-17', '9'], ['rate:b-21', '6'], ['model:b-17', 'Trail Blazer']], 600);
+await bikes.setMany([['rate:b-17', '9'], ['rate:b-21', '6'], ['model:b-17', 'Trail Blazer']], 600); // hide
 
-out('removed', await bikes.deleteByPrefix('rate:'));
-out('left', await bikes.getMany(['rate:b-17', 'model:b-17']));
-await app.stop(); // hide`,
+const removed = await bikes.deleteByPrefix('rate:'); // a SCAN: never in the path of a request
+out('removed', removed);
+const left = await bikes.getMany(['rate:b-17', 'model:b-17']);
+out('left', left);
+${STOP}`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and a Redis indicator written by hand; metrics through a library of your choice.',
@@ -1008,77 +760,49 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cache-primitives',
-        title: 'The bikes of a shop',
-        intro: 'A set of strings, added to twice.',
+        title: 'Which bikes are at Kadıköy right now',
+        intro:
+          'The docks report their bikes every minute, sometimes the same bike twice. A set keeps each bike once, and its TTL makes a dock that stops reporting empty out on its own.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+        code: `// src/stations/dock-report.listener.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
+${START}
+const docks = cache.get();
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const shops = cache.get();
+await docks.addToSet('shop:kadikoy:bikes', ['b-17', 'b-21'], 600); // 08:00
+await docks.addToSet('shop:kadikoy:bikes', ['b-21', 'b-30'], 600); // 08:01, b-21 again
 
-await shops.addToSet('shop:kadikoy:bikes', ['b-17', 'b-21'], 600);
-await shops.addToSet('shop:kadikoy:bikes', ['b-21', 'b-30'], 600);
-
-const members = await shops.members('shop:kadikoy:bikes');
-out('members', members.sort());
-await app.stop(); // hide`,
+const atKadikoy = await docks.members('shop:kadikoy:bikes');
+out('atKadikoy', atKadikoy.sort());
+${STOP}`,
       },
       {
         id: 'cache-primitives-links',
-        title: 'A bike linked by its slug and its frame',
+        title: 'A bike found by its slug or its frame, and forgotten in one go',
         intro:
-          'What `readBy` of cache-aside does, step by step: a link holds the full key of the value.',
+          'What `readBy` and `forget` of cache-aside do, by hand: a link holds the full key of the value, a reference holds the links, and purging the reference takes every link with it.',
         kind: 'run',
         logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
+        code: `// src/catalog/bike-index.ts
+import { CacheHost, cache } from '@leyyo/cache';
+${HARNESS}
+${START}
 const bikes = cache.get();
 
 await bikes.setLinked({ target: 'bike:b-17', links: ['slug:trail-blazer', 'frame:WTU-0042'], ref: 'ref:b-17', value: '{"model":"Trail Blazer"}' }, 600);
 
-out('link', await bikes.get('slug:trail-blazer'));
-out('value', await bikes.follow('slug:trail-blazer'));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'cache-primitives-purge',
-        title: 'The bike forgotten',
-        intro: 'What `forget` does: the reference set, every link it holds, and the value.',
-        kind: 'run',
-        logs: false,
-        code: `import { CacheHost, cache } from '@leyyo/cache';
-import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+const link = await bikes.get('slug:trail-blazer'); // a link holds the value's full key
+out('link', link);
+const bySlug = await bikes.follow('slug:trail-blazer');
+out('bySlug', bySlug);
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
-    CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-const bikes = cache.get();
-await bikes.setLinked({ target: 'bike:b-17', links: ['slug:trail-blazer', 'frame:WTU-0042'], ref: 'ref:b-17', value: '{"model":"Trail Blazer"}' }, 600);
-
+// The bike is deleted: the reference, every link it holds, and the value
 await bikes.purge(['ref:b-17'], ['bike:b-17']);
-out('slug', await bikes.get('slug:trail-blazer'));
-out('frame', await bikes.get('frame:WTU-0042'));
-await app.stop(); // hide`,
+const byFrame = await bikes.get('frame:WTU-0042');
+out('byFrame', byFrame);
+${STOP}`,
       },
     ],
     nest: 'Not covered: the client of the store and its own scripts, written by hand.',
@@ -1093,11 +817,12 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cache-own-driver',
-        title: 'The shape of a driver',
+        title: 'A driver for the cloud cache the platform team picked',
         intro:
-          'What a driver writes; `CacheMemory` of `@leyyo/cache/testing` is a complete one to read.',
+          'The platform team moved to a managed cache with its own protocol. A driver writes the reads, the writes and how its errors map; `CacheMemory` of `@leyyo/cache/testing` is a complete one to read.',
         kind: 'code',
-        code: `import { CacheBase, CacheSetup, CacheUnavailableError, type CacheErrorClass, type CacheOptions, type CacheSettings } from '@leyyo/cache';
+        code: `// packages/cache-acme/src/cache-acme.ts
+import { CacheBase, CacheSetup, CacheUnavailableError, type CacheErrorClass, type CacheOptions, type CacheSettings } from '@leyyo/cache';
 
 export interface CacheAcmeOptions extends CacheOptions {
   readonly url: string;
@@ -1118,11 +843,11 @@ export class CacheAcme extends CacheBase<AcmeClient, CacheAcmeOptions> {
   protected async readOne(key: string): Promise<string | undefined> { /* ... */ }
   // readMany, writeMany, writeIfNewer, writeRetired, remove, addMembers, readMembers
   protected errorClassOf(e: unknown): CacheErrorClass | undefined {
-    return isConnectionLost(e) ? CacheUnavailableError : undefined;
+    return isConnectionLost(e) ? CacheUnavailableError : undefined; // marks the cache down
   }
 }
 
-// test/acme.test.ts (cacheSuite of @leyyo/cache/testing/suite)
+// packages/cache-acme/test/acme.test.ts: what every driver passes
 cacheSuite(3, () => CacheAcme.create().configure({ url: process.env.CACHE_ACME_URL! }));`,
       },
     ],

@@ -2,27 +2,15 @@
   "outputs": {
     "document-connect": [
       {
-        "label": "bike.key",
-        "code": "\"b-17\""
-      },
-      {
         "label": "bike.value",
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9,\n  \"tags\": [\n    \"mtb\"\n  ]\n}"
-      }
-    ],
-    "document-connect-many": [
-      {
-        "label": "keys",
-        "code": "[\n  \"b-21\",\n  undefined,\n  \"b-17\"\n]"
-      }
-    ],
-    "document-connect-exists": [
-      {
-        "label": "b-30",
-        "code": "true"
       },
       {
-        "label": "b-21",
+        "label": "favourites",
+        "code": "[\n  \"b-21\",\n  undefined,\n  \"b-17\"\n]"
+      },
+      {
+        "label": "isListed",
         "code": "false"
       }
     ],
@@ -30,15 +18,11 @@
       {
         "label": "cheap",
         "code": "[\n  {\n    \"model\": \"Volt City\",\n    \"hourlyEur\": 11\n  }\n]"
-      }
-    ],
-    "document-queries-or": [
+      },
       {
-        "label": "models",
+        "label": "city",
         "code": "[\n  \"City Glide\",\n  \"Glide Mini\"\n]"
-      }
-    ],
-    "document-queries-count": [
+      },
       {
         "label": "volts",
         "code": "2"
@@ -46,32 +30,26 @@
     ],
     "document-queries-checked": [
       {
-        "label": "models",
+        "label": "typed",
         "code": "[\n  \"Volt City\",\n  \"City Glide\"\n]"
-      }
-    ],
-    "document-queries-regex": [
+      },
       {
-        "label": "error",
+        "label": "refused",
         "code": "\"The pattern of model may not be a regular expression\""
-      }
-    ],
-    "document-queries-regex-allowed": [
+      },
       {
-        "label": "models",
+        "label": "volts",
         "code": "[\n  \"Volt City\",\n  \"Volt Trail\"\n]"
       }
     ],
     "document-cas": [
       {
-        "label": "error",
+        "label": "ben",
         "code": "\"Document b-17 in bikes changed since it was read\""
-      }
-    ],
-    "document-cas-patch": [
+      },
       {
         "label": "bike.value",
-        "code": "{\n  \"hourlyEur\": 9,\n  \"service\": {\n    \"due\": \"2027-01-15\",\n    \"by\": \"moda\"\n  }\n}"
+        "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9,\n  \"service\": {\n    \"due\": \"2027-01-15\",\n    \"by\": \"moda\"\n  }\n}"
       }
     ],
     "document-cas-counter": [
@@ -84,13 +62,13 @@
         "code": "1001"
       },
       {
-        "label": "afterTen",
+        "label": "lastOfBlock",
         "code": "1011"
       }
     ],
     "document-transactions": [
       {
-        "label": "error",
+        "label": "ben",
         "code": "\"Bike b-17 is taken\""
       },
       {
@@ -116,11 +94,9 @@
       {
         "label": "error.params",
         "code": "{\n  \"key\": \"b-17\",\n  \"collection\": \"bikes\",\n  \"$status\": 409\n}"
-      }
-    ],
-    "document-errors-missing": [
+      },
       {
-        "label": "error",
+        "label": "missing",
         "code": "\"Document b-99 does not exist in bikes\""
       }
     ],
@@ -132,11 +108,9 @@
     ],
     "document-scan": [
       {
-        "label": "keys",
+        "label": "found",
         "code": "[\n  \"b-2\"\n]"
-      }
-    ],
-    "document-scan-limit": [
+      },
       {
         "label": "error.params",
         "code": "{\n  \"store\": \"main\",\n  \"collection\": \"bikes\",\n  \"op\": \"find\",\n  \"limit\": 3,\n  \"$status\": 422\n}"

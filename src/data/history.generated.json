@@ -8,6 +8,18 @@
       {
         "label": "pagination",
         "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 5\n}"
+      },
+      {
+        "label": "removal.by",
+        "code": "{}"
+      },
+      {
+        "label": "removal.isSystem",
+        "code": "true"
+      },
+      {
+        "label": "removal.correlationId",
+        "code": "undefined"
       }
     ],
     "history-record-sale": [
@@ -28,20 +40,6 @@
         "code": "\"req-checkout-77\""
       }
     ],
-    "history-record-removal": [
-      {
-        "label": "removal.by",
-        "code": "{}"
-      },
-      {
-        "label": "removal.isSystem",
-        "code": "true"
-      },
-      {
-        "label": "removal.correlationId",
-        "code": "undefined"
-      }
-    ],
     "history-paging": [
       {
         "label": "events",
@@ -50,64 +48,42 @@
       {
         "label": "pagination",
         "code": "{\n  \"limit\": 2,\n  \"offset\": 1,\n  \"total\": 5\n}"
-      }
-    ],
-    "history-paging-range": [
-      {
-        "label": "pagination",
-        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 5\n}"
-      }
-    ],
-    "history-paging-empty": [
-      {
-        "label": "items",
-        "code": "[]"
       },
       {
-        "label": "pagination",
-        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 0\n}"
-      }
-    ],
-    "history-filter": [
+        "label": "corrected",
+        "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 5\n}"
+      },
       {
-        "label": "events",
-        "code": "[\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
-      }
-    ],
-    "history-filter-system": [
-      {
-        "label": "events",
-        "code": "[\n  \"record-removed\"\n]"
-      }
-    ],
-    "history-filter-query": [
-      {
-        "label": "events",
-        "code": "[\n  \"record-recovered\",\n  \"record-trashed\",\n  \"record-updated\",\n  \"record-created\"\n]"
+        "label": "typo",
+        "code": "{\n  \"items\": [],\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 0\n  }\n}"
       }
     ],
     "history-filter-correlation": [
       {
-        "label": "events",
+        "label": "that request",
         "code": "[\n  \"record-trashed\",\n  \"record-updated\"\n]"
+      },
+      {
+        "label": "search",
+        "code": "[\n  \"record-recovered\",\n  \"record-trashed\",\n  \"record-updated\",\n  \"record-created\"\n]"
       }
     ],
-    "history-filter-refused": [
+    "history-filter": [
       {
-        "label": "reply.status",
+        "label": "trash",
+        "code": "[\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
+      },
+      {
+        "label": "system",
+        "code": "[\n  \"record-removed\"\n]"
+      },
+      {
+        "label": "refused.status",
         "code": "400"
       },
       {
-        "label": "error.name",
-        "code": "\"leyyo.core.BadRequestError\""
-      },
-      {
-        "label": "error.message",
-        "code": "\"Bad Request\""
-      },
-      {
-        "label": "error.params",
-        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"byClient\"\n}"
+        "label": "refused",
+        "code": "{\n  \"name\": \"leyyo.core.BadRequestError\",\n  \"message\": \"Bad Request\",\n  \"params\": {\n    \"field\": \"where.0.name\",\n    \"value\": \"byClient\"\n  }\n}"
       }
     ],
     "history-delivery": [
@@ -118,12 +94,6 @@
       {
         "label": "created by",
         "code": "{\n  \"user\": \"defne-yildirim\",\n  \"client\": \"velo-backoffice\"\n}"
-      }
-    ],
-    "history-delivery-skipped": [
-      {
-        "label": "total",
-        "code": "0"
       }
     ],
     "history-isolation": [
@@ -146,13 +116,11 @@
         "code": "{\n  \"client\": \"velo-web-shop\",\n  \"actor\": \"checkout\",\n  \"kind\": \"event\",\n  \"source\": \"velo.shop.checkout-completed\"\n}"
       }
     ],
-    "history-types": [
-      {
-        "label": "HistoryEventItems",
-        "code": "[\n  \"record-created\",\n  \"record-updated\",\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
-      }
-    ],
     "history-types-row": [
+      {
+        "label": "eventOptions",
+        "code": "[\n  \"record-created\",\n  \"record-updated\",\n  \"record-trashed\",\n  \"record-recovered\",\n  \"record-removed\"\n]"
+      },
       {
         "label": "row",
         "code": "\"2026-11-20T09:02 defne-yildirim: record-updated status\""

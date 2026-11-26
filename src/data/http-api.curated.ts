@@ -18,20 +18,21 @@ export const HTTP_API_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Lists: paging, search, filters and sorting',
     summary:
-      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked.',
+      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked. Why a limit out of range is corrected and never refused: a client that asks for 500 still gets a page, and `pagination.limit` tells it the limit that was used.',
     examples: [
       {
         id: 'http-api-lists',
-        title: 'The bikes of a shop',
+        title: 'The bike list that a shop’s app pages, searches and sorts',
         intro:
-          '`httpListFilter` applies a filter to records in memory; a store package does it in its query.',
+          'The shop app needed paging, a search box and “cheapest first”, and the first version took `page` and `size` and let the app filter on any column, the frame number included. Lists take `limit` and `offset` in the query and a filter in the body of `POST .../filter`; only the fields the route names can be filtered, and a limit out of range is corrected, never refused. `httpListFilter` applies a filter to records in memory; a store package does it in its query. `request` stands for the app calling (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Get, HttpFilterRequest, HttpList, httpListFilter, PageQuery, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeView {
   @Field('leyyo.core.PlainText') id!: string;
@@ -66,31 +67,28 @@ class BikesController {
   }
 }
 
-const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
+const app = await testKit.app({ classes: [BikesController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const page = await app.inject({ method: 'GET', path: '/bikes?limit=2&offset=1' });
-out('page', page.body);
+const page = await request('GET /bikes?limit=2&offset=1');
+out('page.body', page.body);
 
-const capped = await app.inject({ method: 'GET', path: '/bikes?limit=500' });
+const capped = await request('GET /bikes?limit=500'); // more than the maximum: corrected
 out('pagination', (capped.body as HttpList<BikeView>).pagination);
 
-const filtered = await app.inject({
-  method: 'POST',
-  path: '/bikes/filter?limit=10',
+const filtered = await request('POST /bikes/filter?limit=10', {
   body: {
     query: 'trail',
     where: [{ name: 'hourlyEur', op: 'gte', values: [8] }],
     orderBy: [{ name: 'hourlyEur', direction: 'asc' }],
   },
 });
-out('trail bikes from 8 EUR, cheapest first', filtered.body);
+out('filtered.body', filtered.body); // trail bikes from 8 EUR, cheapest first
 
-const refused = await app.inject({
-  method: 'POST',
-  path: '/bikes/filter',
+const refused = await request('POST /bikes/filter', {
   body: { where: [{ name: 'frameNo', op: 'eq', values: ['x'] }] },
 });
-out('status', refused.status);
+out('refused.status', refused.status); // frameNo is not a field this list filters
 out('params', (refused.body as { params: unknown }).params);
 await app.stop(); // hide`,
       },
@@ -106,15 +104,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-versions',
-        title: 'A bike, before and after its price became an object',
-        intro: 'Three clients ask for the same path.',
+        title: 'A price that became an object, without breaking the old app',
+        intro:
+          'Prices grew a currency, and `hourlyEur: 9` had to become `hourly: { amount, currency }`. The app in the stores could not change overnight, so the route answers both: the old shape by default, the new one to a client that asks for version 2 in `Accept`. The path stays the same, so caches and links stay the same, and `Vary` tells caches the answer depends on `Accept`. `request` stands for each client (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get, Version } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeV1 {
   @Field('leyyo.core.PlainText') model!: string;
@@ -146,28 +146,31 @@ class BikesController {
   }
 }
 
-const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
+const app = await testKit.app({ classes: [BikesController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const old = await app.inject({ method: 'GET', path: '/bikes/b-1' });
-out('an old client', old.body);
+const old = await request('GET /bikes/b-1');
+out('old.body', old.body); // the app still in the stores
 out('Vary', old.headers['Vary']);
 
-const current = await app.inject({ method: 'GET', path: '/bikes/b-1', headers: { accept: 'application/json; version=2' } });
-out('a client of version 2', current.body);
+const current = await request('GET /bikes/b-1', { headers: { accept: 'application/json; version=2' } });
+out('current.body', current.body);
 
-const future = await app.inject({ method: 'GET', path: '/bikes/b-1', headers: { accept: 'application/json; version=3' } });
-out('status', future.status);
+const future = await request('GET /bikes/b-1', { headers: { accept: 'application/json; version=3' } });
+out('future.status', future.status); // a version nobody wrote
 out('error', (future.body as { name: string }).name);
 await app.stop(); // hide`,
       },
 
       {
         id: 'http-api-versions-pick',
-        title: 'The version the server picks',
-        intro: '`mediaVersion` answers as the server asks it, for a route with versions 1 and 2.',
+        title: 'Which version a request gets',
+        intro:
+          'A gateway team asked how the server decides when `Accept` names several versions, or the body is of another one. `mediaVersion` is that decision, callable on its own, here for a route with versions 1 and 2.',
         kind: 'run',
         logs: false,
-        code: `import { mediaVersion } from '@leyyo/common-http';
+        code: `// scripts/which-version.ts
+import { mediaVersion } from '@leyyo/common-http';
 
 const route = { method: 'PUT', path: '/bikes/:bikeId', versions: [1, 2] } as const;
 
@@ -195,15 +198,17 @@ out('Content-Type of version 2', mediaVersion.of('application/json; charset=utf-
     examples: [
       {
         id: 'http-api-files',
-        title: 'A photo of a returned bike',
-        intro: 'At most 1 KB, PNG or JPEG.',
+        title: 'A photo of the scratch on a returned bike',
+        intro:
+          'The returns desk photographs damage before a bike goes back on the street, and a phone once uploaded a 40 MB RAW file. The DTO says the size and the types a photo may have; a larger one is refused while it is read, before the handler runs. `upload(photo)` stands for the desk app (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/returns/return-photo.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Body, type HttpFile, Post, Upload } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class ReturnPhotoDto {
   @Body() @Field('leyyo.core.PlainText') note!: string;
@@ -230,15 +235,16 @@ class ReturnsController {
   }
 }
 
-const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] });
-const upload = (photo: File) =>
-  app.inject({ method: 'POST', path: '/returns/r-1042/photo', body: { note: 'scratch on the frame' }, files: { photo: [photo] } });
+const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const upload = (photo: File) => // hide
+  request('POST /returns/r-1042/photo', { body: { note: 'scratch on the frame' }, files: { photo: [photo] } }); // hide
 
 const small = await upload(new File([new Uint8Array(200)], 'frame.png', { type: 'image/png' }));
-out('photo', small.body);
+out('small.body', small.body);
 
 const large = await upload(new File([new Uint8Array(5000)], 'frame.png', { type: 'image/png' }));
-out('status', large.status);
+out('large.status', large.status);
 out('error', (large.body as { name: string }).name);
 await app.stop(); // hide`,
       },
@@ -254,16 +260,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-answer-control',
-        title: 'Metrics as text and a session cookie',
+        title: 'Metrics in Prometheus text, and a sign-in that sets a cookie',
         intro:
-          'The handlers set the content type, the status, a header and a cookie on the answer.',
+          'Most handlers return a value and let the server write it as JSON. Two in the shop can’t: the metrics endpoint must answer the text format Prometheus reads, and the sign-in answers 201 with a cookie and `no-store`, so no proxy keeps it. The handler sets those on the answer through `HTTP_RESPONSE`. `request` stands for Prometheus and the browser (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/shop/shop.controller.ts
+import { NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HTTP_RESPONSE, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Controller({ path: '/shop' })
 @Public() // open on purpose; a route without security is closed in production
@@ -287,14 +294,15 @@ class ShopController {
   }
 }
 
-const app = await testKit.app({ classes: [ShopController, HttpServerHost] });
+const app = await testKit.app({ classes: [ShopController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const metrics = await app.inject({ method: 'GET', path: '/shop/metrics' });
-out('Content-Type', metrics.contentType);
-out('metrics', metrics.body);
+const metrics = await request('GET /shop/metrics');
+out('metrics.contentType', metrics.contentType);
+out('metrics.body', metrics.body);
 
-const session = await app.inject({ method: 'POST', path: '/shop/sessions' });
-out('status', session.status);
+const session = await request('POST /shop/sessions');
+out('session.status', session.status);
 out('Cache-Control', session.headers['Cache-Control']);
 out('Set-Cookie', session.headers['Set-Cookie']);
 await app.stop(); // hide`,
@@ -302,15 +310,17 @@ await app.stop(); // hide`,
 
       {
         id: 'http-api-answer-control-manual',
-        title: 'A manual that is a link or a file',
-        intro: 'The maker’s manual is a redirect; Velo’s own is a download.',
+        title: 'A manual that is the maker’s link or Velo’s own file',
+        intro:
+          'Some bikes come with the maker’s PDF online, others only have Velo’s short text. One route answers both: a redirect to the maker’s file, or a download with a file name the browser keeps.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/shop/manual.controller.ts
+import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, httpDownload, httpRedirect, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
@@ -332,15 +342,16 @@ class ManualController {
   }
 }
 
-const app = await testKit.app({ classes: [ManualController, HttpServerHost] });
+const app = await testKit.app({ classes: [ManualController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const link = await app.inject({ method: 'GET', path: '/shop/bikes/b-1/manual' });
-out('status', link.status);
+const link = await request('GET /shop/bikes/b-1/manual');
+out('link.status', link.status);
 out('Location', link.headers['Location']);
 
-const file = await app.inject({ method: 'GET', path: '/shop/bikes/b-2/manual' });
+const file = await request('GET /shop/bikes/b-2/manual');
 out('Content-Disposition', file.headers['Content-Disposition']);
-out('manual', file.body);
+out('file.body', file.body);
 await app.stop(); // hide`,
       },
     ],
@@ -355,13 +366,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-static-files',
-        title: 'The styles of the shop’s pages',
+        title: 'The shop’s styles, cached for a year when the name says so',
         kind: 'code',
         intro:
-          'Code only: the files come from the assets folder of a built application, which the examples of this page do not have.',
+          'The shop pages were slow because every visit loaded the CSS again. The server serves the assets folder itself: a file whose name carries its hash is cached for a year, since a new build gets a new name; the others are checked with their tag. Dotfiles are never served, and a path that climbs out of the folder is refused before any route. Code only: the files come from the assets folder of a built application, which this page does not have.',
         result:
           'GET /shop-web/static/app.css           200 text/css; charset=utf-8, ETag, Cache-Control: public, max-age=300\nGET /shop-web/static/app.3f2a9c.js      200 text/javascript; charset=utf-8, Cache-Control: public, max-age=31536000, immutable\nGET /shop-web/static/app.css (same tag) 304\nGET /shop-web/static/.env              404 RouteNotFoundError\nGET /shop-web/static/../main.js         400 InvalidPathError (before any route)\nGET /shop-web/docs-static/guide.html    200 text/html; charset=utf-8, Cache-Control: no-cache',
-        code: `// main.ts, before the server takes calls
+        code: `// src/main.ts, before the server takes calls
 import { httpStatic } from '@leyyo/server';
 
 httpStatic.serve('/static'); // src/assets/public (dist/assets/public when built)
@@ -382,10 +393,10 @@ httpStatic.serve('/docs-static', { folder: 'docs', cacheControl: 'no-cache', has
     examples: [
       {
         id: 'http-api-providers',
-        title: 'One controller, six entry modules',
+        title: 'One controller, six ways to run it',
         kind: 'code',
         intro:
-          'Each block is the `main.ts` of one deployment; the controllers are imported the same way.',
+          'Velo runs the rentals API in containers, but the partner integration runs as a Lambda and the reports as a Cloud Run function. The controllers never change; only `main.ts` picks the provider. `node:http` without a framework is the smallest and starts fastest; Fastify or Express are there when a team needs their plugins; a function platform has no port, and its first call is the cold start. Each block is the `main.ts` of one deployment.',
         result:
           'the same routes, inputs, answers and errors on every provider; only how a request arrives differs',
         code: `// A container (Cloud Run, Container Apps, Fargate): node:http, no framework
@@ -423,13 +434,14 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
     examples: [
       {
         id: 'http-api-input-class',
-        title: 'Two routes with DTO classes',
+        title: 'Where each field of a request comes from, with DTO classes',
         intro:
-          'Each field says where it is read from with a decorator, and its type and rules with others. `request` stands for a client calling the running service.',
+          'The bike route takes the id from the path, the station from the query, and on a change the note from the body. With a DTO class each field says it with a decorator, and its rules with others. `request` stands for a client calling the running service (hidden).',
         kind: 'run',
         logs: false,
         compiled: 'bike',
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Body, Get, Patch, Path, Query } from '@leyyo/common-http';
 import { MaxLength } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
@@ -480,11 +492,12 @@ await app.stop(); // hide`,
         id: 'http-api-input-interface',
         title: 'The same routes with interfaces (suggested)',
         intro:
-          'No decorator on a field: a field named like a `:param` comes from the path, the others from the query of a `GET` and the body of a `PATCH`; the rules are in the types. The answers are the same as with the classes. The OpenAPI document reads the same sources as the server: the path parameter, the query of the `GET`, the body of the `PATCH` with its 422 answer, as with a class.',
+          'The front-end team imports the same `BikeChange` the server checks, from the service’s types package. With an interface there is no decorator to keep in step: a field named like a `:param` comes from the path, the others from the query of a `GET` and the body of a `PATCH`, and the rules are in the types (`PlainText<{ max: 200 }>`). The price: a field can never come from a header or a cookie; a DTO class with `@Header` does that. The answers are the same as with the classes, and the OpenAPI document reads the same sources.',
         kind: 'run',
         logs: false,
         compiled: 'bike',
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// packages/fleet-types/src/bike.ts and src/fleet/bike.controller.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { Get, Patch } from '@leyyo/common-http';
 import type { PlainText } from '@leyyo/rule-types';
 import { Public } from '@leyyo/security';
@@ -534,13 +547,14 @@ await app.stop(); // hide`,
       },
       {
         id: 'http-api-input-shapes',
-        title: 'An interface as the input of two routes',
+        title: 'What a package reads to build a request itself',
         kind: 'code',
         result:
           "GET fields [ 'bikeId: path', 'station: query' ]\nPATCH fields [ 'bikeId: path', 'station: body', 'note: body' ]",
         intro:
-          'Code only: what a package reads to build or read requests itself, over the interfaces of the example above. The comments say where each field is read from.',
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+          'A team writing a GraphQL bridge over the HTTP routes needed to know, per route, which field goes in the path, the query or the body: the same answer the server and the remote client use. Code only, over the interfaces of the example above; the comments say where each field is read from.',
+        code: `// tools/route-shapes.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { Get, Patch } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 
@@ -579,19 +593,21 @@ for (const route of routesOf(BikeController)) {
     level: 'expert',
     label: 'Routes checked once, when the table is built',
     summary:
-      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same.",
+      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
     examples: [
       {
         id: 'http-api-route-checks',
-        title: 'Four mistakes, and a fixed part that wins',
-        intro: 'The warnings the start wrote, then what each route answers.',
+        title: 'Four route mistakes, caught when the service starts',
+        intro:
+          'A review found four quiet bugs in the catalog: `/categories/all` shadowed by `/:category`, two routes on one pattern, a DTO field that never matched its path parameter, and a 204 route that returned a body nobody got. The server checks the route table once at the start, warns about each, and serves the fixed part (`all`) before a parameter. The log lines below are the warnings; `request` stands for a client (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/catalog/catalog.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Delete, Get, Path, Post, Status } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class CategoryDto {
   @Path() @Field('leyyo.core.PlainText') category!: string;
@@ -652,25 +668,28 @@ class ReturnsController {
   }
 }
 
+// hide-start
 const app = await testKit.app({
   classes: [CatalogController, StockController, ReturnsController, HttpServerHost],
   // A developer machine: the route without security only warns (production closes it).
   config: { DEPLOY_ENV: 'development' },
 });
-const warnings = app.logs.filter((l) => l.level === 'warn').map((l) => l.error?.code);
-out('warnings', warnings);
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never);
+// hide-end
+const warnings = app.logs.filter((l) => l.level === 'warn').map((l) => l.error?.code); // hide
+out('warnings', warnings); // the start's warnings, as the log shows them
 
-const all = await app.inject({ method: 'GET', path: '/catalog/categories/all' });
-out('all', all.body);
+const all = await request('GET /catalog/categories/all');
+out('all.body', all.body); // the fixed part wins
 
-const gravel = await app.inject({ method: 'GET', path: '/catalog/categories/gravel' });
-out('gravel', gravel.body);
+const gravel = await request('GET /catalog/categories/gravel');
+out('gravel.body', gravel.body); // the first of the two patterns
 
-const brand = await app.inject({ method: 'GET', path: '/catalog/brands/velo' });
-out('brand', brand.status);
+const brand = await request('GET /catalog/brands/velo');
+out('brand.status', brand.status); // :brandId never reached the field id
 
-const cancel = await app.inject({ method: 'DELETE', path: '/returns/b-17' });
-out('cancel', cancel.status);
+const cancel = await request('DELETE /returns/b-17');
+out('cancel.status', cancel.status); // and no body
 await app.stop(); // hide`,
       },
     ],
@@ -686,23 +705,29 @@ await app.stop(); // hide`,
       {
         id: 'http-api-error-answers',
         title: 'A locked rental: as it is, as 423, and as a problem document',
-        intro: 'The same error from three routes; the time and the correlation id are left out.',
+        intro:
+          'Every leyyo service answers an error the same way: its name, its message in the caller’s language and its params, so a client tells errors apart by name. Two routes needed more: an old kiosk expects 423 for a locked rental, and a partner reads RFC 9457 problem documents. An error filter changes the answer of one controller or one route, and nothing else. `request` stands for the clients (hidden); the time and the correlation id of the answer are left out.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
+        code: `// src/rentals/rental-locked.error.ts
+import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, ErrorFilter, HttpServerHost, problemJsonFilter, type HttpErrorFilter } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
+// The message is the default text; errorTexts answers it in the caller's locale,
+// {{rentalId}} filled in every language (see /error-classes/)
 @ErrorDef(FQN, { message: 'Rental {{rentalId}} is locked' })
 class RentalLockedError extends ConflictError {}
 
+// src/returns/locked-as-423.filter.ts
 const lockedAs423: HttpErrorFilter = ({ error, standard, body }) =>
   error instanceof RentalLockedError ? { ...standard, status: 423, body: { ...body, status: 423 } } : undefined;
 
+// src/rentals/rental.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
 class RentalController {
@@ -724,19 +749,20 @@ class ReturnController {
   }
 }
 
-const app = await testKit.app({ classes: [RentalController, ReturnController, HttpServerHost] });
+const app = await testKit.app({ classes: [RentalController, ReturnController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const standard = await app.inject({ method: 'POST', path: '/rentals/r-1042/close' });
+const standard = await request('POST /rentals/r-1042/close');
 const error = standard.body as { name: string; message: string; params: object };
-out('status', standard.status);
-out('statusText', standard.statusText);
+out('standard.status', standard.status);
+out('standard.statusText', standard.statusText);
 out('name', error.name);
 out('params', error.params);
 
-const locked = await app.inject({ method: 'POST', path: '/returns/r-1042' });
-out('status', locked.status);
+const locked = await request('POST /returns/r-1042');
+out('locked.status', locked.status); // the kiosk's 423
 
-const problem = await app.inject({ method: 'POST', path: '/returns/r-1042/v2' });
+const problem = await request('POST /returns/r-1042/v2');
 const document = JSON.parse(String(problem.body)) as { type: string; status: number; detail: string };
 out('Content-Type', problem.contentType);
 out('type', document.type);
@@ -755,15 +781,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-answers',
-        title: 'A return that leads to its page, and its receipt',
-        intro: 'Both routes return what they made; the decorator turns it into the answer.',
+        title: 'A return that leads to its page, and its receipt as a PDF',
+        intro:
+          'After a return the desk app should land on the return’s page, and the rider gets a receipt file with a Turkish name. Both handlers return what they made; the decorators turn it into the answer, so the handler stays testable as a plain method. `request` stands for the desk app (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/returns/return.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, Download, HttpServerHost, Redirect } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class ReturnDto {
   @Field('leyyo.core.PlainText') id!: string;
@@ -789,13 +817,14 @@ class ReturnController {
   }
 }
 
-const app = await testKit.app({ classes: [ReturnController, HttpServerHost] });
-const created = await app.inject({ method: 'POST', path: '/returns' });
-out('status', created.status);
+const app = await testKit.app({ classes: [ReturnController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const created = await request('POST /returns');
+out('created.status', created.status);
 out('Location', created.headers['Location']);
 
-const receipt = await app.inject({ method: 'GET', path: '/returns/rt-88/receipt' });
-out('Content-Type', receipt.contentType);
+const receipt = await request('GET /returns/rt-88/receipt');
+out('receipt.contentType', receipt.contentType);
 out('Content-Disposition', receipt.headers['Content-Disposition']);
 await app.stop(); // hide`,
       },
@@ -811,15 +840,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-streams',
-        title: 'The bikes of a station, as lines or as events',
-        intro: 'The memory server reads the stream to its end, so the whole text is shown.',
+        title: 'The docks of a station, as they are read',
+        intro:
+          'The station screen used to wait for the whole list of docks. The handler now yields each dock as it is read, and the client gets lines of JSON, or server-sent events when it asks for them. Each item goes through the output type, so a field the type does not have (`secretNote`) never leaves. On this page the in-memory server reads the stream to its end, so the whole text is shown. `request` stands for the screen (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/stations/station.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class DockView {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -837,14 +868,15 @@ class StationController {
   }
 }
 
-const app = await testKit.app({ classes: [StationController, HttpServerHost] });
-const lines = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks' });
-out('Content-Type', lines.contentType);
-out('lines', lines.body);
+const app = await testKit.app({ classes: [StationController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const lines = await request('GET /stations/kadikoy/docks');
+out('lines.contentType', lines.contentType);
+out('lines.body', lines.body);
 
-const events = await app.inject({ method: 'GET', path: '/stations/kadikoy/docks', headers: { accept: 'text/event-stream' } });
-out('Content-Type', events.contentType);
-out('events', events.body);
+const events = await request('GET /stations/kadikoy/docks', { headers: { accept: 'text/event-stream' } });
+out('events.contentType', events.contentType);
+out('events.body', events.body);
 await app.stop(); // hide`,
       },
     ],
@@ -860,16 +892,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-bodies',
-        title: 'Paths that are refused, and keys that stay keys',
+        title: 'A path that climbs to the metrics, and keys that stay keys',
         intro:
-          'The memory server checks targets like every provider; `parseForm` and `parseQuery` are what every provider reads with.',
+          'A penetration test found that `/bikes/%2e%2e/leyyo/metrics` reached the metrics on one provider and not on another, so a rule of the gateway could be walked around. The server now refuses such a path before any route, on every provider. And a form or a query with `__proto__` or `toString` keeps them as plain keys, never touching the prototype. `request` stands for a client (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost, parseForm, parseQuery } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
@@ -883,15 +916,17 @@ class BikeController {
   }
 }
 
-const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
 
-const bike = await app.inject({ method: 'GET', path: '/bikes/b-17' });
-out('bike', bike.body);
+const bike = await request('GET /bikes/b-17');
+out('bike.body', bike.body);
 
-const escape = await app.inject({ method: 'GET', path: '/bikes/%2e%2e/leyyo/metrics' });
-out('status', escape.status);
+const escape = await request('GET /bikes/%2e%2e/leyyo/metrics');
+out('escape.status', escape.status);
 out('error', (escape.body as { name: string }).name);
 
+// What every provider reads forms and queries with
 const form = parseForm('size=M&size=L&__proto__=x&note=helmet%20%26%20lock');
 out('form', form);
 
@@ -911,16 +946,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-maintenance',
-        title: 'Rentals are off while the payment provider moves',
+        title: 'No new rentals while the payment provider moves',
         intro:
-          '`$testApply` applies a command as the hub would; in production it comes from the central application.',
+          'The payment provider moved data centres one night, and new rentals had to stop while riders could still see theirs. Maintenance turns off one route, not the service: the command comes from the central application through the hub, and every pod applies it. Here the hub’s commands are applied by hand (hidden), and `request` stands for the app.',
         kind: 'run',
         logs: false,
-        code: `import { Output } from '@leyyo/core';
+        code: `// src/rentals/rental.controller.ts
+import { Output } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost, httpMaintenance } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Controller({ path: '/rentals' })
 @Public() // open on purpose; a route without security is closed in production
@@ -933,22 +969,26 @@ class RentalController {
   }
 }
 
-const app = await testKit.app({ classes: [RentalController, HttpServerHost] });
-httpMaintenance.$testApply('on', { method: 'POST', path: '/rentals', reason: 'payment provider migration', until: '2099-01-01T06:00:00Z' });
+const app = await testKit.app({ classes: [RentalController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+// 22:00: the central application turns POST /rentals off, through the hub
+httpMaintenance.$testApply('on',  { method: 'POST', path: '/rentals', reason: 'payment provider migration', until: '2099-01-01T06:00:00Z' }); // hide
 
-const refused = await app.inject({ method: 'POST', path: '/rentals' });
+const refused = await request('POST /rentals');
 const error = refused.body as { name: string; params: Record<string, unknown> };
-out('status', refused.status);
+out('refused.status', refused.status);
 out('error', error.name);
 out('params', error.params);
 
-const list = await app.inject({ method: 'GET', path: '/rentals' });
-out('rentals', list.body);
-out('reason', httpMaintenance.find({ method: 'POST', path: '/rentals' })?.reason);
+const list = await request('GET /rentals');
+out('list.body', list.body); // reading still works
+out('reason', httpMaintenance.find( // what a status page shows
+  { method: 'POST', path: '/rentals' })?.reason);
 
-httpMaintenance.$testApply('off', { method: 'POST', path: '/rentals' });
-const opened = await app.inject({ method: 'POST', path: '/rentals' });
-out('status', opened.status);
+// 06:00: and on again
+httpMaintenance.$testApply('off',  { method: 'POST', path: '/rentals' }); // hide
+const opened = await request('POST /rentals');
+out('opened.status', opened.status);
 httpMaintenance.$testReset(); // hide
 await app.stop(); // hide`,
       },
@@ -966,13 +1006,15 @@ await app.stop(); // hide`,
       {
         id: 'http-api-observing',
         title: 'What a handler knows of its call, and the access line',
-        intro: 'The duration of the line is left out.',
+        intro:
+          'Ops wanted one log line per request with the route pattern, not the raw path, so the dashboards group `/bikes/b-17` and `/bikes/b-21` together. The handler can read the same through `httpCall`. The access line is on with `SERVER_SHOULD_LOG_ACCESS`; its duration is left out here. `request` stands for a client (hidden).',
         kind: 'run',
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, httpCall, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
@@ -991,18 +1033,20 @@ class BikeController {
   }
 }
 
+// hide-start
 const app = await testKit.app({
   classes: [BikeController, HttpServerHost],
   http: { contextPath: 'rentals-api' },
   config: { SERVER_SHOULD_LOG_ACCESS: true },
 });
-const answer = await app.inject({ method: 'GET', path: '/rentals-api/bikes/b-17?station=kadikoy', headers: { 'correlation-id': 'c-1' } });
-out('call', answer.body);
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never);
+// hide-end
+const answer = await request('GET /rentals-api/bikes/b-17?station=kadikoy', { headers: { 'correlation-id': 'c-1' } });
+out('answer.body', answer.body);
 
-const access = app.logs.find((l) => l.logger === 'leyyo.http.Access');
-out('message', access?.message);
-out('route', access?.fields?.['route']);
-out('status', access?.fields?.['status']);
+const access = app.logs.find((l) => l.logger === 'leyyo.http.Access'); // hide
+const accessLine = { message: access?.message, route: access?.fields?.['route'], status: access?.fields?.['status'] }; // hide
+out('accessLine', accessLine); // the line in the log, without its duration
 await app.stop(); // hide`,
         logs: false,
       },
@@ -1018,12 +1062,14 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'http-api-pages',
-        title: 'The page of a rental, and its error pages',
+        title: 'The rental page, and its error pages, from the same route',
         kind: 'code',
-        intro: 'Code only: the templates are files of the assets of a built application.',
+        intro:
+          'The returns desk wanted plain HTML pages without a front-end project. A route that already answers JSON can render a template instead; errors render their own pages, and a form that made a record redirects to it (post, redirect, get), so a refresh never posts twice. Code only: the templates are files of the assets of a built application.',
         result:
           'GET /rentals/r-1042          200 text/html: rental-detail with { data: RentalDto }\nGET /rentals/r-9999          404 text/html: not-found with { error: ErrorResponse }\nGET /rentals/x (bad input)   422 text/html: error with { error: ErrorResponse }\nPOST /rentals, no id given   200 text/html: rental-form again, with what the handler answered\nPOST /rentals, r-1043 made   303 Location: /rentals/r-1043, no page',
-        code: `import { Render, httpRender } from '@leyyo/server-render';
+        code: `// src/rentals/rental.pages.ts
+import { Render, httpRender } from '@leyyo/server-render';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
 TemplateMustache.create().attach();
@@ -1058,13 +1104,15 @@ class RentalPages {
     examples: [
       {
         id: 'http-api-add-route',
-        title: 'A webhook receiver of a package',
-        intro: 'The host of the package adds the route when the application boots.',
+        title: 'A package that brings its own webhook route',
+        intro:
+          'The payments package receives the provider’s webhooks, and an application that installs it should not write a controller for that. The package’s host adds the route while the application boots, before the server mounts its table; the route then goes through the same server as the others. `request` stands for the payment provider calling (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Injectable, OnBootstrap } from '@leyyo/core';
+        code: `// packages/payments/src/payment-webhook.host.ts
+import { Injectable, OnBootstrap } from '@leyyo/core';
 import { HttpServerHost, httpServer } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class PaymentWebhookHost {
@@ -1083,15 +1131,14 @@ class PaymentWebhookHost {
   }
 }
 
-const app = await testKit.app({ classes: [PaymentWebhookHost, HttpServerHost] });
-const answer = await app.inject({
-  method: 'POST',
-  path: '/webhooks/payments',
+const app = await testKit.app({ classes: [PaymentWebhookHost, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const answer = await request('POST /webhooks/payments', {
   headers: { 'webhook-signature': 'v1,abc' },
   body: { type: 'payment.paid', rentalId: 'r-1042' },
 });
-out('status', answer.status);
-out('answer', answer.body);
+out('answer.status', answer.status);
+out('answer.body', answer.body);
 await app.stop(); // hide`,
       },
     ],
@@ -1109,10 +1156,11 @@ await app.stop(); // hide`,
         title: 'The shape of a function platform',
         kind: 'code',
         intro:
-          'After `AwsLambdaProvider`; an edge platform that hands over a request with a whole body.',
+          'A team deploys to an edge platform leyyo has no provider for. Its provider follows `AwsLambdaProvider`: the platform hands over a request with the whole body, the provider reads it with the server’s own `readBody` and `parseQuery` (so a request reads the same as everywhere) and dispatches it to the routes.',
         result:
           'the platform’s requests answered by the routes of the application, with the same answers as on a listening server',
-        code: `import { BaseError, provider, type ProviderFactory } from '@leyyo/core';
+        code: `// packages/server-edge/src/edge.provider.ts
+import { BaseError, provider, type ProviderFactory } from '@leyyo/core';
 import {
   errorReply, HttpFunctionProvider, HttpServerSetup, parseQuery, readBody, replyHeaders, replyPayload,
   startFunction, type HttpReply, type HttpServerSetupOptions,

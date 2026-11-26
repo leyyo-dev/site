@@ -11,6 +11,35 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
+/**
+ * The hidden harness of the examples: the test application and `newCaller`, a browser (or a
+ * client) that keeps the cookies it is given, newest wins, and sends them back. `caller.jar` is
+ * its cookie store; `ip` is the address it calls from.
+ */
+const CALLER = (classes: string, config = '{}') => `// hide-start
+const app = await testKit.app({ classes: [${classes}, HttpServerHost], config: ${config} });
+interface Sent {
+  headers?: Record<string, string>;
+  body?: unknown;
+}
+const newCaller = (ip?: string) => {
+  const jar = new Map<string, string>();
+  const send = async (method: 'GET' | 'POST', path: string, sent: Sent = {}) => {
+    const cookie = [...jar.values()].join('; ');
+    const headers = { ...(cookie === '' ? {} : { cookie }), ...sent.headers };
+    const answer = await app.inject({ method, path, headers, ...(ip === undefined ? {} : { ip }), ...(sent.body === undefined ? {} : { body: sent.body as never }) });
+    for (const c of (answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []) {
+      const [pair = ''] = c.split(';');
+      const [name = '', value = ''] = pair.split('=');
+      if (value === '') jar.delete(name);
+      else jar.set(name, pair);
+    }
+    return answer;
+  };
+  return { jar, get: (path: string, sent?: Sent) => send('GET', path, sent), post: (path: string, sent?: Sent) => send('POST', path, sent) };
+};
+// hide-end`;
+
 export const SESSIONS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'cookie',
@@ -21,16 +50,17 @@ export const SESSIONS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'sessions-cookie',
-        title: 'A theme and a cart, and a cart someone edited',
+        title: 'A cart cookie a rider can’t talk down',
         intro:
-          'The first call sets the cookies; the next ones send them back as a browser does (a helper, hidden, turns `Set-Cookie` into the `Cookie` header), the last one changed by hand.',
+          'Velo keeps the bike a rider picked in a cookie until they sign in. A curious rider opened the dev tools, changed `b-17` to `b-99` (a cargo bike, pricier) and wanted to see what happens. The cart cookie is signed, so the changed one is simply not read; the theme is a plain cookie, nothing to protect. `browser` stands for a browser that keeps the cookies it gets (hidden), and the secrets come from the config.',
         kind: 'run',
         logs: false,
-        code: `import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/cart/cart.controller.ts
+import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCookie, cookieJar } from '@leyyo/caller-cookie';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CartDto {
@@ -43,51 +73,48 @@ class CartDto {
 class CartController {
   @Post()
   @NoInput()
-  save(_input: undefined, ctx: HandlerContext): void {
-    cookieJar.set(ctx, 'theme', 'dark', { maxAge: 86_400 });
-    cookieJar.setSigned(ctx, 'cart', 'b-17');
+  pick(_input: undefined, ctx: HandlerContext): void {
+    cookieJar.set(ctx, 'theme', 'dark', { maxAge: 86_400 }); // Secure, HttpOnly, SameSite=Lax by default
+    cookieJar.setSigned(ctx, 'cart', 'b-17'); // signed with the newest secret
   }
 
   @Get()
   @NoInput()
   @Output(CartDto)
   read(_input: undefined, ctx: HandlerContext): CartDto {
-    return { bikeId: cookieJar.read(ctx).signed['cart'] };
+    return { bikeId: cookieJar.read(ctx).signed['cart'] }; // only cookies whose signature holds
   }
 }
 
-const app = await testKit.app({
-  classes: [CartController, HttpServerHost],
-  config: { CALLER_COOKIE_SECRETS: 'k2-2026-11; k1-2026-05' },
-});
-// hide-start
-const cookiesOf = (answer: { headers: Record<string, unknown> }): string =>
-  ((answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []).map((c) => c.split(';')[0]).join('; ');
-// hide-end
+// .env: CALLER_COOKIE_SECRETS="k2-2026-11; k1-2026-05" (newest first; the old one still verifies)
+${CALLER('CartController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11; k1-2026-05' }")}
+const browser = newCaller(); // hide
 
-const saved = await app.inject({ method: 'POST', path: '/cart' });
-out('Set-Cookie', saved.headers['Set-Cookie']);
+const picked = await browser.post('/cart');
+out('setCookie', picked.headers['Set-Cookie']);
 
-const cart = await app.inject({ method: 'GET', path: '/cart', headers: { cookie: cookiesOf(saved) } });
-out('cart', cart.body);
+const cart = await browser.get('/cart');
+out('cart.body', cart.body);
 
-const edited = cookiesOf(saved).replace('b-17', 'b-99');
-const forged = await app.inject({ method: 'GET', path: '/cart', headers: { cookie: edited } });
-out('forged', forged.body);
+// The rider edits the cookie in the dev tools
+browser.jar.set('cart', browser.jar.get('cart')!.replace('b-17', 'b-99'));
+const edited = await browser.get('/cart');
+out('edited.body', edited.body);
 await app.stop(); // hide`,
       },
       {
         id: 'sessions-cookie-defaults',
-        title: 'Withdrawing a consent, with SameSite=Strict',
+        title: 'A consent withdrawn on a laptop without HTTPS',
         intro:
-          'A developer machine on plain HTTP: `Secure` is off and every cookie is `SameSite=Strict` unless it says otherwise.',
+          'The privacy team asked that withdrawing analytics consent deletes the consent cookie at once and remembers the choice for a year. On a developer machine the site runs on plain HTTP, so the local config turns `Secure` off; and the team wants every cookie `SameSite=Strict`.',
         kind: 'run',
         logs: false,
-        code: `import { NoInput, type HandlerContext } from '@leyyo/core';
+        code: `// src/privacy/consent.controller.ts
+import { NoInput, type HandlerContext } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCookie, cookieJar, HTTP_COOKIES } from '@leyyo/caller-cookie';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 @Controller({ path: '/consent' })
@@ -97,19 +124,18 @@ class ConsentController {
   @Post('/withdraw')
   @NoInput()
   withdraw(_input: undefined, ctx: HandlerContext): void {
-    if (ctx.get(HTTP_COOKIES).plain['consent'] !== undefined) cookieJar.clear(ctx, 'consent');
-    cookieJar.set(ctx, 'consent-withdrawn', 'yes', { maxAge: 31_536_000 });
+    if (ctx.get(HTTP_COOKIES).plain['consent'] !== undefined) cookieJar.clear(ctx, 'consent'); // gone in the browser now
+    cookieJar.set(ctx, 'consent-withdrawn', 'yes', { maxAge: 31_536_000 }); // a year
   }
 }
 
-const app = await testKit.app({
-  classes: [ConsentController, HttpServerHost],
-  config: { CALLER_COOKIE_SAME_SITE: 'strict', CALLER_COOKIE_IS_SECURE: false },
-});
+// .env.development: CALLER_COOKIE_SAME_SITE=strict, CALLER_COOKIE_IS_SECURE=false (plain HTTP only)
+${CALLER('ConsentController', "{ CALLER_COOKIE_SAME_SITE: 'strict', CALLER_COOKIE_IS_SECURE: false }")}
+const browser = newCaller(); // hide
+browser.jar.set('consent', 'consent=analytics'); // given last week
 
-const answer = await app.inject({ method: 'POST', path: '/consent/withdraw', headers: { cookie: 'consent=analytics; theme=dark' } });
-out('Set-Cookie', answer.headers['Set-Cookie']);
-out('defaults', cookieJar.defaults);
+const withdrawn = await browser.post('/consent/withdraw');
+out('setCookie', withdrawn.headers['Set-Cookie']);
 await app.stop(); // hide`,
       },
     ],
@@ -119,20 +145,21 @@ await app.stop(); // hide`,
     id: 'session',
     label: '@CallerSession: a session per browser',
     summary:
-      '`@CallerSession` keeps values per browser: the id travels in the `sid` cookie (signed with the cookie secrets), the values in a store, the memory one by default or a document collection that every instance shares. A session is written only when it changed, and a call that keeps nothing gets no cookie (the first look at the cart answers no `Set-Cookie`); the session cookie is `sid`. `regenerate()` gives a new id after a sign-in, `destroy()` forgets it and clears the cookie (`sid=` with `Max-Age=0`), and an ended or destroyed session is never made again by a late call. A session ends `CALLER_SESSION_TTL_MS` after its last write and never later than `CALLER_SESSION_MAX_LIFETIME_MS` (7 days) after it was made, also across `regenerate()`. A save that fails after the handler is logged, and the call keeps its answer.',
+      '`@CallerSession` keeps values per browser: the id travels in the `sid` cookie (signed with the cookie secrets), the values in a store, the memory one by default or a document collection that every instance shares. A session is written only when it changed, and a call that keeps nothing gets no cookie (the first look at the cart answers no `Set-Cookie`); the session cookie is `sid`. `regenerate()` gives a new id after a sign-in, `destroy()` forgets it and clears the cookie (`sid=` with `Max-Age=0`), and an ended or destroyed session is never made again by a late call. A session ends `CALLER_SESSION_TTL_MS` after its last write and never later than `CALLER_SESSION_MAX_LIFETIME_MS` (7 days) after it was made, also across `regenerate()`. A save that fails after the handler is logged, and the call keeps its answer. Why a failed save is only logged: the handler’s work is done, and a 5xx would make the client do it again. An update writes only while the store still has the session, so a sign-out running at the same moment wins. With `CALLER_COOKIE=off` sessions refuse to start rather than take unsigned ids, which would drop the signing silently.',
     examples: [
       {
         id: 'sessions-session',
-        title: 'A cart across calls, and a sign-out',
+        title: 'A cart that follows the rider until they sign out',
         intro:
-          'Each call sends the cookie the one before it got, as a browser does (the helper is hidden).',
+          'Riders browse the bikes before deciding, and the cart has to survive between pages without a database table for every visitor who never comes back. A session keeps it per browser; a look at an empty cart writes nothing, and signing out forgets it. `browser` keeps its cookies as a browser does (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/cart/cart.controller.ts
+import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerSession, sessions } from '@leyyo/caller-session';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
@@ -159,38 +186,31 @@ class CartController {
   add(input: BikeRef, ctx: HandlerContext): CartDto {
     const session = sessions.of(ctx);
     const bikes = [...((session.get('cart') as string[] | undefined) ?? []), input.bikeId];
-    session.set('cart', bikes);
+    session.set('cart', bikes); // written after the handler, only because it changed
     return { bikes };
   }
 
   @Post('/sign-out')
   @NoInput()
   signOut(_input: undefined, ctx: HandlerContext): void {
-    sessions.of(ctx).destroy();
+    sessions.of(ctx).destroy(); // forgets it and clears the sid cookie
   }
 }
 
-const app = await testKit.app({
-  classes: [CartController, HttpServerHost],
-  config: { CALLER_COOKIE_SECRETS: 'k2-2026-11' },
-});
-// hide-start
-const cookiesOf = (answer: { headers: Record<string, unknown> }): string =>
-  ((answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []).map((c) => c.split(';')[0]).join('; ');
-// hide-end
+${CALLER('CartController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
+const browser = newCaller(); // hide
 
-const look = await app.inject({ method: 'GET', path: '/cart' });
-out('Set-Cookie', look.headers['Set-Cookie']);
+const firstLook = await browser.get('/cart');
+out('setCookie', firstLook.headers['Set-Cookie']); // nothing kept, so no cookie
 
-const added = await app.inject({ method: 'POST', path: '/cart/b-17' });
-const sid = cookiesOf(added);
-await app.inject({ method: 'POST', path: '/cart/b-18', headers: { cookie: sid } });
-const cart = await app.inject({ method: 'GET', path: '/cart', headers: { cookie: sid } });
-out('cart', cart.body);
+await browser.post('/cart/b-17');
+await browser.post('/cart/b-18');
+const cart = await browser.get('/cart');
+out('cart.body', cart.body);
 
-await app.inject({ method: 'POST', path: '/cart/sign-out', headers: { cookie: sid } });
-const later = await app.inject({ method: 'GET', path: '/cart', headers: { cookie: sid } });
-out('cart', later.body);
+await browser.post('/cart/sign-out');
+const afterSignOut = await browser.get('/cart');
+out('afterSignOut.body', afterSignOut.body);
 await app.stop(); // hide`,
       },
     ],
@@ -205,16 +225,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'sessions-store',
-        title: 'A memory store of two sessions, and three browsers',
+        title: 'What a full memory store does to the oldest cart',
         intro:
-          'Each browser puts a bike in its cart; when the third comes, the first browser’s session is pushed out.',
+          'Before Velo moved sessions to the database, someone asked what happens when the memory store fills up during a campaign. Here the store holds two sessions and three riders pick a bike each: the oldest session is pushed out, counted, and its rider finds an empty cart. In production `sessions.useStore(sessionStores.document(...))` keeps them in a collection every instance shares.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/main.ts
+import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerSession, HTTP_SESSION, sessions, sessionStores } from '@leyyo/caller-session';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
@@ -224,6 +245,7 @@ class CartDto {
   @Field('leyyo.core.PlainText[]') bikes!: string[];
 }
 
+// src/cart/cart.controller.ts
 @Controller({ path: '/cart' })
 @Public()
 @CallerSession()
@@ -244,25 +266,18 @@ class CartController {
   }
 }
 
-const store = sessionStores.memory({ maxRecords: 2 });
+const store = sessionStores.memory({ maxRecords: 2 }); // 100,000 by default
 sessions.useStore(store);
-const app = await testKit.app({
-  classes: [CartController, HttpServerHost],
-  config: { CALLER_COOKIE_SECRETS: 'k2-2026-11' },
-});
-// hide-start
-const cookiesOf = (answer: { headers: Record<string, unknown> }): string =>
-  ((answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []).map((c) => c.split(';')[0]).join('; ');
-// hide-end
+${CALLER('CartController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
+const [ayse, mehmet, zeynep] = [newCaller(), newCaller(), newCaller()]; // hide
 
-const first = await app.inject({ method: 'POST', path: '/cart/b-17' });
-await app.inject({ method: 'POST', path: '/cart/b-18' });
-await app.inject({ method: 'POST', path: '/cart/b-19' });
-out('size', store.size);
-out('evicted', store.evicted);
+await ayse.post('/cart/b-17');
+await mehmet.post('/cart/b-18');
+await zeynep.post('/cart/b-19'); // the store is full: Ayşe's session, written first, goes
+out('store.evicted', store.evicted);
 
-const back = await app.inject({ method: 'GET', path: '/cart', headers: { cookie: cookiesOf(first) } });
-out('cart of the first browser', back.body);
+const ayseCart = await ayse.get('/cart');
+out('ayseCart.body', ayseCart.body);
 await app.stop(); // hide`,
       },
     ],
@@ -273,20 +288,21 @@ await app.stop(); // hide`,
     principles: ['defense-in-depth'],
     label: '@CallerCsrf: calls a page really made',
     summary:
-      'A browser sends cookies with every call to the site, also one another site made it send. `@CallerCsrf` refuses a call that changes something unless it carries, in `Csrf-Token` (or the `_csrf` field of a form), the token of its signed `csrf` cookie: another site can make the browser send the cookie but can not read it to write the header. A page gets its token from `csrfGuard.token(ctx)`; with a session the token is bound to it, and `regenerate()` and `destroy()` renew it on their own (they need the cookie secrets for it); `renew` by hand is only for a session id that moves another way, a JWT sign-in. The cookie is `__Host-csrf`. A token of another page, or a token without its cookie, is refused the same way (403, `leyyo.caller.CsrfTokenError`). `GET`, `HEAD` and `OPTIONS` are never checked, and calls of other services (no browser, no cookie) need no CSRF protection.',
+      'A browser sends cookies with every call to the site, also one another site made it send. `@CallerCsrf` refuses a call that changes something unless it carries, in `Csrf-Token` (or the `_csrf` field of a form), the token of its signed `csrf` cookie: another site can make the browser send the cookie but can not read it to write the header. A page gets its token from `csrfGuard.token(ctx)`; with a session the token is bound to it, and `regenerate()` and `destroy()` renew it on their own (they need the cookie secrets for it); `renew` by hand is only for a session id that moves another way, a JWT sign-in. The cookie is `__Host-csrf`. A token of another page, or a token without its cookie, is refused the same way (403, `leyyo.caller.CsrfTokenError`). `GET`, `HEAD` and `OPTIONS` are never checked, and calls of other services (no browser, no cookie) need no CSRF protection. Why `__Host-csrf`: a cookie of that name has no `Domain`, so a sibling subdomain cannot plant one. A form may send the token in `_csrf`, because a plain HTML form cannot send a header.',
     examples: [
       {
         id: 'sessions-csrf',
-        title: 'An order from the page, and one another site sent',
+        title: 'An order the page sent, and one a forum post sent',
         intro:
-          'The page asks for a token first and sends it with the order; the other site can make the browser send the cookie, not the token.',
+          'A security researcher showed Velo a forum post with a hidden form that made a signed-in rider’s browser order a bike: the browser sent the cookies along, as browsers do. With `@CallerCsrf` the order also needs a token the page asked for, which another site can’t read. `browser` keeps its cookies (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/orders/order.controller.ts
+import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCsrf, csrfGuard } from '@leyyo/caller-csrf';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CsrfDto {
@@ -301,31 +317,25 @@ class OrdersController {
   @NoInput()
   @Output(CsrfDto)
   token(_input: undefined, ctx: HandlerContext): CsrfDto {
-    return { token: csrfGuard.token(ctx) };
+    return { token: csrfGuard.token(ctx) }; // also sets the __Host-csrf cookie it belongs to
   }
 
   @Post()
   create(): void {}
 }
 
-const app = await testKit.app({
-  classes: [OrdersController, HttpServerHost],
-  config: { CALLER_COOKIE_SECRETS: 'k2-2026-11' },
-});
-// hide-start
-const cookiesOf = (answer: { headers: Record<string, unknown> }): string =>
-  ((answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []).map((c) => c.split(';')[0]).join('; ');
-// hide-end
+${CALLER('OrdersController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
+const browser = newCaller(); // hide
 
-const page = await app.inject({ method: 'GET', path: '/orders/csrf' });
+// The order page asks for its token when it loads, and sends it with the order
+const page = await browser.get('/orders/csrf');
 const { token } = page.body as CsrfDto;
-const cookie = cookiesOf(page);
+const order = await browser.post('/orders', { headers: { 'csrf-token': token } });
+out('order.status', order.status);
 
-const order = await app.inject({ method: 'POST', path: '/orders', headers: { cookie, 'csrf-token': token } });
-out('status', order.status);
-
-const forged = await app.inject({ method: 'POST', path: '/orders', headers: { cookie } });
-out('status', forged.status);
+// The forum's hidden form: the same browser, the same cookies, no token
+const forged = await browser.post('/orders');
+out('forged.status', forged.status);
 out('error', (forged.body as { name: string }).name);
 await app.stop(); // hide`,
       },
@@ -338,21 +348,22 @@ await app.stop(); // hide`,
     principles: ['defense-in-depth'],
     label: 'A CSRF token bound to the session',
     summary:
-      'With a session the CSRF token is bound to it, so a token taken from another session does not pass. `@CallerSession` is an interceptor and loads the session only after the checks, so `@CallerSessionId` (an enricher) writes the id of the session cookie into `caller.sessionId` first, for `@CallerCsrf` to check against. A sign-in calls `regenerate()` against session fixation; the CSRF token is renewed for the new id on its own, and the token the page had before no longer passes. The packages never import each other: `@leyyo/caller-session` tells `sessionChanges` of `@leyyo/caller`, which `@leyyo/caller-csrf` listens to. The new token is in `csrfContext.token`, for the answer or the page: it is marked `render`, so a template of `@leyyo/template` writes it with `{{#context}}leyyo.caller.Csrf.token{{/context}}`. Only a session id that moves another way (a JWT sign-in, `@leyyo/security-jwt`) needs `csrfGuard.renew(ctx)` by hand.',
+      'With a session the CSRF token is bound to it, so a token taken from another session does not pass. `@CallerSession` is an interceptor and loads the session only after the checks, so `@CallerSessionId` (an enricher) writes the id of the session cookie into `caller.sessionId` first, for `@CallerCsrf` to check against. A sign-in calls `regenerate()` against session fixation; the CSRF token is renewed for the new id on its own, and the token the page had before no longer passes. The packages never import each other: `@leyyo/caller-session` tells `sessionChanges` of `@leyyo/caller`, which `@leyyo/caller-csrf` listens to. The new token is in `csrfContext.token`, for the answer or the page: it is marked `render`, so a template of `@leyyo/template` writes it with `{{#context}}leyyo.caller.Csrf.token{{/context}}`. Only a session id that moves another way (a JWT sign-in, `@leyyo/security-jwt`) needs `csrfGuard.renew(ctx)` by hand. Why bound to the session: a token pair of another session, planted from a sibling subdomain, is refused.',
     examples: [
       {
         id: 'sessions-csrf-session',
-        title: 'A sign-in, then two orders',
+        title: 'A sign-in that retires the token the page had',
         intro:
-          'The browser keeps every cookie it is given, newest wins (a cookie jar, hidden); the page keeps the last token it was handed.',
+          'Signing in gives the rider a new session id, so nobody who planted the old one can ride along (session fixation). The CSRF token is bound to the session, so it is renewed with it, and the token the page held before the sign-in stops working. `browser` keeps its cookies, and the page keeps the last token it was handed.',
         kind: 'run',
         logs: false,
-        code: `import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/account/account.controller.ts
+import { Field, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerCsrf, csrfContext, csrfGuard } from '@leyyo/caller-csrf';
 import { CallerSession, CallerSessionId, sessions } from '@leyyo/caller-session';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CsrfDto {
@@ -361,7 +372,7 @@ class CsrfDto {
 
 @Controller({ path: '/account' })
 @Public()
-@CallerSessionId()
+@CallerSessionId() // the session id, ready before the CSRF check runs
 @CallerSession()
 @CallerCsrf()
 class AccountController {
@@ -378,44 +389,29 @@ class AccountController {
   signIn(_input: undefined, ctx: HandlerContext): CsrfDto {
     const session = sessions.of(ctx);
     session.set('userId', 'u-7');
-    session.regenerate();
-    return { token: csrfContext.token ?? '' };
+    session.regenerate(); // a new id after a sign-in; the CSRF token follows on its own
+    return { token: csrfContext.token ?? '' }; // hand the page its new token
   }
 
   @Post('/orders')
   order(): void {}
 }
 
-const app = await testKit.app({
-  classes: [AccountController, HttpServerHost],
-  config: { CALLER_COOKIE_SECRETS: 'k2-2026-11' },
-});
-// hide-start
-const jar = new Map<string, string>();
-const keep = (answer: { headers: Record<string, unknown> }): void => {
-  for (const c of (answer.headers['Set-Cookie'] as readonly string[] | undefined) ?? []) {
-    const [pair = ''] = c.split(';');
-    jar.set(pair.split('=')[0] ?? '', pair);
-  }
-};
-const cookie = (): string => [...jar.values()].join('; ');
-// hide-end
+${CALLER('AccountController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
+const browser = newCaller(); // hide
 
-const page = await app.inject({ method: 'GET', path: '/account/csrf' });
-keep(page);
-const before = (page.body as CsrfDto).token;
+const page = await browser.get('/account/csrf');
+const tokenBefore = (page.body as CsrfDto).token;
 
-const signIn = await app.inject({ method: 'POST', path: '/account/sign-in', headers: { cookie: cookie(), 'csrf-token': before } });
-keep(signIn);
-const after = (signIn.body as CsrfDto).token;
-out('cookies', [...jar.keys()]);
+const signIn = await browser.post('/account/sign-in', { headers: { 'csrf-token': tokenBefore } });
+const tokenAfter = (signIn.body as CsrfDto).token;
 
-const order = await app.inject({ method: 'POST', path: '/account/orders', headers: { cookie: cookie(), 'csrf-token': after } });
-out('status', order.status);
+const order = await browser.post('/account/orders', { headers: { 'csrf-token': tokenAfter } });
+out('order.status', order.status);
 
-const stale = await app.inject({ method: 'POST', path: '/account/orders', headers: { cookie: cookie(), 'csrf-token': before } });
-out('status', stale.status);
-out('error', (stale.body as { name: string }).name);
+// A tab still open from before the sign-in
+const staleTab = await browser.post('/account/orders', { headers: { 'csrf-token': tokenBefore } });
+out('staleTab.status', staleTab.status);
 await app.stop(); // hide`,
       },
     ],
@@ -429,41 +425,44 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'sessions-limit',
-        title: 'Three sign-ins a minute',
-        intro: 'Four tries from one address, then one from another.',
+        title: 'Three sign-in tries a minute, per address',
+        intro:
+          'The logs showed one address trying thousands of passwords against the sign-in. Three tries a minute is plenty for a person who mistyped; the fourth waits, and a rider at another address is not slowed by it. Each `newCaller(ip)` stands for a client at that address (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Post } from '@leyyo/common-http';
+        code: `// src/auth/sign-in.controller.ts
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerIp } from '@leyyo/caller-ip';
 import { RateLimit } from '@leyyo/caller-limit';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 @Controller({ path: '/sign-in' })
 @Public()
-@CallerIp()
+@CallerIp() // the limit counts by address, so the address is read first
 class SignInController {
   @Post()
   @RateLimit({ points: 3, windowMs: 60_000, by: 'ip' })
   signIn(): void {}
 }
 
-const app = await testKit.app({ classes: [SignInController, HttpServerHost] });
-const signIn = (ip: string) => app.inject({ method: 'POST', path: '/sign-in', ip });
+${CALLER('SignInController')}
+const guesser = newCaller('203.0.113.9'); // hide
+const neighbour = newCaller('198.51.100.4'); // hide
 
-const first = await signIn('203.0.113.9');
-out('RateLimit-Remaining', first.headers['RateLimit-Remaining']);
-await signIn('203.0.113.9');
-await signIn('203.0.113.9');
+const first = await guesser.post('/sign-in');
+out('remaining', first.headers['RateLimit-Remaining']);
+await guesser.post('/sign-in');
+await guesser.post('/sign-in');
 
-const fourth = await signIn('203.0.113.9');
-out('status', fourth.status);
-out('Retry-After', fourth.headers['Retry-After']);
+const fourth = await guesser.post('/sign-in');
+out('fourth.status', fourth.status);
+out('retryAfter', fourth.headers['Retry-After']); // seconds
 out('error', (fourth.body as { name: string }).name);
 
-const neighbour = await signIn('198.51.100.4');
-out('RateLimit-Remaining', neighbour.headers['RateLimit-Remaining']);
+const other = await neighbour.post('/sign-in');
+out('remaining', other.headers['RateLimit-Remaining']);
 await app.stop(); // hide`,
       },
     ],
@@ -474,20 +473,21 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Who counts as one caller',
     summary:
-      '`by` names who one caller is: a field of `caller`, one of `RateLimitFieldItems` (`ip`, `user`, `client`, `session`; `CALLER_LIMIT_BY`, `ip` by default), or a function of the call that answers a key. A call whose key is not known (no user on a public route, no `@CallerIp` before the limit) follows `anonymous`, one of `RateLimitAnonymousItems` (`CALLER_LIMIT_ANONYMOUS`): `by-ip` (the default) counts it by its address, kept apart from user ids of the same text, and lets it through when the address is unknown too; `skip` lets it through; `shared` counts all of them in one counter, so one client can use up the limit of all of them. Every call let through is counted in `rateLimiter.skipped` and warned about once a minute. Routes with the same `bucket` share their counter. `rateLimiter.useRedis({ client })` keeps the counters in Redis (ioredis, or node-redis with `isNodeRedis: true`) so every instance counts together; `rateLimiter.consume(ctx, options)` counts by hand, e.g. only the sign-ins that failed. With `delayAfter` and `delayMs` the calls over a mark are slowed (at most `CALLER_LIMIT_MAX_DELAY_MS`) before they are refused.',
+      '`by` names who one caller is: a field of `caller`, one of `RateLimitFieldItems` (`ip`, `user`, `client`, `session`; `CALLER_LIMIT_BY`, `ip` by default), or a function of the call that answers a key. A call whose key is not known (no user on a public route, no `@CallerIp` before the limit) follows `anonymous`, one of `RateLimitAnonymousItems` (`CALLER_LIMIT_ANONYMOUS`): `by-ip` (the default) counts it by its address, kept apart from user ids of the same text, and lets it through when the address is unknown too; `skip` lets it through; `shared` counts all of them in one counter, so one client can use up the limit of all of them. Every call let through is counted in `rateLimiter.skipped` and warned about once a minute. Routes with the same `bucket` share their counter. `rateLimiter.useRedis({ client })` keeps the counters in Redis (ioredis, or node-redis with `isNodeRedis: true`) so every instance counts together; `rateLimiter.consume(ctx, options)` counts by hand, e.g. only the sign-ins that failed. With `delayAfter` and `delayMs` the calls over a mark are slowed (at most `CALLER_LIMIT_MAX_DELAY_MS`) before they are refused. Why `by-ip` and not one shared counter by default: one counter for every caller that can’t be told apart let one client rate-limit everyone where the platform gives no IP, so `shared` must be chosen.',
     examples: [
       {
         id: 'sessions-limit-callers',
-        title: 'Exports by user, searches skipped',
+        title: 'Exports limited per user, searches left alone',
         intro:
-          'No one is signed in. `/export` counts by user and falls back to the address; `/search` lets through who it can not tell apart. Two calls are allowed on each.',
+          'The CSV export is heavy, so it is limited per user; visitors who are not signed in are counted by their address instead of sharing one counter. The search is cheap and should never refuse a visitor, so it lets through whoever it can’t tell apart. Nobody is signed in here; two calls are allowed on each route.',
         kind: 'run',
         logs: false,
-        code: `import { Get } from '@leyyo/common-http';
+        code: `// src/reports/reports.controller.ts
+import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerIp } from '@leyyo/caller-ip';
 import { RateLimit, rateLimiter } from '@leyyo/caller-limit';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 @Controller({ path: '/reports' })
@@ -495,7 +495,7 @@ import { Public } from '@leyyo/security';
 @CallerIp()
 class ReportsController {
   @Get('/export')
-  @RateLimit({ points: 2, by: 'user' })
+  @RateLimit({ points: 2, by: 'user' }) // no user: counted by address (anonymous: 'by-ip')
   export(): void {}
 
   @Get('/search')
@@ -503,34 +503,34 @@ class ReportsController {
   search(): void {}
 }
 
-const app = await testKit.app({ classes: [ReportsController, HttpServerHost] });
-const call = (path: string) => app.inject({ method: 'GET', path, ip: '203.0.113.9' });
+${CALLER('ReportsController')}
+const visitor = newCaller('203.0.113.9'); // hide
 
-await call('/reports/export');
-await call('/reports/export');
-const export3 = await call('/reports/export');
-out('third export', export3.status);
+await visitor.get('/reports/export');
+await visitor.get('/reports/export');
+const thirdExport = await visitor.get('/reports/export');
+out('thirdExport.status', thirdExport.status);
 
-await call('/reports/search');
-await call('/reports/search');
-const search3 = await call('/reports/search');
-out('third search', search3.status);
-out('skipped', rateLimiter.skipped);
+await visitor.get('/reports/search');
+await visitor.get('/reports/search');
+const thirdSearch = await visitor.get('/reports/search');
+out('thirdSearch.status', thirdSearch.status);
+out('rateLimiter.skipped', rateLimiter.skipped); // every call let through uncounted; warned once a minute
 await app.stop(); // hide`,
       },
-
       {
         id: 'sessions-limit-callers-key',
-        title: 'Partners counted by a header of their own',
+        title: 'Each partner app gets its own quota',
         intro:
-          '`by` takes a function of the call: each partner app sends its name and gets its own two calls.',
+          'Partner apps call the station list from many addresses each, so counting by address was useless. Each one sends its name in a `Partner` header, and the limit counts by it.',
         kind: 'run',
         logs: false,
-        code: `import { type HandlerContext } from '@leyyo/core';
+        code: `// src/partners/partner-stations.controller.ts
+import { type HandlerContext } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
 import { RateLimit } from '@leyyo/caller-limit';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 const partnerOf = (ctx: HandlerContext) => ctx.get(HTTP_REQUEST).headers['partner'];
@@ -543,16 +543,18 @@ class PartnerController {
   stations(): void {}
 }
 
-const app = await testKit.app({ classes: [PartnerController, HttpServerHost] });
-const call = (partner: string) => app.inject({ method: 'GET', path: '/partner/stations', headers: { partner } });
+${CALLER('PartnerController')}
+const client = newCaller(); // hide
+const acme = { headers: { partner: 'acme' } };
+const bikely = { headers: { partner: 'bikely' } };
 
-await call('acme');
-await call('acme');
-const acme3 = await call('acme');
-out('acme, third call', acme3.status);
+await client.get('/partner/stations', acme);
+await client.get('/partner/stations', acme);
+const acmeThird = await client.get('/partner/stations', acme);
+out('acmeThird.status', acmeThird.status);
 
-const bikely = await call('bikely');
-out('bikely, first call', bikely.status);
+const bikelyFirst = await client.get('/partner/stations', bikely);
+out('bikelyFirst.status', bikelyFirst.status);
 await app.stop(); // hide`,
       },
     ],
@@ -563,25 +565,27 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Limits and bulk requests',
     summary:
-      'A bulk request of `@leyyo/app-bulk` (`POST /bulk`, several calls in one request) never gets around a limit. Each entry runs as a call of its own, so it counts in the limit of the route it names and in the app-wide limit; the bulk call itself counts once in the app-wide limit, as the call it is. An entry over its route’s limit is refused alone, a 429 among the results with its `Retry-After`, while the bulk answer stays 200 and the other entries go on. The app-wide limiter must be in the pipeline before the routes are mounted: the handlers, the bulk route’s among them, are compiled at the mount, so a `pipeline.use(registry.get(RateLimit))` after it counts nothing; with the test kit, call it before the app is made, as here. Once the app-wide limit of a caller is used up, the bulk call itself is refused with 429 and none of its entries runs.',
+      'A bulk request of `@leyyo/app-bulk` (`POST /bulk`, several calls in one request) never gets around a limit. Each entry runs as a call of its own, so it counts in the limit of the route it names and in the app-wide limit; the bulk call itself counts once in the app-wide limit, as the call it is. An entry over its route’s limit is refused alone, a 429 among the results with its `Retry-After`, while the bulk answer stays 200 and the other entries go on. The app-wide limiter must be in the pipeline before the routes are mounted: the handlers, the bulk route’s among them, are compiled at the mount, so a `pipeline.use(registry.get(RateLimit))` after it counts nothing; with the test kit, call it before the app is made, as here. Once the app-wide limit of a caller is used up, the bulk call itself is refused with 429 and none of its entries runs. Why each entry counts on its own: otherwise a bulk request of a hundred entries would be one call, and would buy a hundred calls of a route that allows two.',
     examples: [
       {
         id: 'sessions-limit-bulk',
-        title: 'Three entries of a route that allows two',
+        title: 'A bulk request can’t buy extra stock checks',
         intro:
-          '`/stock` allows two calls a minute per address, the app six to every address. The first bulk request asks `/stock` three times: four calls of the app-wide limit, the bulk call and its entries. The second asks a route without a limit of its own twice and meets the app-wide one with its second entry; the third bulk request is refused as a whole.',
+          'The stock route allows two calls a minute per address, and someone noticed that `POST /bulk` takes many calls in one request. Each entry counts as a call of its own, so the third stock check is refused alone; the app-wide limit (six a minute) counts the bulk call and its entries, and when it runs out the next bulk request is refused as a whole.',
         kind: 'run',
         logs: false,
-        code: `import { pipeline, registry } from '@leyyo/core';
+        code: `// src/main.ts
+import { pipeline, registry } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerIp } from '@leyyo/caller-ip';
 import { RateLimit } from '@leyyo/caller-limit';
 import { BULK_PATH, BulkController } from '@leyyo/app-bulk';
-import type { BulkRequestBody, BulkResponseBody } from '@leyyo/app-types';
-import { testKit } from '@leyyo/test';
+import type { BulkResponseBody } from '@leyyo/app-types';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
+// src/fleet/bike.controller.ts
 @Controller({ path: '/bikes' })
 @Public()
 class BikeController {
@@ -593,30 +597,29 @@ class BikeController {
   models(): void {}
 }
 
-// Before the app is made: the handlers are compiled when the routes are mounted.
+// Before the routes are mounted: their handlers are compiled then, and a later use counts nothing.
+// .env: CALLER_LIMIT_POINTS=6, CALLER_LIMIT_WINDOW_MS=60000
 pipeline.use(registry.get(CallerIp)).use(registry.get(RateLimit));
-const app = await testKit.app({
-  classes: [BikeController, BulkController, HttpServerHost],
-  config: { CALLER_LIMIT_POINTS: 6, CALLER_LIMIT_WINDOW_MS: 60_000 },
-});
-const bulk = (body: BulkRequestBody) => app.inject({ method: 'POST', path: BULK_PATH, ip: '203.0.113.9', body });
+${CALLER('BikeController, BulkController', '{ CALLER_LIMIT_POINTS: 6, CALLER_LIMIT_WINDOW_MS: 60_000 }')}
+const shop = newCaller('203.0.113.9'); // hide
 
-const stock = await bulk({
-  a: { method: 'GET', path: '/bikes/stock' },
-  b: { method: 'GET', path: '/bikes/stock' },
-  c: { method: 'GET', path: '/bikes/stock' },
+const stock = await shop.post(BULK_PATH, {
+  body: {
+    a: { method: 'GET', path: '/bikes/stock' },
+    b: { method: 'GET', path: '/bikes/stock' },
+    c: { method: 'GET', path: '/bikes/stock' },
+  },
 });
 const entries = stock.body as BulkResponseBody;
-out('status', stock.status);
-out('b', entries.b.status);
-out('c', entries.c.status);
-out('Retry-After of c', entries.c.headers['Retry-After']);
+out('stock.status', stock.status); // the bulk call itself went through
+out('entries.c.status', entries.c.status); // refused alone
+out('retryAfter', entries.c.headers['Retry-After']);
 
-const models = await bulk({ d: { method: 'GET', path: '/bikes/models' }, e: { method: 'GET', path: '/bikes/models' } });
-out('e', (models.body as BulkResponseBody).e.status);
+const models = await shop.post(BULK_PATH, { body: { d: { method: 'GET', path: '/bikes/models' }, e: { method: 'GET', path: '/bikes/models' } } });
+out('e', (models.body as BulkResponseBody).e.status); // the seventh call of the minute
 
-const third = await bulk({ f: { method: 'GET', path: '/bikes/models' } });
-out('status', third.status);
+const third = await shop.post(BULK_PATH, { body: { f: { method: 'GET', path: '/bikes/models' } } });
+out('third.status', third.status);
 await app.stop(); // hide`,
       },
     ],

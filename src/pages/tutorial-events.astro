@@ -33,22 +33,37 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
  * monorepos starts them; the password is the reader's own (`<secret>`).
  */
 const CONTAINERS = `$ docker network create my
-$ docker run -d --name my-kafka --network my -p 9094:9094 \\
-  -v ~/xDocker/my-kafka/data:/var/lib/kafka/data -v ~/xDocker/my-kafka/secrets:/etc/kafka/secrets -v ~/xDocker/my-kafka/config:/mnt/shared/config \\
-  -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \\
-  -e KAFKA_LISTENERS=INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094 \\
-  -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://my-kafka:9092,EXTERNAL://localhost:9094 \\
-  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT \\
-  -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \\
-  -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \\
-  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \\
-  -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false \\
-  -e KAFKA_LOG_DIRS=/var/lib/kafka/data \\
-  apache/kafka:4.1.0
-$ docker run -d --name my-postgres -p 5432:5432 \\
-  -v ~/xDocker/my-postgres:/var/lib/postgresql/data \\
-  -e POSTGRES_USER=yelmer -e 'POSTGRES_PASSWORD=<secret>' -e POSTGRES_DB=leyyo_test \\
-  postgres:16-alpine`;
+
+$ docker run -d \\
+    --name my-kafka \\
+    --network my \\
+    -p 9094:9094 \\
+    -v ~/xDocker/my-kafka/data:/var/lib/kafka/data \\
+    -v ~/xDocker/my-kafka/secrets:/etc/kafka/secrets \\
+    -v ~/xDocker/my-kafka/config:/mnt/shared/config \\
+    -e KAFKA_NODE_ID=1 \\
+    -e KAFKA_PROCESS_ROLES=broker,controller \\
+    -e KAFKA_LISTENERS=INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094 \\
+    -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://my-kafka:9092,EXTERNAL://localhost:9094 \\
+    -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT \\
+    -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL \\
+    -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \\
+    -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \\
+    -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \\
+    -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \\
+    -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \\
+    -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false \\
+    -e KAFKA_LOG_DIRS=/var/lib/kafka/data \\
+    apache/kafka:4.1.0
+
+$ docker run -d \\
+    --name my-postgres \\
+    -p 5432:5432 \\
+    -v ~/xDocker/my-postgres:/var/lib/postgresql/data \\
+    -e POSTGRES_USER=yelmer \\
+    -e 'POSTGRES_PASSWORD=<secret>' \\
+    -e POSTGRES_DB=leyyo_test \\
+    postgres:16-alpine`;
 
 /** The keys of `.env` the drivers read (the steps add them one by one). */
 const ENV_KEYS = `BROKER_KAFKA_BROKERS=localhost:9094
@@ -131,7 +146,7 @@ CronerProvider.create()
     The drivers read where the servers are from <code>.env</code>; the steps below add these keys to
     it as they need them, <code>&lt;secret&gt;</code> again being the password of PostgreSQL:
   </p>
-  <Code code={ENV_KEYS} lang="bash" title=".env" />
+  <Code code={ENV_KEYS} lang="dotenv" title=".env" />
   <p>
     The tests need neither: they run on the memory drivers of the test kit, which keep everything in
     the process and answer at once (<a href="#tests">Tests</a>). <code>src/main.ts</code> never
@@ -231,7 +246,7 @@ CronerProvider.create()
   <p>
     Its one key goes into <code>.env</code>, next to those of the rental tutorial:
   </p>
-  <Code code={file('te-events', '.env')} lang="bash" title=".env" />
+  <Code code={file('te-events', '.env')} lang="dotenv" title=".env" />
   <p>
     Rent a free bike, with a <code>correlation-id</code> header of your own this time, so you can
     find it again (without one the server makes one):
@@ -284,7 +299,7 @@ CronerProvider.create()
     it is. The log of <code>npm run dev</code> is text on a terminal and JSON when it is written to
     a file; <code>LOG_FORMAT</code> keeps it text in both:
   </p>
-  <Code code={file('te-retry', '.env')} lang="bash" title=".env" />
+  <Code code={file('te-retry', '.env')} lang="dotenv" title=".env" />
   <p>
     Grace rents a bike. The billing service has just started, so the first try fails. A stop of
     <code>npm run dev</code> (Ctrl-C) drains the application first: the listener commits what it
@@ -420,7 +435,7 @@ CronerProvider.create()
     new policy needs a new queue name or an empty queue deleted first.
   </p>
   <Code code={file('te-queue', 'src/main.ts')} lang="ts" title="src/main.ts" />
-  <Code code={file('te-queue', '.env')} lang="bash" title=".env" />
+  <Code code={file('te-queue', '.env')} lang="dotenv" title=".env" />
   <p>Every bike is out now; add one, and Grace rents it:</p>
   <Code code={shell('te-queue', 0)} lang="bash" />
   <Code code={shell('te-queue', 1)} lang="bash" />

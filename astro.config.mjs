@@ -8,6 +8,9 @@ import { errorKeyTool } from './src/data/error-keys.ts';
 
 export default defineConfig({
   site: 'https://leyyo.dev',
+  // Keep the line breaks of the source as spaces: with compression, a line that ends with an
+  // inline element (`</code>`, `</strong>`) and goes on with text lost the space between them.
+  compressHTML: false,
   // Pages that moved keep their old addresses as redirects (src/data/groups.ts): every page has a
   // one-segment address, so the sidebar can regroup pages without changing them.
   redirects: { '/platform/lifecycle-stages/': '/lifecycle/', ...MOVED },

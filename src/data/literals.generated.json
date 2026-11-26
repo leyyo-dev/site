@@ -2,15 +2,13 @@
   "outputs": {
     "literals-use": [
       {
-        "label": "kind",
+        "label": "cargo.kind",
         "code": "\"cargo\""
       },
       {
-        "label": "kind",
+        "label": "ebike.kind",
         "code": "\"electric\""
-      }
-    ],
-    "literals-use-refused": [
+      },
       {
         "label": "refused",
         "code": "[\n  \"Expected one of city, cargo, electric at $.kind (velo.shop.BikeKind)\"\n]"
@@ -18,7 +16,7 @@
     ],
     "literals-checks": [
       {
-        "label": "params",
+        "label": "item.params",
         "code": "{\n  \"allowed\": [\n    \"izmir\",\n    \"istanbul\",\n    \"ankara\",\n    \"berlin\",\n    \"hamburg\",\n    \"munich\",\n    \"paris\",\n    \"lyon\",\n    \"madrid\",\n    \"lisbon\",\n    \"…\"\n  ],\n  \"path\": \"$.city\",\n  \"expected\": \"velo.shop.ShopCity\",\n  \"actual\": \"string\",\n  \"$status\": 422\n}"
       }
     ],
@@ -30,47 +28,21 @@
     ],
     "literals-texts": [
       {
-        "label": "fqn",
-        "code": "\"velo.shop.BikeKind\""
+        "label": "tr[fqn]?.['cargo']",
+        "code": "\"Kargo\""
       },
       {
-        "label": "missing in en",
+        "label": "missingIn(en)",
         "code": "[\n  \"electric\"\n]"
       },
       {
-        "label": "missing in tr",
+        "label": "missingIn(tr)",
         "code": "[]"
-      }
-    ],
-    "literals-platform": [
-      {
-        "label": "environments",
-        "code": "[\n  \"production\",\n  \"development\",\n  \"staging\",\n  \"test\"\n]"
-      },
-      {
-        "label": "fqn",
-        "code": "\"leyyo.core.Environment\""
-      },
-      {
-        "label": "extra modes",
-        "code": "[\n  \"strip\",\n  \"allow\",\n  \"reject\"\n]"
-      },
-      {
-        "label": "key cases",
-        "code": "[\n  \"as-is\",\n  \"kebab\",\n  \"snake\",\n  \"upper-snake\"\n]"
-      },
-      {
-        "label": "change outcomes",
-        "code": "\"leyyo.config.ChangeOutcome\""
-      },
-      {
-        "label": "language codes",
-        "code": "183"
       }
     ],
     "literals-platform-language": [
       {
-        "label": "language",
+        "label": "profile.language",
         "code": "\"tr\""
       },
       {
@@ -80,36 +52,22 @@
     ],
     "literals-platform-tags": [
       {
-        "label": "TR-tr",
-        "code": "\"tr-TR\""
-      },
-      {
-        "label": "en-latn-us",
-        "code": "\"en-Latn-US\""
-      },
-      {
-        "label": "tr_TR",
-        "code": "undefined"
-      },
-      {
         "label": "accepted",
         "code": "[\n  {\n    \"tag\": \"tr-TR\",\n    \"q\": 1\n  },\n  {\n    \"tag\": \"en-GB\",\n    \"q\": 0.8\n  },\n  {\n    \"tag\": \"en\",\n    \"q\": 0.8\n  }\n]"
+      },
+      {
+        "label": "saved",
+        "code": "\"tr-TR\""
       }
     ],
     "literals-enum": [
       {
-        "label": "status",
+        "label": "loud.status",
         "code": "\"paid\""
       },
       {
-        "label": "status",
+        "label": "legacy.status",
         "code": "\"paid\""
-      }
-    ],
-    "literals-enum-refused": [
-      {
-        "label": "refused",
-        "code": "[\n  \"ChoiceMismatchError\"\n]"
       }
     ]
   }

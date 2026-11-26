@@ -2,11 +2,7 @@
   "outputs": {
     "remote-client": [
       {
-        "label": "status",
-        "code": "200"
-      },
-      {
-        "label": "bikes",
+        "label": "bikes.body",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
       {
@@ -24,7 +20,7 @@
         "code": "\"b-17\""
       },
       {
-        "label": "missing",
+        "label": "e.message",
         "code": "\"No rental r-9\""
       }
     ],
@@ -32,39 +28,31 @@
       {
         "label": "bike",
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"since\": new Date(\"2024-05-01T00:00:00.000Z\")\n}"
-      },
-      {
-        "label": "url",
-        "code": "\"http://rentals.velo.internal/rentals-api/bikes/b-17?currency=TRY\""
       }
     ],
     "remote-retry": [
       {
-        "label": "stock",
+        "label": "answer.body",
         "code": "{\n  \"bikeId\": \"b-17\",\n  \"inStock\": 4\n}"
       },
       {
-        "label": "reservation",
+        "label": "name",
         "code": "\"ServiceUnavailableError\""
       }
     ],
     "remote-retry-circuit": [
       {
-        "label": "fifth call",
+        "label": "name",
         "code": "\"CircuitOpenError\""
       }
     ],
     "remote-limits": [
       {
-        "label": "status",
+        "label": "moved.status",
         "code": "302"
       },
       {
-        "label": "location",
-        "code": "\"https://elsewhere.example/collect\""
-      },
-      {
-        "label": "too large",
+        "label": "tooLarge",
         "code": "\"HttpClientResponseTooLargeError\""
       },
       {
@@ -80,19 +68,15 @@
     ],
     "remote-tokens": [
       {
-        "label": "client credentials",
-        "code": "{\n  \"grant_type\": \"client_credentials\"\n}"
-      },
-      {
         "label": "exchange",
         "code": "{\n  \"grant_type\": \"urn:ietf:params:oauth:grant-type:token-exchange\",\n  \"subject_token\": \"eyJ-emma\",\n  \"subject_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"requested_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"actor_token\": \"eyJ-rentals\",\n  \"actor_token_type\": \"urn:ietf:params:oauth:token-type:access_token\",\n  \"audience\": \"velo.stock\"\n}"
       },
       {
-        "label": "first call",
+        "label": "first",
         "code": "\"Bearer eyJ-emma-for-stock\""
       },
       {
-        "label": "second call",
+        "label": "second",
         "code": "\"Bearer eyJ-emma-for-stock\""
       }
     ],
@@ -104,11 +88,11 @@
     ],
     "remote-signers-azure": [
       {
-        "label": "endpoint",
+        "label": "azure.endpoint",
         "code": "\"https://velo.communication.azure.com/\""
       },
       {
-        "label": "error",
+        "label": "(e as Error).message",
         "code": "\"The connection string has no accesskey\""
       }
     ],
@@ -118,11 +102,11 @@
         "code": "\"warn\""
       },
       {
-        "label": "kind of the error",
+        "label": "kindOfError",
         "code": "\"expected\""
       },
       {
-        "label": "requests",
+        "label": "labels",
         "code": "[\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"200\"\n  },\n  {\n    \"remote\": \"stock\",\n    \"method\": \"GET\",\n    \"status\": \"404\"\n  }\n]"
       }
     ],
@@ -132,15 +116,11 @@
         "code": "1000000"
       },
       {
-        "label": "timeout of axios",
+        "label": "axiosTimeout",
         "code": "0"
       },
       {
-        "label": "timeoutMs",
-        "code": "5000"
-      },
-      {
-        "label": "options of leyyo",
+        "label": "LEYYO_AXIOS_OPTIONS",
         "code": "[\n  \"baseURL\",\n  \"timeout\",\n  \"signal\",\n  \"responseType\",\n  \"validateStatus\",\n  \"transformRequest\",\n  \"transformResponse\",\n  \"maxRedirects\",\n  \"beforeRedirect\"\n]"
       },
       {
@@ -149,10 +129,6 @@
       }
     ],
     "remote-bulk": [
-      {
-        "label": "status",
-        "code": "200"
-      },
       {
         "label": "order",
         "code": "{\n  \"id\": \"o-7\",\n  \"status\": \"closed\"\n}"
@@ -168,19 +144,11 @@
     ],
     "remote-bulk-headers": [
       {
-        "label": "listed headers",
-        "code": "{\n  \"ETag\": \"\\\"v3\\\"\",\n  \"Correlation-Id\": \"c-7f3a91\"\n}"
-      },
-      {
-        "label": "listed body",
-        "code": "{\n  \"id\": \"b-7\",\n  \"cookie\": \"sid=s-7f3a\"\n}"
+        "label": "listed",
+        "code": "{\n  \"status\": 200,\n  \"statusMessage\": \"OK\",\n  \"headers\": {\n    \"ETag\": \"\\\"v3\\\"\",\n    \"Correlation-Id\": \"c-7f3a91\"\n  },\n  \"body\": {\n    \"id\": \"b-7\",\n    \"cookie\": \"sid=s-7f3a\"\n  }\n}"
       },
       {
         "label": "spoofed",
-        "code": "400"
-      },
-      {
-        "label": "spoofed error",
         "code": "\"A bulk entry may not set the header x-forwarded-for\""
       },
       {
@@ -188,23 +156,17 @@
         "code": "431"
       }
     ],
-    "remote-bulk-settings": [
-      {
-        "label": "error",
-        "code": "\"BULK_ENTRY_HEADERS lists headers no bulk entry may set: authorization\""
-      }
-    ],
     "remote-own-provider": [
       {
-        "label": "bikes",
+        "label": "bikes.body",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n]"
       },
       {
-        "label": "error",
+        "label": "name",
         "code": "\"NotFoundError\""
       },
       {
-        "label": "providers",
+        "label": "provider.report()",
         "code": "{\n  \"http-client\": \"recorded\"\n}"
       }
     ]

@@ -12,10 +12,10 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-const FS = `import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';`;
+const FS = `import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from 'node:fs'; // hide
+import { tmpdir } from 'node:os'; // hide
+import { join } from 'node:path'; // hide
+import { pathToFileURL } from 'node:url'; // hide`;
 
 /** Writes the text files of a package and registers it, as its guard file does. */
 const PACKAGE = `function packageWith(name: string, files: Record<string, unknown>): string {
@@ -34,24 +34,26 @@ export const LOCALES_SECTIONS: readonly PiiSink[] = [
     principles: ['single-source'],
     label: 'Standard tags, written one way',
     summary:
-      'leyyo/core knows languages only: the 183 two-letter codes of ISO 639-1 (`LanguageCode`), so `tr-TR` is `tr` for it. `@leyyo/i18n-locale` adds locales on top: a standard BCP 47 tag (`pt-BR`, `zh-Hant`, `sr-Latn-RS`) is taken without registering and written canonical with `Intl.Locale`: the language lower case, the script title case, the region upper case, a private-use part lower case, `_` read as `-`. `locales.find(tag)` gives the canonical tag a caller’s tag stands for, `undefined` for one that is no tag at all; the deprecated ISO 639 codes (`iw`, `in`, `ji`) come out as their current ones (`he`, `id`, `yi`) without an alias. A custom tag nobody registered stands for its standard part (`en-x-foo-bar` is `en`). Without `allowed`, `locales.negotiate` takes the caller’s first choice as it is, and answers `undefined` when nothing was sent.',
+      'leyyo/core knows languages only: the 183 two-letter codes of ISO 639-1 (`LanguageCode`), so `tr-TR` is `tr` for it. `@leyyo/i18n-locale` adds locales on top: a standard BCP 47 tag (`pt-BR`, `zh-Hant`, `sr-Latn-RS`) is taken without registering and written canonical with `Intl.Locale`: the language lower case, the script title case, the region upper case, a private-use part lower case, `_` read as `-`. `locales.find(tag)` gives the canonical tag a caller’s tag stands for, `undefined` for one that is no tag at all; the deprecated ISO 639 codes (`iw`, `in`, `ji`) come out as their current ones (`he`, `id`, `yi`) without an alias. A custom tag nobody registered stands for its standard part (`en-x-foo-bar` is `en`). Without `allowed`, `locales.negotiate` takes the caller’s first choice as it is, and answers `undefined` when nothing was sent. Why locales are a package of their own: leyyo/core stays on the languages of ISO 639-1 (thin core, growing edges), and only an application that installs and attaches this package gets locales.',
     examples: [
       {
         id: 'locales-tags',
-        title: 'What callers send, and what the service keeps',
-        intro: 'Nothing is registered or configured: only the standard tags are known.',
+        title: 'One Brazil in the analytics, not three',
+        intro:
+          'The product owner asked why the rider dashboard shows `pt-br`, `pt_BR` and `PT-BR` as three languages. Each app wrote the tag the way its platform spells it. The profile service now stores the canonical tag, and nothing has to be registered for the standard ones.',
         kind: 'run',
         logs: false,
-        code: `import { locales } from '@leyyo/i18n-locale';
+        code: `// src/riders/rider-profile.service.ts
+import { locales } from '@leyyo/i18n-locale';
 
-out('pt-br', locales.find('pt-br'));
-out('ZH-hant-tw', locales.find('ZH-hant-tw'));
-out('sr_latn_rs', locales.find('sr_latn_rs'));
-out('iw', locales.find('iw'));
-out('not a tag', locales.find('not a tag'));
+function languageToStore(sentByApp: string): string {
+  return locales.find(sentByApp) ?? 'en'; // a value that is no tag at all keeps the default
+}
 
-const choice = locales.negotiate('zh-hant-tw, en;q=0.5');
-out('choice', choice);`,
+out('pt_br', languageToStore('pt_br'));
+out('ZH-hant-tw', languageToStore('ZH-hant-tw'));
+out('iw', languageToStore('iw')); // an old Android still sends the retired code for Hebrew
+out('garbage', languageToStore('not a tag'));`,
       },
     ],
     nest: '`nestjs-i18n` takes the language names of its folders as they are and compares them as strings; `pt-br` and `pt-BR` are two languages.',
@@ -66,36 +68,26 @@ out('choice', choice);`,
     examples: [
       {
         id: 'locales-custom',
-        title: 'The wording of a bike-sharing partner',
+        title: 'A partner’s own words, under a tag no standard can take',
         intro:
-          'Velo shows a partner’s own words to its riders; the partner’s app sends `en-Velo-Partner`.',
+          'A city partner wants its riders to read “dock” where Velo says “station”, and its app sends `en-Velo-Partner`. The first try registered exactly that spelling, and startup refused it: `en-Velo-Partner` is a well-formed standard tag (script `Velo`, variant `partner`), so it would mean something else one day. The fix in the error says what to do instead.',
         kind: 'run',
         logs: false,
-        code: `import { locales } from '@leyyo/i18n-locale';
-
-const tag = locales.register('en-x-velo-partner', { parent: 'en-GB', aliases: ['en-Velo-Partner'] });
-out('tag', tag);
-out('registered', locales.registered);
-out('EN-VELO-PARTNER', locales.find('EN-VELO-PARTNER'));`,
-      },
-
-      {
-        id: 'locales-custom-refused',
-        title: 'Registering the spelling the app sends',
-        intro:
-          '`en-Velo-Partner` is well-formed BCP 47 (the script `Velo`, the variant `partner`), so it is a standard tag and needs no registration; the custom locale is the `-x-` form, with this spelling as its alias.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// src/main.ts
+import { DeveloperError } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
 try {
-  locales.register('en-Velo-Partner');
+  locales.register('en-Velo-Partner'); // the first try
 } catch (e) {
-  const error = e as DeveloperError;
-  out('message', error.message);
-  out('fix', error.params['fix']);
-}`,
+  out('fix', (e as DeveloperError).params['fix']);
+}
+
+// The -x- part is private use: no standard will ever give it a meaning.
+// The spelling the app sends stays as an alias, and British English fills the gaps.
+const partner = locales.register('en-x-velo-partner', { parent: 'en-GB', aliases: ['en-Velo-Partner'] });
+out('partner', partner);
+out('fromApp', locales.find('EN-VELO-PARTNER'));`,
       },
     ],
     nest: 'A custom locale is a folder with a made-up name (`en-partner`); nothing checks that it is a tag, and a standard tag of the same name would clash with it.',
@@ -106,57 +98,62 @@ try {
     principles: ['inversion-of-control'],
     label: 'Attaching: every transport speaks the locales',
     summary:
-      '`locales.attach()`, once at startup after the registrations, puts two things in place. It makes the locales the language policy of leyyo/core (`languagePolicy.use`), the one contract every transport asks: the caller middleware (`@CallerLanguage()` of `@leyyo/caller-language`) negotiates `Accept-Language` with it and sets the call’s language with `callLanguage.set`, so HTTP, GraphQL, gRPC and WebSocket take the locales without knowing this package. And it gives `texts` of `@leyyo/common-i18n` the fallback chain of each locale (`texts.useFallback`). `locales.configure({ allowed })` lists the locales the service speaks; a caller gets the closest of them. A caller’s `pt-PT` gets `pt-BR`, and the partner app’s `en-Velo-Partner` gets `en-x-velo-partner`. When the caller asks for nothing the service speaks, the call sets no language (`callLanguage.given` is `undefined`): it runs in the default one and its success answer carries no `Content-Language`.',
+      '`locales.attach()`, once at startup after the registrations, puts two things in place. It makes the locales the language policy of leyyo/core (`languagePolicy.use`), the one contract every transport asks: the caller middleware (`@CallerLanguage()` of `@leyyo/caller-language`) negotiates `Accept-Language` with it and sets the call’s language with `callLanguage.set`, so HTTP, GraphQL, gRPC and WebSocket take the locales without knowing this package. And it gives `texts` of `@leyyo/common-i18n` the fallback chain of each locale (`texts.useFallback`). `locales.configure({ allowed })` lists the locales the service speaks; a caller gets the closest of them. A caller’s `pt-PT` gets `pt-BR`, and the partner app’s `en-Velo-Partner` gets `en-x-velo-partner`. When the caller asks for nothing the service speaks, the call sets no language (`callLanguage.given` is `undefined`): it runs in the default one and its success answer carries no `Content-Language`. Why one locale per call, set once by the caller middleware: the error texts, the texts, the templates and `Content-Language` all read the same `callLanguage.locale`, so one answer never mixes languages; and there is no second matcher, as every transport asks the same language policy.',
     examples: [
       {
         id: 'locales-attach',
-        title: 'A rider in Istanbul and one in Taipei',
+        title: 'The rider in Taipei who got Simplified Chinese',
         intro:
-          'The handler answers the language and the locale of its call; the answer’s `Content-Language` names the locale of the texts it carries.',
+          'A rider in Taipei wrote in, politely, that the station names were in the wrong script. Her phone sends `zh-TW`, and the old service matched languages by their first two letters. Now `main.ts` says which locales Velo speaks and attaches them, and every transport negotiates with them. `request` stands for a client calling the running service (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { callLanguage, Field, Output } from '@leyyo/core';
+        code: `// src/main.ts
+import { callLanguage, Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { Public } from '@leyyo/security';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { locales } from '@leyyo/i18n-locale';
 
-// main.ts, before the application starts
-locales.register('en-x-velo-partner', { parent: 'en', aliases: ['en-Velo-Partner'] });
-locales.alias('zh-TW', 'zh-Hant-TW');
-locales.configure({ allowed: ['en', 'tr', 'pt-BR', 'zh-Hant', 'en-x-velo-partner'] });
-locales.attach();
+locales.alias('zh-TW', 'zh-Hant-TW'); // Taiwan writes Traditional Chinese
+locales.configure({ allowed: ['en', 'tr', 'pt-BR', 'zh-Hant'] });
+locales.attach(); // before the server starts
 
-class CallLanguageDto {
-  @Field('leyyo.core.PlainText') language!: string;
-  @Field('leyyo.core.PlainText') locale!: string;
+// src/stations/station.controller.ts
+const NAMES: Record<string, string> = { en: 'Kadıköy Pier', tr: 'Kadıköy İskelesi', 'zh-Hant': '卡德柯伊碼頭' };
+
+class StationDto {
+  @Field('leyyo.core.PlainText') name!: string;
 }
 
 @Controller({ path: '/stations' })
 @Public()
-@CallerLanguage()
+@CallerLanguage() // reads Accept-Language and sets the language of the call
 class StationController {
-  @Get()
-  @Output(CallLanguageDto)
-  language(): CallLanguageDto {
-    return { language: callLanguage.value, locale: callLanguage.locale };
+  @Get('/kadikoy')
+  @Output(StationDto)
+  kadikoy(): StationDto {
+    return { name: NAMES[callLanguage.locale] ?? NAMES['en']! };
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [StationController, HttpServerHost] });
+const request = async (acceptLanguage: string) => {
+  const answer = await app.inject({ method: 'GET', path: '/stations/kadikoy', headers: { 'accept-language': acceptLanguage } });
+  return { 'content-language': answer.headers['Content-Language'], body: answer.body };
+};
+// hide-end
 
-const istanbul = await app.inject({ method: 'GET', path: '/stations', headers: { 'accept-language': 'tr-TR,en;q=0.8' } });
-out('istanbul', istanbul.body);
+const taipei = await request('zh-TW');
+out('taipei', taipei);
 
-const taipei = await app.inject({ method: 'GET', path: '/stations', headers: { 'accept-language': 'zh-TW' } });
-out('taipei', taipei.body);
-out('Content-Language', taipei.headers['Content-Language']);
+const istanbul = await request('tr-TR,en;q=0.8');
+out('istanbul', istanbul);
 
-const zurich = await app.inject({ method: 'GET', path: '/stations', headers: { 'accept-language': 'de-CH, fr;q=0.5' } });
-out('zurich', zurich.body);
-out('Content-Language', zurich.headers['Content-Language']);
+// Nothing Velo speaks: the default language, and no Content-Language a cache could take for a choice
+const zurich = await request('de-CH, fr;q=0.5');
+out('zurich', zurich);
 await app.stop(); // hide`,
       },
     ],
@@ -172,22 +169,24 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'locales-negotiate',
-        title: 'Headers against five locales',
+        title: 'Seven headers from the logs, and the locale each rider got',
         intro:
-          'The service speaks English, Turkish, Brazilian Portuguese, Traditional Chinese and Serbian in Latin script.',
+          'Support pasted seven `Accept-Language` headers from a week of complaints and asked which language each rider was answered in. Velo speaks English, Turkish, Brazilian Portuguese, Traditional Chinese and Serbian in Latin script.',
         kind: 'run',
         logs: false,
-        code: `import { locales } from '@leyyo/i18n-locale';
+        code: `// scripts/which-locale.ts
+import { locales } from '@leyyo/i18n-locale';
 
 locales.configure({ allowed: ['en', 'tr', 'pt-BR', 'zh-Hant', 'sr-Latn'] });
+const localeFor = (header: string) => locales.negotiate(header)?.locale;
 
-out('tr-TR,en;q=0.8', locales.negotiate('tr-TR,en;q=0.8')?.locale);
-out('en;q=0.5, tr', locales.negotiate('en;q=0.5, tr')?.locale);
-out('pt-PT', locales.negotiate('pt-PT')?.locale);
-out('zh-CN, en;q=0.1', locales.negotiate('zh-CN, en;q=0.1')?.locale);
-out('sr, sr-Latn-RS;q=0.3', locales.negotiate('sr, sr-Latn-RS;q=0.3')?.locale);
-out('tr;q=0, en;q=0.2', locales.negotiate('tr;q=0, en;q=0.2')?.locale);
-out('de-CH, fr;q=0.5', locales.negotiate('de-CH, fr;q=0.5')?.locale);`,
+out('a', localeFor('tr-TR,en;q=0.8'));
+out('b', localeFor('en;q=0.5, tr')); // the weight decides, not the order
+out('c', localeFor('pt-PT')); // the same language, the region Velo has
+out('d', localeFor('zh-CN, en;q=0.1')); // Simplified is never answered with Traditional
+out('e', localeFor('sr, sr-Latn-RS;q=0.3')); // nor Cyrillic Serbian with Latin: the next choice wins
+out('f', localeFor('tr;q=0, en;q=0.2')); // q=0 means “not this one”
+out('g', localeFor('de-CH, fr;q=0.5')); // nothing: the call runs in the default language`,
       },
     ],
     nest: '`AcceptLanguageResolver` takes the first language it has a folder for, matched by its prefix; weights, scripts and extensions are not read.',
@@ -201,19 +200,22 @@ out('de-CH, fr;q=0.5', locales.negotiate('de-CH, fr;q=0.5')?.locale);`,
     examples: [
       {
         id: 'locales-aliases',
-        title: 'Taiwan and a partner’s spelling',
-        intro: 'With an allowed list, `accept` cuts a tag to the closest allowed form.',
+        title: 'The spellings callers really send',
+        intro:
+          'Older Velo apps send `zh-TW`, and the partner’s kiosk sends a made-up `Velo-Partner`. Neither is a locale of their own; each is another spelling of one Velo speaks.',
         kind: 'run',
         logs: false,
-        code: `import { locales } from '@leyyo/i18n-locale';
+        code: `// src/main.ts
+import { locales } from '@leyyo/i18n-locale';
 
 locales.alias('zh-TW', 'zh-Hant-TW');
 locales.register('en-x-velo-partner', { parent: 'en' });
 locales.alias('velo-partner', 'en-x-velo-partner');
 locales.configure({ allowed: ['en', 'zh-Hant', 'en-x-velo-partner'] });
 
+// accept() is what the language policy asks for one tag: the closest allowed form
 out('zh-tw', locales.accept('zh-tw'));
-out('Velo-Partner', locales.accept('Velo-Partner'));
+out('kiosk', locales.accept('Velo-Partner'));
 out('en-AU', locales.accept('en-AU'));
 out('de', locales.accept('de'));`,
       },
@@ -230,9 +232,9 @@ out('de', locales.accept('de'));`,
     examples: [
       {
         id: 'locales-chain',
-        title: 'A legal wording over Brazilian over Portuguese',
+        title: 'Legal Brazilian over Brazilian over Portuguese',
         intro:
-          'The text files of a package are written to a temporary folder and registered as its guard file does (hidden). The Brazilian file was saved as `pt-br.json`; `attach` names the fix, and after the rename each text comes from the first locale of its chain.',
+          'Legal wanted “Avaria” in the rental terms for Brazil, and only there. The translator had saved the Brazilian file as `pt-br.json`, which would never be found; `attach` names the fix at startup instead of a missing text weeks later. The text files are written to a temporary folder and registered as a package’s guard file does (hidden).',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -243,29 +245,36 @@ import { locales } from '@leyyo/i18n-locale';
 // hide-start
 ${PACKAGE}
 // hide-end
+// packages/terms-texts/assets/i18n: each locale holds only the texts that differ
 const dir = packageWith('@velo/terms-texts', {
   en: { 'velo.terms.Rental': { deposit: 'Deposit', fee: 'Fee', damage: 'Damage' } },
   pt: { 'velo.terms.Rental': { deposit: 'Depósito', fee: 'Taxa', damage: 'Dano' } },
   'pt-br': { 'velo.terms.Rental': { deposit: 'Caução' } },
   'pt-BR-x-legal': { 'velo.terms.Rental': { damage: 'Avaria' } },
 });
+
+// src/main.ts
 locales.register('pt-BR-x-legal');
 try {
   locales.attach();
 } catch (e) {
   out('fix', (e as DeveloperError).params['fix']);
 }
-
-renameSync(join(dir, 'assets', 'i18n', 'pt-br.json'), join(dir, 'assets', 'i18n', 'pt-BR.json'));
-texts.load();
-locales.attach();
+renameSync(join(dir, 'assets', 'i18n', 'pt-br.json'), join(dir, 'assets', 'i18n', 'pt-BR.json')); // hide
+texts.load(); // hide
+locales.attach(); // after the rename
 
 out('chain', locales.chain('pt-BR-x-legal'));
+
+// src/rentals/rental-terms.ts, during a call in pt-BR-x-legal
 await runInScope('rental', async () => {
-  callLanguage.set('pt-BR-x-legal');
-  out('deposit', texts.find('velo.terms.Rental', 'deposit'));
-  out('fee', texts.find('velo.terms.Rental', 'fee'));
-  out('damage', texts.find('velo.terms.Rental', 'damage'));
+  callLanguage.set('pt-BR-x-legal'); // hide
+  const terms = {
+    deposit: texts.find('velo.terms.Rental', 'deposit'),
+    fee: texts.find('velo.terms.Rental', 'fee'),
+    damage: texts.find('velo.terms.Rental', 'damage'),
+  };
+  out('terms', terms);
 });`,
       },
     ],
@@ -280,23 +289,23 @@ await runInScope('rental', async () => {
     examples: [
       {
         id: 'locales-parent',
-        title: 'Chains, with and without a parent',
-        intro: 'The default of the application is British English.',
+        title: 'Where a kiosk and a partner look for a missing text',
+        intro:
+          'Velo’s default is British English. The Turkish kiosk has no parent, so it falls back through Turkish; the partner’s legal wording sits under the partner, which sits under British English.',
         kind: 'run',
         logs: false,
-        code: `import { callLanguage } from '@leyyo/core';
+        code: `// src/main.ts
+import { callLanguage } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
 locales.register('tr-x-kiosk');
 locales.register('en-x-velo-partner', { parent: 'en-GB' });
 locales.register('en-x-velo-partner-legal', { parent: 'en-x-velo-partner' });
 locales.attach();
-callLanguage.setDefault('en-GB');
+callLanguage.setDefault('en-GB'); // a full locale; code that knows only languages reads 'en'
 
-out('default', callLanguage.default);
-out('defaultLocale', callLanguage.defaultLocale);
-out('tr-x-kiosk', locales.chain('tr-x-kiosk'));
-out('en-x-velo-partner-legal', locales.chain('en-x-velo-partner-legal'));`,
+out('kiosk', locales.chain('tr-x-kiosk'));
+out('partnerLegal', locales.chain('en-x-velo-partner-legal'));`,
       },
     ],
     nest: 'Fallbacks are a flat map of patterns to one language; a chain of three is written by hand.',
@@ -310,21 +319,23 @@ out('en-x-velo-partner-legal', locales.chain('en-x-velo-partner-legal'));`,
     examples: [
       {
         id: 'locales-call',
-        title: 'The language of a call from Taipei',
-        intro: '`runInScope` stands for a call; a transport sets the language from the header.',
+        title: 'Old code reads the language, new code the locale',
+        intro:
+          'The rental receipts were written when Velo knew only languages, and they read `callLanguage.value`. The new station screens need the script too. A call from Taipei answers both, so nothing old has to change. `runInScope` stands for the call a transport opens.',
         kind: 'run',
         logs: false,
-        code: `import { callLanguage, runInScope } from '@leyyo/core';
+        code: `// src/rentals/receipt.service.ts
+import { callLanguage, runInScope } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
-locales.alias('zh-TW', 'zh-Hant-TW');
-locales.configure({ allowed: ['en', 'pt-BR', 'zh-Hant-TW'] });
-locales.attach();
+locales.alias('zh-TW', 'zh-Hant-TW'); // hide
+locales.configure({ allowed: ['en', 'pt-BR', 'zh-Hant-TW'] }); // hide
+locales.attach(); // hide
 
 await runInScope('rental', async () => {
-  callLanguage.set('zh-TW');
-  out('language', callLanguage.value);
-  out('locale', callLanguage.locale);
+  callLanguage.set('zh-TW'); // what @CallerLanguage() does with the header
+  const receipt = { language: callLanguage.value, textsIn: callLanguage.locale };
+  out('receipt', receipt);
 });`,
       },
     ],
@@ -341,7 +352,7 @@ await runInScope('rental', async () => {
         id: 'locales-content-language',
         title: 'A bike in repair, in Turkish and in German',
         intro:
-          'The service speaks `en` and `tr-TR`, so a caller’s `tr` is `tr-TR`; the Turkish text of the error comes from the `tr` file through the chain. The text file is written as in the chain example (hidden).',
+          'Velo speaks `en` and `tr-TR`. A Turkish rider who asks for a bike in repair reads why in Turkish, and the answer says so in `Content-Language`; a German rider reads English, and the header says that too. The Turkish error text comes from the `tr` file, written as in the chain example (hidden), and `request` stands for a client.',
         kind: 'run',
         logs: false,
         code: `${FS}
@@ -351,7 +362,7 @@ import { texts } from '@leyyo/common-i18n';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { Public } from '@leyyo/security';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { locales } from '@leyyo/i18n-locale';
 
 const FQN = defineNamespace('velo.fleet');
@@ -359,38 +370,41 @@ const FQN = defineNamespace('velo.fleet');
 // hide-start
 ${PACKAGE}
 // hide-end
+// src/fleet/bike-in-repair.error.ts
+// The message is the default (English) text; the tr file below translates it, errorTexts.localize
+// picks the caller's locale, and {{bikeId}} is filled in every language (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is in repair' })
 class BikeInRepairError extends ConflictError {}
 
-packageWith('@velo/fleet-texts', { tr: { 'velo.fleet.error': { BikeInRepairError: '{{bikeId}} tamirde' } } });
+// assets/i18n/tr.json: { "velo.fleet.error": { "BikeInRepairError": "{{bikeId}} tamirde" } }
+packageWith('@velo/fleet-texts', { tr: { 'velo.fleet.error': { BikeInRepairError: '{{bikeId}} tamirde' } } }); // hide
 locales.configure({ allowed: ['en', 'tr-TR'] });
 locales.attach();
 
+// src/fleet/bike.controller.ts
 @Controller({ path: '/bikes' })
 @Public()
 @CallerLanguage()
 class BikeController {
-  @Get('/ok')
-  ok(): void {}
-  @Get('/repair')
-  repair(): void {
+  @Get('/b-17/unlock')
+  unlock(): void {
     throw new BikeInRepairError({ bikeId: 'b-17' });
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const request = async (acceptLanguage: string) => {
+  const answer = await app.inject({ method: 'GET', path: '/bikes/b-17/unlock', headers: { 'accept-language': acceptLanguage } });
+  const body = answer.body as { message: string };
+  return { status: answer.status, 'content-language': answer.headers['Content-Language'], message: body.message };
+};
+// hide-end
 
-const turkish = await app.inject({ method: 'GET', path: '/bikes/repair', headers: { 'accept-language': 'tr' } });
-out('status', turkish.status);
-out('Content-Language', turkish.headers['Content-Language']);
-out('message', (turkish.body as { message: string }).message);
+const turkish = await request('tr');
+out('turkish', turkish);
 
-const german = await app.inject({ method: 'GET', path: '/bikes/repair', headers: { 'accept-language': 'de' } });
-out('Content-Language', german.headers['Content-Language']);
-out('message', (german.body as { message: string }).message);
-
-const plain = await app.inject({ method: 'GET', path: '/bikes/ok' });
-out('Content-Language', plain.headers['Content-Language']);
+const german = await request('de');
+out('german', german);
 await app.stop(); // hide`,
       },
     ],
@@ -405,24 +419,25 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'locales-format',
-        title: 'A price and a date for a partner',
-        intro: 'The date is fixed and in UTC, so the output is the same everywhere.',
+        title: 'Prices for a Swiss partner who writes in English',
+        intro:
+          'The Swiss partner’s riders read English texts but expect prices and dates written the Swiss way. `Intl` knows nothing of a private-use tag, so the partner’s parent says how it formats.',
         kind: 'run',
         logs: false,
-        code: `import { locales } from '@leyyo/i18n-locale';
+        code: `// src/billing/price-label.ts
+import { locales } from '@leyyo/i18n-locale';
 
-locales.register('pt-BR-x-legal');
-locales.register('en-x-velo-partner', { parent: 'de-CH' });
-const endedAt = new Date(Date.UTC(2026, 10, 25, 14, 30));
+locales.register('en-x-velo-partner', { parent: 'de-CH' }); // in main.ts
 
-const legal = locales.format('pt-BR-x-legal');
-out('legal', legal);
-out('price', new Intl.NumberFormat(legal, { style: 'currency', currency: 'EUR' }).format(1234.5));
+function invoiceLine(locale: string, amount: number, endedAt: Date): string {
+  const formatAs = locales.format(locale); // the parent's locale, which Intl knows
+  const price = new Intl.NumberFormat(formatAs, { style: 'currency', currency: 'EUR' }).format(amount);
+  const day = new Intl.DateTimeFormat(formatAs, { dateStyle: 'medium', timeZone: 'UTC' }).format(endedAt);
+  return day + '  ' + price;
+}
 
-const partner = locales.format('en-x-velo-partner');
-out('partner', partner);
-out('price', new Intl.NumberFormat(partner, { style: 'currency', currency: 'EUR' }).format(1234.5));
-out('date', new Intl.DateTimeFormat(partner, { dateStyle: 'medium', timeZone: 'UTC' }).format(endedAt));`,
+const line = invoiceLine('en-x-velo-partner', 1234.5, new Date('2026-11-25T14:30:00Z'));
+out('line', line);`,
       },
     ],
     nest: 'Formatting is outside nestjs-i18n; each service passes the language to `Intl` and a custom name breaks it.',
@@ -437,22 +452,22 @@ out('date', new Intl.DateTimeFormat(partner, { dateStyle: 'medium', timeZone: 'U
     examples: [
       {
         id: 'locales-startup',
-        title: 'A registration after the first call',
-        intro: 'A negotiation is the first call; nothing is registered after it.',
+        title: 'A kiosk locale registered too late',
+        intro:
+          'Someone added the kiosk locale in the kiosk module’s first request, so it appeared on one pod and not on the others. leyyo seals the locales at the first call, so the mistake shows up on the first try instead.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// src/kiosk/kiosk.service.ts
+import { DeveloperError } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
-locales.configure({ allowed: ['en', 'tr'] });
-out('first call', locales.negotiate('tr-TR'));
+locales.configure({ allowed: ['en', 'tr'] }); // main.ts
+locales.negotiate('tr-TR'); // the first call of the service; the locales are sealed now
 
 try {
   locales.register('tr-x-kiosk');
 } catch (e) {
-  const error = e as DeveloperError;
-  out('message', error.message);
-  out('fix', error.params['fix']);
+  out('fix', (e as DeveloperError).params['fix']);
 }`,
       },
     ],

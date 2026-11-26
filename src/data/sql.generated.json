@@ -6,7 +6,7 @@
         "code": "1"
       },
       {
-        "label": "cheap",
+        "label": "budget",
         "code": "[\n  {\n    \"id\": \"b-21\",\n    \"model\": \"City Glide\"\n  }\n]"
       }
     ],
@@ -14,9 +14,7 @@
       {
         "label": "connections",
         "code": "[\n  \"main\",\n  \"reports\"\n]"
-      }
-    ],
-    "sql-named-report": [
+      },
       {
         "label": "files",
         "code": "[\n  \"SQL_SQLITE_FILE from test\",\n  \"SQL_SQLITE_REPORTS_FILE from test\"\n]"
@@ -34,29 +32,23 @@
     ],
     "sql-errors": [
       {
-        "label": "error",
-        "code": "\"SQL database main rejected the statement: the key is taken (execute)\""
-      }
-    ],
-    "sql-errors-raised": [
+        "label": "first",
+        "code": "\"welcome\""
+      },
       {
-        "label": "error",
-        "code": "\"test addresses are not riders\""
+        "label": "again",
+        "code": "\"409: SQL database main rejected the statement: the key is taken (execute)\""
+      },
+      {
+        "label": "tester",
+        "code": "\"refused: test addresses are not riders\""
       }
     ],
     "sql-stream-batch": [
       {
-        "label": "result",
+        "label": "imported",
         "code": "{\n  \"affected\": 1000\n}"
-      }
-    ],
-    "sql-stream": [
-      {
-        "label": "late",
-        "code": "[\n  {\n    \"id\": \"r-995\",\n    \"minutes_late\": 1014\n  },\n  {\n    \"id\": \"r-988\",\n    \"minutes_late\": 1007\n  },\n  {\n    \"id\": \"r-981\",\n    \"minutes_late\": 1000\n  }\n]"
-      }
-    ],
-    "sql-batch-all-or-none": [
+      },
       {
         "label": "error",
         "code": "\"SQL database main rejected the statement: the key is taken (transaction)\""
@@ -66,13 +58,21 @@
         "code": "[]"
       }
     ],
+    "sql-stream": [
+      {
+        "label": "lines.length",
+        "code": "144"
+      },
+      {
+        "label": "top",
+        "code": "[\n  \"rental,minutes_late\",\n  \"r-995,1014\",\n  \"r-988,1007\",\n  \"r-981,1000\"\n]"
+      }
+    ],
     "sql-operations": [
       {
         "label": "check.critical",
         "code": "false"
-      }
-    ],
-    "sql-operations-metrics": [
+      },
       {
         "label": "sql_queries_total",
         "code": "[\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"ok\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"error\"\n    },\n    \"value\": 1\n  }\n]"

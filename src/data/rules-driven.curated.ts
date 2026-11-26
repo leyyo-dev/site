@@ -2,7 +2,9 @@
  * The rule-driven page (`/class-rules/`), in four parts: presets (many decorators as one)
  * and a rule (a parametric base class); a child controller mounted under many controllers, rules
  * stacked and one method changed, what a class is made of; a package of rules for an enterprise.
- * Each example's code is shown as it is written here and run as it is by
+ * Each example starts from a moment of a Velo developer told in its intro, with the files it lives
+ * in; the test kit that runs a controller in memory is hidden. Each example's code is shown as it is
+ * written here and run as it is by
  * `npm run examples:generate rules-driven` (`commands/examples.cjs`); its outputs go into
  * `rules-driven.generated.json`.
  *
@@ -22,8 +24,9 @@ export const RULES_DRIVEN_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'rules-presets',
-        title: 'A title, an amount and a name, across the shop',
-        intro: 'Three DTOs, one set of rules for each kind of field.',
+        title: 'Titles that were 120 characters in one form and 255 in another',
+        intro:
+          'A shop manager could save a 200-character bike title in the back office, and the rider app cut it off, because the app’s DTO said 120 and the back office’s 255. Each kind of field now has its rules in one place, and every DTO writes one word; a person’s name carries `@Pii` with it, so no DTO forgets to mask it.',
         kind: 'run',
         logs: false,
         code: `import { Field, parseInput, Pii, Preset, ValidationError } from '@leyyo/core';
@@ -48,7 +51,7 @@ class ReviewDto {
   @PersonName(40) author!: string;
 }
 
-const bike = parseInput<BikeDto>({ model: '  Trail Blazer  ', hourlyEur: '9' }, BikeDto);
+const bike = parseInput<BikeDto>({ model: '  Trail Blazer  ', hourlyEur: '9' }, BikeDto); // trimmed, cast
 out('bike', bike);
 
 try {
@@ -76,15 +79,16 @@ try {
     examples: [
       {
         id: 'rules-crud',
-        title: 'Bikes and shops, one line each',
-        intro: 'The rule keeps the records in memory here; a real one takes a repository.',
+        title: 'The fifth CRUD controller, in one line',
+        intro:
+          'Velo had five controllers with the same list, read and create routes, and a fix to the not-found answer had to be made five times. The routes live in one rule with parameters now, and a controller is one line. The rule keeps the records in memory here; a real one injects a repository. The field the bike’s DTO does not declare (`secret`) is dropped, and a bike without a model is refused with 422, because the rule takes its DTO as a parameter and checks it like any route. `app` stands for the running service.',
         kind: 'run',
         logs: false,
         code: `import { arrayType, defineNamespace, defineRule, Field, Input, NotFoundError, Output, toNode } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
@@ -130,18 +134,15 @@ class BikeController extends Crud({ entity: 'bike', dto: BikeDto }) {}
 @Public()
 class ShopController extends Crud({ entity: 'shop', dto: ShopDto }) {}
 
-const app = await testKit.app({ classes: [BikeController, ShopController, HttpServerHost] });
+const app = await testKit.app({ classes: [BikeController, ShopController, HttpServerHost] }); // hide
 await app.inject({ method: 'POST', path: '/bikes', body: { id: 'b-17', model: 'Trail Blazer', secret: 'dropped' } });
 await app.inject({ method: 'POST', path: '/shops', body: { id: 's-1', city: 'izmir' } });
 const bikes = await app.inject({ method: 'GET', path: '/bikes' });
-out('bikes', bikes.body);
-
-const shop = await app.inject({ method: 'GET', path: '/shops/s-1' });
-out('shop', shop.body);
+out('bikes.body', bikes.body);
 
 const noModel = await app.inject({ method: 'POST', path: '/bikes', body: { id: 'b-18' } });
-out('without a model', noModel.status);
-await app.stop();`,
+out('noModel.status', noModel.status);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A generic base controller made by a function (a mixin returning a class); its routes work, but the DTO of a route can not take a parameter, so validation and the API document need a class per entity written by hand.',
@@ -156,8 +157,9 @@ await app.stop();`,
     examples: [
       {
         id: 'rules-child-controller',
-        title: 'Comments under rentals, bikes and shops',
-        intro: 'One rule, three parents; each keeps its own comments.',
+        title: 'Mechanics’ comments under rentals, bikes and shops',
+        intro:
+          'The workshop wanted to leave comments on everything: a rental that came back with a flat tyre, a bike whose brakes were checked, a shop that closes early. Three controllers take one rule, one word each, and each keeps its own comments; a comment shorter than three letters is refused on every parent alike. `app` stands for the running service.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, defineRule, Field, Input, Output } from '@leyyo/core';
@@ -165,7 +167,7 @@ import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { MinLength } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
@@ -213,23 +215,20 @@ class BikeController extends Comments({ entity: 'bike' }) {}
 @Public()
 class ShopController extends Comments({ entity: 'shop' }) {}
 
-const app = await testKit.app({ classes: [RentalController, BikeController, ShopController, HttpServerHost] });
+const app = await testKit.app({ classes: [RentalController, BikeController, ShopController, HttpServerHost] }); // hide
 const post = (path: string, text: string) => app.inject({ method: 'POST', path, body: { text } });
 await post('/rentals/r-1042/comments', 'Returned with a flat tyre');
 await post('/bikes/b-17/comments', 'Brakes checked');
 await post('/bikes/b-17/comments', 'New chain');
-const rental = await app.inject({ method: 'GET', path: '/rentals/r-1042/comments' });
-out('rental', rental.body);
-
 const bike = await app.inject({ method: 'GET', path: '/bikes/b-17/comments' });
-out('bike', bike.body);
+out('bike.body', bike.body);
 
-const shop = await app.inject({ method: 'GET', path: '/shops/s-1/comments' });
-out('shop', shop.body);
+const rental = await app.inject({ method: 'GET', path: '/rentals/r-1042/comments' });
+out('rental.body', rental.body); // its own comments, not the bike's
 
 const tooShort = await post('/shops/s-1/comments', 'ok');
-out('too short', tooShort.status);
-await app.stop();`,
+out('tooShort.status', tooShort.status);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A `CommentsController` per parent, or one with the parent type in its path (`/:parent/:id/comments`) and a switch on it; a module of nested routes (`RouterModule`) only moves the prefix.',
@@ -244,15 +243,16 @@ await app.stop();`,
     examples: [
       {
         id: 'rules-stacking',
-        title: 'A fleet with a list of its own, and notes',
-        intro: 'The list hides the bikes that are out of service; everything else is the rules’.',
+        title: 'The fleet list hides broken bikes; everything else stays the rules’',
+        intro:
+          'The fleet page took the list and the notes rules, but operations did not want bikes out of service on it. The controller writes that one method again and keeps the rest: the route, its output and the notes come from the rules. `rulesOf` tells what the class is built on, with the parameters, for a tool or a check. `app` stands for the running service.',
         kind: 'run',
         logs: false,
         code: `import { arrayType, defineNamespace, defineRule, Field, Input, Output, rules, rulesOf, toNode } from '@leyyo/core';
 import { Body, Get, Path, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
@@ -295,15 +295,15 @@ class FleetController extends rules(List({ items: () => bikes, item: FleetBikeVi
   }
 }
 
-const app = await testKit.app({ classes: [FleetController, HttpServerHost] });
+const app = await testKit.app({ classes: [FleetController, HttpServerHost] }); // hide
 const fleet = await app.inject({ method: 'GET', path: '/fleet' });
-out('fleet', fleet.body);
+out('fleet.body', fleet.body);
 
 const notesOfB17 = await app.inject({ method: 'GET', path: '/fleet/b-17/notes' });
-out('notes', notesOfB17.body);
+out('notesOfB17.body', notesOfB17.body);
 
-out('rules', rulesOf(FleetController).map((rule) => rule.fqn));
-await app.stop();`,
+out('rulesOf(FleetController).map((rule) => rule.fqn)', rulesOf(FleetController).map((rule) => rule.fqn));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Mixins applied by hand, one inside the other; nothing records which a class was made of.',
@@ -317,9 +317,9 @@ await app.stop();`,
     examples: [
       {
         id: 'rules-package',
-        title: 'Attachments, with limits checked when the rule is used',
+        title: 'Attachments of 500 MB, stopped before the first upload',
         intro:
-          'A rule of the company package; two uses, one of them wrong. A rule whose class does not extend its `Base` fails the same way, with `leyyo.core.rule.invalid-build`.',
+          'Velo’s storage keeps attachments of at most 50 MB, and a team set the contracts to 500 because the scans were large. The company’s rule checks its parameters when it is used, so the mistake stops at the class with a fix to copy, not at the first upload. A rule whose class does not extend its `Base` fails the same way, with `leyyo.core.rule.invalid-build`.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, defineRule, DeveloperError } from '@leyyo/core';
@@ -349,15 +349,10 @@ const Attachments = defineRule(FQN.of('Attachments'), (o: AttachmentOptions, Bas
   return AttachmentsApi;
 });
 
-// An application of the company
-Attachments({ entity: 'invoice', maxSizeMb: 10, types: ['application/pdf'] }); // accepted
-try {
-  Attachments({ entity: 'contract', maxSizeMb: 500, types: ['application/pdf'] });
-} catch (e) {
-  const error = e as DeveloperError;
-  out('code', error.code);
-  out('fix', error.params['fix']);
-}`,
+// an application of the company: src/contracts/contract.controller.ts
+try { // hide
+class ContractController extends Attachments({ entity: 'contract', maxSizeMb: 500, types: ['application/pdf'] }) {}
+} catch (e) { out('the start stops with', (e as DeveloperError).code); out('fix', (e as DeveloperError).params['fix']); } // hide`,
       },
     ],
     nest: 'A shared library of base controllers and decorators, checked by code review; a wrong option is found by a call.',

@@ -1,7 +1,8 @@
 /**
  * The errors page (`/error-classes/`), in four parts: how an error class is defined (`@ErrorDef`), its text in
  * the caller's language, wrapping an error of another library without leaking it, developer
- * errors with their fix, and an error that crosses services. Each example's code is shown as it is
+ * errors with their fix, and an error that crosses services. Each example starts from a moment of
+ * a Velo developer told in its intro, with the file it lives in. Each example's code is shown as it is
  * written here and run as it is by `npm run examples:generate errors` (`commands/examples.cjs`);
  * its outputs go into `errors.generated.json`.
  *
@@ -16,47 +17,51 @@ export const ERRORS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'An error class of your own',
     summary:
-      "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. The FQN comes first: the namespace of the package (`FQN` of `src/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The same error of another entity is the same class with another param. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through (the time and the id are left out below); the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
+      "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. Why a class and not a code? A class is what `catch` and `instanceof` already understand, it travels to the next service and comes back as the same class there, and its FQN is the key of its texts in every language; a code would be a second name to keep in step with the class. The same error of another entity is the same class with another param. The FQN comes first: the namespace of the package (`FQN` of `src/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The FQN is the name the error has outside the process (in an answer, a log line, another service), where a bare class name could clash with another package’s. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The message given to `@ErrorDef` is the default text, in English. It can be translated: `errorTexts` of the core is the error text source of the process (`errorTexts.use(source)`: a `MapErrorTextSource`, or the texts of `@leyyo/common-i18n`, which takes that place as soon as it is imported and reads the files of the packages and the text server, where `velo.shop.BikeTakenError` is the text `BikeTakenError` under the root `velo.shop.error`), and `errorTexts.localize(error)` answers the message in the locale of the call (`callLanguage.locale`, set from `Accept-Language`), falling back to the error’s own message; the params fill the places in every language. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through; the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
     examples: [
       {
         id: 'errors-define',
-        title: 'A bike someone else already rented',
+        title: 'Two riders, one bike',
         intro:
-          'The handler throws; the transport answers. `FQN` is defined in the script here; in a package it comes from `src/namespace.ts`. The body also carries the time and the correlation id of the call, and `services`, the services it passed through (`rentals` here).',
+          'Two riders tapped “Rent” on bike b-17 within a second. The second one used to get a 500 and a spinner; now the service throws an error of its own, and the app reads its name and shows “rented until 18:00” from the params. The body also carries the time, the correlation id and `services`, the services it passed through (`rentals` here), left out below. `app` stands for the running service.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse } from '@leyyo/core';
+        code: `// src/rentals/bike-taken.error.ts
+import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-const FQN = defineNamespace('velo.shop');
+const FQN = defineNamespace('velo.shop'); // in a package: src/namespace.ts
 
-@ErrorDef(FQN, { message: 'Bike {{bikeId}} is rented until {{until}}' })
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is rented until {{until}}' }) // the default text; each caller reads it in its own language (errorTexts)
 class BikeTakenError extends ConflictError {
   constructor(bikeId: string, until: string) {
     super({ bikeId, until });
   }
 }
 
+// src/rentals/rentals.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
 class RentalsController {
   @Post()
   book(): void {
-    throw new BikeTakenError('b-17', '18:00');
+    throw new BikeTakenError('b-17', '18:00'); // the transport turns it into the answer
   }
 }
 
-const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
+const app = await testKit.app({ classes: [RentalsController, HttpServerHost] }); // hide
 const answer = await app.inject({ method: 'POST', path: '/rentals' });
-const body = answer.body as ErrorResponse;
-out('status', answer.status);
-out('name', body.name);
-out('message', body.message);
-out('params', body.params);
-await app.stop();`,
+out('answer.status', answer.status);
+out('answer.statusText', answer.statusText);
+
+const { name, message, params } = answer.body as ErrorResponse; // what the app reads
+out('name', name);
+out('message', message);
+out('params', params);
+await app.stop(); // hide`,
       },
     ],
     nest: "`throw new ConflictError('...')` of `@nestjs/common` gives `{ statusCode, message, error }`; a kind of its own is a subclass of `HttpException`, and a client tells kinds apart by the message or a code you add.",
@@ -66,36 +71,35 @@ await app.stop();`,
     level: 'expert',
     label: 'The text in the caller’s language',
     summary:
-      'The message of an error is its English text; the answer carries the text of the caller’s language when one is known, found by the error’s FQN (then its class name) and filled with its params. The texts come from a text source set once at startup (`errorTexts.use(source)`; `errorTexts` is the process’s `ErrorTexts`): files of the packages and the application, or the text server, which can replace them while the service runs. The language is the one `@CallerLanguage` read; without a text the English one is sent, and `Content-Language` says so. Where no answer is made (a mail, a push message, the report of a job), `localizeError(error, locale, source)` gives the same text: it looks for a template by the key of a developer error, then the validator of a rule violation (`Integer#at-least`, then `Integer`), then the FQN of the class, then its name, and falls back to the error’s own message; a source is any `ErrorTextSource` (one method, `text(key, locale)`), and `MapErrorTextSource` falls back from `tr-TR` to `tr`. `formatErrorText(template, params)` is the filling alone, which `@ErrorDef` messages use too: `{{name}}` takes the param, an array is joined with commas, an object is written as JSON, and a place without a param stays as it is, so a missing param shows instead of an empty text.',
+      'The message of an error is its English text; the answer carries the text of the caller’s language when one is known, found by the error’s FQN (then its class name) and filled with its params. The texts come from a text source set once at startup (`errorTexts.use(source)`; `errorTexts` is the process’s `ErrorTexts`): files of the packages and the application, or the text server, which can replace them while the service runs. The language is the one `@CallerLanguage` read; without a text the English one is sent, and `Content-Language` says so. Where no answer is made (a mail, a push message, the report of a job), `localizeError(error, locale, source)` gives the same text: it looks for a template by the key of a developer error, then the validator of a rule violation (`Integer#at-least`, then `Integer`), then the FQN of the class, then its name, and falls back to the error’s own message; a source is any `ErrorTextSource` (one method, `text(key, locale)`), and `MapErrorTextSource` falls back from `tr-TR` to `tr`. `formatErrorText(template, params)` is the filling alone, which `@ErrorDef` messages use too: `{{name}}` takes the param, an array is joined with commas, an object is written as JSON (`{{slots}}` of `{ free: 2, total: 12 }` is `{"free":2,"total":12}`), and a place without a param stays as it is, so a missing param shows instead of an empty text.',
     examples: [
       {
         id: 'errors-texts',
-        title: 'The same error in Turkish, German and English',
+        title: 'A full dock, told in Turkish and in English',
         intro:
-          '`MapErrorTextSource` stands for the files. `de` has no text of this error, so a German caller gets the English one, and `Content-Language` says `en`.',
+          'Velo opened in Izmir, and a rider returning a bike to a full dock read an English sentence on a Turkish phone. The application now has a Turkish text for the error; a German tourist gets the English default, and `Content-Language` says `en`, so the app knows it is not German. `MapErrorTextSource` stands for the text files here.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse, errorTexts, MapErrorTextSource } from '@leyyo/core';
+        code: `// src/returns/dock-full.error.ts
+import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse, errorTexts, MapErrorTextSource } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Dock {{dockId}} has no free place' })
+@ErrorDef(FQN, { message: 'Dock {{dockId}} has no free place' }) // the English default
 class DockFullError extends ConflictError {}
 
-errorTexts.use(
-  new MapErrorTextSource({
-    tr: { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' },
-  }),
-);
+// src/main.ts: once at the start; with @leyyo/common-i18n the files of src/assets/i18n do this
+errorTexts.use(new MapErrorTextSource({ tr: { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' } }));
 
+// src/returns/returns.controller.ts
 @Controller({ path: '/returns' })
 @Public()
-@CallerLanguage()
+@CallerLanguage() // reads Accept-Language into the call
 class ReturnsController {
   @Post()
   give(): void {
@@ -103,54 +107,40 @@ class ReturnsController {
   }
 }
 
-const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] });
-const returnBike = (language: string) =>
-  app.inject({ method: 'POST', path: '/returns', headers: { 'accept-language': language } });
+const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] }); // hide
+const turkish = await app.inject({ method: 'POST', path: '/returns', headers: { 'accept-language': 'tr-TR' } });
+out('(turkish.body as ErrorResponse).message', (turkish.body as ErrorResponse).message);
 
-const turkish = await returnBike('tr-TR');
-out('tr-TR', (turkish.body as ErrorResponse).message);
-out('tr-TR language', turkish.headers['Content-Language']);
-
-const german = await returnBike('de');
-out('de', (german.body as ErrorResponse).message);
-out('de language', german.headers['Content-Language']);
-await app.stop();`,
+const german = await app.inject({ method: 'POST', path: '/returns', headers: { 'accept-language': 'de' } });
+out('(german.body as ErrorResponse).message', (german.body as ErrorResponse).message);
+out("german.headers['Content-Language']", german.headers['Content-Language']);
+await app.stop(); // hide`,
       },
       {
         id: 'errors-localize',
-        title: 'The text of an error for a mail, outside an answer',
+        title: 'The same text in a mail, where there is no answer',
         intro:
-          'A job that mails a refused return reads the text itself. The Turkish text is found by the FQN for `tr-TR`; the German one by the class name, and it names a `reason` the error does not have; French has no text.',
+          'When a return is refused at night, a job mails the rider the next morning, and there is no HTTP answer to carry a language. The job reads the text itself. The Turkish text is found by the FQN for `tr-TR`; the German one by the class name, and it names a `reason` the error does not have, so `{{reason}}` stays visible instead of vanishing; French has no text and falls back to the English default.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, localizeError, MapErrorTextSource } from '@leyyo/core';
+        code: `// src/returns/refused-return.mail.ts
+import { ConflictError, defineNamespace, ErrorDef, localizeError, MapErrorTextSource } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Return of {{bikes}} refused at {{dock}}' })
+@ErrorDef(FQN, { message: 'Return of {{bikes}} refused at {{dock}}' }) // the default text; each caller reads it in its own language (errorTexts)
 class ReturnRefusedError extends ConflictError {}
 
 const texts = new MapErrorTextSource({
   tr: { 'velo.shop.ReturnRefusedError': '{{dock}} istasyonu {{bikes}} iadesini reddetti' },
   de: { ReturnRefusedError: 'Rückgabe von {{bikes}} an {{dock}} abgelehnt ({{reason}})' },
 });
-const error = new ReturnRefusedError({ bikes: ['b-17', 'b-18'], dock: 'Alsancak-3' });
-out('English', error.message);
-out('Turkish', localizeError(error, 'tr-TR', texts));
-out('German', localizeError(error, 'de', texts));
-out('French', localizeError(error, 'fr', texts));`,
-      },
-      {
-        id: 'errors-format',
-        title: 'A template filled by hand',
-        intro: 'The filling alone, with an object param written as JSON.',
-        kind: 'run',
-        logs: false,
-        code: `import { formatErrorText } from '@leyyo/core';
+const error = new ReturnRefusedError({ bikes: ['b-17', 'b-18'], dock: 'Alsancak-3' }); // a list is joined with commas
 
-const slots = { free: 2, total: 12 };
-const line = formatErrorText('{{dock}}: {{slots}}', { dock: 'Konak-1', slots });
-out('line', line);`,
+// the subject line of the mail, in the rider's language
+out("localizeError(error, 'tr-TR', texts)", localizeError(error, 'tr-TR', texts));
+out("localizeError(error, 'de', texts)", localizeError(error, 'de', texts));
+out("localizeError(error, 'fr', texts)", localizeError(error, 'fr', texts));`,
       },
     ],
     nest: 'An exception filter of your own translates the message, with nestjs-i18n or another library, for each kind of answer.',
@@ -164,12 +154,13 @@ out('line', line);`,
     examples: [
       {
         id: 'errors-wrap',
-        title: 'The payment provider is down',
+        title: 'The payment provider is down, and its error holds a card token',
         intro:
-          'The provider’s client fails with an error that carries the request, card token included (a stand-in throws it here). `params` is what an answer and a log line may carry; `sensitive` is never written, and the JSON of the error holds no card token.',
+          'The payment provider’s client fails with an error that carries the whole request, card token included, and one day that error was logged as it was. Now it is wrapped in what it means for Velo, a 503: `params` is what an answer and a log line may carry; `sensitive` is never written anywhere. The provider’s client is a stand-in here.',
         kind: 'run',
         logs: false,
-        code: `import { ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/payments/payment.service.ts
+import { ServiceUnavailableError } from '@leyyo/core';
 
 // hide-start
 class ProviderError extends Error {
@@ -188,10 +179,10 @@ try {
 } catch (e) {
   const error = ServiceUnavailableError.from(e, 'The payment provider did not answer', {
     provider: 'kestrel-pay',
-    $sensitive: { merchantKey: 'mk_live_9' },
+    $sensitive: { merchantKey: 'mk_live_9' }, // ours, and never to be logged either
   });
-  out('params', error.params);
-  out('sensitive', error.sensitive);
+  out('error.params', error.params);
+  out('error.sensitive', error.sensitive); // only code that reads it on purpose sees this
 }`,
       },
     ],
@@ -202,21 +193,22 @@ try {
     level: 'expert',
     label: 'Developer errors: where, why and the fix',
     summary:
-      'A mistake in the code or its setup is a `DeveloperError`: the only kind with a code, a kebab-case key a developer searches for, and with a `hint` (why) and a `fix` (the line to write). It is meant for the developer, never for a caller: a call that meets one is answered with a plain 500 (`InternalError`), and the details go to the log; on a developer machine also into `.TODO.md`.',
+      'A mistake in the code or its setup is a `DeveloperError`: the only kind with a code, a kebab-case key a developer searches for, and with a `hint` (why) and a `fix` (the line to write). It is meant for the developer, never for a caller: a call that meets one is answered with a plain 500 (`InternalError`), and the details go to the log; on a developer machine also into `.TODO.md`. Its key also has a page of its own on this site (`address` in the log line).',
     examples: [
       {
         id: 'errors-developer',
-        title: 'A route that reads a config section nobody defined',
+        title: 'A price list that reads a config nobody marked',
         intro:
-          'The caller gets a plain 500; the log line below has the key, the message, the hint and the fix (and `where`, the file and line of the call, left out here).',
+          'A new developer added `PricingConfig` and read it in the price route, but forgot to mark it `@Config`. The rider sees a plain 500; the developer finds a log line with the key, the message, why it happened and the line to write (and `where`, the file and line of the call, left out here). `app` stands for the running service.',
         kind: 'run',
-        code: `import { config, type ErrorResponse, logger } from '@leyyo/core';
+        code: `// src/prices/prices.controller.ts
+import { config, type ErrorResponse, logger } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
-class PricingConfig {}
+class PricingConfig {} // @Config is missing
 
 @Controller({ path: '/prices' })
 @Public()
@@ -227,16 +219,14 @@ class PricesController {
   }
 }
 
-const app = await testKit.app({ classes: [PricesController, HttpServerHost] });
+const app = await testKit.app({ classes: [PricesController, HttpServerHost] }); // hide
 const lines = logger.$testCapture(); // hide
 const answer = await app.inject({ method: 'GET', path: '/prices' });
-const body = answer.body as ErrorResponse;
-out('status', answer.status);
-out('name', body.name);
-out('message', body.message);
+out('answer.status', answer.status);
+out('(answer.body as ErrorResponse).message', (answer.body as ErrorResponse).message); // all the rider learns
 const line = lines.find((l) => l.level === 'error'); // hide
 out('log line (error)', { ...line, error: { ...line?.error, where: undefined } }); // hide
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'An `Error` of your own is answered as 500 `Internal server error`; its message is in the log, with no fix unless you write one into it.',
@@ -246,22 +236,24 @@ await app.stop();`,
     level: 'expert',
     label: 'An error that crosses services',
     summary:
-      'When a service calls another, the answer’s error becomes the same class again on the caller’s side (`reviveError`, which the HTTP client and the broker run): a `BikeTakenError` of the rentals service is a `BikeTakenError` in the shop, with its params, and the services it passed through are kept. Only classes the process knows are revived as themselves; another with a client status (4xx) becomes the class of that status, keeping its name and params, so `instanceof PaymentRequiredError` still works; a 5xx of an unknown class stays a plain error, hidden from the caller. What comes from another service is not trusted: `$sensitive` and any reserved `$` param are dropped (since core 2.0.104 a service sends none: the status travels as the HTTP status, the gRPC code, and `status` at the top of the answer), so the status and the group are those of the class revived here. For a class it does not know, the client status comes from `reviveError(json, status)`, the status the transport received, else `status` of the answer, else a `$status` in the params of a peer on an older core. The `services` of the answer (the last 100) stay with the revived error in `errorServices`, an `ErrorServices` (`errorServices.find(error)`, `undefined` for an error made here), so a service that passes the error on as it is adds its own name to them; an error thrown as another class starts the list again. `reviveError` takes a `PublicError` (what `toPublicJSON` gives and a broker reply, gRPC and GraphQL carry: an `ErrorItem`, one error without stack, causes or sensitive values, with its items) or the whole `ErrorResponse` of an answer.',
+      'When a service calls another, the answer’s error becomes the same class again on the caller’s side (`reviveError`, which the HTTP client and the broker run): a `BikeTakenError` of the rentals service is a `BikeTakenError` in the shop, with its params, and the services it passed through are kept. This is why an error has an FQN and keeps all it carries in `params`: the name finds the class on the other side, and the params are all that has to travel. Only classes the process knows are revived as themselves; another with a client status (4xx) becomes the class of that status, keeping its name and params, so `instanceof PaymentRequiredError` still works; a 5xx of an unknown class stays a plain error, hidden from the caller. What comes from another service is not trusted: `$sensitive` and any reserved `$` param are dropped (since core 2.0.104 a service sends none: the status travels as the HTTP status, the gRPC code, and `status` at the top of the answer), so the status and the group are those of the class revived here. For a class it does not know, the client status comes from `reviveError(json, status)`, the status the transport received, else `status` of the answer, else a `$status` in the params of a peer on an older core. The `services` of the answer (the last 100) stay with the revived error in `errorServices`, an `ErrorServices` (`errorServices.find(error)`, `undefined` for an error made here), so a service that passes the error on as it is adds its own name to them; an error thrown as another class starts the list again. `reviveError` takes a `PublicError` (what `toPublicJSON` gives and a broker reply, gRPC and GraphQL carry: an `ErrorItem`, one error without stack, causes or sensitive values, with its items) or the whole `ErrorResponse` of an answer.',
     examples: [
       {
         id: 'errors-services',
-        title: 'The shop reads the rentals service’s error',
-        intro: 'The JSON stands for the answer the HTTP client got.',
+        title: 'The shop books a tour and pays for it',
+        intro:
+          'The shop books a guided tour through the tours service and charges the rider through billing. The tours service’s `SeatTakenError` is a class the shop knows (it is in the types package of tours), so it comes back as that class, with the services it passed. Billing’s `CardExpiredError` is not, so it comes back as the class of its status, 402, keeping its name. The JSON stands for the answers the HTTP client got.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, errorServices, reviveError } from '@leyyo/core';
+        code: `// src/tours/tour-booking.service.ts
+import { ConflictError, defineNamespace, ErrorDef, errorServices, PaymentRequiredError, reviveError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' })
+@ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' }) // the default text; each caller reads it in its own language (errorTexts)
 class SeatTakenError extends ConflictError {}
 
-const error = reviveError({
+const fromTours = reviveError({
   name: 'velo.shop.SeatTakenError',
   message: 'Seat 4 of tour t-9 is taken',
   params: { seat: 4, tourId: 't-9' },
@@ -269,31 +261,10 @@ const error = reviveError({
   time: 0,
   services: ['tours-service', 'rentals-service'],
 });
-if (error instanceof SeatTakenError) {
-  out('params', error.params);
-  out('services', errorServices.find(error));
-}`,
-      },
-      {
-        id: 'errors-services-unknown',
-        title: 'An error class the shop does not know',
-        intro:
-          'The billing service answers a 402 of its own class; the shop gets a `PaymentRequiredError` that keeps the name and the params.',
-        kind: 'run',
-        logs: false,
-        code: `import { PaymentRequiredError, reviveError } from '@leyyo/core';
+if (fromTours instanceof SeatTakenError) out('errorServices.find(fromTours)', errorServices.find(fromTours)); // offer another seat
 
-const error = reviveError({
-  name: 'velo.billing.CardExpiredError',
-  message: 'The card expired',
-  params: {},
-  status: 402,
-  time: 0,
-});
-if (error instanceof PaymentRequiredError) {
-  out('name', error.name);
-  out('message', error.message);
-}`,
+const fromBilling = reviveError({ name: 'velo.billing.CardExpiredError', message: 'The card expired', params: {}, status: 402, time: 0 });
+if (fromBilling instanceof PaymentRequiredError) out('fromBilling.name', fromBilling.name); // ask for another card`,
       },
     ],
     nest: 'An HTTP client gets a status and a body; turning them back into an exception class is code of your own.',
@@ -303,34 +274,29 @@ if (error instanceof PaymentRequiredError) {
     level: 'expert',
     label: 'Several errors as one',
     summary:
-      'Work that goes on after a failure (an import of many rows, a batch of messages) collects its errors and answers them together: `MultipleError.of(items)`. Its status comes from its items: their common status when they share one, else 500 when any is a 5xx, else 400. The answer lists every item, one level deep (a nested `MultipleError` gives its own items), each with its name, message and params, so a client shows every refused row at once; the answer itself is named `leyyo.core.MultipleError`; the log line keeps each item with its stack. A `ValidationError` is one too, one item per refused field.',
+      'Work that goes on after a failure (an import of many rows, a batch of messages) collects its errors and answers them together: `MultipleError.of(items)`. Its status comes from its items: their common status when they share one (two refusals of one kind answer 409), else 500 when any is a 5xx, else 400. The answer lists every item, one level deep (a nested `MultipleError` gives its own items), each with its name, message and params, so a client shows every refused row at once; the answer itself is named `leyyo.core.MultipleError`; the log line keeps each item with its stack. A `ValidationError` is one too, one item per refused field.',
     examples: [
       {
         id: 'errors-multiple',
-        title: 'An import of bikes, row by row',
+        title: 'A supplier’s file of bikes, with two bad rows',
         intro:
-          'Two rows are refused for different client reasons, so the answer is a 400 with both. Two refusals of one kind would answer 409; a row that hit the database, 500.',
+          'The supplier uploads its bikes as a file, and the first version of the import stopped at the first bad row, so they fixed one row per upload. Now the import goes on after each refusal and answers them all at once: two rows refused for different client reasons make a 400.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, toErrorResult } from '@leyyo/core';
+        code: `// src/fleet/bike-import.ts
+import { BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Frame {{frame}} is in use' })
+@ErrorDef(FQN, { message: 'Frame {{frame}} is in use' }) // the default text; each caller reads it in its own language (errorTexts)
 class FrameTakenError extends ConflictError {}
 
-// Collected while the rows were imported; the import went on after each.
-const refused: BaseError[] = [
-  new FrameTakenError({ frame: 'TRK-3' }),
-  new NotFoundError({ entity: 'model', id: 'm-9' }),
-];
+// collected while the rows were imported; the import went on after each
+const refused: BaseError[] = [new FrameTakenError({ frame: 'TRK-3' }), new NotFoundError({ entity: 'model', id: 'm-9' })];
 
-const result = toErrorResult(MultipleError.of(refused));
-if (!result.ok) {
-  out('status', result.status);
-  out('name', result.body.name);
-  out('items', result.body.items);
-}`,
+const result = toErrorResult(MultipleError.of(refused)); // what every transport answers
+if (!result.ok) out('result.status', result.status);
+if (!result.ok) out('result.body.items', result.body.items);`,
       },
     ],
     nest: 'Nothing built in: a list of errors is a body you design, with the status chosen by hand.',
@@ -340,66 +306,30 @@ if (!result.ok) {
     level: 'guru',
     label: 'Error groups',
     summary:
-      'Every error belongs to a group, for those who watch errors rather than handle them: `developer` (a mistake in the code), `validation` (input that does not fit), `security` (authentication and authorization), `connection` (a remote service, a database, a broker), or a group an application adds with `defineErrorGroup`. A class takes its group with `@ErrorDef({ group })` and its subclasses inherit it; one error may say another with `$group`. The group is in every log line of the error (`ctx.errorGroup`, and `event.category` in ECS: `authentication`, `network`, `configuration`), so an alert or a dashboard follows a group, not a list of classes that grows. `BUILTIN_ERROR_GROUPS` lists the four built-in ones; `isErrorGroup(name)` says whether a name is one of them or was added, which a package checks before it takes a group from its config. A group is known before a class names it: `@ErrorDef({ group })` with a name nobody defined stops at the class (`leyyo.core.error.unknown-group`), so a typo never makes a group of its own, and `defineErrorGroup` takes kebab-case names only (`leyyo.core.error.invalid-group`). `InvalidValueError` is the ready class of the `validation` group for a value that does not fit (a wrong type, an unknown option) inside the code: it has no status, so it is answered as the hidden 500; input of a caller is refused with a `ValidationError` (422) instead.',
+      'Every error belongs to a group, for those who watch errors rather than handle them: `developer` (a mistake in the code), `validation` (input that does not fit), `security` (authentication and authorization), `connection` (a remote service, a database, a broker), or a group an application adds with `defineErrorGroup`. A class takes its group with `@ErrorDef({ group })` and its subclasses inherit it; one error may say another with `$group`. The group is in every log line of the error (`ctx.errorGroup`, and `event.category` in ECS: `authentication`, `network`, `configuration`), so an alert or a dashboard follows a group, not a list of classes that grows. `BUILTIN_ERROR_GROUPS` lists the four built-in ones; `isErrorGroup(name)` says whether a name is one of them or was added (`false` for a `fleet` nobody defined), which a package checks before it takes a group from its config. A group is known before a class names it: `@ErrorDef({ group })` with a name nobody defined stops at the class (`leyyo.core.error.unknown-group`), so a typo never makes a group of its own, and `defineErrorGroup` takes kebab-case names only (`leyyo.core.error.invalid-group`). `InvalidValueError` is the ready class of the `validation` group for a value that does not fit (a wrong type, an unknown option) inside the code; its message is `Invalid value`, and it has no status, so it is answered as the hidden 500 (`InternalError`); input of a caller is refused with a `ValidationError` (422) instead.',
     examples: [
       {
         id: 'errors-groups',
-        title: 'Billing errors, as a group of their own',
+        title: 'An alert for billing, whatever class the error is',
         intro:
-          'The group is defined once at startup; a subclass inherits it, and one error of another class may say it with `$group`. A plain 503 stays in `connection`.',
+          'Finance wanted to be paged for anything that goes wrong in billing, and the list of billing error classes kept growing. The group is defined once at the start; a subclass inherits it, a 503 from the bank says it with `$group`, and a 503 from the cache stays in `connection`, so finance is not woken up for it.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineErrorGroup, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/billing/billing.errors.ts
+import { ConflictError, defineErrorGroup, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-defineErrorGroup('billing');
+defineErrorGroup('billing'); // at the start, before any class names it
 
-@ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' })
+@ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' }) // the default text; each caller reads it in its own language (errorTexts)
 class InvoiceLockedError extends ConflictError {}
 @ErrorDef(FQN, { message: 'Credit note {{no}} is locked' })
-class CreditNoteLockedError extends InvoiceLockedError {}
+class CreditNoteLockedError extends InvoiceLockedError {} // billing too, by inheritance
 
-const creditNote = new CreditNoteLockedError({ no: 'CN-2' });
-out('credit note', creditNote.group);
-
-const bankDown = new ServiceUnavailableError('The bank did not answer', { $group: 'billing' });
-out('bank down', bankDown.group);
-
-const cacheDown = new ServiceUnavailableError('The cache did not answer');
-out('cache down', cacheDown.group);`,
-      },
-      {
-        id: 'errors-groups-config',
-        title: 'A group named in a config',
-        intro:
-          'A package that takes a group from its config checks the name first; `fleet` was never defined.',
-        kind: 'run',
-        logs: false,
-        code: `import { BUILTIN_ERROR_GROUPS, isErrorGroup } from '@leyyo/core';
-
-const alertGroup = 'fleet'; // read from the config
-out('known', isErrorGroup(alertGroup));
-out('built in', BUILTIN_ERROR_GROUPS);`,
-      },
-      {
-        id: 'errors-groups-invalid',
-        title: 'A value that does not fit, inside the code',
-        intro:
-          'An `InvalidValueError` has no status, so a caller who meets it gets the hidden 500.',
-        kind: 'run',
-        logs: false,
-        code: `import { InvalidValueError, toErrorResult } from '@leyyo/core';
-
-const error = new InvalidValueError({ field: 'tariff', value: 'hourly+' });
-out('message', error.message);
-out('group', error.group);
-
-const result = toErrorResult(error);
-if (!result.ok) {
-  out('status', result.status);
-  out('name', result.body.name);
-}`,
+out("new CreditNoteLockedError({ no: 'CN-2' }).group", new CreditNoteLockedError({ no: 'CN-2' }).group);
+out('bankDown.group', new ServiceUnavailableError('The bank did not answer', { $group: 'billing' }).group);
+out('cacheDown.group', new ServiceUnavailableError('The cache did not answer').group);`,
       },
     ],
     nest: 'No groups: a filter or an alert lists the exception classes it cares about.',
@@ -410,83 +340,36 @@ if (!result.ok) {
     level: 'beginner',
     label: 'One error, the same on every transport',
     summary:
-      'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (the error’s `$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, status, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them and without the error’s own `$` params (`$status`, `$group`: they tell the server what to answer and stay with it, on every transport), the status at the top of the body instead, so a transport without a status of its own still carries it. An error class of your own without an FQN goes out under its bare class name, with the developer warning `leyyo.core.fqn.missing` once per class (`@ErrorDef(FQN, ...)` names it). HTTP sends that body (and the name as its status text), with the headers the error asked for (`errorHeaders.set(error, { ... })`, read with `errorHeaders.of`, an `ErrorHeaders`, its causes’ merged in; never in the params, so never shown or logged: the `WWW-Authenticate` of a 401); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the name only (the FQN of the class, never the message or the params).',
+      'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (the error’s `$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, status, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them and without the error’s own `$` params (`$status`, `$group`: they tell the server what to answer and stay with it, on every transport), the status at the top of the body instead, so a transport without a status of its own still carries it. An error class of your own without an FQN goes out under its bare class name, with the developer warning `leyyo.core.fqn.missing` once per class (`@ErrorDef(FQN, ...)` names it). HTTP sends that body (and the name as its status text, as the first example of this page shows), with the headers the error asked for (`errorHeaders.set(error, { ... })`, read with `errorHeaders.of`, an `ErrorHeaders`, its causes’ merged in; never in the params, so never shown or logged: the `WWW-Authenticate` of a 401); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the name only (the FQN of the class, never the message or the params).',
     examples: [
       {
         id: 'errors-everywhere',
-        title: 'A taken bike over HTTP',
+        title: 'A taken dock slot, for the web app and for the dock kiosk',
         intro:
-          'The route throws; the answer has the status of the class, its FQN as the status text, and the body `toErrorResult` made (with the time, the correlation id and the services too).',
+          'The web app talks GraphQL to the stations service, and the kiosk on each dock talks gRPC. Both meet the same taken slot, and both read the same name and params from it, so the two teams wrote one error screen between them. Here is what each transport sends, and what the gRPC client reads back.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse } from '@leyyo/core';
-import { Post } from '@leyyo/common-http';
-import { Public } from '@leyyo/security';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.rentals');
-
-@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
-class BikeTakenError extends ConflictError {}
-
-@Controller({ path: '/bikes' })
-@Public()
-class BikeController {
-  @Post('/b-17/rent') rent() {
-    throw new BikeTakenError({ bikeId: 'b-17' });
-  }
-}
-
-const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
-const answer = await app.inject({ method: 'POST', path: '/bikes/b-17/rent' });
-const body = answer.body as ErrorResponse;
-out('status', answer.status);
-out('statusText', answer.statusText);
-out('name', body.name);
-out('params', body.params);
-out('body.status', body.status);
-await app.stop();`,
-      },
-      {
-        id: 'errors-everywhere-graphql',
-        title: 'A full tour in a GraphQL answer',
-        intro: 'What a resolver that throws an error answers: the fields go into `extensions`.',
-        kind: 'run',
-        logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
+        code: `// src/stations/slot-taken.error.ts
+import { ConflictError, defineNamespace, ErrorDef, toErrorResult } from '@leyyo/core';
 import { graphqlErrors } from '@leyyo/graphql';
-
-const FQN = defineNamespace('velo.tours');
-
-@ErrorDef(FQN, { message: 'Tour {{tourId}} is full' })
-class TourFullError extends ConflictError {}
-
-const error = graphqlErrors.from(new TourFullError({ tourId: 't-9' }));
-out('message', error.message);
-out('extensions', error.extensions);`,
-      },
-      {
-        id: 'errors-everywhere-grpc',
-        title: 'A taken dock slot over gRPC',
-        intro:
-          'The status of the answer, as the gRPC server sends it (`ALREADY_EXISTS` for a 409, with a `google.rpc.ErrorInfo` and a `google.rpc.LocalizedMessage` in its details), and the error a gRPC client reads back.',
-        kind: 'run',
-        logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, toErrorResult } from '@leyyo/core';
 import { grpcStatus } from '@leyyo/grpc';
 
 const FQN = defineNamespace('velo.stations');
 
-@ErrorDef(FQN, { message: 'Slot {{slot}} of {{dock}} is taken' })
+@ErrorDef(FQN, { message: 'Slot {{slot}} of {{dock}} is taken' }) // the default text; each caller reads it in its own language (errorTexts)
 class SlotTakenError extends ConflictError {}
 
-const result = toErrorResult(new SlotTakenError({ dock: 'Konak-1', slot: 4 }));
+const error = new SlotTakenError({ dock: 'Konak-1', slot: 4 });
+
+// what a resolver that throws it answers to the web app
+out('graphqlErrors.from(error).extensions', graphqlErrors.from(error).extensions);
+
+// what the gRPC server sends to the kiosk, and what the kiosk's client reads back
+const result = toErrorResult(error);
 if (!result.ok) {
   const failure = grpcStatus.failureOf(result.body, result.status, 'en');
-  out('code', grpcStatus.nameOf(failure.code));
-  out('message', failure.message);
-  out('read back', grpcStatus.errorOf(failure));
+  out('grpcStatus.nameOf(failure.code)', grpcStatus.nameOf(failure.code));
+  out('grpcStatus.errorOf(failure)', grpcStatus.errorOf(failure));
 }`,
       },
     ],
@@ -507,64 +390,53 @@ if (!result.ok) {
     level: 'expert',
     label: 'What a caller never sees',
     summary:
-      'An error without a status, a developer error and every 5xx answer `InternalError` with the message `Internal error` and no params: a database error, a timeout of a driver or a mistake in the code never tells a caller how the service is built. The details go to the log, with the correlation id the caller got, so support finds them from the answer. A 5xx whose message is meant for the caller (a maintenance window, a dependency that is down by plan) says so with `@ErrorDef({ isShown: true })`. Sensitive values never leave either way: the fields of a wrapped error and `$sensitive` live in `sensitive`, which no answer and no log line writes.',
+      'An error without a status, a developer error and every 5xx answer `InternalError` with the message `Internal error` and no params: a database error, a timeout of a driver or a mistake in the code never tells a caller how the service is built. The details go to the log, with the correlation id the caller got, so support finds them from the answer. A 5xx whose message is meant for the caller (a maintenance window, a dependency that is down by plan) says so with `@ErrorDef({ isShown: true })`. Sensitive values never leave either way: the fields of a wrapped error and `$sensitive` live in `sensitive`, which no answer and no log line writes. The params of an answer pass the masking of a log line: an e-mail, a phone number and a token are masked by their keys out of the box, a key of the application’s own once it is named (`LOG_PII_KEYS`, `logger.addPiiKeys`) or its field is `@Pii`.',
     examples: [
       {
         id: 'errors-hidden',
-        title: 'Two 503s: one hidden, one shown',
+        title: 'The bank is down, or payments are paused: only one is the rider’s business',
         intro:
-          'Both are 503s. The bank being down is hidden, and the token given as `$sensitive` is not in the answer; the pause is shown with its params.',
+          'Both are 503s. When the bank does not answer, the rider learns nothing about Velo’s banks (and the token given as `$sensitive` goes nowhere); when payments are paused for the nightly settlement, the rider should know until when.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
+        code: `// src/payments/payment.errors.ts
+import { defineNamespace, ErrorDef, ServiceUnavailableError, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.payments');
 
-@ErrorDef(FQN, { message: 'The bank {{bank}} did not answer' })
+@ErrorDef(FQN, { message: 'The bank {{bank}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
 class BankDownError extends ServiceUnavailableError {}
-@ErrorDef(FQN, { message: 'Payments are paused until {{until}}', isShown: true })
+@ErrorDef(FQN, { message: 'Payments are paused until {{until}}', isShown: true }) // meant for the rider
 class PaymentsPausedError extends ServiceUnavailableError {}
 
 const bankDown = toErrorResult(new BankDownError({ bank: 'ziraat', $sensitive: { token: 'tk_live_91' } }));
-if (!bankDown.ok) {
-  out('bank down', bankDown.body.message);
-  out('bank down params', bankDown.body.params);
-}
+if (!bankDown.ok) out('bankDown.body.message', bankDown.body.message);
+if (!bankDown.ok) out('bankDown.body.params', bankDown.body.params);
 
 const paused = toErrorResult(new PaymentsPausedError({ until: '03:00' }));
-if (!paused.ok) {
-  out('paused', paused.body.message);
-  out('paused params', paused.body.params);
-}`,
+if (!paused.ok) out('paused.body.message', paused.body.message);`,
       },
       {
         id: 'errors-masked-params',
-        title: 'Personal data in the params of a shown error',
+        title: 'An e-mail that is taken, without showing the e-mail',
         intro:
-          'The params of an answer pass the masking of a log line. An e-mail, a phone number and a token are masked by their keys out of the box; a key of the application’s own (`licenseNo`) once it is named (`LOG_PII_KEYS`, `logger.addPiiKeys`), or its field is `@Pii`.',
+          'Sign-up answers that an address is taken, and someone put the whole form into the params “for debugging”. The answer masks them the way a log line does: the e-mail, the phone and the token by their keys, and the driving licence number once the application names its key.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, logger, toErrorResult } from '@leyyo/core';
+        code: `// src/accounts/email-taken.error.ts
+import { ConflictError, defineNamespace, ErrorDef, logger, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.accounts');
 
-@ErrorDef(FQN, { message: 'The address is taken' })
+@ErrorDef(FQN, { message: 'The address is taken' }) // the default text; each caller reads it in its own language (errorTexts)
 class EmailTakenError extends ConflictError {}
 
-logger.addPiiKeys(['licenseNo']); // or LOG_PII_KEYS=licenseNo
+logger.addPiiKeys(['licenseNo']); // src/main.ts, or LOG_PII_KEYS=licenseNo
 
 const result = toErrorResult(
-  new EmailTakenError({
-    email: 'ayse.kaya@example.com',
-    phone: '+90 532 111 22 33',
-    token: 'tk_live_91',
-    licenseNo: 'TR-35-889201',
-    plan: 'weekly',
-  }),
+  new EmailTakenError({ email: 'ayse.kaya@example.com', phone: '+90 532 111 22 33', token: 'tk_live_91', licenseNo: 'TR-35-889201', plan: 'weekly' }),
 );
-if (!result.ok) {
-  out('params', result.body.params);
-}`,
+if (!result.ok) out('result.body.params', result.body.params);`,
       },
     ],
     nest: 'Exceptions that are not `HttpException` answer 500 `Internal server error`; an `HttpException` answers what it carries, so leaking is a matter of discipline.',
@@ -579,31 +451,32 @@ if (!result.ok) {
     examples: [
       {
         id: 'errors-logged',
-        title: 'Logged, then logged again by a caller',
+        title: 'One overdue rental, logged by two layers',
         intro:
-          'The same error twice: the full line, then the short one. Code that passes errors on reads the mark under `ERROR_LOGGED` to see who logged it.',
+          'The returns service logged the error, then the API layer above it caught it and logged it again, and the on-call developer counted two problems where there was one. The second line is now short and says who logged it first; code that passes errors on can read the same mark.',
         kind: 'run',
-        code: `import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, type ErrorLoggedMark, logger } from '@leyyo/core';
+        code: `// src/returns/return.service.ts
+import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, type ErrorLoggedMark, logger } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.rentals');
 
-@ErrorDef(FQN, { message: 'Rental {{rentalId}} is {{hours}} hours overdue' })
+@ErrorDef(FQN, { message: 'Rental {{rentalId}} is {{hours}} hours overdue' }) // the default text; each caller reads it in its own language (errorTexts)
 class RentalOverdueError extends ConflictError {}
 
-const log = logger.named('velo.rentals.Returns');
 const error = new RentalOverdueError({ rentalId: 'r-41', hours: 30 });
-log.error('the return was refused', error);
-logger.named('velo.rentals.Api').error('the call failed', error); // a caller that logs it again
+logger.named('velo.rentals.Returns').error('the return was refused', error);
 
-const mark = Reflect.get(error, ERROR_LOGGED) as ErrorLoggedMark | undefined;
-out('logged by', mark?.logger);
-out('lines', mark?.count);`,
+// src/api/api.handler.ts: a layer above that logs again
+logger.named('velo.rentals.Api').error('the call failed', error);
+
+const mark = Reflect.get(error, ERROR_LOGGED) as ErrorLoggedMark | undefined; // a hidden property, never sent
+out('mark?.logger', mark?.logger);`,
       },
       {
         id: 'errors-uncaught',
         title: 'An error nothing caught',
         intro:
-          'Once, in the entry point; the options are the exit code, how long the writer may flush, and the exit itself.',
+          'Once, in the entry point. A promise somebody forgot to await must not leave the pod half alive: the error is written, the log flushed, and the process ends, so Kubernetes starts a clean one.',
         kind: 'code',
         source: 'src/main.ts of a service',
         code: `import { handleUncaught, lifecycle } from '@leyyo/core';
@@ -627,15 +500,17 @@ await lifecycle.start();`,
     examples: [
       {
         id: 'errors-watching',
-        title: 'A watcher that counts errors by name',
-        intro: 'It hears an error that is caught and handled, and one wrapped from a library.',
+        title: 'How often is a dock full, even when nobody sees an error?',
+        intro:
+          'Operations asked how often riders meet a full dock. The app catches that error and quietly suggests the next dock, so it never reaches a log. A watcher hears every error as it is made, the handled ones and those wrapped from a library too.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, ServiceUnavailableError, setErrorWatcher } from '@leyyo/core';
+        code: `// src/ops/error-counter.ts
+import { ConflictError, defineNamespace, ErrorDef, ServiceUnavailableError, setErrorWatcher } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.rentals');
 
-@ErrorDef(FQN, { message: 'Dock {{dock}} is full' })
+@ErrorDef(FQN, { message: 'Dock {{dock}} is full' }) // the default text; each caller reads it in its own language (errorTexts)
 class DockFullError extends ConflictError {}
 
 const counts: Record<string, number> = {};
@@ -646,12 +521,12 @@ setErrorWatcher((error) => {
 try {
   throw new DockFullError({ dock: 'd-3' });
 } catch {
-  // handled: the caller tries the next dock
+  // handled: the app suggests the next dock
 }
 ServiceUnavailableError.from(new Error('connect ECONNREFUSED 10.0.0.7:6379'), 'The cache did not answer');
 
 out('counts', counts);
-setErrorWatcher(undefined);`,
+setErrorWatcher(undefined); // hide`,
       },
     ],
     nest: 'No counterpart: an exception filter sees only what reaches it, and only on the transport it is bound to.',
@@ -661,49 +536,25 @@ setErrorWatcher(undefined);`,
     level: 'expert',
     label: 'A class for every status, and the pool of classes',
     summary:
-      '`@leyyo/core` has a class for every 4xx and 5xx status, from `BadRequestError` to `NetworkAuthenticationRequiredError`, each with its FQN and its group (`UnauthorizedError` and `ForbiddenError` are `security`, `ServiceUnavailableError` and `GatewayTimeoutError` are `connection`); `HttpError` itself has no status and answers 500. An application error extends the class of its status and never sets `status` itself. `httpErrorRegistry.find(status)` (the one instance of `HttpErrorRegistry`) gives the class of a status (a client mapping an answer), `undefined` for a status without one (418, a 2xx), so a client writes `httpErrorRegistry.find(status) ?? HttpError`; `HTTP_ERROR_CLASSES` is the read-only map behind it, every status with its class, for a tool that lists or documents them all; and `errorPool` (an `ErrorPool`) holds every class `@ErrorDef` registered (its options are `ErrorDefOptions`), by FQN, by class name and by status: it is how an error answered by another service becomes its own class again, or, when the class is not known here, the class of its status. The base classes have FQNs too, `leyyo.core.BaseError`, `leyyo.core.MultipleError`, `leyyo.core.DeveloperError`, `leyyo.core.LateSetupError` and `leyyo.core.InvalidValueError` (given after the registry loads, since the file that defines them cannot use `@ErrorDef`), so answers, log lines, spans and saga runs show them under these names; the bare names an older service still sends (`MultipleError`) are found by class name and revive as before. `error.name` in the code stays the class name. `ERRORS_SERVICES_MAX` (20) keeps the last services an error went through (`1` only this one, `0` none), and `checkRevivable(error)` is the test helper that tells whether a class survives the trip: no own fields outside `params`, the same class and public JSON after a revive.',
+      '`@leyyo/core` has a class for every 4xx and 5xx status, from `BadRequestError` to `NetworkAuthenticationRequiredError`, each with its FQN and its group (`UnauthorizedError` and `ForbiddenError` are `security`, `ServiceUnavailableError` and `GatewayTimeoutError` are `connection`); `HttpError` itself has no status and answers 500. An application error extends the class of its status and never sets `status` itself. `httpErrorRegistry.find(status)` (the one instance of `HttpErrorRegistry`) gives the class of a status (a client mapping an answer), `undefined` for a status without one (418, a 2xx), so a client writes `httpErrorRegistry.find(status) ?? HttpError`; `HTTP_ERROR_CLASSES` is the read-only map behind it, every status with its class (39: 28 client statuses and 11 server statuses, 500 to 508, 510 and 511), for a tool that lists or documents them all; and `errorPool` (an `ErrorPool`) holds every class `@ErrorDef` registered (its options are `ErrorDefOptions`), by FQN, by class name and by status: it is how an error answered by another service becomes its own class again, or, when the class is not known here, the class of its status. The base classes have FQNs too, `leyyo.core.BaseError`, `leyyo.core.MultipleError`, `leyyo.core.DeveloperError`, `leyyo.core.LateSetupError` and `leyyo.core.InvalidValueError` (given after the registry loads, since the file that defines them cannot use `@ErrorDef`), so answers, log lines, spans and saga runs show them under these names; the bare names an older service still sends (`MultipleError`) are found by class name and revive as before. `error.name` in the code stays the class name. `ERRORS_SERVICES_MAX` (20) keeps the last services an error went through (`1` only this one, `0` none), and `checkRevivable(error)` is the test helper that tells whether a class survives the trip: no own fields outside `params`, the same class and public JSON after a revive; an empty list means it does.',
     examples: [
       {
         id: 'errors-classes',
-        title: 'The class of a status a client got',
+        title: 'A partner API that answers with a bare status',
         intro:
-          'A client of a service that sends no body maps the status to a class; 418 has none, so it falls back to `HttpError`.',
+          'The weather API Velo uses to warn riders of storms answers errors with a status and no body. The client turns the status into the class of that status, so the code above it catches a `TooManyRequestsError` like any other; a status without a class (418, the teapot) falls back to `HttpError`.',
         kind: 'run',
         logs: false,
-        code: `import { HttpError, httpErrorRegistry } from '@leyyo/core';
+        code: `// src/weather/weather.client.ts
+import { HttpError, httpErrorRegistry } from '@leyyo/core';
 
-const tooMany = httpErrorRegistry.find(429) ?? HttpError;
-out('429', tooMany.name);
+function errorOf(status: number): HttpError {
+  const ErrorClass = httpErrorRegistry.find(status) ?? HttpError;
+  return new ErrorClass({ api: 'weather' });
+}
 
-const teapot = httpErrorRegistry.find(418) ?? HttpError;
-out('418', teapot.name);`,
-      },
-      {
-        id: 'errors-classes-list',
-        title: 'Every status that has a class',
-        intro: '`HTTP_ERROR_CLASSES` holds 39 classes: 28 client statuses and 11 server statuses.',
-        kind: 'run',
-        logs: false,
-        code: `import { HTTP_ERROR_CLASSES } from '@leyyo/core';
-
-const serverStatuses = [...HTTP_ERROR_CLASSES.keys()].filter((status) => status >= 500);
-out('5xx', serverStatuses);`,
-      },
-      {
-        id: 'errors-classes-revivable',
-        title: 'A test that a class survives the trip',
-        intro: 'An empty list: nothing keeps the class from being revived as itself.',
-        kind: 'run',
-        logs: false,
-        code: `import { checkRevivable, ConflictError, defineNamespace, ErrorDef } from '@leyyo/core';
-
-const FQN = defineNamespace('velo.rentals');
-
-@ErrorDef(FQN, { message: 'Bike {{bikeId}} has no helmet' })
-class HelmetMissingError extends ConflictError {}
-
-const problems = checkRevivable(new HelmetMissingError({ bikeId: 'b-17' }));
-out('problems', problems);`,
+out('errorOf(429).name', errorOf(429).name);
+out('errorOf(418).name', errorOf(418).name);`,
       },
     ],
     nest: '`HttpException` subclasses for common statuses (`NotFoundException`, `ConflictException`, ...); none carry an FQN, and a client never gets the class back.',
@@ -713,20 +564,21 @@ out('problems', problems);`,
     level: 'guru',
     label: 'Params, causes, and why errors have no field initializers',
     summary:
-      'Params merge in a fixed order: the ones given, then the class’s `defParams`, then those of a wrapped error, nested `params` flattened, a conflict kept as both values, `$` keys reserved for the platform. `X.from(e)` wraps a value in the class `X`, moving the fields of the wrapped error to `sensitive` and keeping the nearest inner error’s `$status`; given an error that is an `X` already, it gives it back as it is, the new message and params left aside. `BaseError.cast(e)` keeps any BaseError as it is. Causes are kept in a chain (the nearest ten and the root, at most a hundred looked at), written as “Caused by” parts of the lazy stack. Errors are often made without running their constructor (`from`, `cast`, a revive), so a class of an error holds no field initializers: what it carries is in `params`, read through getters, which is what makes it survive the trip to another service; params are `ErrorParams`, a record whose `$` keys are the platform’s, and `toJSON` gives the `SerializedError` of a log (a `SerializedMultipleError` with its items), stack included, never for a caller. That path is `createError(ErrorClass, message, params)`, for a package that builds errors from data (a codec, a revive of its own): it makes a real error of the class without calling its constructor, with the class’s message when `message` is `undefined`, its params merged and placed into the message, and the stack starting at the caller; unlike `new`, the error watcher does not hear it. `networkErrors.isNetwork(e)` and `codeOf(e)` (a `NetworkErrors`, the one table of network codes of leyyo) tell a network failure (`ECONNREFUSED`, `ETIMEDOUT`, the codes of undici) in what a library threw, following its `cause` and the `errors` of an `AggregateError` five levels deep, so a driver wraps it in its own 503: `networkErrors.isNetwork(e) ? SqlUnavailableError.from(e) : e`.',
+      "Params merge in a fixed order: the ones given, then the class’s `defParams`, then those of a wrapped error, nested `params` flattened, a conflict kept as both values, `$` keys reserved for the platform. `X.from(e)` wraps a value in the class `X`, moving the fields of the wrapped error to `sensitive` and keeping the nearest inner error’s `$status`; given an error that is an `X` already, it gives it back as it is, the new message and params left aside (`BaseError.from(invoiceServiceDown, 'Starting the rental failed', { rentalId })` is still the invoice error, with its own message and params). `BaseError.cast(e)` keeps any BaseError as it is. Causes are kept in a chain (the nearest ten and the root, at most a hundred looked at), written as “Caused by” parts of the lazy stack. Errors are often made without running their constructor (`from`, `cast`, a revive), so a class of an error holds no field initializers: what it carries is in `params`, read through getters, which is what makes it survive the trip to another service; params are `ErrorParams`, a record whose `$` keys are the platform’s, and `toJSON` gives the `SerializedError` of a log (a `SerializedMultipleError` with its items), stack included, never for a caller. That path is `createError(ErrorClass, message, params)`, for a package that builds errors from data (a codec, a revive of its own): it makes a real error of the class without calling its constructor, with the class’s message when `message` is `undefined`, its params merged and placed into the message, and the stack starting at the caller; unlike `new`, the error watcher does not hear it. `networkErrors.isNetwork(e)` and `codeOf(e)` (a `NetworkErrors`, the one table of network codes of leyyo) tell a network failure (`ECONNREFUSED`, `ETIMEDOUT`, the codes of undici) in what a library threw, following its `cause` and the `errors` of an `AggregateError` five levels deep, so a driver wraps it in its own 503: `networkErrors.isNetwork(e) ? SqlUnavailableError.from(e) : e`.",
     examples: [
       {
         id: 'errors-inside',
-        title: 'A driver failure, checked and wrapped',
+        title: 'The fleet service refuses the connection',
         intro:
-          'What `fetch` throws when the fleet service refuses the connection: a `TypeError` with the socket’s error as its cause. The fields of the socket’s error (`code`, `address`) move to `sensitive`, and the stack ends with `Caused by: Error: connect ECONNREFUSED 10.0.0.7:7120`.',
+          'When the fleet service restarts, `fetch` throws a `TypeError` with the socket’s error as its cause, and the rental page answered 500 with no word of why. The client checks whether it is a network failure, following the causes, and wraps it in the 503 of what it means. The fields of the socket’s error (`code`, `address`) move to `sensitive`, and the stack ends with `Caused by: Error: connect ECONNREFUSED 10.0.0.7:7120`. The failing client is a stand-in here.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/fleet/fleet.client.ts
+import { defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.fleet');
 
-@ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' })
+@ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
 class FleetDownError extends ServiceUnavailableError {}
 
 // hide-start
@@ -740,54 +592,36 @@ const fleetClient = {
 try {
   await fleetClient.listBikes();
 } catch (e) {
-  out('code', networkErrors.codeOf(e));
+  out('networkErrors.codeOf(e)', networkErrors.codeOf(e)); // found in the cause
   if (networkErrors.isNetwork(e)) {
-    const error = FleetDownError.from(e, undefined, { region: 'aegean' });
-    out('message', error.message);
-    out('params', error.params);
+    const error = FleetDownError.from(e, undefined, { region: 'aegean' }); // undefined: the class's message
+    out('error.message', error.message);
   }
 }`,
       },
       {
-        id: 'errors-inside-again',
-        title: 'Wrapping an error that is of the class already',
-        intro:
-          'A caller wraps what it caught in `BaseError`; the error already is one, so `from` gives it back as it is, without the new message and params.',
-        kind: 'run',
-        logs: false,
-        code: `import { BaseError, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
-
-const FQN = defineNamespace('velo.billing');
-
-@ErrorDef(FQN, { message: 'The invoice service of {{region}} did not answer' })
-class InvoiceServiceDownError extends ServiceUnavailableError {}
-
-const caught = new InvoiceServiceDownError({ region: 'aegean' });
-const error = BaseError.from(caught, 'Starting the rental failed', { rentalId: 'r-41' });
-out('message', error.message);
-out('params', error.params);`,
-      },
-      {
         id: 'errors-inside-create',
-        title: 'An error built from data',
+        title: 'An error built from data, for a codec',
         intro:
-          'A codec builds the error with `createError`: a real `MapServiceDownError`, its message filled from the class, though its constructor never ran.',
+          'The map service talks to Velo over a binary protocol, and its codec turns an error frame into an error. It can not call the constructor, which takes a region and nothing else; `createError` makes a real `MapServiceDownError` without it, its message filled from the class. This is also why an error class keeps what it carries in `params`, not in fields: a field initializer would never run.',
         kind: 'run',
         logs: false,
-        code: `import { createError, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/maps/map-frame.codec.ts
+import { createError, defineNamespace, ErrorDef, ServiceUnavailableError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.maps');
 
-@ErrorDef(FQN, { message: 'The map service of {{region}} did not answer' })
+@ErrorDef(FQN, { message: 'The map service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
 class MapServiceDownError extends ServiceUnavailableError {
   constructor(region: string) {
     super({ region });
   }
 }
 
-const error = createError(MapServiceDownError, undefined, { region: 'aegean' });
-out('message', error.message);
-out('params', error.params);`,
+const frame = { error: 'velo.maps.MapServiceDownError', region: 'aegean' }; // as the codec decoded it
+const error = createError(MapServiceDownError, undefined, { region: frame.region });
+out('error.name', error.name); // the class itself, though its constructor never ran
+out('error.message', error.message);`,
       },
     ],
     nest: 'An exception is a class like any other: fields, initializers, a `cause` if you pass one; nothing carries it across a service.',

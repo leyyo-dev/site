@@ -2,93 +2,47 @@
   "outputs": {
     "text-slugs": [
       {
-        "label": "model",
-        "code": "\"trail-blazer-pro\""
+        "label": "pathOf('Velo İstanbul — Kadıköy')",
+        "code": "\"/shops/velo-istanbul-kadikoy\""
       },
       {
-        "label": "Turkish",
-        "code": "\"sehir-bisikleti-olcu-28\""
+        "label": "pathOf('Şehir Bisikleti Ölçü 28')",
+        "code": "\"/shops/sehir-bisikleti-olcu-28\""
       },
       {
-        "label": "shop",
-        "code": "\"velo-istanbul-kadikoy\""
+        "label": "pathOf('Rent @ 9₺/hour')",
+        "code": "\"/shops/rent-at-9-lira-hour\""
       },
       {
-        "label": "plus",
-        "code": "\"cargo-2-plus-kids-seat\""
-      },
-      {
-        "label": "price",
-        "code": "\"rent-at-9-lira-hour\""
-      },
-      {
-        "label": "symbols only",
-        "code": "\"\""
-      }
-    ],
-    "text-slugs-is": [
-      {
-        "label": "trail-blazer-pro",
-        "code": "true"
-      },
-      {
-        "label": "Trail-Blazer",
-        "code": "false"
-      },
-      {
-        "label": "trail--blazer",
+        "label": "slug.is('Trail-Blazer')",
         "code": "false"
       }
     ],
     "text-cases": [
       {
-        "label": "cases",
-        "code": "{\n  \"camel\": \"rentalEndedLate\",\n  \"pascal\": \"RentalEndedLate\",\n  \"snake\": \"rental_ended_late\",\n  \"const\": \"RENTAL_ENDED_LATE\",\n  \"kebab\": \"rental-ended-late\",\n  \"cobol\": \"RENTAL-ENDED-LATE\",\n  \"train\": \"Rental-Ended-Late\",\n  \"ada\": \"Rental_Ended_Late\",\n  \"title\": \"Rental Ended Late\",\n  \"sentence\": \"Rental ended late\",\n  \"regular\": \"rental ended late\",\n  \"dot\": \"rental.ended.late\",\n  \"colon\": \"rental:ended:late\",\n  \"path\": \"rental/ended/late\"\n}"
-      }
-    ],
-    "text-cases-aliases": [
-      {
-        "label": "header",
-        "code": "\"Content-Type\""
-      },
-      {
-        "label": "dash",
-        "code": "\"rental-ended\""
-      },
-      {
-        "label": "screaming",
-        "code": "\"MAX_RETRY_COUNT\""
+        "label": "webhook",
+        "code": "{\n  \"header\": \"Content-Type\",\n  \"value\": \"application/json\",\n  \"event\": \"RENTAL_ENDED_LATE\"\n}"
       }
     ],
     "text-cases-detect": [
       {
-        "label": "rental-ended is kebab",
+        "label": "textCase.is('rental-ended', 'kebab')",
         "code": "true"
       },
       {
-        "label": "rentalEnded is kebab",
+        "label": "textCase.is('rentalEnded', 'kebab')",
         "code": "false"
       },
       {
-        "label": "RENTAL_ENDED",
+        "label": "textCase.detect('RENTAL_ENDED')",
         "code": "[\n  \"const\"\n]"
-      },
-      {
-        "label": "rental",
-        "code": "[\n  \"camel\",\n  \"snake\",\n  \"kebab\",\n  \"regular\",\n  \"dot\",\n  \"colon\",\n  \"path\"\n]"
-      },
-      {
-        "label": "Rental ended!",
-        "code": "[]"
       }
     ],
     "text-dto-fields": [
       {
         "label": "model",
         "code": "{\n  \"slug\": \"trail-blazer-pro\",\n  \"code\": \"trail-blazer-pro\",\n  \"family\": \"mountain-bikes\"\n}"
-      }
-    ],
-    "text-dto-fields-refused": [
+      },
       {
         "label": "refused",
         "code": "[\n  \"$.family: Must be in kebab case\"\n]"
@@ -96,74 +50,40 @@
     ],
     "text-unknown-case": [
       {
-        "label": "code",
+        "label": "error.code",
         "code": "\"leyyo.text.case.unknown-type\""
       },
       {
-        "label": "message",
+        "label": "error.message",
         "code": "\"\\\"dotted\\\" is not a CaseType\""
       },
       {
-        "label": "fix",
+        "label": "error.params['fix']",
         "code": "\"Pass a case by its name or an alias, e.g. textCase.to(text, 'kebab'): camel, pascal, snake, const, kebab, cobol, train, ada, title, sentence, regular, dot, colon, path.\""
-      }
-    ],
-    "text-unknown-case-pipe": [
-      {
-        "label": "fix",
-        "code": "\"Pass a case by its name or an alias, e.g. @ToCase('kebab') or @ToCase('dash'): camel, pascal, snake, const, kebab, cobol, train, ada, title, sentence, regular, dot, colon, path.\""
       }
     ],
     "text-options": [
       {
-        "label": "German",
+        "label": "slug.create('Grüne Straße Fahrräder', german)",
         "code": "\"gruene-strasse-fahrraeder\""
       },
       {
-        "label": "default",
+        "label": "slug.create('Grüne Straße Fahrräder')",
         "code": "\"grune-strasse-fahrraeder\""
       },
       {
-        "label": "underscored",
+        "label": "fileName",
         "code": "\"trail_blazer_pro\""
       },
       {
-        "label": "is a slug",
+        "label": "slug.is(fileName)",
         "code": "false"
-      },
-      {
-        "label": "capitals kept",
-        "code": "\"Trail-Blazer-PRO\""
-      },
-      {
-        "label": "# kept",
-        "code": "\"size-#28-m\""
-      },
-      {
-        "label": "numbers apart",
-        "code": "\"bike-28-inch\""
       }
     ],
     "text-libraries": [
       {
-        "label": "slugify",
-        "code": "\"oelcue-5-e\""
-      },
-      {
-        "label": "slug.create",
-        "code": "\"olcu-5-euro\""
-      },
-      {
-        "label": "unique",
+        "label": "paths",
         "code": "[\n  \"city-bike\",\n  \"city-bike-2\",\n  \"city-bike-3\",\n  \"cargo\"\n]"
-      },
-      {
-        "label": "dotCase",
-        "code": "\"rental.ended\""
-      },
-      {
-        "label": "split",
-        "code": "[\n  \"rental\",\n  \"Ended2026\"\n]"
       }
     ]
   }

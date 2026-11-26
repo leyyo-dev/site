@@ -2,8 +2,12 @@
   "outputs": {
     "errors-define": [
       {
-        "label": "status",
+        "label": "answer.status",
         "code": "409"
+      },
+      {
+        "label": "answer.statusText",
+        "code": "\"velo.shop.BikeTakenError\""
       },
       {
         "label": "name",
@@ -20,67 +24,49 @@
     ],
     "errors-texts": [
       {
-        "label": "tr-TR",
+        "label": "(turkish.body as ErrorResponse).message",
         "code": "\"Alsancak-3 istasyonunda boş yer yok\""
       },
       {
-        "label": "tr-TR language",
-        "code": "\"tr\""
-      },
-      {
-        "label": "de",
+        "label": "(german.body as ErrorResponse).message",
         "code": "\"Dock Alsancak-3 has no free place\""
       },
       {
-        "label": "de language",
+        "label": "german.headers['Content-Language']",
         "code": "\"en\""
       }
     ],
     "errors-localize": [
       {
-        "label": "English",
-        "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
-      },
-      {
-        "label": "Turkish",
+        "label": "localizeError(error, 'tr-TR', texts)",
         "code": "\"Alsancak-3 istasyonu b-17, b-18 iadesini reddetti\""
       },
       {
-        "label": "German",
+        "label": "localizeError(error, 'de', texts)",
         "code": "\"Rückgabe von b-17, b-18 an Alsancak-3 abgelehnt ({{reason}})\""
       },
       {
-        "label": "French",
+        "label": "localizeError(error, 'fr', texts)",
         "code": "\"Return of b-17, b-18 refused at Alsancak-3\""
-      }
-    ],
-    "errors-format": [
-      {
-        "label": "line",
-        "code": "\"Konak-1: {\\\"free\\\":2,\\\"total\\\":12}\""
       }
     ],
     "errors-wrap": [
       {
-        "label": "params",
+        "label": "error.params",
         "code": "{\n  \"provider\": \"kestrel-pay\",\n  \"$status\": 503\n}"
       },
       {
-        "label": "sensitive",
+        "label": "error.sensitive",
         "code": "{\n  \"request\": {\n    \"cardToken\": \"tok_4242_visa\",\n    \"amount\": 27\n  },\n  \"merchantKey\": \"mk_live_9\"\n}"
       }
     ],
     "errors-developer": [
       {
-        "label": "status",
+        "label": "answer.status",
         "code": "500"
       },
       {
-        "label": "name",
-        "code": "\"InternalError\""
-      },
-      {
-        "label": "message",
+        "label": "(answer.body as ErrorResponse).message",
         "code": "\"Internal error\""
       },
       {
@@ -90,158 +76,76 @@
     ],
     "errors-services": [
       {
-        "label": "params",
-        "code": "{\n  \"seat\": 4,\n  \"tourId\": \"t-9\",\n  \"$status\": 409\n}"
-      },
-      {
-        "label": "services",
+        "label": "errorServices.find(fromTours)",
         "code": "[\n  \"tours-service\",\n  \"rentals-service\"\n]"
-      }
-    ],
-    "errors-services-unknown": [
-      {
-        "label": "name",
-        "code": "\"velo.billing.CardExpiredError\""
       },
       {
-        "label": "message",
-        "code": "\"The card expired\""
+        "label": "fromBilling.name",
+        "code": "\"velo.billing.CardExpiredError\""
       }
     ],
     "errors-multiple": [
       {
-        "label": "status",
+        "label": "result.status",
         "code": "400"
       },
       {
-        "label": "name",
-        "code": "\"leyyo.core.MultipleError\""
-      },
-      {
-        "label": "items",
+        "label": "result.body.items",
         "code": "[\n  {\n    \"name\": \"velo.shop.FrameTakenError\",\n    \"message\": \"Frame TRK-3 is in use\",\n    \"params\": {\n      \"frame\": \"TRK-3\"\n    }\n  },\n  {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"Not Found\",\n    \"params\": {\n      \"entity\": \"model\",\n      \"id\": \"m-9\"\n    }\n  }\n]"
       }
     ],
     "errors-groups": [
       {
-        "label": "credit note",
+        "label": "new CreditNoteLockedError({ no: 'CN-2' }).group",
         "code": "\"billing\""
       },
       {
-        "label": "bank down",
+        "label": "bankDown.group",
         "code": "\"billing\""
       },
       {
-        "label": "cache down",
+        "label": "cacheDown.group",
         "code": "\"connection\""
-      }
-    ],
-    "errors-groups-config": [
-      {
-        "label": "known",
-        "code": "false"
-      },
-      {
-        "label": "built in",
-        "code": "[\n  \"developer\",\n  \"validation\",\n  \"security\",\n  \"connection\"\n]"
-      }
-    ],
-    "errors-groups-invalid": [
-      {
-        "label": "message",
-        "code": "\"Invalid value\""
-      },
-      {
-        "label": "group",
-        "code": "\"validation\""
-      },
-      {
-        "label": "status",
-        "code": "500"
-      },
-      {
-        "label": "name",
-        "code": "\"InternalError\""
       }
     ],
     "errors-everywhere": [
       {
-        "label": "status",
-        "code": "409"
+        "label": "graphqlErrors.from(error).extensions",
+        "code": "{\n  \"name\": \"velo.stations.SlotTakenError\",\n  \"status\": 409,\n  \"params\": {\n    \"dock\": \"Konak-1\",\n    \"slot\": 4\n  }\n}"
       },
       {
-        "label": "statusText",
-        "code": "\"velo.rentals.BikeTakenError\""
-      },
-      {
-        "label": "name",
-        "code": "\"velo.rentals.BikeTakenError\""
-      },
-      {
-        "label": "params",
-        "code": "{\n  \"bikeId\": \"b-17\"\n}"
-      },
-      {
-        "label": "body.status",
-        "code": "409"
-      }
-    ],
-    "errors-everywhere-graphql": [
-      {
-        "label": "message",
-        "code": "\"Tour t-9 is full\""
-      },
-      {
-        "label": "extensions",
-        "code": "{\n  \"name\": \"velo.tours.TourFullError\",\n  \"status\": 409,\n  \"params\": {\n    \"tourId\": \"t-9\"\n  }\n}"
-      }
-    ],
-    "errors-everywhere-grpc": [
-      {
-        "label": "code",
+        "label": "grpcStatus.nameOf(failure.code)",
         "code": "\"ALREADY_EXISTS\""
       },
       {
-        "label": "message",
-        "code": "\"Slot 4 of Konak-1 is taken\""
-      },
-      {
-        "label": "read back",
+        "label": "grpcStatus.errorOf(failure)",
         "code": "{\n  \"name\": \"velo.stations.SlotTakenError\",\n  \"message\": \"Slot 4 of Konak-1 is taken\",\n  \"params\": {\n    \"dock\": \"Konak-1\",\n    \"slot\": 4\n  }\n}"
       }
     ],
     "errors-hidden": [
       {
-        "label": "bank down",
+        "label": "bankDown.body.message",
         "code": "\"Internal error\""
       },
       {
-        "label": "bank down params",
+        "label": "bankDown.body.params",
         "code": "{}"
       },
       {
-        "label": "paused",
+        "label": "paused.body.message",
         "code": "\"Payments are paused until 03:00\""
-      },
-      {
-        "label": "paused params",
-        "code": "{\n  \"until\": \"03:00\"\n}"
       }
     ],
     "errors-masked-params": [
       {
-        "label": "params",
+        "label": "result.body.params",
         "code": "{\n  \"email\": \"a***@example.com\",\n  \"phone\": \"*************2 33\",\n  \"token\": \"[Redacted]\",\n  \"licenseNo\": \"[Redacted]\",\n  \"plan\": \"weekly\"\n}"
       }
     ],
     "errors-logged": [
       {
-        "label": "logged by",
+        "label": "mark?.logger",
         "code": "\"velo.rentals.Returns\""
-      },
-      {
-        "label": "lines",
-        "code": "2"
       },
       {
         "label": "log line (error)",
@@ -260,58 +164,32 @@
     ],
     "errors-classes": [
       {
-        "label": "429",
+        "label": "errorOf(429).name",
         "code": "\"TooManyRequestsError\""
       },
       {
-        "label": "418",
+        "label": "errorOf(418).name",
         "code": "\"HttpError\""
-      }
-    ],
-    "errors-classes-list": [
-      {
-        "label": "5xx",
-        "code": "[\n  500,\n  501,\n  502,\n  503,\n  504,\n  505,\n  506,\n  507,\n  508,\n  510,\n  511\n]"
-      }
-    ],
-    "errors-classes-revivable": [
-      {
-        "label": "problems",
-        "code": "[]"
       }
     ],
     "errors-inside": [
       {
-        "label": "code",
+        "label": "networkErrors.codeOf(e)",
         "code": "\"ECONNREFUSED\""
       },
       {
-        "label": "message",
+        "label": "error.message",
         "code": "\"The fleet service of aegean did not answer\""
-      },
-      {
-        "label": "params",
-        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
-      }
-    ],
-    "errors-inside-again": [
-      {
-        "label": "message",
-        "code": "\"The invoice service of aegean did not answer\""
-      },
-      {
-        "label": "params",
-        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
       }
     ],
     "errors-inside-create": [
       {
-        "label": "message",
-        "code": "\"The map service of aegean did not answer\""
+        "label": "error.name",
+        "code": "\"MapServiceDownError\""
       },
       {
-        "label": "params",
-        "code": "{\n  \"region\": \"aegean\",\n  \"$status\": 503\n}"
+        "label": "error.message",
+        "code": "\"The map service of aegean did not answer\""
       }
     ]
   }

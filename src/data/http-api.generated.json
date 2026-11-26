@@ -2,7 +2,7 @@
   "outputs": {
     "http-api-lists": [
       {
-        "label": "page",
+        "label": "page.body",
         "code": "{\n  \"items\": [\n    {\n      \"id\": \"b-2\",\n      \"model\": \"City Glide\",\n      \"hourlyEur\": 6\n    },\n    {\n      \"id\": \"b-3\",\n      \"model\": \"Cargo Mule\",\n      \"hourlyEur\": 12\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 2,\n    \"offset\": 1,\n    \"total\": 4\n  }\n}"
       },
       {
@@ -10,11 +10,11 @@
         "code": "{\n  \"limit\": 100,\n  \"offset\": 0,\n  \"total\": 4\n}"
       },
       {
-        "label": "trail bikes from 8 EUR, cheapest first",
+        "label": "filtered.body",
         "code": "{\n  \"items\": [\n    {\n      \"id\": \"b-4\",\n      \"model\": \"Trail Runner\",\n      \"hourlyEur\": 8\n    },\n    {\n      \"id\": \"b-1\",\n      \"model\": \"Trail Blazer\",\n      \"hourlyEur\": 9\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
       },
       {
-        "label": "status",
+        "label": "refused.status",
         "code": "400"
       },
       {
@@ -24,7 +24,7 @@
     ],
     "http-api-versions": [
       {
-        "label": "an old client",
+        "label": "old.body",
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourlyEur\": 9\n}"
       },
       {
@@ -32,11 +32,11 @@
         "code": "\"Accept\""
       },
       {
-        "label": "a client of version 2",
+        "label": "current.body",
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"hourly\": {\n    \"amount\": 9,\n    \"currency\": \"EUR\"\n  }\n}"
       },
       {
-        "label": "status",
+        "label": "future.status",
         "code": "406"
       },
       {
@@ -68,11 +68,11 @@
     ],
     "http-api-files": [
       {
-        "label": "photo",
+        "label": "small.body",
         "code": "{\n  \"note\": \"scratch on the frame\",\n  \"name\": \"frame.png\",\n  \"type\": \"image/png\",\n  \"size\": 200\n}"
       },
       {
-        "label": "status",
+        "label": "large.status",
         "code": "413"
       },
       {
@@ -82,15 +82,15 @@
     ],
     "http-api-answer-control": [
       {
-        "label": "Content-Type",
+        "label": "metrics.contentType",
         "code": "\"text/plain; version=0.0.4; charset=utf-8\""
       },
       {
-        "label": "metrics",
+        "label": "metrics.body",
         "code": "\"rentals_open 4\\n\""
       },
       {
-        "label": "status",
+        "label": "session.status",
         "code": "201"
       },
       {
@@ -104,7 +104,7 @@
     ],
     "http-api-answer-control-manual": [
       {
-        "label": "status",
+        "label": "link.status",
         "code": "302"
       },
       {
@@ -116,7 +116,7 @@
         "code": "\"attachment; filename=manual-b-2.txt\""
       },
       {
-        "label": "manual",
+        "label": "file.body",
         "code": "\"Check the brakes before every ride.\""
       }
     ],
@@ -154,29 +154,29 @@
         "code": "[\n  \"leyyo.server.route.ambiguous\",\n  \"leyyo.server.route.param.unknown\",\n  \"leyyo.server.route.unsecured\",\n  \"leyyo.server.route.output.dropped\",\n  \"leyyo.core.security.none\"\n]"
       },
       {
-        "label": "all",
+        "label": "all.body",
         "code": "{\n  \"category\": \"every one\"\n}"
       },
       {
-        "label": "gravel",
+        "label": "gravel.body",
         "code": "{\n  \"category\": \"gravel\"\n}"
       },
       {
-        "label": "brand",
+        "label": "brand.status",
         "code": "500"
       },
       {
-        "label": "cancel",
+        "label": "cancel.status",
         "code": "500"
       }
     ],
     "http-api-error-answers": [
       {
-        "label": "status",
+        "label": "standard.status",
         "code": "409"
       },
       {
-        "label": "statusText",
+        "label": "standard.statusText",
         "code": "\"velo.shop.RentalLockedError\""
       },
       {
@@ -188,7 +188,7 @@
         "code": "{\n  \"rentalId\": \"r-1042\"\n}"
       },
       {
-        "label": "status",
+        "label": "locked.status",
         "code": "423"
       },
       {
@@ -206,7 +206,7 @@
     ],
     "http-api-answers": [
       {
-        "label": "status",
+        "label": "created.status",
         "code": "303"
       },
       {
@@ -214,7 +214,7 @@
         "code": "\"/returns/rt-88\""
       },
       {
-        "label": "Content-Type",
+        "label": "receipt.contentType",
         "code": "\"application/pdf\""
       },
       {
@@ -224,29 +224,29 @@
     ],
     "http-api-streams": [
       {
-        "label": "Content-Type",
+        "label": "lines.contentType",
         "code": "\"application/x-ndjson; charset=utf-8\""
       },
       {
-        "label": "lines",
+        "label": "lines.body",
         "code": "\"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\""
       },
       {
-        "label": "Content-Type",
+        "label": "events.contentType",
         "code": "\"text/event-stream; charset=utf-8\""
       },
       {
-        "label": "events",
+        "label": "events.body",
         "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\""
       }
     ],
     "http-api-bodies": [
       {
-        "label": "bike",
+        "label": "bike.body",
         "code": "{\n  \"bikeId\": \"b-17\"\n}"
       },
       {
-        "label": "status",
+        "label": "escape.status",
         "code": "400"
       },
       {
@@ -264,7 +264,7 @@
     ],
     "http-api-maintenance": [
       {
-        "label": "status",
+        "label": "refused.status",
         "code": "503"
       },
       {
@@ -276,7 +276,7 @@
         "code": "{\n  \"reason\": \"payment provider migration\",\n  \"until\": \"2099-01-01T06:00:00Z\"\n}"
       },
       {
-        "label": "rentals",
+        "label": "list.body",
         "code": "\"r-1042, r-1043\""
       },
       {
@@ -284,26 +284,18 @@
         "code": "\"payment provider migration\""
       },
       {
-        "label": "status",
+        "label": "opened.status",
         "code": "201"
       }
     ],
     "http-api-observing": [
       {
-        "label": "call",
+        "label": "answer.body",
         "code": "{\n  \"method\": \"GET\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"path\": \"/rentals-api/bikes/b-17\"\n}"
       },
       {
-        "label": "message",
-        "code": "\"http request\""
-      },
-      {
-        "label": "route",
-        "code": "\"/rentals-api/bikes/:bikeId\""
-      },
-      {
-        "label": "status",
-        "code": "200"
+        "label": "accessLine",
+        "code": "{\n  \"message\": \"http request\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"status\": 200\n}"
       }
     ],
     "http-api-add-route": [
@@ -316,11 +308,11 @@
         "code": "{\n  \"type\": \"payment.paid\",\n  \"rentalId\": \"r-1042\"\n}"
       },
       {
-        "label": "status",
+        "label": "answer.status",
         "code": "202"
       },
       {
-        "label": "answer",
+        "label": "answer.body",
         "code": "{\n  \"accepted\": true\n}"
       }
     ]
@@ -328,13 +320,13 @@
   "compiled": {
     "http-api-input-class": {
       "file": "bike",
-      "ts": "import { Field, Input, Output } from '@leyyo/core';\nimport { Body, Get, Patch, Path, Query } from '@leyyo/common-http';\nimport { MaxLength } from '@leyyo/rule-validator';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\n\nexport class BikeQueryDto {\n  @Path() @Field('leyyo.core.PlainText') bikeId!: string;\n  @Query() @Field('leyyo.core.PlainText | undefined') station?: string;\n}\nexport class BikeChangeDto {\n  @Path() @Field('leyyo.core.PlainText') bikeId!: string;\n  @Body() @Field('leyyo.core.PlainText | undefined') station?: string;\n  @Body() @Field('leyyo.core.PlainText') @MaxLength(200) note!: string;\n}\n\n@Controller({ path: '/bikes' })\n@Public()\nexport class BikeController {\n  @Get('/:bikeId') @Input(BikeQueryDto) @Output(BikeQueryDto)\n  get(input: BikeQueryDto): BikeQueryDto {\n    return input;\n  }\n  @Patch('/:bikeId') @Input(BikeChangeDto) @Output(BikeChangeDto)\n  change(input: BikeChangeDto): BikeChangeDto {\n    return input;\n  }\n}",
-      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { Field, Input, Output } from '@leyyo/core';\nimport { Body, Get, Patch, Path, Query } from '@leyyo/common-http';\nimport { MaxLength } from '@leyyo/rule-validator';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\nlet BikeQueryDto = (() => {\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _station_decorators;\n    let _station_initializers = [];\n    let _station_extraInitializers = [];\n    return class BikeQueryDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Path(), Field('leyyo.core.PlainText')];\n            _station_decorators = [Query(), Field('leyyo.core.PlainText | undefined')];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _station_decorators, { kind: \"field\", name: \"station\", static: false, private: false, access: { has: obj => \"station\" in obj, get: obj => obj.station, set: (obj, value) => { obj.station = value; } }, metadata: _metadata }, _station_initializers, _station_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        station = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _station_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _station_extraInitializers);\n        }\n    };\n})();\nexport { BikeQueryDto };\nlet BikeChangeDto = (() => {\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _station_decorators;\n    let _station_initializers = [];\n    let _station_extraInitializers = [];\n    let _note_decorators;\n    let _note_initializers = [];\n    let _note_extraInitializers = [];\n    return class BikeChangeDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Path(), Field('leyyo.core.PlainText')];\n            _station_decorators = [Body(), Field('leyyo.core.PlainText | undefined')];\n            _note_decorators = [Body(), Field('leyyo.core.PlainText'), MaxLength(200)];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _station_decorators, { kind: \"field\", name: \"station\", static: false, private: false, access: { has: obj => \"station\" in obj, get: obj => obj.station, set: (obj, value) => { obj.station = value; } }, metadata: _metadata }, _station_initializers, _station_extraInitializers);\n            __esDecorate(null, null, _note_decorators, { kind: \"field\", name: \"note\", static: false, private: false, access: { has: obj => \"note\" in obj, get: obj => obj.note, set: (obj, value) => { obj.note = value; } }, metadata: _metadata }, _note_initializers, _note_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        station = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _station_initializers, void 0));\n        note = (__runInitializers(this, _station_extraInitializers), __runInitializers(this, _note_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _note_extraInitializers);\n        }\n    };\n})();\nexport { BikeChangeDto };\nlet BikeController = (() => {\n    let _classDecorators = [Controller({ path: '/bikes' }), Public()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _get_decorators;\n    let _change_decorators;\n    var BikeController = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _get_decorators = [Get('/:bikeId'), Input(BikeQueryDto), Output(BikeQueryDto)];\n            _change_decorators = [Patch('/:bikeId'), Input(BikeChangeDto), Output(BikeChangeDto)];\n            __esDecorate(this, null, _get_decorators, { kind: \"method\", name: \"get\", static: false, private: false, access: { has: obj => \"get\" in obj, get: obj => obj.get }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(this, null, _change_decorators, { kind: \"method\", name: \"change\", static: false, private: false, access: { has: obj => \"change\" in obj, get: obj => obj.change }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            BikeController = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        get(input) {\n            return input;\n        }\n        change(input) {\n            return input;\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return BikeController = _classThis;\n})();\nexport { BikeController };"
+      "ts": "// src/fleet/bike.controller.ts\nimport { Field, Input, Output } from '@leyyo/core';\nimport { Body, Get, Patch, Path, Query } from '@leyyo/common-http';\nimport { MaxLength } from '@leyyo/rule-validator';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\n\nexport class BikeQueryDto {\n  @Path() @Field('leyyo.core.PlainText') bikeId!: string;\n  @Query() @Field('leyyo.core.PlainText | undefined') station?: string;\n}\nexport class BikeChangeDto {\n  @Path() @Field('leyyo.core.PlainText') bikeId!: string;\n  @Body() @Field('leyyo.core.PlainText | undefined') station?: string;\n  @Body() @Field('leyyo.core.PlainText') @MaxLength(200) note!: string;\n}\n\n@Controller({ path: '/bikes' })\n@Public()\nexport class BikeController {\n  @Get('/:bikeId') @Input(BikeQueryDto) @Output(BikeQueryDto)\n  get(input: BikeQueryDto): BikeQueryDto {\n    return input;\n  }\n  @Patch('/:bikeId') @Input(BikeChangeDto) @Output(BikeChangeDto)\n  change(input: BikeChangeDto): BikeChangeDto {\n    return input;\n  }\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\n// src/fleet/bike.controller.ts\nimport { Field, Input, Output } from '@leyyo/core';\nimport { Body, Get, Patch, Path, Query } from '@leyyo/common-http';\nimport { MaxLength } from '@leyyo/rule-validator';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\nlet BikeQueryDto = (() => {\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _station_decorators;\n    let _station_initializers = [];\n    let _station_extraInitializers = [];\n    return class BikeQueryDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Path(), Field('leyyo.core.PlainText')];\n            _station_decorators = [Query(), Field('leyyo.core.PlainText | undefined')];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _station_decorators, { kind: \"field\", name: \"station\", static: false, private: false, access: { has: obj => \"station\" in obj, get: obj => obj.station, set: (obj, value) => { obj.station = value; } }, metadata: _metadata }, _station_initializers, _station_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        station = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _station_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _station_extraInitializers);\n        }\n    };\n})();\nexport { BikeQueryDto };\nlet BikeChangeDto = (() => {\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _station_decorators;\n    let _station_initializers = [];\n    let _station_extraInitializers = [];\n    let _note_decorators;\n    let _note_initializers = [];\n    let _note_extraInitializers = [];\n    return class BikeChangeDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Path(), Field('leyyo.core.PlainText')];\n            _station_decorators = [Body(), Field('leyyo.core.PlainText | undefined')];\n            _note_decorators = [Body(), Field('leyyo.core.PlainText'), MaxLength(200)];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _station_decorators, { kind: \"field\", name: \"station\", static: false, private: false, access: { has: obj => \"station\" in obj, get: obj => obj.station, set: (obj, value) => { obj.station = value; } }, metadata: _metadata }, _station_initializers, _station_extraInitializers);\n            __esDecorate(null, null, _note_decorators, { kind: \"field\", name: \"note\", static: false, private: false, access: { has: obj => \"note\" in obj, get: obj => obj.note, set: (obj, value) => { obj.note = value; } }, metadata: _metadata }, _note_initializers, _note_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        station = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _station_initializers, void 0));\n        note = (__runInitializers(this, _station_extraInitializers), __runInitializers(this, _note_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _note_extraInitializers);\n        }\n    };\n})();\nexport { BikeChangeDto };\nlet BikeController = (() => {\n    let _classDecorators = [Controller({ path: '/bikes' }), Public()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _get_decorators;\n    let _change_decorators;\n    var BikeController = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _get_decorators = [Get('/:bikeId'), Input(BikeQueryDto), Output(BikeQueryDto)];\n            _change_decorators = [Patch('/:bikeId'), Input(BikeChangeDto), Output(BikeChangeDto)];\n            __esDecorate(this, null, _get_decorators, { kind: \"method\", name: \"get\", static: false, private: false, access: { has: obj => \"get\" in obj, get: obj => obj.get }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(this, null, _change_decorators, { kind: \"method\", name: \"change\", static: false, private: false, access: { has: obj => \"change\" in obj, get: obj => obj.change }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            BikeController = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        get(input) {\n            return input;\n        }\n        change(input) {\n            return input;\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return BikeController = _classThis;\n})();\nexport { BikeController };"
     },
     "http-api-input-interface": {
       "file": "bike",
-      "ts": "import { defineNamespace, Fqn } from '@leyyo/core';\nimport { Get, Patch } from '@leyyo/common-http';\nimport type { PlainText } from '@leyyo/rule-types';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\n\nconst FQN = defineNamespace('velo.fleet');\n\nexport interface BikeQuery {\n  bikeId: PlainText; // the path: /bikes/:bikeId\n  station?: PlainText; // GET: the query\n}\nexport interface BikeChange extends BikeQuery {\n  note: PlainText<{ max: 200 }>; // PATCH: the body, with station\n}\n\n@Fqn(FQN)\n@Controller({ path: '/bikes' })\n@Public()\nexport class BikeController {\n  @Get('/:bikeId')\n  get(input: BikeQuery): BikeQuery {\n    return input;\n  }\n  @Patch('/:bikeId')\n  change(input: BikeChange): BikeChange {\n    return input;\n  }\n}",
-      "js": "// __runInitializers, __esDecorate: the helpers TypeScript writes into every file with decorators\nimport { defineNamespace, Fqn } from '@leyyo/core';\nimport { Get, Patch } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\nconst FQN = defineNamespace('velo.fleet');\nlet BikeController = (() => {\n    let _classDecorators = [Fqn(FQN), Controller({ path: '/bikes' }), Public()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _get_decorators;\n    let _change_decorators;\n    var BikeController = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _get_decorators = [Get('/:bikeId')];\n            _change_decorators = [Patch('/:bikeId')];\n            __esDecorate(this, null, _get_decorators, { kind: \"method\", name: \"get\", static: false, private: false, access: { has: obj => \"get\" in obj, get: obj => obj.get }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(this, null, _change_decorators, { kind: \"method\", name: \"change\", static: false, private: false, access: { has: obj => \"change\" in obj, get: obj => obj.change }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            BikeController = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        get(input) {\n            return input;\n        }\n        change(input) {\n            return input;\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return BikeController = _classThis;\n})();\nexport { BikeController };",
+      "ts": "// packages/fleet-types/src/bike.ts and src/fleet/bike.controller.ts\nimport { defineNamespace, Fqn } from '@leyyo/core';\nimport { Get, Patch } from '@leyyo/common-http';\nimport type { PlainText } from '@leyyo/rule-types';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\n\nconst FQN = defineNamespace('velo.fleet');\n\nexport interface BikeQuery {\n  bikeId: PlainText; // the path: /bikes/:bikeId\n  station?: PlainText; // GET: the query\n}\nexport interface BikeChange extends BikeQuery {\n  note: PlainText<{ max: 200 }>; // PATCH: the body, with station\n}\n\n@Fqn(FQN)\n@Controller({ path: '/bikes' })\n@Public()\nexport class BikeController {\n  @Get('/:bikeId')\n  get(input: BikeQuery): BikeQuery {\n    return input;\n  }\n  @Patch('/:bikeId')\n  change(input: BikeChange): BikeChange {\n    return input;\n  }\n}",
+      "js": "// __runInitializers, __esDecorate: the helpers TypeScript writes into every file with decorators\n// packages/fleet-types/src/bike.ts and src/fleet/bike.controller.ts\nimport { defineNamespace, Fqn } from '@leyyo/core';\nimport { Get, Patch } from '@leyyo/common-http';\nimport { Public } from '@leyyo/security';\nimport { Controller, HttpServerHost } from '@leyyo/server';\nconst FQN = defineNamespace('velo.fleet');\nlet BikeController = (() => {\n    let _classDecorators = [Fqn(FQN), Controller({ path: '/bikes' }), Public()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _get_decorators;\n    let _change_decorators;\n    var BikeController = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _get_decorators = [Get('/:bikeId')];\n            _change_decorators = [Patch('/:bikeId')];\n            __esDecorate(this, null, _get_decorators, { kind: \"method\", name: \"get\", static: false, private: false, access: { has: obj => \"get\" in obj, get: obj => obj.get }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(this, null, _change_decorators, { kind: \"method\", name: \"change\", static: false, private: false, access: { has: obj => \"change\" in obj, get: obj => obj.change }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            BikeController = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        get(input) {\n            return input;\n        }\n        change(input) {\n            return input;\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return BikeController = _classThis;\n})();\nexport { BikeController };",
       "types": "{\n  \"types\": {\n    \"velo.fleet.BikeChange\": {\n      \"extends\": [\n        \"velo.fleet.BikeQuery\"\n      ],\n      \"fields\": {\n        \"note\": {\n          \"type\": \"leyyo.core.PlainText\",\n          \"options\": {\n            \"max\": 200\n          }\n        }\n      }\n    },\n    \"velo.fleet.BikeQuery\": {\n      \"fields\": {\n        \"bikeId\": {\n          \"type\": \"leyyo.core.PlainText\"\n        },\n        \"station\": {\n          \"type\": \"leyyo.core.PlainText | undefined\"\n        }\n      }\n    }\n  },\n  \"handlers\": {\n    \"velo.fleet.BikeController.change\": {\n      \"input\": \"velo.fleet.BikeChange\",\n      \"output\": \"velo.fleet.BikeChange\"\n    },\n    \"velo.fleet.BikeController.get\": {\n      \"input\": \"velo.fleet.BikeQuery\",\n      \"output\": \"velo.fleet.BikeQuery\"\n    }\n  }\n}"
     }
   }

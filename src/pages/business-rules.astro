@@ -28,8 +28,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     <a href="/validators/">validators</a> and the <a href="/pipes/">pipes</a>; this page shows how
     one of your own is made and how rules run. Every transport runs the same pipeline, so a rule
     written once checks a request, a message and a job alike; a rule that says its part of a JSON
-    Schema (<code>properties</code>) adds it to the API documents. The outputs below come from
-    running each example against the packages with <code>npm run examples:generate</code>.
+    Schema (<code>properties</code>) adds it to the API documents. Each example is a small piece of
+    Velo, a bike rental app, with the file it would live in and the reason someone wrote it. They
+    run as they are shown, against the published packages; a <code>// →</code> comment shows what a
+    line printed, and a longer value or a log line is shown under the code.
   </p>
 
   {RULES_SECTIONS.map((s) => (

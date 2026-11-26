@@ -191,7 +191,7 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     <code>npm run dev</code> reads <code>.env</code> when it starts the application. Write the key
     there and start it again (<code>.env</code> is not watched):
   </p>
-  <Code code={file('tr-config-env', '.env')} lang="bash" title=".env" />
+  <Code code={file('tr-config-env', '.env')} lang="dotenv" title=".env" />
   <Code code={shell('tr-config-env', 0)} lang="bash" />
   <Code code={shell('tr-config-env', 1)} lang="bash" />
   <p>
@@ -249,7 +249,7 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     <code>leyyo run sql.migrate</code>). Add <code>*.db</code> to <code>.gitignore</code> too.
   </p>
   <Code code={file('tr-sqlite', 'src/main.ts')} lang="ts" title="src/main.ts" />
-  <Code code={file('tr-sqlite', '.env')} lang="bash" title=".env" />
+  <Code code={file('tr-sqlite', '.env')} lang="dotenv" title=".env" />
   <p>Four bikes, then the second page of two:</p>
   <Code code={shell('tr-sqlite', 0)} lang="bash" />
   <Code code={shell('tr-sqlite', 1)} lang="bash" />

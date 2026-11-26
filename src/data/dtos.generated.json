@@ -2,45 +2,45 @@
   "outputs": {
     "dtos-basics": [
       {
-        "label": "rental",
-        "code": "{\n  \"startsAt\": new Date(\"2026-11-21T10:00:00.000Z\"),\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ],\n  \"currency\": \"EUR\"\n}"
+        "label": "booked.body",
+        "code": "{\n  \"startsAt\": \"2026-11-21T10:00:00.000Z\",\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ],\n  \"currency\": \"EUR\"\n}"
+      },
+      {
+        "label": "refused.status",
+        "code": "422"
+      },
+      {
+        "label": "items",
+        "code": "[\n  \"$.startsAt: Expected date at $.startsAt, got string\",\n  \"$.lines[0].bikeId: Must be at least 2 characters\",\n  \"$.lines[0].hours: Must be at most 72\"\n]"
       }
     ],
     "dtos-basics-interface": [
       {
-        "label": "rental",
+        "label": "booking",
         "code": "{\n  \"startsAt\": new Date(\"2026-11-21T10:00:00.000Z\"),\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ]\n}"
-      }
-    ],
-    "dtos-basics-refused": [
-      {
-        "label": "refused",
-        "code": "[\n  \"$.startsAt: Expected date at $.startsAt, got string\",\n  \"$.lines[0].bikeId: Must be at least 2 characters\",\n  \"$.lines[0].hours: Must be at most 72\"\n]"
-      }
-    ],
-    "dtos-basics-answer": [
-      {
-        "label": "body",
-        "code": "{\n  \"startsAt\": \"2026-11-21T10:00:00.000Z\",\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ]\n}"
       }
     ],
     "dtos-views": [
       {
-        "label": "rider",
+        "label": "rider.body",
         "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9\n}"
       },
       {
-        "label": "staff",
+        "label": "mechanic.body",
         "code": "{\n  \"model\": \"Trail Blazer 29\",\n  \"hourlyEur\": 9,\n  \"kmSinceService\": 412,\n  \"lastRider\": \"ada\"\n}"
       }
     ],
     "dtos-mapped": [
       {
+        "label": "signUp",
+        "code": "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@velo.example\"\n}"
+      },
+      {
         "label": "update",
         "code": "{\n  \"email\": \"ADA@velo.example\"\n}"
       },
       {
-        "label": "in a log line",
+        "label": "redact(update)",
         "code": "{\n  \"email\": \"A***@velo.example\"\n}"
       }
     ],
@@ -50,87 +50,41 @@
         "code": "[\n  \"$.name\",\n  \"$.role\"\n]"
       }
     ],
-    "dtos-mapped-signup": [
-      {
-        "label": "signUp",
-        "code": "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@velo.example\"\n}"
-      }
-    ],
     "dtos-extra": [
       {
         "label": "review",
         "code": "{\n  \"stars\": 5\n}"
-      },
-      {
-        "label": "mode",
-        "code": "undefined"
       }
     ],
     "dtos-extra-strict": [
       {
         "label": "refused",
-        "code": "[\n  \"Expected nothing at $.isVerified, got boolean\"\n]"
-      },
-      {
-        "label": "mode",
-        "code": "\"reject\""
-      }
-    ],
-    "dtos-extra-allow": [
-      {
-        "label": "forwarded",
-        "code": "{\n  \"stars\": 5,\n  \"isVerified\": true\n}"
+        "code": "[\n  \"Expected nothing at $.starz, got number\"\n]"
       }
     ],
     "dtos-reflection": [
       {
-        "label": "header",
-        "code": "\"id,name,rentals\""
-      },
-      {
-        "label": "row",
-        "code": "\"r-1,Ada,12\""
+        "label": "lines",
+        "code": "[\n  \"id,name,rentals\",\n  \"r-1,Ada,12\"\n]"
       }
     ],
     "dtos-reflection-fields": [
       {
-        "label": "id",
-        "code": "\"leyyo.core.PlainText | undefined\""
-      },
-      {
-        "label": "set by the server",
-        "code": "true"
-      },
-      {
-        "label": "lateMinutes",
-        "code": "\"leyyo.core.Integer\""
-      }
-    ],
-    "dtos-reflection-generics": [
-      {
-        "label": "params",
-        "code": "[\n  \"T\"\n]"
-      },
-      {
-        "label": "M",
-        "code": "\"leyyo.core.PlainText\""
-      },
-      {
-        "label": "shape",
-        "code": "false"
+        "label": "schema",
+        "code": "{\n  \"id\": {\n    \"type\": \"leyyo.core.PlainText | undefined\",\n    \"readOnly\": true\n  },\n  \"lateMinutes\": {\n    \"type\": \"leyyo.core.Integer\",\n    \"readOnly\": false\n  }\n}"
       }
     ]
   },
   "compiled": {
     "dtos-basics": {
       "file": "rental",
-      "ts": "import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';\nimport { Max, Min, MinLength } from '@leyyo/rule-validator';\n\nconst FQN = defineNamespace('velo.shop');\n\n@Fqn(FQN.of('RentalLine')) // a name other than the class's; a type expression finds it by this FQN\nclass LineDto {\n  @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;\n  @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number;\n}\nclass RentalDto {\n  @Field('date') startsAt!: Date;\n  @Field('List<velo.shop.RentalLine>') lines!: LineDto[];\n  @Field('leyyo.core.PlainText | undefined') note?: string;\n  @Field(\"'EUR' | 'TRY'\") currency: 'EUR' | 'TRY' = 'EUR';\n}",
-      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';\nimport { Max, Min, MinLength } from '@leyyo/rule-validator';\nconst FQN = defineNamespace('velo.shop');\nlet LineDto = (() => {\n    let _classDecorators = [Fqn(FQN.of('RentalLine'))];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _hours_decorators;\n    let _hours_initializers = [];\n    let _hours_extraInitializers = [];\n    var LineDto = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Field('leyyo.core.PlainText'), MinLength(2)];\n            _hours_decorators = [Field('leyyo.core.Integer'), Min(1), Max(72)];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _hours_decorators, { kind: \"field\", name: \"hours\", static: false, private: false, access: { has: obj => \"hours\" in obj, get: obj => obj.hours, set: (obj, value) => { obj.hours = value; } }, metadata: _metadata }, _hours_initializers, _hours_extraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            LineDto = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        hours = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _hours_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _hours_extraInitializers);\n        }\n    };\n    return LineDto = _classThis;\n})();\nlet RentalDto = (() => {\n    let _startsAt_decorators;\n    let _startsAt_initializers = [];\n    let _startsAt_extraInitializers = [];\n    let _lines_decorators;\n    let _lines_initializers = [];\n    let _lines_extraInitializers = [];\n    let _note_decorators;\n    let _note_initializers = [];\n    let _note_extraInitializers = [];\n    let _currency_decorators;\n    let _currency_initializers = [];\n    let _currency_extraInitializers = [];\n    return class RentalDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _startsAt_decorators = [Field('date')];\n            _lines_decorators = [Field('List<velo.shop.RentalLine>')];\n            _note_decorators = [Field('leyyo.core.PlainText | undefined')];\n            _currency_decorators = [Field(\"'EUR' | 'TRY'\")];\n            __esDecorate(null, null, _startsAt_decorators, { kind: \"field\", name: \"startsAt\", static: false, private: false, access: { has: obj => \"startsAt\" in obj, get: obj => obj.startsAt, set: (obj, value) => { obj.startsAt = value; } }, metadata: _metadata }, _startsAt_initializers, _startsAt_extraInitializers);\n            __esDecorate(null, null, _lines_decorators, { kind: \"field\", name: \"lines\", static: false, private: false, access: { has: obj => \"lines\" in obj, get: obj => obj.lines, set: (obj, value) => { obj.lines = value; } }, metadata: _metadata }, _lines_initializers, _lines_extraInitializers);\n            __esDecorate(null, null, _note_decorators, { kind: \"field\", name: \"note\", static: false, private: false, access: { has: obj => \"note\" in obj, get: obj => obj.note, set: (obj, value) => { obj.note = value; } }, metadata: _metadata }, _note_initializers, _note_extraInitializers);\n            __esDecorate(null, null, _currency_decorators, { kind: \"field\", name: \"currency\", static: false, private: false, access: { has: obj => \"currency\" in obj, get: obj => obj.currency, set: (obj, value) => { obj.currency = value; } }, metadata: _metadata }, _currency_initializers, _currency_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        startsAt = __runInitializers(this, _startsAt_initializers, void 0);\n        lines = (__runInitializers(this, _startsAt_extraInitializers), __runInitializers(this, _lines_initializers, void 0));\n        note = (__runInitializers(this, _lines_extraInitializers), __runInitializers(this, _note_initializers, void 0));\n        currency = (__runInitializers(this, _note_extraInitializers), __runInitializers(this, _currency_initializers, 'EUR'));\n        constructor() {\n            __runInitializers(this, _currency_extraInitializers);\n        }\n    };\n})();"
+      "ts": "// src/rentals/rental.dto.ts\nimport { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';\nimport { Max, Min, MinLength } from '@leyyo/rule-validator';\n\nconst FQN = defineNamespace('velo.shop');\n\n@Fqn(FQN.of('RentalLine')) // the name a type expression finds it by\nexport class LineDto {\n  @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;\n  @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number; // three days at most\n}\n\nexport class RentalDto {\n  @Field('date') startsAt!: Date;\n  @Field('List<velo.shop.RentalLine>') lines!: LineDto[];\n  @Field('leyyo.core.PlainText | undefined') note?: string;\n  @Field(\"'EUR' | 'TRY'\") currency: 'EUR' | 'TRY' = 'EUR';\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\n// src/rentals/rental.dto.ts\nimport { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';\nimport { Max, Min, MinLength } from '@leyyo/rule-validator';\nconst FQN = defineNamespace('velo.shop');\nlet LineDto = (() => {\n    let _classDecorators = [Fqn(FQN.of('RentalLine'))];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _bikeId_decorators;\n    let _bikeId_initializers = [];\n    let _bikeId_extraInitializers = [];\n    let _hours_decorators;\n    let _hours_initializers = [];\n    let _hours_extraInitializers = [];\n    var LineDto = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bikeId_decorators = [Field('leyyo.core.PlainText'), MinLength(2)];\n            _hours_decorators = [Field('leyyo.core.Integer'), Min(1), Max(72)];\n            __esDecorate(null, null, _bikeId_decorators, { kind: \"field\", name: \"bikeId\", static: false, private: false, access: { has: obj => \"bikeId\" in obj, get: obj => obj.bikeId, set: (obj, value) => { obj.bikeId = value; } }, metadata: _metadata }, _bikeId_initializers, _bikeId_extraInitializers);\n            __esDecorate(null, null, _hours_decorators, { kind: \"field\", name: \"hours\", static: false, private: false, access: { has: obj => \"hours\" in obj, get: obj => obj.hours, set: (obj, value) => { obj.hours = value; } }, metadata: _metadata }, _hours_initializers, _hours_extraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            LineDto = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        bikeId = __runInitializers(this, _bikeId_initializers, void 0);\n        hours = (__runInitializers(this, _bikeId_extraInitializers), __runInitializers(this, _hours_initializers, void 0)); // three days at most\n        constructor() {\n            __runInitializers(this, _hours_extraInitializers);\n        }\n    };\n    return LineDto = _classThis;\n})();\nexport { LineDto };\nlet RentalDto = (() => {\n    let _startsAt_decorators;\n    let _startsAt_initializers = [];\n    let _startsAt_extraInitializers = [];\n    let _lines_decorators;\n    let _lines_initializers = [];\n    let _lines_extraInitializers = [];\n    let _note_decorators;\n    let _note_initializers = [];\n    let _note_extraInitializers = [];\n    let _currency_decorators;\n    let _currency_initializers = [];\n    let _currency_extraInitializers = [];\n    return class RentalDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _startsAt_decorators = [Field('date')];\n            _lines_decorators = [Field('List<velo.shop.RentalLine>')];\n            _note_decorators = [Field('leyyo.core.PlainText | undefined')];\n            _currency_decorators = [Field(\"'EUR' | 'TRY'\")];\n            __esDecorate(null, null, _startsAt_decorators, { kind: \"field\", name: \"startsAt\", static: false, private: false, access: { has: obj => \"startsAt\" in obj, get: obj => obj.startsAt, set: (obj, value) => { obj.startsAt = value; } }, metadata: _metadata }, _startsAt_initializers, _startsAt_extraInitializers);\n            __esDecorate(null, null, _lines_decorators, { kind: \"field\", name: \"lines\", static: false, private: false, access: { has: obj => \"lines\" in obj, get: obj => obj.lines, set: (obj, value) => { obj.lines = value; } }, metadata: _metadata }, _lines_initializers, _lines_extraInitializers);\n            __esDecorate(null, null, _note_decorators, { kind: \"field\", name: \"note\", static: false, private: false, access: { has: obj => \"note\" in obj, get: obj => obj.note, set: (obj, value) => { obj.note = value; } }, metadata: _metadata }, _note_initializers, _note_extraInitializers);\n            __esDecorate(null, null, _currency_decorators, { kind: \"field\", name: \"currency\", static: false, private: false, access: { has: obj => \"currency\" in obj, get: obj => obj.currency, set: (obj, value) => { obj.currency = value; } }, metadata: _metadata }, _currency_initializers, _currency_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        startsAt = __runInitializers(this, _startsAt_initializers, void 0);\n        lines = (__runInitializers(this, _startsAt_extraInitializers), __runInitializers(this, _lines_initializers, void 0));\n        note = (__runInitializers(this, _lines_extraInitializers), __runInitializers(this, _note_initializers, void 0));\n        currency = (__runInitializers(this, _note_extraInitializers), __runInitializers(this, _currency_initializers, 'EUR'));\n        constructor() {\n            __runInitializers(this, _currency_extraInitializers);\n        }\n    };\n})();\nexport { RentalDto };"
     },
     "dtos-basics-interface": {
       "file": "rental",
-      "ts": "import { defineNamespace, parseInput } from '@leyyo/core';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.shop');\n\nexport interface RentalLine {\n  bikeId: PlainText<{ min: 2 }>;\n  hours: Integer<{ min: 1; max: 72 }>;\n}\nexport interface Rental {\n  startsAt: Date;\n  lines: RentalLine[];\n  note?: PlainText;\n  currency?: 'EUR' | 'TRY';\n}",
-      "js": "import { defineNamespace, parseInput } from '@leyyo/core';\nconst FQN = defineNamespace('velo.shop');",
+      "ts": "// src/partners/partner-booking.ts\nimport { defineNamespace, parseInput } from '@leyyo/core';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.shop');\n\nexport interface RentalLine {\n  bikeId: PlainText<{ min: 2 }>;\n  hours: Integer<{ min: 1; max: 72 }>;\n}\nexport interface Rental {\n  startsAt: Date;\n  lines: RentalLine[];\n  note?: PlainText;\n  currency?: 'EUR' | 'TRY';\n}",
+      "js": "// src/partners/partner-booking.ts\nimport { defineNamespace, parseInput } from '@leyyo/core';\nconst FQN = defineNamespace('velo.shop');",
       "types": "{\n  \"types\": {\n    \"velo.shop.Rental\": {\n      \"fields\": {\n        \"startsAt\": {\n          \"type\": \"date\"\n        },\n        \"lines\": {\n          \"type\": \"velo.shop.RentalLine[]\"\n        },\n        \"note\": {\n          \"type\": \"leyyo.core.PlainText | undefined\"\n        },\n        \"currency\": {\n          \"type\": \"'EUR' | 'TRY' | undefined\"\n        }\n      }\n    },\n    \"velo.shop.RentalLine\": {\n      \"fields\": {\n        \"bikeId\": {\n          \"type\": \"leyyo.core.PlainText\",\n          \"options\": {\n            \"min\": 2\n          }\n        },\n        \"hours\": {\n          \"type\": \"leyyo.core.Integer\",\n          \"options\": {\n            \"min\": 1,\n            \"max\": 72\n          }\n        }\n      }\n    }\n  }\n}"
     }
   }

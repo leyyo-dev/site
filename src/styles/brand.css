@@ -451,3 +451,123 @@ code {
   background: var(--ly-k-external-bg);
   color: var(--ly-k-external-fg);
 }
+
+/*
+ * Code boxes by language (the user, 2026-11-26): the frame of a box is tinted by its language, with
+ * a small tag in its top right corner, so TS next to JS, a request next to its answer, or an .env
+ * file reads at a glance. Only the frame changes; the code keeps its highlighting. Dark first,
+ * light under data-theme, like the pills.
+ */
+:root {
+  --ly-code-ts: #4f8ff7;
+  --ly-code-js: #e2b340;
+  --ly-code-json: #4caf7d;
+  --ly-code-console: #5fb3b3;
+  --ly-code-env: #c98bd9;
+  --ly-code-sql: #e8894a;
+  --ly-code-yaml: #9a7fe6;
+  --ly-code-graphql: #e06aa8;
+  --ly-code-http: #6c8fd6;
+}
+:root[data-theme='light'] {
+  --ly-code-ts: #2f6fd6;
+  --ly-code-js: #a87b0e;
+  --ly-code-json: #23824f;
+  --ly-code-console: #2d7f7f;
+  --ly-code-env: #8a3f9c;
+  --ly-code-sql: #b85a1c;
+  --ly-code-yaml: #6648c2;
+  --ly-code-graphql: #b23b7a;
+  --ly-code-http: #3a5fae;
+}
+.expressive-code:has(pre[data-language]) {
+  position: relative;
+  --ly-code: var(--sl-color-gray-5);
+}
+.expressive-code:has(pre[data-language]) .frame {
+  border-left: 3px solid var(--ly-code);
+  border-radius: 4px;
+}
+.expressive-code:has(pre[data-language])::after {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.4rem;
+  z-index: 1;
+  font: 600 0.65rem/1 var(--sl-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--ly-code);
+  pointer-events: none;
+}
+.expressive-code:has(pre[data-language='ts']) {
+  --ly-code: var(--ly-code-ts);
+}
+.expressive-code:has(pre[data-language='ts'])::after {
+  content: 'ts';
+}
+.expressive-code:has(pre[data-language='js']) {
+  --ly-code: var(--ly-code-js);
+}
+.expressive-code:has(pre[data-language='js'])::after {
+  content: 'js';
+}
+.expressive-code:has(pre[data-language='json']) {
+  --ly-code: var(--ly-code-json);
+}
+.expressive-code:has(pre[data-language='json'])::after {
+  content: 'json';
+}
+.expressive-code:has(
+  pre:is(
+    [data-language='bash'],
+    [data-language='sh'],
+    [data-language='shell'],
+    [data-language='text'],
+    [data-language='console']
+  )
+) {
+  --ly-code: var(--ly-code-console);
+}
+.expressive-code:has(
+    pre:is(
+      [data-language='bash'],
+      [data-language='sh'],
+      [data-language='shell'],
+      [data-language='console']
+    )
+  )::after {
+  content: 'console';
+}
+.expressive-code:has(
+  pre:is([data-language='dotenv'], [data-language='ini'], [data-language='env'])
+) {
+  --ly-code: var(--ly-code-env);
+}
+.expressive-code:has(
+    pre:is([data-language='dotenv'], [data-language='ini'], [data-language='env'])
+  )::after {
+  content: 'env';
+}
+.expressive-code:has(pre[data-language='sql']) {
+  --ly-code: var(--ly-code-sql);
+}
+.expressive-code:has(pre[data-language='sql'])::after {
+  content: 'sql';
+}
+.expressive-code:has(pre:is([data-language='yaml'], [data-language='yml'])) {
+  --ly-code: var(--ly-code-yaml);
+}
+.expressive-code:has(pre:is([data-language='yaml'], [data-language='yml']))::after {
+  content: 'yaml';
+}
+.expressive-code:has(pre[data-language='graphql']) {
+  --ly-code: var(--ly-code-graphql);
+}
+.expressive-code:has(pre[data-language='graphql'])::after {
+  content: 'graphql';
+}
+.expressive-code:has(pre[data-language='http']) {
+  --ly-code: var(--ly-code-http);
+}
+.expressive-code:has(pre[data-language='http'])::after {
+  content: 'http';
+}

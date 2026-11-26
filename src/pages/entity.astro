@@ -88,11 +88,13 @@ const TERMS = [
   headings={partHeadings(ENTITY_SECTIONS)}
 >
   <p>
-    The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
-    Lines the page leaves out attach the store and set the caller of each call, as a transport does:
-    Emma (<code>u-emma</code>) of the tenant <code>velo-istanbul</code>, in English, unless an
-    example says otherwise. The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>; no example prints an id or a time the run makes.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run on the memory store of <code>@leyyo/entity/testing</code>
+    (nothing to install), against the published packages. Lines the page leaves out attach the store
+    and set the caller of each call, as a transport does: Emma (<code>u-emma</code>) of the tenant{' '}
+    <code>velo-istanbul</code>, in English, unless an example says otherwise. A<code>// →</code>{' '}
+    comment shows what a line printed when the examples were run; a longer value is shown under the
+    code.
   </p>
 
   <PartedSections sections={ENTITY_SECTIONS} outputs={outputs} page="entity" natural>

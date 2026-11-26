@@ -62,20 +62,56 @@ const WAYS = [
   headings={partHeadings(PORTIONS_SECTIONS)}
 >
   <p>
-    The examples run on the memory store of <code>@leyyo/entity/testing</code> (nothing to install).
-    Lines the page leaves out attach the store, set the caller (Emma of the Istanbul tenant, in
-    English), and create the repositories <code>countries</code>, <code>brands</code> and
-    <code>bikes</code> with two brands: Corvelli of Italy and Nordvind of Denmark. The outputs come
-    from running each example against the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run on the memory store of <code>@leyyo/entity/testing</code>
+    (nothing to install), against the published packages. Lines the page leaves out attach the
+    store, set the caller (Emma of the Istanbul tenant, in English), and create the repositories
+    <code>countries</code>, <code>brands</code> and <code>bikes</code> with two brands: Corvelli of
+    Italy and Nordvind of Denmark. A <code>// →</code> comment shows what a line printed when the
+    examples were run; a longer value is shown under the code.
   </p>
 
   <PartedSections sections={PORTIONS_SECTIONS} outputs={outputs} page="portions" natural>
+    <h3 id="why-portions">Why portions: a list that never needs a join</h3>
     <p>
-      A record points to others: a bike to its brand, the brand to its country. A list of bikes
-      needs two things from them: to <strong>filter</strong> by them ("the bikes of Italian brands")
-      and to <strong>show</strong> them ("Corvelli, Italy"). The two need different things, so{' '}
-      <a href="/entity/#relations">an entity</a> keeps them apart: what is stored is only ids, and
-      what is shown is filled in at the read.
+      A rental points to a bike, the bike to its model and its station. The station manager’s screen
+      wants “the open rentals at Kadıköy Pier”, and in a relational schema that is a join through
+      bikes to stations. Leyyo was built to read without joins: when a rental is written, it keeps a{' '}
+      <strong>portion</strong> of the bike, the ids this rental needs to be found by (
+      <code>
+        bike: {'{'} id, station: {'{'} id {'}'}, model: {'{'} id {'}'} {'}'}
+      </code>
+      ). So a list, a filter on <code>bike.station.id</code> and a sort by it read one collection,
+      with an index on that path and no join. That is not only faster on SQL; it is the only way
+      that works everywhere a Leyyo service keeps records: on a document store (MongoDB, Couchbase,
+      DynamoDB) a join does not exist, and a bike model kept by another service, reached through its
+      <code>@Remote</code>, lives in a database no join can reach. A portion holds ids only, never a
+      name: an id does not change, so the copy almost never needs refreshing, and the names are
+      filled at the read as <strong>pairs</strong>, one read per related entity for the whole list,
+      kept for 5 minutes in the pod’s pair cache, so the second read of a busy screen is cheaper
+      still.
+    </p>
+    <p>
+      The honest cost is the copy. When a related record changes an id of its own portion (a brand
+      moves to another country), every record that stores it on a <code>current</code> path must
+      follow: the write leaves <code>{'{entity}.portion-changed'}</code> in the outbox, in its own
+      transaction, and <code>EntityWorker</code> (on one pod of the service) rewrites the owners in
+      the background, from the source as it is now, never from the event’s copy, in batches that a
+      crash or a second delivery continues safely; a <code>historical</code> path (a sale) is never
+      touched. Until the worker is through, a list may still find a record by the old id. A renamed
+      record needs no rewrite at all, only its pairs leave the caches: at once in the pod that wrote
+      it, in the others through <code>{'{entity}.pair-changed'}</code> when{' '}
+      <code>RelationSettings.pairEvents</code> is on, otherwise within the 5 minutes. And a portion
+      keeps only ids, so “sort by the rider’s name” or an ad-hoc report across tables is still a job
+      for a join or a reporting replica. The section{' '}
+      <a href="#join-or-portions">A join next to portions</a> measures both on PostgreSQL, statement
+      by statement.
+    </p>
+    <p>
+      So a list of bikes needs two things from the records it points to: to <strong>filter</strong>{' '}
+      by them ("the bikes of Italian brands") and to <strong>show</strong> them ("Corvelli, Italy").{' '}
+      <a href="/entity/#relations">An entity</a> keeps the two apart: what is stored is only ids,
+      and what is shown is filled in at the read.
     </p>
 
     <h3 id="one-record">One record, three moments</h3>

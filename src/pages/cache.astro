@@ -101,9 +101,11 @@ const MORE = [
   headings={partHeadings(CACHE_SECTIONS)}
 >
   <p>
-    The examples run on the memory cache of <code>@leyyo/cache/testing</code> (nothing to install),
-    which behaves like the Redis driver, TTLs included. The outputs come from running each example
-    against the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run on the memory cache of <code>@leyyo/cache/testing</code>
+    (nothing to install), which behaves like the Redis driver, TTLs included; the lines that start
+    it are left out. A <code>// →</code> comment shows what a line printed when the examples were
+    run; a longer value, or what a loader printed each time it ran, is shown under the code.
   </p>
 
   <PartedSections sections={CACHE_SECTIONS} outputs={outputs} page="cache" natural>

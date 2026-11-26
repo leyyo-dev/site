@@ -2,7 +2,8 @@
  * The developer errors and warnings page (`/developer-errors/`), in four parts: reading
  * one, and what a caller sees of it; warnings and how they are silenced, `.TODO.md` of a developer
  * machine, a mistake found after the start; developer errors and warnings of your own package.
- * Each example's code is shown as it is written here and run as it is by
+ * Each example starts from a moment of a Velo developer told in its intro, with the file it lives
+ * in. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate dev-errors` (`commands/examples.cjs`); its outputs go into
  * `dev-errors.generated.json`.
  *
@@ -22,12 +23,13 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'dev-errors-reading',
-        title: 'A provider with a name that is not kebab-case',
+        title: 'A log writer named the way the old service named things',
         intro:
-          'The start catches it and logs it. The text log of a developer machine prints the block below; the time is left out, and so is `where`, which here would point into the runner of the examples instead of an application.',
+          'A developer moved Velo’s shop service over from an older code base and kept its name for the log writer, `Shop_Log`. The service does not start, and the text log of the laptop says why and what to write instead, with a link to the page of the key. Why stop the whole start for a name? Because the name ends up in labels and lookups, and a mistake found at the start costs a minute, while the same one found in production costs a night. The time is left out below, and so is `where`, which here would point into the runner of these examples instead of an application.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, logger, renderText } from '@leyyo/core';
+        code: `// src/main.ts
+import { DeveloperError, logger, renderText } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
 const lines = logger.$testCapture(); // hide
@@ -35,8 +37,8 @@ try {
   StdoutWriterProvider.create('Shop_Log').attach();
 } catch (e) {
   const error = e as DeveloperError;
-  out('code', error.code);
-  out('address', error.address);
+  out('error.code', error.code); // the key to search for
+  out('error.address', error.address); // its page on this site
   logger.named('velo.shop.Main').error('the start failed', error);
 }
 // hide-start
@@ -56,16 +58,17 @@ out('the text log', record === undefined ? [] : renderText(record).slice(13).spl
     examples: [
       {
         id: 'dev-errors-answered',
-        title: 'A handler that returns text where its output is a number',
+        title: 'A price that came back as words',
         intro:
-          'The caller gets a plain 500; the line the developer gets in the log (below) has the key, the message and the fix.',
+          'A quick fix in the price route returned `"twenty seven"` where the output says a number. The rider’s app must not learn anything about Velo’s code from it, so it gets a plain 500; the developer gets the key, the message and the exact field to fix in the log (below), found by the correlation id of the call. `app` stands for the running service.',
         kind: 'run',
         logs: false,
-        code: `import { type ErrorResponse, Field, Output } from '@leyyo/core';
+        code: `// src/prices/price.controller.ts
+import { type ErrorResponse, Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class PriceView {
   @Field('leyyo.core.Integer') totalEur!: number;
@@ -76,19 +79,19 @@ class PriceController {
   @Get('/b-17')
   @Output(PriceView)
   price(): PriceView {
-    return Object.assign(new PriceView(), { totalEur: 'twenty seven' as unknown as number });
+    return Object.assign(new PriceView(), { totalEur: 'twenty seven' as unknown as number }); // the quick fix
   }
 }
 
-const app = await testKit.app({ classes: [PriceController, HttpServerHost] });
+const app = await testKit.app({ classes: [PriceController, HttpServerHost] }); // hide
 const answer = await app.inject({ method: 'GET', path: '/prices/b-17' });
-out('status', answer.status);
-out('body', (answer.body as ErrorResponse).message);
+out('answer.status', answer.status);
+out('(answer.body as ErrorResponse).message', (answer.body as ErrorResponse).message); // all the rider learns
 // hide-start
 const logged = app.logs.find((l) => l.error?.name === 'leyyo.core.DeveloperError');
 out('in the log', { code: logged?.error?.code, message: logged?.error?.message, fix: String(logged?.error?.params?.['fix'] ?? '').split('\\n') });
 // hide-end
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'An unexpected exception answers 500 with `Internal server error`; what it was is in the log, without a hint of the fix.',
@@ -102,14 +105,15 @@ await app.stop();`,
     examples: [
       {
         id: 'dev-errors-warnings',
-        title: 'Two overriders that change nothing, one on purpose',
+        title: 'Seasonal overriders: one forgotten, one on purpose',
         intro:
-          'The check of the core for an overrider that writes nothing, called by hand here. The second call is not logged again; the silenced one is written at `debug` with its reason, a level that is off here.',
+          'Velo changes its fees and deposits by season with overriders. The spring one was committed empty by mistake; the winter one is empty on purpose until the next release, and says so with `@Suppress` and a reason, so the next developer does not “fix” it. The core’s check for an overrider that writes nothing is called by hand here: it warns once even when it runs twice, and the silenced one is written at `debug` with its reason, a level that is off here.',
         kind: 'run',
         logs: false,
         code: `import { developerWarnings, Injectable, logger, Overridable, Overrider, Suppress } from '@leyyo/core';
 
 const lines = logger.$testCapture(); // hide
+// src/fees/fee.service.ts
 @Injectable()
 class FeeService {
   @Overridable() lateFee(minutes: number): number {
@@ -122,12 +126,15 @@ class DepositService {
     return 50;
   }
 }
+// src/seasons/spring-fees.ts: committed empty by mistake
 @Overrider(FeeService)
 class SpringFees extends FeeService {}
+// src/seasons/winter-deposits.ts: empty on purpose, for now
 @Overrider(DepositService)
 @Suppress('leyyo.core.override.empty', 'the winter deposit comes with the next release')
 class WinterDeposits extends DepositService {}
 
+// what the core's check of the overriders does at the start
 const warnEmpty = (cls: abstract new () => unknown, target: string) =>
   developerWarnings.warn(
     'leyyo.core.override.empty',
@@ -144,12 +151,13 @@ out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, 
       },
       {
         id: 'dev-errors-suppressions',
-        title: 'A report that leaves out what was silenced',
+        title: 'A report check that respects a silenced column',
         intro:
-          'A check that collects its findings asks for the reason itself; the `@Suppress` on the class covers its methods.',
+          'The reports team wrote a check that lists unused columns in one report at the start, instead of one warning each. The deposit column is unused on purpose until the next release; the check asks for the reason and leaves it out. The `@Suppress` on the class covers its methods.',
         kind: 'run',
         logs: false,
-        code: `import { Suppress, suppressions } from '@leyyo/core';
+        code: `// src/reports/report-check.ts
+import { Suppress, suppressions } from '@leyyo/core';
 
 @Suppress('velo.reports.column.unused', 'the deposit column is filled from the next release on')
 class DepositReport {
@@ -160,10 +168,10 @@ class DepositReport {
 class FeeReport {}
 
 const silenced = suppressions.reasonOf('velo.reports.column.unused', { cls: DepositReport, member: 'deposit' });
-out('DepositReport.deposit', silenced);
+out('silenced', silenced); // left out of the report
 
 const reported = suppressions.reasonOf('velo.reports.column.unused', { cls: FeeReport });
-out('FeeReport', reported);`,
+out('reported', reported); // no reason: it goes into the report`,
       },
     ],
     nest: 'A deprecation or a misconfiguration is a `Logger.warn` line, every time; silencing it means raising the level of its logger for everything else too.',
@@ -173,19 +181,20 @@ out('FeeReport', reported);`,
     level: 'expert',
     label: 'The to-do file of a developer machine',
     summary:
-      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled. A package reports such a problem through `developerTodos` (a `DeveloperTodos`): `report(error)` logs and writes it on a developer machine and gives `true`, so the caller goes on, or gives `false` elsewhere, so the caller throws; `write(error)` only writes, for a problem the caller throws anyway; `isOn` and `path` say whether and where.',
+      'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled. A package reports such a problem through `developerTodos` (a `DeveloperTodos`): `report(error)` logs and writes it on a developer machine and gives `true`, so the caller goes on, or gives `false` elsewhere (with `IS_LOCAL=false` on a server it writes nothing), so the caller throws and the problem reaches the log of the call; `write(error)` only writes, for a problem the caller throws anyway; `isOn` and `path` say whether and where.',
     examples: [
       {
         id: 'dev-errors-todo',
-        title: 'A missing permission, on a laptop',
+        title: 'A refund route that asks for a permission nobody defined',
         intro:
-          'What a package does with the problem; the laptop is set up with `IS_LOCAL=true`, and the work goes on. The head of the `.TODO.md` it wrote is below (the time left out).',
+          'A developer added a refund route that asks for `rental:refund`, but no role grants it yet. On the laptop (`IS_LOCAL=true`) that should not stop the rest of the work, and it should not drown in a scrolling log either: it lands in `.TODO.md`, in full, and the work goes on. On a server the same `report` answers `false`, so the code throws. The head of the file is below (the time left out); the temporary project folder is harness.',
         kind: 'run',
         logs: false,
-        code: `import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { config, DeveloperError, developerTodos, envSource } from '@leyyo/core';
+        code: `import { mkdtempSync, readFileSync, rmSync } from 'node:fs'; // hide
+import { tmpdir } from 'node:os'; // hide
+import { join } from 'node:path'; // hide
+import { config, envSource } from '@leyyo/core'; // hide
+import { DeveloperError, developerTodos } from '@leyyo/core';
 
 // hide-start
 const project = mkdtempSync(join(tmpdir(), 'velo-shop-'));
@@ -199,36 +208,15 @@ const problem = new DeveloperError('velo.shop.permission-missing', 'No permissio
   fix: 'Add rental:refund to a role of the IAM, or ask for another permission.',
 });
 
-out('on', developerTodos.isOn);
+// src/security/permission-check.ts
 if (!developerTodos.report(problem)) {
-  throw problem;
+  throw problem; // a server: the call fails, the log gets it once
 }
 // hide-start
 out('.TODO.md', readFileSync(join(project, '.TODO.md'), 'utf8').split('\\n').filter((l) => l.trim() !== '' && !l.includes(' at ')).slice(0, 6).map((l) => l.replace(/\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z/, '<time>')));
 process.chdir(home);
 rmSync(project, { recursive: true });
 // hide-end`,
-      },
-      {
-        id: 'dev-errors-todo-server',
-        title: 'The same problem on a server',
-        intro: 'Nothing is written; `report` answers `false`, so the caller throws.',
-        kind: 'run',
-        logs: false,
-        code: `import { config, DeveloperError, developerTodos, envSource } from '@leyyo/core';
-
-config.load({ sources: [envSource({ env: { IS_LOCAL: 'false', DEPLOY_ENV: 'production' } })] }); // hide
-const problem = new DeveloperError('velo.shop.permission-missing', 'No permission rental:refund is defined', {
-  permission: 'rental:refund',
-});
-
-try {
-  if (!developerTodos.report(problem)) {
-    throw problem;
-  }
-} catch (e) {
-  out('thrown', (e as DeveloperError).code);
-}`,
       },
     ],
     nest: 'Nothing like it: a problem for the developer is a log line among the others.',
@@ -242,14 +230,15 @@ try {
     examples: [
       {
         id: 'dev-errors-own',
-        title: 'A catalog package that guides its users',
+        title: 'The catalog package helps the developers who use it',
         intro:
-          'An error for a wrong unit name, and a warning (the log line below) for a unit nobody loads.',
+          'Velo’s catalog package is used by three teams, and its most common support question was a misspelt unit name. Its error now names the unit that was asked for and lists the right ones, and a shelf that asks for no unit gets a warning (the log line below) the team can silence with `@Suppress` if it is meant.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, developerWarnings, logger, setupError } from '@leyyo/core';
 
 const lines = logger.$testCapture(); // hide
+// packages/catalog/src/units.ts
 const UNITS = ['bikes', 'parts', 'accessories'];
 const unitOf = (name: string) => {
   if (!UNITS.includes(name)) {
@@ -266,11 +255,11 @@ try {
   unitOf('accesories');
 } catch (e) {
   const error = e as DeveloperError;
-  out('code', error.code);
-  out('message', error.message);
-  out('fix', error.params['fix']);
+  out('error.message', error.message);
+  out("error.params['fix']", error.params['fix']); // what they copy
 }
 
+// what the catalog says at the start about a shelf of the application
 class AccessoryShelf {}
 developerWarnings.warn(
   'velo.catalog.unit.unused',
@@ -295,9 +284,9 @@ out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, 
     examples: [
       {
         id: 'dev-errors-late',
-        title: 'The same mistake, before and after the start',
+        title: 'A nightly report loaded on demand, with a decorator in the wrong place',
         intro:
-          'A decorator that belongs in a `@Job` class, used outside one, by a module loaded on demand. `registry.check()` is what the start runs, and what a load of a unit runs later.',
+          'The monthly report module is loaded only when finance opens it, and someone put `@Nightly` on a class that is not a `@Job`. Before the start it would stop the service; once the service runs, only the load of that report fails, as a `LateSetupError` with the same key, so a search of the logs finds both. `registry.check()` is what the start runs, and what a load on demand runs later.',
         kind: 'run',
         logs: false,
         code: `import { Container, defineNamespace, DeveloperError, Lifecycle, registry, Registry } from '@leyyo/core';
@@ -319,21 +308,17 @@ const loadReport = () => {
 try {
   loadReport();
 } catch (e) {
-  const error = e as DeveloperError;
-  out('before the start', error.name);
-  out('code', error.code);
+  out('before the start', \`\${(e as DeveloperError).name}: \${(e as DeveloperError).code}\`);
 }
 
 const lifecycle = new Lifecycle({ container: new Container({ classes: [] }), registry: new Registry() }); // hide
-await lifecycle.start();
+await lifecycle.start(); // hide
 try {
-  loadReport();
+  loadReport(); // finance opened the report while the service ran
 } catch (e) {
-  const error = e as DeveloperError;
-  out('after the start', error.name);
-  out('same code', error.code);
+  out('after the start', \`\${(e as DeveloperError).name}: \${(e as DeveloperError).code}\`);
 }
-await lifecycle.stop();`,
+await lifecycle.stop(); // hide`,
       },
     ],
     nest: 'A mistake in a lazily loaded module is an exception like any other, whenever it is found.',

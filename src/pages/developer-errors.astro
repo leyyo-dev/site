@@ -30,9 +30,11 @@ const show = (text: string) =>
   headings={partHeadings(DEV_ERRORS_SECTIONS)}
 >
   <p>
-    A mistake in the code or its setup is told to the developer, in a form that says what to do. The
-    outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    A mistake in the code or its setup is told to the developer, in a form that says what to do.
+    Each example is a small piece of Velo, a bike rental app, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages; a
+    <code>// →</code> comment shows what a line printed, and a longer value or a log line is shown
+    under the code.
   </p>
 
   <PartedSections sections={DEV_ERRORS_SECTIONS} outputs={outputs} page="dev-errors" natural>

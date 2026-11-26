@@ -71,9 +71,11 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'));             // its FQN: velo.s
   headings={partHeadings(LITERALS_SECTIONS)}
 >
   <p>
-    A literal is a list of allowed values with an FQN, the leyyo way instead of an enum. The outputs
-    come from running the examples against the packages with
-    <code>npm run examples:generate</code>.
+    A literal is a list of allowed values with an FQN, the leyyo way instead of an enum. Each
+    example is a small piece of Velo, a bike rental app, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages; a{' '}
+    <code>// →</code> comment shows what a line printed, and a longer value or a log line is shown
+    under the code.
   </p>
 
   <PartedSections sections={LITERALS_SECTIONS} outputs={outputs} page="literals" natural>

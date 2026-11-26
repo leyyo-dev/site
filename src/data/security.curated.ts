@@ -23,20 +23,21 @@ export const SECURITY_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'security-jwt',
-        title: 'Calls to a rentals API',
+        title: 'Only signed-in riders see their rentals',
         intro:
-          'The tokens are signed here with the secret of the service; an identity provider signs them in real life.',
+          'The rentals list was open to anyone who guessed the URL. Now the controller asks for a token from Velo’s identity provider and reads who called from `caller`. On this page `sign` stands for the identity provider and `rentals(token)` for the web app calling with that token (both hidden); in the application the provider signs, and the secret or its keys come from the environment.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/rentals/rental.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { Authenticate } from '@leyyo/security';
 import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-// Once at startup; the secret comes from the environment (SECURITY_JWT_SECRET).
+// src/main.ts, once at startup: who signs the tokens, and for whom they must be meant
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
   .attach();
@@ -56,6 +57,8 @@ class RentalsController {
   }
 }
 
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
+// hide-start
 const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 
@@ -67,14 +70,15 @@ const sign = (claims: jose.JWTPayload) =>
     .sign(new TextEncoder().encode(SECRET));
 const rentals = (token?: string) =>
   app.inject({ method: 'GET', path: '/rentals', headers: token === undefined ? {} : { authorization: \`Bearer \${token}\` } });
-
+// hide-end
 const good = await rentals(await sign({ sub: 'ada', azp: 'velo-web' }));
-out('caller', good.body);
+out('good.body', good.body); // the user and the app the token was given to
 
-const none = await rentals();
-out('status', none.status);
+const none = await rentals(); // no token at all
+out('none.status', none.status);
 out('error', (none.body as { name: string }).name);
 
+// A token that ended an hour ago, and one meant for the invoices service
 const expired = await rentals(await sign({ sub: 'ada', exp: Math.floor(Date.now() / 1000) - 3600 }));
 out('error', (expired.body as { name: string }).name);
 
@@ -90,22 +94,23 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'The security provider',
     summary:
-      'Every security decorator that needs code asks one object, the provider of the `security` area (a `SecurityProvider`), attached once at startup: `JwtSecurityProvider` of `@leyyo/security-jwt` (the `jwt` scheme), or `PlainSecurityProvider` of `@leyyo/security` for a service without JWTs, with the schemes it needs. Its methods are named after the decorators: `schemes()` for `@Authenticate`, `loadPermissions(ctx)` for `@LoadPermissions`, `loadSubject` for `@LoadSubject`, `hasPermission` / `hasRole` / `hasGroup` and their `deny` forms (by default the names in `PERMISSIONS`, `ROLES`, `GROUPS`), `facet` for `@Facet` (closed by default), `recordSubject` for `@AuthorizeQuery` / `@AuthorizeRecord`, `gates()`, `isMachine(claims)`, `verifyBinding(ctx, cnf)`. A method without a default must be overridden when its decorator is used, or the start fails (`leyyo.security.provider.missing-hook`); a security decorator without a provider fails it too (`leyyo.security.provider.none`). The callbacks of the decorators are fixed, so the provider is the one way in: an IAM product, or an application that changes one answer, extends the provider and its setup (`SecuritySetup`, `JwtSecuritySetup`). `.security({ defaultSchemes, schemes })` adds schemes (`basicAuth.scheme(verify)`, `apiKeyAuth.scheme(verify)`, or an own `AuthScheme`, `{ extract, verify, challenge? }`) and names those of a bare `@Authenticate()` (`SecurityOptions`; the setup collects `SecuritySetupOptions`). The default answers sit in objects of their own that a provider may call too: `permissionEvaluation` (`PermissionEvaluation`), `facetResolution` (`FacetResolution`), `tokenChecks` (`TokenChecks`), `gates`, `recordMarking` (`RecordMarking`) and `recordAccess` (`RecordAccess`, `actionOf(read)` for a `RecordRead` of `query` or `record`). The settings shared by the decorators are `SecurityConfig` (`SECURITY_RESOURCE_ID`, `SECURITY_ACR_LEVELS`, `SECURITY_IS_SUBLESS_MACHINE`).',
+      'Every security decorator that needs code asks one object, the provider of the `security` area (a `SecurityProvider`), attached once at startup: `JwtSecurityProvider` of `@leyyo/security-jwt` (the `jwt` scheme), or `PlainSecurityProvider` of `@leyyo/security` for a service without JWTs, with the schemes it needs. Its methods are named after the decorators: `schemes()` for `@Authenticate`, `loadPermissions(ctx)` for `@LoadPermissions`, `loadSubject` for `@LoadSubject`, `hasPermission` / `hasRole` / `hasGroup` and their `deny` forms (by default the names in `PERMISSIONS`, `ROLES`, `GROUPS`), `facet` for `@Facet` (closed by default), `recordSubject` for `@AuthorizeQuery` / `@AuthorizeRecord`, `gates()`, `isMachine(claims)`, `verifyBinding(ctx, cnf)`. A method without a default must be overridden when its decorator is used, or the start fails (`leyyo.security.provider.missing-hook`); a security decorator without a provider fails it too (`leyyo.security.provider.none`). The callbacks of the decorators are fixed, so the provider is the one way in: an IAM product, or an application that changes one answer, extends the provider and its setup (`SecuritySetup`, `JwtSecuritySetup`). `.security({ defaultSchemes, schemes })` adds schemes (`basicAuth.scheme(verify)`, `apiKeyAuth.scheme(verify)`, or an own `AuthScheme`, `{ extract, verify, challenge? }`) and names those of a bare `@Authenticate()` (`SecurityOptions`; the setup collects `SecuritySetupOptions`). The default answers sit in objects of their own that a provider may call too: `permissionEvaluation` (`PermissionEvaluation`), `facetResolution` (`FacetResolution`), `tokenChecks` (`TokenChecks`), `gates`, `recordMarking` (`RecordMarking`) and `recordAccess` (`RecordAccess`, `actionOf(read)` for a `RecordRead` of `query` or `record`). The settings shared by the decorators are `SecurityConfig` (`SECURITY_RESOURCE_ID`, `SECURITY_ACR_LEVELS`, `SECURITY_IS_SUBLESS_MACHINE`). Why one provider, extended by inheritance and never by callbacks: two places that set security can never fight, a decorator never runs code the provider does not know, and the start checks stay exact. A method a decorator needs and the provider lacks (`loadPermissions`, `loadSubject`, `recordSubject`, `verifyBinding`) fails the start, so a missing piece is found before the first caller.',
     examples: [
       {
         id: 'security-provider',
-        title: 'A desk tool without JWTs',
+        title: 'The returns desk signs in with a desk token, not a JWT',
         intro:
-          'An own scheme reads a header and compares it in constant time; the provider is the plain one.',
+          'The returns desk in Izmir runs an old tablet tool that can only send a fixed header. Instead of giving it a JWT login, the team wrote a scheme of its own on the plain provider: read the header, compare it in constant time (so the time of a refusal tells nothing about the token), and say who the caller is. `returns(token)` stands for the tablet calling (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { AUTH_CLAIMS, CALL_REQUEST, Field, NoInput, Output, provider, type HandlerContext } from '@leyyo/core';
+        code: `// src/main.ts
+import { AUTH_CLAIMS, CALL_REQUEST, Field, NoInput, Output, provider, type HandlerContext } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, CredentialsInvalidError, PlainSecurityProvider, secretMatcher } from '@leyyo/security';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const DESK_TOKEN = 'desk-izmir-7f3a91'; // from a secret in real life
+const DESK_TOKEN = 'desk-izmir-7f3a91'; // from a secret in the application
 
 // Once at startup: the plain provider with the one scheme of the service.
 PlainSecurityProvider.create()
@@ -123,6 +128,7 @@ PlainSecurityProvider.create()
   })
   .attach();
 
+// src/returns/returns-desk.controller.ts
 class DeskView {
   @Field('leyyo.core.PlainText') sub!: string;
 }
@@ -138,14 +144,17 @@ class ReturnsDeskController {
   }
 }
 
+// hide-start
 const app = await testKit.app({ classes: [ReturnsDeskController, HttpServerHost] });
-out('providers', provider.report());
+const returns = (deskToken: string) => app.inject({ method: 'GET', path: '/returns', headers: { 'desk-token': deskToken } });
+// hide-end
+out('provider.report()', provider.report()); // one security provider per process
 
-const desk = await app.inject({ method: 'GET', path: '/returns', headers: { 'desk-token': DESK_TOKEN } });
-out('claims', desk.body);
+const desk = await returns(DESK_TOKEN);
+out('desk.body', desk.body);
 
-const guess = await app.inject({ method: 'GET', path: '/returns', headers: { 'desk-token': 'guess' } });
-out('status', guess.status);
+const guess = await returns('guess');
+out('guess.status', guess.status);
 out('error', (guess.body as { name: string }).name);
 await app.stop(); // hide`,
       },
@@ -157,21 +166,22 @@ await app.stop(); // hide`,
     principles: ['least-privilege'],
     label: 'Permissions, roles and @Public',
     summary:
-      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource (so `bob` may cancel too, while `cem` with `rental:see` may not); the `@Public` prices answer without a token. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. Every rule that reads the caller needs `@Authenticate` in its chain (the app’s, the class’s or the method’s): the permission, role and group rules, `@LoadPermissions`, the claim rules, `@RequireScope` and the other token rules. One without it fails the start (`leyyo.security.auth.no-authentication`, naming the class or the method), since an anonymous call would reach it and the route would count as secured. The gates, the skips (`@SkipClaim`, `@SkipTokenCheck`) and the policies (`@LoadSubject`, `@Authorize`, whose subject comes from `loadSubject` of the provider) are left out of this check: a gate may hold on a public route. `@Public` on a method opens it on purpose.",
+      "`@LoadPermissions` asks `loadPermissions(ctx)` of the security provider for what IAM grants the caller (`{ permissions, roles, groups }`, or `false` for 403) and writes each list it gets; an application changes the answer by extending the provider, the one way in. `@HasPermission`, `@HasRole`, `@HasGroup` and their `Deny` forms check them. Under `@Resource('rental')` a permission is an action on that resource: `rental:cancel`, or `glo:cancel` for every resource (so `bob` may cancel too, while `cem` with `rental:see` may not); the `@Public` prices answer without a token. Permissions never come from the token, and neither do groups unless `SECURITY_JWT_GROUPS_CLAIM` names a claim. A deny rule wins over every grant: `@DenyPermission('read-only')` refuses a caller who holds `glo:read-only`, whatever else it holds. In code `this:<action>` names the project group of the service (`this:set-immutable` is `gateway:set-immutable` in every service of gateway-mono), so the same code runs in each of them; `permissionEvaluation.resolve('this:sync')` gives the full name, from `systemInfo.project` (a `this:` permission without one is a developer error at the start). The default answers compare names (`PermissionScope` is what a check sees of the call); a product overrides `hasPermission`, `hasRole` and `hasGroup` of its provider and `permissionCheck.has(action, resource)` of `@leyyo/core` asks the same answer. Every rule that reads the caller needs `@Authenticate` in its chain (the app’s, the class’s or the method’s): the permission, role and group rules, `@LoadPermissions`, the claim rules, `@RequireScope` and the other token rules. One without it fails the start (`leyyo.security.auth.no-authentication`, naming the class or the method), since an anonymous call would reach it and the route would count as secured. The gates, the skips (`@SkipClaim`, `@SkipTokenCheck`) and the policies (`@LoadSubject`, `@Authorize`, whose subject comes from `loadSubject` of the provider) are left out of this check: a gate may hold on a public route. `@Public` on a method opens it on purpose. Why `loadPermissions` answers a value instead of writing the call: its answer can be cached and tested as a value.",
     examples: [
       {
         id: 'security-permissions',
-        title: 'Who may cancel a rental',
+        title: 'Only the people who may cancel rentals can cancel them',
         intro:
-          'The permissions come from a map here; a product loads them from its IAM. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'Support agents could cancel any rental, and so could anyone with a token. Permissions are not in the token (they change too often, and a token lives an hour): the provider asks IAM for them on each call; here a map stands for IAM. `cancel(user)` stands for that user’s app calling with a token the identity provider signed (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { caller } from '@leyyo/caller';
+        code: `// src/security/velo-security.provider.ts
+import { caller } from '@leyyo/caller';
 import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, HasPermission, LoadPermissions, Public, Resource, type CallerGrants } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const granted: Record<string, string[]> = {
   ada: ['rental:cancel'],
@@ -190,18 +200,19 @@ class VeloSecurityProvider extends JwtSecurityProvider {
   }
 }
 
-// Once at startup.
+// src/main.ts, once at startup
 VeloSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
   .attach();
 
+// src/rentals/rental.controller.ts
 @Controller({ path: '/rentals' })
 @Resource('rental')
 @Authenticate()
 @LoadPermissions()
 class RentalsController {
   @Post('/cancel')
-  @HasPermission('cancel')
+  @HasPermission('cancel') // rental:cancel under @Resource('rental'), or glo:cancel
   cancel(): void {}
 
   @Get('/prices')
@@ -209,40 +220,41 @@ class RentalsController {
   prices(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const cancel = async (user: string) =>
   app.inject({ method: 'POST', path: '/rentals/cancel', headers: { authorization: \`Bearer \${await tokenOf(user)}\` } });
-
+// hide-end
 const byAda = await cancel('ada');
-out('ada', byAda.status);
+out('byAda.status', byAda.status);
 
-const byCem = await cancel('cem');
-out('cem', byCem.status);
+const byCem = await cancel('cem'); // may only see rentals
+out('byCem.status', byCem.status);
 out('error', (byCem.body as { name: string }).name);
 await app.stop(); // hide`,
       },
       {
         id: 'security-roles',
-        title: 'Roles, groups and a grant taken back',
+        title: 'Retiring and repairing bikes in the workshop',
         intro:
-          'Four people of the workshop; the grants come from the provider, as IAM would give them. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'The workshop has four people: Eda manages the fleet, Can too but as a contractor, Ali is a mechanic, Ece a trainee whose access was set to read-only after a bad week. A deny rule wins over every grant, so taking something back is one rule, not a hunt through roles. `post(path, user)` stands for that person’s app (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { caller } from '@leyyo/caller';
+        code: `// src/workshop/bike.controller.ts
+import { caller } from '@leyyo/caller';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, DenyGroup, DenyPermission, DenyRole, HasGroup, HasPermission, HasRole, LoadPermissions, Resource, type CallerGrants } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const iam: Record<string, CallerGrants> = {
   eda: { roles: ['fleet-manager'], groups: ['staff'], permissions: ['bike:repair'] },
@@ -283,19 +295,19 @@ class BikesController {
   repair(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [BikesController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const post = async (path: string, user: string) =>
   app.inject({ method: 'POST', path, headers: { authorization: \`Bearer \${await tokenOf(user)}\` } });
-
+// hide-end
 out('eda retires', (await post('/bikes/retire', 'eda')).status);
 out('can retires', (await post('/bikes/retire', 'can')).status);
 out('ali repairs', (await post('/bikes/repair', 'ali')).status);
@@ -304,17 +316,18 @@ await app.stop(); // hide`,
       },
       {
         id: 'security-no-authentication',
-        title: 'A scope rule with nobody to read it from',
+        title: 'A scope rule on a route that never asks who calls',
         intro:
-          'The fleet API asks for a scope but never authenticates the caller; the opening hours are a gate, which needs no caller.',
+          'Someone added `@RequireScope` to the fleet API and forgot `@Authenticate`. Without a caller there is no token to read the scope from, and the route would count as secured while anyone gets in, so the start stops and names the place. The opening hours are a gate, which reads no caller, so it may stand on a public route. `start()` stands for the service starting (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// src/fleet/fleet.controller.ts
+import { DeveloperError } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Gate, gates, RequireScope } from '@leyyo/security';
 import { JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
@@ -332,8 +345,9 @@ class FleetController {
   stations(): void {}
 }
 
+const start = () => testKit.app({ classes: [FleetController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }); // hide
 try {
-  await testKit.app({ classes: [FleetController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } });
+  await start();
 } catch (e) {
   const error = e as DeveloperError;
   out('code', error.code);
@@ -353,16 +367,17 @@ try {
     examples: [
       {
         id: 'security-unsecured',
-        title: 'A price list nobody marked',
+        title: 'The price list nobody marked',
         intro:
-          'The same controller started twice: with no environment stated, then on a developer machine that says so.',
+          'A new route went out without `@Authenticate` and without `@Public`: nobody had decided. Wherever the environment is production, staging or not stated, such a route is closed, so a forgotten decorator never ships an open route; only a developer machine that says so keeps it open, with a warning. The same controller starts twice here; `start(config)` and `get(app, path)` stand for the service and a browser (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Get } from '@leyyo/common-http';
+        code: `// src/prices/price.controller.ts
+import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Public } from '@leyyo/security';
 import { JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Controller({ path: '/prices' })
 class PricesController {
@@ -374,20 +389,25 @@ class PricesController {
   scooters(): void {}
 }
 
+// hide-start
 const start = (config: Record<string, string>) => {
   JwtSecurityProvider.create()
     .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
     .attach(); // once at startup; here once per start, since a stop detaches it
   return testKit.app({ classes: [PricesController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least', ...config } });
 };
+const get = async (app: Awaited<ReturnType<typeof start>>, path: string) => (await app.inject({ method: 'GET', path })).status;
+// hide-end
 
+// DEPLOY_ENV not set
 const unstated = await start({});
-out('bikes', (await unstated.inject({ method: 'GET', path: '/prices/bikes' })).status);
-out('scooters', (await unstated.inject({ method: 'GET', path: '/prices/scooters' })).status);
-await unstated.stop();
+out('bikes', await get(unstated, '/prices/bikes')); // closed: the developer error, logged
+out('scooters', await get(unstated, '/prices/scooters')); // @Public: open on purpose
+await unstated.stop(); // hide
 
+// DEPLOY_ENV=development, on a laptop
 const developer = await start({ DEPLOY_ENV: 'development' });
-out('bikes', (await developer.inject({ method: 'GET', path: '/prices/bikes' })).status);
+out('bikes', await get(developer, '/prices/bikes'));
 await developer.stop(); // hide`,
       },
     ],
@@ -401,16 +421,17 @@ await developer.stop(); // hide`,
     examples: [
       {
         id: 'security-claims',
-        title: 'Long rentals: gold members who signed in with MFA',
+        title: 'Long rentals for gold members who signed in with MFA',
         intro:
-          'Tokens of the same user with other claims, and one of a service. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'A week-long rental is worth a stolen account, so product asked for two things the token already says: the rider’s tier, and that the sign-in used a second factor. And no service may book one on a rider’s behalf. Each refusal names the rule, never the claim’s value. `book(claims)` stands for the app calling with a token carrying those claims (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Post } from '@leyyo/common-http';
+        code: `// src/rentals/long-rental.controller.ts
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { AllowClaim, Authenticate, DenyM2m, RequireAmr } from '@leyyo/security';
 import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
@@ -426,21 +447,21 @@ class LongRentalsController {
   book(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (claims: jose.JWTPayload) =>
   new jose.SignJWT({ iss: 'https://id.velo.example', aud: 'rentals', ...claims })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [LongRentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const book = async (claims: jose.JWTPayload) => {
   const answer = await app.inject({ method: 'POST', path: '/long-rentals', headers: { authorization: \`Bearer \${await tokenOf(claims)}\` } });
   return answer.status < 400 ? answer.status : (answer.body as { name: string }).name;
 };
-
+// hide-end
 out('gold, MFA', await book({ sub: 'ada', azp: 'velo-web', tier: 'gold', amr: ['pwd', 'mfa'] }));
 out('silver, MFA', await book({ sub: 'ada', azp: 'velo-web', tier: 'silver', amr: ['pwd', 'mfa'] }));
 out('gold, password only', await book({ sub: 'ada', azp: 'velo-web', tier: 'gold', amr: ['pwd'] }));
@@ -449,16 +470,17 @@ await app.stop(); // hide`,
       },
       {
         id: 'security-claims-test',
-        title: 'A claim test that answers a length',
+        title: 'A claim check that answered a number',
         intro:
-          'A test typed with `any` slips past TypeScript; the check reads its answer strictly instead. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'The scooter route checked the licences claim with `(v: any) => v.length`, and riders with licences were refused. The check counts only `true` as a pass, so `2` is a refusal, never a lucky truthy value. `scooters(path)` stands for the app (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Post } from '@leyyo/common-http';
+        code: `// src/scooters/scooter.controller.ts
+import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, CheckClaim } from '@leyyo/security';
 import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
@@ -476,41 +498,26 @@ class ScootersController {
   strict(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (claims: jose.JWTPayload) =>
   new jose.SignJWT({ sub: 'ada', iss: 'https://id.velo.example', aud: 'rentals', ...claims })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [ScootersController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const headers = { authorization: \`Bearer \${await tokenOf({ licences: ['AM', 'B'] })}\` };
-
-const loose = await app.inject({ method: 'POST', path: '/scooters/loose', headers });
-out('loose', loose.status);
+const scooters = (path: string) => app.inject({ method: 'POST', path, headers });
+// hide-end
+const loose = await scooters('/scooters/loose');
+out('loose.status', loose.status);
 out('error', (loose.body as { name: string }).name);
 
-const strict = await app.inject({ method: 'POST', path: '/scooters/strict', headers });
-out('strict', strict.status);
+const strict = await scooters('/scooters/strict');
+out('strict.status', strict.status);
 await app.stop(); // hide`,
-      },
-
-      {
-        id: 'security-claims-test-async',
-        title: 'An async claim test',
-        intro: 'Refused where the decorator is written, before the class exists.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { CheckClaim } from '@leyyo/security';
-
-try {
-  CheckClaim('licence', (async (v: unknown) => v !== undefined) as unknown as (v: unknown) => boolean);
-} catch (e) {
-  out('code', (e as DeveloperError).code);
-}`,
       },
     ],
     nest: 'A guard of your own reads `request.user` and compares the claims; `acr`, `amr` and machine tokens have no helpers.',
@@ -524,16 +531,17 @@ try {
     examples: [
       {
         id: 'security-token-checks',
-        title: 'A fleet API for the web app, a partner and a service',
+        title: 'One fleet API, three kinds of callers',
         intro:
-          'One controller, its class rules and the rules of its routes; each call shows the rule that answered. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'The fleet API serves Velo’s web app, the partner Bikemap and the billing service. Each route says what the token must hold, and each refusal below names the rule that answered: an unknown app, a sign-in too old for a payout, a support agent acting for a rider, a person on a machine-only route. `call(method, path, claims)` stands for a caller with such a token (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Get, Post } from '@leyyo/common-http';
+        code: `// src/fleet/fleet.controller.ts
+import { Get, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { AllowClaim, AllowClient, AllowOwnAudience, Authenticate, CheckIssuer, DenyDelegation, MaxAuthAge, RequireAcr, RequireAuthorizationDetails, RequireM2m, RequireScope, SkipClaim, SkipTokenCheck } from '@leyyo/security';
 import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example', 'https://partners.velo.example'], audiences: ['fleet'] })
@@ -565,20 +573,21 @@ class FleetController {
   sync(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET, SECURITY_RESOURCE_ID=fleet (this service's own audience)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (claims: jose.JWTPayload) =>
   new jose.SignJWT({ iss: 'https://id.velo.example', aud: 'fleet', ...claims })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [FleetController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET, SECURITY_RESOURCE_ID: 'fleet' } });
 const call = async (method: 'GET' | 'POST', path: string, claims: jose.JWTPayload) => {
   const answer = await app.inject({ method, path, headers: { authorization: \`Bearer \${await tokenOf(claims)}\` } });
   return answer.status < 400 ? answer.status : (answer.body as { name: string }).name;
 };
+// hide-end
 const now = Math.floor(Date.now() / 1000);
 const ada = { sub: 'ada', azp: 'velo-web', tier: 'gold' };
 const payout = { ...ada, acr: 'high', auth_time: now - 60, authorization_details: [{ type: 'payment_initiation' }] };
@@ -599,21 +608,22 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Gates: named conditions of a call',
     summary:
-      "A gate is a named condition of the call (work hours, a recent MFA, a second approver), never free code in the data. `@GateHandler('work-hours')` on a public method of an injectable registers it at the start, or `gates.register(name, check)` in code (`GateCheck`, given a `GateQuestion`: the gate, the action, the resource and the `scope` of the call, which reads `AUTH_CLAIMS`, `PERMISSIONS` and the rest by token). `@Gate('work-hours', 'mfa-recent')` runs gates on an endpoint after the permissions are loaded; all must pass, else `GateClosedError` (403) naming the first closed one. A grant of IAM may carry gates too: the provider's evaluator asks `gates.passes(names, scope, action, resource)` for each allowing grant, and the provider can give gates of its own (`gates()`). A gate is synchronous: it reads the call, it never waits for a service, and only `true` lets it pass (a truthy `1` or `'yes'` closes it). What it needs from outside is loaded into the call before the gates run, by an enricher or `@LoadPermissions`. An `async` check is a developer error, `leyyo.security.gate.async`, where it can first be seen: `gates.register` refuses an `async` function, an `async` `@GateHandler` method fails the start, and a plain function that answers a promise anyway fails the call when it is asked (500, never a pass). An unknown gate fails the start for `@Gate` (`leyyo.security.gate.unknown`). A gate reads no caller, so it may stand on a route without `@Authenticate`: a route open to everyone in work hours.",
+      "A gate is a named condition of the call (work hours, a recent MFA, a second approver), never free code in the data. `@GateHandler('work-hours')` on a public method of an injectable registers it at the start, or `gates.register(name, check)` in code (`GateCheck`, given a `GateQuestion`: the gate, the action, the resource and the `scope` of the call, which reads `AUTH_CLAIMS`, `PERMISSIONS` and the rest by token). `@Gate('work-hours', 'mfa-recent')` runs gates on an endpoint after the permissions are loaded; all must pass, else `GateClosedError` (403) naming the first closed one. A grant of IAM may carry gates too: the provider's evaluator asks `gates.passes(names, scope, action, resource)` for each allowing grant, and the provider can give gates of its own (`gates()`). A gate is synchronous: it reads the call, it never waits for a service, and only `true` lets it pass (a truthy `1` or `'yes'` closes it). What it needs from outside is loaded into the call before the gates run, by an enricher or `@LoadPermissions`. An `async` check is a developer error, `leyyo.security.gate.async`, where it can first be seen: `gates.register` refuses an `async` function, an `async` `@GateHandler` method fails the start, and a plain function that answers a promise anyway fails the call when it is asked (500, never a pass). An unknown gate fails the start for `@Gate` (`leyyo.security.gate.unknown`). A gate reads no caller, so it may stand on a route without `@Authenticate`: a route open to everyone in work hours. Why only `true` opens a gate: a check written in JavaScript or behind a cast can answer `1`, a length or a promise, and none of those may open a route by accident. Why synchronous: a gate reads what the call already holds, so the decision never waits on another service.",
     examples: [
       {
         id: 'security-gates',
-        title: 'Refunds only in work hours, after a recent MFA',
+        title: 'Refunds only in work hours, and only after a fresh MFA',
         intro:
-          'One gate is a method of an injectable, the other is registered in code; the clock is set by the example. An identity provider signs the tokens in real life; here a helper signs them with the service’s secret (hidden).',
+          'Finance asked that refunds happen only when someone is there to notice, and only right after a second-factor sign-in. Neither is a permission; each is a named condition of the call, a gate. One is a method of an injectable, the other registered in code; the clock is set by the example. `refund(claims)` stands for the support tool calling (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { AUTH_CLAIMS, Injectable } from '@leyyo/core';
+        code: `// src/refunds/shop.gates.ts
+import { AUTH_CLAIMS, Injectable } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, Gate, GateHandler, gates, type GateQuestion } from '@leyyo/security';
 import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
@@ -634,6 +644,7 @@ gates.register('mfa-recent', (question) => {
   return amr.includes('mfa') && Number(claims['auth_time']) > Date.now() / 1000 - 900;
 });
 
+// src/refunds/refund.controller.ts
 @Controller({ path: '/refunds' })
 @Authenticate()
 class RefundsController {
@@ -642,48 +653,50 @@ class RefundsController {
   refund(): void {}
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (claims: jose.JWTPayload) =>
   new jose.SignJWT({ sub: 'desk-1', iss: 'https://id.velo.example', aud: 'rentals', ...claims })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 const app = await testKit.app({ classes: [ShopGates, RefundsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
+// hide-end
 const fiveMinutesAgo = Math.floor(Date.now() / 1000) - 300;
-const refund = async (claims: jose.JWTPayload) =>
-  app.inject({ method: 'POST', path: '/refunds', headers: { authorization: \`Bearer \${await tokenOf(claims)}\` } });
+const refund = async (claims: jose.JWTPayload) => // hide
+  app.inject({ method: 'POST', path: '/refunds', headers: { authorization: \`Bearer \${await tokenOf(claims)}\` } }); // hide
 
 const morning = await refund({ amr: ['pwd', 'mfa'], auth_time: fiveMinutesAgo });
-out('at 10, with MFA', morning.status);
+out('morning.status', morning.status);
 
 const password = await refund({ amr: ['pwd'], auth_time: fiveMinutesAgo });
 out('at 10, a password only', (password.body as { params: { gate: string } }).params.gate);
 
-hour = 22;
+hour = 22; // after closing time
 const night = await refund({ amr: ['pwd', 'mfa'], auth_time: fiveMinutesAgo });
-out('status', night.status);
+out('night.status', night.status);
 out('error', (night.body as { name: string }).name);
 out('gate', (night.body as { params: { gate: string } }).params.gate);
 
-out('gates', gates.names());
+out('gates.names()', gates.names());
 await app.stop(); // hide`,
       },
       {
         id: 'security-gates-sync',
-        title: 'A gate that waits for the database',
+        title: 'A gate that wanted to ask the database',
         intro:
-          'An `async` gate would answer a promise, and a promise is not `true`; the start refuses it.',
+          'Someone wrote a gate that checks for free bikes with a query. A gate reads only what the call already holds, because it runs on every call and must not wait; an `async` gate would answer a promise, which is not `true`. So the start refuses it, and the free bikes are loaded into the call before the gates run (an enricher or `@LoadPermissions`). `start()` stands for the service starting (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Injectable } from '@leyyo/core';
+        code: `// src/rentals/rental.gates.ts
+import { DeveloperError, Injectable } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, Gate, GateHandler } from '@leyyo/security';
 import { JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 JwtSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
@@ -707,32 +720,9 @@ class RentalsController {
   start(): void {}
 }
 
+const start = () => testKit.app({ classes: [RentalGates, RentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }); // hide
 try {
-  await testKit.app({ classes: [RentalGates, RentalsController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } });
-} catch (e) {
-  out('code', (e as DeveloperError).code);
-}`,
-      },
-
-      {
-        id: 'security-gates-sync-cast',
-        title: 'Checks a cast lets through',
-        intro:
-          'Plain JavaScript, or a cast, gets past the types: a truthy value closes the gate, a promise fails when the gate is asked.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { gates, type GateCheck } from '@leyyo/security';
-
-const scope = { find: () => undefined }; // the scope of a call
-const freeBikes = async () => 3;
-
-gates.register('one-bike', (() => 1) as unknown as GateCheck);
-out('one-bike', gates.passes(['one-bike'], scope));
-
-gates.register('bike-later', (() => freeBikes().then((n) => n > 0)) as unknown as GateCheck);
-try {
-  gates.passes(['bike-later'], scope);
+  await start();
 } catch (e) {
   out('code', (e as DeveloperError).code);
 }`,
@@ -749,11 +739,13 @@ try {
     examples: [
       {
         id: 'security-policies',
-        title: 'Riders see their own rentals; a closed one is never changed',
-        intro: 'The subject is who acts: here from the code, in a call from `@LoadSubject`.',
+        title: 'Riders see their own rentals, and nobody changes a closed one',
+        intro:
+          'A rider could open another rider’s rental by changing the id in the URL. Who may do what with one record is a policy next to the record’s class: allow rules, and deny rules that win, such as “a closed rental is never changed”, even for staff. The subject (who acts) comes from the code here; on a route `@LoadSubject` gives it.',
         kind: 'run',
         logs: false,
-        code: `import { Allow, Deny, Policy, policy, PolicyDeniedError } from '@leyyo/security';
+        code: `// src/rentals/rental.policy.ts
+import { Allow, Deny, Policy, policy, PolicyDeniedError } from '@leyyo/security';
 
 class Rental {
   constructor(
@@ -783,6 +775,7 @@ class RentalPolicy {
   }
 }
 
+// src/rentals/rental.service.ts
 const ada: Rider = { userId: 'ada' };
 const desk: Rider = { userId: 'desk-1', isStaff: true };
 const rentals = [new Rental('r-1', 'ada'), new Rental('r-2', 'bob'), new Rental('r-3', 'ada', 'closed')];
@@ -804,18 +797,19 @@ void RentalPolicy; // hide`,
       },
       {
         id: 'security-authorize',
-        title: 'The same policy on a route',
+        title: 'The same policy on the trips routes',
         intro:
-          'The subject comes from the provider for each call; the list is filtered, one record is refused.',
+          "On a route the policy needs no code in the handler: `@Authorize('read')` filters a list to what the caller may read and refuses a single record they may not. The subject comes from `loadSubject` of the provider for each call. `asAda(path)` stands for Ada’s app (hidden).",
         kind: 'run',
         logs: false,
-        code: `import { caller } from '@leyyo/caller';
+        code: `// src/trips/trip.policy.ts
+import { caller } from '@leyyo/caller';
 import { arrayType, Field, Input, Output, toNode } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Allow, Authenticate, Authorize, LoadSubject, Policy, type PolicySubject } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class Trip {
   @Field('leyyo.core.PlainText') id!: string;
@@ -833,6 +827,7 @@ class TripPolicy {
   }
 }
 
+// src/security/riders-security.provider.ts
 class RidersSecurityProvider extends JwtSecurityProvider {
   static override create(name?: string): JwtSecuritySetup<RidersSecurityProvider> {
     return new JwtSecuritySetup(name, (o, n) => new RidersSecurityProvider(n, o, 'riders'));
@@ -856,6 +851,7 @@ class TripId {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
 
+// src/trips/trip.controller.ts
 @Controller({ path: '/trips' })
 @Authenticate()
 @LoadSubject()
@@ -876,24 +872,25 @@ class TripsController {
   }
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 
 const app = await testKit.app({ classes: [TripsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const headers = { authorization: \`Bearer \${await tokenOf('ada')}\` };
+const asAda = (path: string) => app.inject({ method: 'GET', path, headers });
+// hide-end
+const list = await asAda('/trips');
+out('ids', (list.body as Trip[]).map((t) => t.id)); // t-2 is Bob's
 
-const list = await app.inject({ method: 'GET', path: '/trips', headers });
-out('trips', (list.body as Trip[]).map((t) => t.id));
-
-const other = await app.inject({ method: 'GET', path: '/trips/t-2', headers });
-out('status', other.status);
+const other = await asAda('/trips/t-2');
+out('other.status', other.status);
 out('error', (other.body as { name: string }).name);
 void TripPolicy; // hide
 await app.stop(); // hide`,
@@ -911,18 +908,19 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'security-record-rules',
-        title: 'The tasks of a workshop, filtered in the query',
+        title: 'Workshop tasks filtered in the query, not after it',
         intro:
-          'The conditions a store would add to its query for two callers, from the markers of the class and what the provider says of each.',
+          'The task list loaded every task and dropped the ones a mechanic may not see, which was slow and once leaked a count. Record rules turn into conditions the store adds to its query: the markers on the class say which field is the owner, the parent, the level and the branch, and the provider says what IAM knows of the caller. The handler prints the conditions a store would get; `listTasks(user)` stands for that user’s call (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { caller } from '@leyyo/caller';
+        code: `// src/workshop/task.ts
+import { caller } from '@leyyo/caller';
 import { Field, NoInput } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, Boundary, Classification, Contains, Owner, Parent, recordAccess, recordMarking, type RecordQuestion, type RecordSubject } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class Task {
   @Field('leyyo.core.PlainText') id!: string;
@@ -936,7 +934,7 @@ class Project {
   @Field('leyyo.core.PlainText') id!: string;
 }
 
-// What IAM knows of each caller, for the record rules.
+// src/security/workshop-record.provider.ts: what IAM knows of each caller, for the record rules
 class WorkshopRecordProvider extends JwtSecurityProvider {
   static override create(name?: string): JwtSecuritySetup<WorkshopRecordProvider> {
     return new JwtSecuritySetup(name, (o, n) => new WorkshopRecordProvider(n, o, 'workshop'));
@@ -958,6 +956,7 @@ WorkshopRecordProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
   .attach();
 
+// src/workshop/task.controller.ts
 @Controller({ path: '/tasks' })
 @Authenticate()
 class TasksController {
@@ -969,37 +968,42 @@ class TasksController {
   }
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 
+// hide-end
 out('markers', recordMarking.of(Task));
 out('Project contains', recordMarking.of(Project).contains.map((c) => c.name));
 
+// hide-start
 const app = await testKit.app({ classes: [TasksController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
-await app.inject({ method: 'GET', path: '/tasks', headers: { authorization: \`Bearer \${await tokenOf('ada')}\` } });
-await app.inject({ method: 'GET', path: '/tasks', headers: { authorization: \`Bearer \${await tokenOf('auditor')}\` } });
+const listTasks = async (user: string) => app.inject({ method: 'GET', path: '/tasks', headers: { authorization: \`Bearer \${await tokenOf(user)}\` } });
+// hide-end
+await listTasks('ada'); // a mechanic in Kadıköy
+await listTasks('auditor'); // sees everything
 await app.stop(); // hide`,
       },
       {
         id: 'security-record-app-wide',
-        title: 'Every list of the app filtered, and no store to do it',
+        title: 'Every list filtered app-wide, and no store to do it',
         intro:
-          'The service adds `@AuthorizeQuery` to every route at once, but never installed the package of its store.',
+          'The team turned on `@AuthorizeQuery` for every route at once, but the service had never installed the package of its store, so nothing could turn the rules into a query. Rather than serve unfiltered lists, the start stops with the fix. `start()` stands for the service starting (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, pipeline, registry } from '@leyyo/core';
+        code: `// src/main.ts
+import { DeveloperError, pipeline, registry } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, AuthorizeQuery, type RecordSubject } from '@leyyo/security';
 import { JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class WorkshopProvider extends JwtSecurityProvider {
   static override create(name?: string): JwtSecuritySetup<WorkshopProvider> {
@@ -1023,8 +1027,9 @@ class TasksController {
   list(): void {}
 }
 
+const start = () => testKit.app({ classes: [TasksController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }); // hide
 try {
-  await testKit.app({ classes: [TasksController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } });
+  await start();
 } catch (e) {
   const error = e as DeveloperError;
   out('code', error.code);
@@ -1043,17 +1048,19 @@ try {
     examples: [
       {
         id: 'security-fields',
-        title: 'The income of a bike, for finance only',
-        intro: 'The same handler, two callers: the field is left out for one of them.',
+        title: 'A bike’s income, for finance only',
+        intro:
+          'The bike page showed every bike’s income to anyone with access to the fleet, and finance asked why. The rule sits on the field, so every route that returns a bike leaves it out for the wrong caller; the handler does nothing. `getBike(user)` stands for that user’s app (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/security/fleet-security.provider.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
 import { Authenticate, CanView, LoadPermissions, type CallerGrants } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 // fin may see the income of bikes, ada nothing of bikes.
 class FleetSecurityProvider extends JwtSecurityProvider {
@@ -1070,11 +1077,13 @@ FleetSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
   .attach();
 
+// src/fleet/bike.view.ts
 class BikeView {
   @Field('leyyo.core.PlainText') model!: string;
   @Field('leyyo.core.Integer') @CanView({ permission: ['bike:see-income'] }) incomeEur!: number;
 }
 
+// src/fleet/bike.controller.ts
 @Controller({ path: '/bikes' })
 @Authenticate()
 @LoadPermissions()
@@ -1086,39 +1095,41 @@ class BikesController {
   }
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 
 const app = await testKit.app({ classes: [BikesController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
+const getBike = async (user: string) => app.inject({ method: 'GET', path: '/bikes/b-17', headers: { authorization: \`Bearer \${await tokenOf(user)}\` } });
+// hide-end
+const forFin = await getBike('fin');
+out('forFin.body', forFin.body);
 
-const forFin = await app.inject({ method: 'GET', path: '/bikes/b-17', headers: { authorization: \`Bearer \${await tokenOf('fin')}\` } });
-out('fin', forFin.body);
-
-const forAda = await app.inject({ method: 'GET', path: '/bikes/b-17', headers: { authorization: \`Bearer \${await tokenOf('ada')}\` } });
-out('ada', forAda.body);
+const forAda = await getBike('ada');
+out('forAda.body', forAda.body); // the field is gone, not null
 await app.stop(); // hide`,
       },
       {
         id: 'security-field-writes',
-        title: 'Who sees and changes the pay of a mechanic',
+        title: 'Who sees and changes a mechanic’s pay',
         intro:
-          'Three callers read the same record, then try to change it; the shift is a facet the provider decides.',
+          'HR wanted the pay of mechanics visible and editable only by finance, a private note hidden from contractors, and the shift visible to whoever the roster service says. Three people read the same record, then two try to raise the pay. `read(user)` and `raisePay(user, eur)` stand for their apps (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { caller } from '@leyyo/caller';
+        code: `// src/security/garage-security.provider.ts
+import { caller } from '@leyyo/caller';
 import { Field, fieldGuard, Input, NoInput, Output } from '@leyyo/core';
 import { Body, Get, Patch } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, CanUpdate, CanView, DenyClear, DenyView, Facet, LoadPermissions, type CallerGrants, type FacetQuestion } from '@leyyo/security';
 import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const iam: Record<string, CallerGrants> = {
   fin: { roles: ['finance'], groups: ['staff'] },
@@ -1144,6 +1155,7 @@ GarageSecurityProvider.create()
   .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
   .attach();
 
+// src/garage/mechanic.ts
 class Mechanic {
   @Field('leyyo.core.PlainText') name!: string;
   @Field('leyyo.core.Integer') @CanView({ role: ['finance'] }) @CanUpdate({ role: ['finance'] }) @DenyClear({ role: ['finance'] }) payEur!: number;
@@ -1156,6 +1168,7 @@ class PayChange {
 
 let mechanic = Object.assign(new Mechanic(), { name: 'Deniz', payEur: 2400, note: 'Prefers e-bikes', shift: 'mornings' });
 
+// src/garage/mechanic.controller.ts
 @Controller({ path: '/mechanics/m-1' })
 @Authenticate()
 @LoadPermissions()
@@ -1177,28 +1190,30 @@ class MechanicsController {
   }
 }
 
-const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
+// .env: SECURITY_JWT_SECRET (the identity provider's key; here a shared secret)
 // hide-start
+const SECRET = 'velo-rentals-secret-of-32-bytes-at-least';
 const tokenOf = (sub: string) =>
   new jose.SignJWT({ sub, iss: 'https://id.velo.example', aud: 'rentals' })
     .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
     .setIssuedAt()
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SECRET));
-// hide-end
 
 const app = await testKit.app({ classes: [MechanicsController, HttpServerHost], config: { SECURITY_JWT_SECRET: SECRET } });
 const as = async (user: string) => ({ authorization: \`Bearer \${await tokenOf(user)}\` });
+const read = async (user: string) => (await app.inject({ method: 'GET', path: '/mechanics/m-1', headers: await as(user) })).body;
+const raisePay = async (user: string, payEur: number) => app.inject({ method: 'PATCH', path: '/mechanics/m-1', headers: await as(user), body: { payEur } });
+// hide-end
+out('fin', await read('fin'));
+out('maya', await read('maya'));
+out('ozan', await read('ozan'));
 
-out('fin reads', (await app.inject({ method: 'GET', path: '/mechanics/m-1', headers: await as('fin') })).body);
-out('maya reads', (await app.inject({ method: 'GET', path: '/mechanics/m-1', headers: await as('maya') })).body);
-out('ozan reads', (await app.inject({ method: 'GET', path: '/mechanics/m-1', headers: await as('ozan') })).body);
+const byMaya = await raisePay('maya', 2600);
+out('error', (byMaya.body as { name: string }).name);
 
-const byMaya = await app.inject({ method: 'PATCH', path: '/mechanics/m-1', headers: await as('maya'), body: { payEur: 2600 } });
-out('maya raises the pay', (byMaya.body as { name: string }).name);
-
-const byFin = await app.inject({ method: 'PATCH', path: '/mechanics/m-1', headers: await as('fin'), body: { payEur: 2600 } });
-out('fin raises the pay', (byFin.body as Mechanic).payEur);
+const byFin = await raisePay('fin', 2600);
+out('payEur', (byFin.body as Mechanic).payEur);
 await app.stop(); // hide`,
       },
     ],
@@ -1213,11 +1228,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'security-schemes',
-        title: 'A partner’s feed, with a key or a token',
-        intro: 'The key is checked by a verifier of the application, hashed.',
+        title: 'A partner feed open to a key, a token or a password',
+        intro:
+          'People use the web app with JWTs, the partner Bikemap has an API key, and finance’s reporting tool knows only a user and a password. One route takes all three. Keys are stored hashed, so a database dump gives nobody a working key, and a call that sends two credentials is refused rather than guessed. `feed(headers)` stands for each client (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/main.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { caller } from '@leyyo/caller';
@@ -1225,7 +1242,7 @@ import { Authenticate, secretMatcher } from '@leyyo/security';
 import { apiKeyAuth } from '@leyyo/security-api-key';
 import { basicAuth } from '@leyyo/security-basic';
 import { JwtSecurityProvider } from '@leyyo/security-jwt';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 // Keys are kept hashed: the store holds secretMatcher.hash(key), never the key.
 const partners = new Map([[secretMatcher.hash('vk_live_7Hq2'), 'bikemap']]);
@@ -1246,6 +1263,7 @@ JwtSecurityProvider.create()
   })
   .attach();
 
+// src/partners/feed.controller.ts
 class FeedCaller {
   @Field('leyyo.core.PlainText | undefined') clientId?: string;
   @Field('leyyo.core.PlainText | undefined') userId?: string;
@@ -1261,18 +1279,18 @@ class FeedController {
   }
 }
 
-const app = await testKit.app({ classes: [FeedController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } });
-const feed = (headers: Record<string, string>) => app.inject({ method: 'GET', path: '/feed', headers });
+const app = await testKit.app({ classes: [FeedController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } }); // hide
+const feed = (headers: Record<string, string>) => app.inject({ method: 'GET', path: '/feed', headers }); // hide
 
 out('a partner', (await feed({ 'api-key': 'vk_live_7Hq2' })).body);
 out('the reporting tool', (await feed({ authorization: \`Basic \${btoa('reports:from-a-secret')}\` })).body);
 
 const both = await feed({ 'api-key': 'vk_live_7Hq2', authorization: 'Bearer abc.def.ghi' });
-out('status', both.status);
+out('both.status', both.status);
 out('error', (both.body as { name: string }).name);
 
 const nothing = await feed({});
-out('status', nothing.status);
+out('nothing.status', nothing.status);
 out('WWW-Authenticate', nothing.headers['WWW-Authenticate']);
 await app.stop(); // hide`,
       },

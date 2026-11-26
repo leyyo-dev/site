@@ -2,21 +2,15 @@
   "outputs": {
     "cache-connect": [
       {
-        "label": "b-17",
-        "code": "\"9\""
-      },
-      {
-        "label": "three",
+        "label": "pins",
         "code": "[\n  \"8\",\n  undefined,\n  \"6\"\n]"
-      }
-    ],
-    "cache-connect-delete": [
+      },
       {
         "label": "removed",
         "code": "1"
       },
       {
-        "label": "full key",
+        "label": "fullKey",
         "code": "\"bikes:rate:b-17\""
       }
     ],
@@ -44,16 +38,6 @@
         "code": "\"Volt City\""
       }
     ],
-    "cache-codec": [
-      {
-        "label": "text",
-        "code": "\"{\\\"id\\\":\\\"b-17\\\",\\\"since\\\":{\\\"$leyyo:date\\\":\\\"2026-03-01T00:00:00.000Z\\\"},\\\"odometerM\\\":{\\\"$leyyo:bigint\\\":\\\"9007199254740993\\\"}}\""
-      },
-      {
-        "label": "back.since",
-        "code": "new Date(\"2026-03-01T00:00:00.000Z\")"
-      }
-    ],
     "cache-cacheable": [
       {
         "label": "computing",
@@ -70,27 +54,17 @@
       {
         "label": "ankara",
         "code": "7"
-      }
-    ],
-    "cache-cacheable-evict": [
-      {
-        "label": "computing",
-        "code": "\"izmir:city\""
-      },
-      {
-        "label": "computing",
-        "code": "\"ankara:city\""
       },
       {
         "label": "computing",
         "code": "\"izmir:city\""
       },
       {
-        "label": "izmir",
+        "label": "izmirNow",
         "code": "5"
       },
       {
-        "label": "ankara",
+        "label": "ankaraNow",
         "code": "7"
       }
     ],
@@ -104,26 +78,6 @@
         "code": "6"
       }
     ],
-    "cache-revisions": [
-      {
-        "label": "revision 5",
-        "code": "true"
-      },
-      {
-        "label": "revision 4",
-        "code": "false"
-      }
-    ],
-    "cache-revisions-retire": [
-      {
-        "label": "value",
-        "code": "undefined"
-      },
-      {
-        "label": "revision 6",
-        "code": "false"
-      }
-    ],
     "cache-revisions-race": [
       {
         "label": "slow",
@@ -134,24 +88,32 @@
         "code": "12"
       }
     ],
+    "cache-revisions": [
+      {
+        "label": "wrote5",
+        "code": "true"
+      },
+      {
+        "label": "wrote4",
+        "code": "false"
+      },
+      {
+        "label": "cached",
+        "code": "undefined"
+      },
+      {
+        "label": "wrote6",
+        "code": "false"
+      }
+    ],
     "cache-links": [
       {
         "label": "loading",
         "code": "\"loading WTU-0042\""
       },
       {
-        "label": "byFrame.model",
-        "code": "\"Trail Blazer\""
-      },
-      {
         "label": "byId.model",
         "code": "\"Trail Blazer\""
-      }
-    ],
-    "cache-links-change": [
-      {
-        "label": "loading",
-        "code": "\"loading WTU-0042\""
       },
       {
         "label": "loading",
@@ -166,7 +128,7 @@
         "code": "\"loading WTU-0099\""
       },
       {
-        "label": "new",
+        "label": "scanned",
         "code": "\"Trail Blazer\""
       }
     ],
@@ -176,21 +138,9 @@
         "code": "\"loading b-17\""
       },
       {
-        "label": "answers.length",
+        "label": "pages served",
         "code": "50"
-      }
-    ],
-    "cache-single-flight-batch": [
-      {
-        "label": "loading",
-        "code": "[\n  \"b-21\",\n  \"b-30\",\n  \"b-99\"\n]"
       },
-      {
-        "label": "found",
-        "code": "{\n  \"b-17\": {\n    \"model\": \"Trail Blazer\"\n  },\n  \"b-21\": {\n    \"model\": \"City Glide\"\n  },\n  \"b-30\": {\n    \"model\": \"Gravel One\"\n  }\n}"
-      }
-    ],
-    "cache-single-flight-failure": [
       {
         "label": "loading",
         "code": "\"loading b-40\""
@@ -206,6 +156,16 @@
       {
         "label": "bike",
         "code": "{\n  \"model\": \"Trail Blazer\"\n}"
+      }
+    ],
+    "cache-single-flight-batch": [
+      {
+        "label": "loading",
+        "code": "[\n  \"b-21\",\n  \"b-30\",\n  \"b-99\"\n]"
+      },
+      {
+        "label": "docked",
+        "code": "{\n  \"b-17\": {\n    \"model\": \"Trail Blazer\"\n  },\n  \"b-21\": {\n    \"model\": \"City Glide\"\n  },\n  \"b-30\": {\n    \"model\": \"Gravel One\"\n  }\n}"
       }
     ],
     "cache-local": [
@@ -240,7 +200,7 @@
         "code": "\"pod-b p-day\""
       },
       {
-        "label": "pod-b",
+        "label": "onB",
         "code": "10"
       }
     ],
@@ -248,9 +208,7 @@
       {
         "label": "error",
         "code": "\"Cache main is unavailable (get)\""
-      }
-    ],
-    "cache-errors-aside": [
+      },
       {
         "label": "loading",
         "code": "\"loading b-17\""
@@ -266,11 +224,11 @@
     ],
     "cache-named": [
       {
-        "label": "full key",
+        "label": "fullKey",
         "code": "\"auth:session:s-1\""
       },
       {
-        "label": "in main",
+        "label": "inMain",
         "code": "undefined"
       },
       {
@@ -300,7 +258,7 @@
     ],
     "cache-primitives": [
       {
-        "label": "members",
+        "label": "atKadikoy",
         "code": "[\n  \"b-17\",\n  \"b-21\",\n  \"b-30\"\n]"
       }
     ],
@@ -310,17 +268,11 @@
         "code": "\"bikes:bike:b-17\""
       },
       {
-        "label": "value",
+        "label": "bySlug",
         "code": "\"{\\\"model\\\":\\\"Trail Blazer\\\"}\""
-      }
-    ],
-    "cache-primitives-purge": [
-      {
-        "label": "slug",
-        "code": "undefined"
       },
       {
-        "label": "frame",
+        "label": "byFrame",
         "code": "undefined"
       }
     ]

@@ -2,7 +2,7 @@
   "outputs": {
     "locales-tags": [
       {
-        "label": "pt-br",
+        "label": "pt_br",
         "code": "\"pt-BR\""
       },
       {
@@ -10,95 +10,69 @@
         "code": "\"zh-Hant-TW\""
       },
       {
-        "label": "sr_latn_rs",
-        "code": "\"sr-Latn-RS\""
-      },
-      {
         "label": "iw",
         "code": "\"he\""
       },
       {
-        "label": "not a tag",
-        "code": "undefined"
-      },
-      {
-        "label": "choice",
-        "code": "{\n  \"locale\": \"zh-Hant-TW\",\n  \"language\": \"zh\"\n}"
+        "label": "garbage",
+        "code": "\"en\""
       }
     ],
     "locales-custom": [
       {
-        "label": "tag",
-        "code": "\"en-x-velo-partner\""
-      },
-      {
-        "label": "registered",
-        "code": "[\n  \"en-x-velo-partner\"\n]"
-      },
-      {
-        "label": "EN-VELO-PARTNER",
-        "code": "\"en-x-velo-partner\""
-      }
-    ],
-    "locales-custom-refused": [
-      {
-        "label": "message",
-        "code": "\"The locale en-Velo-Partner is standard and needs no registration\""
-      },
-      {
         "label": "fix",
         "code": "\"Use 'en-Velo-partner' without registering it, or register a custom locale: locales.register('en-x-velo-partner').\""
+      },
+      {
+        "label": "partner",
+        "code": "\"en-x-velo-partner\""
+      },
+      {
+        "label": "fromApp",
+        "code": "\"en-x-velo-partner\""
       }
     ],
     "locales-attach": [
       {
-        "label": "istanbul",
-        "code": "{\n  \"language\": \"tr\",\n  \"locale\": \"tr\"\n}"
-      },
-      {
         "label": "taipei",
-        "code": "{\n  \"language\": \"zh\",\n  \"locale\": \"zh-Hant\"\n}"
+        "code": "{\n  \"content-language\": \"zh-Hant\",\n  \"body\": {\n    \"name\": \"卡德柯伊碼頭\"\n  }\n}"
       },
       {
-        "label": "Content-Language",
-        "code": "\"zh-Hant\""
+        "label": "istanbul",
+        "code": "{\n  \"content-language\": \"tr\",\n  \"body\": {\n    \"name\": \"Kadıköy İskelesi\"\n  }\n}"
       },
       {
         "label": "zurich",
-        "code": "{\n  \"language\": \"en\",\n  \"locale\": \"en\"\n}"
-      },
-      {
-        "label": "Content-Language",
-        "code": "undefined"
+        "code": "{\n  \"body\": {\n    \"name\": \"Kadıköy Pier\"\n  }\n}"
       }
     ],
     "locales-negotiate": [
       {
-        "label": "tr-TR,en;q=0.8",
+        "label": "a",
         "code": "\"tr\""
       },
       {
-        "label": "en;q=0.5, tr",
+        "label": "b",
         "code": "\"tr\""
       },
       {
-        "label": "pt-PT",
+        "label": "c",
         "code": "\"pt-BR\""
       },
       {
-        "label": "zh-CN, en;q=0.1",
+        "label": "d",
         "code": "\"en\""
       },
       {
-        "label": "sr, sr-Latn-RS;q=0.3",
+        "label": "e",
         "code": "\"sr-Latn\""
       },
       {
-        "label": "tr;q=0, en;q=0.2",
+        "label": "f",
         "code": "\"en\""
       },
       {
-        "label": "de-CH, fr;q=0.5",
+        "label": "g",
         "code": "undefined"
       }
     ],
@@ -108,7 +82,7 @@
         "code": "\"zh-Hant\""
       },
       {
-        "label": "Velo-Partner",
+        "label": "kiosk",
         "code": "\"en-x-velo-partner\""
       },
       {
@@ -130,103 +104,43 @@
         "code": "[\n  \"pt-BR-x-legal\",\n  \"pt-BR\",\n  \"pt\",\n  \"en\"\n]"
       },
       {
-        "label": "deposit",
-        "code": "\"Caução\""
-      },
-      {
-        "label": "fee",
-        "code": "\"Taxa\""
-      },
-      {
-        "label": "damage",
-        "code": "\"Avaria\""
+        "label": "terms",
+        "code": "{\n  \"deposit\": \"Caução\",\n  \"fee\": \"Taxa\",\n  \"damage\": \"Avaria\"\n}"
       }
     ],
     "locales-parent": [
       {
-        "label": "default",
-        "code": "\"en\""
-      },
-      {
-        "label": "defaultLocale",
-        "code": "\"en-GB\""
-      },
-      {
-        "label": "tr-x-kiosk",
+        "label": "kiosk",
         "code": "[\n  \"tr-x-kiosk\",\n  \"tr\",\n  \"en-GB\",\n  \"en\"\n]"
       },
       {
-        "label": "en-x-velo-partner-legal",
+        "label": "partnerLegal",
         "code": "[\n  \"en-x-velo-partner-legal\",\n  \"en-x-velo-partner\",\n  \"en-GB\",\n  \"en\"\n]"
       }
     ],
     "locales-call": [
       {
-        "label": "language",
-        "code": "\"zh\""
-      },
-      {
-        "label": "locale",
-        "code": "\"zh-Hant-TW\""
+        "label": "receipt",
+        "code": "{\n  \"language\": \"zh\",\n  \"textsIn\": \"zh-Hant-TW\"\n}"
       }
     ],
     "locales-content-language": [
       {
-        "label": "status",
-        "code": "409"
+        "label": "turkish",
+        "code": "{\n  \"status\": 409,\n  \"content-language\": \"tr-TR\",\n  \"message\": \"b-17 tamirde\"\n}"
       },
       {
-        "label": "Content-Language",
-        "code": "\"tr-TR\""
-      },
-      {
-        "label": "message",
-        "code": "\"b-17 tamirde\""
-      },
-      {
-        "label": "Content-Language",
-        "code": "\"en\""
-      },
-      {
-        "label": "message",
-        "code": "\"Bike b-17 is in repair\""
-      },
-      {
-        "label": "Content-Language",
-        "code": "undefined"
+        "label": "german",
+        "code": "{\n  \"status\": 409,\n  \"content-language\": \"en\",\n  \"message\": \"Bike b-17 is in repair\"\n}"
       }
     ],
     "locales-format": [
       {
-        "label": "legal",
-        "code": "\"pt-BR\""
-      },
-      {
-        "label": "price",
-        "code": "\"€ 1.234,50\""
-      },
-      {
-        "label": "partner",
-        "code": "\"de-CH\""
-      },
-      {
-        "label": "price",
-        "code": "\"EUR 1'234.50\""
-      },
-      {
-        "label": "date",
-        "code": "\"25.11.2026\""
+        "label": "line",
+        "code": "\"25.11.2026  EUR 1'234.50\""
       }
     ],
     "locales-startup": [
-      {
-        "label": "first call",
-        "code": "{\n  \"locale\": \"tr\",\n  \"language\": \"tr\"\n}"
-      },
-      {
-        "label": "message",
-        "code": "\"locales.register('tr-x-kiosk') came after the first call\""
-      },
       {
         "label": "fix",
         "code": "\"Run locales.register('tr-x-kiosk') at startup, before the server listens and before the first text is looked up.\""

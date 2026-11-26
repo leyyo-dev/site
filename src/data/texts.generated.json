@@ -2,111 +2,95 @@
   "outputs": {
     "texts-files": [
       {
-        "label": "en",
-        "code": "\"Cargo bike\""
-      },
-      {
-        "label": "tr-TR",
+        "label": "label('cargo', 'tr-TR')",
         "code": "\"Yük bisikleti\""
       },
       {
-        "label": "tr, not translated yet",
+        "label": "label('e-bike', 'tr')",
         "code": "undefined"
       },
       {
-        "label": "de",
+        "label": "label('city', 'de')",
         "code": "undefined"
       }
     ],
     "texts-stereotypes": [
       {
         "label": "parked",
-        "code": "\"Parked\""
+        "code": "{\n  \"label\": \"Parked\",\n  \"hint\": \"Locked at a station, free to rent\"\n}"
       },
       {
-        "label": "parked hint",
-        "code": "\"Locked at a station, free to rent\""
-      },
-      {
-        "label": "repair hint",
+        "label": "texts.find('velo.fleet.BikeState', 'repair#hint', en)",
         "code": "undefined"
       },
       {
-        "label": "station",
-        "code": "\"Station\""
-      },
-      {
-        "label": "plural",
+        "label": "texts.find('velo.fleet.Bike', 'meta.plural', en)",
         "code": "\"Bikes\""
       },
       {
-        "label": "error",
+        "label": "locked",
         "code": "\"Bike b-17 is locked by r-41\""
       }
     ],
     "texts-errors": [
       {
-        "label": "tr-TR",
+        "label": "errorTexts.localize(error)",
         "code": "\"b-17 başka bir kiralamada\""
       },
       {
-        "label": "en-GB",
+        "label": "errorTexts.localize(error)",
         "code": "\"Bike b-17 is in another rental\""
       }
     ],
     "texts-layers": [
       {
-        "label": "package",
+        "label": "stateText('full')",
         "code": "\"Full\""
       },
       {
-        "label": "application",
+        "label": "stateText('full')",
         "code": "\"No free dock\""
       },
       {
-        "label": "text server",
+        "label": "stateText('closed')",
         "code": "\"Closed for the night\""
       },
       {
-        "label": "while running",
+        "label": "stateText('open')",
         "code": "\"Open, docks free\""
       },
       {
-        "label": "untouched",
+        "label": "stateText('full')",
         "code": "\"No free dock\""
       }
     ],
     "texts-entries": [
       {
-        "label": "languages",
+        "label": "texts.languages",
         "code": "[\n  \"en\",\n  \"tr\"\n]"
       },
       {
-        "label": "Turkish",
+        "label": "texts.entries('velo.catalog.Frame')",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\"\n}"
       },
       {
-        "label": "Turkish, then English",
+        "label": "texts.entries('velo.catalog.Frame')",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\",\n  \"large\": \"Large\"\n}"
       }
     ],
     "texts-checks": [
       {
-        "label": "name",
-        "code": "\"DeveloperError\""
-      },
-      {
-        "label": "message",
-        "code": "\"<package>/assets/i18n/en.json: velo.sizes.Size.large is not a text\""
+        "label": "the start stops with",
+        "code": "\"DeveloperError: <package>/assets/i18n/en.json: velo.sizes.Size.large is not a text\""
       }
     ],
     "texts-fallback": [
       {
-        "label": "without a chain",
+        "label": "termsIn('pt-BR-x-legal')",
         "code": "[\n  \"Depósito\",\n  \"Taxa\",\n  \"Avaria\"\n]"
       },
       {
-        "label": "with the chain",
+        "label": "termsIn('pt-BR-x-legal')",
         "code": "[\n  \"Caução\",\n  \"Taxa\",\n  \"Avaria\"\n]"
       }
     ]
