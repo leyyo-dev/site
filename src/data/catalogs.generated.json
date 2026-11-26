@@ -2415,6 +2415,19 @@
       ]
     },
     {
+      "name": "HttpClientAddressRefusedError",
+      "fqn": "leyyo.http.HttpClientAddressRefusedError",
+      "package": "@leyyo/http",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "{{host}} resolves to {{address}}, which is not a public address",
+      "params": [
+        "host",
+        "address"
+      ]
+    },
+    {
       "name": "HttpClientBodyError",
       "fqn": "leyyo.http.HttpClientBodyError",
       "package": "@leyyo/http",
@@ -29638,6 +29651,23 @@
       "line": 64,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.HttpClientAddressRefusedError",
+      "kind": "error",
+      "name": "HttpClientAddressRefusedError",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/errors/http-client-address-refused.error.ts",
+      "line": 9,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "{{host}} resolves to {{address}}, which is not a public address",
+      "params": [
+        "host",
+        "address"
       ]
     },
     {

@@ -107,8 +107,8 @@ before any byte arrives are written by hand.
 wins) and `@ImageDimensions` of `@leyyo/bucket-upload` check plain values, so the DTO of the start
 and the DTO of the content share them; `fileProber.probe(head, sizeBytes)` of
 `@leyyo/bucket-probe` reads the real type from the magic bytes and the image size from the header,
-and the same rules check it. Violations carry their own texts (`ImageDimensions#max-width`) on a
-field that holds `{ width, height }`.
+and the same rules check it. Violations carry their own texts (`ImageDimensions#max-width`), on a
+field that holds `{ width, height }` and on a class with those fields alike.
 
 **What it brings.** A wrong upload is refused before a byte is sent, and a lying one after; the
 rule is written once.

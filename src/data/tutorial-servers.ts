@@ -58,13 +58,12 @@ export const RESET_KAFKA: readonly string[] = [
 ];
 
 /**
- * Waits until the group committed every event it read, at most 120 seconds. `npm run dev` ends on
- * the signal without a drain, so the consumer commits only every 5 seconds on its own, and after a
- * restart Kafka waits for the session of the member the stopped server left behind (45 seconds)
- * before the group reads again; a reader is slower than that, the run is not, and an event read
- * again would take the failure the billing service keeps for its first call.
+ * Waits until the group committed every event it read, at most 60 seconds, so the listener has
+ * handled the events of a step (and queued their mails) before its server stops: a step that comes
+ * after reads their receipts. The stop itself drains (the core answers `SIGTERM`): the consumer
+ * commits and leaves its group, so a restarted server reads at once.
  */
-export const KAFKA_COMMITTED = `for i in $(seq 1 120); do ${kafka('kafka-consumer-groups', '--describe --group my-api.receipts')} 2>/dev/null | awk '$1 == "my-api.receipts" && $6 != "0" { lag = 1 } $1 == "my-api.receipts" { seen = 1 } END { exit (lag || !seen) }' && break; sleep 1; done`;
+export const KAFKA_COMMITTED = `for i in $(seq 1 60); do ${kafka('kafka-consumer-groups', '--describe --group my-api.receipts')} 2>/dev/null | awk '$1 == "my-api.receipts" && $6 != "0" { lag = 1 } $1 == "my-api.receipts" { seen = 1 } END { exit (lag || !seen) }' && break; sleep 1; done`;
 
 /**
  * Drops the schema of the tutorial's pg-boss in `my-postgres`: its queues and jobs. pg-boss makes it

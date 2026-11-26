@@ -27,7 +27,7 @@
     "stereotypes-report": [
       {
         "label": "a few counts",
-        "code": "{\n  \"service\": 13,\n  \"dto\": 3,\n  \"error\": 173,\n  \"literal\": 33\n}"
+        "code": "{\n  \"service\": 13,\n  \"dto\": 3,\n  \"error\": 174,\n  \"literal\": 33\n}"
       },
       {
         "label": "the services of the shop",

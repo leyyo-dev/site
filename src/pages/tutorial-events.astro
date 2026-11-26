@@ -70,7 +70,10 @@ BrokerKafka.create()
   .configure(BROKER_KAFKA_CONFIG) // BROKER_KAFKA_BROKERS, BROKER_KAFKA_SSL=true, ...
   .native({ sasl: { mechanism: 'plain', username, password } }) // from the secrets of the pod
   .attach();
-QueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
+QueuePgboss.create()
+  .configure(QUEUE_PGBOSS_CONFIG) // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
+  .policies({ 'mails.send-receipt': 'exclusive' })
+  .attach();
 CronerProvider.create()
   .scheduler({
     store: sqlSchedulerStore('main'), // one run per time across the pods, and a lasting history
@@ -283,10 +286,9 @@ CronerProvider.create()
   </p>
   <Code code={file('te-retry', '.env')} lang="bash" title=".env" />
   <p>
-    Grace rents a bike. The billing service has just started, so the first try fails. The receipt
-    may take a while this time: <code>npm run dev</code> stops without a drain, so the listener of
-    the last run did not leave its group, and after a restart Kafka waits for that member's session
-    to time out (45 seconds) before the group reads again.
+    Grace rents a bike. The billing service has just started, so the first try fails. A stop of
+    <code>npm run dev</code> (Ctrl-C) drains the application first: the listener commits what it
+    read and leaves its group, so the restarted one reads at once.
   </p>
   <Code code={shell('te-retry', 0)} lang="bash" />
   <p>
@@ -395,10 +397,9 @@ CronerProvider.create()
   </p>
   <Code code={file('te-queue', 'src/mail.service.ts')} lang="ts" title="src/mail.service.ts" />
   <p>
-    The listener queues the mail once the receipt is written. A job could also carry a unique key,
-    so that an event that comes again does not queue a second mail; pg-boss holds a key only on a
-    queue with the <code>exclusive</code> policy, given in code (<code>policies</code> of the
-    options), so the mails here go without one.
+    The listener queues the mail once the receipt is written, with a unique key: one mail per
+    rental, so an event that comes again (a retry of the listener, a redelivery after a restart)
+    does not queue a second mail; the queue answers the id of the job that holds the key.
   </p>
   <Code
     code={file('te-queue', 'src/receipt.listener.ts')}
@@ -410,7 +411,13 @@ CronerProvider.create()
     keeps the jobs in tables of their own, in the schema <code>velo_jobs</code>, made when the
     application starts. The password is a secret, so it never falls back to a key of another
     package, as the others fall back to <code>SQL_POSTGRES_*</code>. Two retries again, a second
-    apart: pg-boss counts its waits in whole seconds.
+    apart: pg-boss counts its waits in whole seconds. pg-boss keeps the key of a job only on a queue
+    whose policy is <code>exclusive</code> (a keyed job on a <code>standard</code> queue is refused
+    with <code>leyyo.queue.pgboss.key-needs-exclusive</code>). A policy is code, not a value that
+    changes per environment, so <code>.policies(...)</code> gives it on the setup, next to the
+    config from <code>.env</code>, once and before <code>.attach()</code>. pg-boss keeps the policy
+    a queue was created with: a queue that exists with another one is refused at its first use, so a
+    new policy needs a new queue name or an empty queue deleted first.
   </p>
   <Code code={file('te-queue', 'src/main.ts')} lang="ts" title="src/main.ts" />
   <Code code={file('te-queue', '.env')} lang="bash" title=".env" />

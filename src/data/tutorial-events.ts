@@ -34,11 +34,13 @@ const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\
 const START_DEV = startDev('/receipts');
 
 /**
- * Stops the dev server and waits until port 3000 is free; a server of this project that outlived
+ * Stops the dev server, waits until it ended (it drains: the listener commits and leaves its
+ * group) and port 3000 is free; a server of this project that outlived
  * `leyyo gen --watch --run` is stopped too (as in the rental tutorial).
  */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
+  'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
   'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
   'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid answer.json dev-events.log',
@@ -381,7 +383,13 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
     'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
     ...(isQueue
-      ? ['QueuePgboss.create().configure(QUEUE_PGBOSS_CONFIG).attach(); // QUEUE_PGBOSS_*']
+      ? [
+          'QueuePgboss.create()',
+          '  .configure(QUEUE_PGBOSS_CONFIG) // QUEUE_PGBOSS_*',
+          '  // pg-boss keeps the key of a job only on an exclusive queue.',
+          "  .policies({ 'mails.send-receipt': 'exclusive' })",
+          '  .attach();',
+        ]
       : []),
     ...(isJob
       ? [
@@ -564,11 +572,11 @@ ${withMail ? '  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispa
     });${
       withMail
         ? `
-    await this.mails.sendReceipt({
-      rentalId: data.rentalId,
-      to: data.rider,
-      totalEur: data.totalEur,
-    });`
+    // The key keeps one mail per rental in the queue, also when the event comes again.
+    await this.mails.sendReceipt(
+      { rentalId: data.rentalId, to: data.rider, totalEur: data.totalEur },
+      { key: \`receipt-\${data.rentalId}\` },
+    );`
         : ''
     }
   }
@@ -910,7 +918,7 @@ const STEPS: readonly Step[] = [
         ...START_DEV,
       ],
       files: ['src/receipt.service.ts', 'src/receipt-check.scheduler.ts', 'src/main.ts'],
-      cleanup: [STOP_DEV],
+      cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
       call('/leyyo/scheduler/jobs'),
