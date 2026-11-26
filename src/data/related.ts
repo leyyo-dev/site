@@ -44,6 +44,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
   '/trade-offs/': 'Deliberate trade-offs',
+  '/edge-runtimes/': 'Edge runtimes',
+  '/chunked-uploads/': 'Chunked uploads',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
   '/state-machines/': 'State machines',
@@ -118,6 +120,41 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/lifecycle/#shutdown',
+    b: '/edge-runtimes/#process',
+    about: 'the ProcessHost a Worker or an isolate runs on instead of Node’s process',
+  },
+  {
+    a: '/edge-runtimes/#signing',
+    b: '/hub/#signatures',
+    about: 'hub signatures are async, on WebCrypto, so they run on an isolate too',
+  },
+  {
+    a: '/config/#sources',
+    b: '/edge-runtimes/#worker',
+    about: '`config.load({ env })` in a Worker’s `fetch`',
+  },
+  {
+    a: '/test-kit/#package-state',
+    b: '/edge-runtimes/#assets',
+    about: 'assets read from the bundle with `BundledAssetSource`',
+  },
+  {
+    a: '/api-docs/#serving',
+    b: '/edge-runtimes/#assets',
+    about: 'the viewers’ files served from installed packages or the bundle',
+  },
+  {
+    a: '/chunked-uploads/#route',
+    b: '/uploads/#flow',
+    about: 'a large file in chunks, the same rules as a whole upload',
+  },
+  {
+    a: '/chunked-uploads/#route',
+    b: '/bucket/#links',
+    about: 'the finished file is a key in the target bucket',
+  },
   {
     a: '/trade-offs/',
     b: '/types/#expressions',

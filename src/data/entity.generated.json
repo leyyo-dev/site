@@ -170,6 +170,12 @@
         "code": "\"VX-1042\""
       }
     ],
+    "entity-hooks": [
+      {
+        "label": "fields",
+        "code": "[\n  {\n    \"path\": \"$.bikes\",\n    \"message\": \"Expected leyyo.core.Integer | undefined at $.bikes, got string\"\n  },\n  {\n    \"path\": \"$.couponCode\",\n    \"message\": \"The coupon SPRING24 is not valid\"\n  },\n  {\n    \"path\": \"$.helmets\",\n    \"message\": \"Only 5 left\"\n  }\n]"
+      }
+    ],
     "entity-events": [
       {
         "label": "event",

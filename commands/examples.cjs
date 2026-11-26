@@ -162,6 +162,11 @@ const PAGES = {
   'webhook-signatures': { curated: 'webhook-signatures.curated.ts', sections: 'WEBHOOK_SIGNATURES_SECTIONS', noun: 'webhook signatures' },
   'webhook-receivers': { curated: 'webhook-receivers.curated.ts', sections: 'WEBHOOK_RECEIVERS_SECTIONS', noun: 'webhook receivers', isolate: true },
   'address-guard': { curated: 'address-guard.curated.ts', sections: 'ADDRESS_GUARD_SECTIONS', noun: 'address guard', isolate: true },
+  // Each example sets the ports of an edge runtime (the asset source, the process host), which stay
+  // for the rest of a process: each runs in a process of its own.
+  // Each example starts a server of its own on a free port, with its uploaders.
+  chunked: { curated: 'chunked.curated.ts', sections: 'CHUNKED_SECTIONS', noun: 'chunked uploads', isolate: true },
+  edge: { curated: 'edge.curated.ts', sections: 'EDGE_SECTIONS', noun: 'edge runtimes', isolate: true },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
 };
 /**

@@ -285,18 +285,6 @@
           ]
         },
         {
-          "name": "@leyyo/bucket-probe",
-          "description": "Reads what a file is from its content for the Leyyo platform: the media type from its magic bytes, the size of an image, the duration of a video (ffprobe)",
-          "type": "x-be-component",
-          "tags": [
-            "bucket",
-            "upload",
-            "probe",
-            "magic-bytes",
-            "file-type"
-          ]
-        },
-        {
           "name": "@leyyo/bucket-r2",
           "description": "The Cloudflare R2 driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
           "type": "x-be-component",
@@ -360,17 +348,6 @@
             "s3",
             "digitalocean",
             "spaces"
-          ]
-        },
-        {
-          "name": "@leyyo/bucket-upload",
-          "description": "Validators of uploaded files for the Leyyo platform: file names, allowed and banned media types, image dimensions",
-          "type": "x-be-component",
-          "tags": [
-            "bucket",
-            "upload",
-            "validator",
-            "media-type"
           ]
         },
         {
@@ -1421,6 +1398,58 @@
             "authorization",
             "entity",
             "acl"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "file-mono",
+      "description": "File flows of the Leyyo platform over HTTP: chunked, resumable uploads (tus), upload validators and the content probe",
+      "packages": [
+        {
+          "name": "@leyyo/file-chunked",
+          "description": "Chunked, resumable uploads on routes of @leyyo/server by the tus protocol 1.0: @ChunkedUpload, sessions and chunks in a database, the finished file in a bucket, in memory or in a temp file",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "upload",
+            "chunked",
+            "resumable",
+            "tus"
+          ]
+        },
+        {
+          "name": "@leyyo/file-chunked-sql",
+          "description": "The store of chunked uploads on a SQL connection of @leyyo/sql: sessions and chunks in two tables (PostgreSQL, CockroachDB, YugabyteDB, SQLite)",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "upload",
+            "chunked",
+            "sql"
+          ]
+        },
+        {
+          "name": "@leyyo/file-probe",
+          "description": "Reads what a file is from its content for the Leyyo platform: the media type from its magic bytes, the size of an image, the duration of a video (ffprobe)",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "upload",
+            "probe",
+            "magic-bytes",
+            "file-type"
+          ]
+        },
+        {
+          "name": "@leyyo/file-upload",
+          "description": "Validators of uploaded files for the Leyyo platform: file names, allowed and banned media types, image dimensions",
+          "type": "x-be-component",
+          "tags": [
+            "file",
+            "upload",
+            "validator",
+            "media-type"
           ]
         }
       ]

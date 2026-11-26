@@ -1,6 +1,6 @@
 /**
- * The file uploads page (`/uploads/`): `@leyyo/bucket-upload` (the validators of an uploaded file)
- * and `@leyyo/bucket-probe` (what the bytes say) of leyyo/bucket-mono, with the virus scan of
+ * The file uploads page (`/uploads/`): `@leyyo/file-upload` (the validators of an uploaded file)
+ * and `@leyyo/file-probe` (what the bytes say) of leyyo/file-mono, with the virus scan of
  * `@leyyo/scanner` where a class asks for one. The rules of the declaration and of the content,
  * the probe, `fileProber.check`, image sizes, media type lists, video durations, the flow of an
  * upload and large files. The examples run in memory: the images are headers built in the example,
@@ -27,7 +27,7 @@ export const UPLOADS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'Rules on what the client declares',
     summary:
-      'An upload starts with a declaration: the file name, the media type and the size the client says it will send. `@leyyo/bucket-upload` gives the rules of those values, so the DTO of the start refuses a wrong upload before a byte is sent. `@IsFileName()` takes 1 to 255 characters (code points, so an emoji is one; `maxLength` changes the limit) with no `/`, `\\` or control character, and never `.` or `..`: a name that passes never leaves its folder. `@MediaTypeIn({ allow, ban })` takes lists with wildcards (`image/*`, `*/*`); a banned type fails also when it is allowed, the parameters (`; charset=utf-8`) and the case are ignored, and a value that is no media type fails on its own. Sizes and durations need no rule of their own: `@Min` and `@Max` of `@leyyo/rule-validator` on `sizeBytes` and `durationSeconds`. `IsFileName` also writes its JSON Schema (`minLength`, `maxLength` and `FILE_NAME_PATTERN`), so the OpenAPI document says the same.',
+      'An upload starts with a declaration: the file name, the media type and the size the client says it will send. `@leyyo/file-upload` gives the rules of those values, so the DTO of the start refuses a wrong upload before a byte is sent. `@IsFileName()` takes 1 to 255 characters (code points, so an emoji is one; `maxLength` changes the limit) with no `/`, `\\` or control character, and never `.` or `..`: a name that passes never leaves its folder. `@MediaTypeIn({ allow, ban })` takes lists with wildcards (`image/*`, `*/*`); a banned type fails also when it is allowed, the parameters (`; charset=utf-8`) and the case are ignored, and a value that is no media type fails on its own. Sizes and durations need no rule of their own: `@Min` and `@Max` of `@leyyo/rule-validator` on `sizeBytes` and `durationSeconds`. `IsFileName` also writes its JSON Schema (`minLength`, `maxLength` and `FILE_NAME_PATTERN`), so the OpenAPI document says the same.',
     examples: [
       {
         id: 'uploads-declared',
@@ -38,7 +38,7 @@ export const UPLOADS_SECTIONS: readonly PiiSink[] = [
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { IsFileName, MediaTypeIn } from '@leyyo/bucket-upload';
+import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -60,7 +60,7 @@ out('start', start);`,
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { IsFileName, MediaTypeIn } from '@leyyo/bucket-upload';
+import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 
 const FQN = defineNamespace('velo.repairs');
 
@@ -86,7 +86,7 @@ try {
     level: 'build',
     label: 'What the bytes say: the probe',
     summary:
-      'What a client declares can be a lie: a `.png` that is an HTML page, a PDF named `photo.jpg`. `@leyyo/bucket-probe` reads what a file is from its content and never from its name or its declaration. `fileProber.mediaType(head)` takes the type from the magic bytes (`file-type`) and gives `application/octet-stream` for what it does not know, so a `.png` that is an HTML page is refused by any allow list of images; an SVG has no magic bytes (it is XML text), so it is found from its start, also after an XML declaration, comments and a doctype, and stays `image/svg+xml`. `fileProber.imageSize(head)` reads the width and height from the header (`image-size`, no native library), `{}` for what is no image it reads. `fileProber.probe(head, sizeBytes)` gives both as a `FileProbe`, the shape the rules check. `head` is the first `fileProber.headBytes` (512 KiB: a JPEG may put its size after its EXIF data), read with a range from the bucket, never the whole file.',
+      'What a client declares can be a lie: a `.png` that is an HTML page, a PDF named `photo.jpg`. `@leyyo/file-probe` reads what a file is from its content and never from its name or its declaration. `fileProber.mediaType(head)` takes the type from the magic bytes (`file-type`) and gives `application/octet-stream` for what it does not know, so a `.png` that is an HTML page is refused by any allow list of images; an SVG has no magic bytes (it is XML text), so it is found from its start, also after an XML declaration, comments and a doctype, and stays `image/svg+xml`. `fileProber.imageSize(head)` reads the width and height from the header (`image-size`, no native library), `{}` for what is no image it reads. `fileProber.probe(head, sizeBytes)` gives both as a `FileProbe`, the shape the rules check. `head` is the first `fileProber.headBytes` (512 KiB: a JPEG may put its size after its EXIF data), read with a range from the bucket, never the whole file.',
     examples: [
       {
         id: 'uploads-probe',
@@ -95,7 +95,7 @@ try {
           'The end of an upload reads the first bytes of the object; here `pngHead` builds the 33 bytes of a PNG header that the bucket would give.',
         kind: 'run',
         logs: false,
-        code: `import { fileProber } from '@leyyo/bucket-probe';
+        code: `import { fileProber } from '@leyyo/file-probe';
 
 // hide-start
 const pngHead = (width: number, height: number): Uint8Array => {
@@ -120,7 +120,7 @@ out('photo', photo);`,
         intro: 'The name says PNG; the bytes are HTML.',
         kind: 'run',
         logs: false,
-        code: `import { fileProber } from '@leyyo/bucket-probe';
+        code: `import { fileProber } from '@leyyo/file-probe';
 
 const head = new TextEncoder().encode('<!doctype html><script>steal()</script>');
 const invoice = await fileProber.probe(head, head.length);
@@ -146,8 +146,8 @@ out('invoice', invoice);`,
         logs: false,
         code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { ImageDimensions, MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -182,8 +182,8 @@ out('photo', photo);`,
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { ImageDimensions, MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 
 const FQN = defineNamespace('velo.returns');
 
@@ -212,8 +212,8 @@ try {
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { ImageDimensions, MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 
 const FQN = defineNamespace('velo.parking');
 
@@ -266,7 +266,7 @@ try {
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
-import { ImageDimensions } from '@leyyo/bucket-upload';
+import { ImageDimensions } from '@leyyo/file-upload';
 
 const FQN = defineNamespace('velo.riders');
 
@@ -285,7 +285,7 @@ out('avatar', avatar);`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
-import { ImageDimensions } from '@leyyo/bucket-upload';
+import { ImageDimensions } from '@leyyo/file-upload';
 
 const FQN = defineNamespace('velo.profiles');
 
@@ -313,7 +313,7 @@ try {
     level: 'scale',
     label: 'Media type lists and the matcher',
     summary:
-      "`@MediaTypeIn` needs at least one list that is not empty; a pattern is a media type, `type/*` or `*/*`, and anything else fails where the decorator is written (`leyyo.rule.invalid-option`). Without `allow` every type that is not banned passes: `{ ban: ['text/html', 'image/svg+xml'] }` keeps the two types that run scripts in a browser out of a bucket of attachments. An empty `allow` next to a `ban` (a list read from the config that is empty in one environment) reads the same as no `allow`, in the rule and in the matcher alike: `mediaTypeMatcher.isAllowed(type, [], ban)` passes every type that is not banned (since `@leyyo/bucket-upload` 2.0.1; before, the matcher refused every type there while the rule let them pass). Its three messages are its variants: `MediaTypeIn` (not in `allow`, the list in `{{allowed}}`), `MediaTypeIn#banned` (with the type) and `MediaTypeIn#invalid` (no media type). `mediaTypeMatcher` is the matcher the rule uses, for code that checks lists itself: `normalize` (the type without parameters, trimmed, lower case), `isMediaType` (`image/png` is one, `image/*` is not), `isPattern` (`image/*` and `*/*` are patterns, `*/png` is none), `matches(pattern, type)` and `isAllowed(type, allow, ban)`, each normalizing the type first.",
+      "`@MediaTypeIn` needs at least one list that is not empty; a pattern is a media type, `type/*` or `*/*`, and anything else fails where the decorator is written (`leyyo.rule.invalid-option`). Without `allow` every type that is not banned passes: `{ ban: ['text/html', 'image/svg+xml'] }` keeps the two types that run scripts in a browser out of a bucket of attachments. An empty `allow` next to a `ban` (a list read from the config that is empty in one environment) reads the same as no `allow`, in the rule and in the matcher alike: `mediaTypeMatcher.isAllowed(type, [], ban)` passes every type that is not banned (since 2.0.1 of `@leyyo/bucket-upload`, the package’s former name; before, the matcher refused every type there while the rule let them pass). Its three messages are its variants: `MediaTypeIn` (not in `allow`, the list in `{{allowed}}`), `MediaTypeIn#banned` (with the type) and `MediaTypeIn#invalid` (no media type). `mediaTypeMatcher` is the matcher the rule uses, for code that checks lists itself: `normalize` (the type without parameters, trimmed, lower case), `isMediaType` (`image/png` is one, `image/*` is not), `isPattern` (`image/*` and `*/*` are patterns, `*/png` is none), `matches(pattern, type)` and `isAllowed(type, allow, ban)`, each normalizing the type first.",
     examples: [
       {
         id: 'uploads-media-types',
@@ -322,7 +322,7 @@ try {
           'The ban list comes from the config; in one environment the allow list there is empty.',
         kind: 'run',
         logs: false,
-        code: `import { mediaTypeMatcher } from '@leyyo/bucket-upload';
+        code: `import { mediaTypeMatcher } from '@leyyo/file-upload';
 
 const allow: string[] = []; // ATTACHMENT_ALLOW, empty here
 const ban = ['text/html', 'image/svg+xml'];
@@ -337,7 +337,7 @@ out('logo.svg', mediaTypeMatcher.isAllowed('image/svg+xml', allow, ban));`,
         intro: 'Parameters, blanks and capitals, as a `Content-Type` header may carry them.',
         kind: 'run',
         logs: false,
-        code: `import { mediaTypeMatcher } from '@leyyo/bucket-upload';
+        code: `import { mediaTypeMatcher } from '@leyyo/file-upload';
 
 const declared = ' Image/PNG; charset=utf-8 ';
 out('normalized', mediaTypeMatcher.normalize(declared));
@@ -352,7 +352,7 @@ out('is an image', mediaTypeMatcher.matches('image/*', declared));`,
     level: 'scale',
     label: 'fileProber.check: only what the rules ask for',
     summary:
-      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since `@leyyo/bucket-probe` 2.0.2), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since `@leyyo/bucket-probe` 2.0.3): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
+      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since 2.0.2 of `@leyyo/bucket-probe`, the package’s former name), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since 2.0.3 of `@leyyo/bucket-probe`, the package’s former name): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
     examples: [
       {
         id: 'uploads-check',
@@ -363,8 +363,8 @@ out('is an image', mediaTypeMatcher.matches('image/*', declared));`,
         logs: false,
         code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
-import { MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -393,8 +393,8 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
-import { MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
 import { EICAR } from '@leyyo/scanner/testing';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
@@ -437,7 +437,7 @@ await app.stop(); // hide`,
           'The type read from the head decides whether `check` runs ffprobe at all: only for `video/*` and `audio/*`.',
         kind: 'run',
         logs: false,
-        code: `import { fileProber } from '@leyyo/bucket-probe';
+        code: `import { fileProber } from '@leyyo/file-probe';
 
 const head = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex'); // the ftyp box of an MP4
 const ride = await fileProber.probe(head, 9_000_000);
@@ -508,8 +508,8 @@ async run(key: string): Promise<void> {
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
-import { MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -545,8 +545,8 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
-import { MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
+import { MediaTypeIn } from '@leyyo/file-upload';
+import { fileProber } from '@leyyo/file-probe';
 import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -578,62 +578,62 @@ await app.stop(); // hide`,
 /** The names of the two packages. */
 export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string }[] = [
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: '@IsFileName({ maxLength? })',
     does: 'a file name of 1 to `maxLength` code points (255, `FILE_NAME_MAX_LENGTH`), no `/`, `\\` or control character, never `.` or `..`; its JSON Schema uses `FILE_NAME_PATTERN`',
   },
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: '@MediaTypeIn({ allow?, ban? })',
     does: 'a media type that a `ban` pattern does not match and an `allow` pattern does (every type without `allow` or with an empty one); variants `#banned`, `#invalid`',
   },
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: '@ImageDimensions({ ... })',
     does: '`{ width, height }` on a field or a class: `width`, `height`, their minimums and maximums, `maxPixels`, `ratio` with `ratioTolerance` (`RATIO_TOLERANCE`, 0.01)',
   },
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: 'mediaTypeMatcher',
     does: '`normalize`, `isMediaType`, `isPattern`, `matches`, `isAllowed`: the matcher of `@MediaTypeIn` (`MediaTypeMatcher`)',
   },
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: 'FileProbe',
     does: 'what is known of a file: `name`, `mediaType`, `sizeBytes`, `width`, `height`, `durationSeconds`; declared at the start, read by the probe at the end',
   },
   {
-    pkg: '@leyyo/bucket-upload',
+    pkg: '@leyyo/file-upload',
     name: 'IsFileNameOptions, MediaTypeInOptions, ImageDimensionsOptions',
     does: 'the options of the three rules',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'fileProber.mediaType(head), imageSize(head), probe(head, sizeBytes)',
     does: 'the type from the magic bytes (an SVG from its start), the size from an image header (`ImageSize`), both as a `FileProbe`',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'fileProber.headBytes',
     does: 'how many first bytes the type and the size need: 524288 (512 KiB); `fileProber` is typed with the interface `FileProber`',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'fileProber.video(source, options?)',
     does: '`VideoInfo` (`durationSeconds`, `width`, `height`) from ffprobe; `VideoProbeOptions`: `ffprobePath`, `timeoutMs` (30000)',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'fileProber.check(Class, source, options?)',
     does: 'reads what the rules of the class need and runs them; `ProbeSource` (`head`, `sizeBytes`, `name`, `content` as bytes or a function giving bytes, a promise of them or a stream, `object` when there is no content, `location`), `ProbeCheckOptions` (`scanner`, `scanWait` for an `object`, and those of `video`)',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'ContentScanner, ScanContent',
     does: 'what `options.scanner` is: anything with `scan(content)`, the content as bytes or an async iterable of them, and `scanObject(object, { waitMs, pollMs })` for a source with `object`; `scanners` of `@leyyo/scanner` by default',
   },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     name: 'ProbeObject',
     does: 'a stored object a scanning service watches: `bucket` (the storage’s own bucket or container), `key`, `version`; the `ScanObject` of `@leyyo/scanner`, declared here so the package needs the scanner only when it scans',
   },
@@ -641,9 +641,9 @@ export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string
 
 /** The developer errors of the two packages. */
 export const UPLOADS_DEV_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
-  { pkg: '@leyyo/bucket-upload', keys: ['leyyo.rule.invalid-option'] },
+  { pkg: '@leyyo/file-upload', keys: ['leyyo.rule.invalid-option'] },
   {
-    pkg: '@leyyo/bucket-probe',
+    pkg: '@leyyo/file-probe',
     keys: [
       'leyyo.bucket.ffprobe-missing',
       'leyyo.bucket.probe-content-missing',

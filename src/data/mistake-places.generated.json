@@ -25,6 +25,18 @@
         "broker-d272"
       ]
     },
+    "headers": {
+      "sections": {
+        "proxies": [
+          "caller-d223"
+        ],
+        "trust": [
+          "caller-d224",
+          "common-d1199"
+        ]
+      },
+      "rest": []
+    },
     "cloud": {
       "sections": {
         "aws": [
@@ -55,14 +67,6 @@
         ],
         "changes": [
           "common-d1258"
-        ]
-      },
-      "rest": []
-    },
-    "headers": {
-      "sections": {
-        "trust": [
-          "common-d1199"
         ]
       },
       "rest": []
@@ -138,6 +142,26 @@
       },
       "rest": []
     },
+    "entity": {
+      "sections": {
+        "hooks": [
+          "common-d1451"
+        ],
+        "events": [
+          "entity-d521",
+          "entity-d523",
+          "entity-d532"
+        ],
+        "define": [
+          "entity-d525"
+        ],
+        "search": [
+          "entity-d527",
+          "entity-d529"
+        ]
+      },
+      "rest": []
+    },
     "rules": {
       "sections": {
         "outside": [
@@ -187,7 +211,7 @@
         "shutdown": [
           "common-d1241"
         ],
-        "tasks": [
+        "process": [
           "common-d1263"
         ]
       },
@@ -219,6 +243,14 @@
       },
       "rest": []
     },
+    "pii": {
+      "sections": {
+        "log": [
+          "common-d1424"
+        ]
+      },
+      "rest": []
+    },
     "hub": {
       "sections": {
         "start": [
@@ -237,7 +269,15 @@
         ],
         "versions": [
           "common-d1273",
-          "server-d289"
+          "server-d289",
+          "server-d394"
+        ],
+        "route-checks": [
+          "security-d197",
+          "security-d210",
+          "server-d305",
+          "server-d307",
+          "server-d312"
         ],
         "bodies": [
           "server-d365",
@@ -255,11 +295,6 @@
         ],
         "pages": [
           "server-d301"
-        ],
-        "route-checks": [
-          "server-d305",
-          "server-d307",
-          "server-d312"
         ]
       },
       "rest": [
@@ -291,6 +326,9 @@
         ],
         "signers": [
           "http-d252"
+        ],
+        "durations": [
+          "http-d280"
         ]
       },
       "rest": []
@@ -339,6 +377,9 @@
       "sections": {
         "users": [
           "common-d1283"
+        ],
+        "master-keys": [
+          "protect-d56"
         ]
       },
       "rest": []
@@ -348,6 +389,12 @@
         "schema": [
           "common-d1407",
           "graphql-d206"
+        ],
+        "batch": [
+          "graphql-d221"
+        ],
+        "resolvers": [
+          "graphql-d215"
         ]
       },
       "rest": []
@@ -380,19 +427,10 @@
       },
       "rest": []
     },
-    "entity": {
+    "chunked": {
       "sections": {
-        "events": [
-          "entity-d521",
-          "entity-d523",
-          "entity-d532"
-        ],
-        "define": [
-          "entity-d525"
-        ],
-        "search": [
-          "entity-d527",
-          "entity-d529"
+        "tus": [
+          "file-d47"
         ]
       },
       "rest": []
@@ -478,7 +516,8 @@
         ],
         "connect": [
           "queue-d169",
-          "queue-d170"
+          "queue-d170",
+          "queue-d217"
         ],
         "lease": [
           "queue-d172"
@@ -487,7 +526,8 @@
           "queue-d174"
         ],
         "workers": [
-          "queue-d176"
+          "queue-d176",
+          "queue-d218"
         ],
         "operations": [
           "queue-d179"
@@ -520,6 +560,14 @@
         "sms-d271"
       ]
     },
+    "data-sources": {
+      "sections": {
+        "setup": [
+          "sql-d302"
+        ]
+      },
+      "rest": []
+    },
     "websocket": {
       "sections": {
         "live-calls": [
@@ -547,6 +595,8 @@
     "broker-d277": "Endpoint reports and topic policies",
     "broker-d279": "The hook transport over a broker",
     "broker-d283": "At parity with NestJS",
+    "caller-d223": "The real client address behind proxies (2026-11-13)",
+    "caller-d224": "The caller fields from the gateway in one header (2026-11-15)",
     "cli-d373": "Many monorepos as one cluster: `cluster.yaml` and `leyyo-all` (2026-11-01)",
     "cli-d375": "The cascade publish (2026-11-01)",
     "cli-d377": "Versions per package, with a guard in the hook (2026-11-14)",
@@ -564,6 +614,7 @@
     "common-d1209": "Type expressions checked at every level",
     "common-d1212": "Enums and literals known by name",
     "common-d1214": "Interfaces and type aliases as DTOs (2026-11-15)",
+    "common-d1451": "Interfaces and type aliases as DTOs (2026-11-15)",
     "common-d1216": "Unions picked by a field or a key (2026-11-18)",
     "common-d1218": "Rules written on the type: format types and tags (2026-11-15)",
     "common-d1220": "A format says what its values are: the primitive and the wire form (2026-11-19)",
@@ -585,6 +636,7 @@
     "common-d1254": "Secrets in config",
     "common-d1256": "Driver config: aliases, fallbacks and sections read on demand",
     "common-d1258": "Settings next to config, and listeners of changes",
+    "common-d1424": "Logs that mask personal data everywhere",
     "common-d1261": "Optional connections and health without a hard dependency",
     "common-d1263": "Tasks that run with the application's config",
     "common-d1265": "Hooks to a central application, never in the way (2026-11-08, hub 2026-11-10)",
@@ -614,8 +666,11 @@
     "entity-d527": "Search fed from the outbox (2026-11-08)",
     "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
     "entity-d532": "Lifecycle events for a history service (2026-11-18)",
+    "file-d47": "Large uploads that survive a cut (2026-11-26)",
     "saga-d34": "Saga definitions checked at startup",
+    "graphql-d221": "Resolvers on the same DTOs, rules and middleware as REST (2026-11-06)",
     "graphql-d206": "Schema names that never move, generics included (2026-11-06, 2026-11-26)",
+    "graphql-d215": "Batch fields instead of DataLoader (2026-11-06)",
     "http-d237": "The same time and size limits with every library",
     "http-d239": "No redirects, no credentials in the address, no token to another host",
     "http-d242": "Retries that are safe by default",
@@ -624,6 +679,7 @@
     "http-d250": "Calls on behalf of the user: `oidcTokenExchange`",
     "http-d252": "Signed requests for cloud APIs: `signer`",
     "http-d253": "Each called service defined once: `@RemoteService`",
+    "http-d280": "Slow calls marked and measured",
     "http-d256": "Tests without the network",
     "http-d258": "At parity with NestJS",
     "mqtt-d174": "Acknowledged once the handler ran",
@@ -640,6 +696,7 @@
     "payment-d284": "Partial refunds (2026-11-21)",
     "payment-d289": "A wrong key found at the start (2026-11-21)",
     "payment-d291": "Turkish payment providers (2026-11-21)",
+    "protect-d56": "Keeping a session cookie and a customer's IBAN unreadable, with keys that rotate (2026-11-18)",
     "pubsub-d139": "Signals every pod must see, on Redis, NATS or PostgreSQL",
     "pubsub-d141": "Sharing the connection of the cache or the database",
     "pubsub-d143": "Correlation id, data version and baggage in headers",
@@ -654,12 +711,17 @@
     "queue-d176": "Workers and dispatchers through the handler pipeline",
     "queue-d179": "Queue policies and endpoint reports",
     "queue-d181": "A time limit on every call to the server",
+    "queue-d217": "The longest delay of a driver",
+    "queue-d218": "Jobs pushed by a platform",
+    "security-d197": "Field access in both directions",
+    "security-d210": "Conflicting decorators fail at start",
     "server-d288": "Lambda, Azure Functions and Cloud Run functions without an adapter",
     "server-d289": "Tests that answer requests without a network",
     "server-d365": "Tests that answer requests without a network",
     "server-d291": "Paths that cannot slip past a gateway rule",
     "server-d369": "Bodies and uploads within limits, refused cleanly",
     "server-d294": "Streams with back pressure: NDJSON and server-sent events",
+    "server-d394": "One error body, filters, and RFC 9457 when asked",
     "server-d297": "Redirects that never lead away, and downloads",
     "server-d299": "Static files served by Leyyo, on functions too",
     "server-d301": "Pages from templates, with error pages by name (`@leyyo/server-render`)",
@@ -675,6 +737,7 @@
     "sms-d269": "A wrong account found at the start (2026-11-21)",
     "sms-d271": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
     "sms-d272": "Amazon SMS with the AWS credential chain (2026-11-21)",
+    "sql-d302": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
     "websocket-d162": "Calling the routes through the socket (2026-11-26)",
     "websocket-d163": "Calling the routes through the socket (2026-11-26)",
     "websocket-d164": "Records that changed, told to the screens that show them (2026-11-26)",

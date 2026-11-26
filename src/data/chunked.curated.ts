@@ -1,0 +1,284 @@
+/**
+ * The chunked uploads page (`/chunked-uploads/`): `@leyyo/file-chunked` and
+ * `@leyyo/file-chunked-sql` of leyyo/file-mono, resumable uploads by the tus protocol 1.0. The
+ * route and its setup, the finished file, what the routes answer when something goes wrong, the
+ * browser, where Leyyo departs from tus and the sizes of a chunk, the store on SQL, and testing.
+ * The route and the requests of a tablet are shown as code (the shared suite of the package checks
+ * them over real HTTP); the check of the chunk size at the start runs (`npm run examples:generate
+ * chunked`, `isolate`, outputs in `chunked.generated.json`).
+ *
+ * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
+ */
+
+import type { PiiSink } from './pii.curated.ts';
+
+export const CHUNKED_SECTIONS: readonly PiiSink[] = [
+  {
+    id: 'route',
+    principles: ['single-source'],
+    level: 'build',
+    label: 'A large file that survives a cut',
+    summary:
+      "`@ChunkedUpload({ path, chunkSizeBytes, maxSizeBytes, rules: { declared, content }, keyOf, as? })` on a method of a controller adds four routes, by the tus protocol 1.0: `POST <path>` creates an upload (201 with its address in `Location`, `Upload-Expires`, `Tus-Version`, `Tus-Extension`, `Tus-Max-Size`), `HEAD <path>/:uploadId` (and `GET`, which answers alike) tells where it stands (`Upload-Offset`, `Upload-Length`, `Upload-Metadata`, `Cache-Control: no-store`), `PATCH <path>/:uploadId` appends a chunk at `Upload-Offset` (204 with the new offset), and `DELETE <path>/:uploadId` ends it (204, then 404). The method takes no route or `@Input` of its own: it runs once, with the finished file, and what it returns is the answer of the last `PATCH` (200, or 204 when it returns nothing). Every route runs the security of the method and its class first, and every answer carries `Tus-Resumable: 1.0.0`; a request without it is 412. The application wires where the chunks live and where the files go once: `ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach()`, and `ChunkedUploadHost` next to the HTTP server starts it. `rules.declared` checks what the client declares at the creation (`filename` and `filetype` of `Upload-Metadata`, the size of `Upload-Length`), so a wrong file is refused before a byte is sent; `rules.content` checks the finished bytes with `fileProber.check` of `@leyyo/file-probe`, since a declaration can lie. Why tus and not a protocol of our own: the front end takes tus-js-client or Uppy, which already resume, retry and show progress. Why the chunks in a database: the next chunk may reach another pod, so nothing of an upload may live in a pod’s memory or temp folder (file-u44).",
+    examples: [
+      {
+        id: 'chunked-route',
+        title: 'Repair photos from the workshop’s tablet, on a shaky Wi-Fi',
+        source:
+          'file-mono/docs/use-cases.md (file-u44, file-e46); the shared suite of @leyyo/file-chunked (file-t5, file-t6)',
+        intro:
+          'The workshop uploads photos of a bike’s frame after a repair, from a tablet whose Wi-Fi drops in the back room. The upload goes in chunks; after a cut the tablet asks where it stopped and goes on, on whichever pod answers, and the photo service gets the finished file once. The requests at the end are what tus-js-client sends for you.',
+        kind: 'code',
+        result:
+          'POST answers 201 with the address of the upload; after the cut HEAD says Upload-Offset: 65536; the last PATCH answers 200 with { key: "frames/vx-1042.png", mediaType: "image/png", sizeBytes: 153600 }, what the handler returned',
+        code: `// src/frames/frame-photo.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Controller } from '@leyyo/server';
+import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
+import { ChunkedUpload, type ChunkedFile } from '@leyyo/file-chunked';
+
+// checked at the creation, before a byte is sent
+class FrameStart {
+  @Field('leyyo.core.PlainText') @IsFileName() name!: string;
+  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['image/*'] }) mediaType!: string;
+  @Field('leyyo.core.Integer') sizeBytes!: number;
+}
+// checked on the finished bytes: the declaration may lie
+class FrameContent {
+  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['image/png', 'image/jpeg'] }) mediaType!: string;
+  @Field('leyyo.core.Integer') sizeBytes!: number;
+}
+
+@Controller({ path: '/bikes' })
+class FramePhotoController {
+  @ChunkedUpload({
+    path: '/frame-photos',
+    chunkSizeBytes: 8_388_608, // 8 MiB per PATCH: raise bodyLimitBytes of the server to match
+    maxSizeBytes: 104_857_600,
+    rules: { declared: FrameStart, content: FrameContent },
+    keyOf: (upload) => \`frames/\${upload.metadata['bikeId']}.png\`, // the key in the bucket
+  })
+  @Output(FramePhotoDto)
+  async uploaded(file: ChunkedFile): Promise<FramePhotoDto> {
+    return this.photos.add(file.key!, file.mediaType, file.sizeBytes); // the file is in the bucket already
+  }
+}
+
+// src/main.ts: where the chunks live (every pod shares them) and where the files go
+SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach();
+BucketS3.named('frames').configure(BUCKET_S3_FRAMES_CONFIG).attach();
+ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach();
+NodeHttpProvider.create().http({ bodyLimitBytes: 8_388_608 }).attach();
+
+// what the tablet sends (tus-js-client does it for you)
+// POST  /bikes/frame-photos            Upload-Length: 153600, Upload-Metadata: filename …, filetype …, bikeId …
+// PATCH /bikes/frame-photos/<id>       Upload-Offset: 0        the first chunk; then the Wi-Fi drops
+// HEAD  /bikes/frame-photos/<id>       → Upload-Offset: 65536  where did it stop?
+// PATCH /bikes/frame-photos/<id>       Upload-Offset: 65536    …and on to the last chunk`,
+      },
+    ],
+    nest: 'Nothing built in: `@tus/server` wired by hand into the Express or Fastify instance under Nest, outside its guards, pipes and filters, or multer, which holds a whole file per request and cannot resume.',
+  },
+  {
+    id: 'finished-file',
+    level: 'build',
+    label: 'The finished file: a key, the bytes or a temp file',
+    summary:
+      "The handler gets a `ChunkedFile`: `uploadId`, `form`, `name` (as declared), `mediaType` (from the magic bytes, never the declaration), `sizeBytes`, `probe`, `checked` (the instance of the content rules), `metadata`, `owner`, and by its `form`: `key` and `bucket` when the uploader has a target bucket (the default then, `as: 'bucket'`: the chunks are streamed in order into the bucket’s `put` and the key comes from `keyOf`, the upload’s id by default); `bytes` with `as: 'buffer'`, which needs a `maxSizeBytes` of at most 256 MiB (`CHUNKED_BUFFER_MAX_BYTES`), since the whole file is in memory; `path` with `as: 'path'` (the default without a target), a temp file of mode 0600 with a random name, removed when the handler’s call ends unless `moveTo(destination)` moved it. The chunks are deleted from the database after every completion. A route with `as: 'bucket'` on an uploader without a target stops the start (`leyyo.file.chunked.no-target`). Why a temp file is removed by default: a service that forgets it would fill the pod’s disk, upload by upload.",
+    examples: [
+      {
+        id: 'chunked-finished-file',
+        title: 'Three services, three ways to take the file',
+        intro:
+          'The photo service keeps frames in S3; the import service reads a small CSV of bikes in memory; the video service hands a repair video to ffmpeg, which wants a file on disk.',
+        kind: 'code',
+        source: 'Written for this page, from file-mono/workspaces/chunked/README.md',
+        result:
+          'the frame is a key in the bucket; the CSV arrives as bytes, refused at the creation above 5 MiB; the video is a temp file that stays only because it was moved',
+        code: `// src/frames/frame-photo.controller.ts: the uploader has a target, so the file is a key in it
+@ChunkedUpload({ path: '/frame-photos', chunkSizeBytes: 8_388_608, keyOf: (u) => \`frames/\${u.id}.png\` })
+async uploaded(file: ChunkedFile) {
+  return this.photos.add(file.key!, file.mediaType);
+}
+
+// src/imports/bike-import.controller.ts: a small file, read in memory
+@ChunkedUpload({ path: '/bike-imports', chunkSizeBytes: 1_048_576, maxSizeBytes: 5_242_880, as: 'buffer' })
+async imported(file: ChunkedFile) {
+  return this.importer.run(new TextDecoder().decode(file.bytes));
+}
+
+// src/repairs/repair-video.controller.ts: ffmpeg wants a path; move it, or it is gone after the call
+@ChunkedUpload({ path: '/repair-videos', chunkSizeBytes: 16_777_216, as: 'path' })
+async recorded(file: ChunkedFile) {
+  const kept = \`/var/velo/videos/\${file.uploadId}.mp4\`;
+  await file.moveTo!(kept);
+  return this.transcoder.enqueue(kept);
+}`,
+      },
+    ],
+    nest: 'With multer: a buffer in memory or a file on disk per request, and the cleanup of the disk by hand.',
+  },
+  {
+    id: 'what-happens',
+    principles: ['fail-fast'],
+    level: 'scale',
+    label: 'Cuts, repeats, strangers and limits',
+    summary:
+      'A chunk at a wrong offset is 409 (`UploadOffsetMismatchError`) and changes nothing; the client asks with `HEAD` and goes on from what it says, on any pod. A chunk is appended in one transaction with the conditional move of the offset, so of two calls at one offset one wins. The same last chunk again (its answer was lost on the way) is answered again, with the handler’s answer, and never written or handed over twice: the store keeps where the last chunk started and its SHA-256, also after the completion while the finished record is kept (`doneKeepMs`, 1 hour) (file-e45). Two calls with the last chunk at once: one pod claims the completion for `completionLeaseMs` (10 minutes) and the other gets 423 (`ChunkedUploadBusyError`). Content that breaks the rules removes the file and the upload, 422. A handler that fails removes the file and gives the upload back, so the client’s retry of the last chunk completes it again. The caller who created an upload is its owner (`owner`, the `sub` claim of the caller by default); any other caller gets 404, never 403, so an id is never confirmed to a stranger; without a caller the random address (24 random bytes, never in logs or error params) is the only key and the limit counts by the client’s address. An expired, terminated or unknown upload, or its address on another route, is 404 too (`ChunkedUploadNotFoundError`). The limits: a chunk over `chunkSizeBytes` is 413 (`ChunkTooLargeError`), an upload over `maxSizeBytes` (1 GiB by default) 413 at the creation, more than `maxActivePerCaller` (10) uploads of one caller 429 (`ChunkedUploadLimitError`), `Upload-Metadata` at most 64 keys and 8 KiB. An upload lives `expiresInMs` (24 hours) after its last chunk; expired uploads and their chunks are swept at the start and every `sweepIntervalMs` (1 minute). The other errors: `UploadOffsetInvalidError`, `ChunkPastLengthError`, `ChunkMediaTypeError`, `TusVersionUnsupportedError`, `UploadLengthInvalidError`, `UploadMetadataInvalidError`, each with its text, translated like every error.',
+    examples: [
+      {
+        id: 'chunked-what-happens',
+        title: 'The tablet that sent the last chunk twice',
+        source:
+          'file-mono/docs/use-cases.md (file-e45); the shared suite of @leyyo/file-chunked (file-t7, file-t8)',
+        intro:
+          'The tablet sent the last chunk, the answer was lost in the dead spot by the lift, and tus-js-client sent it again. Before that, a bug in the app had sent a chunk ahead of its place. Neither stored anything twice.',
+        kind: 'code',
+        result:
+          'the chunk ahead of its place answers 409 leyyo.file.chunked.UploadOffsetMismatchError and stores nothing; the repeated last chunk answers 200 with the same body as the first time, and the photo is in the bucket once',
+        code: `// what the tablet sent, against the photo route above (an upload of 153600 bytes, 64 KiB chunks)
+PATCH /bikes/frame-photos/<id>   Upload-Offset: 65536    → 409 UploadOffsetMismatchError (a bug in the app: the offset is 0)
+HEAD  /bikes/frame-photos/<id>                           → Upload-Offset: 0
+PATCH /bikes/frame-photos/<id>   Upload-Offset: 0        → 204, Upload-Offset: 65536
+PATCH /bikes/frame-photos/<id>   Upload-Offset: 65536    → 204, Upload-Offset: 131072
+PATCH /bikes/frame-photos/<id>   Upload-Offset: 131072   → 200 { key: 'frames/vx-1042.png', … }   the answer is lost by the lift
+PATCH /bikes/frame-photos/<id>   Upload-Offset: 131072   → 200 { key: 'frames/vx-1042.png', … }   the same chunk again: answered again`,
+      },
+    ],
+    nest: 'tus-node-server keeps the offsets; the owner of an upload, the limits per caller and the answer of a repeated last chunk are code of your own.',
+  },
+  {
+    id: 'browser',
+    level: 'build',
+    label: 'From the browser: tus-js-client or Uppy',
+    summary:
+      'The front end takes tus-js-client or Uppy (its Tus plugin) as they are: `endpoint` is the path of the route, `chunkSize` at most its `chunkSizeBytes`, and `metadata` carries `filename` and `filetype` for the declared rules. Without `chunkSize` tus-js-client sends the whole file in one `PATCH`, which the route refuses (413). tus-js-client takes any 2xx as success and gives the last answer as `lastResponse`, so the handler’s answer reaches the page. A front end on another origin needs the CORS of the server to expose `Location`, `Upload-Offset`, `Upload-Length`, `Upload-Expires` and `Tus-Resumable`, and to allow the request headers `Tus-Resumable`, `Upload-Length`, `Upload-Offset` and `Upload-Metadata`; without them the browser hides the address of the upload and every resume fails.',
+    examples: [
+      {
+        id: 'chunked-browser',
+        title: 'The upload button of the workshop app',
+        intro: 'The page of the workshop app, and the CORS of the photo service it calls.',
+        kind: 'code',
+        source: 'file-mono/workspaces/chunked/README.md',
+        result:
+          'a cut resumes on its own; the page shows the stored photo from the answer of the last chunk',
+        code: `// workshop-app/src/frame-upload.js
+import * as tus from 'tus-js-client';
+
+new tus.Upload(file, {
+  endpoint: 'https://photos.velo.example/bikes/frame-photos',
+  chunkSize: 8 * 1024 * 1024, // at most chunkSizeBytes of the route, or every PATCH is 413
+  retryDelays: [0, 1000, 3000, 5000], // tus-js-client resumes after a cut by itself
+  metadata: { filename: file.name, filetype: file.type, bikeId: 'vx-1042' },
+  onSuccess: ({ lastResponse }) => showPhoto(JSON.parse(lastResponse.getBody())),
+}).start();
+
+// the CORS of the photo service: what the browser may send and read
+const cors = {
+  allowedHeaders: ['Tus-Resumable', 'Upload-Length', 'Upload-Offset', 'Upload-Metadata', 'Content-Type'],
+  exposedHeaders: ['Location', 'Upload-Offset', 'Upload-Length', 'Upload-Expires', 'Tus-Resumable'],
+};`,
+      },
+    ],
+    nest: 'The same clients against a tus server mounted by hand, with CORS of its own.',
+  },
+  {
+    id: 'tus',
+    level: 'scale',
+    label: 'Where Leyyo departs from tus, and the size of a chunk',
+    summary:
+      'Leyyo speaks tus 1.0 core with the extensions `creation`, `expiration` and `termination`, and departs from it where the rest of the platform decides: no `OPTIONS` of its own, since the HTTP server answers `OPTIONS` (CORS, `Allow`), so the creation’s answer carries `Tus-Version`, `Tus-Extension` and `Tus-Max-Size` instead; no `Upload-Defer-Length` (400), because the declared rules check the size before a byte is sent; no `creation-with-upload`, `checksum`, `concatenation` or `X-HTTP-Method-Override`; the last `PATCH` answers what the handler returns (200 with a body), not always 204; a repeated last chunk is answered as accepted instead of 409; a chunk larger than `chunkSizeBytes` is refused (413) instead of stored in part. `chunkSizeBytes` is not the part size of the storage: the chunks are kept in the database and streamed in order into the bucket’s `put` at the end, whose driver uploads in parts of its own (S3 and every S3-compatible storage: parts of at least 5 MiB but the last, through `Upload` of the AWS SDK). A chunk is the body of a `PATCH`, so it must fit the body limit of the HTTP server (`bodyLimitBytes`, 1 MiB by default) and the row limit of the store; the start checks both, so a wrong size stops the start (`leyyo.file.chunked.chunk-over-body-limit`, `chunk-over-store`) instead of failing every `PATCH` with 413 in production (file-d47). Native multipart parts kept across requests (S3 `UploadPart`, GCS resumable sessions, Azure blocks) would skip the copy in the database; they are a later step behind the same `ChunkStore` seam.',
+    examples: [
+      {
+        id: 'chunked-body-limit',
+        title: '8 MiB chunks on a server that reads 1 MiB',
+        source: 'file-mono/docs/use-cases.md (file-d47)',
+        intro:
+          'The video route was set to 8 MiB chunks, and nobody raised the body limit of the server. Before, every `PATCH` would have failed with 413 in production; now the service does not start, and the error says which number to change.',
+        kind: 'run',
+        logs: false,
+        code: `// src/repairs/repair-video.controller.ts
+import { type DeveloperError, Output } from '@leyyo/core';
+import { Controller } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
+import { sqlChunkStore } from '@leyyo/file-chunked-sql';
+// hide-start
+import { config, envSource } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { chunkedUploaders } from '@leyyo/file-chunked';
+// hide-end
+
+@Controller({ path: '/repairs' })
+class RepairVideoController {
+  @ChunkedUpload({ path: '/videos', chunkSizeBytes: 8_388_608, as: 'path' }) // 8 MiB per PATCH
+  @Output('unknown')
+  async recorded(file: ChunkedFile) {
+    return { sizeBytes: file.sizeBytes };
+  }
+}
+
+// src/main.ts
+const db = SqlSqlite.create().configure({ file: ':memory:' }).attach();
+ChunkedUploader.create().store(sqlChunkStore('main', { shouldCreateTables: true })).attach();
+NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1' }).attach(); // bodyLimitBytes: 1 MiB by default
+// hide-start
+config.load({ sources: [envSource({ env: {} })] });
+await db.connect();
+httpServer.mount({ controllers: [RepairVideoController] });
+// hide-end
+
+try {
+  await chunkedUploaders.start(); // what the start of the application does
+} catch (e) {
+  const error = e as DeveloperError;
+  out('error', { code: error.code, fix: error.params['fix'] });
+}`,
+      },
+    ],
+    nest: 'tus-node-server has its own `maxSize`; the body limit of the server in front of it is found out in production.',
+  },
+  {
+    id: 'sql-store',
+    level: 'scale',
+    label: 'The chunks on SQL: `@leyyo/file-chunked-sql`',
+    summary:
+      '`sqlChunkStore(connection, { shouldCreateTables? })` keeps the sessions in `chunked_uploads` and the chunks in `chunked_upload_parts`, one row each, on a connection of `@leyyo/sql` (its name in `sqls`, its token or the object `.attach()` returned): PostgreSQL, CockroachDB, YugabyteDB and SQLite. `shouldCreateTables` makes the tables and indexes when the store opens; without it a missing table stops the start (`leyyo.file.chunked.sql.missing-table`), for a service whose tables come from migrations. A chunk is `BYTEA` in PostgreSQL (1 GiB at most per value) and `BLOB` in SQLite (1 GB by default); the store takes chunks of at most 64 MiB (`maxChunkBytes`), and a route with a larger `chunkSizeBytes` stops the start. CockroachDB advises rows below 64 MiB. 4 to 16 MiB is a good size: few rows, little memory per call. The chunks are read back one row at a time, in order, never all at once. MySQL (`LONGBLOB`, within `max_allowed_packet`, 64 MiB by default), SQL Server and Oracle are not supported yet. Never a cache as the store: the chunks must survive a restart of the cache. Another database implements `ChunkStore` and runs the shared suite.',
+    examples: [
+      {
+        id: 'chunked-sql-store',
+        title: 'The two tables, for the migration of the photo service',
+        intro:
+          'The photo service runs its own migrations, so it leaves `shouldCreateTables` off and adds the tables itself.',
+        kind: 'code',
+        source: 'file-mono/workspaces/chunked-sql/README.md',
+        result:
+          'the store opens on the migrated tables; a missing one stops the start with leyyo.file.chunked.sql.missing-table',
+        code: `-- migrations/V012__chunked_uploads.sql
+CREATE TABLE chunked_uploads (id TEXT PRIMARY KEY, uploader TEXT NOT NULL, route TEXT NOT NULL,
+  owner TEXT, caller_key TEXT NOT NULL, length_bytes BIGINT NOT NULL, offset_bytes BIGINT NOT NULL,
+  metadata TEXT NOT NULL, raw_metadata TEXT, state TEXT NOT NULL, created_at_ms BIGINT NOT NULL,
+  expires_at_ms BIGINT NOT NULL, claimed_until_ms BIGINT, last_start_bytes BIGINT, last_digest TEXT);
+CREATE INDEX ix_chunked_uploads_expires ON chunked_uploads (expires_at_ms);
+CREATE INDEX ix_chunked_uploads_caller ON chunked_uploads (caller_key, state);
+CREATE TABLE chunked_upload_parts (upload_id TEXT NOT NULL, start_bytes BIGINT NOT NULL,
+  data BYTEA NOT NULL, PRIMARY KEY (upload_id, start_bytes));
+
+// src/main.ts
+SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach();
+ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach(); // tables from the migration`,
+      },
+    ],
+    nest: 'tus-node-server’s `FileStore` keeps the chunks on one disk (one pod), its `S3Store` in S3 parts; a store in your database is code of your own.',
+  },
+  {
+    id: 'setup',
+    level: 'extend',
+    label: 'The uploader, its options, and testing',
+    summary:
+      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod; `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-chunked/testing/suite` runs the protocol over real HTTP against any store and target, so a store of another database proves itself with it. Hooks of an upload’s life (created, completed, expired) are not there yet.",
+    examples: [],
+    nest: 'Options of tus-node-server, set on the server object by hand.',
+  },
+];

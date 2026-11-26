@@ -139,6 +139,17 @@
         "carry-credential": { "n": 7 }
       }
     },
+    "chunked": {
+      "next": 7,
+      "examples": {
+        "chunked-route": { "n": 1 },
+        "chunked-finished-file": { "n": 2 },
+        "chunked-what-happens": { "n": 3 },
+        "chunked-browser": { "n": 4 },
+        "chunked-body-limit": { "n": 5 },
+        "chunked-sql-store": { "n": 6 }
+      }
+    },
     "cloud": {
       "next": 9,
       "examples": {
@@ -172,7 +183,7 @@
       }
     },
     "config": {
-      "next": 16,
+      "next": 17,
       "examples": {
         "config-define": { "n": 1 },
         "config-sources": { "n": 2 },
@@ -188,7 +199,8 @@
         "config-server": { "n": 12 },
         "config-mounted-secrets": { "n": 13 },
         "config-for-authors": { "n": 14 },
-        "config-for-authors-instance": { "n": 15 }
+        "config-for-authors-instance": { "n": 15 },
+        "config-sources-env": { "n": 16 }
       }
     },
     "cqrs": {
@@ -378,6 +390,15 @@
         "dtos-basics-interface": { "n": 14 }
       }
     },
+    "edge": {
+      "next": 5,
+      "examples": {
+        "edge-worker": { "n": 1 },
+        "edge-assets": { "n": 2 },
+        "edge-process": { "n": 3 },
+        "edge-runtime-info": { "n": 4 }
+      }
+    },
     "editor": {
       "next": 8,
       "examples": {
@@ -407,7 +428,7 @@
       }
     },
     "entity": {
-      "next": 44,
+      "next": 45,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -451,7 +472,8 @@
         "entity-actions-denied": { "n": 40, "gone": true },
         "entity-raw-support": { "n": 41, "gone": true },
         "entity-raw-trash": { "n": 42, "gone": true },
-        "entity-define-infer": { "n": 43 }
+        "entity-define-infer": { "n": 43 },
+        "entity-hooks": { "n": 44 }
       }
     },
     "errors": {

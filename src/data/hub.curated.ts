@@ -90,7 +90,7 @@ const central = hub.transport as RecordingTransport; // hide
 out('before', logLevels.match('velo.shop.PriceService'));
 
 const change = { version: 1, levels: { 'velo.shop.PriceService': 'debug' }, reason: 'ticket 4711' };
-await central.deliver('logger.levels-changed', hubSigning.sign('logger.levels-changed', change));
+await central.deliver('logger.levels-changed', await hubSigning.sign('logger.levels-changed', change));
 
 out('after', logLevels.match('velo.shop.PriceService'));`,
       },
@@ -103,7 +103,7 @@ out('after', logLevels.match('velo.shop.PriceService'));`,
     level: 'scale',
     label: 'Signed messages, and what is dropped',
     summary:
-      'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The signature travels in the `$signature` field of the data (`HUB_SIGNATURE_FIELD`); the key is a shared HMAC secret of at least 32 bytes (`MIN_HUB_KEY_BYTES`), or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason (`unsigned`, `bad-signature`, `unknown-key`, `replayed`, ...) is logged once a minute, never per message, so the message signed for another channel, a `bad-signature` too, adds no line below. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands.',
+      'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The signature travels in the `$signature` field of the data (`HUB_SIGNATURE_FIELD`); the key is a shared HMAC secret of at least 32 bytes (`MIN_HUB_KEY_BYTES`), or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason (`unsigned`, `bad-signature`, `unknown-key`, `replayed`, ...) is logged once a minute, never per message, so the message signed for another channel, a `bad-signature` too, adds no line below. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands. Signing runs on WebCrypto, the one crypto every runtime has (Node.js, Workers, Deno, Bun), and WebCrypto is async only: `hubSigning.sign`, `open`, `signReport`, `openReport` and `keyIdOf` return promises, so put `await` in front of them. The signatures are byte for byte those of `node:crypto`. A package that reports up on its own uses `hubSigning.sendReport(transport, channel, data)`: without `HUB_REPORT_KEY` it sends at once, so unsigned reports keep their order. The hub reads every key at start (`keyIdOf`), so a bad key still stops the start, not the first message.',
     examples: [
       {
         id: 'hub-signatures',
@@ -117,12 +117,12 @@ import { logLevels } from '@leyyo/log-levels';
 const central = hub.transport as RecordingTransport; // hide
 const channel = 'logger.levels-changed';
 const change = { version: 2, levels: { 'velo.shop.PriceService': 'trace' }, reason: 'ticket 4712' };
-const signed = hubSigning.sign(channel, change);
+const signed = await hubSigning.sign(channel, change);
 
 await central.deliver(channel, change); // unsigned
 await central.deliver(channel, { ...signed, levels: { '*': 'silent' } }); // changed after signing
-await central.deliver(channel, hubSigning.sign('config.values-changed', change)); // for another channel
-await central.deliver(channel, hubSigning.sign(channel, change, { current: 'x'.repeat(40) })); // another key
+await central.deliver(channel, await hubSigning.sign('config.values-changed', change)); // for another channel
+await central.deliver(channel, await hubSigning.sign(channel, change, { current: 'x'.repeat(40) })); // another key
 out('level', logLevels.match('velo.shop.PriceService').level);
 
 await central.deliver(channel, signed);
@@ -158,7 +158,7 @@ class BikeTakenError extends ConflictError {}
 class CouponExpiredError extends ConflictError {}
 
 const central = hub.transport as RecordingTransport; // hide
-await central.deliver('errors.watch-changed', hubSigning.sign('errors.watch-changed', { version: 1, on: ['velo.shop.BikeTakenError'] }));
+await central.deliver('errors.watch-changed', await hubSigning.sign('errors.watch-changed', { version: 1, on: ['velo.shop.BikeTakenError'] }));
 const before = central.sent.length; // hide
 
 for (let index = 1; index <= 50; index++) {
@@ -236,7 +236,7 @@ class PriceServerTransport implements HookTransport {
     this.sent.push({ channel, data });
   }
   async request<R>(channel: string): Promise<R> {
-    return hubSigning.sign(channel, { version: 3, rows: 240 }) as R; // the central application signs its answers
+    return (await hubSigning.sign(channel, { version: 3, rows: 240 })) as R; // the central application signs its answers
   }
   async consume(channel: string, handler: (data: unknown) => Promise<void>): Promise<() => Promise<void>> {
     this.handlers.set(channel, handler);
@@ -269,8 +269,8 @@ out('sent', prices.sent.map((m) => m.channel));
 
 // the central application sends a change, then an older one arrives late
 const tableChanged = prices.handlers.get('prices.table-changed');
-await tableChanged?.(hubSigning.sign('prices.table-changed', { version: 4, rows: 250 }));
-await tableChanged?.(hubSigning.sign('prices.table-changed', { version: 2, rows: 10 }));
+await tableChanged?.(await hubSigning.sign('prices.table-changed', { version: 4, rows: 250 }));
+await tableChanged?.(await hubSigning.sign('prices.table-changed', { version: 2, rows: 10 }));
 
 out('table', table);
 await hub.stop(); // hide`,

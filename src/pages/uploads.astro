@@ -1,7 +1,7 @@
 ---
 /**
- * The file uploads page: `@leyyo/bucket-upload` (the validators of an uploaded file) and
- * `@leyyo/bucket-probe` (what the bytes say) of leyyo/bucket-mono. What it is (the two packages,
+ * The file uploads page: `@leyyo/file-upload` (the validators of an uploaded file) and
+ * `@leyyo/file-probe` (what the bytes say) of leyyo/file-mono. What it is (the two packages,
  * the stages of an upload, the names, the developer errors), getting started (the rules of a
  * declaration, the probe, one rule at both stages), in production (image sizes, media type lists,
  * `fileProber.check` with a virus scan, durations, the flow of an upload, large files and the
@@ -60,10 +60,10 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
       An upload is checked twice. When it starts, the client declares what it will send, and the
       service refuses a wrong file before a byte travels. When it ends, the bytes are in the
       storage, and the service reads what they really are, because a declaration can lie. Two
-      packages of leyyo/bucket-mono do it with one set of rules:
-      <Kind kind="package" name="@leyyo/bucket-upload" /> (the validators <code>IsFileName</code>,
+      packages of leyyo/file-mono do it with one set of rules:
+      <Kind kind="package" name="@leyyo/file-upload" /> (the validators <code>IsFileName</code>,
       <code>MediaTypeIn</code> and <code>ImageDimensions</code>, which check plain values) and
-      <Kind kind="package" name="@leyyo/bucket-probe" /> (<code>fileProber</code>, which reads the
+      <Kind kind="package" name="@leyyo/file-probe" /> (<code>fileProber</code>, which reads the
       values from the bytes). They hold rules, not an upload flow: the storage is a bucket of the
       <a href="/bucket/#links">object storage</a>, the virus scan a connection of the
       <a href="/scanners/#validator">virus scanners</a>.
@@ -130,13 +130,21 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
     />
     <p class="ly-small">
       Both packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer;
-      <code>@leyyo/bucket-upload</code> takes <code>@leyyo/rule</code> too, and
-      <code>@leyyo/bucket-probe</code> takes <code>@leyyo/bucket-upload</code> and, optionally,
+      <code>@leyyo/file-upload</code> takes <code>@leyyo/rule</code> too, and
+      <code>@leyyo/file-probe</code> takes <code>@leyyo/file-upload</code> and, optionally,
       <code>@leyyo/scanner</code> (2.0.1 or later, with <code>scanObject</code>). The probe installs{' '}
       <code>file-type</code> and
       <code>image-size</code>; ffprobe comes from the image of the application. The texts of the
       violations are under <code>leyyo.bucket.error</code> (<code>IsFileName</code>,
       <code>MediaTypeIn#banned</code>, <code>ImageDimensions#max-width</code>, ...).
+    </p>
+    <p class="ly-small">
+      Until 2026-11-26 the two packages lived in leyyo/bucket-mono as
+      <code>@leyyo/bucket-upload</code> and <code>@leyyo/bucket-probe</code>. They moved next to the
+      chunked uploads, which use them, and started again at 0.1.0. Only the package names in your
+      imports change: the FQNs (<code>leyyo.bucket.IsFileName</code>, ...), the text root
+      <code>leyyo.bucket.error</code> and the <code>leyyo.bucket.*</code> keys of the developer
+      errors stay, so translations, error handlers and alerts keep working.
     </p>
   </PartedSections>
 

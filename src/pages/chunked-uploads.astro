@@ -1,0 +1,126 @@
+---
+/**
+ * The chunked uploads page: `@leyyo/file-chunked` and `@leyyo/file-chunked-sql` of
+ * leyyo/file-mono, resumable uploads by the tus protocol 1.0. What it is (the routes, the
+ * packages), getting started (a route, the finished file, the browser), in production (cuts,
+ * repeats and limits, the departures from tus and the size of a chunk, the store on SQL) and
+ * extending (the uploader, its options, testing). The examples are in
+ * `src/data/chunked.curated.ts`; their outputs are in `src/data/chunked.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/chunked.generated.json';
+import { CHUNKED_SECTIONS } from '../data/chunked.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The routes `@ChunkedUpload({ path })` adds, with what tus calls them and what they answer. */
+const ROUTES = [
+  {
+    route: 'POST <path>',
+    tus: 'creation',
+    answer: '201, `Location`, `Upload-Expires`, `Tus-Version`, `Tus-Extension`, `Tus-Max-Size`',
+  },
+  {
+    route: 'HEAD <path>/:uploadId',
+    tus: 'core',
+    answer: '200, `Upload-Offset`, `Upload-Length`, `Upload-Metadata`; `GET` answers alike',
+  },
+  {
+    route: 'PATCH <path>/:uploadId',
+    tus: 'core',
+    answer: '204 with `Upload-Offset`; the last chunk answers what the handler returns (200)',
+  },
+  { route: 'DELETE <path>/:uploadId', tus: 'termination', answer: '204, then 404' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Chunked uploads',
+    description: `Large files over HTTP in ${line.label}: chunked, resumable uploads by the tus protocol on routes of a controller, the chunks in a database every pod shares, the finished file in a bucket, checked before and after the bytes.`,
+  }}
+  headings={partHeadings(CHUNKED_SECTIONS)}
+>
+  <p>
+    A video of a repair is a few hundred megabytes, and the tablet that sends it loses its Wi-Fi now
+    and then. Each example is a small piece of Velo, the bike rental app, with the file it would
+    live in. It runs as it is shown, against the published packages; a<code>// →</code> comment or
+    the box under the code shows what came out.
+  </p>
+
+  <PartedSections sections={CHUNKED_SECTIONS} outputs={outputs} page="chunked" natural>
+    <p>
+      <Kind kind="package" name="@leyyo/file-chunked" /> takes a large file in chunks and lets the
+      client pick up where it stopped after a cut, by the
+      <a href="https://tus.io/protocols/resumable-upload">tus protocol 1.0</a>, so the front end
+      uses tus-js-client or Uppy as they are. A decorator on a controller method adds the routes;
+      they run the controller's security, errors and texts like every other route, and the handler
+      gets the finished file once, checked by the rules of the file uploads.
+      <Kind kind="package" name="@leyyo/file-chunked-sql" /> keeps the chunks on SQL, so the next
+      chunk may reach any pod. A service that does not install the package has none of it.
+    </p>
+
+    <h3 id="the-routes">The routes</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th>tus</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROUTES.map((r) => (
+            <tr>
+              <td>
+                <code>{r.route}</code>
+              </td>
+              <td>{r.tus}</td>
+              <td>{inline(r.answer).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Every answer carries <code>Tus-Resumable: 1.0.0</code>. The rules of the declared values and
+      of the content are the validators and the probe of the file uploads page; the target bucket is
+      any driver of the object storage. Both packages need Node.js 24 or later; the texts of the
+      errors are in their <code>assets/i18n/en.json</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    tus is a protocol of its own authors (tus.io); Uppy and tus-js-client are projects of
+    Transloadit and the tus team; NestJS is a project of its own authors. leyyo is not affiliated
+    with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

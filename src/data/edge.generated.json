@@ -1,0 +1,32 @@
+{
+  "outputs": {
+    "edge-worker": [
+      {
+        "label": "prices",
+        "code": "{\n  \"service\": \"pricing\",\n  \"version\": \"1.4.0\",\n  \"city\": \"berlin\",\n  \"hourlyEur\": 5\n}"
+      }
+    ],
+    "edge-assets": [
+      {
+        "label": "texts",
+        "code": "[\n  {\n    \"origin\": \"@velo/greetings\",\n    \"path\": \"@velo/greetings/texts/en.json\",\n    \"value\": {\n      \"hello\": \"Hello\",\n      \"bye\": \"Goodbye\"\n    }\n  },\n  {\n    \"origin\": \"app\",\n    \"path\": \"app/texts/en.json\",\n    \"value\": {\n      \"hello\": \"Welcome to Velo\"\n    }\n  }\n]"
+      }
+    ],
+    "edge-process": [
+      {
+        "label": "host",
+        "code": "{\n  \"name\": \"isolate\",\n  \"hasSignals\": false\n}"
+      },
+      {
+        "label": "stillAnswering",
+        "code": "true"
+      }
+    ],
+    "edge-runtime-info": [
+      {
+        "label": "service",
+        "code": "{\n  \"name\": \"@velo/pricing\",\n  \"serviceName\": \"pricing\",\n  \"version\": \"1.4.0\"\n}"
+      }
+    ]
+  }
+}

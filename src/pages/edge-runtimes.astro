@@ -1,0 +1,136 @@
+---
+/**
+ * The edge runtimes page: how one Leyyo application runs on Node.js and, later, on an edge runtime
+ * (Cloudflare Workers, Deno, Bun, Vercel Edge). What it is (the ports and their Node.js and edge
+ * sides), getting started (a service on a Worker), in production (the shipped files, the process,
+ * who is running, what stays Node.js-only) and extending (the crypto of the hub). The examples are
+ * in `src/data/edge.curated.ts`; their outputs are in `src/data/edge.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/edge.generated.json';
+import { EDGE_SECTIONS } from '../data/edge.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** Each port of the core: what it covers, its Node.js side (the default) and its edge side. */
+const PORTS = [
+  {
+    need: 'Shipped files',
+    port: '`packageAssets.source` (`AssetSource`)',
+    node: '`nodeAssetSource`: the folders on the disk, `fs.watch`',
+    edge: '`new BundledAssetSource(files)`: the files of the bundle',
+  },
+  {
+    need: 'The process',
+    port: '`processHost` (`ProcessHost`)',
+    node: '`nodeProcessHost`: signals, `process.exit`, its fatal events',
+    edge: '`isolateProcessHost`: no signals, no exit, the global error events',
+  },
+  {
+    need: 'Config values',
+    port: '`config.load({ env })`',
+    node: 'the default sources from `process.env`',
+    edge: 'the same sources from the variables of the first request',
+  },
+  {
+    need: 'Who is running',
+    port: '`runtimeInfo`',
+    node: 'read from package.json and the process, on first use',
+    edge: '`runtimeInfo.use({ name, version })`; `instance` is `isolate-<8 hex>`',
+  },
+  {
+    need: 'Hub signatures',
+    port: '`hubSigning` on WebCrypto',
+    node: 'the same code, async',
+    edge: 'the same code, async',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Edge runtimes',
+    description: `How one ${line.label} application keeps running on Node.js and is ready for Cloudflare Workers, Deno, Bun and Vercel Edge: shipped files from a bundle, a process without signals, config from the first request, and what stays Node.js-only.`,
+  }}
+  headings={partHeadings(EDGE_SECTIONS)}
+>
+  <p>
+    A team that runs its services on Kubernetes today may want one of them on a Worker tomorrow,
+    next to its users. Each example is a small piece of Velo, the bike rental app, with the file it
+    would live in. It runs as it is shown, on Node.js, against the published packages: it sets the
+    edge ports by hand, as the entry of a Worker does, and a <code>// →</code> comment or the box
+    under the code shows what came out.
+  </p>
+
+  <PartedSections sections={EDGE_SECTIONS} outputs={outputs} page="edge" natural>
+    <p>
+      Leyyo 1.0 runs on Node.js. Everything in the core that a runtime may lack (a disk, a process,
+      signals, <code>node:crypto</code>, a <code>process.env</code> filled at load) sits behind a
+      port. The Node.js side of each port is the default and does exactly what the core always did,
+      so a Node.js application changes nothing; an edge runtime sets the other side in the entry of
+      its bundle. What cannot run on an edge runtime by its nature (a pooled TCP driver, the
+      graceful drain of a pod) stays, marked Node.js-only, and is never cut.
+    </p>
+
+    <h3 id="the-ports">The ports</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Need</th>
+            <th>Port</th>
+            <th>Node.js (default)</th>
+            <th>Edge runtime</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PORTS.map((p) => (
+            <tr>
+              <td>{p.need}</td>
+              <td>{inline(p.port).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.node).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.edge).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Built in <code>@leyyo/core</code> 2.0.106 (2026-11-27), with the packages released on it:
+      <code>@leyyo/app-infra</code> on the process host, the viewers of
+      <code>@leyyo/doc</code> reading their files through the asset source. The full review, with
+      every open item, is <code>docs/edge.md</code> of leyyo/common-mono.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    Cloudflare Workers, Deno, Bun and Vercel are products of their own companies and projects;
+    NestJS is a project of its own authors. leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

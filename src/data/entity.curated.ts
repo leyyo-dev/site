@@ -34,7 +34,7 @@ export const ENTITY_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'An entity and its repository',
     summary:
-      "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. The class declares only its own fields: what a read or a write gives is a `Stored<Bike>` (`Stored<T>` of `@leyyo/entity-types`; `StoredRecord` of the repository, which gives the system fields as optional for a `Repo` without a class), the class with these system fields typed (`StoredFields`), so `bike._revision` is a `number` without a line for it. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too. `@Infer` is the suggested form where a class is needed: each type is written once, in TypeScript, so a `@Field` can never drift from it, and the rules sit in the types. Under the example the TypeScript and the JavaScript it becomes stand side by side, with the record `leyyo gen` keeps. Why `FQN`: the full name (`velo.fleet.Bike`) is the entity’s identity everywhere outside the class, in its event topics, its cache keys and its pairs, since a short class or repository name is not unique across services. Why the repository writes these fields and no caller may: the data layer Leyyo replaced never wrote `updatedBy` (every update overwrote `createdBy`) and reset `_revision` to 1 on update; fields written in one place cannot be forgotten in another. The `_` in `_revision` marks a field the repository keeps, never one of the entity’s own. `_revision` starts at 1 and rises with every write: it is an optimistic lock, so an edit page sends back the revision it read (`?revision=`) and nobody is blocked while someone else has the record open; the cost is that the second save has to reload and try again.",
+      "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID version 7 by default, `ids: 'uuid'`, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. The class declares only its own fields: what a read or a write gives is a `Stored<Bike>` (`Stored<T>` of `@leyyo/entity-types`; `StoredRecord` of the repository, which gives the system fields as optional for a `Repo` without a class), the class with these system fields typed (`StoredFields`), so `bike._revision` is a `number` without a line for it. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too. `@Infer` is the suggested form where a class is needed: each type is written once, in TypeScript, so a `@Field` can never drift from it, and the rules sit in the types. Under the example the TypeScript and the JavaScript it becomes stand side by side, with the record `leyyo gen` keeps. Why `FQN`: the full name (`velo.fleet.Bike`) is the entity’s identity everywhere outside the class, in its event topics, its cache keys and its pairs, since a short class or repository name is not unique across services. Why the repository writes these fields and no caller may: the data layer Leyyo replaced never wrote `updatedBy` (every update overwrote `createdBy`) and reset `_revision` to 1 on update; fields written in one place cannot be forgotten in another. The `_` in `_revision` marks a field the repository keeps, never one of the entity’s own. Why UUID version 7 (RFC 9562, `uuidTool.v7()` of `@leyyo/util-uuid`, since entity 2.0.46): it starts with the time, so new ids go into a B-tree index in order instead of splitting its pages (a clustered primary key of MySQL InnoDB above all), and they sort roughly by creation. Records made before keep their version 4 ids; nothing reads the version, so both work side by side in reads, pairs, relations and the code check. Trash ids and outbox event ids stay version 4. `_revision` starts at 1 and rises with every write: it is an optimistic lock, so an edit page sends back the revision it read (`?revision=`) and nobody is blocked while someone else has the record open; the cost is that the second save has to reload and try again.",
     examples: [
       {
         id: 'entity-define',
@@ -269,7 +269,7 @@ try {
     level: 'build',
     label: 'Fields the repository fills or guards',
     summary:
-      '`@Derived(fn, { from, when })` computes a field from others: `insert` once (a slug in a URL never moves), `always` when a source changes, `if-empty`. `@Immutable()` takes its value at the insert and refuses another one later with `FieldNotWritableError` (400), as every system field does; the same value sent back passes, so a record read and returned unchanged is fine. `@DateParts()` stores the parts of a date next to it (year, quarter, month, ISO week, day, hour, in UTC), so a list or a report groups by month without date functions. `@Clonable()` marks what a clone copies.',
+      '`@Derived(fn, { from, when })` computes a field from others: `insert` once (a slug in a URL never moves), `always` when a source changes, `if-empty`. `@Immutable()` takes its value at the insert and refuses another one later with `FieldNotWritableError` (400), as every system field does; the same value sent back passes, so a record read and returned unchanged is fine. `@DateParts()` stores the parts of a date next to it (year, quarter, month, ISO week, day, hour, in UTC), so a list or a report groups by month without date functions. `@Clonable()` marks what a clone copies. A field the repository writes for a decorator (`startsAtParts` below) is typed with `declare`: it types what something else writes, so it is no data of the class and never input, and `leyyo gen` leaves `declare` fields out of the record it keeps (since @leyyo/cli-manifest of 2026-11-27).',
     examples: [
       {
         id: 'entity-fields',
@@ -328,7 +328,7 @@ try {
     level: 'build',
     label: 'System fields: who wrote, when, which revision',
     summary:
-      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). On the server the reads and writes of a repository type them (`Stored<T>`, its `StoredFields` with `createdBy` and `updatedBy` as stored), so an entity class declares none of them; a repository without a class gives them as optional. Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them (a sort on `createdBy.user` is `FilterFieldError` with `use: 'sort'`).",
+      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). On the server the reads and writes of a repository type them (`Stored<T>`, its `StoredFields` with `createdBy` and `updatedBy` as stored), so an entity class declares none of them; a repository without a class gives them as optional. Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`, FQN `leyyo.entity.SysUser`: the types of `@leyyo/entity-types` have FQNs under `leyyo.entity`, recorded in its `types.json`, so `leyyo gen` of an application finds them when an entity names one): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them (a sort on `createdBy.user` is `FilterFieldError` with `use: 'sort'`).",
     examples: [
       {
         id: 'entity-system-fields',
@@ -781,6 +781,76 @@ out('scanned?.frameNo', scanned?.frameNo);`,
       },
     ],
     nest: 'A unique index and a catch of the driver’s error code per database (`23505`, `11000`, `ER_DUP_ENTRY`), turned into an answer by hand; a form that must say “taken” under its field usually gets an async class-validator constraint that queries the repository first (`useContainer(...)`, nest#528), which races and tells strangers which values exist.',
+  },
+  {
+    id: 'hooks',
+    level: 'scale',
+    label: 'Checks that need a fetch: every field error in one 422',
+    summary:
+      "Some checks need more than the value: only the coupon service knows whether a code is valid, only the stock knows whether five helmets are left. They run in the repository’s `beforeInsert(doc, issues)` and `beforeUpdate(next, current, issues)`, protected methods a repository overrides, and instead of throwing one error they add one per wrong field: `issues.add('$.couponCode', new InvalidCouponError({ code }))` (a JSON path, or a field name taken as `$.name`). The repository throws them all as one `ValidationError` (422), together with the errors of the input pipeline (a wrong type, a broken rule), before the store is touched; the body is the input pipeline’s 422, one item per error with its `path` in its params, so a form puts each message under its field. The validation now runs before the hook and does not throw at once: a field it refused is left out of the record the hook sees, and `issues.has(path)` tells the hook to skip it, so a hook never reads a value of a wrong type. One error class per kind of problem, with the values it needs in its params; the repository adds `path`, so the same class serves every field. A hook may still throw to refuse the whole write. Why in the repository and not in an async validator: the hook is the one place of a write’s checks whoever calls the repository (a route, a job, an event handler), and the fetch runs once per write, not once per field per request. It lives in the base repository, so it works on every store (entity 2.0.46, entity-u618). A path that is empty or starts with `$` but not with `$.` or `$[` is the developer error `leyyo.entity.issues.invalid-path`.",
+    examples: [
+      {
+        id: 'entity-hooks',
+        title: 'The order form that learned of its mistakes one at a time',
+        source: 'entity-mono/docs/use-cases.md (entity-u618)',
+        intro:
+          'A rider typed a coupon that had expired and asked for six helmets when five were left. The form used to say “coupon not valid”, then, after a fix and a second try, “only 5 left”. Now both come back in one answer, next to the quantity the pipeline refused itself. `coupons` and `stock` stand for the calls to the other services.',
+        kind: 'run',
+        logs: false,
+        code: `// src/shop/order.entity.ts
+import { defineNamespace, ErrorDef, Field, UnprocessableContentError, ValidationError } from '@leyyo/core';
+import { Entity, Repo, type FieldIssues } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.shop');
+
+// The messages are the default texts; errorTexts answers them in the caller's language (see /error-classes/)
+@ErrorDef(FQN, { message: 'The coupon {{code}} is not valid' })
+class InvalidCouponError extends UnprocessableContentError {}
+@ErrorDef(FQN, { message: 'Only {{stock}} left' })
+class OutOfStockError extends UnprocessableContentError {}
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Order {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText | undefined') couponCode?: string;
+  @Field('leyyo.core.Integer') helmets!: number;
+  @Field('leyyo.core.Integer') bikes!: number;
+}
+
+const coupons = { isValid: async (code: string) => code === 'WELCOME' }; // hide
+const stock = { helmetsLeft: async () => 5 }; // hide
+
+// src/shop/order.repo.ts
+class OrderRepo extends Repo<Order> {
+  constructor() {
+    super(Order, { collection: 'orders' });
+  }
+
+  // the checks only other services can answer: one error per field, not one throw
+  protected override async beforeInsert(order: Order, issues: FieldIssues): Promise<void> {
+    if (order.couponCode !== undefined && !(await coupons.isValid(order.couponCode))) {
+      issues.add('$.couponCode', new InvalidCouponError({ code: order.couponCode }));
+    }
+    const left = await stock.helmetsLeft();
+    if (order.helmets > left) issues.add('helmets', new OutOfStockError({ stock: left }));
+  }
+}
+
+${SETUP}
+const orders = new OrderRepo();
+
+// POST /orders, as the rider filled the form ('two' is not a number: the pipeline refuses it)
+try {
+  await orders.insert({ couponCode: 'SPRING24', helmets: 6, bikes: 'two' as unknown as number });
+} catch (e) {
+  const refused = e as ValidationError; // one 422
+  const fields = refused.items.map((item) => ({ path: item.params['path'], message: item.message }));
+  out('fields', fields);
+}`,
+      },
+    ],
+    nest: 'Such checks live in a service by hand and throw one exception; async constraints of class-validator run per value, need `useContainer` for their dependencies (nest#528), and their errors are not joined with a check written in the service.',
   },
   {
     id: 'events',

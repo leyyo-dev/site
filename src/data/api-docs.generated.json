@@ -11,7 +11,7 @@
       },
       {
         "label": "doc.components.schemas",
-        "code": "[\n  \"velo.rentals.Rental\",\n  \"leyyo.http.Error\"\n]"
+        "code": "[\n  \"velo.rentals.Rental\",\n  \"leyyo.http.Error\",\n  \"leyyo.core.ValidationError\"\n]"
       }
     ],
     "api-docs-asyncapi": [
@@ -71,7 +71,7 @@
     "api-docs-generics": [
       {
         "label": "schemas",
-        "code": "[\n  \"velo.rentals.RentalRow\",\n  \"leyyo.http.HttpPagination\",\n  \"leyyo.http.HttpList_velo.rentals.RentalRow\",\n  \"velo.rentals.Slice_velo.rentals.RentalRow\",\n  \"leyyo.http.Error\"\n]"
+        "code": "[\n  \"velo.rentals.RentalRow\",\n  \"leyyo.http.HttpPagination\",\n  \"leyyo.http.HttpList_velo.rentals.RentalRow\",\n  \"velo.rentals.Slice_velo.rentals.RentalRow\",\n  \"leyyo.http.Error\",\n  \"leyyo.core.ValidationError\"\n]"
       },
       {
         "label": "rentalList",
@@ -98,8 +98,12 @@
         "code": "\"BikeTakenError, RentalClosedError\""
       },
       {
-        "label": "errorBody",
-        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"description\": \"The FQN of the error, or its class name without one; tells errors apart.\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"In the caller's language.\"\n    },\n    \"params\": {\n      \"type\": \"object\"\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"The errors of a multiple error, one level.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\",\n            \"description\": \"The FQN of the error, or its class name without one; tells errors apart.\"\n          },\n          \"message\": {\n            \"type\": \"string\",\n            \"description\": \"In the caller's language.\"\n          },\n          \"params\": {\n            \"type\": \"object\"\n          }\n        },\n        \"required\": [\n          \"name\",\n          \"message\",\n          \"params\"\n        ]\n      }\n    },\n    \"status\": {\n      \"type\": \"integer\",\n      \"minimum\": 400,\n      \"maximum\": 599,\n      \"description\": \"The status of the answer, as the HTTP status gives it.\"\n    },\n    \"time\": {\n      \"type\": \"integer\",\n      \"description\": \"When the answer was made, UTC epoch milliseconds.\"\n    },\n    \"correlation\": {\n      \"type\": \"string\",\n      \"description\": \"The correlation id of the call.\"\n    },\n    \"services\": {\n      \"type\": \"array\",\n      \"description\": \"The services the error went through: the first threw it, the last answered.\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"name\",\n    \"message\",\n    \"params\",\n    \"time\"\n  ]\n}"
+        "label": "conflict",
+        "code": "{\n  \"oneOf\": [\n    {\n      \"$ref\": \"#/components/schemas/velo.rentals.BikeTakenError\"\n    },\n    {\n      \"$ref\": \"#/components/schemas/velo.rentals.RentalClosedError\"\n    }\n  ],\n  \"discriminator\": {\n    \"propertyName\": \"name\",\n    \"mapping\": {\n      \"velo.rentals.BikeTakenError\": \"#/components/schemas/velo.rentals.BikeTakenError\",\n      \"velo.rentals.RentalClosedError\": \"#/components/schemas/velo.rentals.RentalClosedError\"\n    }\n  }\n}"
+      },
+      {
+        "label": "bikeTaken",
+        "code": "{\n  \"allOf\": [\n    {\n      \"$ref\": \"#/components/schemas/leyyo.http.Error\"\n    },\n    {\n      \"type\": \"object\",\n      \"properties\": {\n        \"name\": {\n          \"const\": \"velo.rentals.BikeTakenError\"\n        }\n      }\n    }\n  ]\n}"
       }
     ]
   }

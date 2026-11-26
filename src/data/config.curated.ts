@@ -66,7 +66,7 @@ out('report', report);`,
     level: 'build',
     label: 'Where the values come from',
     summary:
-      'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase` (one of `ConfigKeyCaseItems`: `as-is`, `kebab`, `snake`, `upper-snake`); the other fields come from the environment and the files only.',
+      'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase` (one of `ConfigKeyCaseItems`: `as-is`, `kebab`, `snake`, `upper-snake`); the other fields come from the environment and the files only. Without sources of your own the core uses its default ones, set when it loads with `config.useDefaultSources(build)`: the JSON files of `config/` (the file of `DEPLOY_ENV`, else `NODE_ENV`, with `${VAR}` filled from the variables), then the environment, which wins. They are built from `process.env`; `config.load({ env })` builds them again from variables you give, for a runtime that hands them over with the first request instead of in `process.env` (the `env` bindings of a Cloudflare Worker, see /edge-runtimes/). `env` feeds only the default sources: with `sources` beside it, or after `useSources(...)`, it is the developer error `leyyo.core.config.env-with-sources`, since your own sources would never read those variables and the values would silently be the wrong ones; pass them to your own sources instead (`fileSource({ env })`, `envSource({ env })`). `fileSource` reads its files through the asset source of `packageAssets` (its `source` option takes another `AssetSource`), so on a runtime without a disk the files of `config/` come from the bundle (the keys `config/<file>`).',
     examples: [
       {
         id: 'config-sources',
@@ -98,6 +98,37 @@ out('pricing', pricing);
 
 const report = config.report().filter((line) => line.section === 'velo.shop.PricingConfig');
 out('report', report);`,
+      },
+      {
+        id: 'config-sources-env',
+        title: 'The variables arrive with the request, not in process.env',
+        intro:
+          'On a Cloudflare Worker the deploy’s variables come as the `env` of the first `fetch`, so `process.env` is empty when the service loads. `config.load({ env })` builds the usual sources (the files of `config/`, then the variables) from them. The second load is the mistake a colleague made the next day: variables and a source of his own together.',
+        kind: 'run',
+        logs: false,
+        code: `// src/worker.ts
+import { Config, config, defineNamespace, envSource, Field, type DeveloperError } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
+@Config(FQN, { prefix: 'FLEET' })
+class FleetConfig {
+  @Field('leyyo.core.Integer') maxBikesPerRider = 1;
+  @Field('leyyo.core.PlainText') city = 'izmir';
+}
+
+config.$testReset(); // hide
+// what the Worker's fetch(request, env) got
+const env = { DEPLOY_ENV: 'staging', FLEET_MAX_BIKES_PER_RIDER: '3', FLEET_CITY: 'berlin' };
+config.load({ env });
+const fleet = config.get(FleetConfig);
+out('fleet', fleet);
+
+try {
+  config.load({ env, sources: [envSource({ env })] }); // which would win? neither: refused
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}`,
       },
     ],
     nest: '`ConfigModule.forRoot({ load: [() => ({ ... })] })` merges objects of your own; `envFilePath` reads `.env` files. Which source a value came from is not kept.',

@@ -20,6 +20,16 @@
         "code": "[\n  {\n    \"key\": \"velo.pricing.vat-rate\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"velo.pricing.deposit\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"server\"\n  },\n  {\n    \"key\": \"PRICING_LATE_FEE_EUR\",\n    \"section\": \"velo.shop.PricingConfig\",\n    \"status\": \"filled\",\n    \"source\": \"env\"\n  }\n]"
       }
     ],
+    "config-sources-env": [
+      {
+        "label": "fleet",
+        "code": "{\n  \"maxBikesPerRider\": 3,\n  \"city\": \"berlin\"\n}"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.config.env-with-sources\""
+      }
+    ],
     "config-mistakes": [
       {
         "label": "refused",

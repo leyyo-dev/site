@@ -877,7 +877,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
       args: '{ alpha: 2 }',
     },
     cv: '@IsISO31661Alpha2 / @IsISO31661Alpha3',
-    note: 'Twin of IsCountry of @leyyo/caller-geo, which takes alpha-2 in upper case only.',
+    note: 'Twin of IsCountry of @leyyo/caller-geo, which takes alpha-2 in upper case only. Take this one for a plain code field that needs alpha-3 or a looser case; it puts its pattern and samples into the schema.',
   },
   {
     fqn: 'leyyo.caller.IsCountry',
@@ -885,7 +885,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     checks: 'An alpha-2 code in upper case that the geo data knows (`TR`).',
     example: { dto: 'velo.branches.City', field: 'country', type: 'string' },
     cv: '@IsISO31661Alpha2',
-    note: 'No format type and no tag. Twin of IsCountry of @leyyo/rule-format, which takes alpha-3 and lower case too.',
+    note: 'No format type and no tag. Twin of IsCountry of @leyyo/rule-format, which takes alpha-3 and lower case too. Checked against the data of geo, so a code that passes is always found there: take it when the code is looked up with geo or stored in one spelling.',
   },
   {
     fqn: 'leyyo.rule.IsCurrency',

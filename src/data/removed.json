@@ -469,6 +469,32 @@
       }
     },
     {
+      "key": "leyyo.queue.aws.delay-too-long",
+      "package": "@leyyo/queue-aws",
+      "removedIn": "2.0.19",
+      "last": {
+        "key": "leyyo.queue.aws.delay-too-long",
+        "kind": "error",
+        "message": "SQS delays a message at most {MAX_DELAY_SECONDS} seconds",
+        "hint": "SQS delays a message at most {MAX_DELAY_SECONDS} seconds (15 minutes); it has no longer delay.",
+        "fix": "Give delayMs up to {MAX_DELAY_SECONDS * 1000}, add the job later (e.g. from a scheduler), or use a driver without the limit (QueueBullmq, QueuePgboss).",
+        "packages": [
+          "@leyyo/queue-aws"
+        ],
+        "sites": [
+          {
+            "repo": "queue-mono",
+            "file": "workspaces/aws/src/aws.ts",
+            "line": 599,
+            "message": "SQS delays a message at most {MAX_DELAY_SECONDS} seconds"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.saga.duplicate",
       "package": "@leyyo/saga",
       "removedIn": "its last version",

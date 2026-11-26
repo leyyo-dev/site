@@ -1,0 +1,10 @@
+{
+  "outputs": {
+    "chunked-body-limit": [
+      {
+        "label": "error",
+        "code": "{\n  \"code\": \"leyyo.file.chunked.chunk-over-body-limit\",\n  \"fix\": \"Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: 8388608 })), or take smaller chunks.\"\n}"
+      }
+    ]
+  }
+}

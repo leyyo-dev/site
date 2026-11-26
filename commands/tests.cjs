@@ -86,8 +86,9 @@ function testsOf(file) {
   const suites = []; // the open describes: { indent, name }
   let dynamic = 0;
   // A call at the start of its line, as the formatter writes it: never one inside a string of the
-  // test (a test of a code generator that writes tests).
-  const re = /^([ \t]*)(describe|test|it)(?:\.(?:each\([^)]*\)|skip|only|todo|concurrent))?\(\s*(['"`])((?:\\.|(?!\3).)*)\3/gms;
+  // test (a test of a code generator that writes tests). `test.skipIf(cond)(...)` and
+  // `test.runIf(cond)(...)` are tests too (scheduler-t227).
+  const re = /^([ \t]*)(describe|test|it)(?:\.(?:each\([^)]*\)|skipIf\([^)]*\)|runIf\([^)]*\)|skip|only|todo|concurrent))?\(\s*(['"`])((?:\\.|(?!\3).)*)\3/gms;
   for (const m of text.matchAll(re)) {
     const indent = m[1].length;
     while (suites.length > 0 && suites[suites.length - 1].indent >= indent) suites.pop();

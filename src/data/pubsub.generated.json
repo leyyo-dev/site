@@ -19,7 +19,7 @@
       },
       {
         "label": "log line (error)",
-        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.pubsub.PubsubBase\",\n  \"message\": \"a pub/sub message could not be handled\",\n  \"fields\": {\n    \"driver\": \"memory\",\n    \"channel\": \"caches.entry-changed\"\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"the cache is being rebuilt\"\n  }\n}"
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.pubsub.PubsubBase\",\n  \"message\": \"a pub/sub message could not be handled\",\n  \"fields\": {\n    \"driver\": \"memory\",\n    \"channel\": \"caches.entry-changed\"\n  },\n  \"error\": {\n    \"name\": \"leyyo.core.BaseError\",\n    \"message\": \"the cache is being rebuilt\",\n    \"causes\": [\n      {\n        \"name\": \"Error\",\n        \"message\": \"the cache is being rebuilt\"\n      }\n    ]\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "pubsub-slow": [
