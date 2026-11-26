@@ -174,6 +174,136 @@
       }
     },
     {
+      "key": "leyyo.webhook.http.WebhookApi",
+      "package": "@leyyo/webhook-http",
+      "removedIn": "0.1.2",
+      "last": {
+        "fqn": "leyyo.webhook.http.WebhookApi",
+        "kind": "contract",
+        "name": "WebhookApi",
+        "package": "@leyyo/webhook-http",
+        "repo": "webhook-mono",
+        "source": "workspaces/http/src/api.ts",
+        "line": 96,
+        "routes": [
+          {
+            "member": "endpoints",
+            "verb": "GET",
+            "path": "/webhooks/endpoints",
+            "input": "EndpointListQuery",
+            "throws": []
+          },
+          {
+            "member": "create",
+            "verb": "POST",
+            "path": "/webhooks/endpoints",
+            "input": "CreateEndpointBody",
+            "throws": []
+          },
+          {
+            "member": "endpoint",
+            "verb": "GET",
+            "path": "/webhooks/endpoints/:endpointId",
+            "input": "EndpointPath",
+            "throws": []
+          },
+          {
+            "member": "update",
+            "verb": "PATCH",
+            "path": "/webhooks/endpoints/:endpointId",
+            "input": "UpdateEndpointBody",
+            "throws": []
+          },
+          {
+            "member": "remove",
+            "verb": "DELETE",
+            "path": "/webhooks/endpoints/:endpointId",
+            "input": "EndpointPath",
+            "output": "'undefined'",
+            "throws": []
+          },
+          {
+            "member": "pause",
+            "verb": "POST",
+            "path": "/webhooks/endpoints/:endpointId/pause",
+            "input": "PauseEndpointBody",
+            "throws": []
+          },
+          {
+            "member": "resume",
+            "verb": "POST",
+            "path": "/webhooks/endpoints/:endpointId/resume",
+            "input": "EndpointPath",
+            "throws": []
+          },
+          {
+            "member": "disable",
+            "verb": "POST",
+            "path": "/webhooks/endpoints/:endpointId/disable",
+            "input": "EndpointPath",
+            "throws": []
+          },
+          {
+            "member": "rotateSecret",
+            "verb": "POST",
+            "path": "/webhooks/endpoints/:endpointId/rotate-secret",
+            "input": "EndpointPath",
+            "throws": []
+          },
+          {
+            "member": "sendTest",
+            "verb": "POST",
+            "path": "/webhooks/endpoints/:endpointId/send-test",
+            "input": "EndpointPath",
+            "throws": []
+          },
+          {
+            "member": "endpointDeliveries",
+            "verb": "GET",
+            "path": "/webhooks/endpoints/:endpointId/deliveries",
+            "input": "EndpointDeliveriesQuery",
+            "throws": []
+          },
+          {
+            "member": "message",
+            "verb": "GET",
+            "path": "/webhooks/messages/:messageId",
+            "input": "MessagePath",
+            "throws": []
+          },
+          {
+            "member": "messageDeliveries",
+            "verb": "GET",
+            "path": "/webhooks/messages/:messageId/deliveries",
+            "input": "MessageDeliveriesQuery",
+            "throws": []
+          },
+          {
+            "member": "replay",
+            "verb": "POST",
+            "path": "/webhooks/messages/:messageId/replay",
+            "input": "ReplayBody",
+            "throws": []
+          },
+          {
+            "member": "delivery",
+            "verb": "GET",
+            "path": "/webhooks/deliveries/:deliveryId",
+            "input": "DeliveryPath",
+            "throws": []
+          },
+          {
+            "member": "attempts",
+            "verb": "GET",
+            "path": "/webhooks/deliveries/:deliveryId/attempts",
+            "input": "DeliveryPath",
+            "throws": []
+          }
+        ],
+        "path": "/webhooks"
+      }
+    },
+    {
       "key": "leyyo.webhook.WebhookHeaderAbsentError",
       "package": "@leyyo/webhook-signature",
       "removedIn": "0.1.1",

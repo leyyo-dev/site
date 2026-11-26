@@ -111,6 +111,11 @@ const PAGES = {
   sms: { curated: 'sms.curated.ts', sections: 'SMS_SECTIONS', noun: 'SMS' },
   payments: { curated: 'payments.curated.ts', sections: 'PAYMENTS_SECTIONS', noun: 'payments' },
   cloud: { curated: 'cloud.curated.ts', sections: 'CLOUD_SECTIONS', noun: 'cloud credentials' },
+  webhooks: { curated: 'webhooks.curated.ts', sections: 'WEBHOOKS_SECTIONS', noun: 'webhooks', isolate: true },
+  'webhook-stores': { curated: 'webhook-stores.curated.ts', sections: 'WEBHOOK_STORES_SECTIONS', noun: 'webhook stores', isolate: true },
+  'webhook-routes': { curated: 'webhook-routes.curated.ts', sections: 'WEBHOOK_ROUTES_SECTIONS', noun: 'webhook routes', isolate: true },
+  'webhook-signatures': { curated: 'webhook-signatures.curated.ts', sections: 'WEBHOOK_SIGNATURES_SECTIONS', noun: 'webhook signatures' },
+  'address-guard': { curated: 'address-guard.curated.ts', sections: 'ADDRESS_GUARD_SECTIONS', noun: 'address guard', isolate: true },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
 };
 const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;

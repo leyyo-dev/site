@@ -113,6 +113,7 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/http-server/', label: 'HTTP server' },
       { link: '/remote-client/', label: 'Remote client' },
+      { link: '/address-guard/', label: 'The address guard' },
       { link: '/server-and-remote/', label: 'Server and remote together' },
       { link: '/reading-headers/', label: 'Reading headers' },
       { link: '/behind-a-gateway/', label: 'Behind a gateway' },
@@ -201,6 +202,8 @@ export const GROUPS: readonly Group[] = [
       { link: '/personal-data/', label: 'Personal data' },
       { link: '/cookies-sessions-limits/', label: 'Cookies, sessions and limits' },
       { link: '/data-protection/', label: 'Data protection' },
+      { link: '/webhook-signatures/', label: 'Webhook signatures' },
+      { link: '/address-guard/', label: 'The address guard' },
     ],
     planned: ['the central IAM'],
   },

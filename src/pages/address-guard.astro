@@ -1,0 +1,205 @@
+---
+/**
+ * The address guard page: `addressGuard` of `@leyyo/http`, the guard of the clients that call
+ * URLs a user gave (SSRF). What it is (the members, the error, the developer errors), getting
+ * started (a guarded client, what is refused), in production (host names checked when they are
+ * resolved, `allowHosts`, the providers, the sender of webhooks) and extending (a provider of your
+ * own). The examples are in `src/data/address-guard.curated.ts`; their outputs are in
+ * `src/data/address-guard.generated.json`; the error comes from `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/address-guard.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  ADDRESS_GUARD_DEV_ERRORS,
+  ADDRESS_GUARD_MEMBERS,
+  ADDRESS_GUARD_SECTIONS,
+} from '../data/address-guard.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.name === 'HttpClientAddressRefusedError');
+
+/** The providers of the http-client area, and the guard. */
+const PROVIDERS: readonly { pkg: string; guards: string }[] = [
+  { pkg: '@leyyo/http-undici', guards: 'yes: a guarded `Agent` with the lookup in `connect`' },
+  { pkg: '@leyyo/http-axios', guards: 'yes: the `lookup` option of axios' },
+  { pkg: '@leyyo/http-got', guards: 'yes: `dnsLookup`' },
+  { pkg: '@leyyo/http-superagent', guards: 'yes: Node.js agents with the lookup' },
+  {
+    pkg: '@leyyo/http-fetch',
+    guards: 'no: `leyyo.http.client.address-guard-unsupported`, nothing sent',
+  },
+  {
+    pkg: '@leyyo/http-ky',
+    guards: 'no: `leyyo.http.client.address-guard-unsupported`, nothing sent',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'URLs a user gave: the address guard',
+    description: `How a ${line.label} service calls URLs its users registered without reaching the cloud’s metadata service, the cluster or localhost: an HTTP client that connects only to public addresses, checked after DNS on the socket it uses, with chosen hosts let through and a refusal that is never retried.`,
+  }}
+  headings={partHeadings(ADDRESS_GUARD_SECTIONS)}
+>
+  <p>
+    Nothing in the examples reaches the outside network: an IP in a URL is refused before a request
+    is made, the memory provider of <code>@leyyo/http/testing</code> stands for a receiver, and the
+    one example that connects resolves <code>localhost</code> to a server of its own. The outputs
+    come from running each example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={ADDRESS_GUARD_SECTIONS} outputs={outputs} page="address-guard">
+    <p>
+      A URL that a user typed is an address inside your network as much as outside it. The guard of
+      <Kind kind="package" name="@leyyo/http" /> (2.0.29 or later) is one option of a client,
+      <code>addressGuard</code>, and makes every connection of that client go to a public address
+      only. Everything else of the client stays as it is: its retries, its time limits and the
+      <a href="/remote-client/#provider-setup">provider</a> it sends through. The sender of
+      <Kind kind="package" name="@leyyo/webhook" /> uses it for every delivery, signed as described
+      on <a href="/webhook-signatures/#sender-keys">webhook signatures</a>.
+    </p>
+
+    <h3 id="the-providers">The providers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Guards</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PROVIDERS.map((p) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={p.pkg} />
+              </td>
+              <td>{inline(p.guards).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">What the guard does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ADDRESS_GUARD_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The error</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The params of the error carry <code>host</code> and <code>address</code> and, like every error
+      of a client, <code>method</code>, <code>url</code> without its query and the duration. It is
+      never tried again, whatever the <code>retry</code> of the client says.
+    </p>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ADDRESS_GUARD_DEV_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The guard is part of <code>@leyyo/http</code> from 2.0.29 and uses only <code>node:dns</code>
+      and <code>node:net</code> (<code>BlockList</code>). It decides by address, not by name: a name
+      of <code>allowHosts</code> is trusted with whatever it resolves to. A request through a proxy
+      is checked where the socket goes, so keep proxies out of the clients that carry the guard.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, undici, axios, got, superagent and ky are projects and trademarks of their own authors;
+    leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

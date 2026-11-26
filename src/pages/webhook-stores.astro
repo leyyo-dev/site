@@ -1,0 +1,190 @@
+---
+/**
+ * The webhook stores page: `@leyyo/webhook-sql` and `@leyyo/webhook-document` of
+ * leyyo/webhook-mono. Which store; the SQL store on nine databases; tables and indexes; the schema
+ * step `webhook`; claims and tries; the document store; a store of your own. The examples are in
+ * `src/data/webhook-stores.curated.ts`; their outputs are in
+ * `src/data/webhook-stores.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/webhook-stores.generated.json';
+import {
+  WEBHOOK_SQL_ROWS,
+  WEBHOOK_STORES_MEMBERS,
+  WEBHOOK_STORES_SECTIONS,
+} from '../data/webhook-stores.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The developer errors of the two stores, by package. */
+const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
+  {
+    pkg: '@leyyo/webhook-sql',
+    keys: [
+      'leyyo.webhook.sql.not-found',
+      'leyyo.webhook.sql.wrong-kind',
+      'leyyo.webhook.sql.unsupported-database',
+      'leyyo.webhook.sql.missing-table',
+      'leyyo.webhook.sql.not-open',
+    ],
+  },
+  {
+    pkg: '@leyyo/webhook-document',
+    keys: [
+      'leyyo.webhook.document.not-found',
+      'leyyo.webhook.document.wrong-kind',
+      'leyyo.webhook.document.not-open',
+    ],
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Webhook stores',
+    description: `Where a ${line.label} service keeps its webhooks: endpoints, messages, deliveries and attempts on nine SQL databases or any document store, claimed by one pod at a time, with the schema as one deploy step.`,
+  }}
+  headings={partHeadings(WEBHOOK_STORES_SECTIONS)}
+>
+  <p>
+    The examples run in memory, nothing to install: SQLite in memory for the SQL store and the
+    memory store of <code>@leyyo/document/testing</code> for the document store. Where a store is
+    shown on its own, its records have fixed ids and times. The outputs come from running each
+    example against the packages with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={WEBHOOK_STORES_SECTIONS} outputs={outputs} page="webhook-stores">
+    <p>
+      <Kind kind="package" name="@leyyo/webhook-sql" /> and
+      <Kind kind="package" name="@leyyo/webhook-document" /> are the stores of
+      <Kind kind="package" name="@leyyo/webhook" />, whose sending is on
+      <a href="/webhooks/">Sending webhooks</a>. They take the connections of
+      <a href="/sql/">SQL</a>, <a href="/newsql/">NewSQL</a> and
+      <a href="/document/">document stores</a> the application attached.
+    </p>
+
+    <h3 id="the-databases">The SQL databases</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Database</th>
+            <th>
+              <code>tech</code>
+            </th>
+            <th>Driver</th>
+            <th>Times</th>
+            <th>Claim</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_SQL_ROWS.map((r) => (
+            <tr>
+              <td>{r.db}</td>
+              <td>
+                <code>{r.tech}</code>
+              </td>
+              <td>
+                <Kind kind="package" name={r.driver} />
+              </td>
+              <td>{inline(r.times).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(r.claim).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_STORES_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DEVELOPER_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      <code>@leyyo/webhook-sql</code> 0.1.0 and <code>@leyyo/webhook-document</code> 0.1.1 take
+      <code>@leyyo/webhook</code> and the base package of their kind (<code>@leyyo/sql</code>,
+      <code>@leyyo/document</code>) as peers, never a driver. The errors of a database are those of
+      <code>@leyyo/sql</code> and <code>@leyyo/document</code>. The document store has run its suite
+      on the Cosmos DB emulator; a real Cosmos DB account has not been tried yet.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    PostgreSQL, MySQL, Oracle, SQL Server, Spanner, MongoDB, Couchbase, Cosmos DB, DynamoDB,
+    Firestore and NestJS are projects or products of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

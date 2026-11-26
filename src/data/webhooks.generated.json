@@ -1,0 +1,284 @@
+{
+  "outputs": {
+    "webhooks-first": [
+      {
+        "label": "the secret, shown once",
+        "code": "\"whsec_… (50 characters)\""
+      },
+      {
+        "label": "emitted",
+        "code": "{\n  \"outcome\": \"added\",\n  \"deliveries\": 1\n}"
+      },
+      {
+        "label": "a round",
+        "code": "{\n  \"succeeded\": 1,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "what the receiver got",
+        "code": "{\n  \"url\": \"https://hooks.acme.example/leyyo?token=t-81\",\n  \"headers\": [\n    \"content-type\",\n    \"user-agent\",\n    \"webhook-id\",\n    \"webhook-signature\",\n    \"webhook-timestamp\"\n  ],\n  \"isIdTheMessage\": true,\n  \"body\": {\n    \"type\": \"invoices.invoice-paid\",\n    \"timestamp\": \"…\",\n    \"data\": {\n      \"invoiceId\": \"inv-1042\",\n      \"amountEur\": 49.9\n    }\n  }\n}"
+      },
+      {
+        "label": "the receiver checks it",
+        "code": "true"
+      },
+      {
+        "label": "the delivery",
+        "code": "{\n  \"status\": \"succeeded\",\n  \"attempt\": 1,\n  \"lastStatus\": 200\n}"
+      }
+    ],
+    "webhooks-endpoints": [
+      {
+        "label": "created",
+        "code": "{\n  \"status\": \"active\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.rental-ended\"\n  ],\n  \"description\": \"Accounting\"\n}"
+      },
+      {
+        "label": "the fields of a read",
+        "code": "[\n  \"createdAt\",\n  \"description\",\n  \"failureStreak\",\n  \"id\",\n  \"owner\",\n  \"status\",\n  \"types\",\n  \"updatedAt\",\n  \"url\"\n]"
+      },
+      {
+        "label": "paused for an hour",
+        "code": "{\n  \"status\": \"paused\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.rental-ended\"\n  ],\n  \"pausedUntil\": \"…\",\n  \"description\": \"Accounting\"\n}"
+      },
+      {
+        "label": "resumed",
+        "code": "{\n  \"status\": \"active\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.rental-ended\"\n  ],\n  \"description\": \"Accounting\"\n}"
+      },
+      {
+        "label": "updated",
+        "code": "{\n  \"status\": \"active\",\n  \"types\": [\n    \"*\"\n  ]\n}"
+      },
+      {
+        "label": "disabled",
+        "code": "{\n  \"status\": \"disabled\",\n  \"types\": [\n    \"*\"\n  ],\n  \"disabledReason\": \"owner\"\n}"
+      },
+      {
+        "label": "the list",
+        "code": "{\n  \"count\": 1,\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 1\n  }\n}"
+      },
+      {
+        "label": "removed",
+        "code": "[\n  true,\n  false\n]"
+      },
+      {
+        "label": "refused URLs",
+        "code": "{\n  \"http://hooks.acme.example/in\": {\n    \"origin\": \"http://hooks.acme.example\",\n    \"reason\": \"not-https\",\n    \"$status\": 400\n  },\n  \"https://ops:pw@hooks.acme.example/in\": {\n    \"origin\": \"https://hooks.acme.example\",\n    \"reason\": \"credentials\",\n    \"$status\": 400\n  },\n  \"https://hooks.acme.example:22/in\": {\n    \"origin\": \"https://hooks.acme.example:22\",\n    \"reason\": \"port\",\n    \"$status\": 400\n  },\n  \"https://localhost/in\": {\n    \"origin\": \"https://localhost\",\n    \"reason\": \"host\",\n    \"$status\": 400\n  },\n  \"https://10.0.0.5/in?token=t-81\": {\n    \"origin\": \"https://10.0.0.5\",\n    \"reason\": \"host\",\n    \"$status\": 400\n  },\n  \"https://metadata.google.internal/computeMetadata\": {\n    \"origin\": \"https://metadata.google.internal\",\n    \"reason\": \"host\",\n    \"$status\": 400\n  },\n  \"https://hooks/in\": {\n    \"origin\": \"https://hooks\",\n    \"reason\": \"host\",\n    \"$status\": 400\n  },\n  \"hooks.acme.example/in\": {\n    \"origin\": \"\",\n    \"reason\": \"not-a-url\",\n    \"$status\": 400\n  }\n}"
+      },
+      {
+        "label": "a filter that is not a type",
+        "code": "{\n  \"name\": \"WebhookTypeInvalidError\",\n  \"params\": {\n    \"type\": \"Invoices.Paid\",\n    \"$status\": 400\n  }\n}"
+      }
+    ],
+    "webhooks-emit": [
+      {
+        "label": "the first emit",
+        "code": "{\n  \"messageId\": \"msg_199f7e9c-aac4-586a-908e-49aa860c7220\",\n  \"outcome\": \"added\",\n  \"deliveries\": 4,\n  \"to\": [\n    \"all\",\n    \"domain\",\n    \"exact\",\n    \"paused\"\n  ]\n}"
+      },
+      {
+        "label": "the same key again",
+        "code": "{\n  \"messageId\": \"msg_199f7e9c-aac4-586a-908e-49aa860c7220\",\n  \"outcome\": \"kept\",\n  \"deliveries\": 0\n}"
+      },
+      {
+        "label": "the message",
+        "code": "{\n  \"type\": \"invoices.invoice-paid\",\n  \"key\": \"invoice-paid:inv-1042\",\n  \"body\": {\n    \"type\": \"invoices.invoice-paid\",\n    \"timestamp\": \"…\",\n    \"data\": {\n      \"invoiceId\": \"inv-1042\",\n      \"amountEur\": 49.9\n    }\n  }\n}"
+      },
+      {
+        "label": "a test call",
+        "code": "{\n  \"deliveries\": 1,\n  \"to\": [\n    \"orders\"\n  ]\n}"
+      },
+      {
+        "label": "the endpoint made later",
+        "code": "0"
+      },
+      {
+        "label": "a type that is not one",
+        "code": "{\n  \"name\": \"WebhookTypeInvalidError\",\n  \"status\": 400\n}"
+      },
+      {
+        "label": "a body of 300 KB",
+        "code": "{\n  \"name\": \"WebhookBodyTooLargeError\",\n  \"status\": 413\n}"
+      },
+      {
+        "label": "no owner",
+        "code": "{\n  \"name\": \"DeveloperError\",\n  \"status\": 500,\n  \"code\": \"leyyo.webhook.invalid-input\"\n}"
+      }
+    ],
+    "webhooks-retries": [
+      {
+        "label": "four rounds",
+        "code": "[\n  {\n    \"answered\": 500,\n    \"status\": \"failed\",\n    \"attempt\": 1,\n    \"nextTryIn\": \"5 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 503,\n    \"status\": \"failed\",\n    \"attempt\": 2,\n    \"nextTryIn\": \"120 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 429,\n    \"status\": \"failed\",\n    \"attempt\": 3,\n    \"nextTryIn\": \"3600 s\",\n    \"outcome\": {\n      \"succeeded\": 0,\n      \"failed\": 1,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  },\n  {\n    \"answered\": 200,\n    \"status\": \"succeeded\",\n    \"attempt\": 4,\n    \"nextTryIn\": null,\n    \"outcome\": {\n      \"succeeded\": 1,\n      \"failed\": 0,\n      \"dead\": 0,\n      \"postponed\": 0\n    }\n  }\n]"
+      },
+      {
+        "label": "one webhook-id for every try",
+        "code": "true"
+      },
+      {
+        "label": "the attempts kept",
+        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 500,\n    \"responseHead\": \"database is down\"\n  },\n  {\n    \"attempt\": 2,\n    \"status\": 503,\n    \"responseHead\": \"deploying\"\n  },\n  {\n    \"attempt\": 3,\n    \"status\": 429,\n    \"responseHead\": \"slow down\"\n  },\n  {\n    \"attempt\": 4,\n    \"status\": 200,\n    \"responseHead\": \"ok\"\n  }\n]"
+      }
+    ],
+    "webhooks-not-retried": [
+      {
+        "label": "a round",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 1,\n  \"dead\": 2,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "after the round",
+        "code": "{\n  \"gone\": {\n    \"delivery\": \"dead\",\n    \"attempt\": 1,\n    \"lastStatus\": 410,\n    \"lastError\": null,\n    \"endpoint\": \"disabled\",\n    \"disabledReason\": \"gone\"\n  },\n  \"unreachable\": {\n    \"delivery\": \"failed\",\n    \"attempt\": 1,\n    \"lastStatus\": null,\n    \"lastError\": \"HttpClientNetworkError\",\n    \"endpoint\": \"active\",\n    \"disabledReason\": null\n  },\n  \"refused\": {\n    \"delivery\": \"dead\",\n    \"attempt\": 1,\n    \"lastStatus\": null,\n    \"lastError\": \"HttpClientAddressRefusedError\",\n    \"endpoint\": \"active\",\n    \"disabledReason\": null\n  }\n}"
+      },
+      {
+        "label": "a new event for the gone endpoint",
+        "code": "0"
+      }
+    ],
+    "webhooks-pause": [
+      {
+        "label": "a round",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 3,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "the endpoint",
+        "code": "{\n  \"status\": \"paused\",\n  \"failureStreak\": 3,\n  \"pausedFor\": \"1800 s\"\n}"
+      },
+      {
+        "label": "the hooks were told",
+        "code": "[\n  {\n    \"hook\": \"deliveryDead\",\n    \"attempt\": 1,\n    \"lastStatus\": 500\n  },\n  {\n    \"hook\": \"deliveryDead\",\n    \"attempt\": 1,\n    \"lastStatus\": 500\n  },\n  {\n    \"hook\": \"endpointPaused\",\n    \"failureStreak\": 3,\n    \"pausedUntil\": \"…\"\n  },\n  {\n    \"hook\": \"deliveryDead\",\n    \"attempt\": 1,\n    \"lastStatus\": 500\n  }\n]"
+      },
+      {
+        "label": "a round a minute later",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 1\n}"
+      },
+      {
+        "label": "put back to",
+        "code": "\"1800 s\""
+      },
+      {
+        "label": "a round after the pause",
+        "code": "{\n  \"succeeded\": 1,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "the endpoint after",
+        "code": "{\n  \"status\": \"active\",\n  \"failureStreak\": 0,\n  \"failingSince\": null\n}"
+      }
+    ],
+    "webhooks-disable": [
+      {
+        "label": "failing since the first try",
+        "code": "true"
+      },
+      {
+        "label": "a round six days later",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 2,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "the endpoint",
+        "code": "{\n  \"status\": \"disabled\",\n  \"disabledReason\": \"failing\"\n}"
+      },
+      {
+        "label": "the next round",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 2,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "the deliveries",
+        "code": "{\n  \"first\": {\n    \"status\": \"dead\",\n    \"attempt\": 2,\n    \"lastError\": \"endpoint-disabled\"\n  },\n  \"second\": {\n    \"status\": \"dead\",\n    \"attempt\": 1,\n    \"lastError\": \"endpoint-disabled\"\n  }\n}"
+      },
+      {
+        "label": "endpointDisabled",
+        "code": "[\n  {\n    \"reason\": \"failing\",\n    \"failureStreak\": 0\n  }\n]"
+      }
+    ],
+    "webhooks-replay": [
+      {
+        "label": "replayed to every endpoint",
+        "code": "2"
+      },
+      {
+        "label": "replayed to one",
+        "code": "1"
+      },
+      {
+        "label": "a round",
+        "code": "{\n  \"succeeded\": 3,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "one webhook-id in all five calls",
+        "code": "true"
+      },
+      {
+        "label": "the deliveries of one endpoint",
+        "code": "{\n  \"shown\": 1,\n  \"pagination\": {\n    \"limit\": 1,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
+      },
+      {
+        "label": "the deliveries of the message",
+        "code": "5"
+      },
+      {
+        "label": "an unknown message",
+        "code": "{\n  \"name\": \"WebhookRecordNotFoundError\",\n  \"entity\": \"message\",\n  \"status\": 404\n}"
+      },
+      {
+        "label": "an endpoint of another owner",
+        "code": "{\n  \"name\": \"WebhookRecordNotFoundError\",\n  \"entity\": \"endpoint\",\n  \"status\": 404\n}"
+      }
+    ],
+    "webhooks-rotation": [
+      {
+        "label": "just after the rotation",
+        "code": "{\n  \"signatures\": [\n    \"v1\",\n    \"v1\",\n    \"v2a\"\n  ],\n  \"oldSecret\": \"passes\",\n  \"newSecret\": \"passes\",\n  \"publicKey\": \"passes\",\n  \"publicKeyOfAnotherEndpoint\": \"WebhookSignatureInvalidError\"\n}"
+      },
+      {
+        "label": "a day later",
+        "code": "{\n  \"signatures\": [\n    \"v1\",\n    \"v2a\"\n  ],\n  \"oldSecret\": \"WebhookSignatureInvalidError\",\n  \"newSecret\": \"passes\"\n}"
+      },
+      {
+        "label": "the public keys",
+        "code": "[\n  \"whpk_…\"\n]"
+      }
+    ],
+    "webhooks-start": [
+      {
+        "label": "no HTTP client",
+        "code": "\"leyyo.webhook.no-http-client\""
+      },
+      {
+        "label": "fetch",
+        "code": "\"leyyo.webhook.unguarded-http-client\""
+      },
+      {
+        "label": "a lease as long as the timeout",
+        "code": "\"leyyo.webhook.invalid-settings\""
+      },
+      {
+        "label": "a provider that guards",
+        "code": "\"started\""
+      }
+    ],
+    "webhooks-tick": [
+      {
+        "label": "one tick",
+        "code": "{\n  \"succeeded\": 5,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      },
+      {
+        "label": "calls",
+        "code": "5"
+      },
+      {
+        "label": "a tick with nothing due",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+      }
+    ],
+    "webhooks-outbox": [
+      {
+        "label": "sent by the relay",
+        "code": "3"
+      },
+      {
+        "label": "what the handler emitted",
+        "code": "[\n  {\n    \"outcome\": \"added\",\n    \"deliveries\": 1\n  },\n  {\n    \"outcome\": \"kept\",\n    \"deliveries\": 0\n  }\n]"
+      },
+      {
+        "label": "waiting to be sent",
+        "code": "1"
+      }
+    ]
+  }
+}

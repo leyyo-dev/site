@@ -1,0 +1,228 @@
+---
+/**
+ * The webhook signatures page: `@leyyo/webhook-signature` of leyyo/webhook-mono. What it is (the
+ * package, the members, the errors, the developer errors), getting started (signing a call,
+ * checking one, replays and repeats), in production (rotation, asymmetric `v2a` signatures, the
+ * keys of the sender, the schemes of single providers, the mistakes refused at once). The
+ * examples are in `src/data/webhook-signatures.curated.ts`; their outputs are in
+ * `src/data/webhook-signatures.generated.json`; the errors come from
+ * `src/data/catalogs.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/webhook-signatures.generated.json';
+import catalogs from '../data/catalogs.generated.json';
+import {
+  WEBHOOK_SIGNATURES_DEV_ERRORS,
+  WEBHOOK_SIGNATURES_MEMBERS,
+  WEBHOOK_SIGNATURES_SECTIONS,
+} from '../data/webhook-signatures.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const errors = catalogs.errors.filter((e) => e.package === '@leyyo/webhook-signature');
+
+/** The versions of a signature, as the spec names them. */
+const VERSIONS: readonly { version: string; signs: string; keys: string; here: string }[] = [
+  {
+    version: 'v1',
+    signs: 'HMAC-SHA256 of `{id}.{timestamp}.{body}`',
+    keys: 'a shared secret, `whsec_`',
+    here: 'signed and verified',
+  },
+  {
+    version: 'v1a',
+    signs: 'ed25519 of `{id}.{timestamp}.{body}`',
+    keys: 'a key pair per endpoint',
+    here: 'deprecated by the spec: not made, its entries skipped',
+  },
+  {
+    version: 'v2a',
+    signs: 'ed25519 of the SHA-256 of `{endpointId}.{id}.{timestamp}.{body}`',
+    keys: '`whsk_` to sign, `whpk_` to verify',
+    here: 'signed and verified',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Signing and verifying webhooks',
+    description: `How a ${line.label} service signs the webhooks it sends and checks the ones it receives by the Standard Webhooks spec: HMAC secrets with rotation, ed25519 key pairs bound to an endpoint, a time window against replays, repeats dropped by the message id, and the HMAC helpers of the providers’ own schemes.`,
+  }}
+  headings={partHeadings(WEBHOOK_SIGNATURES_SECTIONS)}
+>
+  <p>
+    The examples run offline: a signature depends only on its input, and the clock of a check is
+    given as <code>nowMs</code>. The examples of the spec are used where they fit, so their outputs
+    are the signatures the spec prints. The outputs come from running each example against the
+    package with <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections
+    sections={WEBHOOK_SIGNATURES_SECTIONS}
+    outputs={outputs}
+    page="webhook-signatures"
+  >
+    <p>
+      A webhook carries three headers: <code>webhook-id</code>, <code>webhook-timestamp</code> and
+      <code>webhook-signature</code>. The sender signs the id, the timestamp and the body; the
+      receiver checks the signature with what it was given when it registered, refuses a call too
+      far from now, and handles each id once.
+      <Kind kind="package" name="@leyyo/webhook-signature" /> does both sides by the
+      <a href="https://www.standardwebhooks.com">Standard Webhooks</a> spec, with no store and no
+      HTTP of its own, so a receiver takes it without the sender. The sender of
+      <Kind kind="package" name="@leyyo/webhook" /> builds on it; it sends every delivery through
+      the
+      <a href="/address-guard/#webhooks">address guard</a>. The checks of the payment providers’ own
+      schemes are on <a href="/payments/#notifications">payments</a>.
+    </p>
+
+    <h3 id="the-versions">The versions of a signature</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Signs</th>
+            <th>Keys</th>
+            <th>Here</th>
+          </tr>
+        </thead>
+        <tbody>
+          {VERSIONS.map((v) => (
+            <tr>
+              <td>
+                <code>{v.version}</code>
+              </td>
+              <td>{inline(v.signs).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(v.keys).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{v.here}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      One header may hold several entries, separated by a space: a <code>v1</code> entry per secret
+      and a <code>v2a</code> entry per secret key. A check passes when any entry holds under any of
+      its secrets or keys.
+    </p>
+
+    <h3 id="the-members">What the package does</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_SIGNATURES_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-errors">The errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Error</th>
+            <th>Status</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr>
+              <td>
+                <code>{e.name}</code>
+              </td>
+              <td>{e.status ?? '500'}</td>
+              <td>{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Keys</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_SIGNATURES_DEV_ERRORS.map((g) => (
+            <tr>
+              <td>
+                <Kind kind="package" name={g.pkg} />
+              </td>
+              <td>
+                {g.keys.map((key) => (
+                  <>
+                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+                  </>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The package needs Node.js 24 or later and takes <code>@leyyo/core</code> as a peer; it uses
+      only <code>node:crypto</code>. The error classes have the FQNs
+      <code>leyyo.webhook.signature.*</code> since 0.1.1 (<code>leyyo.webhook.*</code> before), and
+      their texts are under <code>leyyo.webhook.signature.error</code>; the developer error keys
+      stay
+      <code>leyyo.webhook.*</code>. The <code>v1</code> and <code>v2a</code> examples of the spec
+      are checked byte for byte by the package’s tests. A second copy of the package in one process
+      stops at its import.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Standard Webhooks, Svix, Resend, Clerk and Stripe are projects and trademarks of their
+    own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

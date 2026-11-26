@@ -1,0 +1,144 @@
+---
+/**
+ * The webhook routes page: `@leyyo/webhook-http` 0.1.2 and `@leyyo/webhook-types` of
+ * leyyo/webhook-mono. The two controllers an application declares, the routes of the endpoints, the
+ * owner of a call, messages, deliveries and replay, front ends and other services. The examples are
+ * in `src/data/webhook-routes.curated.ts`; their outputs are in
+ * `src/data/webhook-routes.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/webhook-routes.generated.json';
+import {
+  WEBHOOK_ROUTES,
+  WEBHOOK_ROUTES_MEMBERS,
+  WEBHOOK_ROUTES_SECTIONS,
+} from '../data/webhook-routes.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+const NO_OWNER_OF = 'leyyo.webhook.http.no-owner-of';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Webhook management routes',
+    description: `The routes a ${line.label} service gives the owners of its webhooks: endpoints, secrets, pauses and test calls, messages, deliveries, attempts and replay, always for the owner of the call, with the shapes front ends install.`,
+  }}
+  headings={partHeadings(WEBHOOK_ROUTES_SECTIONS)}
+>
+  <p>
+    The examples call the routes in memory with <code>app.inject</code> of
+    <code>@leyyo/test</code>, behind a security scheme that reads an org key from a header (a real
+    service uses JWTs); the webhooks are kept in the memory store and sent to the memory receiver.
+    The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={WEBHOOK_ROUTES_SECTIONS} outputs={outputs} page="webhook-routes">
+    <p>
+      <Kind kind="package" name="@leyyo/webhook-http" /> puts
+      <a href="/webhooks/">the webhooks of a service</a> behind routes of
+      <code>@leyyo/common-http</code>, served by the <a href="/http-server/">HTTP server</a> and
+      secured by the application's own <a href="/iam/">security</a>;
+      <Kind kind="package" name="@leyyo/webhook-types" /> holds their shapes for front ends.
+    </p>
+
+    <h3 id="the-routes">The routes</h3>
+    <p>
+      Below the service's context path, at <code>/webhooks</code>:
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Contract</th>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_ROUTES.map((r) => (
+            <tr>
+              <td>
+                <code>{r.api}</code>
+              </td>
+              <td>
+                <code>{r.method}</code>
+              </td>
+              <td>
+                <code>{r.path}</code>
+              </td>
+              <td>{inline(r.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_ROUTES_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <p>
+      <Kind kind="error" name={NO_OWNER_OF} href={errorKeyTool.hrefOf(NO_OWNER_OF)} />
+    </p>
+    <p class="ly-small">
+      <code>@leyyo/webhook-http</code> 0.1.2 takes <code>@leyyo/core</code>,
+      <code>@leyyo/common-http</code>, <code>@leyyo/server</code>, <code>@leyyo/webhook</code> 0.1.2
+      and <code>@leyyo/webhook-types</code> as peers. 0.1.1 had one class,
+      <code>WebhookController(options)</code> serving <code>WebhookApi</code>; 0.1.2 splits the same
+      routes, at the same paths, into <code>WebhookEndpointApi</code> and
+      <code>WebhookDeliveryApi</code>, served by the two classes of
+      <code>WebhookControllers(options)</code>. <code>@leyyo/webhook-types</code> 0.1.1 runs in
+      Node.js and in browsers alike.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS and Angular are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

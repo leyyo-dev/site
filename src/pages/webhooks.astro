@@ -1,0 +1,164 @@
+---
+/**
+ * The webhooks page: `@leyyo/webhook` of leyyo/webhook-mono, the sending side. Getting started (a
+ * first webhook, endpoints and their owners, emitting), in production (the sender's tries and
+ * waits, endpoint health, replay and the lists, signatures and secret rotation, the address guard,
+ * the settings and `tick`, emits through the outbox, metrics and logs, testing). The stores are on
+ * `/webhook-stores/`, the routes on `/webhook-routes/`, the receiving side on `/webhook-signatures/`.
+ * The examples are in `src/data/webhooks.curated.ts`; their outputs are in
+ * `src/data/webhooks.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import Kind from '../components/Kind.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import { errorKeyTool } from '../data/error-keys';
+import generated from '../data/webhooks.generated.json';
+import {
+  WEBHOOK_SETTINGS_ROWS,
+  WEBHOOKS_MEMBERS,
+  WEBHOOKS_SECTIONS,
+} from '../data/webhooks.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** The developer errors of `@leyyo/webhook`. */
+const DEVELOPER_ERRORS: readonly string[] = [
+  'leyyo.webhook.no-store',
+  'leyyo.webhook.store-set',
+  'leyyo.webhook.invalid-input',
+  'leyyo.webhook.no-http-client',
+  'leyyo.webhook.unguarded-http-client',
+  'leyyo.webhook.invalid-settings',
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Sending webhooks',
+    description: `How a ${line.label} service tells outside systems about its events: endpoints its users register, signed calls by the Standard Webhooks spec, Svix's retry schedule, endpoints paused and disabled when they keep failing, replay, and calls that reach only public addresses.`,
+  }}
+  headings={partHeadings(WEBHOOKS_SECTIONS)}
+>
+  <p>
+    The examples run in memory, nothing to install: the memory store and the memory receiver of
+    <code>@leyyo/webhook/testing</code> behind the memory HTTP client of
+    <code>@leyyo/http/testing</code>, and the memory key store of <code>@leyyo/protect</code>. The
+    rounds of the sender run by hand at the time a delivery is due, with no jitter, so the waits are
+    exact and nothing waits. The outputs come from running each example against the packages with{' '}
+    <code>npm run examples:generate</code>.
+  </p>
+
+  <PartedSections sections={WEBHOOKS_SECTIONS} outputs={outputs} page="webhooks">
+    <p>
+      <Kind kind="package" name="@leyyo/webhook" /> is the sending side of leyyo/webhook-mono:
+      endpoints, <code>emit</code>, the sender and the store contract. Its stores are
+      <Kind kind="package" name="@leyyo/webhook-sql" /> and
+      <Kind kind="package" name="@leyyo/webhook-document" /> (
+      <a href="/webhook-stores/">Webhook stores</a>), its routes for the owners are{' '}
+      <Kind kind="package" name="@leyyo/webhook-http" /> with the shapes of{' '}
+      <Kind kind="package" name="@leyyo/webhook-types" /> (
+      <a href="/webhook-routes/">Webhook management routes</a>), and the signature is{' '}
+      <Kind kind="package" name="@leyyo/webhook-signature" />, which a receiver uses alone (
+      <a href="/webhook-signatures/">Webhook signatures</a>). Events between the services of one
+      system go through the <a href="/brokers/">brokers</a>, work at a time to the
+      <a href="/delayed-jobs/">delayed jobs</a>.
+    </p>
+
+    <h3 id="the-settings">The settings</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Default</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOK_SETTINGS_ROWS.map((r) => (
+            <tr>
+              <td>
+                <code>{r.name}</code>
+              </td>
+              <td>{inline(r.value).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(r.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="the-members">The members</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {WEBHOOKS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="developer-errors">Developer errors</h3>
+    <p>
+      {DEVELOPER_ERRORS.map((key) => (
+        <>
+          <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
+        </>
+      ))}
+    </p>
+    <p class="ly-small">
+      <code>@leyyo/webhook</code> 0.1.2 needs Node.js 24 or later and takes <code>@leyyo/core</code>
+      (2.0.97 or later), <code>@leyyo/http</code> (2.0.29, for the address guard),
+      <code>@leyyo/protect</code> (2.0.11), <code>@leyyo/webhook-signature</code> and
+      <code>@leyyo/webhook-types</code> as peers (Vitest too, only for
+      <code>@leyyo/webhook/testing/suite</code>). The literal lists <code>EndpointStatus</code>,
+      <code>DisableReason</code> and <code>DeliveryStatus</code> and the shapes of the records live
+      in <code>@leyyo/webhook-types</code>, which this package re-exports; their texts are under
+      <code>leyyo.webhook.&lt;Literal&gt;</code>. Delivery is at least once and not in order: the
+      receiver drops repeats by <code>webhook-id</code> and reads <code>timestamp</code>.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, BullMQ, Svix and the Standard Webhooks spec are projects of their own authors; leyyo is
+    not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

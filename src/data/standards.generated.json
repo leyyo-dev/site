@@ -256,6 +256,10 @@
         {
           "name": "sql-migrate",
           "repo": "sql-mono"
+        },
+        {
+          "name": "webhook-signature",
+          "repo": "webhook-mono"
         }
       ],
       "group": "crypto",
@@ -699,7 +703,7 @@
         },
         {
           "name": "saga",
-          "repo": "saga-mono"
+          "repo": null
         },
         {
           "name": "scheduler",
@@ -731,7 +735,7 @@
         }
       ],
       "group": "locale",
-      "sees": 76
+      "sees": 79
     },
     {
       "rule": "ISO 9362",
@@ -1498,6 +1502,10 @@
           "repo": "vector-mono"
         },
         {
+          "name": "webhook-signature",
+          "repo": "webhook-mono"
+        },
+        {
           "name": "websocket-pubsub",
           "repo": "websocket-mono"
         },
@@ -1507,7 +1515,7 @@
         }
       ],
       "group": "security",
-      "sees": 11
+      "sees": 12
     },
     {
       "rule": "RFC 2397",
@@ -1839,7 +1847,7 @@
     },
     {
       "rule": "RFC 6750",
-      "description": "Bearer tokens in the `Authorization` header, read and sent.",
+      "description": "Bearer tokens in the `Authorization` header, read and sent; a 401 of the `jwt` scheme asks with `WWW-Authenticate: Bearer` (3).",
       "packages": [
         {
           "name": "http",
@@ -1852,6 +1860,18 @@
       ],
       "group": "security",
       "sees": 3
+    },
+    {
+      "rule": "RFC 6890",
+      "description": "Special-purpose IP addresses: `addressGuard` of a client connects only to public ones (no loopback, private, link-local, shared, multicast, documentation or benchmark ranges; IPv4 mapped in IPv6, NAT64 and 6to4 refused as a whole).",
+      "packages": [
+        {
+          "name": "http",
+          "repo": "http-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
     },
     {
       "rule": "RFC 7239",
@@ -1923,7 +1943,7 @@
     },
     {
       "rule": "RFC 7617",
-      "description": "HTTP Basic authentication of outgoing calls.",
+      "description": "HTTP Basic authentication of outgoing calls and of incoming ones (the `basic` scheme), whose 401 asks with `WWW-Authenticate: Basic realm=\"...\", charset=\"UTF-8\"`, the realm quoted (2).",
       "packages": [
         {
           "name": "http",
@@ -1936,10 +1956,14 @@
         {
           "name": "payment-razorpay",
           "repo": "payment-mono"
+        },
+        {
+          "name": "security-basic",
+          "repo": "security-mono"
         }
       ],
       "group": "security",
-      "sees": 2
+      "sees": 3
     },
     {
       "rule": "RFC 8017",
@@ -1964,6 +1988,10 @@
         {
           "name": "core",
           "repo": "common-mono"
+        },
+        {
+          "name": "webhook-signature",
+          "repo": "webhook-mono"
         }
       ],
       "group": "security",
@@ -2004,6 +2032,18 @@
       ],
       "group": "http",
       "sees": 2
+    },
+    {
+      "rule": "RFC 8410",
+      "description": "The ASN.1 forms of Ed25519 keys (PKCS #8 and SPKI): the `whsk_` seed and the `whpk_` public key of `v2a` signatures are read and written through them.",
+      "packages": [
+        {
+          "name": "webhook-signature",
+          "repo": "webhook-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 0
     },
     {
       "rule": "RFC 8414",
@@ -2099,7 +2139,7 @@
     },
     {
       "rule": "RFC 9110",
-      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6).",
+      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6); `WWW-Authenticate` (11.6.1) on an error answer whose error asks for it (`errorHeaders`), with the challenges of the schemes a 401 of `@Authenticate` tried.",
       "packages": [
         {
           "name": "caller-gateway",
@@ -2126,12 +2166,16 @@
           "repo": "i18n-mono"
         },
         {
+          "name": "security",
+          "repo": "security-mono"
+        },
+        {
           "name": "server",
           "repo": "server-mono"
         }
       ],
       "group": "http",
-      "sees": 15
+      "sees": 17
     },
     {
       "rule": "RFC 9113",
@@ -2251,6 +2295,22 @@
         }
       ],
       "group": "identifiers",
+      "sees": 0
+    },
+    {
+      "rule": "Standard Webhooks v1",
+      "description": "Signed webhooks: `webhook-id`, `webhook-timestamp` and `webhook-signature` (`v1,` and the base64 HMAC-SHA256 of `{id}.{timestamp}.{body}`), `whsec_` secrets, several signatures during a rotation, a time window against replays; `v2a`, an ed25519 signature of the SHA-256 of `{endpointId}.{id}.{timestamp}.{body}` with `whsk_` / `whpk_` keys.",
+      "packages": [
+        {
+          "name": "webhook",
+          "repo": "webhook-mono"
+        },
+        {
+          "name": "webhook-signature",
+          "repo": "webhook-mono"
+        }
+      ],
+      "group": "security",
       "sees": 0
     },
     {

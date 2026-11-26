@@ -38338,13 +38338,73 @@
       "line": 9
     },
     {
-      "fqn": "leyyo.webhook.http.WebhookApi",
+      "fqn": "leyyo.webhook.http.WebhookDeliveryApi",
       "kind": "contract",
-      "name": "WebhookApi",
+      "name": "WebhookDeliveryApi",
       "package": "@leyyo/webhook-http",
       "repo": "webhook-mono",
       "source": "workspaces/http/src/api.ts",
-      "line": 96,
+      "line": 185,
+      "routes": [
+        {
+          "member": "publicKeys",
+          "verb": "GET",
+          "path": "/webhooks/public-keys",
+          "throws": []
+        },
+        {
+          "member": "endpointDeliveries",
+          "verb": "GET",
+          "path": "/webhooks/endpoints/:endpointId/deliveries",
+          "input": "EndpointDeliveriesQuery",
+          "throws": []
+        },
+        {
+          "member": "message",
+          "verb": "GET",
+          "path": "/webhooks/messages/:messageId",
+          "input": "MessagePath",
+          "throws": []
+        },
+        {
+          "member": "messageDeliveries",
+          "verb": "GET",
+          "path": "/webhooks/messages/:messageId/deliveries",
+          "input": "MessageDeliveriesQuery",
+          "throws": []
+        },
+        {
+          "member": "replay",
+          "verb": "POST",
+          "path": "/webhooks/messages/:messageId/replay",
+          "input": "ReplayBody",
+          "throws": []
+        },
+        {
+          "member": "delivery",
+          "verb": "GET",
+          "path": "/webhooks/deliveries/:deliveryId",
+          "input": "DeliveryPath",
+          "throws": []
+        },
+        {
+          "member": "attempts",
+          "verb": "GET",
+          "path": "/webhooks/deliveries/:deliveryId/attempts",
+          "input": "DeliveryPath",
+          "throws": []
+        }
+      ],
+      "path": "/webhooks"
+    },
+    {
+      "fqn": "leyyo.webhook.http.WebhookEndpointApi",
+      "kind": "contract",
+      "name": "WebhookEndpointApi",
+      "package": "@leyyo/webhook-http",
+      "repo": "webhook-mono",
+      "source": "workspaces/http/src/api.ts",
+      "line": 98,
       "routes": [
         {
           "member": "endpoints",
@@ -38415,48 +38475,6 @@
           "verb": "POST",
           "path": "/webhooks/endpoints/:endpointId/send-test",
           "input": "EndpointPath",
-          "throws": []
-        },
-        {
-          "member": "endpointDeliveries",
-          "verb": "GET",
-          "path": "/webhooks/endpoints/:endpointId/deliveries",
-          "input": "EndpointDeliveriesQuery",
-          "throws": []
-        },
-        {
-          "member": "message",
-          "verb": "GET",
-          "path": "/webhooks/messages/:messageId",
-          "input": "MessagePath",
-          "throws": []
-        },
-        {
-          "member": "messageDeliveries",
-          "verb": "GET",
-          "path": "/webhooks/messages/:messageId/deliveries",
-          "input": "MessageDeliveriesQuery",
-          "throws": []
-        },
-        {
-          "member": "replay",
-          "verb": "POST",
-          "path": "/webhooks/messages/:messageId/replay",
-          "input": "ReplayBody",
-          "throws": []
-        },
-        {
-          "member": "delivery",
-          "verb": "GET",
-          "path": "/webhooks/deliveries/:deliveryId",
-          "input": "DeliveryPath",
-          "throws": []
-        },
-        {
-          "member": "attempts",
-          "verb": "GET",
-          "path": "/webhooks/deliveries/:deliveryId/attempts",
-          "input": "DeliveryPath",
           "throws": []
         }
       ],

@@ -47,6 +47,11 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/state-machines/': 'State machines',
   '/delayed-jobs/': 'Delayed jobs',
   '/flow-engine/': 'Flow engine',
+  '/webhook-signatures/': 'Signing and verifying webhooks',
+  '/address-guard/': 'URLs a user gave: the address guard',
+  '/webhooks/': 'Sending webhooks',
+  '/webhook-stores/': 'Webhook stores',
+  '/webhook-routes/': 'Webhook management routes',
   '/data-sources/': 'How data sources work',
   '/business-rules/': 'Rules',
   '/overrider/': 'Overrider',
@@ -110,6 +115,141 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/webhooks/#start',
+    b: '/webhook-stores/#choose',
+    about: 'the store a service attaches for its webhooks',
+  },
+  {
+    a: '/webhooks/#endpoints',
+    b: '/webhook-routes/#endpoints',
+    about: 'the same endpoint calls, as routes for the owner of the call',
+  },
+  {
+    a: '/webhooks/#replay',
+    b: '/webhook-routes/#deliveries',
+    about: 'replay and the lists of deliveries over HTTP',
+  },
+  {
+    a: '/webhooks/#signing',
+    b: '/webhook-signatures/#rotation',
+    about: 'how a receiver checks the signatures, both secrets during a rotation',
+  },
+  {
+    a: '/webhooks/#signing',
+    b: '/webhook-signatures/#asymmetric',
+    about: 'v2a signatures of WEBHOOK_SIGNING_KEYS, checked with the endpoint id',
+  },
+  {
+    a: '/webhooks/#guard',
+    b: '/address-guard/#webhooks',
+    about: 'every delivery reaches only public addresses',
+  },
+  {
+    a: '/webhooks/#start',
+    b: '/brokers/#connect',
+    about: 'events inside the system through a broker, to outside receivers as webhooks',
+  },
+  {
+    a: '/webhooks/#start',
+    b: '/delayed-jobs/#which',
+    about: 'work kept in a store, claimed by one pod and tried again',
+  },
+  {
+    a: '/webhooks/#settings',
+    b: '/delayed-jobs/#tick',
+    about: 'tick where no process keeps running',
+  },
+  {
+    a: '/webhooks/#outbox',
+    b: '/outbox-sagas/#relay',
+    about: 'a webhook emitted by a handler of the relay, keyed so a repeat emits nothing',
+  },
+  {
+    a: '/webhooks/#start',
+    b: '/data-protection/#purposes',
+    about: 'endpoint secrets protected under the purpose leyyo.webhook.endpoint-secret',
+  },
+  {
+    a: '/webhooks/#sender',
+    b: '/resilience/#server-wait',
+    about: 'Retry-After of a 429 or 503, within twice the schedule',
+  },
+  {
+    a: '/webhooks/#testing',
+    b: '/test-kit/#app',
+    about: 'the memory store and receiver in a test application',
+  },
+  {
+    a: '/webhooks/#observing',
+    b: '/health-metrics-traces/#metrics',
+    about: 'webhook_deliveries_total and webhook_delivery_duration_seconds',
+  },
+  {
+    a: '/webhook-stores/#schema',
+    b: '/delayed-jobs/#schema',
+    about: 'the same schema-at-start rule: the webhook and delayed steps of core.schema',
+  },
+  {
+    a: '/webhook-stores/#sql',
+    b: '/sql/#connect',
+    about: 'the webhook store on a connection the application attached',
+  },
+  {
+    a: '/webhook-stores/#sql',
+    b: '/newsql/#spanner',
+    about: 'Spanner: INSERT OR IGNORE and nullable integers kept as text',
+  },
+  {
+    a: '/webhook-stores/#document',
+    b: '/document/#cas',
+    about: 'deliveries claimed and changed under their CAS',
+  },
+  {
+    a: '/webhook-routes/#controllers',
+    b: '/iam/#provider',
+    about: 'the webhook routes secured by the application’s own provider',
+  },
+  {
+    a: '/webhook-routes/#controllers',
+    b: '/http-server/#route-checks',
+    about: 'controllers declared by the application, so the unsecured-route check covers them',
+  },
+  {
+    a: '/webhook-routes/#deliveries',
+    b: '/http-server/#lists',
+    about: 'limit and offset corrected, not refused',
+  },
+  {
+    a: '/webhook-routes/#clients',
+    b: '/remote-client/#contract',
+    about: 'another service extends WebhookEndpointApi with @Remote',
+  },
+  {
+    a: '/webhook-routes/#clients',
+    b: '/literals/#texts',
+    about: 'texts of EndpointStatus, DisableReason and DeliveryStatus',
+  },
+  {
+    a: '/webhook-signatures/#sender-keys',
+    b: '/address-guard/#webhooks',
+    about: 'a webhook sender signs every call and sends it only to public addresses',
+  },
+  {
+    a: '/webhook-signatures/#provider-schemes',
+    b: '/payments/#notifications',
+    about: 'the HMAC checks of providers that sign webhooks their own way',
+  },
+  {
+    a: '/address-guard/#providers',
+    b: '/remote-client/#provider-setup',
+    about: 'which HTTP client providers can guard the addresses they connect to',
+  },
+  {
+    a: '/webhook-signatures/#verify',
+    b: '/http-server/#add-route',
+    about: 'a webhook receiver a package adds, and the check of what it receives',
+  },
   {
     a: '/scanners/#events',
     b: '/uploads/#flow',
