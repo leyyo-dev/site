@@ -88,6 +88,12 @@ feed(input: OrderFeedQuery): AsyncIterable<OrderChanged> {
 }
 ```
 
+### Errors in the manifest
+
+The package's `dist/leyyo.manifest.json` lists every error class with its FQN, its status and its
+message, so a client, a catalog or the documentation finds an error by the name it travels with
+(`toPublicJSON().name`).
+
 ### Versions
 
 A route that changes in a way old clients cannot take gets a new version next to the old one: the
