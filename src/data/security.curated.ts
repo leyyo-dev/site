@@ -91,7 +91,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'provider',
-    level: 'expert',
+    level: 'scale',
     label: 'The security provider',
     summary:
       'Every security decorator that needs code asks one object, the provider of the `security` area (a `SecurityProvider`), attached once at startup: `JwtSecurityProvider` of `@leyyo/security-jwt` (the `jwt` scheme), or `PlainSecurityProvider` of `@leyyo/security` for a service without JWTs, with the schemes it needs. Its methods are named after the decorators: `schemes()` for `@Authenticate`, `loadPermissions(ctx)` for `@LoadPermissions`, `loadSubject` for `@LoadSubject`, `hasPermission` / `hasRole` / `hasGroup` and their `deny` forms (by default the names in `PERMISSIONS`, `ROLES`, `GROUPS`), `facet` for `@Facet` (closed by default), `recordSubject` for `@AuthorizeQuery` / `@AuthorizeRecord`, `gates()`, `isMachine(claims)`, `verifyBinding(ctx, cnf)`. A method without a default must be overridden when its decorator is used, or the start fails (`leyyo.security.provider.missing-hook`); a security decorator without a provider fails it too (`leyyo.security.provider.none`). The callbacks of the decorators are fixed, so the provider is the one way in: an IAM product, or an application that changes one answer, extends the provider and its setup (`SecuritySetup`, `JwtSecuritySetup`). `.security({ defaultSchemes, schemes })` adds schemes (`basicAuth.scheme(verify)`, `apiKeyAuth.scheme(verify)`, or an own `AuthScheme`, `{ extract, verify, challenge? }`) and names those of a bare `@Authenticate()` (`SecurityOptions`; the setup collects `SecuritySetupOptions`). The default answers sit in objects of their own that a provider may call too: `permissionEvaluation` (`PermissionEvaluation`), `facetResolution` (`FacetResolution`), `tokenChecks` (`TokenChecks`), `gates`, `recordMarking` (`RecordMarking`) and `recordAccess` (`RecordAccess`, `actionOf(read)` for a `RecordRead` of `query` or `record`). The settings shared by the decorators are `SecurityConfig` (`SECURITY_RESOURCE_ID`, `SECURITY_ACR_LEVELS`, `SECURITY_IS_SUBLESS_MACHINE`). Why one provider, extended by inheritance and never by callbacks: two places that set security can never fight, a decorator never runs code the provider does not know, and the start checks stay exact. A method a decorator needs and the provider lacks (`loadPermissions`, `loadSubject`, `recordSubject`, `verifyBinding`) fails the start, so a missing piece is found before the first caller.',
@@ -524,7 +524,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'token-checks',
-    level: 'expert',
+    level: 'scale',
     label: 'Rules on the token: issuer, audience, client, scope and more',
     summary:
       "Each rule names one claim of the verified token and fails with its own error. `@CheckIssuer(...)` and `@CheckAudience(...)` narrow `iss` and `aud` for a route (401); `@RequireScope('fleet.read')` asks for an OAuth2 scope in `scope` (space separated) or `scp` (403 `ForbiddenError` without it, stacked decorators all pass); a payout token of the partner issuer is 401 by `@CheckIssuer`, and the billing service’s own token passes the sync. The token checks of the standards, each 403: `@AllowOwnAudience()` (`aud` names this service, `SECURITY_RESOURCE_ID`, `AudienceNotAllowedError`), `@AllowClient(...)` (`azp` or `client_id`, `ClientNotAllowedError`), `@DenyM2m()` / `@RequireM2m()` (a user's or a machine's token, `MachineTokenDeniedError` / `UserTokenDeniedError`; a machine token is one whose `sub` is its client, `isMachine` of the provider, `tokenChecks.isMachine`), `@AllowM2m()` (a machine token passes the permission, role and group rules), `@DenyDelegation()` (no `act`, RFC 8693, `DelegationDeniedError`), `@RequireAcr('high')` (`acr` at least this level of `SECURITY_ACR_LEVELS`, `AuthLevelTooLowError`), `@RequireAmr(...)` (`AuthMethodRequiredError`), `@MaxAuthAge(seconds)` (`auth_time`, `AuthTooOldError`), `@RequireBoundToken()` (`cnf` with a DPoP or mTLS proof that `verifyBinding` of the provider checks, `TokenNotBoundError`) and `@RequireAuthorizationDetails('payment_initiation')` (RFC 9396, `AuthorizationDetailsRequiredError`). On a method `@SkipTokenCheck('client', 'acr')` cancels families of the class (`TokenCheckFamily`: `audience`, `client`, `machine`, `delegation`, `acr`, `amr`, `auth-time`, `bound`, `authorization-details`) and `@SkipClaim('tier')` the class rule of one claim. A rule that cannot hold is refused at the start: `@AllowM2m` or `@RequireM2m` next to `@RequireAcr`, an unknown `acr` level.",
@@ -605,7 +605,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'gates',
-    level: 'expert',
+    level: 'scale',
     label: 'Gates: named conditions of a call',
     summary:
       "A gate is a named condition of the call (work hours, a recent MFA, a second approver), never free code in the data. `@GateHandler('work-hours')` on a public method of an injectable registers it at the start, or `gates.register(name, check)` in code (`GateCheck`, given a `GateQuestion`: the gate, the action, the resource and the `scope` of the call, which reads `AUTH_CLAIMS`, `PERMISSIONS` and the rest by token). `@Gate('work-hours', 'mfa-recent')` runs gates on an endpoint after the permissions are loaded; all must pass, else `GateClosedError` (403) naming the first closed one. A grant of IAM may carry gates too: the provider's evaluator asks `gates.passes(names, scope, action, resource)` for each allowing grant, and the provider can give gates of its own (`gates()`). A gate is synchronous: it reads the call, it never waits for a service, and only `true` lets it pass (a truthy `1` or `'yes'` closes it). What it needs from outside is loaded into the call before the gates run, by an enricher or `@LoadPermissions`. An `async` check is a developer error, `leyyo.security.gate.async`, where it can first be seen: `gates.register` refuses an `async` function, an `async` `@GateHandler` method fails the start, and a plain function that answers a promise anyway fails the call when it is asked (500, never a pass). An unknown gate fails the start for `@Gate` (`leyyo.security.gate.unknown`). A gate reads no caller, so it may stand on a route without `@Authenticate`: a route open to everyone in work hours. Why only `true` opens a gate: a check written in JavaScript or behind a cast can answer `1`, a length or a promise, and none of those may open a route by accident. Why synchronous: a gate reads what the call already holds, so the decision never waits on another service.",
@@ -900,7 +900,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'record-rules',
-    level: 'guru',
+    level: 'extend',
     principles: ['least-privilege'],
     label: 'Record markers and record rules',
     summary:

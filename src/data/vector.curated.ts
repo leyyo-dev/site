@@ -23,7 +23,7 @@ export const VECTOR_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A store, a collection and the closest records',
     summary:
       'A vector store keeps records of an id, a vector (an embedding a model made of a text, an image, a product) and metadata, and finds the records closest to a vector: the articles nearest a question, the products like the one on the screen. It is set up once in `main.ts` with its driver, `VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()`; `VectorHost` opens it at the start and closes it at the end. A collection has a `dimension` (that of the model), a `metric` and the metadata `fields` it filters on. `upsert` writes records, `query` answers the `limit` closest ones with their distance, closest first, `get` (a record with its vector and metadata), `delete` and `count` do what they say.',
@@ -85,7 +85,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'metrics',
-    level: 'beginner',
+    level: 'build',
     label: 'Distances: one form on every store',
     summary:
       'A collection compares vectors by one `metric`: `cosine` (the angle, the usual choice for text embeddings), `euclidean` (the straight distance) or `dot` (the dot product, for vectors a model normalizes). Stores answer in different forms, a similarity where higher is closer, a distance where lower is; the base turns every answer into a distance, lower is closer: `cosine` is `1 - cosine similarity`, `euclidean` the L2 distance, `dot` the negative dot product. So a threshold (`distance < 0.2`) means the same on Qdrant and on pgvector. A store without a metric refuses the collection (`leyyo.vector.unsupported-metric`): sqlite-vec has no dot product.',
@@ -121,7 +121,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'filters',
-    level: 'beginner',
+    level: 'build',
     label: 'The closest, among those that match',
     summary:
       'A query may take a `filter` on the metadata fields of the collection: conditions joined with AND, with `eq`, `not-eq`, `gt`, `gte`, `lt`, `lte`, `in` and `not-in`, on `string`, `number` and `boolean` fields. The store filters before it ranks, so `limit: 3` gives three matching records, never three records of which some are then dropped. A field must be declared in the collection’s `fields`; a store that cannot filter at all says so in `hasFilter` and refuses a filter instead of ignoring it (the memory store filters: `hasFilter` is `true`). Matches carry their vectors only when `includeVectors` asks.',
@@ -165,7 +165,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a call is checked for, and where',
     summary:
       'A call is checked in two places. The base checks its shape before anything is sent, a developer error on every driver: a `limit` outside 1 to 1000 (`Invalid query: the limit is an integer from 1 to 1000`), an id given twice in one `upsert` (`A record id is given twice`), a collection name that is not snake_case of 3 to 45 characters (`Bikes`), a vector that is no plain list of numbers. What the collection is (its dimension, its fields) is known to the store, since another process may have made it; a vector of another dimension or a filter on a field it did not declare is `VectorQueryError` (the memory store adds a `reason`: `wrong-dimension`, `undeclared-field`), the same class on every driver, instead of a different message from each library or a silent wrong answer. The metric is the collection’s and never changes; a new model with another dimension is a new collection, filled by a migration.',
@@ -200,7 +200,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'sqlite',
-    level: 'expert',
+    level: 'scale',
     label: 'In the process: SQLite with sqlite-vec',
     summary:
       '`@leyyo/vector-sqlite` keeps the collections in SQLite with the sqlite-vec extension, on the `node:sqlite` of `@leyyo/sql-sqlite`: a file, or `:memory:` for tests and for data rebuilt at the start, nothing to run beside the service. Queries are exact and filters run on the JSON of the metadata. LanceDB and Faiss run in the process too. The same calls as on a server; only the metrics differ, and the store says which it has before a collection is made (`cosine` and `euclidean`): a `dot` collection is refused with `This vector store has no collections of this metric`.',
@@ -244,7 +244,7 @@ await app.stop(); // hide`,
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'A store in a service, with the model that embeds',
     summary:
       '`@InjectVector(name)` gives a service the store of a name; `@InjectVector(VectorQdrant, name)` typed by its class, so `native` is the library’s client. The store keeps vectors; making them is the work of a model (an embeddings API of `@leyyo/llm`, or one in the process), called by the service when a record is written and when a question comes. The service below stands in a word-count model for a real one, so the example runs without a key; what it shows is where each call goes.',
@@ -304,7 +304,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'langchain',
-    level: 'expert',
+    level: 'scale',
     label: 'LangChain on any store',
     summary:
       '`@leyyo/vector-langchain` gives LangChain a vector store over any Leyyo store, so retrievers and chains run on the driver the service already set up: `new LangChainVectorStore(embeddings, { store, collection })`. A document is a record: its id (or a new UUID), its embedding, its metadata and its text in the field `textKey` (`text`); metadata that is not a flat text, number or boolean is left out. A filter is a Leyyo filter, and the score of a match is its distance, lower is closer.',
@@ -348,7 +348,7 @@ await app.stop(); // hide`,
   {
     id: 'markers',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Markers: leases and locks in the store',
     summary:
       'A marker is a small keyed text the driver keeps beside the collections, for leases and locks across pods: a re-embedding with a new model that only one pod may run, the history of migrations. `setMarkerIf(key, expected, next)` writes only while the marker holds `expected` (`undefined`: while it is missing), atomically; a write that lost answers `false`, and writing `undefined` over the value it holds removes it (`getMarker` then answers `undefined`). PostgreSQL, SQLite, MongoDB, Couchbase and Redis write them in their own atomic way; Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB and S3 Vectors have no conditional write, so `hasMarkers` is `false` there and a marker is refused, never faked. (It is called a marker, not a record, because a record is the vector row here.)',
@@ -385,7 +385,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation', 'timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a store, and a store it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: a store that cannot be reached is `VectorUnavailableError` (503) and marks the connection down; a call that ran out of its time `VectorTimeoutError` (504, `timeoutMs`, 5 minutes by default, its request aborted too); a rate limit `VectorQuotaError` (429), common on the cloud stores; refused credentials `VectorAuthenticationError`; a call the store could not run `VectorQueryError`; anything else `VectorDatabaseError`. `.optional()` lets the service start without the store: the features that need it answer 503 while the rest works.',
@@ -428,7 +428,7 @@ VectorQdrant.named('docs').configure(VECTOR_QDRANT_CONFIG).optional().attach();
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and new models by migrations',
     summary:
       'Vector databases that run as servers (Qdrant, Milvus, Weaviate, Chroma), the vector search of a database the service already has (pgvector on PostgreSQL, Atlas Vector Search on MongoDB, the vector indexes of Couchbase 8, the Redis Query Engine), the cloud ones (Pinecone, Amazon S3 Vectors) and the ones in the process (SQLite with sqlite-vec, LanceDB, Faiss). A driver on a database falls back to that database’s keys (secrets excepted) and shares a connection the service attached already when its parameters match. A new embedding model means a new dimension, so a new collection: a step of `@leyyo/vector-migrate` makes it and embeds the texts again, under a lease marker, or from a task on a store without markers.',
@@ -466,7 +466,7 @@ vectorMigrations.define({
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`VectorHost` gives every store a non-critical health check, `vector-<name>`, and `vectorMetrics` counts its operations: `vector_operations_total` (`connection`, `op`, `result`: `ok`, `not-found`, `error`) and `vector_operation_duration_seconds`. A collection, an id, a vector or a filter is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`vectors.hook(...)`) is told when a store opens and closes, with how it was configured; a secret field (an API key) goes out as an HMAC digest.',
@@ -508,7 +508,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A store the platform has no driver for gets one by extending `VectorBase`, with a setup of `VectorSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes collections from their shape, writes, reads, deletes and counts records, searches (`searchRecords`) and maps its library’s errors (`errorClassOf`). It turns its store’s score into the distance of the base, lower is closer, and says what it has (`metrics`, `hasFilter`, `hasMarkers`). `vectorDriverTool` gives the field and SQL names the drivers share, and `callSignal` the abort signal of each call, to hand to the library so a request that ran out of time ends too. The base gives it the checks of every call, the time limits, metrics, health and hooks. `vectorSuite` of `@leyyo/vector/testing/suite` is the shared suite every driver passes.',

@@ -195,7 +195,7 @@ out('headers', headers);`,
   },
   {
     id: 'credential',
-    level: 'expert',
+    level: 'scale',
     label: 'The caller’s token, passed on but never shown',
     summary:
       "A security scheme that verifies a caller writes the credential it sent (the raw JWT) into the context under `AUTH_TOKEN`, next to the scheme (`AUTH_SCHEME`) and the claims (`AUTH_CLAIMS`). The token is a key with `snapshot: 'mask'`: a snapshot of the context (`asl.snapshot()`, for a test or a log) shows `***`, and it is not a field of a rule set, so it never travels in the `baggage` header. Code that must call another service as the caller reads it with `callScope()?.find(AUTH_TOKEN)`: the token exchange of `@leyyo/http` (`oidcTokenExchange`) does it to trade the caller’s token for one with the audience of the target service, and keeps the exchanged ones by a hash of the token, never by the token.",

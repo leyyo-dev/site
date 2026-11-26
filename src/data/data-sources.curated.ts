@@ -20,7 +20,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const DATA_SOURCES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'names',
-    level: 'beginner',
+    level: 'build',
     principles: ['convention-over-configuration'],
     label: 'The names of a driver',
     summary:
@@ -57,7 +57,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'setup',
-    level: 'beginner',
+    level: 'build',
     principles: ['12f-3'],
     label: 'Create, configure, attach',
     summary:
@@ -95,7 +95,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'named',
-    level: 'beginner',
+    level: 'build',
     label: 'Named instances',
     summary:
       "An instance without a name is `main`: `create()` and `create('main')` are the same instance and read `{PROVIDER}_{DRIVER}_*`. Any other name, in kebab-case, joins the prefix: `create('reports')` reads `SQL_POSTGRES_REPORTS_*`, `create('daily-reports')` `SQL_POSTGRES_DAILY_REPORTS_*`. The keys of a name come from a fork of the driver's config class that the driver makes for that name, once, under its own FQN (`leyyo.sql.postgres.SqlPostgresReportsConfig`), with the same fields, types, defaults and secrets, so the application writes no config for a second database. A name that is not kebab-case (`DailyReports`) is refused when the setup is built (`leyyo.{area}.invalid-name`).",
@@ -129,7 +129,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'on-demand',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Importing a driver needs no keys',
     summary:
@@ -188,7 +188,7 @@ await testKit.reset(); // hide`,
   },
   {
     id: 'memory',
-    level: 'beginner',
+    level: 'build',
     label: 'Memory implementations for tests',
     summary:
       "Most areas have an implementation in the process, `{ProviderName}Memory`: `BrokerMemory`, `BucketMemory`, `CacheMemory`, `DocumentMemory`, `GraphdbMemory`, `LlmMemory`, `MqttMemory`, `PubsubMemory`, `QueueMemory`, `SearchMemory`, `TimeseriesMemory`, `VectorMemory`, `WidecolumnMemory`, and `LegacyFilesMemory` for the file transfers of legacy systems; SQL uses SQLite in memory (`file: ':memory:'`) instead. A memory implementation extends the base class of its area like every driver, so the code under test takes it through the same `@Inject...` and the same pool, and the shared suite of the area holds it to the same contract. It has no config class and reads no key: `.configure(...)` takes only options, and a config token is refused when the setup is built (`leyyo.{area}.no-config`).",
@@ -222,7 +222,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'choosing',
-    level: 'beginner',
+    level: 'build',
     label: 'Choosing a driver',
     summary:
       'The contract makes a driver a line of `main.ts`: the repositories, the errors they catch, the health check and the metrics stay the same when SQLite in the tests becomes PostgreSQL in production, or Redis becomes Valkey. Which area fits a kind of data, and which driver fits a server, is a question of its own: the decision guide compares the areas, and each area page lists its drivers with what they can and cannot do.',
@@ -253,7 +253,7 @@ class BikeRepo {
   },
   {
     id: 'native',
-    level: 'expert',
+    level: 'scale',
     label: 'The library’s own options',
     summary:
       'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer.',
@@ -292,7 +292,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'setup-errors',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Mistakes the setup refuses',
     summary:
@@ -302,7 +302,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'errors',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Errors and limits of a connection',
     summary:
@@ -354,7 +354,7 @@ out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
   },
   {
     id: 'run-time',
-    level: 'expert',
+    level: 'scale',
     label: 'Settings while the service runs',
     summary:
       'The fields of a driver’s config that say which server and which data (host, database, file, bucket, user, password) are `@Sealed()`: they never change while the service runs. The fields that tune a connection (pool sizes, time limits, retries, batch sizes) are not sealed, so they may one day change in place. Today they do not: a driver’s config has no path, so the core never changes it while running, and `config.onChange(...)` on it is refused (`leyyo.core.config.listen-no-section`). In `SqlSqliteConfig`, `file` and `isReadOnly` are sealed, `acquireTimeoutMs` and `streamIdleTimeoutMs` are not. A driver reads its settings when the connection opens, and a new pool size or time limit applies at the next start.',
@@ -363,7 +363,7 @@ out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
   },
   {
     id: 'built-on',
-    level: 'guru',
+    level: 'extend',
     label: 'Drivers built on another driver',
     summary:
       'A driver that runs on the driver of another area (`vector-postgres`, `search-postgres`, `timeseries-postgres` and `queue-pgboss` on `sql-postgres`; `vector-sqlite` on `sql-sqlite`; the MongoDB and Couchbase drivers of vector, search and timeseries on those of document; their Redis drivers on `cache-redis`, `queue-bullmq` on `cache-ioredis`) keeps the names of its own package (`VectorSqlite`, `VECTOR_SQLITE_*`, `VECTOR_SQLITE_CONFIG`). Its config class extends the other driver’s config class under its own FQN and prefix, with `fallback` set to the other prefix: `VECTOR_SQLITE_FILE` wins, and without it `SQL_SQLITE_FILE` is read, so one set of keys serves both. A secret never falls back (`VECTOR_POSTGRES_PASSWORD` is set on its own), and the fork of a named instance has no fallback. Its options interface extends the other driver’s options. A driver that only speaks another server’s protocol (CockroachDB and YugabyteDB over `pg`, TiDB over `mysql2`) is not built on it: its config is its own, with no fallback and none of the other library’s aliases.',
@@ -398,7 +398,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'sharing',
-    level: 'guru',
+    level: 'extend',
     label: 'One connection when the parameters are equal',
     summary:
       'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema`) do not count. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',

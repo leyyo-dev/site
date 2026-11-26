@@ -15,7 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const HTTP_API_SECTIONS: readonly PiiSink[] = [
   {
     id: 'lists',
-    level: 'beginner',
+    level: 'build',
     label: 'Lists: paging, search, filters and sorting',
     summary:
       'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked. Why a limit out of range is corrected and never refused: a client that asks for 500 still gets a page, and `pagination.limit` tells it the limit that was used.',
@@ -97,7 +97,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'versions',
-    level: 'expert',
+    level: 'scale',
     label: 'Versions, by media type',
     summary:
       'A route that changes in a way old clients can not take gets a new version beside the old one: the same method and path, another method with `@Version(2)`. The version travels in the media types, never in the path: `Accept: application/json; version=2` for the answer, `Content-Type` for the body. No version is version 1, so clients written before stay as they are. The versions of one method and path share one route of the provider, and `mediaVersion.pick` of `@leyyo/common-http` chooses the method: the body’s version wins when `Content-Type` names one (the route must have it, else 415 `UnsupportedVersionError`, and an `Accept` that names versions must take it, else 406); without one it is the best version of `Accept` the route has (by `q`, then as written; `q=0` refuses a version), else 406 `UnacceptableVersionError`: a client that asks for version 3 of a route with 1 and 2, or sends a body of version 2 while its `Accept` takes version 1 only. Both answer like any error of the route, through its filters and in the caller’s language. Only the media types the server writes carry a version of ours (`application/json`, `+json`, NDJSON, `text/event-stream`): the `version` of Prometheus’ `text/plain; version=0.0.4` is that format’s own. The answer names its version in its `Content-Type` (`mediaVersion.of(type, 2)`), except version 1 (`mediaVersion.of(type, 1)` gives the type as it is), so old answers stay byte for byte, and says `Vary: Accept`, so a cache keeps one answer per version. Versions may name their path parameters otherwise (`/:id`, `/:bikeId`): they are matched by position.',
@@ -191,7 +191,7 @@ out('Content-Type of version 2', mediaVersion.of('application/json; charset=utf-
   },
   {
     id: 'files',
-    level: 'beginner',
+    level: 'build',
     label: 'Uploaded files',
     summary:
       'A field marked `@Upload` takes a file of a multipart request, checked before the handler runs: too large is 413 (`UploadTooLargeError`), a media type it does not take is 422 (`UploadTypeError`, a PDF here). The handler gets it in the shape of the web’s `File` (name, type, size, the bytes or a stream), the same shape the typed client sends. A browser’s `File` and Node’s global `File` already have that shape; `isHttpFile(value)` of `@leyyo/common-http` tells whether a value has it (a name, a type, a size, `arrayBuffer()` and `stream()`), which is what the type `leyyo.http.HttpFile` checks. A file never goes into a log, only what describes it.',
@@ -253,7 +253,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'answer-control',
-    level: 'beginner',
+    level: 'build',
     label: 'Status, headers, cookies and text from a handler',
     summary:
       "A handler returns its output, and most routes need nothing more. When it must say more about the answer, it asks the handler context for `HTTP_RESPONSE` (`ctx.find(HTTP_RESPONSE)`, `undefined` on a call that did not come over HTTP): `setStatus` for a successful answer (errors keep their own), `setHeader`, `setCookie(name, value, { httpOnly, secure, sameSite, maxAge })` (one `Set-Cookie` header per cookie; the same name again replaces it, `maxAge: 0` deletes it in the browser) and `setContentType`, which answers text instead of JSON: the handler returns a string (`@Output('string')`) and it is sent as it is, while errors stay JSON. `httpRedirect.to(ctx, location, { status })` and `httpDownload.attach(ctx, { fileName, contentType, isInline })` do inside a handler what `@Redirect` and `@Download` do on a route, for a handler that decides it per call. The request is `ctx.get(HTTP_REQUEST)`, for middleware that reads a header; neither the request nor the answer is in the call context (`asl`).",
@@ -359,7 +359,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'static-files',
-    level: 'beginner',
+    level: 'build',
     label: 'Static files',
     summary:
       "The styles, images and scripts of pages are served by the server itself, the same on every provider and on the function platforms, never by a framework middleware (`express.static`, `@fastify/static`). `httpStatic.serve('/static')`, once at startup, serves the folder `public` of the assets below that path (below the context path): `GET /static/app.css` answers `dist/assets/public/app.css`. The folders come in layers, like templates: the application’s over the packages’. A route of a controller wins over a file of the same path, and a missing file is 404 `RouteNotFoundError`; only `GET` and `HEAD` find a file. The media type comes from the extension, text types with `; charset=utf-8` (`text/css; charset=utf-8`; `application/octet-stream` for an unknown one), with `nosniff`. Every file has a strong `ETag` and `Last-Modified`, and `If-None-Match` answers 304; `Cache-Control` is `public, max-age=300` (`cacheControl` for another), and a name with a hash of its content (`app.3f2a9c.js`; `hashedNames` for another pattern, `false` for none) is cached for a year as `immutable`. `Range` answers 206, or 416 `FileRangeError` outside the file. Nothing leaves the folder: no listing, no index file, and `..`, an encoded `/`, a hidden file (`.env`) or a link that leads out answer 404. A file is streamed from the disk, never read whole, except on a function platform.",
@@ -386,7 +386,7 @@ httpStatic.serve('/docs-static', { folder: 'docs', cacheControl: 'no-cache', has
   },
   {
     id: 'providers',
-    level: 'beginner',
+    level: 'build',
     label: 'Picking a provider: a server or a function',
     summary:
       'The controllers never change; `main.ts` picks the provider, with `create()`, then the provider’s own method, then `.http(...)` (the options of the server, the same everywhere) and `.attach()`. `create()` gives the provider’s setup (`NodeHttpSetup`, `FastifySetup`, `ExpressSetup`, `AwsLambdaSetup`, `AzureFunctionsSetup`, `GoogleFunctionsSetup`, `MemoryHttpSetup`), each an `HttpServerSetup` with `.http(...)` and, except the memory one, a method of its own. A server that listens: `NodeHttpProvider` (`node:http` without a framework, the smallest and fastest to start, for containers; `.node({ keepAliveTimeoutMs, requestTimeoutMs })`), `FastifyProvider` (`.fastify(options)`) and `ExpressProvider` (`.express({ settings })`). Bodies and queries are read by the server on all of them, never by the framework’s parsers, so a request reads the same everywhere. A function platform has no port: `AwsLambdaProvider` (API Gateway, function URLs, ALB; `.lambda({ correlateRequestId })`), `AzureFunctionsProvider` and `GoogleFunctionsProvider` (`.functions(...)`), each exporting or registering one handler that answers every route. Its first call starts the application (the cold start: config, bootstrap, routes; a failed start is tried again by the next call), and later calls reuse it; it cannot send an answer in parts, so a stream is read to its end (an endless `@EventStream` stops after `requestTimeoutMs` with 504 `StreamBufferTimeoutError`, and is warned of at mount). A platform still on an older Node.js than 26 is warned of at its first call (`leyyo.server.platform.node`), with what it offers instead. Tests use `MemoryHttpProvider`, which `testKit.app` attaches on its own.',
@@ -427,7 +427,7 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
   },
   {
     id: 'input-shapes',
-    level: 'expert',
+    level: 'scale',
     label: 'Where the fields of an input come from',
     summary:
       "A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
@@ -590,7 +590,7 @@ for (const route of routesOf(BikeController)) {
   {
     id: 'route-checks',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Routes checked once, when the table is built',
     summary:
       "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `leyyo.core.InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
@@ -697,7 +697,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'error-answers',
-    level: 'expert',
+    level: 'scale',
     label: 'The error answer, and changing it',
     summary:
       'Every error answers one body (`ErrorResponse`): `name` (the FQN of the error’s class), `message` in the caller’s language, `params` (without the error’s own `$` params, which stay on the server), `items` of a `MultipleError`, `status` (the HTTP status again, for a client that reads only the body), `time`, `correlation`, and `services` (who threw it first, who answered last). A 5xx answers `leyyo.core.InternalError` with no details, so nothing of the inside leaks. The name is also the status text (`HTTP/1.1 409 velo.shop.BikeTakenError`), so a log of a proxy tells the error without the body. The answer also carries the headers its error asked for (`errorHeaders`): a 401 of `@Authenticate` its `WWW-Authenticate`. An application changes the answer with error filters: on a route, its controller or the whole application (`httpErrorFilters.add`), asked in that order, the standard answer last (a filter answers what it returns: one that changes the status sets `status` of the body with it, `{ ...standard, status: 423, body: { ...body, status: 423 } }`, else the body keeps the error’s 409); `problemJsonFilter` answers RFC 9457 `application/problem+json` for clients that want it.',
@@ -774,7 +774,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'answers',
-    level: 'expert',
+    level: 'scale',
     label: 'Redirects and downloads',
     summary:
       'What a route answers besides JSON is said on the route. `@Redirect` sends the call elsewhere after the handler (303 after a `POST`, 302 after a `GET`; the answer has no body), only to a path of this site unless it says `isExternal`, so an address taken from the input never leads a user away. `@Download` names the file and its media type, from the result or fixed; the name goes into `Content-Disposition`, non-ASCII names too. Static files, compression, `ETag`, CORS and the security headers are options of the server (`.http({ ... })`), the same on every provider.',
@@ -833,7 +833,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'streams',
-    level: 'expert',
+    level: 'scale',
     label: 'Answers that stream',
     summary:
       'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`.',
@@ -885,7 +885,7 @@ await app.stop(); // hide`,
   {
     id: 'bodies',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Bodies, forms and odd requests',
     summary:
       'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`/bikes//b-17`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken; since 2.0.37 a body that parses but is not an object, `null`, an array, a text, a number or a boolean, sent to a route whose input has fields (a DTO or an interface) is one 422 `ValidationError` at `$`, the body itself, never read as `{}` that an all-optional DTO would accept and never one error per required field, while no body at all is an empty object), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`; the form’s prototype stays `Object.prototype`), and the input pipeline drops the keys the type does not declare. Next to the parsed `body`, the request (`HttpRequest`, `ctx.find(HTTP_REQUEST)`) keeps `rawBody` since 2.0.34: the bytes of a JSON, url-encoded, text or binary body exactly as the client sent them, as a `Uint8Array` (a view of the bytes already read, never a copy), on every provider of a Node.js server and of a function platform. It is what a signature over the body covers, which parsing and writing the body again would break: `@VerifyWebhook` of `@leyyo/webhook-receiver` checks webhooks over it (`/webhook-receivers/#verify`). Never parse it again for the input; `body` is that. A multipart form has none, its parts are streamed. The in-memory server of tests (`MemoryHttpProvider`, `app.inject` of `@leyyo/test`) has it since 2.0.36: `inject({ rawBody })` takes the bytes as a string (UTF-8) or a `Uint8Array`, and without a `body` it is the body too, parsed as JSON when the `content-type` names JSON, else kept as text; without `rawBody` the bytes are made from `body` as a client would send them (a string as it is, any other value as JSON). So a test of a signed route signs the bytes it injects.',
@@ -939,7 +939,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'maintenance',
-    level: 'expert',
+    level: 'scale',
     label: 'Routes off for maintenance',
     summary:
       'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; the other routes answer as before; it is on again at `until`, or when the hub sends `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
@@ -998,7 +998,7 @@ await app.stop(); // hide`,
   {
     id: 'observing',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'What the server measures and writes',
     summary:
       'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request (`http request`): method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before.',
@@ -1055,7 +1055,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'pages',
-    level: 'expert',
+    level: 'scale',
     label: 'HTML pages from a route',
     summary:
       "`@Render` of `@leyyo/server-render` answers a route as a page of a template of `@leyyo/template` (`text/html`). The template gets `{ data }`, the answer the API would send as JSON after `@Output`, which the route needs; it may be picked per answer (`@Render((r) => (r.isDraft ? 'order-draft' : 'order-detail'))`). Texts, dates, amounts and the context fields marked `render` come through the helpers of the templates. The engine is the one attached, or the one named by `engine`; it is found when the route is mounted, so a missing or ambiguous one stops the start. An error of the route answers an error page with the status of the error, getting `{ error }`, the `ErrorResponse` in the caller’s language: by the error’s name or a class it extends, then by status (`errors: { RecordNotFoundError: 'not-found', 500: 'oops' }`), then `error`, else a plain page of Leyyo with every value escaped; `error: false` answers the JSON body. `httpRender.configure({ engine, error, errors, maintenance })` sets these for every `@Render` route, and a route’s own key wins. A `@Redirect` renders nothing, and an address function that gives `undefined` lets the page answer, so a form shows itself again with its errors. A handler of a page answers a DTO, a list or nothing; bytes, text, a stream or `@Download` are developer errors. The server itself knows only JSON: the package adds its writer to `httpBodyWriters` when it is imported.",
@@ -1097,7 +1097,7 @@ class RentalPages {
   },
   {
     id: 'add-route',
-    level: 'guru',
+    level: 'extend',
     label: 'A route a package adds',
     summary:
       'A package that serves an endpoint without a contract (a GraphQL endpoint, a webhook receiver, a hook of the platform) adds its route to the server at bootstrap: `httpServer.addRoute({ method, path, owner, handle })`, where `handle` gets the request (method, path, params, query, headers, the parsed body and its bytes as they came, `rawBody`, files, the address) and answers `{ status, headers, body }`. The route is matched with the others by specificity, goes through CORS, the security headers and the error answers like every route, and is checked for duplicates. Only a class whose FQN starts with `leyyo.` may serve a path under `/leyyo/`, which is reserved for the platform.',
@@ -1146,7 +1146,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'provider-authors',
-    level: 'guru',
+    level: 'extend',
     label: 'Writing a provider',
     summary:
       'A provider brings a framework or a platform and nothing else: the routes, the input pipeline, the answers and the errors stay the server’s, which is why every provider answers alike (and runs the shared `serverSuite` and `inputSuite` of `@leyyo/server/testing/suite`). A framework that listens extends `HttpServerProvider` with its own `HttpServerSetup`; a function platform extends `HttpFunctionProvider` (no port; `dispatch` answers one request, `faas: { invocationId }` fills `faasCall`) and its handler calls `startFunction()` first, which starts the application once, on the first call. On the way in: `requestTarget.check(url)` before routing, `readBody(source, headers, this.bodyLimitsOf(route))` for the body (its `raw` bytes go on to the request as `rawBody`; a multipart form has none) (`parseForm` and `MultipartForm` for a framework that parses forms itself, so the limits are the same), `parseQuery` for the query, and `HttpRouter` (sorted by `compareRoutePaths`) for a provider without a router. On the way out: every answer through `this.finish(reply, origin)`, which adds only CORS and the security headers (the ETag, the compression, `Server-Timing`, the access log and the metrics are done by the server before the answer reaches the provider, so a provider adds none of them), `replyPayload(reply)` for the bytes and media type, `replyHeaders(reply)` with lists as arrays (one `Set-Cookie` each); a stream through `pipeStream(stream, res)`, `guardStall(stream, res)` for a framework that pipes itself, or `bufferReply(reply, { timeoutMs })` on a platform that sends one body. An error before a handler runs is answered by `errorReply(error, { request })`, through the application’s error filters; `localizeErrorReply` adds `Content-Language` to an error reply built another way. A package that answers routes in a form other than JSON adds a resolver to `httpBodyWriters`, as `@leyyo/server-render` does.',

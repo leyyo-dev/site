@@ -105,7 +105,7 @@ const STOP = `await app.stop(); // hide`;
 export const WEBHOOK_ROUTES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'controllers',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default', 'least-privilege'],
     label: 'The two controllers',
     summary:
@@ -135,7 +135,7 @@ ${STOP}`,
   },
   {
     id: 'endpoints',
-    level: 'beginner',
+    level: 'build',
     principles: ['least-privilege'],
     label: 'The routes of the endpoints',
     summary:
@@ -181,7 +181,7 @@ ${STOP}`,
   },
   {
     id: 'owners',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege', 'privacy-by-design'],
     label: 'The owner of a call',
     summary:
@@ -210,7 +210,7 @@ ${STOP}`,
   },
   {
     id: 'deliveries',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Messages, deliveries and replay',
     summary:
@@ -266,7 +266,7 @@ ${STOP}`,
   },
   {
     id: 'clients',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'dry'],
     label: 'Front ends and other services',
     summary:

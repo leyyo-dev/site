@@ -18,7 +18,7 @@ export const ORM_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'Keep the ORM a project has',
     summary:
       'A project that moves to Leyyo keeps its ORM: thin adapters put Prisma, TypeORM, MikroORM, Drizzle, Sequelize and Mongoose into the platform without rewriting the data layer. The connection’s settings are those of Leyyo’s SQL driver of the type (`SQL_POSTGRES_*`, with its checks and its time limits), the instance opens at bootstrap and closes at shutdown, it is injected (`@InjectTypeorm`, `@InjectSequelize`, ...), has a health check and metrics, and its errors come out as the classes of `@leyyo/sql`. TypeORM, MikroORM, Sequelize and Mongoose take their entities from the `@Field`s of a DTO class, since their own decorators need legacy decorators and `reflect-metadata`, which a Leyyo project never turns on. The ORM’s own API stays: `repository(Bike)` is TypeORM’s repository.',
@@ -99,7 +99,7 @@ await app.stop(); // hide`,
   {
     id: 'fields',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'Columns from `@Field`, and from the validators',
     summary:
       'One class is the DTO of the API, the type of the validators and the entity of the ORM. The adapter reads its `@Field`s: the type gives the column (`string` a text, `leyyo.core.Integer` an integer, `number` a double, a union of literals an enum (TypeORM’s `simple-enum` on SQLite), a `List` or a DTO class JSON (`simple-json`), `date` a `datetime`), `undefined` or `null` in the type makes it nullable, and the validators give their limits (`@MaxLength(40)` a `varchar(40)`). The table is the class name in snake_case unless the entity decorator names it. A type name the platform does not know (`text`, `integer`) is read as `unknown`, so a field takes the platform’s names: `string`, `leyyo.core.Integer`, `number`, `boolean`, `date`.',
@@ -142,7 +142,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'drizzle',
-    level: 'beginner',
+    level: 'build',
     label: 'Drizzle: its typed schema, on a shared connection',
     summary:
       'Drizzle keeps its schema as it is: tables written in TypeScript, which type every query. The adapter runs it on a connection of Leyyo’s SQL driver: an attached connection with the same parameters is shared (one pool, one set of limits), or the adapter opens its own. On PostgreSQL it runs on the pool of `@leyyo/sql-postgres`, on MySQL on that of `@leyyo/sql-mysql`, on SQLite on the `node:sqlite` of `@leyyo/sql-sqlite` through a proxy, holding the one connection for each statement and each transaction. The tables are made with Drizzle Kit or SQL, never by the adapter.',
@@ -230,7 +230,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'sequelize',
-    level: 'expert',
+    level: 'scale',
     label: 'Sequelize, with models from `@Field`',
     summary:
       'Sequelize defines its models from the `@Field`s of a class too, with `@SequelizeModel`, `@PrimaryKey`, `@Index` and the associations (`@BelongsTo`, `@HasMany`, `@HasOne`, `@BelongsToMany`). `model(Class)` is Sequelize’s model, with its own queries and operators (`sequelize.Op`). The connection’s settings come from Leyyo’s SQL driver of the type; on SQLite Sequelize runs on `sqlite3`, which the adapter installs.',
@@ -285,7 +285,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'pairs-search',
-    level: 'expert',
+    level: 'scale',
     label: 'Pairs and search, on every adapter',
     summary:
       "A list page needs pairs for its pickers (`{ id, name, icon, color, url }`, the shape every Leyyo front end reads) and a search over the records. The adapters give both the way entity-mono does: `@InPair()` names the field of a pair, `@Search('high' | 'middle')` puts a field into the index of an engine of `@leyyo/search`, and `.search()` attaches the engine. The adapter writes every saved or removed entity into the index (after the commit where the ORM tells it), `pairs` answers a page in the shape of the list endpoints, `pairsOf` the pairs of some ids in their order, `search` the full search, and `reindex` writes every row again after a bulk change the hooks did not see. A failure of the engine is logged, never thrown to the writer whose row is already written. The engine is opened before the adapter makes its indexes: today the host of an adapter does not wait for `SearchHost` at the start, so the example opens the engine first.",
@@ -411,7 +411,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors as the classes of SQL',
     summary:
       "Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. The error carries the params its message needs: the database and the operation (`mapError(e, op?)`, `execute` by default), and what the ORM’s error tells, the failed constraint, or for a taken key of MongoDB its collection, index and key fields (never their values). A taken key also gets its `table` and its `fields` (`error.table`, `error.fields` of `SqlDuplicateError`, or `DocumentExistsError.fields` on MongoDB), never the values: Prisma’s `meta.target`, Sequelize’s `fields` (which carry the values too; only the names are kept), MongoDB’s `keyPattern`, and for an error the Leyyo connection maps, what that SQL driver reads. So a sign-up shows “this e-mail is taken” under its field with one check, `e.fields.includes('email')`, whatever ORM writes the row, and needs no async validator (the rules page tells why). When the ORM itself does not describe the duplicate, the driver under it does: SQLite’s “UNIQUE constraint failed: shops.name” gives `table` and `fields` to TypeORM on better-sqlite3, PostgreSQL’s `detail` to MikroORM (`@leyyo/orm` 2.0.19). So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.",
@@ -459,7 +459,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'others',
-    level: 'expert',
+    level: 'scale',
     label: 'Prisma, MikroORM and Mongoose',
     summary:
       'Prisma keeps its schema file and its generated client: the adapter gives the client the connection of `@leyyo/sql-postgres` (shared when one is attached) and `native` is the client, typed by it. MikroORM takes entities from `@Field` through its `EntitySchema`, on a shared pg pool. Mongoose takes schemas from `@Field` (with the validators’ limits as its own `maxlength`, `min`, `max`) on a store of `@leyyo/document-mongodb`, `DOCUMENT_MONGODB_*`. The three have pairs and search too (Prisma’s through its setup), the same lifecycle and the same error mapping.',
@@ -497,7 +497,7 @@ class NoteService {
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Lifecycle, health and metrics',
     summary:
       'Every instance is a connection of `@leyyo/core` in its area (`orm-typeorm`, `orm-prisma`, ...): a required one that cannot open stops the start, an optional one (`.optional()`) is logged as down once and tried again in the background. Its host opens it at bootstrap and closes it at shutdown, and it gets a non-critical health check, `orm-typeorm-<name>` (`SELECT 1`). Every query is measured by its first keyword (`select`, `insert`, ...; never the query): `typeorm_queries_total` (`connection`, `statement`, `result`) and its duration, the same for each adapter. A pool the ORM opens itself gets the time limits of Leyyo’s SQL drivers (connect and acquire 10 s, statement 5 minutes), so it is bounded like any other connection.',
@@ -519,7 +519,7 @@ class NoteService {
   },
   {
     id: 'moving',
-    level: 'expert',
+    level: 'scale',
     label: 'Moving to Leyyo’s own data layer',
     summary:
       'The adapters stay thin on purpose: they keep a project running while it moves. What they do not offer belongs to Leyyo’s own data layer: the entity repositories of `@leyyo/entity` (portions, related rows kept current on write, soft delete and trash, history, the list endpoints of `pag` from one declaration) on SQL or a document store. A project moves one entity at a time: the class is already a DTO with `@Field`s, so it becomes an entity of entity-mono and its repository changes, while the other entities stay on the ORM.',
@@ -553,7 +553,7 @@ class Bike {
   {
     id: 'own-adapter',
     principles: ['solid-o', 'dry'],
-    level: 'guru',
+    level: 'extend',
     label: 'What an adapter is made of',
     summary:
       'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name the platform does not know is the kind `unknown`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for pairs and search.',

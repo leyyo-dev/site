@@ -35,7 +35,7 @@ import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide`;
 export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
   {
     id: 'protect',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default'],
     label: 'Protect and unprotect by purpose',
     summary:
@@ -72,7 +72,7 @@ try {
   },
   {
     id: 'purposes',
-    level: 'beginner',
+    level: 'build',
     principles: ['least-privilege'],
     label: 'Purposes, nested purposes and bytes',
     summary:
@@ -108,7 +108,7 @@ try {
   },
   {
     id: 'expiry',
-    level: 'beginner',
+    level: 'build',
     label: 'Payloads with an end',
     summary:
       '`protect(value, { ttlMs })` or `protect(value, { expiresAt })` writes an end into the payload, inside the ciphertext: hidden and authenticated, so a client cannot move it. A payload read after its end fails with `ProtectedPayloadExpiredError` (`purpose`, `expiredAt`); its content was authentic, only its time is over, so a page can say that the link is too old instead of that it is wrong. Give one of the two: both, a `ttlMs` that is not a positive integer or an `expiresAt` that is not a date is the developer error `leyyo.protect.invalid-expiry` (its `field` is `both` when both are given). An end makes the base64url payload 10 characters longer. An end does not make a payload single-use: a reset link stays valid until its end, so a one-time token needs a record of its own use.',
@@ -140,7 +140,7 @@ try {
   },
   {
     id: 'sign',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default'],
     label: 'Signatures for values that stay readable',
     summary:
@@ -177,7 +177,7 @@ try {
   },
   {
     id: 'setup',
-    level: 'beginner',
+    level: 'build',
     principles: ['12f-3', 'fail-fast'],
     label: 'Setting it up',
     summary:
@@ -236,7 +236,7 @@ dataProtection.configure({ store: new EntityKeyStore() }); // store 'main', coll
   },
   {
     id: 'rotation',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'The key ring and its rotation',
     summary:
@@ -270,7 +270,7 @@ out('old cookie', sessions.unprotect(cookie));`,
   },
   {
     id: 'revoke',
-    level: 'expert',
+    level: 'scale',
     principles: ['defense-in-depth'],
     label: 'Revoking a leaked key',
     summary:
@@ -324,7 +324,7 @@ await brokers.get().subscribe({
   },
   {
     id: 'master-keys',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3', 'defense-in-depth'],
     label: 'Master keys: wrapping, rotation, losing one',
     summary:
@@ -375,7 +375,7 @@ try {
   },
   {
     id: 'entity-store',
-    level: 'expert',
+    level: 'scale',
     label: 'The keys in the entity store',
     summary:
       "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any entity store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `new EntityKeyStore({ store, collection })` takes the entity store by name (`main`) and the collection (`protection_keys`); `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the entity stores open (`EntityStoreHost`) before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
@@ -414,7 +414,7 @@ out('pod B', await store.insert({ ...key2, wrapped: 'another key' }));`,
   },
   {
     id: 'users',
-    level: 'expert',
+    level: 'scale',
     principles: ['privacy-by-design'],
     label: 'Who uses it: cookies, CSRF, fields, links, history',
     summary:
@@ -484,7 +484,7 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
   },
   {
     id: 'production',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3', 'secure-by-default'],
     label: 'Settings and operations',
     summary:
@@ -512,7 +512,7 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
   },
   {
     id: 'own-store',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-d'],
     label: 'A key store of your own',
     summary:
@@ -568,7 +568,7 @@ out('revocation', vault.calls.splice(0));`,
   },
   {
     id: 'format',
-    level: 'guru',
+    level: 'extend',
     principles: ['secure-by-default'],
     label: 'What a payload holds',
     summary:

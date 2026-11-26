@@ -61,7 +61,7 @@ import { testKit } from '@leyyo/test'; // hide`;
 export const DELAYED_JOBS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'job',
-    level: 'beginner',
+    level: 'build',
     principles: ['convention-over-configuration'],
     label: 'A job that runs once, later',
     summary:
@@ -115,7 +115,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'schedule',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Scheduling, a new time, a cancel',
     summary:
@@ -200,7 +200,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'running',
-    level: 'beginner',
+    level: 'build',
     label: 'A job that started',
     summary:
       "A job started when a pod claimed it: from then on until its claim ends, it is never replaced, moved or cancelled; it finishes. `cancel` answers `running` (a cancel never stops a run), `reschedule` throws `DelayedJobRunningError` (409), and `schedule` with its key answers `kept` even with `onExists: 'replace'`. Why so strict: the claim read the job from the store, and the pod runs what it read; a change written after that would never reach the run, so it is refused instead of silently lost. A job that must react to a later change asks for it in its check before it runs (next section), not by being cancelled while it runs.",
@@ -250,7 +250,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'skip',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Checked right before it runs',
     summary:
@@ -307,7 +307,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'retries',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Retries, parking, at least once',
     summary:
@@ -410,7 +410,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'settings',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3'],
     label: 'The runner, its settings and metrics',
     summary:
@@ -473,7 +473,7 @@ delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skippe
   },
   {
     id: 'tick',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-9'],
     label: 'Without a long-running process',
     summary:
@@ -536,7 +536,7 @@ export const scheduled = async (): Promise<void> => {
   },
   {
     id: 'stores',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-d'],
     label: 'The stores: SQL and document databases',
     summary:
@@ -637,7 +637,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'schema',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
@@ -724,7 +724,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'records',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Jobs tied to records',
     summary:
@@ -874,7 +874,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'removed',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'The jobs of a removed record, cancelled at once',
     summary:
@@ -968,7 +968,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'messages',
-    level: 'expert',
+    level: 'scale',
     principles: ['inversion-of-control'],
     label: 'An SMS or a mail at a time',
     summary:
@@ -1011,7 +1011,7 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Testing a job',
     summary:
       'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed/testing/suite`. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
@@ -1054,7 +1054,7 @@ describe('invoice reminder', () => {
   },
   {
     id: 'which',
-    level: 'expert',
+    level: 'scale',
     principles: ['separation-of-concerns'],
     label: 'Delayed, scheduled or queued',
     summary:
@@ -1096,7 +1096,7 @@ export class InvoiceReminderJob extends BaseDelayedJob<{ invoiceId: string }> {
   },
   {
     id: 'timed-moves',
-    level: 'guru',
+    level: 'extend',
     principles: ['separation-of-concerns'],
     label: 'Timed moves of a state machine',
     summary:
@@ -1177,7 +1177,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'own-store',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-d'],
     label: 'A store of your own',
     summary:

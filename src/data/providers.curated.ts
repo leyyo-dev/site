@@ -18,7 +18,7 @@ export const PROVIDERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'providers',
     principles: ['solid-d'],
-    level: 'beginner',
+    level: 'build',
     label: 'Attaching a provider',
     summary:
       "A provider is set up in `main.ts` with a chain that ends in `attach()`: `XProvider.create()`, the setup methods of its technology (each once), then `.attach()`. An area holds one provider unless it says it holds several, told apart by name (`XProvider.named('admin')`); a second one of a one-provider area fails at once, naming the one already there (`leyyo.core.provider.already-defined`). An area without a provider uses what the core does on its own: log lines go to the console. A setup left without `.attach()` is attached when the application starts, so a forgotten line still runs, and `provider.report()` (printed at the start as the line `providers`) says what is attached. Why `main.ts` and nowhere else: the application alone decides which technologies run and with which options, so a package can never bring a second log writer or open a connection of its own, and a reader finds every choice of the service in one file.",
@@ -45,7 +45,7 @@ out('provider.report()', provider.report()); // what the start prints as the lin
   },
   {
     id: 'native',
-    level: 'beginner',
+    level: 'build',
     label: 'Picking the technology, and reaching it',
     summary:
       'Each area has a package per technology: the HTTP server on Fastify, Express, plain Node.js or a serverless platform; the HTTP client on fetch, undici, axios, got, ky or superagent (the table above lists them all). They behave the same to the application, so changing one is one line of `main.ts`. They behave the same because every transport runs its handlers through the same pipeline (`compileHandler`): the middleware, the call scope, the tracing and the error model do not depend on the library, and the routes are matched the same way on every server provider. What a technology can do beyond leyyo is on `native`, the library’s own object, typed: the Fastify instance (to register a Fastify plugin), an agent of undici. `provider.get(AreaClass)` gives the provider back, typed by the area, wherever it is needed.',
@@ -78,7 +78,7 @@ out('provider.report()', provider.report());`,
   {
     id: 'connections',
     principles: ['12f-4'],
-    level: 'expert',
+    level: 'scale',
     label: 'Required and optional connections',
     summary:
       'Every connection of a data source is required: one that cannot open at the start stops the start, so a service never runs without its database. One the service can live without says so where it is defined, `.optional()`: the start goes on, it is logged as down once, tried again in the background, and its operations fail at once with the driver’s unavailable error (503, `CacheUnavailableError` for a cache) instead of each waiting for a network timeout. `connections.find(area, name)` gives its state (`isRequired`, `isUp`). A required one that cannot open fails the start with the `LifecycleHookError` of the host that opens it. `/infra/ready` of `@leyyo/app-infra` lists them with `required` and the classes that use them. Required is the default, caches too, so a service never runs half-connected by accident; optional is a decision written where the connection is defined.',
@@ -137,7 +137,7 @@ try {
   },
   {
     id: 'network',
-    level: 'expert',
+    level: 'scale',
     label: 'Waits and network errors, the same in every driver',
     summary:
       'What a driver tries again in the background waits 1 s, doubling up to 30 s (each try may take `CONNECTIONS_PROBE_TIMEOUT_MS`, 10 s by default; one that takes longer is given up and tried again later, so a driver without a timeout of its own never stops the tries), each wait a random value between half of its step and the step, so the pods that lost a broker at the same moment do not all hit it again together when it comes back. "The server can not be reached" is one table of Node.js codes (`ECONNREFUSED`, `ETIMEDOUT`, the socket codes of undici, ...), followed through `cause` and `errors`: every driver turns such an error into its unavailable error (503), never into a developer error or a 500. `networkErrors.codeOf(error)` names the code it found, `networkErrors.isNetwork(error)` answers whether there is one.',
@@ -169,7 +169,7 @@ if (networkErrors.isNetwork(fromDriver)) {
   {
     id: 'refused',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'What is refused at once',
     summary:
       'Providers and connections belong to the application: only its startup code attaches them, so it alone decides which ones exist and with which options. An attach from the code of another package, or from a constructor or factory the container runs (it would run again with every instance), is refused, and so are a name that is not kebab-case, a setup method called twice, a change after `.attach()`, a second provider of a one-provider area, and an area without the areas it needs (`ws` needs `http-server`). Each is a developer error with a hint and a fix, at the line that made it, never a surprise later in production; `provider.get` of a name nobody attached fails too. The table below lists them.',
@@ -205,7 +205,7 @@ try {
   {
     id: 'own-area',
     principles: ['solid-o'],
-    level: 'guru',
+    level: 'extend',
     label: 'An area of your own',
     summary:
       'A package that wants several technologies behind one API defines an area: an abstract class that extends `Provider` and says what every provider of it can do, and `provider.defineArea` with its options (`provider` is the one `ProviderPool` of the process; `BUILTIN_PROVIDER_AREAS` names the areas of leyyo: `log-writer`, `log-schema`, `http-server`, `http-client`, `ws`, `api-doc`, `grpc-server`, `grpc-client`, and an area of your own takes another kebab-case name): `multiple` for an area that holds several providers by name, `requires` for the areas it builds on, `onAttach` to put a provider to work. A provider of the area extends that class, passes its technology to `super`, and has a static `create(name?)` that returns a setup; the setup’s own methods store their options with `set` (each callable once, never after `.attach()`). Its constructor stays protected, so a provider is only ever made by its setup and checked by the pool. The area is an abstract class rather than an interface because it must exist when the code runs: `provider.get(SmsProvider)` looks the area up by it.',
@@ -276,7 +276,7 @@ out('(news as ConsoleSms).native', (news as ConsoleSms).native);`,
   },
   {
     id: 'own-connection',
-    level: 'guru',
+    level: 'extend',
     label: 'A connection of your own',
     summary:
       'A driver of a data source does not handle "required or optional" itself: its host opens each connection through `connections.open({ area, name, open, probe?, unavailable })`. A required one that fails to open stops the start; an optional one (`connections.markOptional`, what `.optional()` of a setup calls) is logged as down once and tried again in the background on the shared waits, through `probe` or else `open`. Before each operation the driver calls `assertUp()`, which fails at once with the driver’s unavailable error while the connection is down; after it, `report(error?)` tells the result, so an unavailable error marks it down and a success marks it up. `use(className)` names its users for the readiness report (`users`), and `connections.stop(area)` ends the tries at shutdown. The first try again comes after half a second to a second.',
@@ -322,7 +322,7 @@ connections.stop('sms-gateway'); // at shutdown`,
   },
   {
     id: 'own-pool',
-    level: 'guru',
+    level: 'extend',
     label: 'A pool of your own: the same rules as the core’s',
     summary:
       "A package with named connections of its own (the brokers, the SQL connections, the caches and document stores do it this way) keeps the rules of the providers with two shared checks, so its errors carry the same keys as everyone’s. In each setup method `setupChecks.once(current, method, { area, name, className })` refuses a second call of the method (`leyyo.core.setup.repeated-option`), and `setupChecks.open(isAttached, setup, method?)` any change after `.attach()` (`leyyo.core.setup.attached`); the fix names the class and, when the method is given, the call to make on another setup (`SmsGateway.named('other-name').sender(...)`). In `attach()`, `attachGuard.check({ kind, name, owner })` refuses an attach made while the container creates an instance (`leyyo.core.pool.attach-in-construction`) or from the code of another package (`leyyo.core.pool.attach-from-package`): it finds the caller in the stack by the folders the packages gave `packageGuard`, skips the core, the pool’s own package (`owner`) and `@leyyo/test`, which attaches for a test application, and with `skipCreator` the driver whose `create` made the setup.",

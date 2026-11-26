@@ -14,7 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const GRPC_SECTIONS: readonly PiiSink[] = [
   {
     id: 'first-service',
-    level: 'beginner',
+    level: 'build',
     principles: ['convention-over-configuration', 'single-source'],
     label: 'A first service',
     summary:
@@ -96,7 +96,7 @@ await grpcServer.close();`,
   },
   {
     id: 'code-first',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'Code first: the .proto from the DTOs',
     summary:
@@ -166,7 +166,7 @@ out('the numbers module', files.numbers.split('\\n').slice(0, 12));`,
   },
   {
     id: 'proto-first',
-    level: 'beginner',
+    level: 'build',
     label: 'Proto first: a generated service',
     summary:
       "When the `.proto` comes first (another team owns it, or it is shared with other languages), the code is generated from it with `buf generate` and `protoc-gen-es` (protobuf-es v2): plain TypeScript types and the descriptors `GenService` and `GenMessage`. `@leyyo/grpc` builds on these descriptors only, on both providers: no `@grpc/proto-loader`, no `grpc-tools`. `@bufbuild/protobuf` is a peer dependency, installed once for the generated code and for the packages. `@GrpcController(BikeService)` takes the generated service and `@GrpcMethod('getBike')` names a method as the service has it (lowerCamelCase for `rpc GetBike`); a handler takes the request message and returns the answer or its init shape (`MessageInitShape<typeof BikeSchema>`). A method of the service without a handler is answered `UNIMPLEMENTED`; a `@GrpcMethod` name the service does not have stops the start (`leyyo.grpc.unknown-method`), as do a name that is not lowerCamelCase (`leyyo.grpc.invalid-method`), a method served twice (`leyyo.grpc.duplicate-method`) and a schema or a string given to `@GrpcController` (`leyyo.grpc.invalid-service`).",
@@ -220,7 +220,7 @@ export class BikeGrpc {
   },
   {
     id: 'clients',
-    level: 'beginner',
+    level: 'build',
     principles: ['timeouts'],
     label: 'Clients and the pool',
     summary:
@@ -306,7 +306,7 @@ await grpcServer.close();`,
   },
   {
     id: 'streams',
-    level: 'beginner',
+    level: 'build',
     label: 'Streams',
     summary:
       "The four kinds of methods are plain async code. A server-streaming or bidi handler returns its messages as an `AsyncIterable` (an `async function*`); a client-streaming or bidi handler takes the requests as an `AsyncIterable`. Messages are pulled one by one, as the provider can write them (back pressure), and each goes through the output pipeline (`@Output` is the type of one item). The middleware runs once per call, not per message, and the call is logged once, when its stream ends. On the client a stream's messages come as they arrive and its error is thrown after them, while iterating; leaving the loop early cancels the call. In a contract the stream is said with `@Rpc({ stream: 'server' | 'client' | 'bidi' })`, and `@Input` and `@Output` are the type of one message: a code-first client-streaming or bidi handler takes its requests as an `AsyncIterable` of DTOs, each one checked and converted by `@Input` as the handler reads it, so a request that breaks its DTO fails the call with the same `ValidationError` (422, `INVALID_ARGUMENT`) a unary request gets (a bidi method has answered the requests before it by then); the handler gets each request as an instance of its DTO class. A proto-first stream is checked against the protovalidate rules of its message instead (see Requests checked against protovalidate rules).",
@@ -522,7 +522,7 @@ chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContrac
   },
   {
     id: 'errors',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Errors across the wire',
     summary:
@@ -616,7 +616,7 @@ await grpcServer.close(); // hide`,
   },
   {
     id: 'deadlines',
-    level: 'expert',
+    level: 'scale',
     principles: ['timeouts', 'fail-fast'],
     label: 'Deadlines, cancels and lost servers',
     summary:
@@ -725,7 +725,7 @@ export class CheckoutGrpc extends CheckoutApi {
   },
   {
     id: 'cross-library',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-d', 'solid-l'],
     label: 'grpc-js and Connect, side by side',
     summary:
@@ -801,7 +801,7 @@ await grpcServer.close(); // hide`,
   },
   {
     id: 'server-options',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'The options of the server and the client',
     summary:
@@ -849,7 +849,7 @@ provider.$testClear('grpc-server'); // hide`,
   },
   {
     id: 'health',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'Health for Kubernetes probes',
     summary:
@@ -932,7 +932,7 @@ livenessProbe:
   },
   {
     id: 'reflection',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'Server reflection for grpcurl and Postman',
     summary:
@@ -992,7 +992,7 @@ await grpcServer.close();`,
   },
   {
     id: 'baggage',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Correlation and context fields across services',
     summary:
@@ -1021,7 +1021,7 @@ GrpcClient.create('maps')
   },
   {
     id: 'tls',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'TLS and mutual TLS',
     summary:
@@ -1072,7 +1072,7 @@ GrpcJsServerProvider.create()
   },
   {
     id: 'validation',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', 'single-source'],
     label: 'Requests checked against protovalidate rules',
     summary:
@@ -1151,7 +1151,7 @@ try {
   },
   {
     id: 'numbers',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Field numbers that never change',
     summary:
@@ -1244,7 +1244,7 @@ test('[pricing-t1] the .proto of QuoteApi is up to date', async () => {
   },
   {
     id: 'grpc-web',
-    level: 'expert',
+    level: 'scale',
     label: 'gRPC-Web for browsers on the HTTP port',
     summary:
       "Browsers cannot speak gRPC. Importing `@leyyo/grpc-web` is the whole setup: `GrpcWebHost` adds a route to the HTTP server of `@leyyo/server` at bootstrap, `POST /{basic-name}/grpc-web/:service/:method`, and serves every mounted gRPC service there as gRPC-Web over HTTP/1.1, with the same handlers, middleware, errors and request checks; `GRPC_WEB_PATH` (`GrpcWebConfig`, `grpc-web` by default) moves it. A browser client (Connect-Web's `createGrpcWebTransport`, or grpc-web) takes `https://{gateway}/{basic-name}/grpc-web` as its base URL, through the same gateway and Ingress as the HTTP routes, with no Envoy in front. A gRPC server provider is still attached as usual. The CORS options of the HTTP server allow the headers of gRPC-Web (`content-type`, `x-grpc-web`, `x-user-agent`, `grpc-timeout`) and expose `grpc-status` and `grpc-message`. A server stream is written frame by frame, the trailers frame last; a browser that goes away aborts the handler's signal at once, and one that stops reading is cut after `streamWriteStallMs` of the HTTP server (60 s). Client-streaming and bidi methods have no form in gRPC-Web. A request is read within the smaller of the gRPC server's `maxReceiveMessageBytes` and the HTTP server's `bodyLimitBytes` (1 MiB): above the HTTP limit the HTTP server answers 413 (the browser sees `UNKNOWN`), so raise `.http({ bodyLimitBytes })` for larger requests. The baggage of a browser's call is trusted only as the HTTP server trusts its own routes. Without an HTTP server the mount is the developer error `leyyo.grpc.web.no-server`.",
@@ -1327,7 +1327,7 @@ await grpcServer.close();`,
   },
   {
     id: 'operations',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-9', 'graceful-degradation'],
     label: 'Draining, metrics and slow calls',
     summary:
@@ -1404,7 +1404,7 @@ await app.start(); // GrpcServerHost: mount + listen on @OnReady
   },
   {
     id: 'hub-endpoints',
-    level: 'expert',
+    level: 'scale',
     label: 'Who calls whom, on the hub',
     summary:
       "The server and the clients report their methods with `callEndpointTool` of `@leyyo/core` on the hub's area `calls` (`grpc.endpoint-declared`, `grpc.endpoint-observed`), so the central application draws who calls whom. The target is always the method's template, `velo.rental.v1.BikeService/GetBike`, never an address; `tech` is the library of the provider (`grpc-js`, `connect`). A server declares every method a controller serves when it is mounted (`role: 'server'`; the built-in health service is not); a client declares every method of its service when it is attached, or at the start when the provider comes later (`role: 'client'`, `source`: the client's name). `remote` of a client's endpoints is the service it calls: the `remote` option, else the first label of the target's host when it is a name (`bike-service` from `bike-service.rental.svc.cluster.local:50052`); an IP address or `localhost` names none. The first call of a method reports it as observed; every later call is one boolean write. Counts and durations are in the metrics.",
@@ -1432,7 +1432,7 @@ out('an address, named', remoteOf('f', '10.0.4.7:50052', 'stock-service'));`,
   },
   {
     id: 'bound-contract',
-    level: 'guru',
+    level: 'extend',
     label: 'A contract of another .proto',
     summary:
       "A service written by another team or in another language is called, or served, with DTOs too: a contract bound to its generated service, `@GrpcApi('velo.rental.v1.BikeService', { service: BikeService })`, takes its messages as they are (`grpcContract.viewOf(HealthApi).service` is the generated `Health` itself, `isBound` is `true`), so the wire is the other side's, and its DTOs become those messages and back: 64-bit integers are `integer` numbers, `Timestamp` a `date`, an enum a literal without its prefix (`BIKE_STATE_ON_HOLD` → `on-hold`), each member of a `oneof` an optional field, `bytes` a `Uint8Array`. It needs no numbers and has no `.proto` of its own (`grpcContract.files` of it is `leyyo.grpc.contract.bound`), and its name must be the service's (`leyyo.grpc.contract.other-service`). The protovalidate rules of the other `.proto` still hold on the server. `leyyo generate grpc-api Bike --from-proto proto/velo/rental/v1/bike_service.proto --service-from gen/velo/rental/v1/bike_service_pb.ts` writes it: a DTO per message, a literal per enum and the contract, read from the `.proto` with `buf build`; generate the service first with `leyyo proto`.",
@@ -1484,7 +1484,7 @@ await grpcServer.close();`,
   },
   {
     id: 'wire',
-    level: 'guru',
+    level: 'extend',
     label: 'The wire: statuses and messages',
     summary:
       "`grpcStatus` turns errors into gRPC failures and back, for a provider or a transport of your own: `codeOf(httpStatus)` and `statusOf(grpcCode)` map the statuses (the table below; any other 4xx is `FAILED_PRECONDITION`, the rest `INTERNAL`), `nameOf(code)` names a code, `failureOf(publicError, status, locale?)` makes the `GrpcFailure` (`code`, `message`, `details` as `GrpcDetail`s: the packed `type` and `value`), with a `google.rpc.LocalizedMessage` when `locale` is given and the error is not a hidden `leyyo.core.InternalError`, `errorOf(failure)` reads the Leyyo error back (`undefined` when it carries none or its bytes are broken), `localeOf(failure)` the locale of its texts, and `toStatusBin` / `fromStatusBin` write and read `grpc-status-details-bin`; `fromStatusBin` never throws, bytes that are no `google.rpc.Status` give a failure without details. `ERROR_DOMAIN` (`leyyo`) and `JSON_KEYS` (`$json`) are the constants of the `ErrorInfo`; a remote key named `__proto__`, `constructor` or `prototype` is dropped. The items of a `MultipleError` come back with their names, messages and params: the status message is the `MultipleError`'s own, so each item carries its message in its `ErrorInfo` under `$message` (left out of its params); only the first level of items travels. `messageTool.restore(schema, plain)` makes the message of a handler's answer again from the plain data `compileHandler` made of it (bigints were strings, bytes objects of their indexes), leaving out fields the schema does not have.",
@@ -1524,7 +1524,7 @@ out('broken bytes', grpcStatus.fromStatusBin(13, 'boom', new Uint8Array([255, 1,
   },
   {
     id: 'own-provider',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o', 'solid-d'],
     label: 'A provider of your own',
     summary:
@@ -1577,7 +1577,7 @@ grpcSuite(1, () => UdsServerProvider.create().grpc({ port: 0 }).attach(), () => 
   },
   {
     id: 'editor',
-    level: 'guru',
+    level: 'extend',
     label: 'Contracts checked against their .proto in the editor',
     summary:
       'With `@leyyo/cli-ts` in the project (`leyyo editor` sets it up), `@leyyo/grpc` brings its editor features through `"leyyo": { "editor": { "entry": "./dist/editor/index.js" } }` (the `./editor` export): every `@GrpcApi` contract and the DTOs of its `@Input` and `@Output` are compared with the `.proto` while they are typed, the `.proto` read from the disk and read again when it changes. For a code-first contract the `.proto` is where its test writes it, and a difference means the `.proto` is behind (`npm run test:fix`). For a bound contract it is the file named in the header of the generated service (`@generated from file …`), the truth: a missing scalar field gets a fix that adds it, an extra one a fix that removes it. The warnings: `leyyo.grpc.proto` (no `.proto`, or no such service in it), `leyyo.grpc.method` (a method on one side only; one of a bound `.proto` the contract does not serve is a suggestion), `leyyo.grpc.stream`, `leyyo.grpc.message` (a DTO that is not the method\'s message), `leyyo.grpc.field` and `leyyo.grpc.field-type` (`leyyo.core.Integer` is any integer type, `number` a `double` or `float`, `date` a `Timestamp`; `unknown` is not compared). A finding on a DTO shows in the DTO\'s file.',

@@ -17,7 +17,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const REMOTE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'client',
-    level: 'beginner',
+    level: 'build',
     label: 'A client for one service',
     summary:
       '`HttpClient` sends one target service its requests through the provider the application attached (axios, undici, got, ky, superagent or fetch; they behave the same). It adds what the call needs on its own: the correlation id of the call, the token of `tokenProvider`, the fields of the context marked `propagate` in `baggage`; setting them by hand is a developer error, and a client for a third party turns them off. Redirects are never followed, so the token never reaches another host; every request has a time limit and a largest answer. Why the token and the password are functions: they are read at every request, so a secret that rotates is used at once, without a restart. Why the address may hold no user or password: the address goes into errors, logs and metrics.',
@@ -58,7 +58,7 @@ out('headers', outgoing[0]?.headers);`,
   },
   {
     id: 'errors',
-    level: 'expert',
+    level: 'scale',
     label: 'Errors come back as their class',
     summary:
       'An error status is an error of the caller’s own: the error the other service threw, revived as its class when the caller knows it, else the class of the status (`NotFoundError` for a 404). No answer in time is `HttpClientTimeoutError` (504), a server that can not be reached `HttpClientNetworkError` (502); the body of an error answer goes to `sensitive`, never into a log line, and the status stays in the params (`$status`). A `GET` is tried again on 502, 503 and 504 when the client says so (below).',
@@ -111,7 +111,7 @@ try {
   {
     id: 'contract',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'A contract as a client: @Remote',
     summary:
       'A service with a contract (`@HttpApi` of `@leyyo/common-http`) is called through it: `@Remote` makes a class that extends the contract send every route as a request, with each field where its source says (path, query, header, body, a multipart form), and answer the route’s `@Output` type, cast and checked. `@Timeout`, `@Retry` and `@Duration` of a route win over the client; `baseUrl` may be read from the config at the first call. Why a contract is a class both sides share: the server serves it and the `@Remote` calls it, both reading the same metadata at run time, with no generation step and no second schema language. Without it a client is written by hand (the URLs, the error mapping, an answer cast but never checked). The contract is optional: a service nobody calls writes one class.',
@@ -168,7 +168,7 @@ out('bike', bike);`,
   {
     id: 'retry',
     principles: ['retry-backoff', 'circuit-breaker'],
-    level: 'expert',
+    level: 'scale',
     label: 'Trying again, and a circuit that opens',
     summary:
       "A request that did not reach the service, got no answer in time, or got a 502, 503 or 504 is tried again when the client says so (`retry: { times }`), only for methods that change nothing when they arrive twice (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`); a `POST` is tried again only when its `methods` name it, because the service makes it safe (an idempotency key); on a remote, `@Retry` of a route wins over the `retry` of `@Remote`, and a `@Retry` on a `POST` or `PATCH` that does not name its method fails the start (`leyyo.http.remote.unsafe-retry`). An `@EventStream` route of a remote connects again when its stream breaks, with the last id in `Last-Event-ID`, up to 5 times in a row (`@Retry` sets the times and the delay), on the same terms: a `GET` stream connects again by default, a `POST` or `PATCH` stream is sent once (since 2.0.30 of `@leyyo/http`), because connecting again would send it again, unless its `@Retry` names the method (`@Retry({ times: 5, methods: ['POST'] })`). The `GET` above went out three times, the `POST` once. The waits grow with full jitter, so clients that failed together do not come back together, and a `Retry-After` of the answer is waited as it is. A `circuit` stops calling a service that keeps failing: after too many failures in its window the next calls fail at once with `CircuitOpenError` (503) for `openMs`, then a few trial calls close it again; a 4xx never counts as a failure. Of the calls above only the first four reached the service.",
@@ -245,7 +245,7 @@ fake.answer = () => FakeHttpClientProvider.reply(200); // hide`,
   {
     id: 'limits',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a client refuses to do',
     summary:
       'Some defaults keep a service safe from the services it calls. Redirects are never followed, by any provider: a 3xx is the answer and one request is sent, so the token, the correlation id and the context never reach a host the caller did not name. An answer is read up to `maxResponseBytes` (10 MiB by default), so one huge body can not fill the memory; past it the call fails with `HttpClientResponseTooLargeError` (502). Every request has a time limit, of the request, the client, the provider or `HTTP_CLIENT_TIMEOUT_MS`; with none at all the request is a developer error, never a wait for ever. A `baseUrl` with credentials in it is refused (`leyyo.http.client.credentials-in-base-url`), since the address goes into errors, logs and metrics. Why a redirect is never followed: the token, the correlation id and the baggage would go along to another host; a caller that wants to follow one checks the target and sends it with a client of its own.',
@@ -292,7 +292,7 @@ try {
   },
   {
     id: 'third-party',
-    level: 'expert',
+    level: 'scale',
     label: 'A service of someone else',
     summary:
       'A client for a third party (a vendor’s API, a database with an HTTP interface) must not get what belongs to the platform: `shouldSendCorrelationId: false` leaves out the correlation id and, with it, the baggage of the context; `shouldSendToken: false` leaves out the token. Such a service often wants `basicAuth` instead, given as a function so a secret is read late, at each request. The defaults of every client come from `HTTP_CLIENT_*` (the table below), and a value in code always wins.',
@@ -334,7 +334,7 @@ out('headers', outgoing[0]?.headers); // what Druid received`,
   {
     id: 'tokens',
     principles: ['least-privilege'],
-    level: 'expert',
+    level: 'scale',
     label: 'The token: the service’s own, or the caller’s exchanged',
     summary:
       '`tokenProvider` gives the bearer token of every request, read before each try. Work without a caller (a job, a consumer) uses the service’s own token: `oidcClientCredentials({ issuer, clientId, clientSecret, audience })` takes one by the client-credentials grant, keeps it until shortly before it expires and lets concurrent calls share one request. A call made for a user passes the user on instead: `oidcTokenExchange({ ..., audience })` exchanges the caller’s token (the `AUTH_TOKEN` that `@leyyo/security` wrote for the verified caller, or `subjectToken()`) for one meant for the target service alone (RFC 8693), so the target’s `SECURITY_JWT_AUDIENCES` accepts it and sees the user; with `actorToken` the service’s own token goes along and the server writes it into `act`, which `@DenyDelegation` and `caller.actorId` read. An exchanged token is kept per caller (by a hash of the caller’s token, at most `maxCachedTokens`, 10 000), never shared between callers. A refused exchange is `OidcTokenRefusedError`, never a fallback to the service’s own token, and a call without a caller’s token is a developer error (`leyyo.http.oidc.no-subject-token`). Both authenticate with HTTP Basic (`Authorization: Basic` of the client id and secret), find the endpoint from `tokenUrl` or the issuer’s discovery document (trusted only on the issuer’s origin, `https` outside a local run), and send no correlation id or baggage to the identity provider.',
@@ -390,7 +390,7 @@ void formOf(credentials); // hide`,
   },
   {
     id: 'signers',
-    level: 'expert',
+    level: 'scale',
     label: 'Signing calls to a cloud API',
     summary:
       'Some APIs take no bearer token but a signature of each request: `signer` of `HttpClient` is called before every try with the method, the full URL, the headers and the encoded body, and its headers are added (replacing those of the same name), so the time and the nonce are always fresh. `@leyyo/http-signers` has the schemes of the clouds, with `node:crypto` only and no vendor SDK: `awsSigV4Signer` (AWS Signature Version 4), `azureHmacSigner` (Azure Communication Services; `parseAzureConnectionString` reads `endpoint=...;accesskey=...` and names what is missing, never the text), `alibabaCloudSigner` (ACS3-HMAC-SHA256), `tencentCloudSigner` (TC3-HMAC-SHA256), `huaweiCloudSigner` (SDK-HMAC-SHA256, AK/SK) and `huaweiWsseSigner` (X-WSSE of Huawei’s SMS). Each is tested against the provider’s own worked example. A credential is text or a function read at every request, so a rotated secret is picked up without a new client; it is never logged or put into an error. A stream body is signed as `UNSIGNED-PAYLOAD` where the scheme has that form (AWS, Tencent, Huawei AK/SK) and refused where it signs the body (Azure, Alibaba). A cloud API is a third party: give its client `shouldSendCorrelationId: false`.',
@@ -458,7 +458,7 @@ try {
   },
   {
     id: 'durations',
-    level: 'expert',
+    level: 'scale',
     label: 'How long a call took, and its metrics',
     summary:
       'Every answer has two headers more than the server sent: `DURATION_HEADER_KEY` (`leyyo-duration-ms`), the time until the answer in milliseconds, and `DURATION_KIND_HEADER_KEY` (`leyyo-duration-kind`), the kind of that time against the thresholds of the call: `expected`, `warn` or `error` (`DurationKindItems`); the slow answer above carries 40 or more in `leyyo-duration-ms` and `warn` in `leyyo-duration-kind`. The thresholds come, first found first, from the request (or `@Duration` on a route of a remote), the client (`durationThreshold: { warnMs, errorMs }`), the provider’s `.client(...)`, or `HTTP_CLIENT_WARN_MS` / `HTTP_CLIENT_ERROR_MS`; without any, every call is `expected`. An error carries `durationMs` and `durationKind` in its params too. Every request, whatever the provider, is also measured by `httpClientMetrics`: `http_client_requests_total` (labels `remote`, `method`, `status`, the status code or `error` when no answer came) and `http_client_request_duration_seconds` (labels `remote` and `method`), where `remote` is the client’s `name` (the class of a `@Remote`), never its address. They reach `/infra/metrics` when the application imported `@leyyo/app-infra`; `@leyyo/http` never depends on it. The methods a client sends are `HttpMethodItems`: `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`.',
@@ -511,7 +511,7 @@ out('labels', requests?.calls.filter((c) => c.labels['remote'] === 'stock').map(
   },
   {
     id: 'provider-setup',
-    level: 'expert',
+    level: 'scale',
     label: 'Setting up the provider',
     summary:
       'The application attaches one provider in `main.ts`, through its setup: `AxiosProvider.create()` gives an `AxiosSetup`, and so on for `FetchSetup`, `GotSetup`, `KySetup`, `SuperagentSetup` and `UndiciSetup`. Each setup has `.client({ timeoutMs, maxResponseBytes, durationThreshold, ... })`, the defaults of every `HttpClient` of the service, and one method that passes options to the library as it is: `.axios(...)` (`axios.create`), `.fetch(...)` (every `fetch` call), `.got(...)` (`got.extend`), `.ky(...)` (`ky.create`), `.agent(...)` (a superagent agent the application prepared, with its certificates) and `.undici(...)` (the undici `Agent`: connections, keep-alive, TLS). What `HttpClient` sets on every request itself can not be given there: `LEYYO_AXIOS_OPTIONS`, `LEYYO_FETCH_OPTIONS`, `LEYYO_GOT_OPTIONS` and `LEYYO_KY_OPTIONS` list those options (the base URL, the time limit, the signal, redirects, retries, throwing on a status), which are dropped with a warning at the start; superagent’s `redirects` and undici’s redirects are overridden the same way. `HttpClientHost` joins the application with the package: at bootstrap it declares the routes of the remotes on the hub, and at shutdown, after the drain, it closes what the provider opened (the undici `Agent`); an agent the application gave a setup is the application’s to close.',
@@ -544,7 +544,7 @@ FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach(); // hide`,
   },
   {
     id: 'bulk',
-    level: 'expert',
+    level: 'scale',
     label: 'Many calls in one request: bulk',
     summary:
       'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The route itself declares no security: each entry passes the security of the route it names, and since `@leyyo/app-bulk` 2.0.10 the controller has a `leyyo.` FQN (`leyyo.bulk.BulkController`), so the unsecured-route check leaves it open in every environment. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. Every entry runs as the caller of the bulk request: it inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection, and may set only the headers `BULK_ENTRY_HEADERS` lists (by default `accept`, `accept-language`, the four conditional `if-*` headers, `idempotency-key` and `prefer`), which win over the inherited ones; another header refuses that entry alone with `BulkHeaderNotAllowedError` (400). The headers of who the caller is and where the call comes from (`authorization`, `cookie`, `dpop`, `host`, `forwarded`, every `x-forwarded-*`, `x-real-ip`, `caller`, `traceparent`, `baggage`, `correlation-id` and those of the body and connection) are refused whatever the list says, and a `BULK_ENTRY_HEADERS` that names one stops the start (`leyyo.bulk.header-not-allowable`); `BULK_ENTRY_DENIED_HEADERS` (empty by default) only adds names to them, such as a gateway header that was renamed. An entry never sends a cookie of its own: it gets the cookies of the bulk request, or only those `BULK_INHERITED_COOKIES` names. A result keeps only the headers that describe its answer (`cache-control`, `correlation-id`, `content-language`, `content-location`, `deprecation`, `etag`, `expires`, `last-modified`, `link`, `location`, `retry-after`, `sunset`, `vary`): a `Set-Cookie` of an entry never reaches the JSON body, where script could read an `HttpOnly` cookie. Limits keep one bulk request from holding the service: an entry with more than `BULK_ENTRY_MAX_HEADERS` headers or `BULK_ENTRY_MAX_HEADER_BYTES` bytes of them is `BulkHeadersTooLargeError` (431) alone; an entry not answered within `BULK_TIMEOUT_MS` of the bulk request is `BulkTimeoutError` (504), its call going on in the background with its answer dropped; a result that takes the bodies past `BULK_MAX_RESPONSE_BYTES` is `BulkResultTooLargeError` (507) without its body. After a timeout or a full answer the entries left are not run, each answered with the same error. Like every 5xx answer, a 504 or 507 says `leyyo.core.InternalError` in its body; the status tells them apart. An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). A bulk request with a single entry is answered as usual, but since `@leyyo/app-bulk` 2.0.12 it is warned of once per process (the second one is answered without a warning) (the developer warning `leyyo.bulk.single.entry`, with the method and path of the entry): it only adds the bulk round (one more call of the limits, the results wrapped in JSON) to a call its route answers directly, so call the route itself and keep the bulk route for two calls or more. Rate limits see through a bulk request: the bulk call counts once in the app-wide limit, and each entry counts as a call of its own, in the app-wide limit and in the limit of the route it names, so an entry over its route’s limit is a 429 of its own and the others go on. The header rules are those of `virtualCallHeaders` of `@leyyo/common-http` (2.0.56), the rules of every call that runs inside another request or connection, which the `http` calls of Live on the WebSocket share: which headers a call may never set, the checks of number and size, the cookies it gets and the result headers it keeps. The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`. Why an entry may set only listed headers: it runs as the caller of the bulk request, and an entry that could set its own `Authorization`, `Cookie` or `X-Forwarded-For` would call as someone else, or from somewhere else.',
@@ -672,7 +672,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'own-provider',
-    level: 'guru',
+    level: 'extend',
     label: 'A provider of your own',
     summary:
       'A library leyyo has no package for is wrapped in a provider: it extends `HttpClientProvider`, its setup extends `HttpClientSetup`, and its `send(request)` gets the full URL, the headers, the encoded body, the time limit and the signal, and answers every status as `{ status, headers, body }`. It throws only the timeout, network and canceled errors, through `this.failure(e, request, kind)`; everything else (retries, the token, errors by class, metrics, limits) is `HttpClient`’s, the same for every provider. The shared tests of `@leyyo/http/testing/suite` (`httpClientSuite`, it loads Vitest) check a provider against the behaviour the others have.',

@@ -260,7 +260,7 @@ try {
   },
   {
     id: 'authors',
-    level: 'guru',
+    level: 'extend',
     label: 'For package authors: the container of an instance, and the graph',
     summary:
       'A host of a package (a broker, a queue, an HTTP server) takes its handler classes from the container of the application it runs in, not from the whole process: `containerOf(this)` answers the container that created the instance (the global `container` for one made with `new`), so a test application with its own `classes` starts only its own handlers. A key may be a `lazyRef`; `isLazyRef(value)` tells one apart before it is resolved. The container orders its async factories with `stronglyConnected(nodes, edgesOf)` (Tarjan, one pass: groups of nodes that reach each other, dependencies first, each group in the order of `nodes`) and finds the cycle inside a group with `cycleIn(group, edgesOf)` (a path that ends where it starts, `[A, B, A]`). For services where `api` needs `orders`, `orders` needs `stock` and `billing`, and `billing` needs `orders`, `stronglyConnected` answers `[["stock"], ["orders", "billing"], ["api"]]` and `cycleIn(["orders", "billing"], ...)` answers `["orders", "billing", "orders"]`. Factories that need each other cannot be made, so `init` fails with `leyyo.core.di.cycle` and the chain. Its fix depends on what the keys are: in a cycle with a class it says to take the other as a lazy `@Inject` accessor; in a cycle of factories, which have no fields, it says to drop the other key from the deps of one factory and read it with `container.get` when its value is used. Accessors are read on first use, so a cycle of accessors is never one. A package with a graph of its own (units, migrations, steps) uses the same two functions.',

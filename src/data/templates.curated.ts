@@ -34,7 +34,7 @@ export const TEMPLATES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'engine',
     principles: ['convention-over-configuration'],
-    level: 'beginner',
+    level: 'build',
     label: 'An engine and its templates',
     summary:
       "The template area is a provider area: an engine is attached once in `main.ts`, `TemplateMustache.create().attach()`, and `provider.get(TemplateProvider)` gives it anywhere (`provider.get(TemplateProvider, name)` with several). A template is a file of the assets, `src/assets/templates/<name>.mustache`, copied to `dist/assets` by the build and found by its name without the extension (`rental-receipt`, `emails/welcome`): the application’s files over the packages’, so an application replaces a template of a package by writing one of the same name. `render(name, data)` gives the text; `renderSync` gives the same text at once, for a caller that cannot wait (an error filter); `renderText(source, data)` renders a template given as text, from a database say, and its partials (`{{> bike-line}}`) are files like any template. Every engine escapes values as HTML by default (`{{value}}`; `{{{value}}}` writes one as it is); `.template({ escape: 'none' })` is for texts that are not HTML, the plain body of an e-mail or a generated file. The area holds several engines, each named after its technology unless `.named(...)` gives another name; an engine tells its `name`, `tech`, `escape` (`html` or `none`), `extension` (`.mustache`), `isCached` (`true`) and `maxCached` (1000). Through the HTML engine the plain e-mail above would read `Hi Zofia &amp; Ali`.",
@@ -97,7 +97,7 @@ out('text', text);`,
   {
     id: 'helpers',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'Texts, dates and money in the caller’s language',
     summary:
       'A template reads only its data and the helpers of Leyyo, which every engine gives in its own syntax (Mustache: sections). `{{#t}}root:key{{/t}}` is a text of the language files (`texts` of `@leyyo/common-i18n`) in the caller’s language, the key itself when there is none; its `{{name}}` placeholders are filled once from the data where it stands and the whole text is escaped once: a text is plain text, never rendered as a template. `{{#date}}`, `{{#number}}` and `{{#money}}{{total}} {{currency}}{{/money}}` format in the call’s locale (`callLanguage.locale`: the full tag a locale package set, `pt-BR`, else the language); the currency comes with the data, never from the language. `{{#ago}}` says how long ago, from the moment of rendering, so a text read later (an e-mail) takes `date`. `{{#config}}Section:field{{/config}}` writes a config value by the section’s FQN, never a `@Secret()` field; `{{#context}}` writes `correlationId`, `language`, `locale` or a context field declared with `render: true` (the CSRF token of `@leyyo/caller-csrf` is one); `{{#app}}` writes `name`, `serviceName`, `version`, `description` of the package.json and the values of `templateHelpers.setApp(...)`; `{{#user}}name{{/user}}` writes the caller’s own name from the claims of the call (`name`, then `preferred_username`; others with `templateHelpers.setUserNameClaims([...])`), nothing for an anonymous call. The names of the helpers are taken in the view, so the data never names a root key so.',
@@ -149,7 +149,7 @@ out('turkish', turkish);`,
   {
     id: 'data-map',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Template data checked when the code compiles',
     summary:
       'The application writes the data of each template by its name in `TemplateDataMap`, next to the templates; `render` and `renderSync` then require that type for that name, so a renamed field of a DTO is a compile error, not an empty line in a customer’s e-mail. A name not written in the map takes any `TemplateData` (an object), or none, so the map grows template by template.',
@@ -179,7 +179,7 @@ await engine.render('shop-banner', { anything: true });       // not in the map:
   {
     id: 'safety',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Templates that cannot run code',
     summary:
       'Templates are edited by people who are not developers, and some come from a database (`renderText`), so a template reaches only its data and the helpers. The engines of the area are logic-less: there is no engine whose templates run JavaScript (EJS, Eta). The Mustache engine reads data only: a name or a segment of a dotted name that is `constructor`, `prototype` or starts with `__` is empty. A partial is a kebab-case name of the templates folder, never `..`, an absolute path or a backslash; a refused or missing one (`{{> shop-footer}}` that nobody wrote) fails the rendering with `TemplateRenderError` (`partial` names it; a refused name is never read; a text given to `renderText` is the template `(text)` in the message), never renders empty. A template name follows the same rule (`leyyo.template.invalid-name`), so a render never leaves the folder. The engine parses with a `Mustache.Writer` of its own, never the global one of `mustache`, whose cache keeps every text it ever parsed.',
@@ -213,7 +213,7 @@ try {
   {
     id: 'caches',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Caches with a limit',
     summary:
       'An engine keeps what it read, so a template is compiled and a partial read once: `isCached` (`true` by default) keeps the compiled templates and the texts of the partials until `clear()`; without it a template is compiled for every render, and a partial is still read only once per render, however often it stands there (`{{#items}}{{> row}}{{/items}}`). Every cache has a limit, `maxCached` (`TEMPLATE_MAX_CACHED`, 1000 by default): the compiled templates, the partials and the texts the engine’s library parsed, `renderText` included, whose texts may come from a database. Past it the least recently used entry is evicted; the first eviction of a cache is a warning with the engine, the cache and the limit, each one a debug line; the key is never logged, since it may be the whole text of a template. `clear()` forgets them all, so the next render reads the files again. `.template({ extension })` changes the file extension (`.mustache` by default); a wrong option stops the setup (`leyyo.template.invalid-options`).',
@@ -241,7 +241,7 @@ for (const message of messages) {
   {
     id: 'errors',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors',
     summary:
       'A mistake of the template or the code is a `DeveloperError` with a key, thrown where it shows: a name that is not kebab-case segments (`leyyo.template.invalid-name`), a template nobody wrote (`leyyo.template.not-found`, with the folders searched), a template the engine cannot read, an unclosed section (`leyyo.template.invalid-template`, when it is first rendered), and the helpers’ own: a money without a currency code (`leyyo.template.invalid-currency`), a config reference that names no field (`leyyo.template.invalid-config`) or a secret one (`leyyo.template.secret-config`), a context field not marked `render` (`leyyo.template.invalid-context`), an `app` or `user` field that does not exist (`leyyo.template.invalid-app`, `leyyo.template.invalid-user`). A template that compiled but cannot be rendered with its data (a helper failed, a partial refused or missing) is `TemplateRenderError` (500), with `engine` and `template`, and `partial` when a partial failed; its message never holds the data. `render` and `renderText` reject with them; `renderSync` throws.',
@@ -271,7 +271,7 @@ try {
   {
     id: 'sources',
     principles: ['separation-of-concerns'],
-    level: 'expert',
+    level: 'scale',
     label: 'Values of the application’s own objects',
     summary:
       "`@leyyo/template-sources` adds the `source` helper to every engine when it is imported (an application that has no such values never installs it): `templateSources.register(key, source)` at startup, and a template reads `{{#source}}key:field{{/source}}` (the memory engine `{{source key:field}}`). A source is an object, whose own properties and the getters of its class it answers (never `constructor`, `__proto__` or what every object has), or a function of the field. It runs while the template renders, in the call’s context, so a service that reads the current tenant from the call answers for that tenant; it answers at once, a promise is refused (`leyyo.template.invalid-source`). A field it lacks is an empty text, objects and lists are JSON, and the output is escaped like any value. A key is kebab-case and never the name of a helper; it is registered once (`leyyo.template.duplicate-source`) and only before a template has rendered (`leyyo.template.late-source`); a key nothing registered is `leyyo.template.unknown-source`. `templateSources.keys` lists them, `read('key:field')` reads one outside a template, `$testReset()` forgets them in tests.",
@@ -300,7 +300,7 @@ out('header', await engine.renderText(header));`,
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Tests: the memory engine',
     summary:
       '`TemplateMemory` of `@leyyo/template/testing` is an engine for tests: templates given in code (`.templates({ name: text })`, over the files of the assets), a small syntax (`{{path}}` escaped, `{{{path}}}` as it is, `{{t root:key}}`, `{{config Section:field}}`, `{{context name}}`, `{{app field}}`, `{{user name}}`, `{{name argument}}` for an added helper) and the same escaping as Mustache, so it writes the same text. It keeps every render in `rendered` (`template`, `data`, `text`), so a test checks the data a page or an e-mail got. It has no sections, loops or partials (`leyyo.template.invalid-template`); a template that needs them is tested with its real engine. `templateHelpers.$testReset()` forgets the values of `setApp` and the name claims and takes extensions again; the added helpers stay.',
@@ -329,7 +329,7 @@ out('rendered', memory.rendered);`,
   },
   {
     id: 'preview',
-    level: 'expert',
+    level: 'scale',
     label: 'Previewing a template from the command line',
     summary:
       '`leyyo template preview <name> [--data <file.json>] [--lang <code>] [--engine <tech>] [--out <file>]` renders a template of the project from `src/assets` (else `dist/assets`), with the engine package the project has and the texts of the project and its packages, in the language given; nothing of the application starts and no build is needed. With one engine package (`@leyyo/template-*`) in the project it is used; with several, `--engine` names one (`leyyo.template.cli.which-engine`); with none it fails (`leyyo.template.cli.no-engine`). The text goes to standard output, or to `--out`. `templateCli` of `@leyyo/template` is the entry the leyyo CLI runs in the project (`request`, `engineOf`, `run`, `flag`).',
@@ -350,7 +350,7 @@ leyyo template preview emails/rental-ready --data samples/ready.json --engine mu
   {
     id: 'extend',
     principles: ['solid-o'],
-    level: 'guru',
+    level: 'extend',
     label: 'A helper of your own',
     summary:
       'A package adds a helper with `templateHelpers.extend(name, (argument) => text)`, once when it loads; every engine gives it like the built-in ones (Mustache `{{#name}}argument{{/name}}`, the memory engine `{{name argument}}`): the values inside the section reach it as they are, and the engine escapes what it answers. The name is kebab-case or camelCase (`leyyo.template.invalid-helper`), never a built-in name (`templateHelpers.names`) nor one already added (`leyyo.template.duplicate-helper`), and no helper comes after a template has rendered (`leyyo.template.late-helper`; `templateHelpers.hasRendered` tells). `extras` holds the added helpers, which an engine reads when it renders; `MUSTACHE_HELPER_NAMES` of `@leyyo/template-mustache` are the names the built-in helpers take in a Mustache view. A helper that writes a value uses `templateHelpers.write(value)`: strings as they are, numbers and booleans as text (`3` becomes the text `3`), objects as JSON (`{"id":"b-17"}`), nothing for `null` and `undefined`, so every helper writes values alike. The built-in names are `t`, `text`, `date`, `ago`, `number`, `money`, `config`, `context`, `app` and `user`; a Mustache view takes the same without `text`. `extend` of `date` is `leyyo.template.duplicate-helper`, and a helper added once a template has rendered is `leyyo.template.late-helper`. `templateHelpers.t(root, key, params)`, `date`, `ago`, `number` and `money` are there for code too.',
@@ -378,7 +378,7 @@ out('avatar', await engine.renderText(avatar, { name: 'zofia nowak' }));`,
   {
     id: 'own-engine',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'An engine of your own',
     summary:
       "An engine extends `TemplateProvider<N>` (`N` the library on `native`) and gives `compile(source, name)`: a `CompiledTemplate`, a function of the data and the helpers to a text, every engine rendering synchronously. The base does the rest: finding the files in layers (`sourceOf(name)`), the name checks, the caches and their limit, `render`, `renderSync`, `renderText` and the errors. The engine escapes through `escapeValue(text)` (the escaping of Mustache: `&`, `<`, `>`, quotes, `/`, `` ` ``, `=`, or nothing with `escape: 'none'`), reads partials only through `partialOf(name)`, and keeps what its library parses in `createCache(name)` (a `TemplateCacheStore` with the limit), clearing it in `clear()`. Its setup extends `TemplateSetup`, which brings `.template(options)`; `TemplateSetupOptions` holds what the setup collects. The CLI finds an engine package’s class as the export that extends `TemplateProvider` and has `create()` (`TemplateEngineClass`).",

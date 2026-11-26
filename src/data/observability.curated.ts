@@ -14,7 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const OBSERVABILITY_SECTIONS: readonly PiiSink[] = [
   {
     id: 'health',
-    level: 'beginner',
+    level: 'build',
     label: 'Probes and the readiness report',
     summary:
       '`@leyyo/app-infra` gives every service the probes Kubernetes asks: `live` never checks a dependency (a database that is down must not restart every pod), `startup` is up once the application is ready, `ready` runs the checks. A package registers a check for each of its connections; a failing critical check makes the service `DOWN` (503, it gets no traffic), a non-critical one `DEGRADED`, still serving. Every check has a time limit, and the report names each check, its status and what uses it. The report is for the holder of the metrics credentials (`INFRA_METRICS_TOKEN`); an anonymous call gets `{ status }` only, so a probe tells no one what the service runs on (`INFRA_PUBLIC_READY_DETAILS=true` opens it). A developer machine (`DEPLOY_ENV=development`, as in the examples here; `npm run dev` of `leyyo new` sets it) shows it to every call; a process that states no environment counts as production and keeps it closed.',
@@ -60,7 +60,7 @@ await app.stop();`,
   },
   {
     id: 'metrics',
-    level: 'beginner',
+    level: 'build',
     label: 'Metrics',
     summary:
       'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token (`INFRA_METRICS_TOKEN`) unless the process runs on a developer machine (`IS_LOCAL=true`, as in the example) or states `DEPLOY_ENV=development`; a process with neither `DEPLOY_ENV` nor `NODE_ENV` counts as production, and its start logs a warning.',
@@ -112,7 +112,7 @@ await app.stop();`,
   },
   {
     id: 'traces',
-    level: 'expert',
+    level: 'scale',
     label: 'Traces',
     summary:
       'With `@leyyo/app-otel`, every handler call is a span named after its route (`POST /rentals`), with the call attributes the logs carry too (`http.route`, `error.type`, ...) and never personal data. A call goes on the trace of its caller (`traceparent`), and passes it to the services it calls, the messages it produces and the libraries below it (databases, caches, brokers). Only a failure (5xx) marks a span as an error; a refused call (4xx) does not. Spans leave through OTLP to a Collector; here they stay in memory.',
@@ -173,7 +173,7 @@ await app.stop();`,
   {
     id: 'access',
     principles: ['least-privilege'],
-    level: 'expert',
+    level: 'scale',
     label: 'Who may read the metrics, and who the service is',
     summary:
       'The metrics say a lot about a service (its routes, its load, its errors), so the endpoint fails closed: without `INFRA_METRICS_TOKEN` it is open only on a developer machine or in development; everywhere else every call is refused (401) until a token is set or `metricsAccess.use(check)` puts another check in its place. `/infra/info` tells people and tools who the service is: its name and version, the version of the core, the environment, the pod and its node (from the Downward API), the uptime and the stage (`starting`, `ready`, `draining`), and its dependencies only when `INFRA_INFO_DEPENDENCIES` asks for them. It never says the Node.js version or the pid, and the readiness report never carries the error of a check, which may name hosts or users: that goes to the log.',
@@ -234,7 +234,7 @@ await app.stop();`,
   },
   {
     id: 'statuses',
-    level: 'expert',
+    level: 'scale',
     label: 'Statuses, stages and the dependencies on /infra/info',
     summary:
       'The words of the reports are closed lists, so a dashboard, an alert or a deploy script can check what it reads: the service is `UP`, `DOWN` or `DEGRADED` (`HealthStatusItems`: a failing critical check makes it `DOWN`, a failing optional one `DEGRADED`), each check in the report is `UP` or `DOWN` (`ComponentStatusItems`), and the stage on `/infra/info` is `starting`, `ready` or `draining` (`ServiceStageItems`). The dependencies on `/infra/info` follow `INFRA_INFO_DEPENDENCIES` (`InfoDependenciesItems`): `none` by default, so the endpoint tells no one what the service runs on; `declared`, the ranges of the application’s package.json; `resolved`, the versions the lock file (or `node_modules`, in an image without one) resolved. `serviceDependencies` reads them once, from the package.json found upwards from the main script (skipping `node_modules`), as `systemInfo` of the core finds the application; they never change while the process runs. Its `$testReset(main)` points it at another application, for tests.',
@@ -279,7 +279,7 @@ rmSync(root, { recursive: true }); // hide`,
   {
     id: 'kubernetes',
     principles: ['12f-9'],
-    level: 'expert',
+    level: 'scale',
     label: 'In Kubernetes',
     summary:
       'The three probes map one to one: `livenessProbe` on `/infra/live` (never a dependency, so a database that is down does not restart every pod), `startupProbe` on `/infra/startup`, `readinessProbe` on `/infra/ready`, with a timeout above `INFRA_CHECK_TIMEOUT_MS`. Prometheus, or the `prometheus` receiver of an OpenTelemetry Collector, scrapes `/infra/metrics` with the token; traces go to the Collector over OTLP, with the process started through the register entry of `@leyyo/app-otel` so the libraries are instrumented before they load. None of these paths is exposed through the public gateway.',
@@ -316,7 +316,7 @@ rmSync(root, { recursive: true }); // hide`,
   {
     id: 'tracer',
     principles: ['12f-9'],
-    level: 'guru',
+    level: 'extend',
     label: 'How the traces plug in, and the sampler',
     summary:
       'The core makes the span of every call through `tracing`, and does nothing until a tracer is plugged in; `OtelHost` plugs `otelCallTracer` in when the application starts (one tracer per process: a second one is `leyyo.core.tracing.taken`). That tracer starts each call’s span on the global tracer provider of OpenTelemetry (`SERVER` for HTTP, GraphQL, gRPC and WebSocket calls, `CONSUMER` for events, `INTERNAL` below an instrumentation’s own span), reads the caller’s `traceparent` and writes the active one into every outgoing call (`propagation` of the core), and gives the log lines their `traceId` and `spanId`. `otelInstrumentations.register()` adds the instrumentations of `@opentelemetry/auto-instrumentations-node` but `fs`, `dns` and `net`, once; a library is instrumented only when it loads after it, which is why the process starts with `--import @leyyo/app-otel/register`. Which calls are recorded is `OTEL_TRACES_SAMPLER` (`OtelSamplerItems`, the samplers of the specification); the default, `parentbased_always_on`, follows the caller’s decision and records every call that has none. With `parentbased_always_off` only calls whose caller sampled them are recorded, and the trace context still goes on to the next service, marked as not sampled.',
@@ -379,7 +379,7 @@ await app.stop();`,
   },
   {
     id: 'package-parts',
-    level: 'guru',
+    level: 'extend',
     label: 'What a package adds',
     summary:
       'A package never depends on `@leyyo/app-infra`: it registers its checks with `healthChecks` and creates its metrics with `metricFactory` of the core, and they reach the probes and the endpoint only when the application imported the infra package. A check of a connection names it, so the report shows `required` and what uses it. A package adds a part of its own to `/infra/info` (its jobs, its connections) with `serviceInfoReader.addPart`, metadata only, never counts; a part that throws is logged and left out. Metrics are created at their first use, not at import, so a test can forget them with the package’s own reset.',

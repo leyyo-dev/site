@@ -14,7 +14,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const ERRORS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
-    level: 'beginner',
+    level: 'build',
     label: 'An error class of your own',
     summary:
       "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. Why a class and not a code? A class is what `catch` and `instanceof` already understand, it travels to the next service and comes back as the same class there, and its FQN is the key of its texts in every language; a code would be a second name to keep in step with the class. The same error of another entity is the same class with another param. The FQN comes first: the namespace of the package (`FQN` of `src/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The FQN is the name the error has outside the process (in an answer, a log line, another service), where a bare class name could clash with another package’s. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The message given to `@ErrorDef` is the default text, in English. It can be translated: `errorTexts` of the core is the error text source of the process (`errorTexts.use(source)`: a `MapErrorTextSource`, or the texts of `@leyyo/common-i18n`, which takes that place as soon as it is imported and reads the files of the packages and the text server, where `velo.shop.BikeTakenError` is the text `BikeTakenError` under the root `velo.shop.error`), and `errorTexts.localize(error)` answers the message in the locale of the call (`callLanguage.locale`, set from `Accept-Language`), falling back to the error’s own message; the params fill the places in every language. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through; the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
@@ -68,7 +68,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'texts',
-    level: 'expert',
+    level: 'scale',
     label: 'The text in the caller’s language',
     summary:
       'The message of an error is its English text; the answer carries the text of the caller’s language when one is known, found by the error’s FQN (then its class name) and filled with its params. The texts come from a text source set once at startup (`errorTexts.use(source)`; `errorTexts` is the process’s `ErrorTexts`): files of the packages and the application, or the text server, which can replace them while the service runs. The language is the one `@CallerLanguage` read; without a text the English one is sent, and `Content-Language` says so. Where no answer is made (a mail, a push message, the report of a job), `localizeError(error, locale, source)` gives the same text: it looks for a template by the key of a developer error, then the validator of a rule violation (`Integer#at-least`, then `Integer`), then the FQN of the class, then its name, and falls back to the error’s own message; a source is any `ErrorTextSource` (one method, `text(key, locale)`), and `MapErrorTextSource` falls back from `tr-TR` to `tr`. `formatErrorText(template, params)` is the filling alone, which `@ErrorDef` messages use too: `{{name}}` takes the param, an array is joined with commas, an object is written as JSON (`{{slots}}` of `{ free: 2, total: 12 }` is `{"free":2,"total":12}`), and a place without a param stays as it is, so a missing param shows instead of an empty text.',
@@ -147,7 +147,7 @@ out("localizeError(error, 'fr', texts)", localizeError(error, 'fr', texts));`,
   },
   {
     id: 'wrap',
-    level: 'expert',
+    level: 'scale',
     label: 'An error of another library, without leaking it',
     summary:
       'An error a driver or a library throws is wrapped in the class of what it means (`ServiceUnavailableError.from(e, ...)`): its own fields move to `sensitive`, its stack becomes a "Caused by" part of the stack, and it never reaches the answer or a log line as it was. A value of your own that must not be logged goes into `$sensitive`. `BaseError.cast` keeps an error that already is one of ours as it is.',
@@ -190,7 +190,7 @@ try {
   },
   {
     id: 'developer',
-    level: 'expert',
+    level: 'scale',
     label: 'Developer errors: where, why and the fix',
     summary:
       'A mistake in the code or its setup is a `DeveloperError`: the only kind with a code, a kebab-case key a developer searches for, and with a `hint` (why) and a `fix` (the line to write). It is meant for the developer, never for a caller: a call that meets one is answered with a plain 500 (`leyyo.core.InternalError`), and the details go to the log; on a developer machine also into `.TODO.md`. Its key also has a page of its own on this site (`address` in the log line).',
@@ -233,7 +233,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'services',
-    level: 'expert',
+    level: 'scale',
     label: 'An error that crosses services',
     summary:
       'When a service calls another, the answer’s error becomes the same class again on the caller’s side (`reviveError`, which the HTTP client and the broker run): a `BikeTakenError` of the rentals service is a `BikeTakenError` in the shop, with its params, and the services it passed through are kept. This is why an error has an FQN and keeps all it carries in `params`: the name finds the class on the other side, and the params are all that has to travel. Only classes the process knows are revived as themselves; another with a client status (4xx) becomes the class of that status, keeping its name and params, so `instanceof PaymentRequiredError` still works; a 5xx of an unknown class stays a plain error, hidden from the caller. What comes from another service is not trusted: `$sensitive` and any reserved `$` param are dropped (since core 2.0.104 a service sends none: the status travels as the HTTP status, the gRPC code, and `status` at the top of the answer), so the status and the group are those of the class revived here. For a class it does not know, the client status comes from `reviveError(json, status)`, the status the transport received, else `status` of the answer, else a `$status` in the params of a peer on an older core. The `services` of the answer (the last 100) stay with the revived error in `errorServices`, an `ErrorServices` (`errorServices.find(error)`, `undefined` for an error made here), so a service that passes the error on as it is adds its own name to them; an error thrown as another class starts the list again. `reviveError` takes a `PublicError` (what `toPublicJSON` gives and a broker reply, gRPC and GraphQL carry: an `ErrorItem`, one error without stack, causes or sensitive values, with its items) or the whole `ErrorResponse` of an answer.',
@@ -271,7 +271,7 @@ if (fromBilling instanceof PaymentRequiredError) out('fromBilling.name', fromBil
   },
   {
     id: 'multiple',
-    level: 'expert',
+    level: 'scale',
     label: 'Several errors as one',
     summary:
       'Work that goes on after a failure (an import of many rows, a batch of messages) collects its errors and answers them together: `MultipleError.of(items)`. Its status comes from its items: their common status when they share one (two refusals of one kind answer 409), else 500 when any is a 5xx, else 400. The answer lists every item, one level deep (a nested `MultipleError` gives its own items), each with its name, message and params, so a client shows every refused row at once; the answer itself is named `leyyo.core.MultipleError`; the log line keeps each item with its stack. A `ValidationError` is one too, one item per refused field.',
@@ -303,7 +303,7 @@ if (!result.ok) out('result.body.items', result.body.items);`,
   },
   {
     id: 'groups',
-    level: 'guru',
+    level: 'extend',
     label: 'Error groups',
     summary:
       'Every error belongs to a group, for those who watch errors rather than handle them: `developer` (a mistake in the code), `validation` (input that does not fit), `security` (authentication and authorization), `connection` (a remote service, a database, a broker), or a group an application adds with `defineErrorGroup`. A class takes its group with `@ErrorDef({ group })` and its subclasses inherit it; one error may say another with `$group`. The group is in every log line of the error (`ctx.errorGroup`, and `event.category` in ECS: `authentication`, `network`, `configuration`), so an alert or a dashboard follows a group, not a list of classes that grows. `BUILTIN_ERROR_GROUPS` lists the four built-in ones; `isErrorGroup(name)` says whether a name is one of them or was added (`false` for a `fleet` nobody defined), which a package checks before it takes a group from its config. A group is known before a class names it: `@ErrorDef({ group })` with a name nobody defined stops at the class (`leyyo.core.error.unknown-group`), so a typo never makes a group of its own, and `defineErrorGroup` takes kebab-case names only (`leyyo.core.error.invalid-group`). `InvalidValueError` is the ready class of the `validation` group for a value that does not fit (a wrong type, an unknown option) inside the code; its message is `Invalid value`, and it has no status, so it is answered as the hidden 500 (`leyyo.core.InternalError`); input of a caller is refused with a `ValidationError` (422) instead.',
@@ -337,7 +337,7 @@ out('cacheDown.group', new ServiceUnavailableError('The cache did not answer').g
   {
     id: 'everywhere',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'One error, the same on every transport',
     summary:
       'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (the error’s `$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, status, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them and without the error’s own `$` params (`$status`, `$group`: they tell the server what to answer and stay with it, on every transport), the status at the top of the body instead, so a transport without a status of its own still carries it. An error class of your own without an FQN goes out under its bare class name, with the developer warning `leyyo.core.fqn.missing` once per class (`@ErrorDef(FQN, ...)` names it). HTTP sends that body (and the name as its status text, as the first example of this page shows), with the headers the error asked for (`errorHeaders.set(error, { ... })`, read with `errorHeaders.of`, an `ErrorHeaders`, its causes’ merged in; never in the params, so never shown or logged: the `WWW-Authenticate` of a 401); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the name only (the FQN of the class, never the message or the params).',
@@ -377,7 +377,7 @@ if (!result.ok) {
   },
   {
     id: 'changing-answer',
-    level: 'expert',
+    level: 'scale',
     label: 'Changing the answer, and what cannot be changed',
     summary:
       'The standard answer needs no code. An HTTP application that must answer otherwise (a client that wants RFC 9457, a status of its own for one error) adds error filters: `httpErrorFilters.add(filter)` for the whole application, also for the errors outside a route (a route not found, a body too large), and `@ErrorFilter(...)` on a controller or a route, asked first. A filter gets the error itself, the standard answer and its body, and answers another one or `undefined` to leave it to the next; `problemJsonFilter` is the ready RFC 9457 one. The error answer page of the HTTP server shows them running. WebSocket, GraphQL and gRPC have no filter: they always answer the standard body, so every client of those transports reads the same fields.',
@@ -387,7 +387,7 @@ if (!result.ok) {
   {
     id: 'hidden',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a caller never sees',
     summary:
       'An error without a status, a developer error and every 5xx answer `leyyo.core.InternalError` with the message `Internal error` and no params: a database error, a timeout of a driver or a mistake in the code never tells a caller how the service is built. The details go to the log, with the correlation id the caller got, so support finds them from the answer. A 5xx whose message is meant for the caller (a maintenance window, a dependency that is down by plan) says so with `@ErrorDef({ isShown: true })`. Sensitive values never leave either way: the fields of a wrapped error and `$sensitive` live in `sensitive`, which no answer and no log line writes. The params of an answer pass the masking of a log line: an e-mail, a phone number and a token are masked by their keys out of the box, a key of the application’s own once it is named (`LOG_PII_KEYS`, `logger.addPiiKeys`) or its field is `@Pii`.',
@@ -444,7 +444,7 @@ if (!result.ok) out('result.body.params', result.body.params);`,
   {
     id: 'logged',
     principles: ['separation-of-concerns'],
-    level: 'expert',
+    level: 'scale',
     label: 'How an error is logged',
     summary:
       'An error is written once, where it is handled, in one shape: its name, the key of a developer error, `where`, its group, its message and its params without the `$` ones, the stack shortened, its causes and its items; `sensitive` never. An error logged a second time (by a caller that catches and logs again) is written short, with `alreadyLogged` saying who logged it and how often, so one failure is one full line. The first line marks the error under the symbol `ERROR_LOGGED`: a hidden property (no key of the JSON, never sent) holding the logger of that line, its time and the number of lines so far, which code that catches and passes errors on reads to tell whether one was logged already (a frozen error keeps its mark beside it, so the property is missing there while the log still writes it short). The mark is an `ErrorLoggedMark`; the error part of a line is a `LoggedError`, each of its causes a `LoggedCause`, and `handleUncaught` takes `UncaughtOptions`. The handlers of every transport log only what the service did wrong, the 5xx; a 4xx is the caller’s, answered and counted, not an error line. Params pass the same masking as any value (`@Pii`, `@Secret`, personal-looking keys and values), the text format adds the `where`, `why` and `fix` of a developer error, and `@leyyo/log-ecs` writes `error.type`, `error.message`, `error.stack_trace` and maps the group to `event.category`. An error nothing caught is written as a fatal line, the log flushed, and the process ends (`handleUncaught`). A trace gets the error too: `@leyyo/app-otel` records it on the span of the call and marks the span as failed only for a 5xx, the same line between the caller’s mistakes and the service’s that the logs draw.',
@@ -493,7 +493,7 @@ await lifecycle.start();`,
   },
   {
     id: 'watching',
-    level: 'guru',
+    level: 'extend',
     label: 'Hearing every error as it is created',
     summary:
       'Some tools want every error, not only the ones that reach an answer: a debugger, a counter of a class, the error watch of the central application. `setErrorWatcher(fn)` of `@leyyo/core` hears every error created with `new`, `from`, `cast` or `MultipleError.of` (not those revived from another service, which their own service heard), inside the constructor, so it sees errors that are caught and handled too; a watcher that throws is warned about once and never replaces the error being made. `errorHub` of `@leyyo/app-hub` is the platform’s watcher: the central application turns on a watch by name (`velo.rentals.BikeTakenError`, `velo.rentals.*` or `*`, over `errors.watch-changed`), and every pod sends each matching error on `errors.raised` with its service, pod, correlation id and time, several of one kind folded into one with a count. It is off unless `HUB_ERRORS_CAN_WATCH` is on, signed with `HUB_ERRORS_SIGNING_KEY`, and limited by `HUB_ERRORS_MAX_WATCHED` (1000), `_WINDOW_MS` (10 000) and `_MAX_PER_SECOND` (20).',
@@ -533,7 +533,7 @@ setErrorWatcher(undefined); // hide`,
   },
   {
     id: 'classes',
-    level: 'expert',
+    level: 'scale',
     label: 'A class for every status, and the pool of classes',
     summary:
       '`@leyyo/core` has a class for every 4xx and 5xx status, from `BadRequestError` to `NetworkAuthenticationRequiredError`, each with its FQN and its group (`UnauthorizedError` and `ForbiddenError` are `security`, `ServiceUnavailableError` and `GatewayTimeoutError` are `connection`); `HttpError` itself has no status and answers 500. An application error extends the class of its status and never sets `status` itself. `httpErrorRegistry.find(status)` (the one instance of `HttpErrorRegistry`) gives the class of a status (a client mapping an answer), `undefined` for a status without one (418, a 2xx), so a client writes `httpErrorRegistry.find(status) ?? HttpError`; `HTTP_ERROR_CLASSES` is the read-only map behind it, every status with its class (39: 28 client statuses and 11 server statuses, 500 to 508, 510 and 511), for a tool that lists or documents them all; and `errorPool` (an `ErrorPool`) holds every class `@ErrorDef` registered (its options are `ErrorDefOptions`), by FQN, by class name and by status: it is how an error answered by another service becomes its own class again, or, when the class is not known here, the class of its status. The base classes have FQNs too, `leyyo.core.BaseError`, `leyyo.core.MultipleError`, `leyyo.core.DeveloperError`, `leyyo.core.LateSetupError` and `leyyo.core.InvalidValueError` (given after the registry loads, since the file that defines them cannot use `@ErrorDef`), so answers, log lines, spans and saga runs show them under these names; the bare names an older service still sends (`MultipleError`) are found by class name and revive as before. `error.name` in the code stays the class name. `ERRORS_SERVICES_MAX` (20) keeps the last services an error went through (`1` only this one, `0` none), and `checkRevivable(error)` is the test helper that tells whether a class survives the trip: no own fields outside `params`, the same class and public JSON after a revive; an empty list means it does.',
@@ -561,7 +561,7 @@ out('errorOf(418).name', errorOf(418).name);`,
   },
   {
     id: 'inside',
-    level: 'guru',
+    level: 'extend',
     label: 'Params, causes, and why errors have no field initializers',
     summary:
       "Params merge in a fixed order: the ones given, then the class’s `defParams`, then those of a wrapped error, nested `params` flattened, a conflict kept as both values, `$` keys reserved for the platform. `X.from(e)` wraps a value in the class `X`, moving the fields of the wrapped error to `sensitive` and keeping the nearest inner error’s `$status`; given an error that is an `X` already, it gives it back as it is, the new message and params left aside (`BaseError.from(invoiceServiceDown, 'Starting the rental failed', { rentalId })` is still the invoice error, with its own message and params). `BaseError.cast(e)` keeps any BaseError as it is. Causes are kept in a chain (the nearest ten and the root, at most a hundred looked at), written as “Caused by” parts of the lazy stack. Errors are often made without running their constructor (`from`, `cast`, a revive), so a class of an error holds no field initializers: what it carries is in `params`, read through getters, which is what makes it survive the trip to another service; params are `ErrorParams`, a record whose `$` keys are the platform’s, and `toJSON` gives the `SerializedError` of a log (a `SerializedMultipleError` with its items), stack included, never for a caller. That path is `createError(ErrorClass, message, params)`, for a package that builds errors from data (a codec, a revive of its own): it makes a real error of the class without calling its constructor, with the class’s message when `message` is `undefined`, its params merged and placed into the message, and the stack starting at the caller; unlike `new`, the error watcher does not hear it. `networkErrors.isNetwork(e)` and `codeOf(e)` (a `NetworkErrors`, the one table of network codes of leyyo) tell a network failure (`ECONNREFUSED`, `ETIMEDOUT`, the codes of undici) in what a library threw, following its `cause` and the `errors` of an `AggregateError` five levels deep, so a driver wraps it in its own 503: `networkErrors.isNetwork(e) ? SqlUnavailableError.from(e) : e`.",

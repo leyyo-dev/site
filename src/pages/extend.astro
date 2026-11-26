@@ -1,0 +1,110 @@
+---
+/**
+ * The overview of the Guru group (`/extend/`, the user, 2026-11-27): for those who write code for
+ * leyyo itself, a package, a driver, a decorator, a format, not an application on it. What every
+ * leyyo package keeps to, then every place the platform opens to them, from `src/data/guru.ts`
+ * (the sidebar reads the same list).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { partsOf } from '../components/inline';
+import { GURU_TOPICS } from '../data/guru';
+
+const count = GURU_TOPICS.reduce((n, t) => n + t.links.length, 0);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Extend leyyo',
+    description: `For those who write code for leyyo itself: a decorator, a pipe, a format like Email, a driver for an SMS provider or a NoSQL store, a provider, a transport. ${count} places the platform opens to a package.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'who', text: 'Who this is for' },
+    { depth: 2, slug: 'contract', text: 'What every leyyo package keeps to' },
+    ...GURU_TOPICS.map((t) => ({ depth: 2, slug: t.id, text: t.label })),
+  ]}
+>
+  <h2 id="who">Who this is for</h2>
+  <p>
+    The site speaks to four readers, and every page is split for them: <strong>learn</strong> what a
+    part of leyyo is, <strong>build</strong> a simple application with it, <strong>scale</strong> it
+    to enterprise microservices, and <strong>extend</strong> leyyo itself. This part is for the
+    last: you write code that other leyyo applications install. An SMS provider that wants its own
+    driver, a company with its own formats and rules, a team that puts leyyo on a database or a
+    server library it does not support yet. Every page of an area ends with an “Extending” part for
+    you; this page gathers them.
+  </p>
+
+  <h2 id="contract">What every leyyo package keeps to</h2>
+  <ul>
+    <li>
+      Its objects have FQNs under the namespace of the package, so errors, texts, settings and the
+      registry find them by name (
+      <a href="/stereotypes/#fqn-in-code">an FQN from the package name</a>).
+    </li>
+    <li>
+      One copy per process: a second copy of the package is a developer error, not two registries
+      that drift apart (<a href="/test-kit/#package-state">the package guard</a>).
+    </li>
+    <li>
+      Its mistakes are developer errors with a key, a hint and a fix, found at the start, not in
+      production (<a href="/developer-errors/#own">developer errors of your package</a>).
+    </li>
+    <li>
+      Its config is a typed section with its own prefix, and its secrets never reach a log (
+      <a href="/config/#for-authors">config of your package</a>).
+    </li>
+    <li>
+      A driver behind an area passes the area’s shared suite, so every driver behaves the same (
+      <a href="/test-kit/#shared-suites">shared test suites</a>).
+    </li>
+    <li>
+      It declares itself in its manifest at build, and the core, Angular and the other libraries are
+      peer dependencies (<a href="/manifest/#format">the manifest</a>).
+    </li>
+    <li>
+      Standard decorators only, ES modules only, rules that stay synchronous and pure (
+      <a href="/trade-offs/">deliberate trade-offs</a>).
+    </li>
+  </ul>
+
+  {GURU_TOPICS.map((t) => (
+    <section>
+      <h2 id={t.id}>{t.label}</h2>
+      <ul class="ly-guru not-content">
+        {t.links.map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+            <span>{partsOf(l.about).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-guru {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-guru li {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+  }
+  .ly-guru a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ly-guru span {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+</style>

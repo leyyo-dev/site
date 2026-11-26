@@ -80,7 +80,7 @@ const BIKE_1 =
 export const HISTORY_SECTIONS: readonly PiiSink[] = [
   {
     id: 'record-history',
-    level: 'beginner',
+    level: 'build',
     principles: ['separation-of-concerns', 'single-source'],
     label: 'The history of a record',
     summary:
@@ -133,7 +133,7 @@ out('sale.correlationId', sale.correlationId); // paste it into the log search`,
   },
   {
     id: 'remote',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'Reading it from another service',
     summary:
@@ -191,7 +191,7 @@ out('typo', typo.body);`,
   },
   {
     id: 'filter',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default'],
     label: 'Finding entries: the filter',
     summary:
@@ -253,7 +253,7 @@ out('refused', { name, message, params }); // the specific reason is only in the
   },
   {
     id: 'delivery',
-    level: 'expert',
+    level: 'scale',
     label: 'At least once, in any order',
     summary:
       'The relay and the broker deliver at least once (a retry is safer than a lost event), so the same event may come twice: an entry is unique by its event id, the `event-id` header the outbox relay of `@leyyo/entity` 2.0.40 and later sends with every event (`EVENT_ID_HEADER`), and a second copy is dropped (`INSERT ... ON CONFLICT (event_id) DO NOTHING`), logged at debug. A record removed and created again under the same id starts at revision 1 again, and keeps the events of both lives, since each event has an id of its own. An event without the header (an older producer) takes the key `key:{entity}|{record_id}|{revision}|{event}|{isolation}` as its id (an empty isolation when it has none), so its copies are still dropped; for such events a record created again under the same id still loses its new events. Events of one record keep their order on the broker (their key is the record’s URN, `{entity}:{id}`), but the history never depends on it: entries are read by `at` and `revision`, so an event that comes late takes its place. The isolation is part of that key since record ids may repeat across tenants (a counter id): the same event of record `42` in two tenants is two entries, never one copy dropped. Data that is not a record event (another shape, a topic of another kind) is skipped, with a `warn` line of `leyyo.entity.EntityEventCheck` for another shape, and the consumer goes on with the next message, so one bad message never stops the history. An event without a time takes the time it is kept. An event of an older `@leyyo/entity` (before 2.0.28), still in an outbox or a topic, carries who wrote as the tuple `[client, user?, actor?]`; it is read too and kept as the same parts, without `kind` and `source`. The correlation id of the message (its `correlation-id` header, which the broker writes from the context of the request that wrote the record) is kept with the entry, answered as `correlationId` and found by the filter (`eq`, `in`), so a row can be tied to the request that made it; an event without the header has none.',
@@ -305,7 +305,7 @@ out('branches', items.map((entry) => entry.isolation?.['branch']).sort());`,
   },
   {
     id: 'protected-values',
-    level: 'expert',
+    level: 'scale',
     principles: ['privacy-by-design'],
     label: 'Personal and encrypted values',
     summary:
@@ -342,7 +342,7 @@ out('entry.by', entry!.by); // written by the checkout event, not by a person`,
   },
   {
     id: 'running',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3', '12f-4'],
     label: 'Running the service',
     summary:
@@ -417,7 +417,7 @@ CREATE UNIQUE INDEX uq_histories_event_id ON histories (event_id);`,
   },
   {
     id: 'front-end',
-    level: 'guru',
+    level: 'extend',
     principles: ['single-source'],
     label: 'The shapes for front ends',
     summary:

@@ -19,7 +19,7 @@ export const NEWSQL_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A NewSQL connection is a SQL connection',
     summary:
       'A NewSQL database (CockroachDB, YugabyteDB, TiDB, Google Cloud Spanner) is SQL spread over many nodes: it keeps transactions and SQL while it grows by adding servers and survives the loss of one. So its driver is a driver of `@leyyo/sql`: the connection is set up like any other in `main.ts`, lives in the same pool (`sqls`), is injected with `@InjectSql`, is opened and closed by `SqlHost`, and has the same `execute`, `transaction`, `@Transactional`, `stream`, `batch` and errors as the SQL page shows. A driver that speaks another database’s protocol extends that driver: CockroachDB and YugabyteDB are a `SqlPostgres` on its `pg`, TiDB a `SqlMysql` on its `mysql2`, each with its own `tech` (`cockroachdb`, `yugabytedb`, `tidb`, `spanner`), its own config (`NEWSQL_COCKROACHDB_*`, never the keys of PostgreSQL, which name another server) and its own default port.',
@@ -85,7 +85,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'params',
-    level: 'beginner',
+    level: 'build',
     label: 'Parameters, in each dialect',
     summary:
       'Values go into a statement as parameters, written the way the protocol writes them: `$1`, `$2` on CockroachDB and YugabyteDB, `?` (an array) or `:name` (an object) on TiDB, `@name` (an object) on Spanner. The statement itself is the database’s own SQL; the driver does not translate it. Spanner checks the type of every parameter against its use, so the driver sends a type with each (`INT64` for an integer, `FLOAT64` otherwise, `JSON` for an object), and a `NewsqlSpannerParam` gives one where the value cannot tell it (a null for an `INT64` column).',
@@ -115,7 +115,7 @@ await sqls.get('accounts').execute('UPDATE riders SET age = @age, note = @note W
   {
     id: 'retries',
     principles: ['retry-backoff'],
-    level: 'expert',
+    level: 'scale',
     label: 'Transactions the database asks to run again',
     summary:
       'A distributed database keeps transactions serializable by stopping one of two that conflict and asking the client to run it again: CockroachDB’s `40001` ("restart transaction"), YugabyteDB’s "Restart read required", TiDB’s write conflict (`9007`), Spanner’s `ABORTED`. Each driver maps them to the one class `SqlDeadlockError`, so the answer is written once: `retries` of a transaction (or of `@Transactional`) runs the whole work again that many times, after 50, 100, 200 ms and so on (at most a second, ±20 %). A transaction runs once by default (a restart is then thrown as `SqlDeadlockError` and the work rolled back), because running work twice is only safe when it is idempotent; an outcome the database cannot tell (an ambiguous commit, `40003`) is never retried.',
@@ -198,7 +198,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of each database, as the classes of SQL',
     summary:
       'Each driver maps its database’s own codes to the classes of `@leyyo/sql`, on top of those of the protocol it speaks: a conflict to retry is `SqlDeadlockError` (409), a node or a region that cannot answer `SqlUnavailableError` (503, the only one that marks the connection down), a statement stopped for its time `SqlTimeoutError` (504), a limit of the cluster (too many connections, a busy TiKV, `RESOURCE_EXHAUSTED`) `SqlQuotaError` or `NewsqlQuotaError` (429), a duplicate key `SqlDuplicateError` (409). By database: CockroachDB `40001` (restart transaction) is `SqlDeadlockError`, `40003` (an ambiguous result) `SqlUnavailableError`, `57014` (statement timeout) `SqlTimeoutError`, `53300` (too many connections) `SqlQuotaError`; YugabyteDB `XX000` with "Restart read required" `SqlDeadlockError`; TiDB `9007` (write conflict) `SqlDeadlockError`, `9005` (region unavailable) `SqlUnavailableError`, `9003` (TiKV busy) `NewsqlQuotaError`; Spanner `ABORTED` (10) `SqlDeadlockError`, `ALREADY_EXISTS` (6) `SqlDuplicateError`, `RESOURCE_EXHAUSTED` (8) `NewsqlQuotaError`. A driver’s `mapError(e, op)` does the mapping. So a service catches the same class on PostgreSQL and on CockroachDB, and moving between them changes no handler.',
@@ -231,7 +231,7 @@ export class RiderService {
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Statements stopped on the server',
     summary:
       'A statement that runs too long must stop on the server too, not only in the client that gave up. CockroachDB and YugabyteDB take `statementTimeoutMs` (5 minutes) at connect as their `statement_timeout`, so the server cancels the statement itself (`SqlTimeoutError`); a stream reads through a cursor, each `FETCH` bounded the same way. TiDB destroys the connection and stops the statement with `KILL QUERY`, which TiDB routes to the right server with its global kill (since 6.1), within `killTimeoutMs` (5 s). Spanner makes the time the deadline of the gRPC call, so Spanner stops the statement; a schema change, whose backfill can take far longer, has its own `schemaTimeoutMs` (30 minutes) and is cancelled on the server past it.',
@@ -260,7 +260,7 @@ NewsqlSpanner.create('accounts')
   },
   {
     id: 'spanner',
-    level: 'expert',
+    level: 'scale',
     label: 'Spanner: a project, not a host',
     summary:
       'Spanner is not reached by host and user: the options name the project, the instance and the database, and the credentials are those of `@leyyo/cloud-gcp` (a service account key or a Workload Identity Federation configuration in `credentialsJson`, `impersonateServiceAccount`, or Application Default Credentials; none on the emulator, `SPANNER_EMULATOR_HOST`). `execute` runs a query in a single-use read-only transaction, a DML statement in a read-write transaction of its own, and a schema change through `updateSchema`, waiting until it is done. `transaction(work)` is a read-write transaction of Spanner, a read-only one a strong snapshot; Spanner is serializable whatever `isolation` asks. Mutations and stale reads go through `native`, the client’s `Database`.',
@@ -287,7 +287,7 @@ await accounts.transaction(async () => {
   },
   {
     id: 'knex',
-    level: 'expert',
+    level: 'scale',
     label: 'Knex, and the rest of SQL',
     summary:
       "A service that builds its statements with Knex keeps doing so: `import '@leyyo/newsql-cockroachdb/knex'` (or `-yugabytedb/knex`, `-tidb/knex`) registers the type of `@leyyo/sql-knex`, and `SqlKnex.create().configure('cockroachdb').attach()` builds on the NewSQL connection. Knex has no Spanner dialect, so there is none for it. Everything else of SQL is the same and lives on the SQL page: transactions and `@Transactional` with their propagation, streams through a cursor, batches, named connections, health checks and metrics (`op` and `result` of `sql_operations_total`, with the driver’s `tech`), hooks (`sqls.hook(...)` hears the NewSQL connections open with their own `tech`), migrations of `@leyyo/sql-migrate`.",
@@ -311,7 +311,7 @@ const cheap = await knex('bikes').where('hourly_eur', '<', 10).orderBy('hourly_e
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers',
     summary:
       'CockroachDB (port 26257) and YugabyteDB YSQL (5433) on the `pg` of `@leyyo/sql-postgres`, TiDB (4000) on the `mysql2` of `@leyyo/sql-mysql`, Spanner on `@google-cloud/spanner`. The protocol’s library is a peer dependency, so a process that also talks to PostgreSQL keeps one `pg`. Every driver on a host reads the same server keys under its prefix (`_HOST`, `_PORT`, `_DATABASE`, `_USER`, `_PASSWORD`, `_POOL_*`, the timeouts, `_SSL`), with no aliases: `PGHOST` and `SQL_POSTGRES_*` name another server. One host per connection: YugabyteDB’s smart driver (load balancing over the nodes) is not used; a load balancer in front of the cluster does that work.',
@@ -338,7 +338,7 @@ NewsqlTidb.create('events')
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A NewSQL driver of your own',
     summary:
       'A NewSQL database that speaks the PostgreSQL or MySQL protocol gets a driver by extending that driver (`SqlPostgres`, `SqlMysql`) and implementing `NewsqlBase` of `@leyyo/newsql`: its own `tech` and `defaultPort`, a config class that extends `NewsqlServerConfig` under its own prefix, `newsqlPorts.withDefault(options, library, port)` for the port when none is given, and `errorClassOf` for the codes its database adds (a restart to `SqlDeadlockError`, a lost node to `SqlUnavailableError`), falling back to the protocol’s mapping. A database with its own client extends `SqlBase` instead, as Spanner does. The shared suite of `@leyyo/sql` runs against it like against every SQL driver.',

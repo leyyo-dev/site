@@ -124,7 +124,7 @@ const reservableMachineOf = (
 export const STATE_MACHINES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'machine',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'A machine over a status',
     summary:
@@ -162,7 +162,7 @@ out('bike', bike);`,
   },
   {
     id: 'moves',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'States and moves',
     summary:
@@ -192,7 +192,7 @@ out('retired', buttonsOf('retired'));`,
   },
   {
     id: 'guards',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Guards and the payload',
     summary:
@@ -243,7 +243,7 @@ out('canRent', canRent);`,
   },
   {
     id: 'refused',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'A move that cannot happen',
     summary:
@@ -285,7 +285,7 @@ out('flatBattery', flatBattery);`,
   },
   {
     id: 'events',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'Moves by their names: events',
     summary:
@@ -342,7 +342,7 @@ try {
   },
   {
     id: 'record',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'The record it works on',
     summary:
@@ -453,7 +453,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'hooks',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-o'],
     label: 'Hooks, actions and events after a move',
     summary:
@@ -558,7 +558,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'timeouts',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Timeouts: a state that lasts too long',
     summary:
@@ -644,7 +644,7 @@ out('overdue', { state: overdue.to, trigger: overdue.trigger });`,
   },
   {
     id: 'entity',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'fail-fast'],
     label: 'A machine on the state field of an entity',
     summary:
@@ -734,7 +734,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'record-timeouts',
-    level: 'expert',
+    level: 'scale',
     principles: ['separation-of-concerns'],
     label: 'Timeouts on a record',
     summary:
@@ -885,7 +885,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'checked',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Checked when it is made',
     summary:
@@ -921,7 +921,7 @@ try {
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Testing a machine',
     summary:
       'A machine is a pure function of its input, so it is tested without an application, a store or a mock: build the document, call `transition`, check the answer and that the input is unchanged. A refusal is checked by its class (`TransitionNotAllowedError`, `TransitionRefusedError`) and its params, never by its message, since the message is a text that may be translated or reworded. `testTool.rejectionOf` of `@leyyo/core/testing` gives the error of a promise that must fail. `listAllowed` checks a whole state at once. A test that wants to see the order of the functions gives hooks that push into an array. The record and its revision are tested where the caller saves, with the memory entity store, as above.',
@@ -972,7 +972,7 @@ out('passed', passed); // hide`,
   },
   {
     id: 'extend',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o'],
     label: 'A machine that extends another',
     summary:
@@ -1024,7 +1024,7 @@ out('canSell', canSell);`,
   },
   {
     id: 'json',
-    level: 'guru',
+    level: 'extend',
     principles: ['separation-of-concerns'],
     label: 'A machine kept as JSON',
     summary:
@@ -1097,7 +1097,7 @@ try {
   },
   {
     id: 'flows',
-    level: 'guru',
+    level: 'extend',
     principles: ['separation-of-concerns'],
     label: 'Machines, sagas and the flow engine',
     summary:

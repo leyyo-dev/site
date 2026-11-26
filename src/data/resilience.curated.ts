@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const RESILIENCE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'retry',
-    level: 'beginner',
+    level: 'build',
     principles: ['retry-backoff'],
     label: 'Trying a work again',
     summary:
@@ -73,7 +73,7 @@ try {
   },
   {
     id: 'retryable',
-    level: 'beginner',
+    level: 'build',
     principles: ['retry-backoff'],
     label: '@Retryable on a service method',
     summary:
@@ -122,7 +122,7 @@ try {
   },
   {
     id: 'circuit',
-    level: 'beginner',
+    level: 'build',
     principles: ['circuit-breaker', 'fail-fast'],
     label: 'A circuit that opens',
     summary:
@@ -171,7 +171,7 @@ out('price', price);`,
   },
   {
     id: 'delays',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff'],
     label: 'Delays, backoff and jitter',
     summary:
@@ -204,7 +204,7 @@ out('grpcLike', grpcLike);`,
   },
   {
     id: 'server-wait',
-    level: 'expert',
+    level: 'scale',
     label: 'A wait the server asks for',
     summary:
       '`waitOf(e)` gives the wait the server asked for with an error, in milliseconds, usually from a `Retry-After` read with `retryTool.afterOf(value)`: seconds (`120` is 120 000, a fraction such as `1.5` is 1 500) or an HTTP date (0 when it has passed); `undefined` for nothing or something unreadable (a negative number such as `-1`, a text such as `soon`, numbers that are no date). That wait replaces the computed delay as it is, never jittered: the server knows when it is ready better than a formula. One longer than `maxDelayMs` ends the tries at once and the error is thrown, so a caller never sleeps for minutes because a server said so; a value that is no number of 0 or more is ignored and the options’ delay applies. `retryTool.wait(ms, signal?)` is the wait itself: a promise that resolves after `ms`, or earlier when the signal aborts, without an error.',
@@ -257,7 +257,7 @@ try {
   },
   {
     id: 'abort',
-    level: 'expert',
+    level: 'scale',
     principles: ['timeouts'],
     label: 'Ending the tries with a signal',
     summary:
@@ -303,7 +303,7 @@ try {
   },
   {
     id: 'circuit-states',
-    level: 'expert',
+    level: 'scale',
     principles: ['circuit-breaker'],
     label: 'Half-open, trial calls and what counts',
     summary:
@@ -383,7 +383,7 @@ out('state', pricing.state);`,
   },
   {
     id: 'together',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff', 'circuit-breaker', 'timeouts'],
     label: 'Retries, circuits and time limits together',
     summary:
@@ -433,7 +433,7 @@ try {
   },
   {
     id: 'errors',
-    level: 'expert',
+    level: 'scale',
     label: 'Which errors are retried and counted',
     summary:
       'Errors are told apart by their class, never by a code or a message, so “worth another try” is a list of classes a reviewer can read. `retryTool.run` tries every error again unless `isRetryable` says no; `@Retryable` takes the classes of `retryOn` (subclasses too) and `isRetryable`, and never a `DeveloperError`: a mistake in the code runs once. A circuit counts the classes of `failOn` and `isFailure`, every error by default. The table under this section lists what each area of the platform does. The mistakes of the code are `DeveloperError`s with a key: `leyyo.util.retry.invalid-options` and `leyyo.util.circuit.invalid-options` for options out of range (as the class is defined, for the decorators: `@Retryable({ times: -1 })`, `@CircuitBreaker({ openMs: 1.5 })`), `leyyo.util.retry.not-async` and `leyyo.util.circuit.not-async` at the first call of a decorated method that returns no promise: a wait between tries and the count of a circuit both need an async method.',
@@ -467,7 +467,7 @@ try {
   },
   {
     id: 'own-area',
-    level: 'guru',
+    level: 'extend',
     principles: ['retry-backoff', 'single-source'],
     label: 'An area’s retry on retryTool',
     summary:
@@ -542,7 +542,7 @@ out('receipt', receipt);`,
   },
   {
     id: 'testing',
-    level: 'guru',
+    level: 'extend',
     label: 'Retries and circuits in tests',
     summary:
       "A test makes the waits known or zero: `delayMs: 0` (it stays 0 at any try: `times: 4` runs five tries without a wait), `jitter: 'none'`, or a fixed `random` in the run options; `retryTool.delayOf(options, n, random)` checks a wait without waiting it, and fake timers (`vi.useFakeTimers()`) move a real wait on. Circuits live by name for the whole process (that is what lets every caller of a service share one), so a test that opens one forgets them all afterwards with `circuits.$testReset()`; a circuit of the same name is then a new one, made again with the options of its next first use. The `$test` prefix marks a method meant only for tests.",

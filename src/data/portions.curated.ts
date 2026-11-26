@@ -205,7 +205,7 @@ SELECT COUNT(*) AS n FROM "velo_portions"."rentals" d WHERE ...
 export const PORTIONS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'portion',
-    level: 'beginner',
+    level: 'build',
     label: 'A portion: what is stored',
     summary:
       'A relation goes in as `{ id }` and is stored as a portion: the id of the related record and the ids of what that record marks `inPortion`, nested as deep as the marks go, and nothing else: no name, no text, no number. The repository reads them from the source at the write, so the caller sends one id and the record keeps the whole chain (a bike keeps its brand and the brand’s country). Every entity has one portion shape, the same wherever it is stored, checked when the entity is defined.',
@@ -233,7 +233,7 @@ out('bike.brand', bike.brand); // ids only: no name to go stale`,
   },
   {
     id: 'no-join',
-    level: 'beginner',
+    level: 'build',
     label: 'Why no join is needed',
     summary:
       'Since the chain of ids is in the record, a list filters, sorts and groups by it in one query on one collection: "the bikes of Italian brands" is a condition on `brand.country.id`, with no join and no second query, on every store, a document store as well as SQL. That is the reason a portion holds ids and not names: an id never changes, so what is stored is never stale, and an index on it serves every list.',
@@ -266,7 +266,7 @@ out('frame numbers', italian.items.map((bike) => bike.frameNo));`,
   },
   {
     id: 'pair',
-    level: 'beginner',
+    level: 'build',
     label: 'A pair: what is shown',
     summary:
       'A pair is how a record is shown inside another: `{ id, name, icon?, color?, bgColor?, url? }`, the same keys for every entity, so a front end draws every relation, picker and suggestion with one component. `@InPair(key)` says which field fills a key (an `@I18n` field gives `name` in the caller’s language). Pairs are never stored: `views` (`viewOf` for one record) fills every portion of a list with its pair at the read, nested levels too, with one read per target entity for the whole list, never one per record (no N+1). So a renamed brand shows its new name at once, in every record that stores it, and nothing is rewritten. `pairs(ids)` gives the pairs of some records, for a picker. A list that asks for `?fields=brand` gets the portion filled with its pair as usual; a path below it (`fields=brand.country.id`) sends the stored ids as they are, without pairs, since the cut portion has no id of its own to name.',
@@ -331,7 +331,7 @@ out('ids', ids);`,
   },
   {
     id: 'join-or-portions',
-    level: 'expert',
+    level: 'scale',
     label: 'A join next to portions: the SQL of both',
     summary:
       'The screen of open rentals at Kadıköy Pier needs five related entities together: each rental with its rider, its bike, the bike’s model and station, and its extras (a many relation: helmet, lock, child seat). A relational schema answers it with one statement of six joins. A repository answers it with a list of the rentals, filtered on the station id their portions store, and one read by key per target entity to fill the pairs. Both ran on PostgreSQL 16 with the same records (5 rentals, 3 of them open at Kadıköy Pier); the SQL of each, and what it costs, follows the example. It is the trade the top of the page describes: no join and the same code on every store, paid for with a copy of ids that a worker keeps current.',
@@ -368,7 +368,7 @@ out('screen', screen);`,
   },
   {
     id: 'current-historical',
-    level: 'expert',
+    level: 'scale',
     label: 'Current or historical: when the source changes',
     summary:
       'The ids of a portion can change: a brand moves to another country. Each relation says what its owners do: `current` follows the source (a bike shows its brand’s country of today), `historical` keeps it as it was written (a sale keeps the brand’s country of the day it was sold, which is what its invoice and its taxes were based on). A change of a portion leaves `{entity}.portion-changed` in the outbox, and `EntityWorker` rewrites the records that store it on a `current` path, in the background, batch by batch; a `historical` path is never touched. The entity gives the default (facts `historical`, master data `current`), a field overrides it. On this page the worker runs as a handler of an `OutboxRelay`, which a service runs in the background and the example drains by hand.',
@@ -420,7 +420,7 @@ out('sale.brand', sale.brand); // never touched`,
   },
   {
     id: 'gone',
-    level: 'expert',
+    level: 'scale',
     label: 'A source that is gone',
     summary:
       "A view never fails because of a relation: a source that was removed, is in the trash, or cannot be read right now shows as `{ id, name: '?id' }`, so the record keeps its relation on screen and a list never breaks. A view never tells a deleted source from one that never existed; inside the service the repository still knows. Going in it is the other way: a write that names a source that does not exist fails with `RelationNotFoundError`. What an owner does when its source is trashed is the relation’s `onDelete`: `keep` (the default), `mark`, or `cascade` (a part of it goes with it), done by `EntityWorker`.",
@@ -459,7 +459,7 @@ try {
   },
   {
     id: 'writers',
-    level: 'expert',
+    level: 'scale',
     label: 'Who wrote: pairs without a portion',
     summary:
       "`createdBy` and `updatedBy` are relations too, to users and clients of other services, but they break the portion rule on purpose: a portion is kept current by a worker when its source changes, and these ids sit in every record of every entity, so they are stored as plain ids (`{ user, client, actor, kind, source }`) and named only when read. `views` turns `user`, `actor` and `client` into pairs: the users through `users.hook(...)` (the users service), the clients through `clients.hook(...)` (the OIDC service), one ask per hook for all the records of an answer, like the pairs of a portion. A pair the hook gave is kept 10 minutes in the process; an id it did not know is asked again next time. Without a hook a part is `{ id, name: id }`; an unknown id or a failing hook is `{ id, name: '?id' }`, the same mark as a source that is gone. Events and history keep the ids.",
@@ -501,7 +501,7 @@ out('createdBy', rows.map((row) => row['createdBy']));`,
   },
   {
     id: 'remote',
-    level: 'expert',
+    level: 'scale',
     label: 'Pairs and portions from another service',
     summary:
       'A relation may point to an entity of another service: an order line of the sales service stores the bike model of the catalog service. Its pair source is the catalog’s `@Remote` (`pairSources.remote(BikeModel, remote)`): the portion is read through its `portionsOf` route at the write, the pairs through `pairsOf` at the read, one call per target for a whole list, and a code the caller sent instead of an id through `portionsByCode`. The catalog serves those routes from `EntityApi`, only to a service’s machine token. Pairs are kept 5 minutes per pod, or shared by the pods through a cache, and cleared in every pod when a pair changes (`RelationSettings`).',

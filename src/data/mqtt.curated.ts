@@ -22,7 +22,7 @@ export const MQTT_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, topics and filters',
     summary:
       "MQTT is the protocol of devices: bikes, locks and chargers send their readings and take their commands over a light connection that survives a bad network. A connection is set up once in `main.ts` with its driver, `MqttJs.named('devices').configure(MQTT_JS_CONFIG).attach()`; `MqttHost` opens it at the start and closes it at the end. Topics are MQTT topics separated by `/`, a kebab-case domain first and ids after it (`devices/b-17/telemetry`); a filter takes `+` for one segment and `#` for the rest. `publish(topic, { data, qos })` sends, QoS 1 by default; `subscribe({ filters, handler })` listens, and a message is acknowledged once its handler ran, so a crash in between has it sent again. A received message carries its `topic`, the `filter` that matched it, its `data` and its `qos`. Payloads are JSON by default.",
@@ -64,7 +64,7 @@ await app.stop(); // hide`,
   {
     id: 'subscribers',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'Subscribers and publishers',
     summary:
       'The declarative side: an `@MqttSubscriber` class handles filters with its `@OnTopic` methods, through the handler pipeline of the core (`@Input` checks what a device sent; the message is in `ctx.get(MQTT_MESSAGE)`); an `@MqttPublisher` class sends with its `@PublishTopic` methods, whose topic is a template filled from `options.params` (`devices/{deviceId}/commands`) and whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of a `@PublishTopic` method is only `return publishedTopic(command, options)`: `@MqttPublisher` replaces it with the code that fills the topic, checks and sends, and the placeholder keeps TypeScript content. A message comes from outside the service, so its handler runs in a context of kind `mqtt` and its writes follow the field rules like those of an HTTP call. Without `mqtt` in the decorator a class uses the connection `main`.',
@@ -133,7 +133,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'retained',
-    level: 'beginner',
+    level: 'build',
     label: 'Retained messages and shared subscriptions',
     summary:
       '`retain: true` keeps the last message of a topic on the server for every new subscriber: a dashboard that opens now sees the last state of each bike at once, without waiting for the next reading. `clearRetained(topic)` removes it, so a dashboard that subscribes after it gets nothing for that topic until the next retained message; a message with an empty payload never reaches a handler. A shared subscription, `group` (`$share/<group>/...` on the wire), spreads the messages of a filter over the subscribers of the group, so the pods of a service share the telemetry instead of each storing every reading.',
@@ -171,7 +171,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'formats',
-    level: 'expert',
+    level: 'scale',
     label: 'Payload formats, and MQTT 3.1.1',
     summary:
       "Devices often send what they can: a line of text, a few packed bytes. `format: 'text'` reads and writes strings, `format: 'binary'` bytes, JSON by default. On MQTT 5 the correlation id, the data version, own headers and the context fields marked `propagate` travel as user properties, and the subscriber takes the correlation id back; the baggage only from trusted publishers (`isBaggageTrusted`), since a device could set any context field. On MQTT 3.1.1 (`hasProperties` false) nothing travels beside the payload, and own headers are refused instead of lost: a publish with `headers` on a connection named `legacy` fails with `MQTT legacy has no user properties (MQTT 5) for headers`.",
@@ -218,7 +218,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'broker',
-    level: 'expert',
+    level: 'scale',
     label: 'A broker inside the process',
     summary:
       'A service may be the broker itself: for a few hundred devices in a shop, or for tests, an MQTT broker in the process saves a server. The `mqtt-broker` area holds one provider, `AedesProvider` of `@leyyo/mqtt-aedes` (MQTT 3.1.1 over TCP); `MqttBrokerHost` starts it before the connections open and closes it after them. `.broker({ port, host, isAnonymousAllowed })` takes the Leyyo options (port 0 picks a free one), `.aedes(...)` the hooks of Aedes (`authenticate`, `authorizePublish`, `authorizeSubscribe`); a broker without authentication is refused unless it says it allows anonymous clients.',
@@ -278,7 +278,7 @@ await app.stop(); // hide`,
   {
     id: 'timeouts',
     principles: ['timeouts', 'graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'At least once, a handler that takes too long, a flood of devices',
     summary:
       'A message is acknowledged once its handler ran, also when it failed (logged): at least once, since a message acknowledged when it is only queued would be lost when the process dies; so a handler is idempotent. The messages of one subscription are handled one after the other. A handler takes at most `handlerTimeoutMs` (60 s) with one message: its signal (the second argument of the handler) aborts, the subscriber waits `handlerGraceMs` for it to end, and the message counts as failed and is acknowledged. A `stop()` aborts the signals with `MqttUnavailableError` and still acknowledges; after a `close()` a message whose aborted handler failed is not acknowledged and comes again in the next session; a pause aborts nothing. A subscriber holds at most `maxPending` messages (1000); one past it is dropped and acknowledged, counted `dropped` (eight readings at once behind a stuck first one, with `maxPending` 3: two are saved after it, five dropped), so a flood of devices never grows the memory without end. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
@@ -330,7 +330,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Topic checks and policies',
     summary:
       'A topic’s first segment is a kebab-case domain, the others may hold ids; `+` and `#` belong to filters, never to a published topic. `prefix` (`MQTT_JS_PREFIX`) is a first segment on the wire only (`prod/devices/b-17/telemetry`), so environments share a broker. The mistakes are developer errors before anything is sent: a wildcard in a published topic or a domain of another form (`bikeDevices/b-17/telemetry`), both `A topic is <domain>/<segment>/..., the domain in kebab-case, without + or #`, and a data version that is no positive integer (`The data version 0 on MQTT main must be a positive integer`). A filter or a topic template may be given by its policy (`MessagingPolicy` of `@leyyo/core`): a subscriber outside its readers fails at the start. The topics received and published are never reported to the hooks, since a topic may name a device.',
@@ -361,7 +361,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
       'Every driver maps its library’s answers to the same classes: a server that cannot be reached, or a failed ping, is `MqttUnavailableError` (503) and marks the connection down; a message over the server’s packet limit `MqttMessageTooLargeError` (413); a message or a filter the server refused `MqttPublishRefusedError` or `MqttSubscriptionRefusedError` (403); a quota `MqttQuotaError` (429); an acknowledgement that did not come in time `MqttTimeoutError` (504); refused credentials `MqttAuthenticationError` (the CONNACK codes 4, 5, 0x86, 0x87, 0x8C). `.optional()` lets the service start without the connection. A persistent session (`clean: false`) keeps its subscriptions on the server with the messages queued for them while the service is away. MQTT 5 ends a session without an expiry when its connection closes, so the MQTT.js driver sends one with the CONNECT of a persistent session: `sessionExpirySeconds` (`MQTT_JS_SESSION_EXPIRY_SECONDS`, read at every connect), else `properties.sessionExpiryInterval` of `.native(...)`, else one day (86 400); past it the server drops the session and its queued messages, so a service away longer starts afresh. MQTT 3.1.1 has no expiry (the server keeps the session as long as it wants), and a clean session sends none.',
@@ -418,7 +418,7 @@ MqttJs.named('devices').configure(MQTT_JS_CONFIG).optional().attach();
   {
     id: 'drivers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers',
     summary:
       'MQTT.js speaks MQTT 3.1.1 and 5 over TCP, TLS and WebSocket to any broker (Mosquitto, EMQX, HiveMQ, a broker of the cloud); `@leyyo/mqtt-aws` speaks to AWS IoT Core on aws-crt, with X.509 certificates, SigV4 (the credentials of `@leyyo/cloud-aws`) or a custom authorizer; Aedes is the broker inside the process. Every driver takes the same options (`prefix`, `handlerTimeoutMs`, `handlerGraceMs`, `maxPending`, `callTimeoutMs`, `isBaggageTrusted`), and a connection named other than `main` reads `MQTT_JS_{NAME}_*`.',
@@ -447,7 +447,7 @@ class FleetSubscriber { /* ... */ }`,
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`MqttHost` gives every connection a non-critical health check, `mqtt-<name>`, and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic.',
@@ -480,7 +480,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A broker client the platform has no driver for gets one by extending `MqttBase`, with a setup of `MqttSetup`: the driver opens and closes its client, publishes an outgoing message (`MqttWireOutgoing`: topic, payload, QoS, retain, properties), subscribes and unsubscribes filters (`MqttWireFilter`) and hands the incoming messages (`MqttWireIncoming`) to the base with a way to acknowledge them, pings the server and maps its library’s answers (`errorClassOf`); it says whether it carries properties (`hasProperties`). A broker inside the process is a provider of the `mqtt-broker` area (`MqttBrokerProvider`). The base gives the rest: the topic and filter checks, formats, the correlation id and baggage, acknowledgements after the handler, `maxPending`, handler timeouts, subscribers and publishers, metrics, health and hooks. `mqttSuite` of `@leyyo/mqtt/testing/suite` is the shared suite every driver passes (`@leyyo/mqtt/testing` keeps only `MqttMemory` and loads without Vitest).',

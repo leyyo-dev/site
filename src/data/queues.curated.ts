@@ -21,7 +21,7 @@ export const QUEUES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4', '12f-8'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, jobs and workers',
     summary:
       'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` opens it, starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
@@ -68,7 +68,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'workers',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'Workers and dispatchers',
     summary:
       "The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued and the bug shows where it was made. The body of an `@Enqueue` method is only `return enqueued(report, options)`: `@Dispatcher` replaces it with the code that checks and adds, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Dispatcher`). A job whose data fails `@Input` in a worker fails at once, without retries, since no retry can fix it. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts, so a one-off task never steals jobs from the service. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
@@ -182,7 +182,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   },
   {
     id: 'scheduling',
-    level: 'beginner',
+    level: 'build',
     label: 'Delays, priorities and keys',
     summary:
       '`delayMs` runs a job no sooner than that (a reminder in an hour); `priority` (0 to `MAX_PRIORITY`, higher first) lets an urgent job pass the others; `key` adds a job once until that job is finished, and an add of the same key answers its id again, so a double click or a retried request does not queue the work twice. A driver says what its system cannot do (`hasPriority`, `hasProgress`, `hasJobState`, `hasUniqueKey`), and a call it cannot keep is refused instead of ignored. Why refuse and not ignore: a priority that is silently dropped looks fine on a laptop and lets the brake repair wait behind a hundred routine checks in production.',
@@ -247,7 +247,7 @@ await app.stop(); // hide`,
   {
     id: 'retries',
     principles: ['retry-backoff', 'graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Retries, and jobs that failed for good',
     summary:
       'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue, where `findJob` shows it (`state: failed`, `attempts`), and is never dropped: a person decides what happens to it. The states are `JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard. `listFailed` lists the failed jobs with the name of the last error (the memory queue keeps no list of them: its `hasFailedJobs` is false), `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died (or stalled, or ran past the system’s own limit) is run again, so a handler must be safe to run twice; leyyo does not remember which jobs ran for you. In a test, `drain()` of `QueueMemory` waits for the retries: it answers once no job runs and none waits for its next try, so the test waits for no clock (a job whose queue has no worker, or that waits for its own `delayMs`, is not waited for).',
@@ -300,7 +300,7 @@ await queues.get().removeFailed('mails.send-receipt', ['job-77']); // a rider wh
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'A job that takes too long',
     summary:
       'One try may run `jobTimeoutMs` (15 minutes). When it passes, the try’s `job.signal` is aborted with `HandlerTimeoutError`, and the worker keeps the job (its lock, its visibility) up to `jobGraceMs` for the handler to end; then the try fails and the job is tried again. A handler that has not ended keeps its slot of the worker’s `concurrency` until it does, so a pod never runs more jobs than its concurrency, and every driver keeps such a job hidden until the handler ended, so it never runs twice at once while the worker runs. A stop or close of the worker aborts the running tries’ signals with `QueueWorkerStoppedError` and waits at most `jobGraceMs`: a handler that ends by then keeps its result, one that does not fails its try and the job is tried again, so a handler that ignores its signal may run next to that try. A pause aborts nothing. Why a signal and not a kill: JavaScript cannot cancel a running promise, so the handler is asked to stop and must listen, passing `job.signal` to every call; and it stays idempotent, since a try that ignored its signal may still land. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
@@ -348,7 +348,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'lease',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Leases and fencing: a job another worker took',
     summary:
       'While a job runs, its worker holds a lease on it: BullMQ a lock in Redis, renewed every half of `lockDurationMs` (30 s); SQS the visibility of the message, kept hidden 30 s at a time and renewed every 10 s; pg-boss the active state of the job, kept by its heartbeat. A lease lasts only as long as it is renewed, and a renewal can fail while the handler goes on: Redis unreachable for this pod only, an event loop blocked for half a minute, a network that drops the extension. The server then gives the job to another worker, and two handlers would run it at once, the late one writing over the work of the other. Fencing stops the late one. When a driver can no longer keep the lease, it aborts the lease of that job (`leaseLost` of the job it hands the base); the base aborts the handler’s `job.signal` with the reason (`QueueUnavailableError`, `op: lease`, or the driver’s own), stops waiting for it like at its timeout, and fails the try, so the job goes on with the worker that has it now. BullMQ is fenced when it reports `lockRenewalFailed`, and also when no renewal came within `lockDurationMs` less a quarter of the renewal time (26.25 s of 30 s), so a renewal that hangs is caught before the lock runs out. SQS is fenced when no extension worked for the visibility less one beat. pg-boss aborts the job’s signal when its heartbeat finds the claim gone (expired, failed, taken elsewhere), and Leyyo fails or cancels a job with its id and its try (`retryCount`), so a late worker can never settle a try that is no longer its own: that pair is the fencing token. Fencing ends what the process controls: a handler that ignores its signal, or a write already sent, still lands. So a handler passes `job.signal` to every call it makes, and a write that must not land twice carries its own guard (an idempotency key, a version checked in the update).',
@@ -410,7 +410,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'features',
-    level: 'expert',
+    level: 'scale',
     label: 'Throttles, debounces, groups, rate limits and flows',
     summary:
       'What the systems do beyond the core, under one name each, where the driver has it: `throttleMs` with a `key` adds a job once per window; `debounceMs` with a `key` collects the adds of a burst into one job, run once the adds stop (reindex a product once its edits end); `group` and `groupConcurrency` keep at most that many jobs of one group running over every worker (one shop’s imports at a time); `rateLimit: { max, durationMs }` on a worker bounds how many jobs start in a window over every worker (a mail provider’s limit); `addFlow` adds jobs that wait for others, in any queues. A driver that lacks one says so (`hasKeyWindows`, `hasDebounce`, `hasGroups`, `hasRateLimit`, `hasFlows`) and refuses it, so a feature never silently does nothing: pg-boss has throttles, debounces, groups and flows, BullMQ throttles, debounces, rate limits and flows; the memory queue has none of them and refuses a debounce with `The memory driver has no debounce of a key`, a flow with `The memory driver has no flows`.',
@@ -445,7 +445,7 @@ const ids = await queue.addFlow([
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Queue names and data versions',
     summary:
       'Queues are `<domain>.<command>` in kebab-case: a command, since a job is work someone asked for (`mails.send-receipt`), unlike the event topics of a broker (`rentals.rental-created`), which say what happened. A queue never carries a version: a breaking change of the data raises `dataVersion`, carried in the `data-version` header, and a worker reads both while dispatchers move, since jobs added before a deploy still wait in the queue after it. A received job without the header is version 1; one whose version is no positive integer fails for good, logged, and never reaches the handler. The mistakes are developer errors before anything is added: a queue of another form (`A queue is <domain>.<command> in kebab-case`, for example `mails.sendReceipt`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`), a priority above `MAX_PRIORITY` (1000; `priority is an integer from 0 to 1000`), a `key`, a `group` or a flow’s `ref` longer than `MAX_KEY_LENGTH` (255 characters; `A key is from 1 to 255 characters`), a flow of more than `MAX_FLOW_JOBS` (100) jobs.',
@@ -488,7 +488,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is.',
@@ -545,7 +545,7 @@ QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach()
   {
     id: 'drivers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers',
     summary:
       'pg-boss in PostgreSQL is the default. Why: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. Upstash QStash over its HTTP API, pushing the jobs to a route of the service (below). BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
@@ -576,7 +576,7 @@ class MailDispatcher { /* ... */ }`,
   {
     id: 'qstash',
     principles: ['12f-4'],
-    level: 'expert',
+    level: 'scale',
     label: 'Upstash QStash: jobs pushed to the service',
     summary:
       '`@leyyo/queue-qstash` (0.1.0) runs the jobs of a service on Upstash QStash, for a service with no server of its own to keep a queue (serverless, edge). It speaks QStash’s HTTP API without an SDK and is pushed instead of polled: `add` publishes a job (`POST /v2/publish/...`) to `{deliveryUrl}/leyyo/queue/qstash/{queue}` with `Upstash-Retries`, `Upstash-Retry-Delay` (doubled with `isBackoff`), `Upstash-Delay` (whole seconds, rounded up) and the job’s headers (`Upstash-Forward-Leyyo-H-*`, back as `Leyyo-H-*`). The first worker adds the route `POST /leyyo/queue/qstash/:queue` to the HTTP server of `@leyyo/server`, under its context path. Since anyone on the internet can call that route, every delivery is checked first with the `qstash` scheme of `@leyyo/webhook-signature` (0.1.5): `Upstash-Signature` is a JWT signed with the current or the next signing key, whose `sub` must be that address and whose `body` the SHA-256 of the body; one that fails is answered 401, logged as a warning and never runs. The answer tells QStash what to do: 200 when the job succeeded, 500 to try it again (QStash waits as told), 489 with `Upstash-NonRetryable-Error: true` when it failed for good (a `ValidationError`, or its last try), 503 when no worker of the queue runs in the process. The worker’s `concurrency` is kept in the process: a delivery past it waits for a free slot, and several workers of a queue (two pods, or two in one process) share the deliveries. The connection asks QStash for its queues as it opens, so a wrong token fails at the start; without a token, a current signing key or a delivery address it is the developer error `leyyo.queue.qstash.missing-options`. `QueueQstash.create(name?)` answers a `QueueQstashSetup`, whose `.configure(...)` takes `QUEUE_QSTASH_CONFIG` (the FQN of `QueueQstashConfig`, which reads `QUEUE_QSTASH_*` when the connection opens) or a `QueueQstashOptions` object; the connection fields are sealed, and the tuning options are those of every driver. The limits: no priorities, no progress, no job states (`findJob` is refused, since a delivered message cannot be read back), no unique keys (QStash’s deduplication holds for 10 minutes only), no throttles, debounces, groups, rate limits, flows or list of failed jobs (QStash keeps those in its dead letter queue); delivery is at least once. QStash’s own queues (`/v2/enqueue`) are not used: their parallelism is set by the publisher, which does not know the worker’s `concurrency`. Behind a gateway that changes the path, `deliveryUrl` is the public address, while the route stays under the server’s own context path.',
@@ -618,7 +618,7 @@ await queues.get().add('mails.send-receipt', { data: receipt, priority: 10 });
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`QueueHost` gives every connection a non-critical health check, `queue-<name>`, and `queueMetrics` counts the jobs added, run and failed and their durations, labelled by the queue, never by a job’s data. A hook (`queues.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest. The workers and dispatchers report their endpoints like the readers and writers of a broker.',
@@ -651,7 +651,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A queue system the platform has no driver for gets one by extending `QueueBase`, with a setup of `QueueSetup`: the driver opens and closes its client, adds jobs on the wire (`WireJob`: queue, payload, headers, delay, priority, key), starts a processor (`WireProcessor`) that hands it the jobs it receives (`WireReceived`) and tells it the outcome, reads a job’s state, and maps its library’s errors (`errorClassOf`); it says what it can do (`hasPriority`, `hasDebounce`, `hasFlows`, ...). The base gives it the rest: the name and header checks, the correlation id, data versions and baggage, retries and their waits, job timeouts and their grace, `callTimeoutMs`, workers and dispatchers, metrics, health and hooks. `queueSuite` of `@leyyo/queue/testing/suite` is the shared suite every driver passes.',

@@ -16,7 +16,7 @@ export const API_DOCS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'openapi',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'The OpenAPI document of the routes',
     summary:
       'The routes a service serves are already declared in code: the contract’s method, path, input DTO and output DTO, the errors it throws. `OpenApiProvider` of `@leyyo/doc-openapi` writes the OpenAPI 3.1 document from them, so it never drifts from what runs. Fields of the input become parameters (`path`, `query`, `header`) or the body, as the server reads them; the status follows the server (201 for `POST`, 204 without `@Output`, 200 otherwise, or `@Status`); the DTOs go into `components.schemas` as JSON Schema 2020-12, each named through `contractNames` of `@leyyo/core`, so the same code always gives the same names and a generated client changes only when the code does: a class by its FQN (`velo.fleet.Bike`), a class the framework makes by a name derived from its source (the view of an entity `velo.orders.OrderView`, the inputs of `EntityApi` `velo.orders.OrderCreate`, `OrderReplace`, `OrderPatch` and `OrderClone`, a mapped type `velo.orders.PartialOrderDto`), a class without an FQN by its class name with the warning `leyyo.core.fqn.missing`; two types of one name are the developer error `leyyo.core.contract.name-clash`, naming both, never a `_2`. An input typed by an interface (`create(input: NewRefund)`) is documented from its record in `types.json`, with its body or query and its 422 answer, as the server reads and checks it. `info` comes from `.doc({ title, version, description })`, or the application’s package name and version; `.openapi(...)` adds what Leyyo does not know (servers, security schemes, tags). Why from the code: a document is useful only while it matches the code, and every decorator written only for the document is a second copy that drifts. Why an interface as the input is suggested: it lives in the service’s types package, so one interface is what the front end sends and what the server checks, with no class and interface pair to keep in step.',
@@ -82,7 +82,7 @@ out('doc.components.schemas', Object.keys(doc.components.schemas)); // named by 
   {
     id: 'asyncapi',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'The AsyncAPI document of the events',
     summary:
       'The events a service sends and reads are declared too: a `@Producer` with `@Publish(topic)`, a `@Listener` with `@OnEvent(topic)`, and the same in the queue, pub/sub, MQTT and WebSocket areas. `AsyncApiProvider` of `@leyyo/doc-asyncapi` writes the AsyncAPI 3.0 document: a channel per topic, a `send` operation per sending method and a `receive` operation per reading one (with its consumer group in `x-leyyo-group`), a message per topic and `dataVersion` with its `@Input` DTO as the payload and the headers the areas write. Dead letter topics and the platform’s own are left out.',
@@ -139,7 +139,7 @@ out('message.headers', Object.keys(message.headers.properties)); // what the bro
   },
   {
     id: 'websocket',
-    level: 'expert',
+    level: 'scale',
     label: 'The messages of the WebSocket server',
     summary:
       'The `ws` area has one channel, `ws`, at the path of the `ws` provider: an `@OnMessage` type is a `receive` operation. Since 2.0.9 of `@leyyo/doc-asyncapi` the channel also carries the `auth` message, a `receive` with its `reply` (`true`), when a controller has an `@OnAuthenticate` handler (named in `x-leyyo-handlers`); without one the server takes no `auth` message and the document writes none. The plugs of the `ws` provider that give a `catalog` are written on the same channel; Live of `@leyyo/websocket-live` is one: a `receive` per type it takes (`live.http`, `live.subscribe`, `live.unsubscribe`, each with a `reply`), a `send` per topic and notice it sends (`live.rental.record-updated`, `live.resync`). `x-leyyo-plug` names the plug, `x-leyyo-topic` marks a topic clients subscribe to, and the topic’s `permission` and `isolation` are `x-leyyo-permission` and `x-leyyo-isolation`; the payloads are the JSON Schemas of the catalog, with samples like every message. The catalog is read from `plugs` of the provider in the registry (`provider.list()` of `@leyyo/core`), so neither package imports the other. The plugs are given in the application’s setup, so `leyyo asyncapi`, which attaches no provider, writes `auth` and the `@OnMessage` types but not them.',
@@ -185,7 +185,7 @@ out('rentalUpdated', doc.operations['live.rental.record-updated']); // who may s
   },
   {
     id: 'serving',
-    level: 'beginner',
+    level: 'build',
     label: 'Serving and reading the documents',
     summary:
       '`OpenApiHost` and `AsyncApiHost`, added next to the HTTP server, serve the documents at `/infra/openapi.json` and `/infra/asyncapi.json` below the context path, next to the probes and metrics, so the rule in front of a service that closes `/infra` closes them too. They are served only when `API_DOC_IS_SERVED` is on (by default on a developer machine and in `development`), and every request runs the application’s `http` middleware (authentication, caller checks) like a route. A document is built at its first request. `@leyyo/doc-swagger-ui` and `@leyyo/doc-asyncapi-ui` show them as pages (`/infra/openapi`, `/infra/asyncapi`). `leyyo openapi` and `leyyo asyncapi` write the same documents to a file without starting the service, for a CI step or a client generator. Why off by default outside development: before, the documents were served in every environment and ran no middleware (a breaking change of the security defaults of `@leyyo/doc`).',
@@ -244,7 +244,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'decorators',
-    level: 'expert',
+    level: 'scale',
     label: 'The doc decorators',
     summary:
       'What a type, a validator or `@Pii` already says reaches the document by itself; the doc decorators of `@leyyo/doc` add only what code cannot say: `@Description` and `@Example` on a DTO or a field, `@Summary` and `@Tag` on a route or a contract, `@Deprecated` with what to use instead. They describe and never change what runs, so removing one changes the document and nothing else.',
@@ -302,7 +302,7 @@ out('bike', doc.components.schemas['velo.fleet.Bike']);`,
   {
     id: 'validators',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'What the validators say, in the schema',
     summary:
       'A rule is written once, on the field, and both the server and the document read it. Types, validators and pipes describe themselves through their `json-schema` property: `@MinLength(2)` adds `minLength`, `@Min(1) @Max(12)` add `minimum` and `maximum`, a format adds its `format` and `pattern`. A keyword a rule gives wins over the field’s own; the same keyword from two rules goes into `allOf`. Scoped rules go where their part is: `@MinLength.items(2)` into `items`, `.keys(...)` into `propertyNames`, `.values(...)` into `additionalProperties`; the keys of a `Record` are `propertyNames` too (allowed, never required). A rule with no keyword of its own (`@MaxWords(30)`) is listed in `x-leyyo-rules` with its options, a pipe in `x-leyyo-pipes`, so one definition says everything the server does to the value. `@Pii` adds `x-pii`; `@Secret` makes a field `writeOnly` with `format: password`. `schemaOf(type)` of `@leyyo/doc` gives the schema of any type or class, with the classes it uses in `$defs`.',
@@ -340,7 +340,7 @@ out('schema', schema);`,
   },
   {
     id: 'generics',
-    level: 'expert',
+    level: 'scale',
     label: 'Generic DTOs',
     summary:
       "A generic DTO declares its type parameters (`@Dto({ params: ['T'] }) class SliceDto<T>`), and a use gives the arguments: `HttpList.type(RentalDto)` for the list answer of the platform, or a type expression by FQN (`velo.rentals.Slice<velo.rentals.Rental>`). The document writes one definition per set of arguments, named after them (`leyyo.http.HttpList_velo.rentals.Rental`), with `T` replaced everywhere it appears, so a client generator gets a real type for each list and never an `any`. Two routes that answer the same `HttpList<RentalDto>` share one definition. For a package author: `contractNames` (a `ContractNames`) is the one place every contract builder of Leyyo (OpenAPI, AsyncAPI, the GraphQL schema) asks for a name; a builder of a contract of its own takes its names in `contractNames.scope('My contract')`, a `ContractNameScope` whose `claim(name, owner)` takes a name for a `ContractOwner` (its `key`, `label` and `from`, the same key twice being one type) and throws the clash, and a class the package makes for an application declares its name with `contractNames.derive(cls, { name, key?, origin })`, a `DerivedName` whose functions read other classes through a `DerivationContext` (`nameOf`, `keyOf`), read again at every naming, never cached.",
@@ -405,7 +405,7 @@ out('rentalSlice', schemas['velo.rentals.Slice_velo.rentals.RentalRow']);`,
   },
   {
     id: 'samples',
-    level: 'expert',
+    level: 'scale',
     label: 'Samples that never change',
     summary:
       "Every parameter, request body and JSON answer of the OpenAPI document, and every message of the AsyncAPI document, has an `example`, made by `SampleBuilder` of `@leyyo/doc` from the schema: the developer’s `@Example` first, then the samples of the validators and types, then the standard formats (`email`, `uuid`, `date-time`; reserved names such as `example.com` only), then the type within its limits. The value looks random but is seeded with its place, so a document built twice is the same and a diff shows only real changes. `sampleOf(Dto)` gives one in a call, for tests and mock servers, the same on every call; `sampleOf(Dto, { seed: 'random' })` gives new ones, still within the limits and with the `@Example` values.",
@@ -440,7 +440,7 @@ out('booking', booking);`,
   {
     id: 'errors',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors in the document',
     summary:
       'A route lists the errors it throws with `@Throws(...)`; the document groups them by their status, each with the error body every Leyyo service answers (`leyyo.http.Error`: the error’s name and its params) and the classes that answer with that status. A route with an input also answers 422, the refusal of the validation. So a client knows from the document which errors to tell apart, by name, without reading the service.',
@@ -499,7 +499,7 @@ out('errorBody', doc.components.schemas['leyyo.http.Error']); // the same body e
   },
   {
     id: 'cli-hub',
-    level: 'guru',
+    level: 'extend',
     label: 'Without starting the service, and upstream',
     summary:
       '`leyyo openapi [--out <file>] [--context-path <path>]` and `leyyo asyncapi` write the documents without starting the service: the packages declare the commands in their package.json, and the CLI runs their entry in the project’s folder, which loads the built controllers and builds the document with the code of the server (`--title`, `--version`, `--description` replace the project’s). A CI step writes them for a client generator or a portal; a project without the package is told to add it. In a running cluster, `apiDocHub` of `@leyyo/doc` sends the documents of each service upstream, so a central portal shows every service’s API without each one exposing `/infra`.',

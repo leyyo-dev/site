@@ -22,7 +22,7 @@ export const WEBHOOK_SIGNATURES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'sign',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Signing a call',
     summary:
       'A webhook is a call a service makes to a URL someone else registered, and the receiver must know it came from that service and was not changed on the way. `@leyyo/webhook-signature` signs and checks such calls by the Standard Webhooks spec, the scheme of Svix, Resend, Clerk and others, so a receiver using any library of the spec checks what leyyo sends, and leyyo checks what they send. `webhookSignature.sign({ id, body, secrets, timestampS? })` (`WebhookSignInput`) gives the three headers of the call (`WebhookHeaders`): `webhook-id`, the id of the message, the same on every try so the receiver can drop repeats; `webhook-timestamp`, the Unix seconds of this try (now when `timestampS` is not given); and `webhook-signature`, `v1,` and the base64 HMAC-SHA256 of `{id}.{timestamp}.{body}`. The spec’s own example (secret `whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`, id `msg_p5jXN8AQM9LWM0D4loKWxJek`, timestamp 1614265330, body `{"test": 2432232314}`) gives its signature `v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=`. A secret is `whsec_` and base64 bytes: `webhookSignature.createSecret()` makes one of 32 random bytes, kept with the endpoint and shown to the receiver once. Sign exactly the bytes you send: `body` is a string or a `Uint8Array`, and the same text as bytes gives the same signature.',
@@ -57,7 +57,7 @@ out('headers', headers);`,
   {
     id: 'verify',
     principles: ['secure-by-default', 'fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Checking a call you received',
     summary:
       '`webhookSignature.verify({ body, headers, secrets, toleranceMs?, nowMs? })` (`WebhookVerifyInput`) checks a call that arrived and answers its id and timestamp (`VerifiedWebhook`), or throws; a call that throws is never acted on. The checks run in order, each with an error of its own, all 401 (`UnauthorizedError`): a header missing or empty is `WebhookHeaderAbsentError` (its name in `header`, as in “Webhook header webhook-id is absent”), a timestamp that is no whole number of seconds or lies more than `toleranceMs` before or after now is `WebhookTimestampStaleError` (`timestamp`, `toleranceMs`), and no `v1` entry matching under any of the secrets is `WebhookSignatureInvalidError` (`id`), also when the call was signed with another secret. The signatures are compared in constant time. `headers` is the plain object Node.js gives (`req.headers`, `WebhookHeaderSource`): names in any case, and a header given twice counts by its first value. `body` must be the raw body, the bytes or the text exactly as they arrived: a body parsed and written again with `JSON.stringify` loses its spaces and its key order, and fails. A secret is taken with or without its `whsec_` prefix. `nowMs` stands for the clock, for tests.',
@@ -112,7 +112,7 @@ try {
   {
     id: 'repeats',
     principles: ['defense-in-depth'],
-    level: 'beginner',
+    level: 'build',
     label: 'Replays and repeats',
     summary:
       'A signature proves who sent a call, not that it is the first time it arrives. Two things keep a receiver from acting twice. The time window: `verify` refuses a timestamp more than `toleranceMs` from now, either way (`WebhookTimestampStaleError`); `WEBHOOK_TOLERANCE_MS` (300000, 5 minutes) is the default, so a call recorded by an attacker cannot be sent again an hour later. The id: a sender tries again until it gets a 2xx, and a call can be sent twice when the sender stops after the call but before it wrote the answer (webhooks are delivered at least once), always with the same `webhook-id` and a new timestamp and signature. The receiver keeps the id it got from `verify` as handled once its work is done, and answers a later call with that id with a 2xx without handling it again. Keep the id longer than the sender retries (hours, not `toleranceMs`: every try has a new timestamp), and where every pod of the receiver sees it. A route of `@leyyo/server` gets all of this from `@VerifyWebhook` of `@leyyo/webhook-receiver` (`/webhook-receivers/#once`): the signature, then the id claimed while the handler runs (a second try meanwhile answers 409), kept 24 hours after it, freed when the handler fails.',
@@ -156,7 +156,7 @@ out('replayed an hour later', receive(firstTry, (sentAt + 3600) * 1000));`,
   {
     id: 'rotation',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'Rotating a secret',
     summary:
       'A secret is changed without a moment in which calls fail. During a rotation the sender signs with both secrets: `secrets: [newSecret, oldSecret]` gives one `v1,` entry per secret in `webhook-signature`, separated by a space, and a receiver that still has the old secret passes the call as one that already has the new one. The receiver may hold both too: `verify` accepts a call when any entry matches any of its secrets. When every receiver has the new secret, the sender drops the old one (`@leyyo/webhook` does it after `rotationMs`, 24 hours). An entry of another version (`v1a`, a future one, a malformed one) is skipped; a header with nothing but such entries fails as `WebhookSignatureInvalidError`.',
@@ -202,7 +202,7 @@ out('message', message);`,
   {
     id: 'asymmetric',
     principles: ['least-privilege'],
-    level: 'expert',
+    level: 'scale',
     label: 'Asymmetric signatures (v2a)',
     summary:
       'With a shared secret, everyone who can check a call can also sign one. With a key pair the receiver holds only a public key: the sender keeps `whsk_` (the secret key) and gives `whpk_` (the public key) to every receiver. `webhookSignature.createKeyPair()` makes one (`WebhookKeyPair`: the base64 of the 32-byte ed25519 seed and of the 32-byte public key, as in the spec), `publicKeyOf(secretKey)` gives the public key of a secret key. `v2a` is an ed25519 signature of the SHA-256 of `{endpointId}.{id}.{timestamp}.{body}`: the id of the endpoint is signed too but never sent in the call, so one key pair can sign the calls of every endpoint and a call cannot be replayed to another endpoint (checked with another endpoint id, it fails as `WebhookSignatureInvalidError`). ed25519 signatures are deterministic, so the spec’s key gives the spec’s signature. A secret key in `secrets` gives a `v2a,` entry next to the `v1,` entries of the secrets, so the same call passes a receiver with the secret and one with the public key. `endpointId` is required with a key on both sides, and may hold no `.`, which would make the signed content ambiguous; the receiver takes it from where it got the public key, never from the call. A secret key may verify too (its public key is derived). `v1a`, the earlier asymmetric version without the endpoint id, is deprecated by the spec and not made; its entries are skipped.',
@@ -252,7 +252,7 @@ out('message', message);`,
   {
     id: 'sender-keys',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The keys of the sender',
     summary:
       'The sender of `@leyyo/webhook` signs every call with the endpoint’s own secret (`v1`) and, when `WEBHOOK_SIGNING_KEYS` is set, with each of its secret keys (`v2a`, with the endpoint’s id). The key is `whsk_` secret keys separated by `;`, kept secret (`@Secret()`) and read on its first use; one pair per environment is enough, as the spec says. A key that cannot be read stops the start of the sender, not every call later. `webhooks.publicKeys()` gives their public keys (none without the key), for the receivers that check `v2a`; the management routes of `@leyyo/webhook-http` serve them as `GET /public-keys`. A key is rotated like a secret: add the new key, give the receivers its public key, remove the old key later.',
@@ -280,7 +280,7 @@ await app.stop(); // hide`,
   {
     id: 'provider-schemes',
     principles: ['dry'],
-    level: 'expert',
+    level: 'scale',
     label: 'The schemes of single providers',
     summary:
       'Stripe, GitHub, Slack, Shopify and Upstash QStash sign their webhooks with schemes of their own: another header, hex instead of base64, the timestamp somewhere else or nowhere, a JWT. `webhookSchemes.verify({ scheme, body, headers, secrets, endpointId?, url?, toleranceMs?, nowMs? })` (`WebhookSchemes`, `WebhookSchemeInput`) checks a call of any of them by its `scheme`, a `WebhookScheme` (`WebhookSchemeItems`: `standard`, `stripe`, `github`, `slack`, `shopify`, `qstash`), and answers the id and the signed timestamp the scheme carries (`VerifiedSchemeWebhook`); `standard` is `webhookSignature.verify` itself. Each provider scheme is an HMAC-SHA256 compared in constant time; any of the secrets may match (two during a rotation), and any `v1` of Stripe’s header. The secret of a provider is used as text, exactly as the provider shows it (Stripe’s `whsec_...` included, never decoded as base64). The errors are those of `verify` (all 401): a missing header, a signed timestamp more than `toleranceMs` from now (Stripe, Slack and QStash; GitHub and Shopify sign none, so only their id keeps a replay out), no signature that matches, including a changed body. QStash (since 0.1.5) sends `Upstash-Signature`, a JWT (HS256) signed with its current signing key: its `iss` must be `Upstash`, its `exp` and `nbf` lie within the tolerance, its `body` claim is the base64url SHA-256 of the body, and its `sub`, the address QStash called, must equal `url` when the input gives one, so a message meant for another address of the service is refused; the secrets are the current and the next signing key (`sig_...`), so a rotation of the keys in the Upstash console never fails a call. Its id is `Upstash-Message-Id`, and the `iat` claim of the token, when it has one, is the answer’s `timestampS` (since 0.1.6): the field that carries the signed time of the other schemes, so a receiver reads it the same way for all of them. `@leyyo/queue-qstash` checks every push it gets this way, with the address of the queue’s route as `url` (`/queues/#qstash`). No secret, or only empty ones, is `leyyo.webhook.no-secret`, and a scheme that is not one of these is `leyyo.webhook.unknown-scheme`. A route of `@leyyo/server` takes them with `@VerifyWebhook({ scheme })` of `@leyyo/webhook-receiver` (`/webhook-receivers/#schemes`), whose `url` option passes the route’s public address on for QStash. For a scheme that is none of these (the payment drivers’: Adyen’s HMAC over fields, Iyzico’s, Paddle’s), `webhookHmac` (`WebhookHmac`) gives the parts. `hmac(algorithm, key, data, encoding)` is the HMAC of `data` (`WebhookHmacAlgorithm`: `sha1`, `sha256`, `sha512`) as `hex` or `base64` text. `isEqual(expected, given)` compares two signatures in constant time, and is `false` for different lengths and for `undefined` (a header that was not sent): never compare a signature with `===`, whose time tells an attacker how many characters were right. `isFresh(timestampS, toleranceMs, nowMs?)` says whether a timestamp, whole seconds as a number or as digits, lies within the tolerance of now, either way; anything else (a fraction, a sign, spaces, hex) is `false`. The drivers of `@leyyo/payment` check their notifications with it.',
@@ -370,7 +370,7 @@ out('tampered', checkNotification(header.slice(0, -1) + '0', 1795000002_000));`,
   {
     id: 'mistakes',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Mistakes refused at once',
     summary:
       'What a caller of the package gets wrong is a developer error, thrown before anything is signed or checked, never an answer to the other side. No secret is `leyyo.webhook.no-secret`. A secret that is no base64, or a `whsk_` or `whpk_` key that is not 32 bytes, is `leyyo.webhook.invalid-secret`, with its place in the list (`index`) and never its value. To `sign`, an empty id is `leyyo.webhook.sign.empty-id`, a timestamp that is no whole, non-negative number of seconds `leyyo.webhook.sign.invalid-timestamp`, and a public key, which can only verify, `leyyo.webhook.sign.public-key`. A key without an endpoint id, or with one that holds a `.`, is `leyyo.webhook.invalid-endpoint-id`, on both sides. A scheme that `webhookSchemes.verify` does not know is `leyyo.webhook.unknown-scheme`. The keys are `leyyo.webhook.*`; the error classes and their texts are under `leyyo.webhook.signature` (since 0.1.1).',

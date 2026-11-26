@@ -40,7 +40,7 @@ export const TEXTS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'files',
     principles: ['separation-of-concerns'],
-    level: 'beginner',
+    level: 'build',
     label: 'The text files of a package',
     summary:
       'No text a person reads is written in the code. Every package ships its texts in `src/assets/i18n/{language}.json` (the build copies them to `dist/assets/i18n`), one root per thing they belong to, named by its FQN: `velo.rentals.BikeKind` for the values of a literal, `velo.rentals.error` for the errors of the package. A package gives the URL of its guard file when it registers (`packageGuard.register(name, import.meta.url)`), so its folder is found wherever it is installed. `texts.find(root, key, { language })` of `@leyyo/common-i18n` reads one; a language falls back to its base language (`tr-TR` → `tr`) and nothing further, so a missing text is `undefined`, never a text of another language.',
@@ -75,7 +75,7 @@ out("label('city', 'de')", label('city', 'de')); // no German file at all`,
   {
     id: 'stereotypes',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'What has texts, and under which name',
     summary:
       'The name of a text is never made up: it is the FQN of what it belongs to, so the stereotypes that have texts find their own. An error class is the key `BikeLockedError` under `<package FQN>.error`; the values of a literal or an enum are keys under the literal’s FQN; the fields and actions of an entity, and its meta (`meta.title`), are under the entity’s FQN, nested objects being dotted keys. A text takes params (`{{bikeId}}`), and a variation is a key of its own (`city#hint`, `city#short`) that never falls back to the plain text, so a missing hint shows as missing instead of repeating the label.',
@@ -115,7 +115,7 @@ out('locked', locked);`,
   },
   {
     id: 'errors',
-    level: 'beginner',
+    level: 'build',
     label: 'Errors in the language of the call',
     summary:
       'Importing `@leyyo/common-i18n` makes it the source of error texts of `@leyyo/core`: an error is written with the text of its class, in the language of the call (`callLanguage`, set from `Accept-Language` by the caller packages and carried to the services it calls). The class is the key and the params fill the text; without a text in that language the message of `@ErrorDef` is used, so an answer is never empty. The same error answers in Turkish to one caller and in English to another.',
@@ -156,7 +156,7 @@ await runInScope('test', async () => {
   {
     id: 'layers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'Layers: the application, a text server, a change while running',
     summary:
       'Texts are read in layers, a later one winning: the packages in the order they registered, the application’s own `assets/i18n`, text servers (`texts.useRemote(source)`, `texts.loadRemote()`), and changes applied while running (`texts.ota.apply(language, entries, { actor })`). So an application words a platform text its own way without forking the package, a translator fixes a text on the server without a deploy, and an operator corrects a typo at once. `texts.watch()` reads the files again when one changes, as when Kubernetes updates a ConfigMap.',
@@ -200,7 +200,7 @@ out("stateText('full')", stateText('full')); // still the application's`,
   },
   {
     id: 'entries',
-    level: 'expert',
+    level: 'scale',
     label: 'Every text of a root',
     summary:
       '`texts.entries(root)` lists every text of a root in the language of the call: the labels of a literal’s values for a select box, the texts of an entity for a form. Each comes from the best language of the fallback chain, so with a chain that ends in the default language (`texts.useFallback`, which `@leyyo/i18n-locale` sets) a list stays complete while a translation is in progress; without one it holds only what is translated. `texts.languages` tells which languages have files.',
@@ -238,7 +238,7 @@ await runInScope('test', async () => {
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'A missing text is found before it is missed',
     summary:
       'An exported error class with an FQN and no English text is warned about in the editor (`leyyo.i18n.error-text` of `@leyyo/cli-ts`), with a fix that writes the message of `@ErrorDef` into `en.json` in the order of the keys; `leyyo doctor` finds the same from the manifest (`txt.1.5`), with literals and enums whose values lack a text. A broken text file (a value that is not a text) stops the start of the application with a developer error, not the first lookup in production. A key that is in no file is not warned about, since a text server may bring it.',
@@ -275,7 +275,7 @@ texts.load();
   },
   {
     id: 'fallback',
-    level: 'guru',
+    level: 'extend',
     label: 'Regions, scripts and the fallback chain',
     summary:
       'By default a language falls back to its base and stops. `texts.useFallback((language) => [...])` gives the languages to look in, best first; `@leyyo/i18n-locale` of leyyo/i18n-mono sets it for regions, scripts and custom locales (`pt-BR-x-legal` → `pt-BR` → `pt` → the default language), each a file of its own holding only what differs from its parent. A Brazilian legal wording overrides two texts and inherits the rest.',

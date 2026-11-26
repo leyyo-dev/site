@@ -13,7 +13,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const LOGGING_SECTIONS: readonly PiiSink[] = [
   {
     id: 'lines',
-    level: 'beginner',
+    level: 'build',
     label: 'A logger and its lines',
     summary:
       'A logger has a name, `leyyo.<area>.<Class>` in the packages and the FQN of the class in an application, so a level or a search can pick it. A line is a message and its fields, never a sentence with values glued in; `child` adds fields to every line, `tagged` puts lines into a family (`audit`, `security`), and a function of fields runs only when the line is written. Every line carries the call it was written in, its `LogContext`: the kind of the call (`http`, `event`, `app`), its correlation id, and the trace and span ids when a tracer is plugged in. A class that logs takes its logger with `@InjectLogger() accessor log!: Logger`: named after the class of the instance (its FQN in an application), made when it is first read, so a subclass logs under its own name and nothing is wired in a constructor; `logger.named(this)` is the same in code that is not a class member.',
@@ -58,7 +58,7 @@ new EbikeReturnService().close('r-1043');`,
   {
     id: 'masked',
     principles: ['privacy-by-design'],
-    level: 'beginner',
+    level: 'build',
     label: 'What a line never carries',
     summary:
       'Every line is masked before it is written, whoever wrote it: keys such as `authorization` and every key that ends with `token`, `password`, `secret` or `apiKey` (`apiToken`, `db_password`; more with `LOG_PII_KEYS`), Bearer and Basic credentials and JWTs in any value, also inside a text, the `@Pii` and `@Secret` fields of a DTO, the `sensitive` values of an error. An error is written once with its causes; a second line about the same error has only its head. Sizes are limited, so one huge value can not flood the logs. Words of a sentence stay (the Basic plan); other values (a card number in a field of any name) are masked by marking their field `@Pii`. Personal data has a page of its own.',
@@ -91,7 +91,7 @@ log.error('charge failed again', failed);`,
   {
     id: 'writers',
     principles: ['12f-11'],
-    level: 'beginner',
+    level: 'build',
     label: 'Where lines go: a writer',
     summary:
       'The logger builds and masks a line once; a writer only puts it somewhere. Without one the logger writes to the console, which is enough on a developer machine. A service attaches one writer at startup, before anything logs: `@leyyo/log-stdout` writes one line per record to stdout, what Kubernetes and every container platform collect; `@leyyo/log-pino` writes through pino, to stdout or a file or several targets at once in worker threads. `LOG_FORMAT` (or `logger.setFormat`, once) picks `text` or `json`; without it a developer machine gets text and a server JSON. A writer that can not write the format chosen stops the start on a server instead of losing every line.',
@@ -165,7 +165,7 @@ PinoWriterProvider.create()
   {
     id: 'levels',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'Levels per logger, while running',
     summary:
       'With `@leyyo/log-levels`, a level is set per logger name or per prefix (`velo.shop.*`); the longest match wins. Layers, later wins: the environment (`LOG_LEVELS_RULES`), the code, and over the air from the hub, so one class can be turned to `debug` on every pod of a running service and back again. An OTA change is written before it applies, at `warn` under `leyyo.audit`, which OTA can never silence.',
@@ -198,7 +198,7 @@ logLevels.resetLevels('ota').resetLevels('code'); // hide`,
   },
   {
     id: 'ecs',
-    level: 'expert',
+    level: 'scale',
     label: 'Elastic: lines in Elastic Common Schema',
     summary:
       'With `@leyyo/log-ecs` attached, every JSON line is in Elastic Common Schema, the names Elasticsearch, Kibana and Elastic’s own dashboards know: `log.level`, `log.logger`, `message`, `service.name`, `error.type`, `error.stack_trace`, `event.duration` in nanoseconds. The fields of the call come under their OpenTelemetry names (`http.request.method`, `http.route`, `url.path`), the same names its span carries, and `trace.id` / `span.id` join a line to its trace. What has no ECS field goes under `ctx`: the correlation id, the error group, and the fields, params and causes as JSON texts, so a field an application invents never adds a column to the index. The `context` mapping picks values of the call context and says where each goes: an ECS field (`user.id`, `organization.id`), a label (a keyword under `labels`, filterable in Kibana) or an extra value (in `ctx.custom`, searchable, never mapped). Personal data marked in the context comes back masked from `read`.',
@@ -282,7 +282,7 @@ out('a line with an error', refused === undefined ? {} : shown(ecs.toObject(refu
   },
   {
     id: 'correlation',
-    level: 'expert',
+    level: 'scale',
     label: 'One call across services, by its correlation id',
     summary:
       'A call has a correlation id from the moment it enters the platform (the `Correlation-Id` header of the caller, or a new one), and every line written while it runs carries it, in every service it passes: the HTTP client, the remotes and the broker producers send it on by themselves, and the next service reads it into its own call. A search for one id in the log store finds the whole story of a request across services, in order, without anyone passing an id by hand; the error answer carries it too, so a user’s report leads to the lines. With `@leyyo/app-otel` the same lines also carry `trace.id`.',
@@ -357,7 +357,7 @@ await app.stop();`,
   },
   {
     id: 'template',
-    level: 'expert',
+    level: 'scale',
     label: 'The index template, and the keywords',
     summary:
       'Elasticsearch guesses a type for a field it has never seen, and a guess is often wrong: a status that came first as a number refuses every later text, an id mapped as `text` can not be filtered or counted, and every new field of every application adds to the mapping until it hits its limit. So the schema comes with its mapping: `ecs.buildTemplate()` gives an Elasticsearch component template of every field the lines can hold, with its type. Exact values are `keyword` (filter, count, sort: `log.level`, `error.type`, `labels.*`), prose is `match_only_text` (search by words: `message`), numbers are `long`; `ctx` is never mapped dynamically, so its JSON texts stay one field each. The call fields of the packages loaded are added with their types. Put the template into the cluster once per release, before the first line of the new version arrives.',
@@ -423,7 +423,7 @@ PUT _index_template/logs-velo
   {
     id: 'pressure',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'When the target does not keep up',
     summary:
       'A log agent that stops reading, a slow disk or a full pipe must not take the service down with it. A writer never waits for its target in a call: what the target does not take waits in memory up to a limit (16 MiB by default; `LOG_STDOUT_MAX_BACKLOG_BYTES`, `LOG_PINO_MAX_BUFFER_BYTES`), and lines beyond it are dropped and counted (`writer.dropped`), reported on stderr at once and then at most once a minute. A broken pipe (`node app | head`) or a full disk stops the writer, never the process. At the end of a task or at shutdown `logger.flush()` waits for the lines, at most 5 seconds for stdout and 10 for pino, so a target that never answers can not hold up the stop.',
@@ -458,7 +458,7 @@ stuck.destroy(); // the agent goes away: the writer stops, the process goes on`,
   },
   {
     id: 'stack',
-    level: 'expert',
+    level: 'scale',
     label: 'Shorter stacks',
     summary:
       'A stack of a Node.js service is mostly paths: the folder of the project, `node_modules`, the same npm scopes again and again. With `@leyyo/log-stack` installed, the project’s paths become `~/`, `node_modules/` becomes `$/`, an npm scope a letter (`@leyyo` is `#_`; more with `LOG_STACK_SHORTCUTS=v=velo`), `dist` and `src` are dropped and Node’s own frames left out. The legend is logged once at the start, so a shortened stack can always be read back.',
@@ -490,7 +490,7 @@ out('legend', legend.replace(process.cwd() + '/', '<working directory>/')); // h
   },
   {
     id: 'warnings',
-    level: 'expert',
+    level: 'scale',
     label: 'Developer warnings, silenced with a reason',
     summary:
       'A setup that works but is likely a mistake (an overrider that changes nothing, a route that says nothing about security) is a developer warning: written once, with a hint and a fix. When it is meant, `@Suppress(code, reason)` on the class silences it there and nowhere else; the reason is required, so the next developer knows why.',
@@ -546,7 +546,7 @@ out(
   },
   {
     id: 'root',
-    level: 'expert',
+    level: 'scale',
     label: 'The root logger: its settings in code',
     summary:
       '`logger` of `@leyyo/core` is the one `RootLogger` of the process (kept on `globalThis`, so two copies of the package share it): a logger like the named ones, plus what is set for every line. Each setting is taken once, at startup, and a second call stops with `leyyo.core.log.already-set`: `setFormat` (`LogFormatItems`: `json`, `text`), `setLimits` (any of `DEFAULT_LOG_LIMITS`: 8192 characters of a string, 100 items, 100 keys, 10 levels, 65 536 characters of a line; left out ones keep `LOG_MAX_*`; a value that is not a positive integer stops with `leyyo.core.log.invalid-limit`), `useRules` (the levels per name of a log package; `rulesChanged()` after they change) and `useStackShaper` (what `@leyyo/log-stack` plugs in). `addPiiKeys` adds keys at any time. It also answers: `levelOf(name)` (the rules’ level, else `LOG_LEVEL`, else `info`; `LogLevelItems` lists the levels, most severe first, to check a level that comes from outside), `names()` (the loggers used so far, which the hub declares), `piiKeys()` (every masked key with where it comes from: `builtin`, `env`, `code` or `rules`), `mask(value)` (a value as a line would hold it, without the size limits: what the params of an error answer pass through), `status()` (`{ lines, failed }`: lines the writer took and lines it threw on, which went to the console instead), `writer`, `schema` and `format` (the ones in effect), `verify()` (whether the writer writes the format and schema; the lifecycle runs it) and `flush()`. The types around it: a logger is named after a `LoggerTarget` (a name, or a class, function or object, read by its FQN or name), takes `LogFields` or `LazyFields` (a function of fields that runs only when the line is written) and writes at a `LineLevel` (every level but `silent`); `setLimits` takes a `Partial<LogLimits>`, `useRules` a `LogRules` (`levelOf(name)` and `piiKeys()` of a log package), `piiKeys()` gives `PiiKey`s with their `PiiKeySource`, `status()` a `LogStatus`.',
@@ -600,7 +600,7 @@ out('masked', logger.mask(payout));`,
   },
   {
     id: 'own-writer',
-    level: 'guru',
+    level: 'extend',
     label: 'A writer of your own',
     summary:
       'A writer for a target leyyo has no package for (a log database, a syslog socket, a queue) extends `LogWriterProvider`: it says which formats it writes (`formats`) and in which schemas (`schemas`, empty for all), and writes the line it gets. The line is built and masked already: `line.json()` in the active schema, `line.text()` or `this.text(line)` (which uses the `textFormatter` of the setup). It never formats, masks or limits a line itself. A writer that buffers overrides `flush`; its `create()` returns a `LogWriterSetup`, so it is attached like the others and its options are checked once. A writer with a bounded backlog reports what it drops the way the writers of the packages do, through `new LogDropReport(label, isSilent)`: `add(lines, bytes, limitBytes)` for every line or chunk it drops, and `counts` (`{ lines, bytes }`, its `dropped`); the report goes to stderr, because the writer’s own target is the one that is full, at once for the first drop and then at most once a minute, with the count since the last one. `isSilent` is for a writer that writes to stderr itself; `counts` is a `LogDroppedLines`. The options leyyo adds to every writer’s setup (`.writer(...)`, beside those of its own library) are its `LogWriterOptions`.',
@@ -640,7 +640,7 @@ out('stored', store.native);`,
   },
   {
     id: 'own-schema',
-    level: 'guru',
+    level: 'extend',
     label: 'A schema of your own',
     summary:
       'A log store with names of its own (Loki labels, a vendor’s JSON, the OpenTelemetry log data model) gets a schema provider: it extends `LogSchemaProvider`, turns a record into the object of a JSON line (`toObject`) and gives the `context` mapping its own targets (`createTarget`), so an application says where its values go in that store’s words. A schema is chosen once per process; every writer that writes JSON writes it, and a writer that lists `schemas` refuses one it does not know at the start. The `read` the `context` mapping gets is a `ContextReader`: it reads a token of the call scope, and a value the scope marks as personal data comes back masked, so a mapping can not leak it.',

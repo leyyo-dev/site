@@ -17,7 +17,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const WEBSOCKET_SECTIONS: readonly PiiSink[] = [
   {
     id: 'first-socket',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'Messages and their handlers',
     summary:
@@ -124,7 +124,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'connections',
-    level: 'beginner',
+    level: 'build',
     label: 'Connections, rooms and sending',
     summary:
       '`@OnConnect()` runs when a connection opens, in the connection’s context, so the values it sets (the user) reach every message of it; an error there closes the connection (1008). `@OnDisconnect()` runs when it closed, by either side. Every handler reads its connection from the handler context, `ctx.get(WS_CONNECTION)` (its last parameter), never from the async local storage: a `WsConnection` with `id` (unique in the process), `handshake` (`WsHandshake`: the `path`, `query`, `headers` with lower-case names and `ip` of the upgrade), `rooms`, `isAuthenticated`, `send(type, data)`, `close(code?, reason?)`, `join(room)` and `leave(room)`. `wsServer` sends from anywhere in the process: `send(connectionId, type, data)` to one connection of this pod (`false` when it is not open here), `await broadcast(type, data)` to every connection, `await toRoom(room, type, data)` to a room. Rooms live in the process; with a relay `broadcast` and `toRoom` reach every pod (below). A connection takes sends, broadcasts and room messages only once its `@OnConnect` handlers passed; `join` of a connection that closed is ignored. `wsServer.size` counts the open connections of the process, `wsServer.types` the mounted message types.',
@@ -227,7 +227,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'socket-io',
-    level: 'beginner',
+    level: 'build',
     label: 'The same handlers on Socket.IO',
     summary:
       "Switching the library is one line of setup: `SocketIoProvider.create().socketIo({ ... }).ws({ path: '/ws' }).attach()` serves the same controllers, rooms, sends and errors. On Socket.IO an event is a message: its name is the type, its first argument the data, its acknowledgement the answer, `{ data }` or `{ error: { name, message, params, status, ... } }`, the same error answer as on ws (with `language` when the answer names one). Only the websocket transport is served (no long polling yet), and Socket.IO clients see no close codes, only that the connection closed. The library’s own options go to `.socketIo(...)` (`SocketIoOptions`, Socket.IO’s `ServerOptions`) and the ws library’s to `.wsLib(...)` (`WsLibOptions`, its `ServerOptions`), since `.ws(...)` is the area’s method with one type for both providers. Options Leyyo owns are overridden with a warning at start: Socket.IO’s `path`, `transports`, `maxHttpBufferSize`, `cors`, `pingInterval`, `allowRequest`, `serveClient`; ws’s `server`, `port`, `host`, `noServer`, `path`, `maxPayload`, `clientTracking`. Each package re-exports its library (`Server` and `Socket` of Socket.IO; `WebSocket` and `WebSocketServer` of ws), so an application never installs its own copy. Function platforms (AWS, Azure, GCP) and the memory HTTP provider cannot upgrade: a `ws` provider on them fails at mount (`leyyo.http.upgrade-unsupported`), and without an HTTP server at all with `leyyo.websocket.no-http-server`.",
@@ -263,7 +263,7 @@ socket.on('prices.price-changed', (data) => render(data));`,
   },
   {
     id: 'contract',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source', 'fail-fast'],
     label: 'One message contract for the server and the front ends',
     summary:
@@ -498,7 +498,7 @@ socket.on('rentals.changed', (data) => refresh(data.id)); // data: RentalChanged
   },
   {
     id: 'authentication',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Authentication after the upgrade',
     summary:
@@ -620,7 +620,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'live-calls',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'secure-by-default'],
     label: 'Live: HTTP calls over the socket',
     summary:
@@ -753,7 +753,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'live-events',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege'],
     label: 'Live: record events down the socket',
     summary:
@@ -1031,7 +1031,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'relay',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Rooms and broadcasts across pods',
     summary:
@@ -1142,7 +1142,7 @@ await wsServer.toRoom(\`riders.\${rental.riderId}\`, 'rentals.rental-ended', ren
   },
   {
     id: 'limits',
-    level: 'expert',
+    level: 'scale',
     principles: ['defense-in-depth', 'secure-by-default'],
     label: 'Limits a client cannot break',
     summary:
@@ -1213,7 +1213,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'contexts',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Contexts, correlation and language',
     summary:
@@ -1320,7 +1320,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'shutdown',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'Shutdown that drains the sockets',
     summary:
@@ -1379,7 +1379,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'operations',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-11'],
     label: 'Health, metrics and endpoints',
     summary:
@@ -1480,7 +1480,7 @@ await httpServer.close(); // hide`,
   },
   {
     id: 'own-provider',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o', 'solid-d'],
     label: 'A provider of your own',
     summary:
@@ -1565,7 +1565,7 @@ await wsServer.close(); // hide`,
   },
   {
     id: 'testing',
-    level: 'guru',
+    level: 'extend',
     label: 'Testing sockets and providers',
     summary:
       "A handler is a method: a unit test calls it, or `testKit.app(...).call(Socket, 'method', input)` runs it through its pipeline. A test of the server mounts it as the examples here do, on a port the system picks (`port: 0`), with the client of the library, and closes it after: `wsServer.close()`, then `wsServer.$testReset()` forgets the handlers and the connections (`testResets.$testRun()` of `@leyyo/core` does both, and `wsMetrics.$testReset()`). A provider of the area runs the shared suites of `@leyyo/websocket/testing/suite` against a real port with the node HTTP provider: `wsSuite(file, attach, attachHttp, connect)` checks answers, errors, contexts, rooms, relays, limits, language and shutdown, and `wsAuthSuite(...)` the authentication with `isAuthRequired` and a deadline, in a test file of its own since one process holds one server. `connect(url, headers)` gives a `SuiteClient` (`request`, `emit`, `next`, `closed`, `hasCloseCodes`, `close`) of the provider’s own client (`SuiteConnect`). The suites need Vitest.",

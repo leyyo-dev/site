@@ -15,7 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const EDITOR_SECTIONS: readonly PiiSink[] = [
   {
     id: 'setup',
-    level: 'beginner',
+    level: 'build',
     label: 'The plugin, in the editor’s own TypeScript',
     summary:
       '`@leyyo/cli-ts` is a TypeScript language service plugin: it gives completions, warnings and quick fixes in VS Code and IntelliJ, inside the TypeScript the editor already runs, with no extension to install. It holds no rules of its own: each package that wants editor features names a module in its package.json (`"leyyo": { "editor" }`), and the plugin loads the ones of the project’s dependencies. Its warnings have the source `leyyo` and the rule at the end; a fix changes the editor’s buffers, never a file behind its back.',
@@ -47,7 +47,7 @@ leyyo editor
   },
   {
     id: 'fqn',
-    level: 'beginner',
+    level: 'build',
     label: 'FQNs',
     summary:
       "In `FQN.of('…')` the plugin completes the name of what the FQN is given to (the class, the literal, the unit), and in `@Fqn('…')` the prefix of the namespace with the class name. It warns when an FQN does not end with the name of its class (`leyyo.fqn.name`, with the fix that puts it in), when one is defined at two places of the package (`leyyo.fqn.twice`, which would fail at the start) and when `FQN` is used without `src/namespace.ts` (`leyyo.fqn.scope`, with the fix that writes it). A use of an FQN is never checked, only a definition. In CI the same names are kept by `@leyyo/cli-eslint`: `leyyo/prefer-fqn-of` (`warn`, a suggestion) for an FQN of the package typed by hand; `leyyo/fqn-short-form` (`warn`, fixed by `--fix`) for `FQN.of('OrderService')` on the class `OrderService`, which is `FQN`; `leyyo/error-def-fqn` (`warn`, fixed by `--fix`) for `@ErrorDef({ fqn, message })`, which becomes `@ErrorDef(FQN, { message })`; and `leyyo/namespace-private` (`error`, no fix) for a module that re-exports `FQN` or `src/namespace.ts`.",
@@ -78,7 +78,7 @@ export const fail = (): string => FQN.of('Other');`,
   },
   {
     id: 'env',
-    level: 'expert',
+    level: 'scale',
     label: 'Environment keys of a config section',
     summary:
       "The core warns, in the TypeScript file of a `@Config` section, about every required field whose key (its aliases and fallback too) is in neither `.env` nor `.env.example` of the package, with the fix that adds `KEY=` to `.env.example`: a missing key is seen while writing the class, not at the start of a deploy. Optional fields, defaults, `onDemand` sections and switchable ones turned `off` are skipped. In `@Config(fqn, { prefix: '…' })` it completes the prefix from the class name and from the env keys no section claims yet.",
@@ -114,7 +114,7 @@ PGDATABASE=orders`,
   },
   {
     id: 'context',
-    level: 'expert',
+    level: 'scale',
     label: 'Types of the call context fields',
     summary:
       'In a schema of `defineAslRules`, the core completes the type names: the built-in ones, those the package defines and those of its dependencies, read from their manifests. A type name nobody defines is a warning (`leyyo.ctx.type`) at once, instead of an error the first time the field is written while a call runs. The field names are left to TypeScript, which already checks them against the interface of the context.',
@@ -145,7 +145,7 @@ export const orderCtx = defineAslRules<OrderFields>(FQN.of('OrderCtx'), {
   },
   {
     id: 'contracts',
-    level: 'expert',
+    level: 'scale',
     label: 'A controller against its contract',
     summary:
       'The editor entry of `@leyyo/server` checks every `@Controller` against the contract it extends. A route of the contract the controller does not override (`leyyo.http.contract-method`) would answer every call with a developer error; the quick fix writes the missing methods with the contract’s signature and a `TODO`. An override with route decorators of its own (`leyyo.http.contract-route`) would serve another route than the one the clients and the API document call; the fix removes them. A contract read from a published types package has no decorators there, so all its public methods count.',
@@ -183,7 +183,7 @@ export class BikeController extends BikeApi {
   },
   {
     id: 'areas',
-    level: 'expert',
+    level: 'scale',
     label: 'The features of the areas',
     summary:
       'Each area brings its own: `@leyyo/entity` completes the fields of an entity where a query names them (`select`, `where` only with `@Filterable`, `orderBy` only with `@Sortable`, `findBy` only with `@Unique`) and warns of a name that is none, or of a validator that refuses every value of its field’s type; `@leyyo/common-i18n` completes text keys and warns of an error class with no English text, with the fix that writes it; `@leyyo/grpc` compares a contract with its `.proto` (methods, streams, messages, field types). They read the source and the files of the project, never run it.',
@@ -209,7 +209,7 @@ export class OutOfStockError extends ConflictError {}`,
   },
   {
     id: 'own-entry',
-    level: 'guru',
+    level: 'extend',
     label: 'Editor features of your own package',
     summary:
       'A package brings completions, warnings and quick fixes for its own area by naming a module in its package.json, `"leyyo": { "editor": { "entry": "./dist/editor.js" } }`, which exports an `EditorEntry`. The plugin finds it in the dependencies of the project without running the package, and loads it on the project’s versions. Every method is optional and synchronous, reads the file and its program only and answers plain objects: `completions`, `diagnostics` (a rule, a message, where) and `fixes` (text edits the editor applies). It uses the `ts` it is given, never an imported `typescript`, and never writes a file; an entry that throws is logged and left out, and the editor goes on.',

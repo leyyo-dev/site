@@ -17,7 +17,7 @@ export const LOCAL_EVENTS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'emit',
     principles: ['separation-of-concerns'],
-    level: 'beginner',
+    level: 'build',
     label: 'An event, its listeners and an emit',
     summary:
       'A local event tells the other parts of the same process that something happened, without a broker: the price table was reloaded, the texts of a catalog changed, a setting moved. `defineLocalEvent<D>(name)` defines it with the type of its data, so the code that emits and the code that listens agree on one shape; the type lives only in TypeScript, the name is what listeners are found by. `localEvents.on(event, listener)` adds a listener and answers the function that removes it; `localEvents.count(event)` says how many there are. `localEvents.emit(event, data)` calls every listener at once, in the context of the caller, and resolves when all of them are done, so the caller knows the caches are clear before it answers. Without listeners it does nothing. Why it is not just a broker: a broker crosses the network, keeps messages and tries them again, which is a lot for “this pod should forget a cached price”. A local event costs a function call. The trade-off is plain: it lives only in memory, in one pod. What other pods must hear goes through pub/sub, what must not be lost through a broker.',
@@ -59,7 +59,7 @@ out('quotes.keys()', [...quotes.keys()]);`,
   {
     id: 'listeners',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'Listeners on injectables',
     summary:
       '`@OnLocalEvent(event)` on a public method of an injectable listens with it, so the cache that must react says so on itself, next to the data it keeps, and nobody has to remember to call `on` in `main.ts`. The lifecycle creates the instance at the start and attaches the listener before the ready hooks, so nothing is emitted to a part that is not there yet; it removes the listener after the drain, so a pod that is stopping clears nothing it no longer holds. The data type of the event flows into the method. The listener runs on the instance the container made, with its injected fields, like any other method of the service.',
@@ -115,7 +115,7 @@ await app.stop(); // hide`,
   {
     id: 'failures',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'A listener that fails',
     summary:
       'A listener that fails is logged as an error, with the event’s name and the error, and the others go on: one broken cache never keeps the others stale. `emit` itself never rejects, so the code that emits (a reload, a save) does not fail because a listener did; the failure is in the log, where an alert reads it. Why it is built this way: the part that emits has done its own work already (the setting is saved), and the listeners belong to other parts; failing the save for them would report a failure that did not happen. So a listener is written so that its own failure leaves its part safe, for example a cache that could not clear still expires by its own time.',
@@ -156,7 +156,7 @@ out('answer', answer);`,
   },
   {
     id: 'context',
-    level: 'expert',
+    level: 'scale',
     label: 'In the context of the caller',
     summary:
       'The listeners run in the context of the call that emits: its correlation id, its tenant, its user, every field of the call context. So a log line of a listener carries the id of the request that caused it, and a listener that writes knows for whom, without the event carrying it. That is the difference with an event of a broker or pub/sub, which starts a context of its own from the headers it carries: a local event is part of the call that emits it.',
@@ -208,7 +208,7 @@ out('audit', audit);`,
   {
     id: 'names',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Names, and the mistakes',
     summary:
       'Listeners find an event by its name, so the name has one form in every package: dotted, every part kebab-case, starting with the FQN of the package that owns it (`leyyo.i18n.catalog-changed`, `velo.pricing.prices-reloaded`). Why the package first: two packages may both have a `settings-changed`, and a listener of one must never hear the other. `@OnLocalEvent` goes on a public instance method of an injectable, the instance the container creates. Both mistakes are developer errors at once, so they show on the first start on a laptop and never in production: a name of another form when it is defined (camel case, or a name without its package such as `prices reloaded`), a static or private listener when the class is declared (`@OnLocalEvent must be on a public instance method: refresh`).',
@@ -235,7 +235,7 @@ try {
   },
   {
     id: 'which',
-    level: 'expert',
+    level: 'scale',
     label: 'Local events, pub/sub or a broker',
     summary:
       'Three ways to tell, by how far the news must go. A local event stays in the pod, in the call that emits it, and is lost with the pod: for the parts of one process (a cache of this pod, a view model). Pub/sub reaches every pod that listens now and keeps nothing: for the caches of every pod. A broker keeps the message until a group has handled it, tries it again and leaves dead letters: for work that must not be lost. Why local events do not cross pods on their own: a hidden network hop would make a function call fail or wait for reasons the caller never sees. Crossing pods is a choice you write, with the guarantees of the tool you chose. The hub of the platform joins them: it hears a change from a broker or pub/sub and hands it down in each pod as a local event (`hub.useTopics(...)`), so the parts that keep a state listen to one local event, whatever carried it.',
@@ -264,7 +264,7 @@ await brokers.get().publish('pricing.price-table-changed', { key: table.id, data
   {
     id: 'packages',
     principles: ['solid-o'],
-    level: 'guru',
+    level: 'extend',
     label: 'A package that emits its own events',
     summary:
       'A package tells the application what it did through events of its own, defined with its FQN and exported with their data types: the text client of `@leyyo/i18n` emits `leyyo.i18n.catalog-changed` when a catalog was reloaded, and an application that keeps its own copies listens with `@OnLocalEvent` without knowing the package’s internals. The package emits and never listens for the application. Local events used to live in the core; they were moved out into `@leyyo/app-events` (2026-11-11) so that an application that needs none loads none. In a test the listeners are removed when the test app stops (`testResets`), so one test never hears another’s.',

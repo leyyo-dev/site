@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const HUB_SECTIONS: readonly PiiSink[] = [
   {
     id: 'start',
-    level: 'beginner',
+    level: 'build',
     label: 'Turning the hub on',
     summary:
       'A service takes part in the hub with two things in `main.ts`: the areas it wants (`hubAreas.logger(logLevels)`, `hubAreas.errors()`, ...), and one transport, `hub.use(transport)`. When the application starts, after its ready hooks, the hub listens to the channels of each area, asks the central application for the current state where the area says so, and sends what the service has (`logger.declared`: its loggers). Without a transport nothing runs and nothing breaks: a service that is not part of a hub starts as before. An area that changes what a service does listens only once the deploy turns it on.',
@@ -71,7 +71,7 @@ out('listens to', Object.fromEntries(central.modes));
   },
   {
     id: 'change',
-    level: 'beginner',
+    level: 'build',
     label: 'A level changed from the central application',
     summary:
       'What comes down is a signed message on a channel of an area: `logger.levels-changed` with the levels and a reason. Every pod of the service applies it (`broadcast`), without a restart, and keeps it until the next change. A pod that starts later asks for the current levels first, so it does not miss what was set before it (`HUB_LOGGER_SHOULD_FETCH_ON_START`). The change is written before it applies, at `warn`, under `leyyo.audit`, a logger the hub can never silence.',
@@ -100,7 +100,7 @@ out('after', logLevels.match('velo.shop.PriceService'));`,
   {
     id: 'signatures',
     principles: ['defense-in-depth'],
-    level: 'expert',
+    level: 'scale',
     label: 'Signed messages, and what is dropped',
     summary:
       'Anyone who can write to the broker could otherwise change every service, so a message from the central application is signed with `HUB_SIGNING_KEY` and checked before its area sees it. The signature travels in the `$signature` field of the data (`HUB_SIGNATURE_FIELD`); the key is a shared HMAC secret of at least 32 bytes (`MIN_HUB_KEY_BYTES`), or an Ed25519 pair: then the central application holds the private key and a service only the public one (`HUB_VERIFY_KEY`), so a service that leaks its key can sign nothing. A message is dropped when it is unsigned, changed after signing, signed for another channel or with another key, older than `HUB_SIGNATURE_MAX_AGE_MS` (five minutes) or seen before; each reason (`unsigned`, `bad-signature`, `unknown-key`, `replayed`, ...) is logged once a minute, never per message, so the message signed for another channel, a `bad-signature` too, adds no line below. A key rotates without downtime: the old one stays in `HUB_PREVIOUS_SIGNING_KEY` while the new one rolls out. An area may have its own key (`HUB_LOGGER_SIGNING_KEY`, ...) when another publisher sends it, and what a service sends up is signed with `HUB_REPORT_KEY`, never with the key of the commands.',
@@ -135,7 +135,7 @@ await central.deliver(channel, signed); // the same again`,
   },
   {
     id: 'watched',
-    level: 'expert',
+    level: 'scale',
     label: 'Errors the central application watches',
     summary:
       'With `hubAreas.errors()` and `HUB_ERRORS_CAN_WATCH=true`, the central application names the errors it wants to hear of (`errors.watch-changed`: an FQN, a prefix `velo.shop.*`, or `*`), and every pod sends each such error up as it is created, as `errors.raised`: its name, message and params as they leave the service (never its sensitive values), the pod and the correlation id. A flood never floods the hub: the first error of a name goes up at once, the others of its window (`HUB_ERRORS_WINDOW_MS`, 10 s by default) are counted and sent as one message with `count` and `firstAt`, at most `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second over all names.',
@@ -183,7 +183,7 @@ out(
   },
   {
     id: 'transports',
-    level: 'expert',
+    level: 'scale',
     label: 'The transport, in production',
     summary:
       'The hub runs on what the services already have. Over a broker (`brokerHookTransport` of `@leyyo/broker`: Kafka, RabbitMQ, NATS, ...), a downstream channel is a topic every pod reads with a group of its own (`broadcast`) or one group for the service (`shared`), and a request waits for its answer on a reply topic. Over HTTP (`httpHookTransport` of `@leyyo/http`), sends and requests are `POST`s to the central application and channels are polled (every 5 s by default), for a service without a broker. An area may use another transport than the default, for a central application of its own (the config server). Every call of the hub to its transport is limited by `HUB_CALL_TIMEOUT_MS` (10 s): a central application that does not answer never holds up the start of a service; the hub goes on in the background and tries again with growing waits.',
@@ -212,7 +212,7 @@ hub.use(httpHookTransport(configServer, { pollMs: 5000 }), { areas: ['config'] }
   },
   {
     id: 'own-area',
-    level: 'guru',
+    level: 'extend',
     label: 'An area of your own, on a transport of your own',
     summary:
       'A package that wants to be changed from a central application registers an area at import, `hub.area({ name, declare, channels, resync })`, and attaches nothing: the application decides whether the hub runs. `declare` is what goes up at start as `{name}.declared`; each channel says its mode and what to do with an item (a failure is logged and the item dropped); `resync` asks for the whole state when a pod starts. The hub checks the signatures before the area sees anything, and skips nothing for the area: versions are its own business. A transport is any object with `send`, `request` and `consume` (`isHookTransport` checks the shape); a package keeps what comes down inside the process with local events, so its own code knows no transport. A transport with no error status of its own (a broker’s reply topic) answers a request with `hookReplyTool`: `ok(data)`, or `fail(error)`, which sends a 4xx error, or a 5xx one whose class is shown, as its public JSON in the language of the call and anything else as a bare `InternalServerError`, so nothing of it leaves the process; the other side calls `unwrap(reply)`, which answers the data or throws the error revived as its class, and `isReply(value)` tells a reply from other data.',
@@ -320,7 +320,7 @@ out('isReply', hookReplyTool.isReply({ version: 4 }));`,
   },
   {
     id: 'reports',
-    level: 'expert',
+    level: 'scale',
     label: 'What a service reports: connections and endpoints',
     summary:
       'Besides the areas, every service tells the central application what it is made of, as metadata, never measurements (no counts, durations or values of the work). Every data source (sql, cache, broker, bucket, ...) sends `opened` when a connection opens, with the driver, how it was configured (`given`: `options` or `config`, and where each config key came from) and its resolved options, a secret only as an HMAC digest (`sourceHookTool.digest`), so two services that share a password show equal digests without anyone seeing it; and `closed` with how long it was open. `sourceHooks.hook(value)` takes them for every data source of the process at once; `value` is a hook object or a transport, told apart by `isHookTransport` (an object with `send`, `request` and `consume`; a plain hook is not one). The messaging areas (broker, queue, pubsub, MQTT) also report their endpoints through `messagingHookTool`: a `role` of `MessagingRoleItems` (`reader`, `writer`) on a `target`, with a `kind` of `MessagingKindItems`: `declared` in code, `observed` at its first message, `assigned` by its driver (a Kafka rebalance), `paused` and `resumed` by a command. The transports report call endpoints the same way (`callEndpointTool`): a `role` of `CallRoleItems` (`server`, `client`), a `kind` of `CallKindItems` (`declared`, `observed`), a template as `target` (`/rentals/:rentalId`), never a filled-in URL. A declared endpoint is sent again every 7 days, an observed one when it was used since; there is no stop event, the central application ages what it has not seen. Reporting never waits for or fails the work; a message costs one boolean write.',
@@ -374,7 +374,7 @@ out('digest', digest);`,
   },
   {
     id: 'policies',
-    level: 'guru',
+    level: 'extend',
     label: 'Topic policies and paused readers',
     summary:
       'The owner of a topic writes its policy in code, next to its declaration, usually in its `{name}-types` package: `{ target, owner, access: { writers, readers }, isSensitive, category }`. Everywhere a target is given (a subscribe, a publish, `@OnEvent`), the policy may be given instead, and the bases of the messaging areas check it with `messagingPolicyTool`: `nameOf` and `policyOf` read a target given either way (`policyOf` of a plain name is `undefined`), `isAllowed(policy, role, service)` answers for a service (the owner may always write; without a list any service may), `checkDeclared` refuses a reader or a writer declared in code outside the policy (`leyyo.core.messaging.not-allowed`), and `warnUsed` warns once per target and role about a message read or written at run time outside it, which still goes. It is a guardrail against mistakes; the broker’s ACLs are the protection. The central application pauses and resumes readers through the hub: a base registers how its area does it with `messagingCommandTool.register(area, control)`, `matches(command, reader)` says whether a command names a reader (a field left out matches every reader; the service and the pod are checked too), and `pauseOf(area, reader)` answers the pause that holds, which a reader that starts later asks for. The commands come through `MessagingArea` of `@leyyo/app-hub` (`hubAreas.messaging()`), and only for the areas `HUB_MESSAGING_COMMANDS` lists; without it nothing is ever paused. The other areas of `hubAreas` are classes of the same package too: `LoggerArea` (`hubAreas.logger`) and `ConfigArea` (`hubAreas.config`, which also reports the result of every section on `config.results`).',

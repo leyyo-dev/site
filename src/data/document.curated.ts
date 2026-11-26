@@ -37,7 +37,7 @@ export const DOCUMENT_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A store and its documents',
     summary:
       "A store is set up once in `main.ts` with its driver: `DocumentMongodb.configure({ url, database }).attach()`; `DocumentHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `documents.get()` (`main`) or `documents.get(name)`, and a collection of it by name, `collection('bikes')`. A document is a key and a JSON body: `insert` (fails when the key is taken), `replace`, `upsert` (writes whether or not the key is there), `patch`, `remove`, `get`, `getMany`, `exists`; `getMany(keys)` answers in the order of the keys, with `undefined` for a key that is not there, so the answer lines up with what was asked. Every read answers the same record on every driver, `{ key, value, cas }`, so a repository moves from the memory store of its tests to MongoDB, Couchbase or DynamoDB without a change. There are no drivers on PostgreSQL, MySQL, SQL Server or Oracle here on purpose: they are SQL databases, not document stores; keeping documents in their tables, as `(key, value, cas)` rows, is the job of the entity adapters on `@leyyo/sql`.",
@@ -78,7 +78,7 @@ ${STOP}`,
   },
   {
     id: 'queries',
-    level: 'beginner',
+    level: 'build',
     label: 'Queries, the same on every store',
     summary:
       '`find(query)` takes one AST on every driver: conditions in `where` (joined with AND; `{ or: [...] }` for OR, `{ any, where }` over the elements of a list), `orderBy`, `limit`, `offset` and `select` for the paths to return; `count(where)` counts. The 32 operators are those of the list endpoints of the platform (`pag`): `eq`, `in`, `between`, `starts`, `matches`, `includes`, `intersects`, `null`, `undefined`, ... each with its `not-`. A wildcard (`*`, `?`) is matched over the whole value, so `*City*` finds it anywhere and `City*` only at the start; a regular expression (`/^Volt/`) is refused with `DocumentRegexRefusedError` (422) unless the condition says `isRegexAllowed`, which only code sets, since a user could send one that runs for seconds; and even then one that may backtrack without end (`/(a+)+$/`) is `DocumentRegexUnsafeError` (422). So the filters a user picks on a list page reach the store as they are, checked, and each driver compiles them into its own language (N1QL, a MongoDB filter, a DynamoDB expression). One AST for every store is the decision the rest follows from: a caller may hand the filters of a list endpoint, chosen by the end user, straight to the store, whichever store it is; what a store cannot run is evaluated by the base (see the scan, below), at the cost of reading more than the store would.',
@@ -169,7 +169,7 @@ ${STOP}`,
   {
     id: 'cas',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Writes guarded by their CAS, patches and counters',
     summary:
       'Every record carries a CAS (`cas`, compare-and-swap: a value the store changes on every write), which is Couchbase’s CAS, MongoDB’s version field, DynamoDB’s version attribute, Cosmos DB’s `_etag`. `replace`, `patch` and `remove` given `{ cas }` fail with `DocumentChangedError` (409) when someone wrote in between, so two users editing the same record never overwrite each other unnoticed (optimistic locking). `patch` sets (`set`) and removes (`unset`) fields by their dotted paths without sending the whole body; on a store that cannot patch on the server the base reads, patches and writes back, guarded by the CAS, up to five times. `increment` adds to a counter atomically, for numeric ids: `initial` is its first value, `delta` the step (1 by default).',
@@ -232,7 +232,7 @@ ${STOP}`,
   },
   {
     id: 'transactions',
-    level: 'expert',
+    level: 'scale',
     label: 'Transactions',
     summary:
       '`transaction(work)` runs reads and writes of several documents, also of several collections, so that all of them happen or none: committed when `work` ends, rolled back when it throws, and its error thrown again as it is. A replace and a remove take the record read in the same transaction, so a document that changed meanwhile fails the transaction. Stores whose transactions are not interactive (DynamoDB’s `TransactWriteItems`, Firestore’s reads before writes) are buffered by the base (`BufferedTransaction`): the work reads through the store and its writes go out together at the end, guarded by what it read. `capabilities.hasTransactions` tells whether a store has them (the memory store: `{ hasUniqueIndexes: true, hasTransactions: true, hasDateType: false }`); Cosmos DB’s are inside one partition.',
@@ -281,7 +281,7 @@ ${STOP}`,
   },
   {
     id: 'groups',
-    level: 'expert',
+    level: 'scale',
     label: 'Groups, counts and sums',
     summary:
       '`aggregate(query)` groups the documents that match `where` by the fields of `groupBy` and gives each group its values: `count`, `sum`, `avg`, `min`, `max`, each under a name (`as`). `having` keeps the groups whose values match (numbers and null only), `orderBy` sorts by a field of the group or a value, and `limit` with `offset` windows them; `total` says how many groups match in all. MongoDB, Couchbase and Cosmos DB run it themselves; on a store that cannot, the base groups a scan of the documents.',
@@ -328,7 +328,7 @@ ${STOP}`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a store, by class',
     summary:
       'Every driver maps the errors of its library to the same classes, so a caller catches `DocumentExistsError` or `DocumentQuotaError`, never a code of MongoDB or a class of the Couchbase SDK. Only a store that cannot be reached is `DocumentUnavailableError` (503): a refused connection, a failed DNS lookup, a server that is down. A busy moment never takes the store down: a rate limit or a quota is `DocumentQuotaError` (429), a call that ran out of time on a connection that answers `DocumentTimeoutError` (504), another write that got in the way `DocumentConflictError` (409); a key that is taken is `DocumentExistsError` (409), a key that is not there `DocumentMissingError` (404), both with `key` and `collection` in their params. A path that is not dotted field names (`model; DROP`) is the developer error `leyyo.document.invalid-path`, since drivers put a path into a query as it is. An optional store (`.optional()`) that is down fails its calls at once until a background probe opens it again (1 to 30 seconds apart), while the rest of the service goes on. Which errors take a store down is decided once for every data source of the platform: only a store that cannot be reached, so a throttled or slow moment never makes a service give up on its database. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.',
@@ -369,7 +369,7 @@ ${STOP}`,
   },
   {
     id: 'indexes',
-    level: 'expert',
+    level: 'scale',
     label: 'Collections and indexes, made by migrations',
     summary:
       "A store never makes collections or indexes when it connects: a service with ten pods would race to make them, and a running service would need rights it should not have. They are made by a migration of `@leyyo/document-migrate` (`documentMigrations.define({ connection, version, name, up })`), run once per version as a task (`leyyo run document.migrate`), recorded in a history collection of the store. `ensureCollection()` and `ensureIndex(index)` do nothing when they exist, so running a migration again is harmless; an index has its fields in order, may be `unique` (only where `capabilities.hasUniqueIndexes`, MongoDB) or partial (`where`), or a list index over the elements of one field (`isList`), for `includes` and `intersects`. A write that breaks a unique index fails with `DocumentExistsError` (409), whose `fields` names the fields of that index (MongoDB’s `keyPattern`, the memory store’s index) and `index` its name, never the values: a sign-up maps `e.fields.includes('email')` to its own error of the field, which the app shows under the e-mail box, instead of asking “is it free?” before the write, which races and tells strangers which addresses have accounts (the rules page tells the whole story). A store without unique indexes keeps a value unique by making it the key of a document of its own; a taken one fails the same way with `fields` empty, and the service knows which field that key stands for.",
@@ -413,7 +413,7 @@ ${STOP}`,
   },
   {
     id: 'scan',
-    level: 'guru',
+    level: 'extend',
     label: 'What a store cannot answer: the scan of the base',
     summary:
       'Not every store answers the whole AST: DynamoDB has no `ends` or `matches`, Firestore no `contains` and no order over several fields without an index. A driver says what it runs itself (`splitWhere`, `canOrder`, `canGroup`), and the base evaluates the rest over a scan of the documents the native part found, so a caller writes one query for every store. A scan reads at most `scanLimit` documents (10 000 by default, from the options or the config); a query that would read more fails with `DocumentScanLimitError` (422) instead of reading a table into memory, and the first scan of each shape is logged, so a developer sees which queries need an index or a better condition. The limit is a decision against surprises: a scan holds what it reads in memory, so a query too wide for its store fails loudly (422, the caller’s query, not a bug of the code) instead of quietly reading a table into a pod.',
@@ -454,7 +454,7 @@ ${STOP}`,
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A store the platform has no driver for gets one by extending `DocumentBase` and `DocumentCollection`, with a setup class of `DocumentSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the hooks and the lifecycle), reads and writes documents (`readOne`, `writeNew`, `writeReplace`, ...), compiles the native part of a query and maps its library’s errors to the classes of the area (`mapError`). The base gives it the rest: the pool, the lifecycle, health checks, metrics, hooks, the checks of every query, patches and buffered transactions for stores that lack them, and the scan. `documentSuite` of `@leyyo/document/testing/suite` is the shared suite every driver passes, so a new one proves it behaves like its siblings.',

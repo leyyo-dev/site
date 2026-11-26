@@ -475,7 +475,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'proxies',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'Trusted proxies: which hop is the client',
     summary:
@@ -700,7 +700,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'readers',
-    level: 'expert',
+    level: 'scale',
     label: 'The readers, also outside a call',
     summary:
       'Each middleware is a thin layer over a reader that works on its own, for a job, a WebSocket message, a test or a header that came another way: `agentParser.parse(userAgent)` (by ua-parser-js; the same text is parsed once and kept, up to 1,000 of them, so a second call answers the same object), `appParser.parse(value)` (`<name>/<version>`, the version cleaned by semver: `v2.9` is `2.9.0`; an app with a minimum and no version counts as outdated; an unknown app without a version is `{ name, isKnown: false, isOutdated: false }`), `languageReader.resolve(acceptLanguage)` (the language policy of the core picks the tag), `originClassifier.classify(origin, referer)` (`Origin: null` falls back to `Referer`) and `ipResolver` (`resolve`, `classify`, `locate`). Each has `settings`: `configure({...})` in code wins over the `CALLER_*` keys, is checked like them, and `configure({ isEnabled: false })` turns the reader off (it then answers `undefined`), as `CALLER_APP=off` does. `UAParser` (ua-parser-js) and `semver` are re-exported by `@leyyo/caller-agent` and `@leyyo/caller-app`, so code that needs more of them uses the same version the readers do.',
@@ -744,7 +744,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'authors',
-    level: 'guru',
+    level: 'extend',
     label: 'For package authors',
     summary:
       'What the `@leyyo/caller-*` packages are built from, for a package of the same kind. `defineCallerEnricher(fqn, enrich, options)` runs in the contexts of `CALLER_CONTEXTS` (`http`, `graphql`, `ws`, `grpc`: the ones with a caller’s request); with `{ isReplacedByGateway: true }` it does nothing while the gateway’s header fills `caller` (`callerGatewaySwitch.isOn(ctx)`; only `@leyyo/caller-gateway` sets its check, with `useCheck`). `new CallerSettings(ConfigClass)` gives a reader its `settings`: the `@Config` section (switchable, so `<PREFIX>=off` turns it off) with values in code on top, checked by the section’s `validate` (`leyyo.caller.invalid-settings` when it refuses without a developer error of its own). `LruCache` keeps costly results that repeat (parsed user agents, IP lookups) and forgets the least recently used one when full (1,000 entries by default), counting them in `evicted`; `get(key, compute)` computes a key only when it is not kept (here `okhttp` was pushed out by `Wget`, since `curl` was used after it). `OriginKindItems` lists the kinds of `caller.originKind`, to validate a value that came from elsewhere. `sessionChanges` tells packages that must not import each other that a call’s session changed: `@leyyo/caller-session` calls `notify`, `@leyyo/caller-csrf` listens with `onChange` and renews its token (see cookies, sessions and limits).',
@@ -878,7 +878,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'trust',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'Whom the header is believed from',
     summary:
@@ -944,7 +944,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'format',
-    level: 'guru',
+    level: 'extend',
     label: 'The header’s format',
     summary:
       '`structuredFieldFormat` writes the fields as an RFC 8941 dictionary with kebab-case keys (by the `structured-headers` package, re-exported as `structuredHeaders`): a text bare where a token fits and the field allows it, else quoted; booleans as `?0` and `?1`; empty fields and text that is not printable ASCII left out. `callerGateway.header()` gives the value for the running call’s caller, `callerGateway.read(value)` the fields of a value, each checked: a text field takes a non-empty string, a boolean field a boolean, `originKind` one of `OriginKindItems`; a value that fails is left out with a warning, a value that is no dictionary (`{"country":"TR"}` with the default format) gives nothing and a warning. A gateway that is not a leyyo application may write another format: give it to both sides once at startup with `callerGateway.useFormat({ parse, format })`; whatever its `parse` returns is checked the same way. `CALLER_GATEWAY_HEADER` renames the header on both sides.',

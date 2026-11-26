@@ -21,7 +21,7 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, channels and patterns',
     summary:
       'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` opens it at the start and closes it at the end. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
@@ -61,7 +61,7 @@ await app.stop(); // hide`,
   {
     id: 'subscribers',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'Subscribers and publishers',
     summary:
       'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of an `@Emit` method is only `return emitted(entry, options)`: `@Publisher` replaces it with the code that checks and sends, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Publisher`). Both are injectable. Why classes and decorators here and not a `subscribe` call in `main.ts`: the start and the stop are the lifecycle’s, the checks are the same as a route’s, and the class tells a reader at a glance what the service hears and says.',
@@ -125,7 +125,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'when',
-    level: 'beginner',
+    level: 'build',
     label: 'Pub/sub or a broker',
     summary:
       'Pub/sub and a broker look alike and are not. Pub/sub reaches every subscriber at once, keeps nothing, tries nothing again: it is for news that is useless later or harmless to miss (drop a cached entry, reload a setting, a live counter), and it is fast and light, often on a server the service already has (Redis, PostgreSQL). A broker keeps every message until a group has handled it, tries it again, moves it to the dead letters at last, and shares the work among the pods of a group: it is for work that must not be lost (an invoice, an e-mail, a payment). Why two tools and not one broker for everything: a cache clear that waits in a queue, is tried again and ends in the dead letters is worse than one that is simply missed, since a missed one is fixed by the cache’s time to live, and a clear that arrives late can drop a newer value. A message that matters goes through a broker; one that only tells goes through pub/sub.',
@@ -151,7 +151,7 @@ await pubsubs.get().publish('caches.entry-changed', { data: { key: \`availabilit
   {
     id: 'at-most-once',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'At most once: a failure is dropped',
     summary:
       'A handler that fails is logged and its message dropped; nothing is tried again and nothing is kept, and the next message is handled as usual. The messages of one subscription are handled one after the other, in the order they came. That is the promise of pub/sub, and why a handler is written for it: it does something that a later message, or the time to live of a cache, makes right anyway. A message that is not JSON, or whose `data-version` is not a positive integer, is dropped with a warning and never handed to the handler; the warning names the channel, the error and the size, never the parse error’s own text, which would quote the payload.',
@@ -201,7 +201,7 @@ await app.stop(); // hide`,
   {
     id: 'slow',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'A slow subscriber never fills the memory',
     summary:
       'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow. Why drop and not queue: a slow handler with an endless queue fills the memory of the pod while a publisher keeps sending, and the pod dies with every message in it. For pub/sub that is the right trade: the news is lost, the pod stays up. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause of the hub aborts nothing.',
@@ -244,7 +244,7 @@ await app.stop(); // hide`,
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'A handler that takes too long',
     summary:
       'A handler takes at most `handlerTimeoutMs` with one message (60 s). When it passes, the message’s `signal` is aborted with `HandlerTimeoutError`, and the subscriber waits up to `handlerGraceMs` for it to end before it takes the next message; the message counts as failed. A handler still running then is logged and left behind, so one hung handler never blocks its subscriber, nor makes it drop every new message once `maxPending` is full. Why a signal and not a kill: a running promise cannot be cancelled in JavaScript, so the handler is asked to stop and must listen, by passing the signal to `fetch` and the drivers it calls. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
@@ -292,7 +292,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Channel names, versions and policies',
     summary:
       'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A channel never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. Why not `prices.price-changed.v2`: the subscribers of the old channel would hear nothing once publishers moved, and every subscriber would have to move on the same day; on one channel the old and the new live side by side as long as needed. A message without the header is version 1. The mistakes are developer errors before anything is sent: a channel of another form (`A channel is <domain>.<event-name> in kebab-case, without *`, for example `prices.priceChanged`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
@@ -336,7 +336,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which server is behind: a server that cannot be reached, a broken connection or a failed ping is `PubsubUnavailableError` (503) and marks the connection down; a throttled call or a limit `PubsubQuotaError` (429); a call past `callTimeoutMs` `PubsubTimeoutError` (504); a message over the limit of the system `PubsubMessageTooLargeError` (413); refused credentials `PubsubAuthenticationError`. `.optional()` lets the service start without the connection: its publishes fail at once until it is back, its subscribers subscribe once it is, and what was published meanwhile is not received, since pub/sub keeps nothing.',
@@ -392,7 +392,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
   {
     id: 'drivers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and environments on one server',
     summary:
       "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis and nobody configures it twice. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`, `{ h, v }`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
@@ -420,7 +420,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics, hooks and endpoints',
     summary:
       '`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer; non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.',
@@ -453,7 +453,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A server the platform has no driver for gets one by extending `PubsubBase`, with a setup of `PubsubSetup`: the driver opens and closes its client, sends a message on the wire (`WireMessage`: channel, payload, headers; `pubsubEnvelope.pack` when the server has no headers), starts a listener (`WireListener`) for channels and patterns, asks the server for an answer (`ping`) and maps its library’s errors (`errorClassOf`). The base gives it the rest: the channel and header checks, the correlation id, data versions and baggage, `maxPending`, handler timeouts and their grace, `callTimeoutMs`, subscribers and publishers, metrics, health, hooks and endpoints. So a new driver is a few hundred lines that know one library, and every rule on this page holds for it the day it ships. `pubsubSuite` of `@leyyo/pubsub/testing/suite` is the shared suite every driver passes.',

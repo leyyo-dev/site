@@ -20,7 +20,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const CQRS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'commands',
-    level: 'beginner',
+    level: 'build',
     principles: ['separation-of-concerns', 'solid-s'],
     label: 'A command and its handler',
     summary:
@@ -158,7 +158,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'queries',
-    level: 'beginner',
+    level: 'build',
     principles: ['separation-of-concerns'],
     label: 'A query and its handler',
     summary:
@@ -210,7 +210,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'start-checks',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Mistakes fail the start, not the first call',
     summary:
@@ -244,7 +244,7 @@ try {
   },
   {
     id: 'transactions',
-    level: 'expert',
+    level: 'scale',
     label: 'Commands in a transaction',
     summary:
       'The package opens no transaction itself: the application says once how one runs, `commands.configure({ transaction })`, a `CommandTransaction` that calls `work` inside a transaction of its data source, commits when it resolves and rolls back when it rejects (`(work) => database.transaction(work)`). A handler marked `@CommandHandler(Class, { transaction: true })` then runs inside it, after the validation, so an invalid command never opens one; the other handlers run without. Queries never take part in one. A transactional handler without a configured transaction fails the start (`leyyo.cqrs.no-transaction`), so a forgotten setup never runs writes outside a transaction. Events a handler publishes belong in the same transaction: the outbox of an entity is written with the record (the Outbox and sagas page).',
@@ -354,7 +354,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'observability',
-    level: 'expert',
+    level: 'scale',
     label: 'Logs, metrics and traces of every call',
     summary:
       'Every call writes one line (`info` for commands, `debug` for queries) on the logger `leyyo.cqrs.CqrsBus`: `command handled` with the class name under `command` (or `query`), the `handler` and `durationMs`; a routed call writes `command sent` with `transport` (`queue`, `http`) instead of `handler`; a failure writes `command invalid` or `command failed` with only the `error` name, since the error itself is logged once by whoever handles it. The calls are counted through `metricFactory` of `@leyyo/core`, so they show on `/infra/metrics` once `@leyyo/app-infra` is imported: `cqrs_commands_total{name, result}`, `cqrs_command_duration_seconds{name}`, `cqrs_queries_total{name, result}`, `cqrs_query_duration_seconds{name}`, `result` being `ok`, `invalid` (the field rules refused it) or `failed`. Labels hold the class name, never a field. With a tracer (`@leyyo/app-otel`) every call runs in a span of its own, `command StartRental`, a child of the caller’s span. Nothing is measured while no metrics package is plugged into the core.',
@@ -399,7 +399,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'routes',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-d', 'bounded-context'],
     label: 'One call wherever the handler is',
     summary:
@@ -465,7 +465,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'over-http',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'Commands and queries over HTTP',
     summary:
@@ -549,7 +549,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'http-protection',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege', 'secure-by-default'],
     label: 'Who may call the HTTP endpoints',
     summary:
@@ -626,7 +626,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'through-a-queue',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff', 'least-privilege'],
     label: 'Commands through a job queue',
     summary:
@@ -728,7 +728,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'queue-replies',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff', 'fail-fast'],
     label: 'The result of a queued command: a reply queue',
     summary:
@@ -824,7 +824,7 @@ cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));`,
   },
   {
     id: 'start-and-stop',
-    level: 'expert',
+    level: 'scale',
     label: 'While the service starts and stops',
     summary:
       'The lifecycle mounts the handlers after the bootstrap hooks and forgets them after the drain, but a queue’s workers start at bootstrap and stop at shutdown, outside that order. Two rules keep jobs from failing with `leyyo.cqrs.unknown-message` then. A message received through `commands.receive` while the application starts waits until the handlers are mounted (and fails as usual if the start fails). And a host may hold the handlers past the drain: `cqrsLifecycle.hold()` keeps them mounted until the matching `cqrsLifecycle.release()`; the last release forgets them when the lifecycle has let them go already. `CqrsQueueHost` of `@leyyo/cqrs-queue` does it for the queues (hold before `QueueHost` starts the workers, release after it stopped them); it joins the application when the package is imported, so there is nothing to write unless the application lists its own `classes`, where it belongs next to `QueueHost`.',
@@ -864,7 +864,7 @@ cqrsLifecycle.release(); // the handlers are forgotten now`,
   },
   {
     id: 'own-transport',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o'],
     label: 'A transport of your own',
     summary:
@@ -931,7 +931,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'testing',
-    level: 'guru',
+    level: 'extend',
     label: 'Testing handlers and routes',
     summary:
       'A handler is a class: a unit test creates it with its dependencies and calls `execute`. A test of the bus starts the handlers with `testKit.app({ classes })` of `@leyyo/test` (or `testTool.lifecycle(classes)` of `@leyyo/core/testing`) and stops them after; `commands.$testReset()` and `queries.$testReset()` forget the handlers, the routes, the transaction and the classes loaded so far, so the start check of the next test does not ask for their handlers, and `cqrsLifecycle.$testReset()`, `cqrsHttpReceiver.$testReset()` the holds and the served classes. To test both sides of a transport in one process, make each contract class twice (one routed, one handled): one class cannot be both. Over HTTP, `remote: true` of `testKit.app` (or `MemoryHttpProvider` with `MemoryHttpClientProvider` of `@leyyo/http/testing`) needs no network; through a queue, `QueueMemory` of `@leyyo/queue/testing`, and the class `cqrsQueueWorker` returns goes to `workers.mount({ workers })`.',

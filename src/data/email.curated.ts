@@ -47,7 +47,7 @@ export const EMAIL_SECTIONS: readonly PiiSink[] = [
   {
     id: 'send',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'A message and its sender',
     summary:
       'An application sends e-mail through a named connection of `@leyyo/email`, whatever the provider: `EmailSmtp`, `EmailResend`, `EmailSes` and the other drivers all have the same `send(message)`, setup, lifecycle, health check, metrics and errors, and the code that sends never names the provider. A connection is set up once in `main.ts` (`EmailResend.configure(EMAIL_RESEND_CONFIG)` reads `EMAIL_RESEND_*`), opened at bootstrap by `EmailHost` and closed at shutdown; a class takes it with `@InjectEmail()` (`main`) or `@InjectEmail(\'alerts\')`, code anywhere with `emails.get(name)`. A message has `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `text`, `html`, `attachments`, `headers` and `tags`; a recipient is a string (`Ada Lovelace <ada@mail.example>`) or `{ address, name }`, and `from` falls back to the connection’s own. A driver gets every address with its name quoted (`"Zofia Wójcik" <Zofia.Wojcik@mail.example>`), the domain in lower case and the local part as it was, and `recipients`, every address of `to`, `cc` and `bcc` once. `send` answers the provider’s `messageId` and the `accepted` addresses. `EmailMemory` of `@leyyo/email/testing` sends nothing and keeps every message as a driver gets it, for tests.',
@@ -97,7 +97,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Checked before anything is sent',
     summary:
       '`send` checks the message before a byte leaves and fails with `EmailInvalidError` (400), its `field` naming the part: at least one recipient in `to`, `cc` or `bcc` (else `to`); a subject of one line (`subject`); a text or an HTML body, or a template (`body`); addresses that are addresses, and names without a line break (the field of the address, `to` for a recipient of `to`); headers and file names without a line break; and no header the message’s own fields set (`From`, `To`, `Subject`, `Bcc`, ...; `headers`). A line break in a header is how a message gets extra recipients injected, as a name typed into a form can try. A `from` of the connection that is no mailbox stops the connect (`leyyo.email.wrong-from`). The memory connection checks the same way, so a test finds a bad message before production does.',
@@ -132,7 +132,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'templates',
-    level: 'beginner',
+    level: 'build',
     label: 'Templates stored at the provider',
     summary:
       'A message carries its own content or a template stored at the provider: `template: { id, data }`, the provider’s id or name and its variables. With a template, `text` and `html` are refused (`EmailInvalidError`, field `body`) and `subject` is optional (the template’s own when missing); each driver sends it in its provider’s fields (Resend `template.variables`, SendGrid `dynamic_template_data`, Postmark `TemplateModel`, Brevo `params`). A driver whose provider has no stored templates (SMTP, Microsoft Graph, Gmail, Yandex, ACS, Scaleway, Cloudflare, Oracle) refuses a template message, one whose provider numbers its templates (Brevo, Mailjet, Tencent) refuses an id that is no number (`EmailInvalidError`, field `template`), each before the call: the provider never gets the request. `data` may hold personal data; the package never logs it.',
@@ -196,7 +196,7 @@ fake.close(); // hide`,
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and what each provider gets',
     summary:
       'Nineteen drivers share the base and differ only in how they deliver. The HTTP drivers speak their provider’s API through `HttpClient` of `@leyyo/http`, without the provider’s SDK (the application attaches an http-client provider: `@leyyo/http-fetch` or `@leyyo/http-axios`); SMTP runs on nodemailer, SES and Yandex on the AWS SDK, Oracle on the OCI SDK. Each driver turns the same message into its provider’s body: recipients as `"Name" <address>` or objects, tags as the provider’s tags or categories, attachments in base64, a template in its fields. `baseUrl` points a driver at a proxy or a fake, as here, where one message goes to four providers and the requests they got are shown as they arrived. Each driver exports its default addresses: `EMAIL_RESEND_BASE_URL` (`https://api.resend.com`), `EMAIL_SENDGRID_BASE_URL` (`https://api.sendgrid.com`), `EMAIL_POSTMARK_BASE_URL` (`https://api.postmarkapp.com`), `EMAIL_BREVO_BASE_URL` (`https://api.brevo.com`), `EMAIL_MAILJET_BASE_URL` (`https://api.mailjet.com`), `EMAIL_MAILGUN_BASE_URL` and `EMAIL_MAILGUN_EU_BASE_URL` (`https://api.eu.mailgun.net`), `EMAIL_SPARKPOST_BASE_URL` and `EMAIL_SPARKPOST_EU_BASE_URL` (`https://api.eu.sparkpost.com`), `EMAIL_MAILTRAP_BASE_URL` (`https://send.api.mailtrap.io`) and `EMAIL_MAILTRAP_SANDBOX_URL` (`https://sandbox.api.mailtrap.io`), `EMAIL_ALIBABA_BASE_URL` (`https://dm.aliyuncs.com/`), `EMAIL_ALIBABA_SINGAPORE_BASE_URL` and `EMAIL_ALIBABA_FRANKFURT_BASE_URL`, `EMAIL_TENCENT_ENDPOINT` (`https://ses.tencentcloudapi.com`) and `EMAIL_TENCENT_INTL_ENDPOINT`, `EMAIL_YANDEX_ENDPOINT` (`https://postbox.cloud.yandex.net`) with `EMAIL_YANDEX_REGION` (`ru-central1`), `EMAIL_AZURE_GRAPH_URL` (`https://graph.microsoft.com/v1.0/`), `EMAIL_GMAIL_API_URL` (`https://gmail.googleapis.com/gmail/v1/`), `EMAIL_ACS_API_VERSION` (`2025-09-01`), `EMAIL_SCALEWAY_BASE_URL` with `EMAIL_SCALEWAY_REGION` (`fr-par`) and `EMAIL_CLOUDFLARE_BASE_URL` (`https://api.cloudflare.com/client/v4/`); the OAuth scopes of the clouds, `EMAIL_AZURE_SCOPE` (`https://graph.microsoft.com/.default`), `EMAIL_ACS_SCOPE` (`https://communication.azure.com/.default`) and `EMAIL_GMAIL_SCOPE` (`https://www.googleapis.com/auth/gmail.send`); and the limits a message is checked against before the call: attachments up to `EMAIL_AZURE_MAX_ATTACHMENT_BYTES` (3 MB), `EMAIL_ACS_MAX_ATTACHMENT_BYTES` (7.5 MB), `EMAIL_TENCENT_MAX_ATTACHMENT_BYTES` (4 MB), `EMAIL_SCALEWAY_MAX_ATTACHMENT_BYTES` (1.5 MB) and `EMAIL_CLOUDFLARE_MAX_ATTACHMENT_BYTES` (18 MB), recipients up to `EMAIL_ACS_MAX_RECIPIENTS` and `EMAIL_CLOUDFLARE_MAX_RECIPIENTS` (50 each). The default connection is `EMAIL_DEFAULT_NAME` (`main`). The connect of some drivers reads something free (SendGrid its scopes, Postmark its server, Brevo its account), so a wrong key stops the start; others make no call, and a wrong key shows at the first send.',
@@ -270,7 +270,7 @@ out('shouldLink', shouldLink);`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors, by what they mean',
     summary:
       'Whatever the provider answers, the error is one of seven classes: `EmailInvalidError` (400, found before sending), `EmailRejectedError` (422, the provider refused this message), `EmailAuthenticationError` (refused credentials or sender: a problem of the setup), `EmailQuotaError` (429), `EmailTimeoutError` (504), `EmailUnavailableError` (503, the provider cannot be reached) and `EmailProviderError` (502, anything else), the provider’s own error as the cause. A caller of the service gets the quota (429) and the rejection (422) by their names; a timeout as `504`, an authentication error as `500` and a provider error as `502`, each named `leyyo.core.InternalError`: they are faults of the service, not of the caller. Resend’s `internal_server_error` is a provider error by its name, even with a 503. A driver maps its provider’s error names first and the HTTP status after (401 and 403 authentication, 429 quota, 408 and 504 timeout, 502 and 503 unavailable, another 4xx rejected). `callTimeoutMs` (`EMAIL_CALL_TIMEOUT_MS`, 1 minute) bounds one send; at its end the send fails with `EmailTimeoutError`, though the provider may still deliver it. There are no retries in the drivers: a send that should be retried goes through a queue.',
@@ -359,7 +359,7 @@ fake.close(); // hide`,
   {
     id: 'operations',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Optional connections, health, metrics and hooks',
     summary:
       'Every connection is required: one that cannot open at bootstrap stops the start. A connection the application can run without says so, `.optional()`: when it cannot open it is logged once as down and tried again in the background, and its sends fail at once with `EmailUnavailableError` until it is back; a send that fails as unavailable marks it down the same way. `EmailHost` gives every connection a non-critical health check (`email-<name>`, the driver’s cheapest call), and `emailMetrics` counts every send, `email_sent_total{connection, outcome}` and `email_send_duration_seconds`, the outcome being `ok`, `invalid`, `rejected`, `quota`, `timeout`, `unavailable`, `authentication` or `error`; never an address, a subject or a tag. `emails.hook(...)` hears a connection open and close (`email.opened`, `email.closed`).',
@@ -403,7 +403,7 @@ await app.stop(); // hide`,
   {
     id: 'at-a-time',
     principles: ['inversion-of-control'],
-    level: 'expert',
+    level: 'scale',
     label: 'Sending at a time, whatever the driver',
     summary:
       'A mail is sent when `send` is called. `emailSchedule.send(connection, message, options)` of `@leyyo/email/delayed` sends it at a time instead, as a delayed job of `@leyyo/delayed` (`EmailSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`EmailScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the mail is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the mail is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The job keeps the connection’s name, the message and its attachments (`EmailSendData`): text as it is and bytes in base64 (`StoredAttachment`), turned back into the same bytes when it is sent, so large files make large jobs. An unknown connection is `leyyo.email.not-found`, rejected by the promise of `send` (since 0.1.8); the message itself is checked when it is sent, so a wrong address parks the job at once, while an unavailable provider, a quota or a timeout is tried again. Delivery is at least once. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/email/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
@@ -487,7 +487,7 @@ await app.stop(); // hide`,
   {
     id: 'clouds',
     principles: ['least-privilege'],
-    level: 'guru',
+    level: 'extend',
     label: 'The clouds and their credentials',
     summary:
       'Cloud drivers take their credentials from the cloud packages, never from keys of their own: Amazon SES and Yandex Postbox (its SES v2 compatible API) from `@leyyo/cloud-aws` (the pod’s role, a profile or keys); Microsoft Graph and Azure Communication Services from `@leyyo/cloud-azure` (an Entra ID application, a managed identity); Gmail from `@leyyo/cloud-gcp` (a service account with domain-wide delegation and the `subject` it sends as). Tencent Cloud SES, Azure Communication Services with its access key and Alibaba DirectMail sign their requests with `@leyyo/http-signers` (TC3-HMAC-SHA256, HMAC-SHA256, ACS3), without the clouds’ SDKs. Clouds that offer only SMTP (Huawei Cloud KooMessage) are reached with `EmailSmtp`; those without any send API (IBM, DigitalOcean, Hetzner, OVHcloud, Akamai) are listed in the platform’s to-do list. Every driver has run against fakes of its provider; the runs against real accounts are still to do.',
@@ -496,7 +496,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'own-driver',
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A driver extends `EmailBase<N, O, C>` and implements `open()` (the client: a nodemailer transport, an `HttpClient`), `disconnect(native)`, `deliver(native, wire, signal)` and `errorClassOf(e)`, with `pingServer` optional. The base gives `isNetworkCode(code)` and `classOfStatus(status)` for the mapping, `refuseTemplate(wire)` for a provider without stored templates and `numericTemplateId(template)` for one that numbers them. `emailSuite` of `@leyyo/email/testing/suite` is the behaviour every driver must have, run against the driver’s own fake: the checks, the classes of its errors, the fields its provider cannot take (`refuses`), its template message.',

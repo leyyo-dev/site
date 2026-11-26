@@ -19,7 +19,7 @@ export const CONFIG_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
     principles: ['12f-3', 'fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'A config section',
     summary:
       "A section is a class with `@Config(FQN, { prefix })`: the namespace of the package, to which the decorator adds the class name (`velo.shop.RentalsConfig`), or `FQN.of('Other')` for another name; the string of the FQN is written only where a section is found by it (`config.classOf('velo.shop.RentalsConfig')`, the `section` of a report line); its fields are `@Field`s like those of a DTO, read from `<PREFIX>_<FIELD>` keys, cast to their types and checked by their rules. A field without a value keeps its default; `@Alias` names keys that other tools already use. The loaded section is frozen, and `config.report()` tells where every key came from.",
@@ -63,7 +63,7 @@ out('report', report);`,
   {
     id: 'sources',
     principles: ['12f-3', '12f-10'],
-    level: 'beginner',
+    level: 'build',
     label: 'Where the values come from',
     summary:
       'A source is anything with `keys()` and `get(key)`: the environment, JSON files per environment (`fileSource`), a config server, a vault. Later sources win. A field with `@ConfigKey` is also read under the section’s `path`, the form of a config server and of JSON files (`{ "velo.pricing": { "vat-rate": 20 } }`), named as it is or in a `keyCase` (one of `ConfigKeyCaseItems`: `as-is`, `kebab`, `snake`, `upper-snake`); the other fields come from the environment and the files only.',
@@ -105,7 +105,7 @@ out('report', report);`,
   {
     id: 'mistakes',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'A load that fails, all at once',
     summary:
       'A load collects every problem, by key, before it changes anything: a value of the wrong type, a value a rule refuses, a required key that is missing. The service does not start with half a config, and the previous values stay. A key with a section’s prefix that no field reads is a warning: likely a typo.',
@@ -152,7 +152,7 @@ out('warnings', warnings);`,
   },
   {
     id: 'copies',
-    level: 'expert',
+    level: 'scale',
     label: 'A second copy, and a section turned off',
     summary:
       '`forkConfig` makes a second section from one class, under its own FQN and prefix: a replica of a database, a second mail account. A `switchable` section is turned off with `<PREFIX>=off`: nothing of it is read, and `config.isEnabled` tells the code. A data source with named instances does the same on its own: `.configure(SqlConfig)` of the instance `reports` reads a fork of the driver’s section (`SQL_POSTGRES_REPORTS_*`), made once by `sourceSettings.of(...)`, so the keys of every instance are known before the load.',
@@ -204,7 +204,7 @@ out('cache', config.isEnabled(CacheConfig));`,
   {
     id: 'secrets',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Secrets',
     summary:
       'A `@Secret` field is masked in logs and error params, never shown in the report, never changed while running (only a rotation changes it), and its key is removed from the environment after a successful load, so a child process or a dump never sees it. `@ClearEnv()` removes the key of a field that is no secret the same way (a webhook address a child process must not inherit), or only when `check(value)` says so: `@ClearEnv((v) => String(v).startsWith("https://"))`. A section the code reads only sometimes is `onDemand`: its required keys are asked for when it is first read.',
@@ -261,7 +261,7 @@ out('environment', env);`,
   },
   {
     id: 'changes',
-    level: 'expert',
+    level: 'scale',
     label: 'Config that changes while the service runs',
     summary:
       'With `@leyyo/app-config`, `configChanges.apply(values, { actor, reason })` changes config sections by their `path` and `@ConfigKey` names, the form a config server and the hub send. Only a field someone listens to changes (`config.onChange(Section, field)`, `@OnConfigChange`); a `@Sealed` field never does, nor a secret unless the change is a rotation (`isRotation: true`), and the rest of a change is dropped. A change is checked as a whole with the section’s types and rules: one wrong value refuses all of it. Each section ends in one of `ChangeOutcomeItems` (`applied`, `unchanged`, `refused`, `rolled-back` when a listener failed), and the changes that reached the values stay in `configChanges.audit` with who, why and the values before and after (secrets masked), the newest `CHANGE_AUDIT_LIMIT` (1000) of them, so a long-running service never grows. Settings change the same way through `settingsChanges`.',
@@ -323,7 +323,7 @@ out('changes', change?.changes);`,
   {
     id: 'config-server',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The config server',
     summary:
       'A company keeps the config and settings of its services in one place, per service and environment, with a history and a way back. `@leyyo/app-config-client` is the service’s side of it: `configServer.use({ client, environment })` (a `ConfigServer`; its `ConfigServerOptions` are the name of the HTTP client, the environment and, optionally, the service) takes the values of the service at the start in one call, `GET /services/{service}/values?environment=...`, through an HTTP client the application attached (so with its authorization), the service being the `name` of its package.json unless `service` is given. The answer is `ConfigServerValues` of `@leyyo/app-types`, `{ version, config, settings }`; its values are a layer above the environment, the files and the mounted settings file, read by every field at the start, and `configServer.version` tells which version the service runs on. A server that can not be reached does not stop the start: the service runs on the layers below, logs `config server down` once, and the connection (optional, its error `ConfigServerUnavailableError`, a 503) is tried again in the background; once the server answers, its values are applied like a change while running, by the actor `config-server`, so only the fields someone listens to take them. An answer that is not values is a developer error (`leyyo.config.server.invalid-answer`). Changes while running come on the hub, `config.values-changed` of the config area of `@leyyo/app-hub`, and every pod reports what each section did on `config.results`. The server itself is not part of leyyo; the client and the contract are, so any server that answers them fits. In tests, `ConfigServerMemory` of `@leyyo/app-config-client/testing` answers through the memory HTTP provider: `.set(service, environment, values)`, `isDown`, `asked`.',
@@ -361,7 +361,7 @@ configServer.use({ client: 'config-server', environment: 'prod' });
   },
   {
     id: 'mounted-secrets',
-    level: 'guru',
+    level: 'extend',
     label: 'A source of your own: secrets mounted as files',
     summary:
       'Kubernetes, Docker and most secret stores hand secrets to a pod as files (one file per key in a mounted folder), so they never sit in the environment of the process. A source for them is a few lines: `keys()` lists the files, `get(key)` reads one, and `clear(keys)` forgets the values after a successful load, as `envSource` deletes its keys. Placed after the environment, it wins over it; the report names it as the source of each key, and a `@Secret` field read from it is masked like any other.',
@@ -418,7 +418,7 @@ rmSync(folder, { recursive: true }); // hide`,
   },
   {
     id: 'for-authors',
-    level: 'guru',
+    level: 'extend',
     label: 'For package authors',
     summary:
       '`config` is the one `ConfigEngine` of the process, shared across copies of the core; a package never makes another. A source that gets values by section (a JSON file, a server, a vault) turns them into keys with `flattenConfig`: `{ "velo.pricing": { "vat-rate": 20 } }` gives `velo.pricing.vat-rate`, the form `@ConfigKey` fields are read in. `configOptionsOf(Section)` gives the options of `@Config` (prefix, path, keyCase, switchable, onDemand), inherited ones included, or `undefined` for a class that is no section. A data source driver takes what `.configure(...)` was given through `sourceSettings`: `of(value, OwnConfig, { area, name }, defaultName)` keeps options as they are, or turns a reference to the driver’s config into the section to read (a fork for a named instance), and `read(...)` gives the values once the config is loaded. `EnvironmentItems` are the values `NODE_ENV` and `DEPLOY_ENV` take: `production`, `development`, `staging`, `test`.',

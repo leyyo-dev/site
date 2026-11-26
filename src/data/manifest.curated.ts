@@ -63,7 +63,7 @@ export const MANIFEST_SECTIONS: readonly PiiSink[] = [
   {
     id: 'what',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'What a package defines, read from its sources',
     summary:
       "Every Leyyo package says what it defines in one file: its errors with their parents, messages and params, its literals and enums with their values, its DTOs and their fields, its config sections and their keys, its contracts and their routes, its controllers, listeners, workers, services, providers, decorators, validators and pipes, each with its FQN and the file and line it lives in. `readManifest(dir)` of `@leyyo/cli-manifest` reads the sources of a package with the TypeScript compiler (ts-morph) and answers it, without running a line of them. The FQN comes from the namespace of `src/namespace.ts`, with the class name added (`@Fqn(FQN)`, `@ErrorDef(FQN, { ... })`, `@Config(FQN, ...)`, `@Settings(FQN)`) or another name (`FQN.of('X')`), or from a string; the older `@ErrorDef({ fqn, ... })` is read too; a literal’s values are followed into the file that lists them.",
@@ -107,7 +107,7 @@ out('rentalDto.fields', rentalDto?.fields);`,
   },
   {
     id: 'build',
-    level: 'beginner',
+    level: 'build',
     label: 'Written by the build, shipped with the package',
     summary:
       'The last step of every package’s `build` is `leyyo-build manifest` (`@leyyo/build`, a dev dependency of every project): it writes `dist/leyyo.manifest.json`, so the manifest is published with the package and every project that installs it can read what it defines without its sources. The build fails, writing nothing, while a `@Field()` of the package is still empty: a class with an empty field type would fail when it loads, so it never reaches the registry (`leyyo fill` writes the types). `writeManifest(dir)` does the same from code.',
@@ -137,7 +137,7 @@ out('manifest.classes', manifest.classes);`,
   {
     id: 'readers',
     principles: ['single-source'],
-    level: 'beginner',
+    level: 'build',
     label: 'Who reads it',
     summary:
       "One file, many readers, none of which runs the code. The CLI lists from it (`leyyo list errors`, `leyyo routes`, `leyyo config`: `listOf(word, manifests)` and `renderListing(listing, 'table' | 'json' | 'md')`), checks from it (`leyyo doctor`) and fills from it (`leyyo fill`). The packages that bring commands get it with their request (`leyyo openapi` of `@leyyo/doc-openapi`, `leyyo asyncapi`). The catalogs of this site (errors, config keys, literals, decorators of every package) are built from the published manifests. A running service reads its project group from it (`systemInfo.project`), since its image has no monorepo.",
@@ -174,7 +174,7 @@ out('markdown', markdown.trimEnd().split('\\n'));`,
   },
   {
     id: 'routes-config',
-    level: 'expert',
+    level: 'scale',
     label: 'Routes and config keys',
     summary:
       'A contract gives its routes (method, path, the handler, its input and output DTOs) and a config section its keys, each `<PREFIX>_<FIELD>` in UPPER_SNAKE_CASE with its type, its default and whether it is a secret, exactly as the application will read them from its environment. So the keys a deploy must set, and the routes a gateway or a client must know, are known from the package before anything is deployed; `leyyo config --md` writes them into a document.',
@@ -212,7 +212,7 @@ out('keys', keys.trimEnd().split('\\n'));`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Checks over a package and across packages',
     summary:
       'Some rules span files, so no lint rule of one file sees them; the manifest does. `manifestProblems(dir, manifest)` finds an error or a literal without its English text in `src/assets/i18n/en.json` (rule `txt.1.5`). `crossProblems(manifest, deps)` finds an FQN defined twice (`leyyo.core.fqn.duplicated`), in the package or by one of its dependencies (`dependencyManifests(dir)` reads theirs; a package of the same monorepo from its sources). `decoratorProblems(manifest, deps)` checks every decorator used against its definition in the package it comes from: its targets, whether it may repeat, the class decorator it needs, the decorators it conflicts with. `leyyo doctor` reports all of them with their rules.',
@@ -257,7 +257,7 @@ out('problem', problem);`,
   },
   {
     id: 'fill',
-    level: 'expert',
+    level: 'scale',
     label: 'Empty field types, filled',
     summary:
       "`@Field()` may be left empty while writing: `unfilledFields(dir)` lists the empty ones, and `fillTypes(dir, deps, { isWrite })` writes each from its TypeScript type, as a type expression of `@leyyo/core`: a primitive by its name, a name defined in the package or a dependency by its FQN, `?` as `| undefined`, a list as `T[]`. A written type is kept when it narrows the TypeScript type (`integer` for `number`); otherwise it is a mismatch, replaced only with `isUpdate`. The file is rewritten in place (`@Field('string[] | undefined') tags?: string[]`). It is `leyyo fill`, and the reason the build refuses a package with an empty field.",
@@ -293,7 +293,7 @@ out('written', changes.map((change) => \`\${change.member}: \${change.after}\`))
   },
   {
     id: 'static',
-    level: 'guru',
+    level: 'extend',
     label: 'Why static, and what it cannot see',
     summary:
       "The manifest is read from the sources, never by importing the package or starting the application. Importing has side effects (a provider attaches, a timer starts), needs servers to be up and config to be set, and misses what loads late (a lazy unit, a hook import); reading the sources has none of that and sees every file. The price is that only what is written can be read: decorators made by a helper at run time (`methodDef('GET', 'Get')`) are not seen and not checked, so the platform writes its own decorators as `builtin(...)` definitions the reader understands. A command that needs the code to run (OpenAPI with samples, a GraphQL schema) comes with its package and runs in the project’s own process.",
@@ -302,7 +302,7 @@ out('written', changes.map((change) => \`\${change.member}: \${change.after}\`))
   },
   {
     id: 'format',
-    level: 'guru',
+    level: 'extend',
     label: 'The format',
     summary:
       '`dist/leyyo.manifest.json` is JSON with `version` (1, raised when the format changes), `package` (`name`, `version`), `project` (the project group: `leyyo.project` of package.json, else the `{name}` of the `{name}-mono` it is built in), `fqnPrefix`, `namespace` (the prefix and the package name a `defineNamespace()` derived it from, read by `@leyyo/core` as the lock of the package), `entries` (one per definition: `kind`, `name`, `fqn`, `file`, `line`, `isExported`, and the fields of its kind: `parent`, `status`, `message`, `params`, `values`, `prefix`, `fields`, `path`, `routes`, `handlers`, `targets`, `repeat`, ...), `classes` (the number of classes per file, for the one-class-per-file rule), `usages` (the decorators used on each class and member) and `ruleRelations` (what a rule covers or equals). `MANIFEST_FILE` names the path; a reader of your own loads the file of each installed package and uses the types `Manifest` and `ManifestEntry` of `@leyyo/cli-manifest`.',

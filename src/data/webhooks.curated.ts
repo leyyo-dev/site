@@ -60,7 +60,7 @@ const STOP = `await app.stop(); // hide`;
 export const WEBHOOKS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'start',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default', 'solid-d'],
     label: 'A first webhook',
     summary:
@@ -122,7 +122,7 @@ webhooks.use(sqlWebhookStore('main')); // endpoints, messages, deliveries, attem
   },
   {
     id: 'endpoints',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default', 'fail-fast'],
     label: 'Endpoints and their owners',
     summary:
@@ -180,7 +180,7 @@ ${STOP}`,
   },
   {
     id: 'emit',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Emitting an event',
     summary:
@@ -220,7 +220,7 @@ ${STOP}`,
   },
   {
     id: 'sender',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff', 'timeouts'],
     label: 'The sender: tries and waits',
     summary:
@@ -287,7 +287,7 @@ ${STOP}`,
   },
   {
     id: 'health',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation', 'circuit-breaker'],
     label: 'Endpoint health: pause and disable',
     summary:
@@ -355,7 +355,7 @@ ${STOP}`,
   },
   {
     id: 'replay',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Replay and the lists',
     summary:
@@ -390,7 +390,7 @@ ${STOP}`,
   },
   {
     id: 'signing',
-    level: 'expert',
+    level: 'scale',
     principles: ['defense-in-depth'],
     label: 'Signatures and secret rotation',
     summary:
@@ -441,7 +441,7 @@ ${STOP}`,
   },
   {
     id: 'guard',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'fail-fast'],
     label: 'Calls only to public addresses',
     summary:
@@ -489,7 +489,7 @@ try {
   },
   {
     id: 'settings',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3'],
     label: 'Settings, and sending without a long-running process',
     summary:
@@ -539,7 +539,7 @@ export const scheduled = async (): Promise<void> => {
   },
   {
     id: 'outbox',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'A webhook that leaves with a record’s change',
     summary:
@@ -624,7 +624,7 @@ ${STOP}`,
   },
   {
     id: 'observing',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-11'],
     label: 'Metrics and logs',
     summary:
@@ -649,7 +649,7 @@ webhook_delivery_duration_seconds_count 2`,
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     principles: ['dry'],
     label: 'Testing',
     summary:

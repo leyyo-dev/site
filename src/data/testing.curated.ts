@@ -15,7 +15,7 @@ export const TESTING_SECTIONS: readonly PiiSink[] = [
   {
     id: 'app',
     principles: ['12f-10'],
-    level: 'beginner',
+    level: 'build',
     label: 'An application for a test',
     summary:
       "`testKit.app` builds and starts the application as production would, with the config given to the test (the only source: no environment variable leaks in) and the providers it replaces. `call(Controller, method, input)` runs an endpoint through the whole pipeline, middleware and input and output included, without a server; `inject` sends a request to the in-memory HTTP server. A call never throws: its result is checked, and `testKit.assertFailure` checks a failure by its class and params, the way a client tells errors apart. It reads the outcome through `testKit.errorOf`: the error of a failed call result, of an HTTP reply of 400 or more (revived from its body by its name, else the `HttpError` of its status, so an empty 500 fails too), of a fetch `Response` by its status (since 2.0.25 of `@leyyo/test`; before, a 500 `Response` passed as a success), or a thrown value; `assertSuccess` is the opposite. The environment comes from the config of the test, else from the process (Vitest sets `NODE_ENV=test`); an application that states none runs with the security of production (a route without security closed, the metrics behind their token) and its start logs a warning, so a script or an example gives `config: { DEPLOY_ENV: 'development' }` to run as a developer machine. `stop()` puts every state of every package back.",
@@ -103,7 +103,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'factories',
-    level: 'beginner',
+    level: 'build',
     label: 'Model factories',
     summary:
       'A factory builds valid records with fake values: one, or `count(n)`, with states (`paid`, `trashed`) applied in order and overrides that win last, an object or a function of the built record. `create()` saves them through `persist` in one call. The sequence starts at 1 again with the resets of a test, so a run gives the same records every time.',
@@ -168,7 +168,7 @@ out('table', table);`,
   },
   {
     id: 'calls',
-    level: 'expert',
+    level: 'scale',
     label: 'Settings, context values and the logs of a call',
     summary:
       'A test sets what the call depends on and reads what it left behind. `settings` of `testKit.app` are loaded like a settings server, so a value the section’s rules refuse stops the start, as it would in production. `call(..., { values })` runs the call with context fields set (a tenant, a user), as the middleware would have set them. The lines the application wrote are in `app.logs`, masked as the writers get them, so a test checks that a warning was logged, or that a password never was.',
@@ -231,7 +231,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'fake-server',
-    level: 'expert',
+    level: 'scale',
     label: 'A fake server for a client under test',
     summary:
       'A client of a third party (a payment provider, an LLM) is tested against a real HTTP server on `127.0.0.1` and a free port, `testKit.httpServer(handler)`: every request is kept in `server.requests` (method, path, query, headers, the body parsed), and the handler answers as the third party would, including its failures. The client goes through its real provider and its real network code, so a header it forgot or a body it encodes wrongly is caught, which a mock of the client would hide.',
@@ -279,7 +279,7 @@ await provider.close(); // hide`,
   },
   {
     id: 'resets',
-    level: 'expert',
+    level: 'scale',
     label: 'Every state back, after every test',
     summary:
       'A test never leaves a state for the next one: `app.stop()` (and `testKit.reset()`) runs every reset registered in `testResets`, the last registered first, so a package resets before the packages it builds on. Each package registers the resets of its own process-wide states (a pool, a cache, a registry) when it loads; a state missing there leaks into the next test, so the fix is in the package, never in the test. A failing reset does not stop the others; their failures come together at the end.',
@@ -310,7 +310,7 @@ out('resets', testResets.names.length);`,
   },
   {
     id: 'vitest',
-    level: 'expert',
+    level: 'scale',
     label: 'A test file, as the platform writes them',
     summary:
       "Tests run on Vitest, but the kit is not tied to it: `testKit` and its assertions throw the `AssertionError` of `node:assert`, so they work under any runner. `@leyyo/test/vitest` adds what Vitest makes easy: `useTestApp` starts the application before the file (or before every test with `per: 'test'`) and stops it after, `mockOf(Class)` makes every method a `vi.fn()`. The tests of the platform start with their id (`[orders-t12]`: the project and a number that never changes; a `describe` carries none), use `test` and `node:assert`, never `it` or `expect`, and assert errors by their class.",
@@ -348,7 +348,7 @@ describe('orders', () => {
   },
   {
     id: 'velo',
-    level: 'expert',
+    level: 'scale',
     label: 'Velo: one made-up world for every sample',
     summary:
       'Velo is a made-up bicycle shop chain: cities, branches, people, brands, models, colours, reviews, test cards, and seeded factories over them, so tests, samples and these pages draw the same data from one place. Every company, brand, person, street, phone number and IBAN is made up; only the cities are real, chosen for what they test (scripts, time zones, letters). The FQNs of its types are fixed, so a sample and a test name the same `velo.catalog.Bike`. `veloText.ascii` turns a name into lowercase ASCII for a login or a slug (`Yıldırım` → `yildirim`, `Øvrebø` → `ovrebo`).',
@@ -386,7 +386,7 @@ out('login', veloText.ascii('Weißenborn'));`,
   {
     id: 'shared-suites',
     principles: ['solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'The shared suites of a package',
     summary:
       'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source), the suite of each area from its `/testing/suite` entry (`httpClientSuite` of `@leyyo/http/testing/suite`, `serverSuite` of `@leyyo/server/testing/suite`, `sqlSuite` of `@leyyo/sql/testing/suite`, ...), and `guardSuite` (one copy of the package per process). The suites load Vitest, so they live apart: the `/testing` entry of an area keeps only its memory drivers and helpers and loads without Vitest (columnar, sql, i18n and websocket have no such entry, only the suite), so a script or an example takes `BrokerMemory` and `CacheMemory` side by side. The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
@@ -429,7 +429,7 @@ guardSuite(2, '@leyyo/graphdb-neo4j', () => import('@leyyo/graphdb-neo4j'));`,
   },
   {
     id: 'package-state',
-    level: 'guru',
+    level: 'extend',
     label: 'A package of your own: one copy, its assets, a record put aside',
     summary:
       "A package registers itself once, in its entry point: `packageGuard.register(name, import.meta.url)`, on `packageGuard`, the one `PackageGuard` of the process. A second copy of the package (two versions in `node_modules`) fails at its import with `leyyo.core.package.duplicate`, since two copies have their own classes and `instanceof` would fail silently between them; `has(name)` asks, `packageOf(file)` names the package a source file belongs to (how developer errors and `attachGuard` find the caller), and `buildsOn` in the options ties a driver to the package it extends (`chainOf`). The URL also gives the package its `assets` folder: `packageAssets`, the one `PackageAssets`, reads a kind of files (`read('texts')`) in layers, the packages in the order they registered and the application last (its `assets` next to the main script, or `useAppDir(dir)`), so the application’s files win; `watch(kind, listener)` hears a change, also a Kubernetes ConfigMap swapped. A test imports a package again after `packageGuard.$testReset(name)` and `packageAssets.$testReset(name)`. `CORE_VERSION` is the version of `@leyyo/core` the process runs on. A process-wide record that a test must put aside and bring back gets `$testStage(key)` and `$testUnstage(key)`, kept in a store of its own from `createTestStage()`: one store per instance, never shared, so keys of two instances never collide. After a test that ran an application to `running`, `$testResetSetup()` makes the next one a start again (see the lifecycle).",

@@ -16,7 +16,7 @@ export const SMS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'send',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'A message and its numbers',
     summary:
       "An application sends SMS through a named connection of `@leyyo/sms`, whatever the provider: Twilio, Vonage, Netgsm, AWS and the other drivers have the same `send(message)`, setup, lifecycle, health check, metrics and errors. A connection is set up once in `main.ts` (`SmsTwilio.configure(SMS_TWILIO_CONFIG)` reads `SMS_TWILIO_*`), opened at bootstrap by `SmsHost`; a class takes it with `@InjectSms()` (`main`) or `@InjectSms('otp')`, code anywhere with `smses.get(name)`. A message has `to` (one number or a list), `text` or `template`, `from`, `reference` (the caller’s id, sent back in delivery reports), `sendAt`, `validityMs` and `tags`. Numbers are E.164: spaces, `-`, `.` and parentheses are removed (`+1 (202) 555-0142`), a number given twice is sent once, a national number (`05321234567`) is refused. `send` answers a result per recipient. `SmsMemory` of `@leyyo/sms/testing` sends nothing and keeps every message as a driver gets it.",
@@ -64,7 +64,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Checked before anything is sent',
     summary:
       'An SMS costs money the moment it leaves, so `send` checks the message first and fails with `SmsInvalidError` (400), `field` naming the part: `to` (no number, a national number, more than 15 digits), `from` (a sender of no kind), `text` and `template` (none or both), `send-at` (a time that is not in the future), `validity`, `reference`, `tags`. A driver whose provider cannot schedule or limit the validity refuses `sendAt` or `validityMs`; what only helps the caller (`reference`, tags) is dropped where a provider has no place for it. There are no retries: a send that failed may have been delivered and would cost twice.',
@@ -98,7 +98,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'segments',
-    level: 'beginner',
+    level: 'build',
     label: 'The parts a text takes',
     summary:
       'A text is billed by the parts it takes. `smsSegmentTool.of(text)` counts them: GSM-7 when every character is in the default alphabet or its extension table (`€`, `[`, `{` take two septets), 160 septets in one part and 153 in each of more; otherwise UCS-2, 70 UTF-16 code units in one part and 67 in each of more, and a part never splits an extension character or a surrogate pair (3GPP TS 23.038 and 23.040). The national language shift tables are not used, so a Turkish text with `ş`, `ğ` or `ı` counts as UCS-2 here; a provider that uses them (Netgsm, Verimor) answers its own count, which wins in the results. One accented letter can triple the bill, which this shows before a campaign goes out.',
@@ -123,7 +123,7 @@ out('turkish', turkish);`,
   },
   {
     id: 'senders',
-    level: 'expert',
+    level: 'scale',
     label: 'Senders and their kinds',
     summary:
       'The sender (`from`) is one of three kinds, and a driver gets it with its kind: an alphanumeric sender id (`Velo`: 1 to 11 letters, digits and spaces, with a letter), a phone number in E.164, or a short code (3 to 8 digits): `Velo` reaches a driver with the kind `alphanumeric`, `+15550100` with `phone`, `78901` with `short-code`. It falls back to the connection’s own `from` (`SMS_{DRIVER}_FROM`) and then to the provider’s default sender where it has one; a `from` of the options of no kind stops the connect (`leyyo.sms.wrong-from`). A driver lists the extra characters its provider is known to take in a sender id, `senderChars`, with the source in its README: Verimor `*`, `-` and `.`, Mobildev `.` (a header registered as `VELO A.S`). The base checks the union, so a sender the provider would refuse fails before the call (`VELO A.S` through the memory connection, which adds no characters, is `SmsInvalidError` with field `from`), and an application cannot widen the list. A sender kept at the provider (a Twilio Messaging Service, Huawei’s channel number) is an option of the connection, not `from`: one named connection per sender reference.',
@@ -173,7 +173,7 @@ fake.close(); // hide`,
   {
     id: 'results',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Results per recipient',
     summary:
       'A provider may take a message for some recipients and refuse others: a number it cannot reach, a landline, a recipient who opted out. `send` answers `SmsSent` with a result per recipient in the order of `to` (`to`, `isAccepted`, the `messageId` of that recipient, `segments` as the provider bills them, the `reason` of a refusal), the `accepted` and `refused` numbers, and the `messageId` of the whole sending when the provider gives one. When every recipient is refused, `send` fails with `SmsRejectedError`. A driver whose provider takes one number per call (Twilio, Plivo, Telnyx, AWS, Mobildev) sends them through `deliverEach`, four at a time: a number the provider refuses is a refused result, any other error stops the send.',
@@ -227,7 +227,7 @@ fake.close(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors, optional connections, health and metrics',
     summary:
       'Whatever the provider answers, the error is one of eight classes: `SmsInvalidError` (400, found before sending), `SmsRejectedError` (422, the provider refused the message), `SmsInvalidNumberError` (422, a number that cannot get an SMS), `SmsAuthenticationError` (refused credentials or sender: a problem of the setup), `SmsQuotaError` (429: a rate, a quota or the balance of the account), `SmsTimeoutError` (504, `callTimeoutMs`, `SMS_CALL_TIMEOUT_MS` 1 minute), `SmsUnavailableError` (503) and `SmsProviderError` (502), the provider’s error as the cause; a driver maps its provider’s codes first and the status after. A connection is required unless `.optional()`: one that cannot open is logged as down and tried again, its sends failing at once with `SmsUnavailableError`. `SmsHost` gives every connection a health check (`sms-<name>`), and `smsMetrics` counts `sms_sent_total{connection, outcome}`, `sms_send_duration_seconds` and `sms_segments_total` (the parts of the accepted recipients), the outcome being `ok`, `partial`, `invalid`, `rejected`, `invalid-number`, `quota`, `timeout`, `unavailable`, `authentication` or `error`; never a number, a text or a tag. `smses.hook(...)` hears connections open and close. In a test, `SmsMemory` refuses chosen numbers (`refuseNumbers`), fails the next send (`failNext`) or its open (`failOpen`).',
@@ -290,7 +290,7 @@ await app.stop(); // hide`,
   {
     id: 'at-a-time',
     principles: ['inversion-of-control'],
-    level: 'expert',
+    level: 'scale',
     label: 'Sending at a time, whatever the driver',
     summary:
       '`sendAt` asks the provider to schedule a message, and not every provider can (a driver that cannot refuses it with `SmsInvalidError`, `send-at`). `smsSchedule.send(connection, message, options)` of `@leyyo/sms/delayed` schedules it in the application instead, as a delayed job of `@leyyo/delayed` (`SmsSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`SmsScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the message is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the message is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The message takes no `sendAt` (`leyyo.sms.delayed.send-at`), and an unknown connection is `leyyo.sms.not-found`, both rejected by the promise of `send` (since 0.1.9); the message itself is checked when it is sent, so a wrong number parks the job at once, while an unavailable provider, a quota or a timeout is tried again. Delivery is at least once. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/sms/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
@@ -333,7 +333,7 @@ await app.stop(); // hide`,
   {
     id: 'reports',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Delivery reports, verified',
     summary:
       'A sent SMS is not a delivered one: the provider calls back later to say what happened. `report({ url, headers, body })` of a connection (`@leyyo/sms` since 0.1.12) takes that call exactly as it came, the full address with its query, the headers and the raw body before any parsing, checks it, and answers one `SmsReport` per message and recipient, the same for every provider: `messageId` (the `messageId` of the result of `send`), `to` in E.164 when the provider says it, `status`, the provider’s own `providerStatus`, the `reason` of a failure and `at` (ISO 8601) when the provider gives them. `status` is a `SmsReportStatus` (`SmsReportStatusItems`): `queued` (at the provider), `sent` (handed to the operator), `delivered` (on the handset), `failed`, `expired` (its validity ended first), `rejected` (refused by the provider or the operator) and `unknown` (no receipt that tells). A call that cannot be verified, a body that cannot be read included, is `SmsReportSignatureError` (401); a driver without delivery reports is the developer error `leyyo.sms.report.unsupported`. Reports may come twice and out of order: act on the latest `at` of a `messageId`. Twilio (0.1.7), Plivo (0.1.6) and Telnyx (0.1.7) sign their calls, and the driver checks the signature: Twilio’s `X-Twilio-Signature`, a base64 HMAC-SHA1 keyed with the Auth Token over the address it called (`statusCallback` of the options, else the address of the call) and every field sorted by name (`leyyo.sms.twilio.report-setup` without the token or an address); Plivo’s `X-Plivo-Signature-V2`, an HMAC-SHA256 over the address without its query and the nonce; Telnyx’s `telnyx-signature-ed25519` over the timestamp and the body, under the account’s `publicKey`, the timestamp within 5 minutes. The others sign nothing, so the callback address given to the provider carries a secret, `?secret=<reportSecret>`, checked in constant time: Vonage (0.1.7), Infobip (0.1.6) and Sinch (0.1.6), and since then Alibaba (0.1.10), Huawei (0.1.8), İleti Merkezi (0.1.9) and Verimor (0.1.9), each with `SMS_<DRIVER>_REPORT_SECRET`; without one the report is the developer error `leyyo.sms.report.no-secret`. Each README has a “Delivery reports” section with its statuses. On a route of `@leyyo/server`, `@SmsReports(connection?)` of `@leyyo/sms-http` (0.1.0) does it (the connection by its name in `smses`, `main` without one): it hands the address of the call (built from `X-Forwarded-Proto`, `X-Forwarded-Host` or `Host`, the path and the query), its headers and its raw body (`HttpRequest.rawBody`) to `report` before the other checks and the input pipeline, so a forged report never reaches the handler, which reads the reports with `ctx.get(SMS_REPORTS)`. Behind a gateway that rewrites the address, set the callback address in the driver’s options (`statusCallback` of Twilio, `statusUrl` of Plivo): the signature is checked over that one. The decorator is the route’s security (tags `security` and `secures-itself`, FQN `leyyo.sms.http.SmsReports`); on an application that secures every route, put `@Public()` next to it. A driver writes `reportsOf(wire)` (a `WireReport`: the address, the headers in lower case, the body as text and as bytes) with the helpers `refuseReport`, `reportFormOf`, `reportJsonOf` and `checkReportSecret` of `SmsBase`; `SmsNotification` is what `report` takes.',
@@ -433,7 +433,7 @@ await app.stop(); // hide`,
   {
     id: 'providers',
     principles: ['least-privilege'],
-    level: 'guru',
+    level: 'extend',
     label: 'The clouds, the Turkish providers, and what is not verified',
     summary:
       'The clouds take their credentials from the cloud packages: AWS End User Messaging SMS from `@leyyo/cloud-aws`, Azure Communication Services with an Entra ID token from `@leyyo/cloud-azure`; ACS with its access key, Alibaba Cloud, Tencent Cloud and Huawei Cloud sign their requests with `@leyyo/http-signers` (HMAC, ACS3, TC3, X-WSSE), without the clouds’ SDKs. Alibaba (in mainland China), Tencent and Huawei send only templates the provider approved, and Huawei’s channel number is an option of the connection. The Turkish providers (Netgsm with its token login, İleti Merkezi, Verimor, Mutlucell’s XML gateway, Mobildev’s XML API) take İYS options for commercial messages and answer their own part counts. Every driver has run against a fake of its provider; the runs on real accounts, and what the fakes could only guess (the reason AWS answers for a bad number, ACS’s other codes, the answers of Mutlucell and Verimor, Huawei’s digest form), are still to do. Verification codes (OTP) are planned as a feature of their own; delivery reports have their section above. The packages export what they know: the base `SMS_DEFAULT_NAME` (`main`), `SMS_RECIPIENT_CONCURRENCY` (4 calls at once for the drivers that take one number per call), `SmsEncodingItems` (`gsm-7`, `ucs-2`) and `SmsSenderKindItems` (`alphanumeric`, `phone`, `short-code`); the regions `SMS_ALIBABA_SINGAPORE_BASE_URL`, `SMS_ALIBABA_JAKARTA_BASE_URL` and `SMS_ALIBABA_FRANKFURT_BASE_URL` (`https://dysmsapi.eu-central-1.aliyuncs.com/`), `SMS_HUAWEI_BEIJING_BASE_URL` and `SMS_HUAWEI_SINGAPORE_BASE_URL`, `SMS_TENCENT_INTL_ENDPOINT` (`https://sms.intl.tencentcloudapi.com`), `SMS_SINCH_BASE_URLS` (`us`, `eu`, `au`, `br`, `ca`) and `SMS_SINCH_OAUTH_BASE_URLS` (`us`, `eu`); the test addresses `SMS_NETGSM_SANDBOX_URL` (`https://ext-sandbox.netgsm.com.tr`) and `SMS_MOBILDEV_TEST_URL` (`https://test-xmlapi.mobildev.com`); `SMS_ACS_SCOPE` (`https://communication.azure.com/.default`); and the limits checked before the call: `SMS_ACS_MAX_RECIPIENTS` (100) and `SMS_ACS_MAX_TEXT` (2,048 characters), `SMS_HUAWEI_MAX_RECIPIENTS` (500), `SMS_NETGSM_MAX_RECIPIENTS` (100), `SMS_ILETIMERKEZI_MAX_RECIPIENTS` and `SMS_VERIMOR_MAX_RECIPIENTS` (50,000).',
@@ -457,7 +457,7 @@ out('calls', calls);`,
   },
   {
     id: 'own-driver',
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A driver extends `SmsBase<N, O, C>` and implements `open()`, `disconnect(native)`, `deliver(native, wire, signal)` (answering `SmsDelivery`: the results per recipient and a `batchId`) and `errorClassOf(e)`, with `pingServer` optional and `deliverEach(wire, signal, one)` for a provider that takes one number per call. It lists its `senderChars` with their source. `smsSuite` of `@leyyo/sms/testing/suite` is the behaviour every driver must have: the checks, partial results, the classes of its errors, one listed sender character taken and one unlisted refused.',

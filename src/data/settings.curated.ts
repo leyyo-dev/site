@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const SETTINGS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
-    level: 'beginner',
+    level: 'build',
     label: 'A settings section',
     summary:
       'Settings are the values a service is tuned with, the same in every environment: grace periods, fees, batch sizes. A section is a class with `@Settings(FQN)`, the namespace of the package, to which the decorator adds the class name (`velo.shop.ReturnSettings`); files and changes find the section by that string. Every field has its default in code, and is never read from the environment, so settings hold no secrets. Layers, later wins: the default in code, the `assets/settings/default.json` of each package, the application’s, then a settings server. Objects merge key by key; lists replace. `settings` is the one `SettingsEngine` of the process: a load builds every section, checks it, freezes it and swaps it as a whole.',
@@ -59,7 +59,7 @@ out('returns', returns);`,
   },
   {
     id: 'in-a-service',
-    level: 'beginner',
+    level: 'build',
     label: 'Reading a setting where it is used',
     summary:
       "A service reads a setting with `settings.get(Section)` where it uses it, not once in its constructor: the sections are frozen objects swapped as a whole, so a read sees the newest values and never half of a change. A value copied into a field at the start stays as it was when a change comes. A field changes while the service runs only when someone opened it (`settings.onChange(Section, 'field')`, with or without a listener); the others keep their loaded values.",
@@ -92,7 +92,7 @@ out('the copy', maxAtStart);`,
   },
   {
     id: 'changes',
-    level: 'expert',
+    level: 'scale',
     label: 'Changes while the service runs',
     summary:
       'With `@leyyo/app-config`, settings change while the service runs: from a settings server, the hub, or the settings file the service watches. A field changes only when someone listens to it (`settings.onChange`, `@OnConfigChange`), and never when it is `@Sealed`; the rest of a change is dropped. A change is checked as a whole with the types and rules of the section; one value that does not fit refuses all of it and the old values stay. A listener that fails puts the section back. Every change ends in one of `ChangeOutcomeItems`: `applied`, `unchanged`, `refused` or `rolled-back`.',
@@ -162,7 +162,7 @@ out('error', result?.error?.name);`,
   },
   {
     id: 'audit',
-    level: 'expert',
+    level: 'scale',
     label: 'What the central application sees, and the record of changes',
     summary:
       'The settings server and the hub never offer what can not change: `settingsChanges.schema()` lists every section with its fields, each marked sealed, secret or open (open: someone listens to it), and the config area of the hub declares it when the service starts. Every change that applied or was rolled back is kept in `audit`, the newest `CHANGE_AUDIT_LIMIT` (1000), with who made it, why, the correlation id of the call and the values before and after (secrets masked), and each is written to the log, so a value that changed is never a mystery.',
@@ -198,7 +198,7 @@ out('changes', last?.changes);`,
   },
   {
     id: 'remote',
-    level: 'guru',
+    level: 'extend',
     label: 'A settings server of your own',
     summary:
       'Values that a settings server keeps come in through a source: an object with a `name` and `load()` that returns the values by section FQN, given to `settingsChanges.useRemote(source)`. Its values are loaded at the bootstrap stage, as start values over the files, so every field takes them, open or not; after the start, changes come through `apply`, the hub or the watched files. A source that fails at the start fails the start, so a service never runs on values it was not meant to have.',
@@ -236,7 +236,7 @@ out('after', settings.get(OpeningSettings).closingHour);`,
   },
   {
     id: 'mistakes',
-    level: 'expert',
+    level: 'scale',
     label: 'What a load refuses',
     summary:
       'A load checks every section with its types and rules and changes nothing on a problem; a section the files name that no class has is a warning, likely a typo (`settings.warnings`). A field without a default fails the load as a developer error: settings never come from the environment, so nothing else could fill it.',

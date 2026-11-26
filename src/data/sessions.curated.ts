@@ -218,7 +218,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'store',
-    level: 'expert',
+    level: 'scale',
     label: 'Where sessions are kept',
     summary:
       "By default sessions are kept in the memory of the process (`sessionStores.memory()`): fine for tests and one instance on a developer machine, warned about once anywhere else, since the instances do not share them and a restart loses them. It keeps at most `CALLER_SESSION_MAX_RECORDS` (100,000); when full, the session written longest ago (the one that ends first) is evicted, counted in `evicted` and warned about at most once a minute. In production give `sessions.useStore(sessionStores.document(documents.get().collection('sessions')))`: a document collection of `@leyyo/document` that every instance shares, written to the database, never to a cache only; its sweep deletes ended sessions every `CALLER_SESSION_SWEEP_INTERVAL_MS` through the collection’s `find`, and without `find` an ended session is deleted when it is met. A store of your own implements `SessionStore`: `get`, `set`, `update` (writes only while the store still has the session, so one another call destroyed is never made again), `destroy` and an optional `sweep`. The session of a call is `HTTP_SESSION` in its handler context, which `sessions.of(ctx)` reads. The second and third browsers keep their carts; the first finds an empty one.",
@@ -344,7 +344,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'csrf-session',
-    level: 'expert',
+    level: 'scale',
     principles: ['defense-in-depth'],
     label: 'A CSRF token bound to the session',
     summary:
@@ -470,7 +470,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'limit-callers',
-    level: 'expert',
+    level: 'scale',
     label: 'Who counts as one caller',
     summary:
       '`by` names who one caller is: a field of `caller`, one of `RateLimitFieldItems` (`ip`, `user`, `client`, `session`; `CALLER_LIMIT_BY`, `ip` by default), or a function of the call that answers a key. A call whose key is not known (no user on a public route, no `@CallerIp` before the limit) follows `anonymous`, one of `RateLimitAnonymousItems` (`CALLER_LIMIT_ANONYMOUS`): `by-ip` (the default) counts it by its address, kept apart from user ids of the same text, and lets it through when the address is unknown too; `skip` lets it through; `shared` counts all of them in one counter, so one client can use up the limit of all of them. Every call let through is counted in `rateLimiter.skipped` and warned about once a minute. Routes with the same `bucket` share their counter. `rateLimiter.useRedis({ client })` keeps the counters in Redis (ioredis, or node-redis with `isNodeRedis: true`) so every instance counts together; `rateLimiter.consume(ctx, options)` counts by hand, e.g. only the sign-ins that failed. With `delayAfter` and `delayMs` the calls over a mark are slowed (at most `CALLER_LIMIT_MAX_DELAY_MS`) before they are refused. Why `by-ip` and not one shared counter by default: one counter for every caller that can’t be told apart let one client rate-limit everyone where the platform gives no IP, so `shared` must be chosen.',
@@ -562,7 +562,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'limit-bulk',
-    level: 'expert',
+    level: 'scale',
     label: 'Limits and bulk requests',
     summary:
       'A bulk request of `@leyyo/app-bulk` (`POST /bulk`, several calls in one request) never gets around a limit. Each entry runs as a call of its own, so it counts in the limit of the route it names and in the app-wide limit; the bulk call itself counts once in the app-wide limit, as the call it is. An entry over its route’s limit is refused alone, a 429 among the results with its `Retry-After`, while the bulk answer stays 200 and the other entries go on. The app-wide limiter must be in the pipeline before the routes are mounted: the handlers, the bulk route’s among them, are compiled at the mount, so a `pipeline.use(registry.get(RateLimit))` after it counts nothing; with the test kit, call it before the app is made, as here. Once the app-wide limit of a caller is used up, the bulk call itself is refused with 429 and none of its entries runs. Why each entry counts on its own: otherwise a bulk request of a hundred entries would be one call, and would buy a hundred calls of a route that allows two.',

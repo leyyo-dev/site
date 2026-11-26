@@ -12,7 +12,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TEXT_TOOLS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'slugs',
-    level: 'beginner',
+    level: 'build',
     label: 'Slugs',
     summary:
       "`slug.create(text, options?)` of `@leyyo/text-slug` gives the URL slug of a text (on `@sindresorhus/slugify`): transliterated to ASCII, lower case, words joined with `-`. Turkish letters are written the Turkish way (`ölçü` → `olcu`, `İstanbul` → `istanbul`), where the library alone follows German rules (`ü` → `ue`); currency symbols and a few signs become words (`$` → `dollar`, `€` → `euro`, `₺` → `lira`, `£`, `¥`, `₹`, `₽` and others, `%` → `percent`, `+` → `plus`, `@` → `at`), where the library alone drops them or keeps one letter. An empty text, or one without letters or digits (`¿?!`), gives `''`. `slug.is(value)` says whether a value is a slug of the default shape: lower-case letters and digits in words joined with single dashes, no dash at either end (`trail--blazer` and `Trail-Blazer` are no slugs, nor is a value that is not a text); a slug made with other options (another separator, `lowercase: false`) is not checked by it.",
@@ -44,7 +44,7 @@ out("slug.is('Trail-Blazer')", slug.is('Trail-Blazer'));`,
   {
     id: 'cases',
     principles: ['ubiquitous-language'],
-    level: 'beginner',
+    level: 'build',
     label: 'Text cases',
     summary:
       '`textCase` of `@leyyo/text-case` (on `change-case`) knows fourteen cases by name, `CaseType` (the table above), with aliases (`underscore`, `screaming`, `dash`, `header`, `label`, `slash`) accepted wherever a name is. `textCase.to(text, type)` splits a text into words, at case changes, spaces and punctuation, and joins them the way the case wants (`Hello world!` → `helloWorld` in `camel`). `textCase.is(value, type)` says whether a value is a non-empty text already in the case, that is, converting it changes nothing; a single word fits several cases (`rental` is camel, snake, kebab, regular, dot, colon and path case). `textCase.detect(value)` gives every case a value is in, by name, in the order of `CaseTypeItems`, empty for none (`Rental ended!`); it and the messages always give the name (`kebab`), never the alias. `CaseType`, `CaseName` (a name or an alias), `CaseAlias` and `CaseAliases` come from `@leyyo/rule-types`, re-exported here; the cases have English names in the texts, under `leyyo.text.CaseType`.',
@@ -90,7 +90,7 @@ out("textCase.detect('RENTAL_ENDED')", textCase.detect('RENTAL_ENDED')); // for 
   {
     id: 'dto-fields',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'DTO fields: pipes and validators',
     summary:
       "Each package gives a pipe and a validator for DTO fields. `@ToSlug(options?)` and `@ToCase(type)` are pipes of the `beforeValidate` mode: they turn a text field into its slug or its case before the validators run, and leave any other value as it is. `@IsSlug()` (`leyyo.text.IsSlug`, `Must be a slug`) and `@IsCase(type)` (`leyyo.text.IsCase`, `Must be in {{caseType}} case`, the case by its name even for an alias) only check: they fail every value that is not such a text; a failed input is a `ValidationError` (422) like every rule. `@IsSlug` gives `pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'` as its `json-schema` property, so the API documents show the shape. On a type, the same rules are written as types of `@leyyo/rule-types` (`string & leyyo.ToSlug`, `Cased<'kebab'>`, which only checks); the catalogs of every pipe and validator, with both forms, are on Pipes and Validators.",
@@ -128,7 +128,7 @@ try {
   {
     id: 'unknown-case',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'A case that does not exist',
     summary:
       "TypeScript keeps a wrong case out of typed code; a value from untyped code (a config, JavaScript, a cast) may still be none of the cases. `textCase.to`, `is` and `detect` then throw a `DeveloperError` with the key `leyyo.text.case.unknown-type`, naming the value and listing the cases in its `fix`; `@ToCase` and `@IsCase` throw it when the decorator is made, so the class fails as it is defined, not on the first request, and their `fix` shows the decorator (`@ToCase('kebab') or @ToCase('dash')`). The texts of both packages ship in `dist/assets/i18n/en.json`: the English names of the cases under `leyyo.text.CaseType` (`kebab`: `Kebab case`) and the messages of the validators under `leyyo.text.error` (`IsCase`, `IsSlug`), so an application words them in its own languages like any text.",
@@ -160,7 +160,7 @@ try {
   },
   {
     id: 'options',
-    level: 'expert',
+    level: 'scale',
     label: 'The options of the libraries',
     summary:
       "The options of each library pass through as they are. `SlugOptions` are those of `@sindresorhus/slugify`: `separator`, `lowercase`, `decamelize`, `preserveLeadingUnderscore`, `preserveTrailingDash`, `preserveCharacters`, `transliterate`, `locale` and `customReplacements`, which adds to the Turkish letters and the symbols and wins over them (`[['ü', 'ue'], ['ö', 'oe']]` for German slugs). `{ lowercase: false, decamelize: false }` keeps capitals (`Trail-Blazer-PRO`), `preserveCharacters: ['#']` keeps a sign (`size-#28-m`). `locale: 'tr'` is better left out: with it the library drops `İ` and `I`. `@ToSlug(options)` takes them too. `CaseOptions` are those of `change-case` (`locale`, `split`, `separateNumbers`, `delimiter`, `prefixCharacters`, `suffixCharacters`, `mergeAmbiguousCharacters`, the last for camel and pascal case only), taken by `textCase.to`, `is` and `detect`: `separateNumbers: true` makes `bike28inch` `bike-28-inch` in kebab case.",
@@ -188,7 +188,7 @@ out('slug.is(fileName)', slug.is(fileName));`,
   },
   {
     id: 'libraries',
-    level: 'guru',
+    level: 'extend',
     label: 'The libraries underneath',
     summary:
       "Each package installs its library and re-exports it, so an application never installs it itself and every service writes the same slug and the same case: `slugify` and `slugifyWithCounter` from `@leyyo/text-slug`, `changeCase` (the whole of `change-case`) from `@leyyo/text-case`. They are the libraries as they are: `slugify` and the counter know nothing of the Turkish letters and the symbols of `slug.create` (`slugify('Ölçü 5 €')` is `oelcue-5-e`, `slug.create` gives `olcu-5-euro`). `slugifyWithCounter()` gives a function that numbers a slug it has seen before (`bike`, `bike-2`), for unique slugs in one run. `changeCase.split('rentalEnded2026')` is `['rental', 'Ended2026']`. `@leyyo/core` is a peer dependency, so the process holds one copy of it; a second copy of either package fails at its import (`packageGuard`).",

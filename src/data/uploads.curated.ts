@@ -24,7 +24,7 @@ export const UPLOADS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'declared',
     principles: ['fail-fast', 'secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Rules on what the client declares',
     summary:
       'An upload starts with a declaration: the file name, the media type and the size the client says it will send. `@leyyo/bucket-upload` gives the rules of those values, so the DTO of the start refuses a wrong upload before a byte is sent. `@IsFileName()` takes 1 to 255 characters (code points, so an emoji is one; `maxLength` changes the limit) with no `/`, `\\` or control character, and never `.` or `..`: a name that passes never leaves its folder. `@MediaTypeIn({ allow, ban })` takes lists with wildcards (`image/*`, `*/*`); a banned type fails also when it is allowed, the parameters (`; charset=utf-8`) and the case are ignored, and a value that is no media type fails on its own. Sizes and durations need no rule of their own: `@Min` and `@Max` of `@leyyo/rule-validator` on `sizeBytes` and `durationSeconds`. `IsFileName` also writes its JSON Schema (`minLength`, `maxLength` and `FILE_NAME_PATTERN`), so the OpenAPI document says the same.',
@@ -83,7 +83,7 @@ try {
   {
     id: 'probe',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'What the bytes say: the probe',
     summary:
       'What a client declares can be a lie: a `.png` that is an HTML page, a PDF named `photo.jpg`. `@leyyo/bucket-probe` reads what a file is from its content and never from its name or its declaration. `fileProber.mediaType(head)` takes the type from the magic bytes (`file-type`) and gives `application/octet-stream` for what it does not know, so a `.png` that is an HTML page is refused by any allow list of images; an SVG has no magic bytes (it is XML text), so it is found from its start, also after an XML declaration, comments and a doctype, and stays `image/svg+xml`. `fileProber.imageSize(head)` reads the width and height from the header (`image-size`, no native library), `{}` for what is no image it reads. `fileProber.probe(head, sizeBytes)` gives both as a `FileProbe`, the shape the rules check. `head` is the first `fileProber.headBytes` (512 KiB: a JPEG may put its size after its EXIF data), read with a range from the bucket, never the whole file.',
@@ -132,7 +132,7 @@ out('invoice', invoice);`,
   {
     id: 'same-rules',
     principles: ['dry', 'defense-in-depth'],
-    level: 'beginner',
+    level: 'build',
     label: 'One rule, two stages',
     summary:
       'The rules check plain values, so the same validators run twice: on what the client declares when the upload starts, and on what the probe read when it ends. A client that declared `image/png` and sent a GIF passes the first stage and fails the second, with the same message. `fileProber.check(Class, { head, sizeBytes })` reads what the rules of the class need from the content and runs them (`parseInput`): it gives the checked object or throws `ValidationError`, and nothing in it comes from what the client declared. The validators of leyyo are synchronous and see a value; reading bytes is asynchronous, so the probe is the step before the pipeline, never a validator.',
@@ -254,7 +254,7 @@ try {
   {
     id: 'images',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Image sizes and ratios',
     summary:
       '`@ImageDimensions({ ... })` checks `{ width, height }` in pixels: on a field of that shape, or on a class with those fields (the class of the content). `width` and `height` are exact, `minWidth`, `maxWidth`, `minHeight`, `maxHeight` bound them, `maxPixels` bounds width times height (a 20000 x 20000 image is small on disk and huge in memory), and `ratio` (width divided by height, `1` for square) is checked with `ratioTolerance`, relative, 1% by default (`RATIO_TOLERANCE`). The first limit that fails is reported with its `limit` and the `actual` value, with a message of its own (`ImageDimensions#max-width`, `#ratio`, ...), on a field and on a class alike (on a class since `@leyyo/core` 2.0.97; before it, the general `Must be an image size`). For the avatar rule `{ ratio: 1, minWidth: 128, maxPixels: 4_000_000 }`: 96 x 96 fails with `Width must be at least 128 pixels` (`limit` 128, `actual` 96), 3000 x 3000 with `Must have at most 4000000 pixels` (`actual` 9000000). A limit whose size is missing fails: content whose size could not be read (`{}`) never passes a rule that asks for one, and its violation has no `actual`. Wrong options fail where the decorator is written, as the developer error `leyyo.rule.invalid-option` with the rule, the option and what it expects: a size that is not a whole number above 0, a `ratioTolerance` without a `ratio` or outside 0 to 1, a minimum above its maximum, no limit at all.',
@@ -310,7 +310,7 @@ try {
   },
   {
     id: 'media-types',
-    level: 'expert',
+    level: 'scale',
     label: 'Media type lists and the matcher',
     summary:
       "`@MediaTypeIn` needs at least one list that is not empty; a pattern is a media type, `type/*` or `*/*`, and anything else fails where the decorator is written (`leyyo.rule.invalid-option`). Without `allow` every type that is not banned passes: `{ ban: ['text/html', 'image/svg+xml'] }` keeps the two types that run scripts in a browser out of a bucket of attachments. An empty `allow` next to a `ban` (a list read from the config that is empty in one environment) reads the same as no `allow`, in the rule and in the matcher alike: `mediaTypeMatcher.isAllowed(type, [], ban)` passes every type that is not banned (since `@leyyo/bucket-upload` 2.0.1; before, the matcher refused every type there while the rule let them pass). Its three messages are its variants: `MediaTypeIn` (not in `allow`, the list in `{{allowed}}`), `MediaTypeIn#banned` (with the type) and `MediaTypeIn#invalid` (no media type). `mediaTypeMatcher` is the matcher the rule uses, for code that checks lists itself: `normalize` (the type without parameters, trimmed, lower case), `isMediaType` (`image/png` is one, `image/*` is not), `isPattern` (`image/*` and `*/*` are patterns, `*/png` is none), `matches(pattern, type)` and `isAllowed(type, allow, ban)`, each normalizing the type first.",
@@ -349,7 +349,7 @@ out('is an image', mediaTypeMatcher.matches('image/*', declared));`,
   {
     id: 'check',
     principles: ['defense-in-depth', 'secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'fileProber.check: only what the rules ask for',
     summary:
       '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since `@leyyo/bucket-probe` 2.0.2), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since `@leyyo/bucket-probe` 2.0.3): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
@@ -425,7 +425,7 @@ await app.stop(); // hide`,
   {
     id: 'video',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Video and audio durations',
     summary:
       '`fileProber.video(source, { ffprobePath, timeoutMs })` runs ffprobe on a path or an address (a short-lived link of the bucket, so ffprobe reads only what it needs) and gives `{ durationSeconds, width, height }`, `{}` when ffprobe cannot read the file. ffprobe is not installed by the package: the image of the application brings it (`ffprobe` from `PATH` by default, 30 seconds at most). A missing command is the developer error `leyyo.bucket.ffprobe-missing`, never an empty answer; the source, which may be a signed address, never goes into an error or a log. In `fileProber.check`, the duration is read only for a class with `durationSeconds` and a file whose type is `video/*` or `audio/*`, and `@Min` / `@Max` on that field bound it.',
@@ -462,7 +462,7 @@ const video = await fileProber.check<RideVideoContent>(RideVideoContent, { head,
   {
     id: 'flow',
     principles: ['separation-of-concerns'],
-    level: 'expert',
+    level: 'scale',
     label: 'The flow of an upload, large files and cloud scans',
     summary:
       'The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean, and a threat with "Contains a virus". Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',

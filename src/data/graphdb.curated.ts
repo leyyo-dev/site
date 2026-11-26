@@ -23,7 +23,7 @@ export const GRAPHDB_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, nodes and edges',
     summary:
       'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`).',
@@ -61,7 +61,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'walks',
-    level: 'beginner',
+    level: 'build',
     label: 'Neighbours, walks and the shortest path',
     summary:
       "What a graph is for: the neighbours of a node over edges of a type and a direction (`out`, `in`, `both`), the nodes within a depth (friends of friends, the stations two rides away), and the shortest path between two nodes. In a database each is one query (`MATCH p = shortestPath(...)` in Cypher, `FOR v IN 1..2 OUTBOUND` in AQL, `repeat(out()).times(2)` in Gremlin); the memory graph walks its own nodes the same way (Ada’s neighbours over `RODE_WITH` with `direction: 'out'` are only Bora, with `both` Bora and Deniz), so a test builds the graph a service expects and checks what the walk finds.",
@@ -101,7 +101,7 @@ await app.stop(); // hide`,
   {
     id: 'queries',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Queries in the database’s own language',
     summary:
       '`execute(query, params)` runs one query in the language of the database (Cypher on Neo4j, Memgraph and Neptune; AQL on ArangoDB; DQL on Dgraph; SQL, Cypher or Gremlin on ArcadeDB; Gremlin on any Gremlin Server) and answers `{ rows }`. The base does not translate: each language keeps what it is good at. Values are named parameters, never pasted into the text, on every driver. What is the same is the connection, the parameters, the time limits, the transactions, the records and the errors.',
@@ -140,7 +140,7 @@ await graphs.get('stations').execute(
   },
   {
     id: 'constraints',
-    level: 'expert',
+    level: 'scale',
     label: 'Unique constraints, and the conflict they raise',
     summary:
       'A unique constraint of a label and a property (one station per name, one person per email) is made once, by a migration, and the database then refuses a second node with the same value: `GraphConstraintError` (409) on every driver, never a code of Neo4j or an error number of ArangoDB. `GraphConflictError` (409) is the other kind: two transactions that changed the same node, one of which the database stopped (a deadlock, a write conflict); it is worth one retry. The memory graph keeps unique constraints too, so a test of the code that handles the conflict needs no server.',
@@ -177,7 +177,7 @@ await app.stop(); // hide`,
   {
     id: 'transactions',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Transactions',
     summary:
       "`transaction(work)` runs the queries of `tx.execute` together: committed when the work ends, rolled back when it throws, the work’s error coming out as it is and a failure of the database mapped like the errors of `execute`. Moving a bike from one station to another is two edges changed at once, never one without the other. Neo4j, Memgraph, ArangoDB (which names the collections it writes: `{ write: ['docks'] }`) and ArcadeDB have them, Gremlin on a graph that has them; Dgraph, Neptune and TinkerGraph refuse with `leyyo.graphdb.no-transactions` instead of running the queries one by one, and so does the memory graph.",
@@ -202,7 +202,7 @@ await graphs.get('stations').transaction(async (tx) => { /* ... */ }, { write: [
   {
     id: 'records',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Records: leases in the graph',
     summary:
       'A record is a small keyed text kept in the database itself (a `LeyyoRecord` node with a unique key on Neo4j, Memgraph and Neptune, a collection on ArangoDB, an `@upsert` index on Dgraph), for leases and locks across pods: a nightly recomputation of recommendations only one pod runs, the history of migrations. `setRecordIf(key, expected, next)` writes only while the record holds `expected`, atomically; a write that lost answers `false`. A Gremlin graph without transactions has none and refuses them.',
@@ -241,7 +241,7 @@ await app.stop(); // hide`,
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'A service injected, and how it is tested',
     summary:
       '`@InjectGraph(name)` gives a service the connection of a name; `@InjectGraph(GraphdbNeo4j, name)` typed by its class, so `native` is the library’s client (a reactive session, the driver’s own bookmarks). A service holds the queries in its database’s language; its tests run them against that database (a container, the URLs in each driver’s `CONTRIBUTING.md`), since the memory graph runs none. The memory graph serves the code around the queries: what is built from their rows, a walk that a service keeps in the process, a conflict and its handling. The health check of the connection lists the classes that inject it.',
@@ -279,7 +279,7 @@ GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG).attach(); // GRAPHD
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Time limits, and the drivers over HTTP',
     summary:
       'A walk without a bound (`[:ROUTE*]`) may run for minutes. `queryTimeoutMs` (5 minutes, `0` for none) bounds every query and the opening of the connection. Where the server keeps the limit itself (Neo4j, Memgraph, ArangoDB’s `maxRuntime`, Gremlin’s `evaluationTimeout`, Dgraph’s deadline) the client waits that long plus a grace (5 %, at least a second), so the server stops the query first and none is left running after the client gave up; it fails with `GraphTimeoutError` (504). ArcadeDB and Neptune speak HTTP through the `http-client` area of `@leyyo/http`: the application attaches a provider (`FetchProvider.create().attach()` of `@leyyo/http-fetch`), and a timeout of the provider is a `GraphTimeoutError` too; Neptune signs its requests with SigV4, with the AWS credentials of `@leyyo/cloud-aws`.',
@@ -306,7 +306,7 @@ GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG).attach(); // GRA
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `GraphUnavailableError` (503) and marks the connection down; a query that ran out of time `GraphTimeoutError` (504); a throttled one or a limit `GraphQuotaError` (429); a unique constraint `GraphConstraintError` and a conflict of transactions `GraphConflictError` (409); refused credentials `GraphAuthenticationError`; a query the database could not run `GraphQueryError`; anything else `GraphDatabaseError`. An error of the work of a transaction never marks the connection down. `.optional()` lets the service start without the database: the recommendations answer 503 while the rest works.',
@@ -348,7 +348,7 @@ GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and constraints made by migrations',
     summary:
       'Neo4j and Memgraph over Bolt, Dgraph over gRPC, ArangoDB on arangojs, ArcadeDB and AWS Neptune over HTTP, and any Gremlin Server (JanusGraph, TinkerGraph, Azure Cosmos DB for Gremlin). Every driver takes the same server options (`url`, `database`, `user`, `password`, `pool`, `connectTimeoutMs`, `queryTimeoutMs`) under its prefix. Constraints, indexes and the graph’s shape are made once by a migration of `@leyyo/graphdb-migrate`, as files in the database’s language or steps in code, run under a lease record, never by every pod at its start. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/graphdb-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
@@ -383,7 +383,7 @@ graphdbMigrations.define({
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`GraphHost` gives every connection a non-critical health check, `graphdb-<name>` (a trivial query), and `graphdbMetrics` counts its operations: `graphdb_operations_total` (`connection`, `op`: `connect`, `execute`, `ping`; `result`: `ok`, `conflict`, `error`) and `graphdb_operation_duration_seconds`. The query, its parameters, node ids and labels are never labels of a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`graphs.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (the password) goes out as an HMAC digest.',
@@ -425,7 +425,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes.',

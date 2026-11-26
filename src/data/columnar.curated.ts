@@ -22,7 +22,7 @@ export const COLUMNAR_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, statements and bulk loads',
     summary:
       'A columnar database keeps a table by columns, so a query that sums one column over a hundred million rows reads that column only: the database of reports, dashboards and event analytics, beside the database of the service’s own records. A connection is set up once in `main.ts` with its driver, `ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach()`; `ColumnarHost` opens it at the start and closes it at the end. The base gives every database two calls: `execute(sql, params)` runs one statement in the database’s own SQL and answers `{ rows }`, and `insert(table, rows)` loads rows keyed by column name through the database’s bulk path (an appender, a bulk insert, a load job), never one `INSERT` per row. Everything else goes through the library’s client, `native`.',
@@ -59,7 +59,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'files',
-    level: 'beginner',
+    level: 'build',
     label: 'Files queried where they are',
     summary:
       'DuckDB reads CSV, JSON and Parquet files (on a disk, S3 or a URL) as tables, so an export, a log dump or a data lake is queried in place with SQL, without loading it first; ClickHouse (`file`, `s3`, `url`), BigQuery (external tables) and Snowflake (stages) do the same in their own words. A service that has to answer "how many rentals per hour last month" from a nightly export needs no import job: one statement over the file. The file name is a parameter like any other value.',
@@ -112,7 +112,7 @@ await app.stop(); // hide`,
   {
     id: 'params',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Parameters, and numbers that stay whole',
     summary:
       'Values go into a statement as parameters, written the way the database writes them: `$name` or `?` on DuckDB, `{name:Type}` on ClickHouse, `@name` on BigQuery, `?` on Druid. A driver whose database takes none (Pinot’s SQL API) says so in `hasParams` and refuses them (`leyyo.columnar.no-params`) instead of pasting the values in. Sums over many rows outgrow the integers JavaScript keeps exactly (2^53), so 64-bit and wider integers come back as strings in every driver: a result is plain JSON and no digit is lost (on DuckDB the sum of two `BIGINT`s is a `HUGEINT`, `18014398509481986` as text). DuckDB takes parameters (`hasParams` is `true`). `affected` is given only where the database tells it.',
@@ -164,7 +164,7 @@ await app.stop(); // hide`,
   {
     id: 'loads',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a load is checked for',
     summary:
       '`insert` takes the table as `table`, `schema.table` or `catalog.schema.table`, each part letters, digits, `_` and `$` without quotes; any other name is a developer error before anything is sent (`rentals"; DROP TABLE rentals; --` is `A table name of insert is not a plain, optionally dotted, identifier`), and the driver quotes each part in its dialect, folded the way the database folds an unquoted name (lowercase on Redshift, uppercase on Snowflake), so it names the same table. The columns come from the table: a missing one gets its default, and a key that is no column fails the whole load, so half a batch never lands. A database that loads rows only through its own ingestion (Druid, Pinot) refuses `insert` (`leyyo.columnar.no-insert`).',
@@ -200,7 +200,7 @@ await app.stop(); // hide`,
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'A report service, injected',
     summary:
       '`@InjectColumnar(name)` gives a service the connection of a name; `@InjectColumnar(ColumnarClickhouse, name)` typed by its class, so `native` is the library’s client for what only that database has (a streaming select, a load job). A service usually holds two databases: its own records in SQL or a document store, and the events and reports in a columnar one, written in bulk and read in aggregates. The health check of a connection lists the classes that inject it.',
@@ -264,7 +264,7 @@ await app.stop(); // hide`,
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Statements that take too long',
     summary:
       'An analytical query can run for minutes, and a client that gave up does not stop it on the server. `queryTimeoutMs` (5 minutes where the database has no bound of its own, `0` for none) bounds a statement; one that runs longer fails with `ColumnarTimeoutError` (504), and the driver stops it on the server too: DuckDB interrupts it, ClickHouse, Druid and Redshift’s Data API get a cancel (`cancelTimeoutMs`, 5 s, never awaited by the caller). `maxResponseBytes` (64 MiB) bounds the answer of the drivers over HTTP, so a `SELECT *` without a limit does not fill the heap. A driver whose session can expire (Snowflake, Databricks) opens a new one and runs a read again on it; a write fails and is not repeated.',
@@ -307,7 +307,7 @@ await app.stop(); // hide`,
   {
     id: 'records',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Records: leases in the database',
     summary:
       'A record is a small keyed text the driver keeps in a table of its own, for leases and locks across pods: a nightly roll-up that only one pod may run, the history of migrations. `setRecordIf(key, expected, next)` writes only while the record holds `expected` (`undefined`: while it is missing), atomically in each database’s own way (one statement on DuckDB’s one connection, insert deduplication on ClickHouse, a counted `MERGE` on Snowflake, BigQuery, Redshift and Databricks); a write that lost answers `false`. Druid and Pinot have none, and refuse them.',
@@ -344,7 +344,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: a database that cannot be reached is `ColumnarUnavailableError` (503) and marks the connection down; a statement that ran out of its time `ColumnarTimeoutError` (504); a limit of the database (a quota, too many queries) `ColumnarQuotaError` (429); refused credentials `ColumnarAuthenticationError`; a conflict `ColumnarConflictError` (409); a statement the database could not run `ColumnarQueryError`; anything else `ColumnarDatabaseError`. The library’s error is the cause. `.optional()` lets the service start without the database: the reports answer 503 while the rest works.',
@@ -406,7 +406,7 @@ ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).option
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The databases, their dialects, and migrations',
     summary:
       'The base does not translate SQL: each database keeps its dialect and its strengths (ClickHouse’s engines and materialized views, BigQuery’s partitions, Snowflake’s stages), and a statement is written for the one the service runs on. What is the same is the connection, the two calls, the parameters as values, the wide integers as strings, the time limits, the records and the errors. DuckDB in memory is the memory implementation of the area: real SQL in the process for tests; a test that needs the dialect of the production database runs against that database. Tables, views and projections are made by migrations of `@leyyo/columnar-migrate`, as SQL files in the database’s dialect (`migrations/clickhouse/main/V001__daily-sales.sql`) or steps in code, run once under a lease record. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/columnar-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
@@ -449,7 +449,7 @@ columnarMigrations.define({
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`ColumnarHost` gives every connection a non-critical health check, `columnar-<name>` (`SELECT 1`), and `columnarMetrics` counts its operations: `columnar_operations_total` (`connection`, `op`: `connect`, `execute`, `insert`, `ping`; `result`) and `columnar_operation_duration_seconds`. The statement, its values and the table are never labels. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`columnars.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a password, a private key) goes out as an HMAC digest.',
@@ -491,7 +491,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run.',

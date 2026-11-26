@@ -18,7 +18,7 @@ export const TOGETHER_SECTIONS: readonly PiiSink[] = [
   {
     id: 'one-contract',
     principles: ['single-source', 'dry'],
-    level: 'beginner',
+    level: 'build',
     label: 'One contract, two ends',
     summary:
       'The contract names the routes, their inputs, outputs and errors once. The rentals service serves it with a controller that extends it and writes the bodies; the shop calls it with a remote that extends it and writes nothing. What the controller returns arrives at the shop as the same DTO class; what it throws, as the same error class; what the server’s input pipeline refuses comes back as the same `ValidationError`, with the paths of its items. So `current` of an unknown bike throws a `NotFoundError` at the shop with the params the service gave (entity `bike`, id `b-99`, 404), and a bike id too short for `@MinLength(3)` a `ValidationError` whose item is at `$.bikeId` (422). A change of the contract is a type error at both ends, and the contract lives in the types package of the service, which both depend on.',
@@ -122,7 +122,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'versions',
-    level: 'expert',
+    level: 'scale',
     label: 'A new version of a route, at both ends',
     summary:
       'A route that changes in a way old callers can not take gets a second method in the contract with `@Version(2)`, beside the first. The controller serves both; a caller that moved to the new contract calls the new method and its remote names the version in `Accept` (and in `Content-Type` for a body) on its own, while a caller still on the old types package calls the old method and names none. So the service and its callers move one at a time, and the old method is removed only when the last caller has moved. Both ends read versions alike, through `mediaVersion` of `@leyyo/common-http`: the remote writes `mediaVersion.of(type, version)` (nothing for version 1, so an old caller’s requests stay byte for byte) and the server picks the method with `mediaVersion.pick`, answering 406 `UnacceptableVersionError` for a version it does not have; the remote reads that answer back as the same class.',
@@ -215,7 +215,7 @@ await app.stop(); // hide`,
   {
     id: 'limits',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Time limits, one at each end',
     summary:
       'Each end keeps its own limit, because each pays for a different wait. The caller limits how long it waits for the answer: `timeoutMs` of `@Remote`, or `@Timeout` of `@leyyo/http` on one route (the method written again with `return contract(input)`); past it the call fails with `HttpClientTimeoutError` (504) and the caller goes on, well before the service would have answered. The service limits how long its handler may run (`@Timeout` of the core on the controller), so a call nobody waits for any more does not hold a connection for ever. A caller’s limit is shorter than the service’s, never longer.',
@@ -284,7 +284,7 @@ await app.stop();
   {
     id: 'types-package',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Where the contract lives',
     summary:
       'The contract, its DTOs, its errors and its literals live in the types package of the service (`@velo/rentals-types`), which has no code that runs: the service depends on it and implements it, every caller depends on it and extends it, and the front end takes its shapes from it. Importing the package registers its error classes, which is why a caller gets `BikeTakenError` back and not a bare 409; `@Throws` names them for the OpenAPI document. A change of the contract is a new version of the types package: a caller that updates sees every break as a type error, and a caller that does not keeps working on the routes it knows.',
@@ -316,7 +316,7 @@ export class RentalsRemote extends RentalApi {}`,
   },
   {
     id: 'stream',
-    level: 'guru',
+    level: 'extend',
     label: 'A stream of events, at both ends',
     summary:
       "A route marked `@EventStream` answers server-sent events, one per item of `@Output`: the controller returns an async iterable, and the remote of the same contract gives back an async iterable too, each event cast to the output class as it comes. The event id comes from a field of the item (`id: 'seq'`), so a caller that connects again sends the last one in `Last-Event-ID` and the service goes on from there. A long-lived stream is the transport for what one service tells another as it happens, without a broker between them. Between events the service sends a `: keep-alive` comment every 15 seconds (`keepAliveMs` of `@EventStream`, `EVENT_STREAM_DEFAULTS` otherwise), so a proxy in between does not close a quiet stream. Serve such a route from a listening server: a function platform reads a stream to its end and stops an endless one with 504.",

@@ -1,6 +1,7 @@
 /**
- * The four parts of a page split by reader, top to bottom: what the subject is, then its sections
- * for a beginner, an expert and someone who builds on it (`level` of a section).
+ * The four parts of a page split by reader, top to bottom (the user, 2026-11-27): what the subject
+ * is (learn); then its sections to build a simple application, to scale to enterprise
+ * microservices, and to extend leyyo itself with a package or a driver (`level` of a section).
  */
 import type { PiiSink, SectionLevel } from '../data/pii.curated';
 
@@ -8,6 +9,8 @@ import type { PiiSink, SectionLevel } from '../data/pii.curated';
 export interface PagePart {
   readonly id: string;
   readonly title: string;
+  /** The reader's short name, shown as the part's tag: learner, dev, pro, guru. */
+  readonly who: string;
   readonly reader: string;
 }
 
@@ -15,30 +18,34 @@ export interface PagePart {
 export const OVERVIEW_PART: PagePart = {
   id: 'what-it-is',
   title: 'What it is',
+  who: 'learn',
   reader: 'The idea, the packages and how they fit, before any code.',
 };
 
 /** The parts of the levels, in reading order. */
 export const LEVEL_PARTS: Readonly<Record<SectionLevel, PagePart>> = {
-  beginner: {
+  build: {
     id: 'getting-started',
     title: 'Getting started',
-    reader: 'Writing a service: the everyday use, with the defaults.',
+    who: 'build',
+    reader: 'Writing a simple application: the everyday use, with the defaults.',
   },
-  expert: {
+  scale: {
     id: 'in-production',
     title: 'In production',
-    reader: 'Running it in a company: every option, the limits, the operations side.',
+    who: 'scale',
+    reader: 'Enterprise microservices: every option, the limits, the operations side.',
   },
-  guru: {
+  extend: {
     id: 'extending',
     title: 'Extending',
-    reader: 'Building a library or a provider on it, and the niche cases.',
+    who: 'extend',
+    reader: 'Writing code for leyyo: a package, a driver, a decorator, and the niche cases.',
   },
 };
 
 /** The levels in reading order. */
-export const LEVELS: readonly SectionLevel[] = ['beginner', 'expert', 'guru'];
+export const LEVELS: readonly SectionLevel[] = ['build', 'scale', 'extend'];
 
 /**
  * The headings of a page split into parts, for the table of contents: each part, its sections

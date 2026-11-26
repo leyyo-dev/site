@@ -18,7 +18,7 @@ export const MIGRATE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-5'],
-    level: 'beginner',
+    level: 'build',
     label: 'Migrations, once each, in order',
     summary:
       'A migration is a versioned change of a data source: a table, a column, an index, a collection, a constraint. Every data source area of Leyyo runs them the same way, in Flyway’s model: forward only, each step once, in the order of its version, recorded in a history on the data source itself. A step is a file in the application’s assets (`migrations/{tech}/{connection}/V001__name.sql`) or code (`migrations.define({ connection, version, name, up })`); both run in one order. A second run finds every step applied and does nothing (a step in code has no checksum in the history), so the same command runs at every deploy. A mistake is fixed with a new step, never by editing one that ran.',
@@ -74,7 +74,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'files',
-    level: 'beginner',
+    level: 'build',
     label: 'SQL files, and the statements in them',
     summary:
       'A SQL area keeps its steps as files in the database’s own dialect, by the connection’s type and name, so a project with PostgreSQL and MySQL keeps them apart: `src/assets/migrations/postgres/main/V001__create_orders.sql`. The version and the name come from the file name; a file of another form is a developer error. A file may hold several statements: it is cut at the `;` that ends each, outside quotes, comments, PostgreSQL’s dollar quotes and `BEGIN ... END` blocks, with the batch separators of SQL Server (`GO`) and Oracle (`/`). The history keeps the SHA-256 of each file, so a changed file is caught.',
@@ -119,7 +119,7 @@ out('statements', statements);`,
   {
     id: 'checksums',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'A file that changed after it ran',
     summary:
       'A step that ran is never run again, so editing it changes nothing on the databases where it ran, and something else on a new one: the environments drift apart silently. So a file whose SHA-256 differs from the one in the history stops the run with a `DeveloperError` before any step runs (`leyyo.migrate.changed-checksum`, line ends read as `\\n`, so a checkout on Windows is the same file). A step in the history whose file is gone is a warning. The engine of `@leyyo/migrate` does this for every area; the example gives it a file step as the SQL area reads one.',
@@ -214,7 +214,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'seeds',
-    level: 'expert',
+    level: 'scale',
     label: 'Seeds: the starting data of an environment',
     summary:
       'A seed is data an environment starts with: the demo shops of development, the test riders of a staging, the reference rows of production. Seeds are steps too, kept apart from migrations (their own versions, `S001__name`, their own rows in the history, of the kind `seed`), and each says the environments it belongs to; a run takes those of `DEPLOY_ENV`. They run after the migrations of the same connection, at the start (`*_SEED_ON_START`) or as a task (`leyyo run sql.seed`).',
@@ -279,7 +279,7 @@ await app.stop(); // hide`,
   {
     id: 'one-pod',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'One pod at a time: locks and leases',
     summary:
       'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`).',
@@ -369,7 +369,7 @@ clearInterval(alive); // hide`,
   {
     id: 'running',
     principles: ['12f-12'],
-    level: 'expert',
+    level: 'scale',
     label: 'How a run is started',
     summary:
       'Migrations run as a task of the application, `leyyo run sql.migrate` (`leyyo migrate sql`), in a job of the deploy before the new pods take traffic, or at the start of every pod (`SQL_MIGRATE_ON_START`, `leyyo start --migrate`), where the lock keeps them one at a time. `--postgres reports` picks connections, repeated (`main` without a name); without arguments every attached connection with steps runs. Seeds run the same way (`leyyo run sql.seed`, `SQL_SEED_ON_START`), after every other bootstrap hook. A data source that has no conditional write (Meilisearch, Typesense, Algolia, Azure AI Search, Manticore, Pinecone, Qdrant, Druid, Pinot, ...) cannot keep two pods apart, so its migrations run only from a task, one process, and are refused at the start.',
@@ -398,7 +398,7 @@ DOCUMENT_MIGRATE_ON_START=true`,
   },
   {
     id: 'areas',
-    level: 'expert',
+    level: 'scale',
     label: 'Every data source, one engine',
     summary:
       'Each data source area has its migrate package on the one engine of `@leyyo/migrate`: SQL (and the NewSQL databases, in its pool) with `.sql` files and code, document stores, wide-column databases (`.cql` files on Cassandra), graph databases (files in each database’s language), columnar databases (`.sql` files), search engines, vector stores and time series databases with code. What is the same everywhere: the order by version, the history on the data source, the checksums, the selection of connections, the tasks, the start keys and the errors. What each area adds: how it lists its connections, how it locks one and keeps its history there, and how a step runs (in a transaction where the store has one).',
@@ -424,7 +424,7 @@ vectorMigrations.define({ connection: 'docs', version: 2, name: 'large-model', u
   {
     id: 'own-area',
     principles: ['solid-o', 'dry'],
-    level: 'guru',
+    level: 'extend',
     label: 'An area of your own',
     summary:
       'A data source of another kind gets its migrations by giving the engine what is its own: `createStepBooks(area)` for its books of migrations and seeds, a `MigrateArea` that lists its connections and makes a target for one, and a `MigrateTarget` that holds the lock while the engine works (its own, or `migrateLease.hold` over a `LeaseStore` written with the store’s conditional write), reads the history and applies a step. `migrateRunner.defineTasks(area)` makes its `leyyo run <area>.migrate` and `.seed`, and `migrateHooks.seedHook(...)` runs its seeds after the other bootstrap hooks. The order, the checksums, the selection, the errors and the reports come from the engine.',

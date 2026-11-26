@@ -15,7 +15,7 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'fqn',
     principles: ['ubiquitous-language'],
-    level: 'beginner',
+    level: 'build',
     label: 'Namespaces and FQNs',
     summary:
       "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once (`leyyo.core.fqn.duplicated`), and a name that is not dotted identifier segments, such as `Rental Service` or a namespace ending with a dot, is `leyyo.core.fqn.invalid`.",
@@ -71,7 +71,7 @@ try {
   {
     id: 'roles',
     principles: ['ubiquitous-language'],
-    level: 'beginner',
+    level: 'build',
     label: 'Every class has a role',
     summary:
       'What defines a class gives it its stereotype: `@Injectable` a `service`, `@Controller` a `controller`, `@ErrorDef` an `error`, `@Config` a `config` (not a `dto`, although it has fields), a mapped type a `dto` of the sub-kind `partial`, `pick`, ...; a plain class with fields becomes a `dto` when its fields are first read. A class has one role; two that clash fail at the start. The roles are what the start counts, what the editor plugin and the CLI read, and what the catalogs of this site list.',
@@ -130,7 +130,7 @@ out('service', stereotypes.info('service').description);`,
   },
   {
     id: 'manifest',
-    level: 'expert',
+    level: 'scale',
     label: 'The manifest of a package',
     summary:
       'The build writes `dist/leyyo.manifest.json` beside the code of every package: each definition with its stereotype, FQN, file and line, and what its kind needs (a validator its message, a literal its values, an error its status and params, a config its keys). Nothing reads the source again: the CLI, the editor plugin, the hub and the catalogs of this site read the manifests. A definition that is not exported is listed too, marked so.',
@@ -169,7 +169,7 @@ out('service', stereotypes.info('service').description);`,
   },
   {
     id: 'report',
-    level: 'expert',
+    level: 'scale',
     label: 'What the process knows of its roles',
     summary:
       'Every stereotype says what it is, which file suffix and folder its definitions take (`error` → `*.error.ts`, `config` → `src/config/`), and whether each one needs English texts. `stereotypes.report()` counts the targets of each role in the process, the line the start writes, so a service that suddenly has a controller fewer, or a hundred errors more, shows it; `stereotypes.list(kind)` gives the targets of one role. The table above is built from the same information.',
@@ -219,7 +219,7 @@ out(
   },
   {
     id: 'own-stereotype',
-    level: 'guru',
+    level: 'extend',
     label: 'A stereotype of your own',
     summary:
       'A package that brings a new kind of class (jobs of a scheduler, handlers of a queue) defines its stereotype: `stereotypes.define(kind, { description, suffix, folder, hasTexts, subs })`, with the kind added to `StereotypeMap` so TypeScript knows it, and gives it to the decorator that defines such a class (`stereotype` of `registry.define`). From then on its classes have that role: the start counts them, the manifest lists them, the CLI and the editor plugin know their files, and the catalogs of the site get a page for them. A kind defined twice with other information fails at once.',
@@ -263,7 +263,7 @@ out('shop-job', stereotypes.info('shop-job'));`,
   },
   {
     id: 'fqn-in-code',
-    level: 'guru',
+    level: 'extend',
     label: 'FQNs without a decorator, and a namespace from the package name',
     summary:
       "`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. Three lint rules of `@leyyo/cli-eslint` keep the names on the namespace: `leyyo/fqn-short-form` rewrites `FQN.of('OrderService')` on the class `OrderService` to `FQN`, `leyyo/error-def-fqn` moves the FQN of `@ErrorDef` first, and `leyyo/namespace-private` fails a module that re-exports `FQN` or `src/namespace.ts`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails (`leyyo.core.fqn.reassigned`), an FQN another target has fails (`leyyo.core.fqn.duplicated`), and so does an FQN given after someone read the target as nameless (`leyyo.core.fqn.read-before-set`). `isValidFqn` checks a name before it is used: dot-separated segments of letters, digits, `_`, `$` and `-`, none empty and none starting with a digit. `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity; a class with a name keeps it. `derive` joins the scope and the name without the `@` and the dashes (`@velo/rental-api` → `velo.rentalapi`, `rentals` → `rentals`); a package name that gives no valid prefix (`@velo/2-wheels`) is `leyyo.core.fqn.underivable`.",

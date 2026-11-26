@@ -16,7 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const HANDLERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'route',
-    level: 'beginner',
+    level: 'build',
     label: 'A route, its input and its output',
     summary:
       'A handler is a method of a controller. `@Input` names the DTO of its input: the body is cast, checked and refused with every problem at its path before the handler runs (422), so the handler gets a typed, valid object. `@Output` names the DTO of its answer: the output pipes run, and fields that never leave (`@Exclude`, `@Secret`) are left out, whatever the handler returned. The same handler serves HTTP, GraphQL, WebSocket or a message, by its decorators. A handler never runs with an input or an output nothing checks: one that takes a parameter of unknown type is refused at the start (`leyyo.core.handler.untyped-input`), since nothing would validate it and a body could set any field; one with a parameter and no output type is refused too (`leyyo.core.handler.untyped-output`), since nothing would keep a `passwordHash` out of the answer. The types come from `@Input` and `@Output`, or from the signature that `leyyo gen` records; a handler that takes no input at all says `@NoInput()`.',
@@ -79,7 +79,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'middleware',
-    level: 'expert',
+    level: 'scale',
     label: 'Middleware of your own, in a fixed order',
     summary:
       "Three kinds, each defined once and written as a decorator on a controller or a method (or `pipeline.use` for the whole application): an enricher writes into the call’s context, a check answers yes or no and its `false` is the error it names, an interceptor wraps the handler. They run in that order: enrichers, the checks of the request, the input pipeline, the checks of the input, interceptors, the handler; `after` orders two of one kind. The order follows what each step needs: a check of the request (is the shop open?) needs only what the enrichers wrote, so it runs before the body is even read; a check of the input (`stage: 'input'`) needs the checked input, so it runs after it; an interceptor wraps only work that is allowed to run. A middleware lists the transports it joins (`http`, `ws`, `event`, ...). Every middleware and every handler gets the call as `ctx` (a `HandlerContext`) instead of a request object of HTTP: the caller’s request is `CALL_REQUEST` on every transport (its headers, query and address), so the same check runs unchanged on HTTP, on each WebSocket message, on gRPC metadata and on the headers of a broker message.",
@@ -188,7 +188,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'time',
-    level: 'expert',
+    level: 'scale',
     label: 'Time limits',
     summary:
       '`@Timeout(ms)` ends a call that takes longer with 504 (`HandlerTimeoutError` in the log; the caller gets the plain answer of a 5xx, `leyyo.core.InternalError`); the work itself goes on, as JavaScript can not cancel a promise, so the handler should stop what it can. Every call is measured from end to end, errors included, and its duration is logged at the level its limits give (`@Duration({ expectedMs, warnMs, errorMs })` per class or method, the application’s limits otherwise): a slow handler shows up in the logs without code of its own.',
@@ -242,7 +242,7 @@ await app.stop();
   },
   {
     id: 'streams',
-    level: 'expert',
+    level: 'scale',
     label: 'An answer item by item',
     summary:
       'A handler that returns an async iterable streams its items, each through the output pipeline: NDJSON by default, server-sent events when the client asks for them (`Accept: text/event-stream`) or the route is an `@EventStream`. A failure ends an event stream with an `error` event; a client that goes away stops the handler’s iterator; a reader too slow to keep up is cut after a time limit, so a stuck socket never holds memory. Function platforms read the stream to its end and send it at once, as the in-memory server below does.',
@@ -294,7 +294,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'transport',
-    level: 'guru',
+    level: 'extend',
     label: 'A transport of your own',
     summary:
       'Every transport of leyyo (HTTP, GraphQL, gRPC, WebSocket, events, cron, MQTT) runs its handlers through the same pipeline, and a new one does too: it names its context (`registry.defineContext`), defines a host decorator for its classes (`defineHost`) and an endpoint decorator for their methods (`defineEndpoint`), and compiles each handler once at startup (`compileHandler`). A call is `plan.invoke(raw)`: the enrichers, the checks, the input pipeline, the interceptors, the handler, the output cast and the response pipes, with a time limit, in a context of its own; it never throws, it answers a result. Middleware that names no contexts runs on the new transport as it is; one that names its contexts (`@Timeout` of the core: http, graphql, grpc, ...) is refused there when the handler is compiled (`leyyo.core.middleware.wrong-context`), so it never seems to work while it does nothing. An input that fails its checks comes back as a result with the error (a `ValidationError` with the paths of the problems).',
@@ -349,7 +349,7 @@ if (reply.ok) out('reply.body', reply.body); // what the gateway texts back`,
   },
   {
     id: 'transport-tools',
-    level: 'guru',
+    level: 'extend',
     label: 'For transport authors: hosts, middleware definitions and time',
     summary:
       'A transport finds its classes with `hostOf(cls)`: the entry of the host decorator a class carries (category `host`), or `undefined`. A middleware definition is a `MiddlewareDef`, the `DecoratorDef` that `defineEnricher`, `defineCheck` and `defineInterceptor` answer (`registry.get(decorator)` gives it back): it adds `middlewareKind` (`enricher`, `check`, `interceptor`), the `stage` (`request` unless it is `input`) and `failure` of a check, what an interceptor `wraps`, its `after` order, and `setCallback` (once, before the lock; `hasCallback` tells whether it was set, and a middleware without one fails `compileHandler`). Durations go through `durationLimits`: `validate` refuses limits that are not positive and ascending (`leyyo.core.duration.invalid-limits`, what `@Duration` runs as the class is defined), `merge` takes them key by key with the later winning (application, class, method), `classify` names the highest limit a duration passed (`expected`, `info`, `warn`, `error`, the log level of the line). The messaging areas (brokers, MQTT, pub/sub, queues) share `timeLimits`: `graceOf(timeoutMs)` is the time a handler that ran out of its time still gets before it is given up (5 % of the timeout, at least a second, unless `handlerGraceMs` is set: `graceOf(10_000)` is 1000, `graceOf(60_000)` is 3000), `outlasts(work, ms)` answers whether the work is still running after `ms` (`false` for work that ends in time) and clears its timer either way.',
@@ -398,7 +398,7 @@ out('durationLimits.classify(900, limits)', durationLimits.classify(900, limits)
   },
   {
     id: 'author-options',
-    level: 'guru',
+    level: 'extend',
     label: 'For package authors: streamed inputs and typed-by-schema tags',
     summary:
       'Three options of the pipeline for whoever defines endpoint and middleware decorators. `compileHandler(cls, member, { streamInput: true })` compiles a handler that takes a stream (a gRPC client or bidi stream): the transport passes an async iterable as the raw input, `@Input` is the type of one item, and each item goes through the input pipeline as the handler reads it, not the whole value at once; a bad item ends the stream with the error a unary input would get (a `ValidationError`, 422). It is explicit: without it an iterable input is refused as a whole, and with it a raw input that is not an async iterable fails the call with the developer error `leyyo.core.handler.not-a-stream`. An endpoint decorator whose transport types the input and the answer by a schema of its own (the `.proto` of a proto-first gRPC method, the SDL of a schema-first GraphQL field) says so with `defineEndpoint({ ..., typedBySchema: true })`, which tags it `TYPED_BY_SCHEMA_TAG` (`typed-by-schema`; per handler, the `typedBySchema` option of `compileHandler`): its handlers are not refused without `@Input` / `@Output`, get the input as the transport decoded it, and their result goes back as it is. A middleware that makes the answer from the result itself (`@Download` of `@leyyo/server` writes it as a file) carries `ANSWERS_RESULT_TAG` (`answers-result`) in its `tags`: a handler with it may return a value without `@Output`. One that only sometimes answers (a redirect whose address may be `undefined`) is not tagged, since the result then goes out as usual.',

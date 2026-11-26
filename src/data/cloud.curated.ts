@@ -16,7 +16,7 @@ export const CLOUD_SECTIONS: readonly PiiSink[] = [
   {
     id: 'fields',
     principles: ['single-source', '12f-3'],
-    level: 'beginner',
+    level: 'build',
     label: 'One set of fields for every driver of a cloud',
     summary:
       'Every Leyyo driver that calls a cloud says where its credentials come from the same way: its config class extends the fields of the cloud’s package, read under the driver’s own prefix. `awsCredentials.fieldsOf(Base)` adds `region` (or `AWS_REGION`), `accessKeyId`, `secretAccessKey`, `sessionToken`, `profile`, `roleArn`, `roleSessionName`, `externalId` and `webIdentityTokenFile`; `azureCredentials.fieldsOf(Base)` adds `tenantId`, `clientId`, `clientSecret`, `clientCertificatePath` and its password, `federatedTokenFile`, `managedIdentityClientId` and `authorityHost`; `gcpCredentials.fieldsOf(Base)` adds `projectId` (or `GOOGLE_CLOUD_PROJECT`), `credentialsJson` and `impersonateServiceAccount`. So SES and SQS, Blob Storage and Cosmos DB, Cloud Storage and BigQuery all read `<PREFIX>_PROFILE` or `<PREFIX>_TENANT_ID` alike, every field sealed and every secret masked. Without any source, each cloud’s own default chain is used: the pod’s role (IRSA), its workload identity, the metadata server.',
@@ -66,7 +66,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'aws',
-    level: 'beginner',
+    level: 'build',
     label: 'AWS: providers and signatures',
     summary:
       '`awsCredentials.providerOf(options)` gives a credential provider of the AWS SDK built from the fields: the keys, a profile or a web identity token file as the base (at most one), a role assumed with it (`roleArn`), else the SDK’s default chain. `sdkProviderOf(options)` gives `undefined` when no source is set, so an SDK client keeps its own chain. The provider keeps the credentials until five minutes before they expire, and the calls that wait for a read share it. `signerOf({ credentials, region, service })` gives a `signer` of `HttpClient` that signs plain HTTP calls with SigV4 (Neptune, OpenSearch, IoT Core), reading the credentials once per request; it adds the `Authorization` and `X-Amz-Date` headers (and `X-Amz-Security-Token` with a session token), the credential scope of the date, the region and the service in the first. A signer without `region` or `service` is `leyyo.cloud.aws.invalid-signer`. `@aws-sdk/credential-providers` and the signers are loaded only on first use.',
@@ -117,7 +117,7 @@ out('added', Object.keys(headers));`,
   },
   {
     id: 'azure',
-    level: 'beginner',
+    level: 'build',
     label: 'Azure: Entra ID credentials and tokens',
     summary:
       '`azureCredentials.credentialOf(options)` gives a `TokenCredential` of `@azure/identity` for an SDK client: a client secret or a client certificate of an app registration, a federated token file (AKS workload identity of another app) or a user-assigned managed identity, at most one; without one, `DefaultAzureCredential` (environment, workload identity, managed identity, then the developer tools; in production `AZURE_TOKEN_CREDENTIALS=prod` keeps those out). `bearerOf(credential, scopes)` gives the `tokenProvider` of an `HttpClient` for REST calls (Microsoft Graph): it keeps the token until five minutes before it expires (or its refresh time), and calls made while a token is asked for share that one request, so Entra ID is asked once; a credential that answers no token is `leyyo.cloud.azure.no-token`. The keys of a service (a storage account key, a Cosmos DB key, a Service Bus SAS, an ACS access key) stay the driver’s own options: a driver uses its key when one is set, else the credential.',
@@ -170,7 +170,7 @@ out('later', later);`,
   },
   {
     id: 'gcp',
-    level: 'beginner',
+    level: 'build',
     label: 'Google Cloud: Application Default Credentials and tokens',
     summary:
       '`gcpCredentials.authOf(options)` gives a `GoogleAuth` of `google-auth-library` for an SDK client (`authClient`): `credentialsJson` (a service account key or a Workload Identity Federation configuration), else Application Default Credentials (the file of `GOOGLE_APPLICATION_CREDENTIALS`, the gcloud user, GKE workload identity, the metadata server); with `impersonateServiceAccount` it acts as another account (the base needs `roles/iam.serviceAccountTokenCreator` on it). There is no key file option: ADC reads the file itself, and a driver that needs a key of its own takes its content. `subject` (in code) is the Workspace user a service account acts for through domain-wide delegation, as Gmail sends as a mailbox. `bearerOf(auth)` gives the `tokenProvider` of an `HttpClient`, asking the auth on every call; the library’s client keeps and refreshes the token. An auth that answers no token is `leyyo.cloud.gcp.no-token`. The scopes are `cloud-platform` unless the options give others.',
@@ -209,7 +209,7 @@ out('on GKE', gcpCredentials.hasSource({}));`,
   {
     id: 'mistakes',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Mistakes caught before a call',
     summary:
       'A setup that cannot work fails when the driver opens, with a developer error and its fix, not as a 403 of the cloud an hour later. AWS: half a key pair or a session token without keys (`leyyo.cloud.aws.partial-credentials`), two base sources such as keys and a profile (`.conflicting-credentials`), a session name, an external id or a token file without `roleArn` (`.missing-role`). Azure: two sources (`leyyo.cloud.azure.conflicting-credentials`), a secret or a certificate without `tenantId` and `clientId`, a certificate password without a certificate (`.partial-credentials`). Google: a JSON that is no object (`leyyo.cloud.gcp.invalid-credentials`, which never shows the JSON), a `subject` with impersonation (`.subject-with-impersonation`).',
@@ -234,7 +234,7 @@ try {
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers that use them',
     summary:
       '`@leyyo/cloud-aws`: the AWS drivers of brokers (SNS and SQS), object storage (S3), columnar (Athena, Redshift), document (DynamoDB), graph (Neptune, signed), LLM (Bedrock), queues, vector stores (S3 Vectors), e-mail (SES, Yandex Postbox) and SMS (End User Messaging). `@leyyo/cloud-azure`: brokers (Service Bus), object storage (Blob), search (AI Search), document (Cosmos DB), wide-column (Tables), e-mail (Microsoft Graph, ACS) and SMS (ACS). `@leyyo/cloud-gcp`: object storage (Cloud Storage), columnar (BigQuery), wide-column (Bigtable), document (Firestore), NewSQL (Spanner), brokers (Pub/Sub), LLM (Vertex AI) and e-mail (Gmail). A driver lists the cloud package as its dependency and extends its config with the fields; the catalog of config keys lists every resulting key per driver.',
@@ -243,7 +243,7 @@ try {
   },
   {
     id: 'why',
-    level: 'guru',
+    level: 'extend',
     label: 'Why a repository of its own',
     summary:
       'Every driver that called a cloud used to read its own credential fields, each a little different: some took only a pair of keys, others a session token, none a profile, a role or a web identity. cloud-mono holds one config and one resolver per cloud, so every driver of a cloud is set up the same way and checked the same way (2026-11-22). The packages are not providers: they register no area and hold no connection. A driver resolves the fields when it opens and gives the result to its SDK client or to a signer of `@leyyo/http-signers`. The clouds’ libraries (`@aws-sdk/credential-providers`, `@azure/identity`, `google-auth-library`) are loaded on the first read, so a service that never calls a cloud loads none of them.',

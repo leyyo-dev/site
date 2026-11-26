@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const GRAPHQL_SECTIONS: readonly PiiSink[] = [
   {
     id: 'resolvers',
-    level: 'beginner',
+    level: 'build',
     principles: ['convention-over-configuration', 'single-source'],
     label: 'A resolver: queries, mutations and fields',
     summary:
@@ -117,7 +117,7 @@ out('errors', missing.errors?.map((e) => e.message));`,
   },
   {
     id: 'schema',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source', 'convention-over-configuration'],
     label: 'The schema from the DTOs',
     summary:
@@ -195,7 +195,7 @@ out('sdl', sdl.slice(sdl.indexOf('type Query')).split('\\n').filter((l) => l !==
   },
   {
     id: 'http',
-    level: 'beginner',
+    level: 'build',
     principles: ['secure-by-default'],
     label: 'Serving it over HTTP',
     summary:
@@ -272,7 +272,7 @@ out('Content-Type', older.contentType);`,
   },
   {
     id: 'errors',
-    level: 'beginner',
+    level: 'build',
     principles: ['graceful-degradation'],
     label: 'Errors and partial results',
     summary:
@@ -337,7 +337,7 @@ out('a syntax error', broken.errors?.map((e) => e.message));`,
   },
   {
     id: 'batch',
-    level: 'expert',
+    level: 'scale',
     principles: ['convention-over-configuration'],
     label: 'Batch fields instead of DataLoader',
     summary:
@@ -407,7 +407,7 @@ out('the first three', (result.data?.['rentals'] as unknown[]).slice(0, 3));`,
   },
   {
     id: 'middleware',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Middleware, context and @Public',
     summary:
@@ -486,7 +486,7 @@ out('stations', open.data);`,
   },
   {
     id: 'limits',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'defense-in-depth', '12f-3'],
     label: 'Limits and introspection',
     summary:
@@ -558,7 +558,7 @@ out('introspection on', opened.data);`,
   },
   {
     id: 'enums',
-    level: 'expert',
+    level: 'scale',
     principles: ['ubiquitous-language'],
     label: 'Kebab-case values as enum names',
     summary:
@@ -618,7 +618,7 @@ try {
   },
   {
     id: 'field-rules',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege', 'privacy-by-design'],
     label: 'Fields a caller may not see',
     summary:
@@ -682,7 +682,7 @@ out('the type', printSchema(runtime.schema).split('\\n\\n').find((t) => t.starts
   },
   {
     id: 'subscriptions',
-    level: 'expert',
+    level: 'scale',
     principles: ['timeouts'],
     label: 'Subscriptions and the operation’s signal',
     summary:
@@ -763,7 +763,7 @@ out('execute', executed.errors?.map((e) => e.message));`,
   },
   {
     id: 'websocket',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default'],
     label: 'Subscriptions over WebSocket',
     summary:
@@ -847,7 +847,7 @@ await httpServer.close();`,
   },
   {
     id: 'defer',
-    level: 'expert',
+    level: 'scale',
     label: '@defer and @stream',
     summary:
       'The schema has `@defer` and `@stream`: a client asks for a part of the answer to come later (`... @defer { invoices { total } }`) or for a list item by item. `runtime.subscribe` gives the first result, which names the parts to come (`{ data, pending: [{ id: "0", path: [] }], hasNext: true }`), then each later part filling them in (`{ incremental: [{ id: "0", data }], completed: [{ id: "0" }], hasNext }`, a `GraphqlPayload`). `execute`, for a transport that answers once, stops the later parts and answers an error. Over HTTP a client that accepts `multipart/mixed` gets the parts as `multipart/mixed; boundary="-"; deferSpec=20220824`, as Apollo Client and urql read them, written as the client takes them through the stream path of `@leyyo/server`: a client that stops reading is cut after `streamWriteStallMs` (60 s, `SERVER_STREAM_WRITE_STALL_MS`). Another client gets an error for such an operation; over WebSocket the parts are `next` messages. The gateway’s bulk takes only answers that come whole.',
@@ -914,7 +914,7 @@ out('over HTTP', { contentType: reply.contentType, body: String(reply.body).spli
   },
   {
     id: 'federation',
-    level: 'guru',
+    level: 'extend',
     principles: ['bounded-context'],
     label: 'A subgraph of Apollo Federation 2',
     summary:
@@ -1022,7 +1022,7 @@ test('a field two subgraphs resolve without @shareable is refused', () => {
   },
   {
     id: 'shapes',
-    level: 'guru',
+    level: 'extend',
     label: 'Interfaces, unions, value types and given names',
     summary:
       "`@GraphqlInterface()` on a DTO class makes its output type an interface (`PairDto` → `interface Pair`), and every output type whose class extends it implements it (`type BrandPair implements Pair`), so a client selects the shared fields with one fragment; it is not inherited, the subclass implements it. A field typed with the interface finds the type of a value by its class, else by its `__typename`; as an input the class is an ordinary input type. A union of object types told apart by `variants` of `@leyyo/core` is a GraphQL union named after its members (`BikeOrPart`), or as `graphqlUnions.name('SearchResult', [BikeDto, PartDto])` names it (`graphqlUnions.nameOf(members)` reads it back; one set of members has one name, else `leyyo.graphql.union-name-conflict`); members told apart by `variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto })` are found by the `__typename` of a plain value. `@GraphqlName('BikeFilter')` gives a type its name as it is, as an input too, for a schema that must keep its names (code made from an SDL). `@GraphqlValueType()` marks data without an identity of its own (a pair, a paging block), inherited by subclasses; `isGraphqlValueType(cls)` reads it, and the paging DTOs of `@leyyo/common-http` (`HttpPagination`, `HttpList` and every list bound to an item) are value types by their FQN. The base gives the marker no meaning; the federation package prints `@shareable` on each such object type, so two subgraphs may both answer `BrandPair`. `isGraphqlInterface(cls)` tells whether the class itself carries `@GraphqlInterface` (`BrandPairDto`, which implements it, does not; `BikeDto` is no value type).",
@@ -1108,7 +1108,7 @@ out('the union of Part and Bike', graphqlUnions.nameOf([PartDto, BikeDto]));`,
   },
   {
     id: 'sdl',
-    level: 'guru',
+    level: 'extend',
     principles: ['fail-fast'],
     label: 'An SDL, kept by the code made from it',
     summary:
@@ -1165,7 +1165,7 @@ out('Money', graphqlScalars.typeOf('Money'));`,
   },
   {
     id: 'extending',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o', 'inversion-of-control'],
     label: 'Extending the engine and a transport of your own',
     summary:

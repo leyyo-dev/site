@@ -15,7 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const DTOS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'basics',
-    level: 'beginner',
+    level: 'build',
     label: 'A DTO: fields with types and rules',
     summary:
       "A DTO is a class whose fields say their type with `@Field` and their rules with validators: the type is cast on the way in (a `\"5\"` from a query becomes `5`, a date text a `Date`), the rules checked after, and every problem is collected with its path, never just the first, so a form shows all its red fields at once. A field with `| undefined` is optional; a field with a value in the class has a default. A nested DTO (`@Field(LineDto)`, or by its FQN inside a type expression: `List<velo.shop.RentalLine>`) or a list of them is checked to the bottom in the same pass. A type expression is a string, so it finds a class by a name, not by a reference: the DTO gets that name from its namespace with `@Fqn(FQN)`, or `@Fqn(FQN.of('RentalLine'))` for a name other than the class’s, and only the expression that finds it writes the string. On the way out, only the declared fields leave: whatever else the handler’s object holds (a password hash, an internal score) never reaches the answer. Why do we suggest an interface over a class? An interface leaves nothing in JavaScript (the boxes under the examples show the TypeScript and what it becomes side by side), so a file that uses it imports nothing when the code runs and can never be part of an import cycle; the same type goes to the front end in the service's types package as it is, with no decorators, no class to build and no metadata library in the browser bundle; a body stays the plain object it came as, with no `new` to forget; and its rules live in the type (`Integer<{ min: 1; max: 72 }>`), which `leyyo gen` records in `types.json`, so a rule has one place to change. A class is still the right tool where it does something an interface can not: a default value (`currency = 'EUR'`), methods and getters, config and settings sections (`port = 3000`, changes while running), errors (told apart by `instanceof`), whole-object rules of your own, and entities and commands that read their fields with `@Infer`.",
@@ -125,7 +125,7 @@ out('booking', booking);`,
   {
     id: 'views',
     principles: ['least-privilege'],
-    level: 'expert',
+    level: 'scale',
     label: 'One DTO, a view per caller',
     summary:
       'A view set names the ways a DTO is shown (`public`, `staff`); `@Expose` lists the views a field leaves in, and a field without it leaves in every view. `@Output` gives the view of a route; a middleware picks another for a call (`ctx.set(VIEW, ...)`), for example from the caller’s role, so one DTO and one handler serve everyone. A view name outside its set fails as the class is defined, so a typo never quietly shows nothing; `@Exclude` never leaves. `@Output` is a whitelist: a handler whose result has no known type (no `@Output`, no return type recorded by `leyyo gen`) is refused at the start, and one that relays an answer as it came on purpose (a proxy) says so with `@RawOutput()`, so nothing is dropped from it.',
@@ -187,7 +187,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'mapped',
-    level: 'beginner',
+    level: 'build',
     label: 'DTOs made from others',
     summary:
       '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included), so a rule is written once: the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A partial keeps no defaults, so a `RequiredType` of it asks for a field that had one. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`). Used directly (`@Input(PartialType(OrderDto))`), such a class is named in the OpenAPI document and the GraphQL schema after its base, `velo.orders.PartialOrderDto`, the same on every run; two `PartialType(OrderDto)` are one type, while two `PickType`s of other fields would clash under one name (`leyyo.core.contract.name-clash`): name them with subclasses of your own (`class OrderSummaryDto extends PickType(...)`).',
@@ -250,7 +250,7 @@ try {
   {
     id: 'extra',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Fields the DTO does not declare',
     summary:
       'A field the DTO does not declare is dropped by default (`strip`), so a client can never write what the DTO does not offer (mass assignment). `@Strict` refuses such a call at the field’s path instead, for APIs where a typo must be seen; `@AllowExtraProperties` keeps them as they came, only for data passed on to another service. A field marked `@ServerSet` (an id, a time of creation) ignores its input, so one DTO serves both the input and the answer. The modes are `ExtraModeItems` (`strip`, `allow`, `reject`); a DTO that says none takes the application’s. `extraModeOf(Dto)` answers what the DTO itself says, for a tool that writes its schema (`additionalProperties`): `undefined` for a DTO that says nothing, `reject` for a `@Strict` one. On the way out `reject` drops the fields as `strip` does: a new column of a row must not break an answer.',
@@ -300,7 +300,7 @@ try {
   },
   {
     id: 'reflection',
-    level: 'guru',
+    level: 'extend',
     label: 'Reading the fields of a DTO',
     summary:
       "A library that builds something from a DTO (a CSV export, a form, a schema of another language) reads its fields with `fieldsOf(Dto)`: each with its name, its type as a node (`formatType` prints it), its validators, its views, and whether it is excluded or set by the server; inherited and mapped fields included, in the order they were declared. `fieldsOfNode` does the same for a type expression, and `defineShape` gives a plain interface the decorators its type can not carry, so an interface is a DTO too. `genericsOf(Dto)` gives the type parameters a use must still give (`params`) and the ones a subclass fixed (`bound`): for `@Dto({ bind: { M: 'leyyo.core.PlainText' } }) class RiderPage<T> extends PageDto<T, string>`, `params` is `['T']` and `bound` maps `M` to `leyyo.core.PlainText`. A shape and an `@Infer` class have no decorators to read: their fields come from the records `leyyo gen` writes into `assets/leyyo/types.json` of each package, read once at the first lookup (the application’s last, so its records win) through `typeRecords` (`find`, `get`, `signatureOf`); a file of another layout than `TYPE_RECORDS_VERSION` fails as `leyyo.core.types.version`. `shapeClassOf(fqn)` makes the class that stands for a shape at its first use, and `isShape(cls)` tells it apart (`false` for a class written by hand): its values stay plain objects.",

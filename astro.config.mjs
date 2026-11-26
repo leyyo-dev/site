@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import { GROUPS, MOVED } from './src/data/groups.ts';
 import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 import { errorKeyTool } from './src/data/error-keys.ts';
+import { GURU_TOPICS } from './src/data/guru.ts';
 
 /** The sidebar entry of a group of src/data/groups.ts: its overview page, then its pages. */
 /** @param {string} slug */
@@ -182,6 +183,19 @@ export default defineConfig({
                 link: `/cli-${x.name}/`,
               })),
             })).filter((c) => c.items.length > 0),
+          ],
+        },
+        // For those who write code for leyyo itself (src/data/guru.ts, also /extend/).
+        {
+          label: 'Extend leyyo',
+          collapsed: true,
+          items: [
+            { label: 'Overview', link: '/extend/' },
+            ...GURU_TOPICS.map((t) => ({
+              label: t.label,
+              collapsed: true,
+              items: t.links.map((l) => ({ label: l.label, link: l.href })),
+            })),
           ],
         },
         // The appendix: words, principles, symbols, standards, packages and the catalogs.

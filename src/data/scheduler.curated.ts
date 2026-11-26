@@ -22,7 +22,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const SCHEDULER_SECTIONS: readonly PiiSink[] = [
   {
     id: 'jobs',
-    level: 'beginner',
+    level: 'build',
     principles: ['convention-over-configuration'],
     label: 'A job and its run',
     summary:
@@ -69,7 +69,7 @@ out('run', { job: run.job, trigger: run.trigger, status: run.status, result: run
   },
   {
     id: 'timing',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast', 'inversion-of-control'],
     label: 'When a job runs: patterns, time zones, providers',
     summary:
@@ -145,7 +145,7 @@ export class StationPingScheduler extends BaseScheduler { ... }`,
   },
   {
     id: 'errors',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Errors and progress',
     summary:
@@ -197,7 +197,7 @@ out('run', { status: run.status, result: run.result, errorCount: run.errorCount,
   },
   {
     id: 'control',
-    level: 'beginner',
+    level: 'build',
     label: 'Pausing, switching off and running by hand',
     summary:
       'The declaration of a job is its code; its control is apart from it and changes while the service runs. `scheduler.pause(Job, { reason, from?, until?, by? })` holds from `from` (at once without it) until `until` (until `resume` without it); `disable(Job, { reason?, by? })` / `enable(Job, { reason?, by? })` is the remote switch over the code’s `isEnabled`, and the code wins when it says `false`; `stopAll({ reason?, by? })` / `startAll({ reason?, by? })` switch every job of the process: the stop keeps its reason and its caller in the control, the start (like `enable`) in its change, and both log them (`jobs stopped`, `jobs started`), so the end of an incident is on record as well as its start. A scheduled or start run is then skipped and recorded so (`skipped` with the reason `disabled`, `stopped` or `paused`, checked in that order); a manual trigger is never skipped, since the call is explicit. `schedule(Job, { id, action, at, reason?, by? })` plans a change for a time, `deactivate` (a pause) or `activate` (its end), kept in the store and done before the first run at or after its time, on any pod; `unschedule(Job, id)` removes it. `state(Job)` gives the declaration, the control (`isPaused`, `isDisabled`, `isStopped`, the changes) and the newest run; `history(Job, { limit, offset })` the runs, newest first, as `{ items, pagination }`, with `limit` corrected to 1–100 (20 by default). `clear(runId)` turns a stuck run (`running` without a fresh heartbeat) into `abandoned` and refuses any other with `RunNotStuckError` (409). Without a store a control holds in this process until it restarts; with a store it is durable and every pod reads it before each run.',
@@ -249,7 +249,7 @@ await scheduler.drain(); // hide`,
   },
   {
     id: 'stores',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'One run per time across pods: the stores',
     summary:
@@ -333,7 +333,7 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
   },
   {
     id: 'limits',
-    level: 'expert',
+    level: 'scale',
     principles: ['timeouts', 'graceful-degradation'],
     label: 'Timeouts, cancels, concurrency and fencing',
     summary:
@@ -411,7 +411,7 @@ clearInterval(alive); // hide`,
   },
   {
     id: 'delivery',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'At least once, resuming and missed times',
     summary:
@@ -510,7 +510,7 @@ await scheduler.drain(); // hide`,
   },
   {
     id: 'remote',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege', 'secure-by-default'],
     label: 'The remote control: commands, the broker, HTTP',
     summary:
@@ -666,7 +666,7 @@ class RentalsSchedulerRemote extends SchedulerApi {}`,
   },
   {
     id: 'hooks',
-    level: 'expert',
+    level: 'scale',
     label: 'Hooks and events',
     summary:
       '`scheduler.hook(hookOrTransport, options?)` attaches what hears the scheduler; only the application attaches, several hooks may be, and nothing is built while none is. A `SchedulerHook` is an object with any of `announced` (at start: service, version, pod and a `JobDeclaration` of each job, so a central server keeps a registry and ignores an older version’s), `started`, `progressed` (on the heartbeat, only when the progress changed), `finished` (also for skipped, cancelled and abandoned runs), `beat` (every heartbeat: the pod and the ids of its running runs), `controlChanged` (a `JobControlAction`: paused, resumed, enabled, disabled, stopped, started, scheduled, unscheduled, applied, with the control after it, `by` and, for `started` and `enabled`, whose reason is not in the control, `reason`) and `drained` (the runs recorded `interrupted`). A call runs after the work it reports, unawaited: a failing hook is logged and changes nothing. A transport (`HookTransport` of `@leyyo/core`: the HTTP transport of `@leyyo/http`, the broker transport of `@leyyo/broker`, or one of your own) gets each event on `scheduler.{event}` in kebab-case (`scheduler.control-changed`) and brings its command channels. `{ keepsHistory: true }` tells that the receiver keeps the history: the store then no longer removes runs older than 30 days.',
@@ -734,7 +734,7 @@ out('channels', [...channels]);`,
   },
   {
     id: 'kubernetes',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-12'],
     label: 'Kubernetes CronJobs and the one job mode',
     summary:
@@ -806,7 +806,7 @@ spec:
   },
   {
     id: 'production',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-3', '12f-9'],
     label: 'Settings, the drain and metrics',
     summary:
@@ -847,7 +847,7 @@ out('drainBudgetMs', scheduler.drainBudgetMs);`,
   },
   {
     id: 'own-provider',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-o', 'solid-l'],
     label: 'A timing provider of your own',
     summary:
@@ -931,7 +931,7 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
   },
   {
     id: 'own-store',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-d'],
     label: 'A store and a plug of your own',
     summary:
@@ -1011,7 +1011,7 @@ schedulerStoreSuite(1, async () => {
   },
   {
     id: 'extensions',
-    level: 'guru',
+    level: 'extend',
     label: 'An extension of your own',
     summary:
       'Whatever works with the scheduler from outside and lives as long as it does is a `SchedulerExtension`, given in `.scheduler({ extensions: [...] })`: `name` (for the logs), `open()` (called once when the scheduler opens, after the store, and waited for up to `openTimeoutMs`; one that fails within it fails the opening, one that takes longer is logged and the start goes on) and optionally `close()` (at the drain, after the runs are aborted and while they end, within `closeTimeoutMs`). An extension never opens twice at once, and a failed opening closes the extensions it opened, so the next call tries again. The broker commands and the HTTP endpoints are extensions; one of your own calls `scheduler.commands` for what it is asked, or `scheduler.runCommand(channel, data)` for data in the form of the command channels, which checks the signature, the target service and the data the same way on every path. A run triggered over HTTP takes the request’s `Correlation-Id`, so the click and the job’s last log line share one id; `scheduler.trigger(Job, { correlationId })` does the same for an extension of your own.',

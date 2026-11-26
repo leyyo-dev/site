@@ -20,7 +20,7 @@ export const ADDRESS_GUARD_SECTIONS: readonly PiiSink[] = [
   {
     id: 'guard',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'A client for URLs a user gave',
     summary:
       'A service that calls URLs its users registered (a webhook, an import from a link, an avatar fetched from an address) calls whatever host its pod can reach: the metadata service of the cloud at `169.254.169.254`, which hands out the pod’s credentials, the services of the cluster, `localhost`. That is server-side request forgery (SSRF). `addressGuard` of an `HttpClient` connects only to public addresses: `addressGuard: true` guards every host, `{ allowHosts }` (`AddressGuardOptions`) lets chosen names through; it is off by default. An IP written in the URL is checked before the request is handed to the library, so nothing is sent. A refused request fails with `HttpClientAddressRefusedError`: 403 (`ForbiddenError`), the `host` of the URL and the `address` refused in its params (for `http://[::1]:9090` the host is `[::1]`, the address `::1`). It never reaches the receiver and is never tried again, also with a `retry` on the client, since another try reaches the same address. The guard covers the connection, not the URL: an `HttpClient` takes no query in its `baseUrl`, and redirects are never followed by any provider, so a 3xx of the receiver cannot lead the request elsewhere.',
@@ -66,7 +66,7 @@ out('status', status);`,
   {
     id: 'refused',
     principles: ['defense-in-depth'],
-    level: 'beginner',
+    level: 'build',
     label: 'What is refused',
     summary:
       '`addressGuard.isPublic(address)` answers whether an IPv4 or IPv6 address may be called; text that is no IP is `false`. Refused are the special-purpose ranges of RFC 6890 and the IANA registries: this network (`0.0.0.0/8`), private (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), shared address space of carrier-grade NAT (`100.64.0.0/10`), loopback (`127.0.0.0/8`, `::1`), link-local (`169.254.0.0/16` with the metadata services of the clouds, `fe80::/10`), the IETF protocol assignments (`192.0.0.0/24`, `2001::/23`), documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`), benchmarking (`198.18.0.0/15`), the 6to4 relay (`192.88.99.0/24`), multicast (`224.0.0.0/4`, `ff00::/8`), reserved and broadcast (`240.0.0.0/4`), site-local (`fec0::/10`, deprecated), discard (`100::/64`). Every form that carries an IPv4 in IPv6 is refused as a whole: all of `::/8` (unspecified `::`, loopback `::1`, IPv4-compatible `::/96`, IPv4 mapped `::ffff:0:0/96`, IPv4-translated `::ffff:0:0:0/96`, and the rest of it, which the IETF reserved), NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) and 6to4 (`2002::/16`): they can carry a private IPv4, and a public receiver never needs them (2.0.32; before, only `::`, `::1` and the mapped range were refused, so `::127.0.0.1` passed). So `::ffff:8.8.8.8` is refused while `8.8.8.8` passes. Each family is checked against a list of its own, so refusing `::/8` takes no public IPv4 with it.',
@@ -97,7 +97,7 @@ out('name', callbackProblem('hooks.partner.example')); // a name is no IP`,
   {
     id: 'dns',
     principles: ['defense-in-depth'],
-    level: 'expert',
+    level: 'scale',
     label: 'Host names: checked when they are resolved',
     summary:
       'A host name says nothing until it is resolved: `hooks.example.com` may point to `127.0.0.1`, and a name with a short time to live may answer a public address to a check and a private one a moment later, when the request connects (DNS rebinding). So the guard does not check names ahead: the providers connect through `addressGuard.lookupOf(options)`, a `lookup` for `net.connect` that resolves like `dns.lookup`, refuses the host when any of its addresses is not public (`HttpClientAddressRefusedError` with that address), and hands the socket the address it checked; nothing resolves the name a second time. A host whose addresses are partly private is refused as a whole. A name that cannot be resolved fails as the library fails it, an `HttpClientNetworkError` (502), not a refusal. One lookup is made per set of `allowHosts` and kept, so the providers reuse their guarded agents. `addressGuard.checkUrl(url, options)` is the check of an IP in a URL; it leaves names to the lookup. Why on the socket and not on the URL: the socket connects to the very address that was checked, so a second answer of the DNS cannot swap it.',
@@ -146,7 +146,7 @@ server.close(); // hide`,
   {
     id: 'allow-hosts',
     principles: ['least-privilege'],
-    level: 'expert',
+    level: 'scale',
     label: 'Hosts you trust',
     summary:
       'Some receivers are inside on purpose: a service of the same company behind the cluster’s DNS, a mock receiver in a staging environment. `addressGuard: { allowHosts: [...] }` lets exactly those host names through without a check, compared without case; every other host is still guarded. An IP is allowed by writing it (`10.0.4.17`): it is that one address, not its network. An IPv6 address may be written with or without the brackets a URL puts around it, so `::1` and `[::1]` are the same entry (2.0.31; before, only `[::1]` matched); another address of the same network, or another private IPv6 address, is still refused. Keep the list in the config of the environment, short, and of names you own: a name of the list resolving to anything is trusted. The webhooks sender takes it from `allowHosts` of its settings.',
@@ -191,7 +191,7 @@ try {
   {
     id: 'providers',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Which providers guard',
     summary:
       'The guard needs a library that lets leyyo pick the address a socket connects to. undici (a guarded `Agent` with the lookup in its `connect` options), axios (its `lookup` option, with no proxy), got (`dnsLookup`) and superagent (Node.js agents with the lookup) do: `supportsAddressGuard` is `true` on their providers, and each keeps one guarded agent per lookup. A guarded request never goes through a proxy: through one, the guard would check the proxy’s address, not the target’s. axios alone follows `HTTP_PROXY` and `HTTPS_PROXY` of the environment and its own `proxy` option, so its provider turns both off for a guarded request (2.0.19 of `@leyyo/http-axios`); its unguarded requests still use them. undici, got and superagent read no proxy from the environment. fetch and ky give no lookup: a guarded request through them is the developer error `leyyo.http.client.address-guard-unsupported`, thrown before anything is sent; it is never sent unguarded. undici with a connector function in `.undici({ connect })` opens sockets leyyo cannot see, so a guarded request there is `leyyo.http.undici.address-guard-connector`; give `connect` as options instead. A client without the guard works the same on every provider. The memory and fake providers of `@leyyo/http/testing` open no socket and check only an IP in the URL. Why fetch and ky refuse instead of sending: they give no lookup, so leyyo cannot see the address their socket connects to, and a guarded request is never sent unguarded.',
@@ -223,7 +223,7 @@ try {
   {
     id: 'webhooks',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'The sender of webhooks',
     summary:
       'The sender of `@leyyo/webhook` calls URLs that the owners of endpoints registered, so it sends every delivery with the guard (`addressGuard: { allowHosts }` from its settings) through the provider of the `http-client` area. Its start refuses no provider (`leyyo.webhook.no-http-client`) and a provider that cannot guard (`leyyo.webhook.unguarded-http-client`), so a service never sends webhooks unguarded. A delivery the guard refuses is not retried: it is `dead` at once, and the endpoint stays for its owner to fix. The rules of the URL itself (`https` only, no user or password, the ports, no `localhost`) are checked by `@leyyo/webhook` when an endpoint is saved; the guard is the check at the moment of the call, after DNS.',
@@ -253,7 +253,7 @@ UndiciProvider.create().client({ timeoutMs: 15_000 }).attach();
   },
   {
     id: 'own-provider',
-    level: 'guru',
+    level: 'extend',
     label: 'A provider of your own',
     summary:
       'A provider for another library supports the guard when the library takes a `lookup` (or lets the provider build the socket). It sets `supportsAddressGuard = true` and calls the protected `guardOf(request)` before it sends, outside the `try` whose errors become the request’s failure: for a request without `addressGuard` it answers `undefined`; for a guarded one it checks the IP of the URL (`HttpClientAddressRefusedError`) and answers the lookup to connect through, the same function for the same `allowHosts`, so an agent per lookup can be kept. A provider that leaves `supportsAddressGuard` false still calls `guardOf`, which then throws `leyyo.http.client.address-guard-unsupported`. The libraries wrap the lookup’s error in their own; the shared `failure(e, request, kind)` (`kind` a `FailureKind`: whether the library timed out or canceled) finds the refusal in the cause chain and gives it back as it is, so it is never turned into a network error. Close the guarded agents in `close()`.',

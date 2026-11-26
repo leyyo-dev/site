@@ -24,7 +24,7 @@ export const SCANNERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A scanner and a scan',
     summary:
       'A virus scanner is a data source like a database or a bucket: a named connection, set up once in `main.ts` with its driver (`ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_*`), opened by `ScannerHost` when the application starts and closed when it stops; a required one that cannot open stops the start. `scanners.scan(source)` scans the content with every attached connection; `scanners.get(name?)` gives one connection (`main` without a name), whose `scan(source)` asks only it. The content is the bytes (`Uint8Array`, a `Buffer`) or a stream of byte chunks (`ScanSource`). The answer is a `ScanResult`: `verdict` (`clean` or `infected`, the literal `ScanVerdict`, `ScanVerdictItems` to iterate; its third value, `pending`, comes only from a stored object, see below), `threats` (the names the scanner gave, once each) and `engines` (the connections that scanned). In tests, `ScannerMemory` of `@leyyo/scanner/testing` stands for the scanner: it knows one virus, the EICAR anti-virus test string (`EICAR`, harmless), reported as `Eicar-Test-Signature` (`EICAR_THREAT`) as clamd names it, and finds everything else clean.',
@@ -74,7 +74,7 @@ await app.stop(); // hide`,
   {
     id: 'validator',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'A DTO that says its file is clean',
     summary:
       '`@IsVirusFree()` (`leyyo.scanner.IsVirusFree`) goes on a field that holds the `ScanResult` of the content: `clean` passes, `infected` fails with "Contains a virus" (`IsVirusFree#infected`), `pending` (a stored object whose scan has not ended) fails with "Is still being scanned for viruses" (`IsVirusFree#pending`; a `pending` result that names threats fails as infected), and a missing value or anything that is not a scan result (an unknown verdict, threats that are not texts, no engine) fails with "Must be scanned for viruses" (`IsVirusFree#not-scanned`). It runs on an empty field too (`runOnEmpty`), so a field nobody filled never passes. The validator stays synchronous: it checks a result, it never scans. The scan is put into the field by the code that ran it, or by `fileProber.check` of `@leyyo/bucket-probe`, which scans when a field of the class has this rule: the content, or, for a bucket a scanning service watches, the verdict of the stored object (`scanObject`).',
@@ -131,7 +131,7 @@ try {
   {
     id: 'clamav',
     principles: ['12f-3'],
-    level: 'beginner',
+    level: 'build',
     label: 'ClamAV',
     summary:
       '`@leyyo/scanner-clamav` scans with ClamAV’s daemon, clamd, over its TCP protocol, with `node:net` only: no library to install or keep up to date. `ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_HOST` (required) and `SCANNER_CLAMAV_PORT` (3310, `SCANNER_CLAMAV_DEFAULT_PORT`), both sealed, and the tuning fields `SCANNER_CLAMAV_TIMEOUT_MS` (120000, clamd’s own `ReadTimeout`; `0` for none) and `SCANNER_CLAMAV_CHUNK_BYTES` (65536); a connection named `uploads` reads `SCANNER_CLAMAV_UPLOADS_*`. `.configure({ host, port, timeoutMs, chunkBytes })` takes the options in code (`ScannerClamavOptions`), `.native({ ... })` Node’s socket options (`family`, `localAddress`, `keepAlive`, ...; `ScannerClamavNative`). A timeout or a chunk size that is not a whole number (or below 0 and 1) stops the open with `leyyo.scanner.clamav.invalid-option`. Opening and the health check send `zPING` and want `PONG`; clamd answers it only once its signatures are loaded, about a minute after it starts. clamd has no authentication: its port stays inside the cluster, never published. On a developer machine the container is `my-clamav` (ClamAV 1.5, port 3310) of the Docker catalog.',
@@ -161,7 +161,7 @@ ScannerClamav.named('spare')
   {
     id: 'objects',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Stored objects: a verdict that comes later',
     summary:
       'The scanning services of the clouds take no content: they scan an object in their own storage when it is written, and keep the verdict on the object. `scanObject({ bucket, key, version? }, { waitMs, pollMs })` (`ScanObject`, `ScanObjectOptions`) reads the verdict a scanner has for a stored object; nothing is sent. Such a verdict can be missing yet, so `ScanVerdict` has a third value, `pending`: the service is still scanning, or has not seen the object. Only `scanObject` gives it (a driver that answers `pending` to `scan` is a `ScannerSystemError`: a scan of content always ends with a verdict), and it is never clean: `@IsVirusFree()` fails it. `waitMs` (0 by default: one look) looks again every `pollMs` (1000 by default) while the answer is `pending`, and when the time is up answers what it has, `pending` too. A request that uploaded a photo can wait a few seconds; a longer wait belongs in a job of the application, never in a request. `bucket` and `key` are the storage’s own names, not a bucket connection of leyyo (a prefix of `@leyyo/bucket` is part of the key); a `version` is an object of its own. An object without a bucket or a key (or with a version that is no text) is the developer error `leyyo.scanner.invalid-object`, a `waitMs` or `pollMs` below 0 or not finite `leyyo.scanner.invalid-wait`. `scanners.scanObject` asks every connection that gives verdicts of objects and merges them; a scan that waited counts once in the metrics, with its last verdict. In tests `ScannerMemory` stands for the storage and the service: `putObject(object, content, { isPending })` stores an object, scanned at once or `pending` until `finishObject(object)`, and an object it was never given is `pending`, as a service has no verdict for an object it has not seen; so is another `version` of an object it has, and an object stored with the EICAR string answers `infected` with `Eicar-Test-Signature`.',
@@ -218,7 +218,7 @@ await app.stop(); // hide`,
   {
     id: 'aws',
     principles: ['least-privilege', '12f-3'],
-    level: 'beginner',
+    level: 'build',
     label: 'GuardDuty Malware Protection for S3',
     summary:
       '`@leyyo/scanner-aws` reads the verdicts of Amazon GuardDuty Malware Protection for S3. It scans no content (`canScan` is false): GuardDuty scans an object when it is written to a protected bucket and, with "Tag objects" on in the protection plan, writes the S3 tag `GuardDutyMalwareScanStatus` (`SCANNER_AWS_STATUS_TAG`); `scanObject` reads it with `GetObjectTagging`, with the `VersionId` when the object names a version. `NO_THREATS_FOUND` is `clean`; `THREATS_FOUND` is `infected` with no threat names (the tag carries none); no tag yet is `pending`; `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED` and any value a later release adds are a `ScannerSystemError` with the value as `reason`: a skipped scan is never clean. Without tagging every object stays `pending`. `ScannerAws.configure(SCANNER_AWS_CONFIG)` reads `SCANNER_AWS_*` (`ScannerAwsConfig`, the table below): the `BUCKET` the connection watches (opening and the health check ask S3 for it with `HeadBucket`; each call names its own bucket in the object), the region and the endpoint with the variables of the AWS SDK as aliases, the credential fields of `@leyyo/cloud-aws` (keys, a profile, a role, a web identity; the SDK’s default chain without them, so on EKS the pod’s role) and `TIMEOUT_MS`, 30 seconds per call. `.configure({ bucket, region, ... })` takes them in code (`ScannerAwsOptions`), `.native({ ... })` the other options of the SDK’s client (`ScannerAwsNative`: `maxAttempts`, `requestHandler`, ...); the SDK is re-exported as `s3` for an application that needs its commands. The role of the connection needs `s3:GetObjectTagging` (and `s3:GetObjectVersionTagging` for versions) on the protected buckets and `s3:ListBucket` on the watched one, nothing else. A `timeoutMs` that is not a whole number of at least 0 stops the open with `leyyo.scanner.aws.invalid-option`, credential fields that do not fit together with a key of `leyyo.cloud.aws`.',
@@ -255,7 +255,7 @@ if (result.verdict !== 'clean') {
   {
     id: 'azure',
     principles: ['least-privilege', '12f-3'],
-    level: 'beginner',
+    level: 'build',
     label: 'Microsoft Defender for Storage',
     summary:
       '`@leyyo/scanner-azure` reads the verdicts of the malware scanning of Microsoft Defender for Storage. It scans no content (`canScan` is false): Defender scans a blob when it is written and writes the result as the blob index tag `Malware Scanning scan result` (`SCANNER_AZURE_RESULT_TAG`), unless index tags are turned off in its settings; `scanObject` reads it with `getTags`, of the version when the object names one (a blob version id). The object’s `bucket` is the container. `No threats found` is `clean`, `Malicious` is `infected` with no threat names, no tag yet is `pending`; `Error`, `Not scanned` and any other value are a `ScannerSystemError` with the value as `reason`. The values are compared without case, as Microsoft’s documents write them both ways. Index tags are not tamper-proof: whoever may write tags on the account may write a clean verdict; an application that needs more takes Defender’s alert or its Event Grid event, which also names the threats (see verdicts as events). `ScannerAzure.configure(SCANNER_AZURE_CONFIG)` reads `SCANNER_AZURE_*` (`ScannerAzureConfig`, the table below): the `CONTAINER` the connection watches (opening and the health check ask whether it exists), then exactly one way to the account: `CONNECTION_STRING`, or `URL` (the blob endpoint, `https://<account>.blob.core.windows.net`) with a SAS in it, or the `URL` with the Entra ID fields of `@leyyo/cloud-azure` (`DefaultAzureCredential` without any, so a workload identity in AKS). `.configure({ container, url, credential })` takes them in code (`ScannerAzureOptions`; `ScannerAzureConf` is the part a config can carry, without the `credential` object: an account key, a token credential or anonymous), `.native({ ... })` the pipeline options of the client (`ScannerAzureNative`: retries, a proxy, the user agent). `@azure/storage-blob` is re-exported as `azure` and `@azure/identity` as `azureIdentity`. The identity needs the right to read blob tags (`.../blobs/tags/read`, in `Storage Blob Data Owner` or a role of your own).',
@@ -286,7 +286,7 @@ const result = await scanners.scanObject({ bucket: 'uploads', key: 'licences/u-7
   {
     id: 'inject',
     principles: ['inversion-of-control'],
-    level: 'expert',
+    level: 'scale',
     label: 'A scanner injected into a service',
     summary:
       '`@InjectScanner(name?)` gives a service the connection of a name as `ScannerBase`; `@InjectScanner(ScannerClamav, name?)` gives it typed by its class, so `native` is the `ClamdClient` (`ping()`, `scan(source)`, `address`). The accessor is read on every access, so the order of setup and bootstrap does not matter; a missing connection is `leyyo.scanner.not-found`, one of another class `leyyo.scanner.wrong-class`. The class that injects a connection is listed in its `usedBy` on `/infra/ready`, so an operator sees who is hit when clamd is down. `scanners.find(name?)` answers `undefined` instead of throwing, `scanners.list()` every connection in the order they were attached.',
@@ -332,7 +332,7 @@ await app.stop(); // hide`,
   {
     id: 'streams',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Streams: scanned while they are read',
     summary:
       "A large file is never read into memory to be scanned: a Node.js `Readable` of bytes is an `AsyncIterable<Uint8Array>` and goes to `scan` as it is (a file stream, the body of a `get` of a bucket). The driver sends each chunk as it comes (clamd’s `INSTREAM`), so the stream is read once, to its end. That is also why a stream goes to one connection only: `scanners.scan(stream)` with more than one attached is the developer error `leyyo.scanner.stream-to-many`; read it into a `Buffer` first, or scan it with one connection (`scanners.get('main').scan(stream)`). A stream in text mode (an encoding set) gives strings, not bytes: `leyyo.scanner.invalid-chunk`; a source that is neither bytes nor a stream is `leyyo.scanner.invalid-source`. An error of the caller’s own stream (a disk that failed) comes back as it is: it is not the scanner’s, so it never marks the connection down.",
@@ -390,7 +390,7 @@ await app.stop(); // hide`,
   {
     id: 'engines',
     principles: ['defense-in-depth'],
-    level: 'expert',
+    level: 'scale',
     label: 'Two engines, one answer',
     summary:
       'A regulated customer may want every file checked by two scanners (two clamd pools, or clamd and another engine of its own driver), infected when either finds something. `scanners.scan(bytes)` asks every attached connection that scans content (`canScan`) at once and merges their results: `infected` when any of them found a threat, the threats of all of them once each, every connection in `engines` in the order they were attached. When one of them fails the whole scan fails with its error: a second opinion that could not be asked is no clean answer.',
@@ -432,7 +432,7 @@ await app.stop(); // hide`,
   {
     id: 'content-and-objects',
     principles: ['fail-fast', 'secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Content drivers and object drivers together',
     summary:
       "A driver scans content (`scan`), gives the verdicts of stored objects (`scanObject`), or both: `canScan` and `canScanObject` tell which. ClamAV scans content only, the AWS and Azure drivers objects only, `ScannerMemory` both. A call a driver does not support is the developer error `leyyo.scanner.unsupported`, thrown before anything is sent. So clamd and a cloud service can be attached in one service: `scanners.scan` asks the connections that scan content, `scanners.scanObject` those that scan objects, and the pool picks them. `scanners.scanObject` merges `infected` over `pending` over `clean`: one service that found a threat makes it `infected`, one that has not finished makes it `pending`, so it is `clean` only when every service said so; threats and engines are those of all of them. With connections attached but none that fits, `scanners.scan` is `leyyo.scanner.none-for-content` and `scanners.scanObject` `leyyo.scanner.none-for-objects` (`leyyo.scanner.none-attached` with none at all): nothing is answered without a scanner. Every connection that scans objects is asked for every object; when two of them watch different storages, ask the one that holds it: `scanners.get('archive').scanObject(object)`. A cloud driver checks its options when it opens, before its first call: the Azure driver takes exactly one way to its account, so none is `leyyo.scanner.azure.missing-account` and two (a connection string and a URL, with a SAS or without; a connection string and Entra ID fields; a SAS and a credential) `leyyo.scanner.azure.repeated-credential`; a `timeoutMs` that is not a whole number of at least 0 is `leyyo.scanner.aws.invalid-option` or `leyyo.scanner.azure.invalid-option`.",
@@ -492,7 +492,7 @@ await app.stop(); // hide`,
   {
     id: 'cloud',
     principles: ['graceful-degradation', 'timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'What the cloud drivers share',
     summary:
       "The AWS and Azure drivers read a tag, so a scan is one call to the storage, bounded by `timeoutMs` (30 seconds by default, `0` for none). A missing object, version or container is a `ScannerSystemError` with `reason: 'object-not-found'`, never `pending`: waiting for the scan of an object that is not there would only end in a timeout. A watched bucket or container that does not exist stops the open and fails the health check (`bucket-not-found`, `container-not-found`). Throttling of the storage (`SlowDown`, `Throttling`, `TooManyRequestsException`, `ServerBusy`, 429, 503) is a `ScannerQuotaError`, the connection busy and never down; a call past `timeoutMs`, `RequestTimeout`, `OperationTimedOut` or a 504 is a `ScannerTimeoutError`; a storage that cannot be reached is a `ScannerUnavailableError`, the only class that marks the connection down; everything else, a refusal of IAM or a failed authentication too, is a `ScannerSystemError`. The tags carry no threat names, so an infected object from a cloud driver has empty `threats`; the names are in the services’ events (EventBridge `GuardDuty Malware Protection Object Scan Result`, Event Grid `Microsoft.Security.MalwareScanningResult`), which `verdictOf` and `scanners.receive` read (see verdicts as events). MinIO and Azurite have no scanning service, so the tests of the drivers write the object and then the tag themselves, on `my-minio` and `my-azurite` of the Docker catalog: the shared suite with `content: false` and `objects`, and the tests of `pending`, a skipped scan and a missing object, run when `SCANNER_AWS_BUCKET` or `SCANNER_AZURE_CONNECTION_STRING` is set and are skipped otherwise.",
@@ -523,7 +523,7 @@ anything else, AccessDenied too         → ScannerSystemError (500)`,
   {
     id: 'events',
     principles: ['secure-by-default', 'separation-of-concerns'],
-    level: 'expert',
+    level: 'scale',
     label: 'Verdicts as events',
     summary:
       "The tags only say clean or infected; both services also push every verdict as an event, with the threat names: GuardDuty to EventBridge (`source` `aws.guardduty`, `detail-type` `GuardDuty Malware Protection Object Scan Result`), Defender to Event Grid (`Microsoft.Security.MalwareScanningResult`, in the Event Grid schema or the CloudEvents schema). An application that reacts to a verdict (release the upload, quarantine it, tell the rider) takes the event instead of polling `scanObject`. Leyyo reads and dispatches the events; it has no transport and keeps no verdict: the SQS consumer, the Lambda handler or the HTTP route is the application's, and so is the table where its uploads are marked. `connection.verdictOf(event)` reads one event, as an object or as its JSON (the body of an SQS message or of an HTTP request, parsed once), with no call to the cloud and no open connection, and tells no listener (only `scanners.receive` does), and answers an `ObjectVerdict`: `object` (`bucket`, `key`, `version`, as the event names them), `engine` (the connection that read it), and either `result` (a `ScanResult`, `clean`, or `infected` with the threat names) or `error`. It answers `undefined` for anything that is not its service's verdict event (other GuardDuty events, `Microsoft.Storage.BlobCreated`, events of other sources), so one queue may carry other events too. A scan that ended without a verdict (GuardDuty's `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED`; Defender's `Not Scanned`, `Error`; any value a later release adds) is not thrown: it is a verdict with `error`, a `ScannerSystemError` with `op: 'event'`, the service's value as `reason` and its explanation (`statusReasons`, `notScannedReason`) as `detail`. Thrown, a queue would deliver the event again and again; it is never clean either way. An event is never `pending`: it comes when a scan ended. `verdictOf` never throws for what an event says; it throws only for a wiring mistake: an event of the service's type without its object or result is `leyyo.scanner.invalid-event` (an envelope left around it, a transform of the EventBridge rule), an array is `leyyo.scanner.event-array` (an Event Grid delivery holds several events: loop over it), and a driver that reads no events (ClamAV) is `leyyo.scanner.unsupported`; `canReadEvents` tells which drivers do. `scanners.receive(event)` asks the connections that read events in the order they were attached; the first that knows the event gives the verdict, then every listener of `scanners.onVerdict(listener)` (a `ScannerVerdictListener`) is awaited, one after the other in the order they were added, and the verdict is answered (`undefined`, and no listener called, for an event no connection knows). `onVerdict` gives back the function that removes the listener. A listener that fails makes `receive` reject with its error, so the transport delivers the event again; the listeners before it ran and run again then, so listeners must be idempotent. With no connection that reads events, `receive` is `leyyo.scanner.none-for-events` (`leyyo.scanner.none-attached` with none at all). Events are read, not scanned: they count nothing in `scanner_scans_total`. In tests `ScannerMemory` reads events of its own shape, `{ type: SCANNER_MEMORY_EVENT, bucket, key, version?, verdict, threats }` or `failure` instead of `verdict` (`ScannerMemoryEvent`); an event of that type without a bucket, a key or a known verdict is `leyyo.scanner.invalid-event`. The fields are read as the AWS and Microsoft documents give them and are tested on their samples; two points are not yet confirmed on a real account: whether GuardDuty URL-encodes `objectKey` (the driver takes it as it comes, while Defender’s `blobUri` is decoded), and the exact CloudEvents form of Defender’s event.",
@@ -748,7 +748,7 @@ app.post('/events/malware', async (req, res) => {
   {
     id: 'fail-closed',
     principles: ['secure-by-default', 'graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Failing closed: the errors',
     summary:
       'No path answers `clean` without a scanner’s verdict: every failure throws. `ScannerUnavailableError` (503) is a scanner that cannot be reached (refused, unknown host, no connect in time, a connection that is not open) and the only class that marks an optional connection down; `ScannerTimeoutError` (504) a scanner that stayed silent longer than `timeoutMs`; `ScannerQuotaError` (429) a scanner that refused the scan for now (a limit of a scanning service); `ScanTooLargeError` (413) content larger than the scanner takes, which was not scanned; `ScannerSystemError` (500) anything else: an answer it could not read, an error it reported, a connection dropped while the content was sent. A driver’s verdict that is neither `clean` nor `infected` is a `ScannerSystemError` too, and threats under `clean` make it `infected`. Every error carries the connection and the operation (`connect`, `ping`, `scan`), never the content, and the library’s error is its cause. With no connection attached, `scanners.scan` is the developer error `leyyo.scanner.none-attached`: nothing scanned is never clean. A connection the service can start without says `.optional()`: down at the start, it is logged once and tried again in the background, and its scans fail at once with `ScannerUnavailableError` until it is back.',
@@ -783,7 +783,7 @@ await testKit.reset(); // hide`,
   {
     id: 'limits',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'How ClamAV scans, and its limits',
     summary:
       'Every scan opens a TCP connection of its own and sends `zINSTREAM`, then the content in chunks of a 4-byte big-endian length and at most `chunkBytes` bytes, then a chunk of length 0; clamd answers `stream: OK` (clean) or `stream: <name> FOUND` (infected). Many scans run at once and clamd queues them (`MaxThreads`, `MaxQueue`). `timeoutMs` is how long clamd may stay silent while connecting, while it reads the content and before it answers; a slow stream of the caller counts as silence too. clamd refuses content past its `StreamMaxLength` (25 MB by default, up to 4 GB) with `ScanTooLargeError`; raise it in `clamd.conf` (in the official image `CLAMD_CONF_StreamMaxLength=1G`) for large uploads, with `MaxFileSize` and `MaxScanSize`, and keep `chunkBytes` below it. A connection dropped while the content is sent is a `ScannerSystemError`, not unavailable: clamd closes the connection when the content passes its limit, so such a drop never marks the connection down. A scan waits inside the call; a large file is scanned after the upload, in a job of the application, never in a validator (validators are synchronous) or a hook (a hook is told, it cannot stop). A file in a bucket that GuardDuty or Defender watches needs no clamd at all: the service scans it in the storage, with its own limits, and `scanObject` reads its verdict.',
@@ -812,7 +812,7 @@ await testKit.reset(); // hide`,
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`ScannerHost` gives every connection a non-critical health check, `scanner-<name>` (`ping()`, clamd’s `PING`): a scanner that is down makes the service `DEGRADED`, it never restarts every pod. `scannerMetrics` counts every scan in `scanner_scans_total{connection, result}` (`clean`, `infected`, `pending` for a stored object without a verdict, or `error`: the `ScanOutcome`) and times it in `scanner_scan_duration_seconds{connection}`, created at their first use through the core, so they reach the endpoints once the application imports `@leyyo/app-infra`; a scan that ended without a verdict counts as `error`, also when the caller’s own stream failed (its error still comes back as it is). A developer error (a source that is no bytes) is thrown before the scan and counts nothing. A label never holds a threat name, a file name or the content. A hook (`scanners.hook(...)`, a `ScannerHook`, or `.hook(...)` of one setup) is told when a connection opens and closes, with how it was configured; a failing hook never fails `connect` or `close`.',
@@ -875,7 +875,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A scanner the platform has no driver for gets one by extending `ScannerBase<N, O, C>` (`N` its client, `O` its options, extending `ScannerOptions` with `timeoutMs`, `C` its config, `O` by default) with a setup of `ScannerSetup` and a static `create(name?)`. It writes `open` (make the client and check that the scanner answers; read the options with `resolved()` there, never in the constructor), `shut`, `check` (the cheapest call, for the health check), one or both of the optional `inspect(native, source)` (scan the content and give a `ScanFinding`, `{ verdict, threats }`, `clean` or `infected`; throw when there is no verdict) and `inspectObject(native, object)` (the verdict of a stored object: `clean`, `infected`, or `pending` while the service has none; throw when it cannot tell, and for a missing object), which set `canScan` and `canScanObject`, the optional `readEvent(event)` for a service that sends its verdicts as events (an `EventFinding`: the object with its finding, the object with the `failure` and its `detail` for a scan without a verdict, `{ invalid: field }` for a verdict event that lacks a field, `undefined` for any other event; it never throws; it sets `canReadEvents`, and the base gives `verdictOf` and `receive` around it), and `errorClassOf(e)` (its library’s errors as one of the classes, a `ScannerErrorClass`; `isNetworkCode(code)` tells Node’s codes of a server that cannot be reached). The base gives the rest: names (`SCANNER_DEFAULT_NAME`, `main`), the setup (`ScannerSettings`, `ScannerFactory`), the pool, injection, the checks of the source and of the verdict, metrics, health, hooks and `mapError`. Its config follows the `dsr` rule: `Scanner{Driver}Config`, `SCANNER_{DRIVER}_*`, the host and the credentials sealed. `scannerSuite({ attach, timeoutMs, content, objects })` of `@leyyo/scanner/testing/suite` (`ScannerSuiteTarget`, Vitest an optional peer) is the shared suite every driver passes: a ping; with `content` (true by default) clean bytes, empty content, the EICAR string as bytes and split over a stream, a clean stream of several chunks; with `objects: { bucket, put, waitMs }` (`put` stores the content where the service watches it, `waitMs` how long to wait for its verdict) a clean stored object and a stored EICAR file, whose threats may be empty. A driver of a scanning service passes `content: false`.',

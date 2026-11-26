@@ -17,7 +17,7 @@ export const RULES_DRIVEN_SECTIONS: readonly PiiSink[] = [
   {
     id: 'presets',
     principles: ['dry'],
-    level: 'beginner',
+    level: 'build',
     label: 'Presets: the same decorators, written once',
     summary:
       'A field that means the same thing everywhere (a title, an amount of money, a person’s name) carries the same four or five decorators in every DTO that has it, and they drift apart: one has `@MaxLength(200)`, another `@MaxLength(255)`, a third forgot `@Trim`. `Preset(...)` makes them one decorator, `@Title`, written once in the project; a parametric one is a function (`Name(60)`). A change of the rule is one line, and every DTO follows. `leyyo generate preset Title --parts "..."` writes it.',
@@ -72,7 +72,7 @@ try {
   {
     id: 'crud',
     principles: ['dry', 'convention-over-configuration'],
-    level: 'beginner',
+    level: 'build',
     label: 'A rule: a base class with parameters',
     summary:
       "A rule is a base class made from parameters, `defineRule(fqn, (params, Base) => class extends Base { ... })`: its routes, fields, injections and hooks go to every class that extends it. The routes of a list, an item, a create and a delete are written once as `Crud({ entity, dto })`, and a controller is one line: `class BikeController extends Crud({ entity: 'bike', dto: BikeDto }) {}`, with its own path and security. A fix in the rule is a fix in every controller built on it. `leyyo generate rule Crud` writes the file.",
@@ -150,7 +150,7 @@ await app.stop(); // hide`,
   {
     id: 'child-controller',
     principles: ['dry', 'solid-o'],
-    level: 'expert',
+    level: 'scale',
     label: 'A child controller under many controllers',
     summary:
       'In an enterprise system the same thing hangs under many records: comments under rentals, bikes and shops; attachments under invoices and contracts; the history of every record. Written by hand it is the same routes, the same checks and the same storage in every controller, and they drift. As a rule it is written once, `Comments({ entity })`, and a controller takes it in one word: its routes appear under the controller’s own path (`/rentals/:id/comments`, `/bikes/:id/comments`), with its own input checks, and every parent keeps its comments apart. A new rule of the comments (a length, a moderation step) reaches every parent at once.',
@@ -236,7 +236,7 @@ await app.stop(); // hide`,
   {
     id: 'stacking',
     principles: ['solid-o'],
-    level: 'expert',
+    level: 'scale',
     label: 'Rules stacked, and one method changed',
     summary:
       '`rules(...)` stacks rules into one base, each built on the ones before it: `class BikeController extends rules(Crud({ ... }), Comments({ ... })) {}` has the routes of both. A controller that needs one method otherwise writes it again (`override`) and keeps the rest; the route and its checks come from the rule. `rulesOf(cls)` tells what a class is built on, with the parameters, for tools and for the start report: which controllers have comments, which entities are exposed.',
@@ -310,7 +310,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'package',
-    level: 'guru',
+    level: 'extend',
     label: 'A package of rules for a company',
     summary:
       'A company keeps its rules in a package of its own (`@velo/rules`): comments, attachments, the history of a record, the CRUD of its house style, each with checked parameters. A rule refuses parameters that make no sense when it is used, as a developer error with the fix, so a wrong use stops at the class, not at a call. A build that does not extend the `Base` it is given is refused too (`leyyo.core.rule.invalid-build`), so rules always stack. The teams of the company then write their controllers in a line, and a decision of the company (every comment is moderated, every list is paged) is made once.',

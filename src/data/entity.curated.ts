@@ -31,7 +31,7 @@ import { MemoryEntityStore } from '@leyyo/entity/testing';
 export const ENTITY_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
-    level: 'beginner',
+    level: 'build',
     label: 'An entity and its repository',
     summary:
       "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. The class declares only its own fields: what a read or a write gives is a `Stored<Bike>` (`Stored<T>` of `@leyyo/entity-types`; `StoredRecord` of the repository, which gives the system fields as optional for a `Repo` without a class), the class with these system fields typed (`StoredFields`), so `bike._revision` is a `number` without a line for it. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too. `@Infer` is the suggested form where a class is needed: each type is written once, in TypeScript, so a `@Field` can never drift from it, and the rules sit in the types. Under the example the TypeScript and the JavaScript it becomes stand side by side, with the record `leyyo gen` keeps. Why `FQN`: the full name (`velo.fleet.Bike`) is the entity’s identity everywhere outside the class, in its event topics, its cache keys and its pairs, since a short class or repository name is not unique across services. Why the repository writes these fields and no caller may: the data layer Leyyo replaced never wrote `updatedBy` (every update overwrote `createdBy`) and reset `_revision` to 1 on update; fields written in one place cannot be forgotten in another. The `_` in `_revision` marks a field the repository keeps, never one of the entity’s own. `_revision` starts at 1 and rises with every write: it is an optimistic lock, so an edit page sends back the revision it read (`?revision=`) and nobody is blocked while someone else has the record open; the cost is that the second save has to reload and try again.",
@@ -134,7 +134,7 @@ try {
   },
   {
     id: 'relations',
-    level: 'beginner',
+    level: 'build',
     label: 'Relations: portions stored, pairs shown',
     summary:
       "A relation goes in as `{ id }`, and the repository stores the related record’s portion with it: its id and the ids of what it marks `inPortion`, read from the source at the write, so a list filters and groups by them without a join. Reading without joins is the first goal of the entity layer: it is what lets the same repository run on a document store, where a join does not exist, and on SQL; a portion that starts as `{ id }` can grow to `{ id, country: { id } }` later without breaking its readers. The trade-offs are on the portions page. Going out, `viewOf` and `views` fill every portion with the pair of its source (`{ id, name, icon?, color?, url? }`, the same keys for every entity, texts in the caller’s language), one read per target for a whole list. A source that is gone shows as `{ id, name: '?id' }`: a view never fails because of a relation, and never tells a deleted record from one that never existed. `mode: 'current'` keeps a stored portion current when its source changes; `historical` keeps it as it was, an order line keeps the product as it was sold.",
@@ -203,7 +203,7 @@ out('after.brand', after['brand']);`,
   },
   {
     id: 'lists',
-    level: 'beginner',
+    level: 'build',
     label: 'Lists with the filters of a caller',
     summary:
       '`repo.list(request, window)` takes the `FilterRequest` of a caller as it is (`{ query, where, orderBy }`) and checks it first: a condition names a `@Filterable` field, a sort a `@Sortable` one, and each takes only the operators and values of its field’s `@Field` type (text, number, boolean, array, object). Any mistake is `InvalidFilterError` (422) naming the problem; a field that is not filterable is `FilterFieldError`. The window is corrected, never refused (`limit` 1–100, 20 when missing), and the answer is `{ items, pagination }` with the total. The operators are the ones of `httpListFilter`, so every list of a service takes the same. The filter is checked before it reaches a query because it comes from a browser: the old data layer put the field names of a filter straight into the statement.',
@@ -266,7 +266,7 @@ try {
   },
   {
     id: 'fields',
-    level: 'beginner',
+    level: 'build',
     label: 'Fields the repository fills or guards',
     summary:
       '`@Derived(fn, { from, when })` computes a field from others: `insert` once (a slug in a URL never moves), `always` when a source changes, `if-empty`. `@Immutable()` takes its value at the insert and refuses another one later with `FieldNotWritableError` (400), as every system field does; the same value sent back passes, so a record read and returned unchanged is fine. `@DateParts()` stores the parts of a date next to it (year, quarter, month, ISO week, day, hour, in UTC), so a list or a report groups by month without date functions. `@Clonable()` marks what a clone copies.',
@@ -325,7 +325,7 @@ try {
   },
   {
     id: 'system-fields',
-    level: 'beginner',
+    level: 'build',
     label: 'System fields: who wrote, when, which revision',
     summary:
       "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). On the server the reads and writes of a repository type them (`Stored<T>`, its `StoredFields` with `createdBy` and `updatedBy` as stored), so an entity class declares none of them; a repository without a class gives them as optional. Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them (a sort on `createdBy.user` is `FilterFieldError` with `use: 'sort'`).",
@@ -418,7 +418,7 @@ out('updatedBy', bike['updatedBy']);`,
   },
   {
     id: 'http',
-    level: 'beginner',
+    level: 'build',
     label: 'The standard routes of an entity',
     summary:
       '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, pairs, views, create, replace and patch with the revision, delete to the trash, clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the portion routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`.',
@@ -452,7 +452,7 @@ export class BikeRemote extends BikeApi {}`,
   },
   {
     id: 'select',
-    level: 'beginner',
+    level: 'build',
     label: 'What an answer sends: `?fields=`',
     summary:
       "In the query of a list, a name without a dot belongs to Leyyo: `query`, `limit`, `offset`, `sort`, `fields`, `actions`, and `revision` of the writes; a dotted name is always a filter (`status.in=active`). So a field never clashes with a parameter, and a new parameter needs no prefix. An application never takes a query parameter of these names on its own routes; a check at the start that refuses such a route is planned. `fields` cuts the records of `GET /bikes`, `POST /bikes/filter` (in its query, like the paging) and `GET /bikes/:id`: the paths to send, separated by commas, dotted for nested ones (`dock.city`), `[]` for each element of an array (`tags[].name`), system fields too (`createdBy`, `createdBy.user`, `_revision`); `id` always comes, and `*` sends the whole record. Without it a list sends the fields marked `@InList()` with `id`, the columns of the entity’s list (the whole record when it marks none), and a read by id sends the whole record. A path the entity has not, an index (`dock[0]`), or a field it never shows (`_trashId`, `_schema`, `_auth`) is refused with 422 `FilterFieldError` (`use: 'select'`), never left out silently; at most 50 paths. The repository reads only those paths from the store, and the pairs of a cut record are filled as usual. On the front end, a list asks only for the fields it shows; view, edit and clone pages read the record by its id when they open, the whole record, even when the row is at hand. The routes take them as `ViewInput` of `@leyyo/entity-http` (`fields`, `actions`). For a controller of your own, `repo.selectOf(fields, 'list' | 'one')` checks the paths and `repo.pick(doc, select)` cuts a record.",
@@ -577,7 +577,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'isolation',
-    level: 'expert',
+    level: 'scale',
     label: 'Isolation: one store, records that never mix',
     summary:
       "An entity with `isolation: ['tenant']` (or several names: a tenant and a branch) keeps the isolation in every key and every query: the value comes from `entityContext` at each call, so a read, a list, a cache key and an event of one tenant never reach another’s records, and a code never forgets a `where tenant =`. A call without the value fails with `IsolationMissingError`. The value comes from the call’s context, never from a parameter, and a missing one fails the call instead of running the query without the condition (it fails closed), because one forgotten `where tenant =` is enough to show one tenant another’s data. Reading across isolations is a separate, read-only view, `repo.across()`, that asks the permission `<entity FQN>:across` and logs every call. Work that no call carries (a nightly job, an event handler, a timeout of a state machine of `@leyyo/flow-entity`) knows the tenant itself and says it with `entityContext.runIn(isolation, work)`: inside `work` the isolation readers are not asked for the names given, so the repositories read, write and key records in that isolation, through every await of `work` and nowhere else; it resolves with what `work` resolves. Names it leaves out are read as usual, and a `runIn` inside another keeps the outer values it does not replace. It checks no permission: the code that calls it is trusted to know the tenant, so it belongs in jobs and event handlers that take the tenant from their own data, never where a caller’s input names it (reading across tenants stays `across()`). `Repo.readIn(isolation, id)` and `Repo.stateIn(isolation, id)` read one record in a given isolation past the cache, for event handlers; `runIn` covers everything else, writes included.",
@@ -680,7 +680,7 @@ try {
   },
   {
     id: 'trash',
-    level: 'expert',
+    level: 'scale',
     label: 'Trash, recover and remove',
     summary:
       '`trash(id)` moves a record out of every read into the trash and returns the trash id; `recover(trashId)` brings it back as it was; `remove(id)` deletes it for good. A relation says what its owners do when its target is trashed (`onDelete`: `keep`, `mark` or `cascade`, done by `EntityWorker` from the lifecycle events), and `purgeTrash(before)` empties the trash after the time the service keeps it. Built in because the old data layer’s trash left the links and the unique values of a record behind and had no way back.',
@@ -733,7 +733,7 @@ out('gone', gone);`,
   },
   {
     id: 'unique',
-    level: 'expert',
+    level: 'scale',
     label: 'Unique fields and codes',
     summary:
       '`@Unique()` keeps a value unique in its isolation (`with` names more fields it is unique together with); a write that breaks it fails with `UniqueConflictError` (409), whose params are `{ entity, field }` (the FQN of the entity and the name of the field), never the value. A front end reads the field and shows the message (`Another {{entity}} has the same {{field}}`, the English default, translated by `errorTexts` like any error) under that field of its form; no async validator asks “is it free?” before the write, which would race with a second request and tell strangers which values exist (the rules page tells why). Where the store has unique indexes (MongoDB, PostgreSQL, MySQL, Oracle, the memory store) an index keeps it, made by the schema (at start in development and test, by `leyyo run entity.schema` in a deploy step elsewhere): it must exist before the service writes, since a store takes duplicates while the index is missing; elsewhere (Couchbase, Firestore, DynamoDB, Cosmos DB, SQL Server) a key document per value, in the transaction of the write. `findBy` and `getBy` read by such a field, and `@Unique({ isCode: true })` lets a caller send the code instead of the id in a relation.',
@@ -784,7 +784,7 @@ out('scanned?.frameNo', scanned?.frameNo);`,
   },
   {
     id: 'events',
-    level: 'expert',
+    level: 'scale',
     label: 'Every write leaves its event',
     summary:
       'Every write of every entity leaves an event in the outbox, in the transaction of the write, on a topic of its entity: `{entity}.record-created`, `.record-updated` (with the fields that changed and the values of `@InHistory` fields), `.record-trashed`, `.record-recovered`, `.record-removed`. `OutboxRelay` sends them to a broker, or to handlers in the process, oldest first, each claimed so two pods never send one at once; a caller adds events of its own to a write (`events`), in the same transaction. A record is never saved without its event, and an event never goes out for a write that was rolled back. An event keeps the correlation id of the call that wrote it (`correlationId` of its outbox row, missing for a write outside a call), and the relay sends it in a context of that id, so the history and the other services see the request that made the change; on a broker it also carries its own id in the `event-id` header (`EVENT_ID_HEADER`), so a consumer can drop a second copy by the event itself. A delete or portion event that misses a value of its entity’s isolation is skipped by `EntityWorker` with a warning (`an event without the isolation of its entity is skipped`): its jobs would otherwise reach the owners of every tenant.',
@@ -900,7 +900,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'stores',
-    level: 'expert',
+    level: 'scale',
     label: 'Where the records live',
     summary:
       'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Why documents even on SQL: one shape of record on every store keeps the repositories the same everywhere, and nothing needs typed columns per field, since the entity’s records are not read by BI tools (a reporting replica, ClickHouse, is fed from the outbox); the cost is that ad-hoc SQL over the tables reads JSON. A new field needs no `ALTER TABLE`: older records simply lack it, fields the model does not know are kept as they are on read (`preserve`, the default), and a change of shape is a schema version, upgraded on read and then in the background (below). Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when `DEPLOY_ENV` is `development` or `test` (`DEPLOY_ENV` falls back to `NODE_ENV`, then to `development` on a developer machine; a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`, so a pod never makes the schema as `development` by mistake), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
@@ -952,7 +952,7 @@ ENTITY_SCHEMA_ON_START=true`,
   },
   {
     id: 'schema',
-    level: 'expert',
+    level: 'scale',
     label: 'Schema versions',
     summary:
       'An entity whose shape changes raises its `schema` and gives the step that turns a record of the previous version into the new one. A read upgrades an old record on the fly; the next write stores the new shape. Queries and indexes read what is stored, so after a deploy `EntityWorker` finds the entities with older records and upgrades them in the background, each record under its CAS, its revision raised and its cache cleared. A pod never writes a version higher than its own, so a rolling deploy never turns a record back.',
@@ -991,7 +991,7 @@ entityLoops.add(new EntityWorker());`,
   },
   {
     id: 'workers',
-    level: 'expert',
+    level: 'scale',
     label: 'The loops of a service',
     summary:
       'Some work of the entities runs in the background: `OutboxRelay` sends the outbox, `EntityWorker` keeps `current` portions current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityPairListener` clears the pair caches of every pod when a pair changes. `entityLoops.add(...)` hands them to the lifecycle: started when the application is ready, stopped when it drains, the relay last. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the relay. Pairs are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection.',
@@ -1023,7 +1023,7 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));
   },
   {
     id: 'security',
-    level: 'expert',
+    level: 'scale',
     label: 'What a caller may read and write',
     summary:
       'One query filter, set at startup by a security package (`queryFilters.use(...)`), restricts every call: lists add its conditions to their query (so `total` stays right), reads leave out a record that does not match, writes treat it as missing and refuse to place a record outside the caller’s reach (`RecordOutOfReachError`). The record markers of `@leyyo/security` (`@Owner`, `@Parent`, `@Classification`, `@Boundary`) are guarded on writes: another value needs the permission `set-marker`. `@Encrypted()` stores a field encrypted by `@leyyo/protect`, bound to its field and tenant. `repo.across()` reads across isolations only with the permission `<entity FQN>:across`, every call logged. `@leyyo/security-entity` brings the record rules of `@leyyo/security` as such a filter.',
@@ -1058,7 +1058,7 @@ await all.list({ where: [{ name: 'name', op: 'starts', values: ['A'] }] });`,
   },
   {
     id: 'internal-fields',
-    level: 'guru',
+    level: 'extend',
     label: 'Fields another package keeps: `setInternal`, `listInternal`, `queryFilters.without`',
     summary:
       "A package can keep a field of its own on the records of every entity, one that starts with `_` and that no caller sets or sees: the record ACL `_auth` of a security package, with the lineage of a record and its tokens. `repo.setInternal(id, name, value, { revision })` writes it (`undefined` removes it) and leaves everything else as it is; the revision moves on and the write leaves `{entity}.record-updated` like every write. With `revision` it writes only on the revision the package read, else `RevisionConflictError`, so a check and its write are one step. `repo.listInternal(where, window)` lists the live records by conditions on paths inside such a field (`_auth.lineage includes [parent]`), with `eq`, `in`, `includes`, `intersects`, `not-intersects`, `empty-array`, `null` and `undefined`, the isolation and the query filter of `list`, and its paging; a path outside an internal field, an own one (`_revision`, `_schema`, `_trashId`) or another operator is the developer error `leyyo.entity.invalid-internal-filter`. `list` refuses every `_` path, so a caller’s filter never reaches these fields. Both take the query filter of the call, but the package that keeps the field must sometimes see what the caller may not: a deny given on a folder passes to the records under it that the caller cannot read. `queryFilters.without(reason, work)` runs the reads and writes of `work` past the query filter, as the bulk jobs of the workers do: the isolation still applies, the use is logged (`info`, with the reason; a nested call logs once), and the filter is back when `work` ends. It is for such a package only, never around a caller’s request. A value such a package looks up often gets its index with `entitySchema.useInternalPaths(owner, paths)`, once per owner at startup, before the schema is made: each path (`_auth.owner`, or an `InternalPathIndex`, `{ path: '_auth.moving', when: true }`) gives every record collection an index, the isolation fields first, partial on `when` when it is given, so only the records in the rare state looked for are indexed (the SQL stores, MongoDB and Couchbase make partial indexes; the others index every record). A second call of one owner is `leyyo.entity.schema.internal-paths-set`, and a path outside an internal field (`name`, `_auth` itself, `_revision.x`) is `leyyo.entity.schema.not-internal`; the list fields such a package queries with `includes` or `intersects` take `useListPaths` instead.",
@@ -1161,7 +1161,7 @@ out('indexes', folders?.indexes);`,
   },
   {
     id: 'actions',
-    level: 'expert',
+    level: 'scale',
     label: '`_actions`: what a caller may do with each record',
     summary:
       "A file list like Google Drive’s shows, per row, what the user may do with that file: edit one, only see its neighbour. `?actions=true` on `GET /bikes`, `POST /bikes/filter` or `GET /bikes/:id` adds `_actions` to each record, full verbs (`['update', 'delete', 'share']`); without it nothing is computed. The candidates come from the entity: `update` when it serves `replace` or `patch`, `delete` when it serves `remove`, the action of each own route with `@AuthorizeRecord(...)`, and the verbs it declares without a route, `@Entity(FQN, { actions: ['share'] })`. Never `see` (every record sent is seen), `create` or `clone`: those come from the type permissions. An action stays when the caller holds it on the type (`permissionCheck.has(action, fqn)`), the record matches the record rules of that action (the query filter, `securityEntity` of `@leyyo/security-entity` with `@leyyo/security`, asked once per action and call and matched in memory (an action the caller does not hold on the type is not asked), also on paths `fields` leaves out; the record ACL is read for it and never sent), and the repository’s `actionsOf(doc, allowed)` keeps it. `actionsOf` is the rule of the record’s state (a closed rental is not extended); it only takes away, and `update`, `replace`, `trash` and `remove` apply the same rule and refuse with `RecordActionDeniedError` (403), so the answer and the writes never disagree. `repo.actionRules(candidates)` and `repo.actionsFor(doc, rules)` are what the controller calls (`ActionRules`), for a route of your own. On the front end the buttons of a record follow its `_actions` and hide or disable what is missing; create and clone follow the type permissions. `_actions` is a hint for the interface: every write is checked again.",
@@ -1226,7 +1226,7 @@ try {
   },
   {
     id: 'raw',
-    level: 'expert',
+    level: 'scale',
     label: 'The record as stored: `GET /:id/raw`',
     summary:
       'An admin or support view sometimes needs the record exactly as the store holds it, not the view an answer makes of it. `GET /bikes/:id/raw` (the route `raw` of `EntityApi`, `repo.raw(id)` behind it) sends it that way: every field with the repository’s own (`_auth`, `_schema`, `_trashId`), personal and secret values as stored (no rule of `@leyyo/pii` applies), encrypted values as their payloads, relations as their portions, an older schema not upgraded, and a trashed record too; read from the store, past the cache. It is a sensitive route, so it asks the permission `<entity FQN>:raw` (`velo.fleet.Bike:raw`) with no fallback: without it the answer is `RawDeniedError` (403), and a service without a security hook refuses every such read. The record rules still apply: a record the query filter of the call (`read`) hides is 404, like a missing one. Every call is logged (`info`) with the entity, the id and the caller, never the values. Give the permission only to the roles of admin and support tools; `routes` or `except` of `EntityApi` leaves the route out where nobody needs it.',
@@ -1288,7 +1288,7 @@ out('record._revision', record['_revision']);`,
   },
   {
     id: 'search',
-    level: 'guru',
+    level: 'extend',
     label: 'Search, reports and a replica',
     summary:
       "Fields marked `@Search('high' | 'middle')` go into a search document per record, kept by a hook over an engine of `@leyyo/search` (`searchIndexHook`) and fed through the outbox by `EntitySearchFeeder`; `list({ query })` and the pair search then answer from the engine, `repo.reindex()` sends every document again. A search document is a copy outside the record, so it never holds a private field: an `@Encrypted` field is left out, and so is a `@Pii` field unless it is a `@Search` field, which says the entity wants it found on purpose; `repo.searchDocument(record)` shows the document a record gives. For the same reason an `@Encrypted` field can not be the pair source, also when it is the pair source by its name (`name`): the start fails with `leyyo.entity.encrypted-field`, the clash `@InPair`. `repo.report(...)` groups and sums with the same checked filters, by `@DateParts` too. `@leyyo/entity-clickhouse` keeps a replica on ClickHouse, fed from the outbox, for reports that would load the store of the service.",

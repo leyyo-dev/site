@@ -22,7 +22,7 @@ export const SEARCH_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'An engine, an index and its documents',
     summary:
       'An engine is set up once in `main.ts` with its driver: `SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()` reads `SEARCH_ELASTIC_*` at the start; `SearchHost` opens it when the application starts and closes it when it stops. An index has typed fields, `text` (searched by the query), `keyword`, `number`, `boolean` and `date`, arrays of them too; `ensureIndex` declares it and makes it, or adds new fields to it. Documents are written with `upsert` (an `id` and the fields), read back by id with `get` (an id that is not there is left out of the answer), removed with `delete`, counted with `count`, and found with `search`: a document matches when it has every word of the query, the last one also as a prefix, so `trail bl` finds what a user is still typing. Writes are visible to searches when `upsert` returns.',
@@ -87,7 +87,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'filters',
-    level: 'beginner',
+    level: 'build',
     label: 'Filters, sorts and pages, as the list endpoints send them',
     summary:
       "Beside the query a search takes the filters, sorts and pages of the list endpoints of the platform (`pag`): `where` with conditions joined by AND and groups joined by OR (`{ or: [...] }`), five levels deep; the operators of the field’s type (`eq`, `in`, `between`, `gt`, `includes`, `intersects`, `null`, and on a keyword `starts`, `contains`, `matches` with `*` and `?`); `orderBy`; `limit` and `offset`. The result is `{ items, limit, offset, total }`, the shape a list page reads. A group may hold any conditions: shops whose name `starts` with `b` or with `k` is `{ or: [{ name: 'shop', op: 'starts', values: ['b'] }, { name: 'shop', op: 'starts', values: ['k'] }] }`. Without a sort a search with a query gives the best matches first, one without a query is sorted by `id`.",
@@ -135,7 +135,7 @@ await app.stop(); // hide`,
   {
     id: 'user-request',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'A request that comes from a user',
     summary:
       'The filters of a list page are chosen by a user, so the base checks every condition, sort and facet against the fields of the index before the engine sees it: an undeclared field, an operator of another type or wrong values is `SearchRequestError` (422) with the `reason`, never a developer error and never a query the engine runs blindly: `starts` on the number `hourlyEur` answers `starts does not fit the number field hourlyEur`, a sort on the text `model` `model is not a declared keyword, number or date field to sort by`. A `matches` pattern is never a regular expression (`/^(a+)+$/` is `SearchRegexRefusedError`, 422) and has at most 100 characters (`SearchPatternLengthError`); a value is escaped for the engine. A `limit` or `offset` out of range (`limit` 1 to 250, `offset + limit` at most 1000) is corrected to the nearest allowed value, and the result says which it used: `limit: 5000, offset: -3` runs as 250 and 0. A query with no letter or digit finds nothing without asking the engine.',
@@ -186,7 +186,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'facets',
-    level: 'expert',
+    level: 'scale',
     label: 'Facets and highlights',
     summary:
       "`facets: ['shop', 'tags']` counts the values of keyword and boolean fields (arrays too, each value once per document) over every match, the 100 most frequent: the counts a filter panel shows next to each choice. `highlight: {}` marks the words of the query in the text fields of the page, per id and field; `pre` and `post` set the marks (`<em>` by default), `snippetWords` cuts a long field around its first match. The marking is done by the base, the same on every engine, and the text is HTML-escaped before it is marked, so a product name with a `<script>` in it is shown, never run.",
@@ -221,7 +221,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'text',
-    level: 'expert',
+    level: 'scale',
     label: 'How an engine reads text: typos, synonyms, weights, languages',
     summary:
       "An index spec may say how its text is read, on the engines that can: `language` (`en`, `tr`, `de`, ...) for stems and stop words, for the index or per field; `weight` of a text field, 1 to 10, so a match in the model counts more than one in the note; `synonyms` (`[['bike', 'bicycle']]`); `typos`, whether a word also finds words a letter or two away. An engine that cannot do one refuses the spec with `leyyo.search.unsupported-setting` instead of ignoring it, so a setting never silently does nothing. The memory engine matches words as they are, folded, and refuses such a spec (`The memory engine plain has no weights of text fields (model)`), so on it `blazr` and `bike` find nothing; MiniSearch, in the process too, takes typos, synonyms and weights. A prefix is folded the same way: `İzm` finds İzmir. Folding a word (`searchMatcher.fold`, used by the memory engine, its highlights and the synonym groups) composes it, lowercases it and turns the Turkish `İ` into `i`, so `İzmir`, `IZMIR` and `izmir` are one word; `searchMatcher.words` splits a text into runs of letters and digits that keep their combining marks (`café`). The dotless `ı` stays a letter of its own (`ısparta` is not `isparta`), and `I` lowercases to `i` whatever the language, since a Turkish-only rule would need the language of every field. The engines that analyze text themselves keep their own analyzers.",
@@ -300,7 +300,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'nested',
-    level: 'expert',
+    level: 'scale',
     label: 'Nested fields and arrays',
     summary:
       "A field of a nested object is declared with dots, `'address.city': 'keyword'`, and the documents hold the object as it is; conditions, sorts, facets and highlights name it with dots too. Up to four levels, no arrays of objects. A driver receives the documents flat (`address__city`), so the engines that have no nested objects (Typesense, Redis, PostgreSQL columns) index them all the same. Arrays of a type (`tags`) take `includes` (all of the values), `intersects` (at least one) and `not-intersects`.",
@@ -344,7 +344,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'writes',
-    level: 'expert',
+    level: 'scale',
     label: 'Writes in bulk, and documents checked',
     summary:
       'A large write goes in requests of `batchSize` documents (500 by default, up to 10 000), one after another. A bulk load that need not read its writes at once passes `{ isWaiting: false }`: Elasticsearch and OpenSearch skip the refresh, Meilisearch and Algolia their task, Solr commits within a second. Every document is checked against the fields before anything is sent: an id is 1 to 200 letters, digits, `-` or `_`, given once per call; a value of the wrong type is refused (`Invalid document: hourlyEur is a number value`). These are developer errors, not 4xx answers: documents come from the code, while a search request may come from a user. An index used without `ensureIndex` or `define` in the process is a developer error, since its fields are unknown.',
@@ -374,7 +374,7 @@ await app.stop(); // hide`,
   {
     id: 'records',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Records: leases and locks in the engine',
     summary:
       'A record is a small keyed text the driver keeps beside the indexes, for leases and locks across pods: a reindex that only one pod may run, the history of migrations. `setRecordIf(key, expected, next)` writes only while the record holds `expected` (`undefined`: while it is missing), atomically, in each engine’s own way (a version, a CAS, a duplicate key, one script); a write that lost to another answers `false`. Meilisearch, Typesense, Algolia, Azure AI Search and Manticore have no conditional write: `hasRecords` is `false` there and the records are refused, never faked.',
@@ -413,7 +413,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of an engine, and an engine it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: an engine that cannot be reached is `SearchUnavailableError` (503) and marks the connection down; a call that ran out of its time `SearchTimeoutError` (504); a rate limit `SearchQuotaError` (429); refused credentials `SearchAuthenticationError`; a call the engine could not run `SearchQueryError`; anything else `SearchEngineError`. A group or an operator an engine cannot run (text operators on Typesense, groups on Algolia) is refused with `leyyo.search.unsupported-filter`, and `filterOps` and `hasFilterGroups` say ahead what it runs. `filterOps` (17 operators on the memory engine), `hasFilterGroups` and `hasFacets` tell a list page what it may offer. `.optional()` lets the service start without the engine: a list page then answers 503 for its search while the rest of the service works.',
@@ -457,7 +457,7 @@ SearchMeili.named('products').configure(SEARCH_MEILI_CONFIG).optional().attach()
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'Engines by name, injected',
     summary:
       "A service may hold several engines: the product catalog on Elasticsearch, the help pages on MiniSearch in the process. `SearchElastic.named('catalog').configure(SEARCH_ELASTIC_CONFIG)` reads `SEARCH_ELASTIC_CATALOG_*`; `@InjectSearch('catalog')` gives a service the engine of a name, and `@InjectSearch(SearchElastic, 'catalog')` typed by its class, so `native` is the library’s client for what only that engine has (an alias switch, a custom analyzer). The health check lists the classes that inject it.",
@@ -506,7 +506,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and indexes changed by migrations',
     summary:
       'The engines that run as servers (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, Manticore), the full-text search of a database the service already has (PostgreSQL, MongoDB Atlas Search, Couchbase Search, the Redis Query Engine), the cloud services (Algolia, Azure AI Search) and the libraries in the process (FlexSearch, Fuse.js, MiniSearch, Orama). A driver on a database shares a connection the service attached already when its parameters match (`sharedWith` in its hook), so one PostgreSQL pool serves the SQL and the search. `ensureIndex` at the start keeps making what a process declares; what must happen once (a reindex into a new index and the switch of an alias) is a step of `@leyyo/search-migrate`, run under a lease record, or from a task on an engine without records. A run whose history write loses its compare-and-set (another runner wrote the history since it was read, so the lease no longer guards it) stops with `MigrateLeaseLostError` since `@leyyo/search-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again. The drivers on a database the application may use for its own data (MongoDB, Couchbase, PostgreSQL) name every collection or table they make after the index behind a sealed prefix, `search_` by default (`prefix` of the options, `SEARCH_MONGO_PREFIX`, `SEARCH_COUCHBASE_PREFIX`, `SEARCH_POSTGRES_PREFIX`; an empty prefix for none), so the index `products` is `search_products` and never takes the name of a collection of the application; a driver of your own does the same with `prefixedName` of `SearchBase`. They never take a collection or a table they did not make for an index, nor drop it: PostgreSQL looks for the comment of its table, MongoDB for its search index `search` (and makes an index only of an empty collection), Couchbase for its `leyyo_words` analyzer and the type mapping of the collection. Their records store is prefixed too (`search_leyyo_search_records`). A prefix that is not lowercase snake_case of up to 30 characters is `leyyo.search.invalid-prefix`, and a name the prefix makes longer than PostgreSQL’s 63 characters `leyyo.search.long-index-name`. Coming from a version before the prefix (`@leyyo/search` 2.0.20), the indexes and the records are found under their new names, empty: reindex, or set an empty `prefix` to keep the old names.',
@@ -560,7 +560,7 @@ await searches.get('orders').ensureIndex('products', { fields: { name: 'text' } 
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`SearchHost` gives every engine a non-critical health check, `search-<name>`, and `searchMetrics` counts its operations: `search_operations_total` (`connection`, `op`, `result`) and `search_operation_duration_seconds`, with `op` one of `ensure-index`, `upsert`, `get`, `delete`, `count`, `search`, ... Index names, ids and the text of a query are never labels, so a user’s search never becomes a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`searches.hook(...)`) is told when an engine opens and closes, with how it was configured; a secret field goes out as an HMAC digest.',
@@ -604,7 +604,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'An engine the platform has no driver for gets one by extending `SearchBase`, with a setup of `SearchSetup`: the driver opens and closes its client (`open`, `shut`), checks it (`check`), makes, changes and removes indexes from their shape (`makeIndex`, `updateIndex`, `removeIndex`), writes, reads, deletes and counts documents, runs a search and maps its library’s errors (`errorClassOf`). It says what it runs (`filterOps`, `hasFilterGroups`, `hasFacets`, `languages`, ...), and the base refuses the rest before it is called. The base gives it the checks of every document, condition and sort, the flattening of nested fields, batches, highlights, pages, metrics, health and hooks. `searchMatcher` filters, sorts and pages documents in the process, for a driver that keeps them there; `searchQueryDsl` builds the query and the mapping Elasticsearch and OpenSearch share, for a driver of another engine of that family. `searchSuite` of `@leyyo/search/testing/suite` is the shared suite every driver passes (`@leyyo/search/testing` keeps only `SearchMemory` and loads without Vitest).',

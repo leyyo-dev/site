@@ -22,7 +22,7 @@ export const WIDECOLUMN_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, tables, rows and cells',
     summary:
       "A wide-column database keeps tables of rows sorted by key; a row holds cells grouped in column families, `{ family: { qualifier: value } }`, and two rows of one table need not have the same columns. It takes billions of rows and constant writes (telemetry, events, profiles, time lines) and answers a read by key at once. A connection is set up once in `main.ts` with its driver, `WidecolumnBigtable.configure(WIDECOLUMN_BIGTABLE_CONFIG).attach()`; `WidecolumnHost` opens it at the start and closes it at the end. Every database is used through one row model: `createTable(table, families)`, `put(table, key, cells)` (atomic per row), `find(table, key)` (the row, or `undefined`), `delete`. Values are text, or bytes with `as: 'bytes'`.",
@@ -77,7 +77,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'row-keys',
-    level: 'beginner',
+    level: 'build',
     label: 'Row keys make the reads',
     summary:
       'A wide-column table has no secondary index: what can be read fast is a row by its key and a run of rows next to each other in key order. So the row key is designed for the reads: `bike#b-17#2026-11-22T08:15` keeps the rides of one bike together and in time order, and `scan(table, { prefix })` reads them; `start` (inclusive) and `end` (exclusive) read a range, such as one day. A key that starts with something that grows (a time alone) writes every new row at the end of the table, onto one server; a key that starts with the bike spreads the writes. Rows sort by the UTF-8 bytes of their keys, so a number in a key is padded (`0042`), a time is ISO 8601, and a prefix ends with its separator: `bike#b-17` also finds `bike#b-170`. A scan with only a `limit` reads the first rows of the table in key order.',
@@ -113,7 +113,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'families',
-    level: 'beginner',
+    level: 'build',
     label: 'Families and columns',
     summary:
       "A table declares its column families when it is made; their qualifiers are free, so a row of a rental may have a column per stop it made. A read or a scan asks only for what it needs with `columns`: a family (`state`) or one column (`state:battery`), so a row of a thousand cells does not travel whole for one value. `delete` takes the same: a family (the row keeps its other families), columns, or the whole row. Values are text by default; `as: 'bytes'` reads them as bytes (a packed reading, an image thumbnail), and a write takes a `Uint8Array` for them.",
@@ -155,7 +155,7 @@ await app.stop(); // hide`,
   {
     id: 'conditional',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Conditional writes: locks and first values',
     summary:
       '`putIf(table, key, check, cells)` writes only while one cell holds a value, or is missing (`value: undefined`), atomically on every database: two processes that read the same value never both write. `deleteIf` deletes the same way, so only the holder of a lock frees it; once it is freed, the next `putIf` with `value: undefined` takes it. They make locks, leases and first values across pods without another store: a nightly report only one pod runs, a bike reserved by one user only. Each database does it in its own way, a lightweight transaction on Cassandra, `checkAndMutateRow` on Bigtable, check-and-put on HBase, an ETag on Azure Tables; the call is the same.',
@@ -209,7 +209,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a call is checked for, and the limit of a scan',
     summary:
       'Every call is checked before it reaches the database, the same on every driver: a row key is not empty, a column is a family or `family:qualifier`, a scan takes a prefix or a range, not both, a conditional write names one cell (`A row key is not empty`, `A scan takes a prefix or a range of keys, not both`: developer errors). A table or a family the database lacks is a `WidecolumnQueryError` of the database, as Bigtable and HBase answer; the memory database answers the same. A scan reads at most `maxScanRows` rows (100 000 by default): a larger `limit` is lowered to it, with a warning logged once per connection, never refused, since a limit may come from a user. `timeoutMs` (5 minutes) bounds every operation.',
@@ -240,7 +240,7 @@ await app.stop(); // hide`,
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'A telemetry service, injected',
     summary:
       '`@InjectWidecolumn(name)` gives a service the connection of a name; `@InjectWidecolumn(WidecolumnBigtable, name)` typed by its class, so `native` is the library’s client for what only that database has (a garbage-collection policy, a CQL statement). A service writes what comes in at a high rate (the position and battery of every bike every minute) as rows keyed for its reads, and reads the latest ones by key. The health check of the connection lists the classes that inject it.',
@@ -299,7 +299,7 @@ await app.stop(); // hide`,
   {
     id: 'errors',
     principles: ['graceful-degradation', 'timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `WidecolumnUnavailableError` (503) and marks the connection down; an operation that timed out `WidecolumnTimeoutError` (504); a throttled one `WidecolumnQuotaError` (429), common on Bigtable and Azure Tables; refused credentials `WidecolumnAuthenticationError`; an operation the database could not run `WidecolumnQueryError`; anything else `WidecolumnDatabaseError`. `.optional()` lets the service start without the database: the features that need it answer 503 while the rest works.',
@@ -342,7 +342,7 @@ WidecolumnBigtable.named('events').configure(WIDECOLUMN_BIGTABLE_CONFIG).optiona
   },
   {
     id: 'cassandra',
-    level: 'expert',
+    level: 'scale',
     label: 'Cassandra and its own tables',
     summary:
       '`@leyyo/widecolumn-cassandra` speaks the Cassandra protocol, so it covers ScyllaDB, Amazon Keyspaces, Azure Cosmos DB for Apache Cassandra and DataStax Astra too. The row methods keep their tables in one shape, a wide row per key, one partition per row, so a `put` is atomic and a wide row is read page by page, never cut off. Cassandra spreads rows by a hash of their key, so there is no key order: `scan` is refused (`hasScan` is `false`), and a read by range is a table of the application’s own with a clustering key, reached with `execute(cql, params)`, prepared, measured and bounded by `executeMaxRows` (100 000) so a large result fails instead of coming back cut off.',
@@ -371,7 +371,7 @@ await profiles.execute(
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and tables made by migrations',
     summary:
       'Bigtable on its SDK, HBase over its REST server, Cassandra and its family on `cassandra-driver`, Azure Table Storage and Cosmos DB for Table on `@azure/data-tables`. The row model is the same on all of them; what differs is said by the driver (`hasScan`, how a check is written) and by its README. A table is made by `createTable`, which does nothing when it exists; a table a service only uses is made once by a migration of `@leyyo/widecolumn-migrate`, run under a lease kept with a conditional write, not by every pod at its start.',
@@ -406,7 +406,7 @@ widecolumnMigrations.define({
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`WidecolumnHost` gives every connection a non-critical health check, `widecolumn-<name>`, and `widecolumnMetrics` counts its operations: `widecolumn_operations_total` (`connection`, `op`: `find`, `put`, `delete`, `scan`, ...; `result`: `ok`, `not-found`, `error`) and `widecolumn_operation_duration_seconds`. A table, a key or a value is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`widecolumns.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest.',
@@ -448,7 +448,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A database the platform has no driver for gets one by extending `WidecolumnBase`, with a setup of `WidecolumnSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes tables (`makeTable`, `removeTable`), reads, writes and removes rows, with and without a check (`readRow`, `writeRow`, `writeRowIf`, `removeRow`, `removeRowIf`), scans a range (`scanRows`, or `hasScan = false`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every key, column, check and range, the limit of a scan, the time limit, the filtering of columns, metrics, health and hooks. `widecolumnSuite` of `@leyyo/widecolumn/testing/suite` is the shared suite every driver passes; it runs against the memory database on every test run.',

@@ -44,7 +44,7 @@ export const WEBHOOK_RECEIVERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'verify',
     principles: ['secure-by-default', 'fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'A route that takes webhooks',
     summary:
       "A route that receives webhooks must know the call came from its sender and was not changed on the way, before it reads a byte of it. `@VerifyWebhook({ scheme, secrets })` of `@leyyo/webhook-receiver` puts that check on a route of `@leyyo/server`. It is an interceptor that wraps the whole call (`wraps: 'call'`): it runs before the other checks and the input pipeline, so a forged or changed call never reaches a validator, a mapper or the handler. It checks the signature with `webhookSchemes.verify` of `@leyyo/webhook-signature` over `HttpRequest.rawBody`, the bytes of the body as the sender signed them (a body parsed and written again would differ), and refuses with 401: `WebhookHeaderAbsentError` for a missing header (a call without its `webhook-signature`), `WebhookTimestampStaleError` for a signed timestamp more than `toleranceMs` (5 minutes) from now (a call signed an hour ago), `WebhookSignatureInvalidError` when no signature matches (a body changed on the way). A call without raw bytes is refused the same way: one that did not come over HTTP, or a multipart form. In a test, `app.inject` of `@leyyo/test` takes the bytes as `rawBody` (sign the same bytes you inject); given only a parsed `body`, it writes the bytes itself as JSON, which match the signature only when the sender wrote the body the same way (a body signed with spaces fails as `WebhookSignatureInvalidError`). `scheme` is `standard` by default, the Standard Webhooks spec of `@leyyo/webhook`, Svix, Resend and Clerk. The route returns nothing (`@Output('undefined')`, here with `@Status(204)`), so a repeat of a handled message can be answered without running it. The decorator carries the tag `security`, so the server counts the route as secured: it is not closed as unsecured, also in production, which is what Leyyo assumes while `DEPLOY_ENV` is not set (the examples set none). It also carries `secures-itself`: it checks the caller without a security layer, so an application with no security provider gets no `leyyo.core.security.none` for the route (since `@leyyo/core` 2.0.102; a `security` tag alone, as `@Authenticate` has, still counts as needing one). An application that secures every route (an `@Authenticate()` on the class or for the whole app) puts `@Public()` of `@leyyo/security` next to `@VerifyWebhook`, which stays the route’s credential.",
@@ -136,7 +136,7 @@ await app.stop(); // hide`,
   {
     id: 'secrets',
     principles: ['12f-3'],
-    level: 'beginner',
+    level: 'build',
     label: 'Secrets from config, and their rotation',
     summary:
       '`secrets` (`WebhookSecrets`) is a list, or a function that returns one (or a promise of one), called on every call: `secrets: () => [config.get(HooksConfig).veloSecret]` takes a changed secret without a restart. A call passes when any of the secrets matches, so a secret is rotated without a moment in which calls fail: the receiver adds the new secret next to the old one, the sender switches (a sender of the Standard Webhooks spec signs with both for a while, one entry each), and the receiver drops the old secret once no call carries it; a late call signed only with the old secret is then refused (`WebhookSignatureInvalidError`). For `standard` a secret is `whsec_` and base64, as `webhookSignature.verify` takes it, or a public key `whpk_` with `endpointId` (the id of the endpoint the sender signs into a `v2a` signature, on Webhook signatures, `/webhook-signatures/#asymmetric`); for the other schemes it is the signing secret exactly as the provider shows it, used as text. A function that returns no secret at all fails each call as a developer error (`leyyo.webhook.no-secret`, answered 500), never as a pass.',
@@ -191,7 +191,7 @@ await app.stop(); // hide`,
   {
     id: 'once',
     principles: ['defense-in-depth', 'retry-backoff'],
-    level: 'expert',
+    level: 'scale',
     label: 'Each message once',
     summary:
       'A sender delivers at least once: it tries again until it gets a 2xx, for hours and with a new timestamp and signature each time, but always with the same id of the message. A signature proves who sent a call, not that it is the first one, so `@VerifyWebhook` also runs each message once, by the id the scheme sends (`webhook-id` of `standard`, `X-GitHub-Delivery` of `github`, `X-Shopify-Webhook-Id` of `shopify`, `Upstash-Message-Id` of `qstash`). After the signature, it claims the id in a `WebhookIdStore` and the answer decides: a new id is claimed for at most `runningMs` (`WEBHOOK_RUNNING_MS`, 5 minutes) and the handler runs; once it succeeded the id is kept as done for `keepMs` (`WEBHOOK_KEEP_MS`, 24 hours, longer than the senders retry). A repeat of a done message is answered at once (2xx, no body) without running the handler, so the sender stops trying. A repeat while the first try still runs answers 409 `WebhookInProgressError` (its `id` in the params), so the sender tries later and the handler never runs twice at the same time. A handler that fails frees the id (its error is answered as usual), so the next try of the sender runs it again. The key is the scheme, the path of the call and the id, so two routes never share an id: the same id on another route runs that route’s handler. A repeat that comes after `runningMs` while the handler still runs claims the id again and runs the handler a second time: give a route whose handler may take longer a longer `runningMs` (a pod that dies frees its ids only after it, so not much longer than needed), or keep the handler short and hand long work to a queue.',
@@ -329,7 +329,7 @@ await app.stop(); // hide`,
   {
     id: 'stores',
     principles: ['12f-6'],
-    level: 'expert',
+    level: 'scale',
     label: 'Where the ids are kept',
     summary:
       'By default the ids live in a memory store of the pod (`memoryWebhookIdStore()`), made on the first route that needs one and shared by its routes; it keeps at most 100,000 ids and drops the oldest first. That serves one pod. With several pods a repeat may reach another pod, so the application gives every route the same store in `ids`, on Redis or a table: a `WebhookIdStore` has three methods. `claim(key, ttlMs)` takes an id for a call for at most `ttlMs`, the `runningMs` of the route (then another try may take it, e.g. after the pod died) and answers what it found, a `WebhookIdState` (`WebhookIdStateItems`): `claimed` (new, now this call’s), `running` (another call handles it) or `done` (handled already). It must be atomic: of two calls at once, one gets `claimed` (`SET key running NX PX ttlMs` on Redis, an insert on a unique key in a table). `complete(key, keepMs)` marks it handled for `keepMs`; `release(key)` frees it after the handler failed. `keepMs` of the decorator sets how long a done id is kept (`WEBHOOK_KEEP_MS`, 86400000, by default): longer than the sender retries; `runningMs` defaults to `WEBHOOK_RUNNING_MS` (300000). `ids: false` turns it off, so every call runs (a route for the test calls of a sender, say); schemes without an id in the headers (`stripe`, `slack`) never use the store at all, and their handlers drop repeats by the id of the event themselves.',
@@ -397,7 +397,7 @@ await app.stop(); // hide`,
   {
     id: 'schemes',
     principles: ['dry'],
-    level: 'expert',
+    level: 'scale',
     label: 'Stripe, GitHub, Slack, Shopify and QStash',
     summary:
       '`scheme` names how the sender signs (`WebhookScheme`): `standard`, `stripe`, `github`, `slack`, `shopify` or `qstash` (`qstash` since 0.1.2, which needs `@leyyo/webhook-signature` 0.1.5), each checked by `webhookSchemes.verify` of `@leyyo/webhook-signature` (the headers and the signed content of each are on Webhook signatures, `/webhook-signatures/#provider-schemes`). `toleranceMs` limits the signed timestamp of `standard`, `stripe` and `slack`, and the `exp` and `nbf` of QStash’s token; GitHub and Shopify sign none, so only their id keeps a replay out, and their routes keep the id store on. A GitHub delivery sent again is answered without running the handler, and another body under its signature is refused (`WebhookSignatureInvalidError`). Stripe carries the id of a message in the body (the `id` of the event) and Slack none: the decorator runs every call of theirs, and the handler drops an event it saw by its id. For `qstash` the secrets are the current and the next signing key of the Upstash console, and the id is `Upstash-Message-Id`. One pair of keys signs every message of the Upstash account, so a message meant for another of your endpoints carries a valid signature too; QStash writes the address it called into the `sub` claim of its token, and `url` (since 0.1.6 of `@leyyo/webhook-signature`, 0.1.2 of this package) is the address it must equal, or the call is refused as `WebhookSignatureInvalidError`. Why the route does not take it from the call: behind a gateway or a proxy the route sees its own path, not the public address QStash called. `url` is a text, or a function read on every call (from config, like `secrets`); left out, `sub` is not checked. A job queue on QStash is `@leyyo/queue-qstash`, which takes its pushes on a route of its own (`/queues/#qstash`). The notifications of payment providers, with schemes of their own (Adyen’s HMAC over fields, PayPal’s verification API), are checked by the drivers of `@leyyo/payment`, and taken on a route with `@PaymentWebhook` of `@leyyo/payment-http` (`/payments/#notifications`), not with this decorator.',
@@ -561,7 +561,7 @@ await app.stop(); // hide`,
   {
     id: 'mistakes',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Mistakes',
     summary:
       'Two mistakes are refused where the decorator is written, as the class loads: options without `secrets`, or `secrets` that is neither a list nor a function (one secret given as a string, say: `leyyo.webhook.receiver.no-secrets`), and a `scheme` that is not one of `WebhookSchemeItems` (`leyyo.webhook.receiver.unknown-scheme`, since 0.1.1; its params name the scheme). One shows only when a call comes, as the secrets are read then: secrets that are all empty, such as a config value left unset (`leyyo.webhook.no-secret` of `@leyyo/webhook-signature`), fail every call as a developer error (answered 500, the key in the log) rather than letting one through. Test a webhook route once after a deploy with a call of the sender (most providers have a button for it).',

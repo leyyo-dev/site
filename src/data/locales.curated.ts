@@ -30,7 +30,7 @@ const PACKAGE = `function packageWith(name: string, files: Record<string, unknow
 export const LOCALES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'tags',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'Standard tags, written one way',
     summary:
@@ -60,7 +60,7 @@ out('garbage', languageToStore('not a tag'));`,
   },
   {
     id: 'custom',
-    level: 'beginner',
+    level: 'build',
     principles: ['fail-fast'],
     label: 'Custom locales: en-x-foo-bar',
     summary:
@@ -94,7 +94,7 @@ out('fromApp', locales.find('EN-VELO-PARTNER'));`,
   },
   {
     id: 'attach',
-    level: 'beginner',
+    level: 'build',
     principles: ['inversion-of-control'],
     label: 'Attaching: every transport speaks the locales',
     summary:
@@ -161,7 +161,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'negotiate',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'Accept-Language, negotiated',
     summary:
@@ -193,7 +193,7 @@ out('g', localeFor('de-CH, fr;q=0.5')); // nothing: the call runs in the default
   },
   {
     id: 'aliases',
-    level: 'expert',
+    level: 'scale',
     label: 'Aliases: a caller’s tag for another one',
     summary:
       'An alias is a spelling callers send that stands for another locale. `register(tag, { aliases })` gives the spellings of a custom locale; `locales.alias(alias, target)` maps any tag to a standard or registered one: `zh-TW` to `zh-Hant-TW`, `en-Velo-Partner` to a custom locale. Both fill one table, matched in any case, on incoming tags only (`Accept-Language`, `accept`); texts, the call and `Content-Language` carry only the target. `alias` answers the target, canonical. An alias is unique in any case (`ZH-tw` after `zh-TW` is taken), never a registered tag and never its own target (`leyyo.i18n.duplicate-locale-alias`), made of subtags of 1 to 8 letters or digits (`leyyo.i18n.invalid-locale-alias`), and its target must exist (`leyyo.i18n.unknown-locale`). The package lists no aliases of its own. `locales.accept(tag)` is the `accept` of the language policy: the tag `find` gives, cut to its closest allowed form.',
@@ -224,7 +224,7 @@ out('de', locales.accept('de'));`,
   },
   {
     id: 'chain',
-    level: 'expert',
+    level: 'scale',
     principles: ['dry'],
     label: 'Texts per locale and the fallback chain',
     summary:
@@ -282,7 +282,7 @@ await runInScope('rental', async () => {
   },
   {
     id: 'parent',
-    level: 'expert',
+    level: 'scale',
     label: 'A parent replaces the shorter forms',
     summary:
       'Without a parent, a custom locale falls back to its own standard part: `tr-x-kiosk` → `tr` → the default. With `parent`, its chain is its parent’s chain instead, so a custom locale may sit under a region or under another custom locale: `en-x-velo-partner` with parent `en-GB` looks in `en-GB`, then `en`. The default locale ends every chain; `callLanguage.setDefault(tag)` at startup sets it through the language policy, so with the locales attached the default may be a full locale (`en-GB`), its language (`en`) the `callLanguage.default`.',
@@ -312,7 +312,7 @@ out('partnerLegal', locales.chain('en-x-velo-partner-legal'));`,
   },
   {
     id: 'call',
-    level: 'expert',
+    level: 'scale',
     label: 'The language of a call',
     summary:
       'A call holds both: `callLanguage.set(tag)` of leyyo/core takes the tag the language policy accepts as the call’s locale and its language subtag as its language. Code that knows only languages keeps reading `callLanguage.value` (`zh`); texts (`texts.find`), error texts, the template helpers and `Content-Language` read `callLanguage.locale` (`zh-Hant-TW`), which is the language when no locale was set. Without this package the default policy takes ISO 639-1 languages only, so `pt-BR` becomes `pt` (its locale too). A call that set nothing reads the default language as both. With it a tag the policy does not accept (not allowed, malformed) fails `set` with `leyyo.core.language.invalid`; a middleware passes only what `negotiate` answered. `callLanguage.given` is the language the call set, `undefined` when it set none.',
@@ -343,7 +343,7 @@ await runInScope('rental', async () => {
   },
   {
     id: 'content-language',
-    level: 'expert',
+    level: 'scale',
     label: 'Content-Language',
     summary:
       'One rule for every transport (2026-11-16): `Content-Language` names the locale of the texts an answer carries, `callLanguage.locale`, and is written only when there are such texts: an error whose message the error texts wrote (the process has error texts and the error is public, not a hidden 5xx), or a success answer of a call that has a language of its own (`callLanguage.given`; `/bikes/ok` with `tr` answers 204 with `tr-TR`). A call that set none answers in the default language and writes no header, so a cache never stores a default answer as if a caller had asked for it. leyyo/server-mono, graphql-mono, grpc-mono and websocket-mono each write it in their own place.',
@@ -412,7 +412,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'format',
-    level: 'guru',
+    level: 'extend',
     label: 'Formatting a custom locale',
     summary:
       '`Intl` takes the full locale of a call and ignores its private-use part: `pt-BR-x-legal` formats as `pt-BR`. A custom locale that should format like another one says so with its `parent`: `locales.format(tag)` gives the locale `Intl` formats it with, the registered parent’s (followed up the chain), else the tag’s standard part. The template helpers (`{{#date}}`, `{{#number}}`, `{{#money}}`) format in `callLanguage.locale`; code that formats by hand passes `locales.format(callLanguage.locale)`.',
@@ -444,7 +444,7 @@ out('line', line);`,
   },
   {
     id: 'startup',
-    level: 'guru',
+    level: 'extend',
     principles: ['fail-fast'],
     label: 'Set at startup, sealed at the first call',
     summary:

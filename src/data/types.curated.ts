@@ -15,7 +15,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const TYPES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'expressions',
-    level: 'beginner',
+    level: 'build',
     label: 'A type written as TypeScript writes it',
     summary:
       "A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline (`parseInput`, which every transport runs on a body) checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and every wrong value is named with its path, all at once. A union also says when a text may be empty: `PlainText` refuses `''` on purpose (`leyyo.rule.NotEmpty`), since an empty name or title is nearly always a mistake, so a field that may be empty is `PlainText | ''` (the expression `\"leyyo.core.PlainText | ''\"`), or `PlainText | undefined` to leave the field out. Why do we suggest an interface over a class? An interface leaves nothing in JavaScript (the boxes under the examples show the TypeScript and what it becomes side by side), so a file that uses it imports nothing when the code runs and can never be part of an import cycle; the same type goes to the front end in the service's types package as it is, with no decorators, no class to build and no metadata library in the browser bundle; a body stays the plain object it came as, with no `new` to forget; and its rules live in the type (`Integer<{ min: 1; max: 72 }>`), which `leyyo gen` records in `types.json`, so a rule has one place to change. A class is still the right tool where it does something an interface can not: a default value (`currency = 'EUR'`), methods and getters, config and settings sections (`port = 3000`, changes while running), errors (told apart by `instanceof`), whole-object rules of your own, and entities and commands that read their fields with `@Infer`.",
@@ -93,7 +93,7 @@ out('plan.openHours', plan.openHours);`,
   },
   {
     id: 'generics',
-    level: 'expert',
+    level: 'scale',
     label: 'Generic DTOs',
     summary:
       "A DTO can take type parameters (`@Dto({ params: ['T'] })`) and use them in its fields (`T[]`, `Map<string, T>`). TypeScript erases them when the code runs, so `@Dto` keeps their names for the cast. A use gives the arguments, `generic(Page, Bike)`; every level is cast and checked with them, the validators of the item type running at their path in the page, and a subclass can fix a parameter once (`bind`).",
@@ -166,7 +166,7 @@ out('page', page);`,
   },
   {
     id: 'unions',
-    level: 'expert',
+    level: 'scale',
     label: 'A union of DTOs',
     summary:
       "A field can hold one of several DTOs (`Car | Truck`). The members’ own literal fields tell them apart (`type: 'truck'`), so the value becomes an instance of the right class and only its rules run; `@Discriminator` or `@DiscriminatorKeys` name the field or the keys where the members do not say it themselves. A union that can not be told apart fails the start. A member without its own fields fails at their path (a cargo bike without its load at `$.bike.loadKg`), a value of no member at the telling field (`$.bike.type`). The core and `leyyo gen` pick the member by the same rules, through `variantResolver.resolve(union, members, rules, declaration)`: a package that reads unions itself (a schema writer, a code generator) asks it too, rather than guessing from the fields.",
@@ -246,7 +246,7 @@ if (request.bike.type === 'cargo') out('request.bike.loadKg', request.bike.loadK
   },
   {
     id: 'checks',
-    level: 'expert',
+    level: 'scale',
     label: 'The names a type expression may use',
     summary:
       'A type expression is parsed once, when its field is defined, and a mistake in its syntax fails there, as a `TypeSyntaxError` with the column it is at: the service never starts with a broken type. Its names are the built-in types (`BUILTIN_TYPES`: `unknown`, `any`, `undefined`, `string`, `leyyo.core.PlainText`, `number`, `leyyo.core.Integer`, `boolean`, `bigint`, `date`, `symbol`, `object`, `Array`, `List`, `Set`, `Map`, `Record`), the types the packages define by FQN (`leyyo.core.Email`, the formats of `@leyyo/rule-types`), the literals and enums, and the DTOs by their FQN. A name nobody defines fails at its first use as the `DeveloperError` `leyyo.core.type.unknown`, and the editor plugin warns of it while the field is written. A union with a member inside another member fails too (`leyyo.core.type.held-member`): `string | leyyo.core.Email` never picks the email, since every email is a string first, and `List<T> | T[]` names one type twice. `unionMembers.heldOf(node, primitiveOf)` finds such a member: for `string | leyyo.core.Email | leyyo.core.Url` with `formatPrimitiveOf` it answers the member `leyyo.core.Email`, its holder `string`, the reason `format` and the rest of the union; the core asks it with the primitives of its formats, `leyyo gen` with the formats it knows.',
@@ -290,7 +290,7 @@ parseInput({ frame: 'TRK-004217' }, ReturnDto);
   },
   {
     id: 'in-code',
-    level: 'expert',
+    level: 'scale',
     label: 'Casting and checking a value in code',
     summary:
       "What a field does to its value, code does with `cast(value, type)`: the type is an expression, a parsed node or a class, the input is never changed, and every wrong place is one `TypeMismatchError` in the `TypeCheckError` it throws. `tryCast` gives the error back instead of throwing it, for a value that may be wrong (a row of an import file); `assertType` and `isType` only check, nothing is converted: `isType(12, 'leyyo.core.Integer')` is `true`, `isType('12', ...)` `false`. A cast is lenient by default, as a query string or an environment needs: numeric text, one-item arrays and the boolean words of `TRUE_WORDS` and `FALSE_WORDS` (trimmed, in any case); `strict: true` takes exact types only, so `tryCast('12', 'leyyo.core.Integer', { strict: true })` fails with `Expected leyyo.core.Integer at $, got string`. `parseBoolean` and `parseNumber` are those lenient readings alone: `' YES '` is `true`, `'off'` `false`, `' 42 '` `42`, `'1e3'` `1000`, and anything they do not know (`'2'` as a boolean, `''`, `'0x10'`) is `undefined`, never a guess.",
@@ -338,7 +338,7 @@ try {
   },
   {
     id: 'own-type',
-    level: 'guru',
+    level: 'extend',
     label: 'A type of your own',
     summary:
       "A value with a form of its own (a frame number, an IBAN, a SKU) becomes a type with `defineType({ name, apply, mask, properties })`: `apply` casts or refuses a value (`ctx.fail(...)` names the path), `mask` says how its values are shown in logs (the last four characters, not nothing): a type with a mask is personal data on its own, so every field of it is masked without `@Pii`, in lists too, and `properties['json-schema']` gives the schema the API document writes for it, as it is. Its FQN is a name every field of every package may use, one definition for the whole platform; the formats of `@leyyo/rule-types` are defined this way.",
@@ -386,7 +386,7 @@ try {
   },
   {
     id: 'trees',
-    level: 'guru',
+    level: 'extend',
     label: 'Type trees, for package authors',
     summary:
       "A package that writes types instead of reading them (a schema reader, a code generator, a remote client) builds the tree an expression parses into: `refType(name, ...args)`, `tupleType`, `unionType` and `intersectionType` (one member is that member), `literalType`; `formatType` prints it back, and `parseType(formatType(node))` gives the same tree. `substituteType(node, bindings)` fills the parameters of a generic type. A class is a node too: `classNode(Cls)` names it by its FQN (a class without one gets a name only this process knows), `classOfNode(node)` finds the class again, or the class made for a shape. A cast tags the lists, sets and records it makes with their type, as a non-enumerable `TYPE_TAG` that JSON, spreading and logs never show: `getTypeTag` reads it, `tagType` and `asType` set it (a frozen object keeps it aside), `cloneTagged` copies a value with its tag, as the pipes do, while a spread (`[...list]`) loses it. A `defineType` of your own reports with `ctx.fail(...)`, which returns `FAILED`; its messages say `kindOf(value)` (never the value: `null`, `array`, `object`, `Date`, `NaN`, `string`, ...) at `formatPath(segments)` (`['docks', 2, 'slots', { key: 0 }, 'bike id']` is `$.docks[2].slots(k:0)[\"bike id\"]`); `isPlainObject` tells a plain object (one made by `Object.create(null)` too) from an instance such as a `Date`, or an array.",

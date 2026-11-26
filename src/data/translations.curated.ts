@@ -70,7 +70,7 @@ const redis: TextSharedCache = {
 export const TRANSLATIONS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'model',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source', 'fail-fast'],
     label: 'Catalogs, bundles and resources',
     summary:
@@ -114,7 +114,7 @@ try {
   },
   {
     id: 'client',
-    level: 'beginner',
+    level: 'build',
     principles: ['separation-of-concerns'],
     label: 'Reading texts: the text client',
     summary:
@@ -149,7 +149,7 @@ out('the reads that reached the server', reads); // hide`,
   },
   {
     id: 'source',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'The texts of the server in errors and labels',
     summary:
@@ -191,7 +191,7 @@ out('label', texts.find('velo.rentals.Bike', 'property.frame', { language: 'tr' 
   },
   {
     id: 'cache',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation', 'fail-fast'],
     label: 'Cache-aside, missing names and one read at a time',
     summary:
@@ -258,7 +258,7 @@ out('after', Object.keys(errors));`,
   },
   {
     id: 'shared-cache',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'The shared cache, and the local limit',
     summary:
@@ -344,7 +344,7 @@ out('the reads that reached the server', reads); // hide`,
   },
   {
     id: 'variations',
-    level: 'expert',
+    level: 'scale',
     label: 'Variations of a read',
     summary:
       'The variations of a read (a tenant, a device, a brand) belong to the application: no package knows a dimension or has a default. A service gives them as a function at setup (`variations: () => ({ tenant: [ctx.tenant] })`, from the fields of the running call) or with one read; the client sends them in the query (`?tenant=velo&device=mobile&device=tablet`, sorted) and keeps the answers apart per variations in its cache; the text server applies them. `language`, `lang`, `names`, `limit` and `offset` are the server’s own query keys, so a dimension of that name is `leyyo.i18n.client.reserved-variation`. On the server side `textCheck.variations(query)` reads them back from a query, the reserved keys and empty values left out, each value once and sorted: `?names=velo.rentals&language=tr&device=mobile&device=tablet&device=mobile&brand=` gives the device values `mobile` and `tablet`.',
@@ -385,7 +385,7 @@ out('the queries the server got', queries); // hide`,
   },
   {
     id: 'languages',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation'],
     label: 'The languages of a text server',
     summary:
@@ -430,7 +430,7 @@ out('published', published);`,
   },
   {
     id: 'modes',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Source modes: who owns the resources',
     summary:
@@ -485,7 +485,7 @@ out('names', names);`,
   },
   {
     id: 'changes',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Changes applied',
     summary:
@@ -523,7 +523,7 @@ out('after', after['velo.rentals.BikeKind']?.['city']);`,
   },
   {
     id: 'broker',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-4'],
     label: 'Changes over a broker, heard by every pod',
     summary:
@@ -589,7 +589,7 @@ await broker.close();
   },
   {
     id: 'puts',
-    level: 'expert',
+    level: 'scale',
     label: 'Sending resources over a broker',
     summary:
       "A service in the `app` mode may send its resources over a broker: `brokerTextSender('main')` of `@leyyo/i18n-broker` publishes each on the command topic `i18n.put-resource`, keyed by the entity. On the text server, `serveTextPuts('main', store)` of `@leyyo/i18n-broker/server` takes them, checks each (`textCheck.resource`) and writes it with the store’s `putResource(value, by?)` (`TextPutTarget`); a resource that breaks the model is logged and dropped, never tried again. On an optional broker (`.optional()`) that is down, `serveTextPuts` does not fail the start: it logs once and serves the puts once the broker is back; on a required one it fails with `BrokerUnavailableError`.",
@@ -632,7 +632,7 @@ await broker.close();
   },
   {
     id: 'webhook',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Changes over a webhook',
     summary:
@@ -696,7 +696,7 @@ await app.stop();
   },
   {
     id: 'one-pod',
-    level: 'expert',
+    level: 'scale',
     label: 'A webhook reaches one pod',
     summary:
       'A webhook call lands on one pod behind the service’s load balancer. It clears the shared cache and the local cache of that pod; the other pods keep the old texts in their local cache until they expire (10 minutes for a found text, 5 for a missing one), with or without a shared cache. Every pod clears at once only through the hub: either the text server publishes on a broker in the first place, or the service relays the change on the text topics with `brokerTextNotifier` in `onChange`, with the texts read again (a notice carries only names), and the pods that listen through `textHub` (a live source, `listenBundles`, `listenResources`) apply it. The hub of the core only hears topics, so the webhook cannot publish by itself.',
@@ -729,7 +729,7 @@ export const TextWebhook = textWebhookApi({
   },
   {
     id: 'http',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege'],
     label: 'The HTTP channel and its headers',
     summary:
@@ -779,7 +779,7 @@ textClient.configure({
   },
   {
     id: 'files',
-    level: 'guru',
+    level: 'extend',
     principles: ['single-source'],
     label: 'Catalog files: export, send, merge',
     summary:
@@ -814,7 +814,7 @@ out('file', textCatalogFiles.of(merged.catalog));`,
   },
   {
     id: 'contract',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-d', 'bounded-context'],
     label: 'The contract of a text server',
     summary:
@@ -849,7 +849,7 @@ PUT /leyyo/i18n/resources/velo.shop.Helmet/h-7   { "values": { "name": { "en": "
   },
   {
     id: 'testing',
-    level: 'guru',
+    level: 'extend',
     label: 'Tests',
     summary:
       "`@leyyo/i18n-client/testing` has what a test of a service needs, and no test needs a text server. The main helper is `textReaderOf(overrides?)`: a `TextReader` with Turkish and English published, English the default, no aliases, and nothing found except what the overrides answer (`bundles`, `catalogs`, `catalogTexts`, `languages`, ...); a test configures the client with it, `textClient.configure({ mode: 'server', reader: textReaderOf({ catalogs: ... }) })`, where a service passes `httpTextReader`. Every example of this page runs on it. `clientTextNotifier()` is a `TextNotifier` that applies a server’s changes to `textClient` of the same process. `textClient.$testReset()` and `locales.$testReset()` forget the setup, the caches and the listeners; `testResets.$testRun()` of `@leyyo/core` runs every reset of the process, the webhook’s included, so each test configures its own. `textResolver.plain(doc, language, fallback?)` of `@leyyo/i18n` turns texts in every language into one language as a server does (the language, its base, the fallback), for a reader of a test.",

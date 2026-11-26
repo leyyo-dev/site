@@ -21,7 +21,7 @@ export const TIMESERIES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, points written and read back',
     summary:
       'A time series database keeps points: a measurement (`battery`), tags that say whose it is (`bike`, `shop`), fields with the values (`level`, `voltage`) and a time. It takes millions of points a minute and answers questions over time windows: the battery of a bike over the last hour, the average per shop every five minutes. A connection is set up once in `main.ts` with its driver, `TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach()`; `TimeseriesHost` opens it at the start and closes it at the end. `write(points)` writes in the model of InfluxDB’s line protocol on every database (a point without a time gets the time of the write), and `range({ measurement, field, from, to })` reads one field back the same way on every driver, as series of points.',
@@ -62,7 +62,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'buckets',
-    level: 'beginner',
+    level: 'build',
     label: 'Buckets and series',
     summary:
       'A dashboard does not want every point; it wants one value per interval. `aggregate: { fn, everyMs }` puts the points into buckets of `everyMs` aligned to the epoch, each with one value of `fn` (`avg`, `min`, `max`, `sum`, `count`, `first`, `last`); a bucket without points is left out. `groupBy` splits the points into one series per combination of tag values, one line per shop on a chart. The same request runs on every driver, compiled into its own words (`date_bin`, `SAMPLE BY`, `TS.RANGE ... AGGREGATION`, `$dateTrunc`), so a chart does not change when the database does.',
@@ -104,7 +104,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'tags-fields',
-    level: 'beginner',
+    level: 'build',
     label: 'Tags and fields',
     summary:
       'Tags are short texts that say whose a point is; the database indexes them, so `where` and `groupBy` take tags only. Fields are the values (numbers, booleans, texts) and are what `range` reads and aggregates. A value that has many different values (a ride id, a user id, a timestamp) is a field, never a tag: every new tag value is a new series, and millions of series (high cardinality) slow every database down. A tag name is a label name (`[A-Za-z_][A-Za-z0-9_]*`) and a tag value is never empty; a point needs at least one field (`A point needs a measurement and at least one field`).',
@@ -144,7 +144,7 @@ await app.stop(); // hide`,
   {
     id: 'large',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Large results, never cut silently',
     summary:
       'A raw `range` over a long window, or a query without a bound, would hold every row in memory. Each read stops at `maxRows` (100 000 by default) with `TimeseriesTooManyRowsError`, while it reads where the driver can (a stream or a cursor closed at `maxRows + 1`, a `LIMIT`, a count as rows arrive), and never returns the first 100 000 rows as if they were all. To read more: page by time (`[from, from + step)`, then the next step), which works on every driver; aggregate, which on InfluxDB, QuestDB, MongoDB and TimescaleDB gives one row per bucket and series, while on Redis, VictoriaMetrics and the memory database the raw points are read and bucketed by the base, so they still count; or raise `maxRows` where the memory allows it.',
@@ -213,7 +213,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'batches',
-    level: 'expert',
+    level: 'scale',
     label: 'Writes in batches',
     summary:
       'A device fleet sends points in bursts. `write(points)` sends them in batches of `maxBatchPoints` (5000 by default), one after another, so a write of 50 000 points never becomes one request a server refuses for its size. A write counts once in the metrics, whatever number of batches it sends. Every point is checked before the first batch: a measurement, at least one field, tag names and values, a time that is a valid `Date`; a write with one bad point sends nothing.',
@@ -256,7 +256,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'What a read is checked for',
     summary:
       'A `range` is checked before it reaches the database, the same on every driver: `from` before `to`, both valid times; tag names of `where` and `groupBy` that are label names, values that are not empty; an aggregate of a known function with a positive `everyMs`. A mistake is a developer error with the reason (`A range needs from before to`, `A range groups by tag names only` for `shop-id`, `A range filters by tag values that are not empty`, `A range has an unknown aggregate` for a `median`, `A range needs everyMs as a positive integer`), never a query that a database runs blindly or answers in its own words. `timeoutMs` (5 minutes, `0` for none) bounds every call: one that runs longer fails with `TimeseriesTimeoutError` and the connection stays up.',
@@ -289,7 +289,7 @@ await app.stop(); // hide`,
   {
     id: 'inject',
     principles: ['inversion-of-control', '12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'A fleet service, injected',
     summary:
       '`@InjectTimeseries(name)` gives a service the connection of a name; `@InjectTimeseries(TimeseriesInflux, name)` typed by its class, so `native` is the library’s client for what only that database has (retention policies, continuous aggregates). A service writes what devices send and answers what an operator asks: the bikes whose battery fell below a level in the last half hour. The health check of the connection lists the classes that inject it.',
@@ -350,7 +350,7 @@ await app.stop(); // hide`,
   {
     id: 'records',
     principles: ['single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Records: leases and histories',
     summary:
       'A record is a small keyed text the driver keeps beside the series, where no retention removes it: the lease of a downsampling job only one pod runs, the history of migrations. PostgreSQL, MongoDB, Redis and the memory database (which has plain records too) write them atomically (`hasRecords`): `setRecordIf(key, expected, next)` writes only while the record holds `expected`, and a write that lost answers `false`. InfluxDB 3 and QuestDB keep plain records (`hasPlainRecords`): `setRecord` for one writer such as a deploy task. VictoriaMetrics keeps only numbers and has none; they are refused, never faked.',
@@ -387,7 +387,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'query',
-    level: 'expert',
+    level: 'scale',
     label: 'Queries in the database’s language',
     summary:
       '`range` is the read every driver answers the same way; what goes beyond it (a join with the bikes table on TimescaleDB, a `LATEST ON` of QuestDB, a PromQL rate on VictoriaMetrics) is `query(text, params)` in the database’s own language, where `hasQuery` is true, with the same `maxRows`, time limit, metrics and errors. The memory database has no language (`hasQuery` is `false`), and code that runs on several databases asks before it calls.',
@@ -418,7 +418,7 @@ await timeseries.get('ticks').query('SELECT bike, level FROM battery LATEST ON t
   {
     id: 'errors',
     principles: ['graceful-degradation', 'timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes: a database that cannot be reached is `TimeseriesUnavailableError` (503), the only one that marks an optional connection down; a call that ran out of its time `TimeseriesTimeoutError` (504); a limit of the database `TimeseriesQuotaError` (429), common on the cloud plans; refused credentials `TimeseriesAuthenticationError`; a query the database could not run `TimeseriesQueryError` (and `TimeseriesTooManyRowsError`, one of its kind); anything else `TimeseriesDatabaseError`. `.optional()` lets the service start without the database: points that cannot be written fail at once while the rest of the service works.',
@@ -460,7 +460,7 @@ TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional()
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers, and changes made by migrations',
     summary:
       'InfluxDB 3 on its client, VictoriaMetrics over the line protocol and PromQL, QuestDB on its client and SQL, and the time series of a database the service already has: TimescaleDB on PostgreSQL, RedisTimeSeries, MongoDB time series collections. A driver on a database falls back to that database’s keys (secrets excepted) and shares a connection the service attached already when its parameters match. What must happen once (a hypertable, a retention policy, a continuous aggregate) is a step of `@leyyo/timeseries-migrate`, run under a lease record, or from one task on a database with plain records. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/timeseries-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
@@ -496,7 +496,7 @@ timeseriesMigrations.define({
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       '`TimeseriesHost` gives every connection a non-critical health check, `timeseries-<name>`, and `timeseriesMetrics` counts its operations: `timeseries_operations_total` (`connection`, `op`: `write`, `query`, `range`, `ping`; `result`) and `timeseries_operation_duration_seconds`. A measurement, a tag or the text of a query is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`timeseries.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a token) goes out as an HMAC digest.',
@@ -538,7 +538,7 @@ await app.stop();
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes.',

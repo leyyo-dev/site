@@ -19,7 +19,7 @@ export const LIFECYCLE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'hooks',
     principles: ['12f-9'],
-    level: 'beginner',
+    level: 'build',
     label: 'Stages and the hooks of a class',
     summary:
       'An application goes through fixed stages: the config is loaded, `@OnBootstrap` hooks open what the classes need (connections, caches), everything is locked, `@OnReady` hooks start the work, and at the stop `@OnDrain` hooks stop taking new work and let the running one end, then `@OnShutdown` hooks close what is open. Hooks run in the order of the dependencies: a repository opens after its database and closes before it, without a list kept by hand. Draining is a stage of its own because a rolling deploy in Kubernetes needs exactly that moment: no new work, the running work finishes.',
@@ -85,7 +85,7 @@ out('journal', journal);`,
   },
   {
     id: 'failures',
-    level: 'expert',
+    level: 'scale',
     label: 'A hook that fails or hangs',
     summary:
       'Every hook has a time limit (10 seconds by default, `timeoutMs` per hook), and the whole stop has one (`LIFECYCLE_STOP_TIMEOUT_MS`). A bootstrap hook that fails or hangs fails the start (a hook past its limit is a `LifecycleTimeoutError`), and what had opened is closed again, so a half-started service never serves. At the stop, a hook that fails is logged and the others still run: one broken close never keeps the rest open. A hook that hangs is named in the log, so the class to look at is known.',
@@ -182,7 +182,7 @@ out('log (error)', { message: failed?.message, error: failed?.error?.name });
   {
     id: 'failed-start',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'The stage at any moment, and a start that fails',
     summary:
       '`lifecycle.state` tells the stage at any moment, and every hook sees its own: `bootstrap`, `ready`, `draining`, `shutdown`. Before the start it is `define`; a start that goes well ends in `running`, and after the stop it is `shutdown`. A start that fails in any stage before `running` closes what it had opened, and only that: a class whose bootstrap hook never ran is not closed; the start throws the `LifecycleHookError` of the hook and the lifecycle ends in `failed`. A failed or stopped lifecycle never starts again; a new process does (in Kubernetes, the pod is restarted).',
@@ -244,7 +244,7 @@ out('journal', journal);`,
   },
   {
     id: 'order',
-    level: 'expert',
+    level: 'scale',
     label: 'The order of the hooks of one stage',
     summary:
       'Inside a stage the hooks run in the order of the dependencies, and backwards at the stop. Where two classes do not depend on each other but one must run first (a class that adds routes to a server that listens in the same stage), the hook says so itself: `@OnReady({ before: [HttpServer] })` or `after: [...]`, without the other class knowing it. A class named there that is not in the container is ignored, so a package can name a class of another package it may run without.',
@@ -290,7 +290,7 @@ out('journal', journal);`,
   {
     id: 'tasks',
     principles: ['12f-12'],
-    level: 'expert',
+    level: 'scale',
     label: 'Tasks: the connections, and nothing serving',
     summary:
       'Some work needs the application’s config and connections but is not the application serving: creating indexes, replaying dead letters, a one-off migration. A package or the application defines it as a task; `leyyo run <task> [args]` starts the application for it: the bootstrap hooks open the connections, no server listens and no consumer takes messages, the task runs, and everything closes again. Packages bring their own (`entity.schema`, `core.schema`); `leyyo run` alone lists them with their descriptions (`tasks.list()`). A task runs at the lock stage, before `ready`, which is why no server listens and no consumer takes a message: the task and the serving application never share a process.',
@@ -351,7 +351,7 @@ out('tasks.list().map((t) => t.name)', tasks.list().map((t) => t.name)); // what
   {
     id: 'shutdown',
     principles: ['12f-9'],
-    level: 'expert',
+    level: 'scale',
     label: 'Shutting down on SIGTERM, also in Kubernetes',
     summary:
       'Node.js ends a process at once on `SIGTERM` when nothing listens to it, so a consumer would never commit its offset and a running job would be cut. So `@leyyo/core` answers the signals itself (since 2.0.98, `shutdownSignals`, a `ShutdownSignals`): once the application runs and nothing else listens to `SIGTERM` or `SIGINT`, the first signal stops every running lifecycle (its drain and shutdown hooks, within `LIFECYCLE_STOP_TIMEOUT_MS`, 30 s) and exits with 0, or 1 when a hook failed; a second signal starts nothing new, and a run of `leyyo run` takes none. Nothing to install for that. A pod in Kubernetes wants more, and `@leyyo/app-infra` brings it: its `InfraHost` takes the two signals of `SHUTDOWN_SIGNALS` from its ready hook, before the core looks, and the core steps aside (as it does for a handler of the application registered before the start). Then a signal fails the readiness probe at once, the load balancer gets `INFRA_DRAIN_DELAY_MS` (5 s) to stop sending calls, then the lifecycle stops. `shutdown.isRunning` is `true` from then on. The process exits with 0, or with 1 when a hook failed or the stop took longer than `INFRA_FORCE_EXIT_AFTER_MS` (10 s, counted after the delay). A package whose drain takes long says so with `shutdown.need(owner, ms)`, and a need longer than the force exit is warned about at start with the value to set. Three limits must fit into each other: `LIFECYCLE_STOP_TIMEOUT_MS` (30 s) cuts the drain, `INFRA_FORCE_EXIT_AFTER_MS` ends the process, and Kubernetes’ `terminationGracePeriodSeconds` must be above the delay and the force exit together, or Kubernetes kills the pod first. Never install signal handlers of your own: one registered before the start takes the place of both. The order of a stop is the start backwards: the drain hooks first, so no new work comes in while the running work ends, then the shutdown hooks close the connections, each in reverse dependency order, so a consumer finishes before the database it writes to closes. A keep-alive connection whose request ends during the shutdown is closed as soon as its answer is sent (`@leyyo/server` 2.0.39), so the drain ends with the last request and the process exits 0.',
@@ -407,7 +407,7 @@ spec:
   },
   {
     id: 'extensions',
-    level: 'guru',
+    level: 'extend',
     label: 'An extension of the lifecycle',
     summary:
       'A package that gives classes a role of its own (listeners of local events, scheduled jobs) does not ask the application to wire them: it adds a lifecycle extension at import. Its `bootstrap` runs at the bootstrap stage before the instances are created (to load what they need from a remote source; a throw fails the start), its `attach(container)` runs after the bootstrap hooks and takes what it needs from the container, and the function it returns detaches everything after the drain hooks. An extension added again by its name replaces the first, so a module loaded twice adds it once.',
@@ -463,7 +463,7 @@ out('journal', journal);`,
   },
   {
     id: 'process',
-    level: 'guru',
+    level: 'extend',
     label: 'The process: who it is, its environment, and the end of its setup',
     summary:
       'At import the core reads what the process is: `systemInfo` (`readSystemInfo(main)`: the package.json above the main script, skipping `node_modules`, so a test runner’s own is not taken, with its `name`, `serviceName` without the scope, `version`, `project`, and the versions of the core and Node.js, the host and the start time). Its `project` is the project group (`readProject(dir)`, the first that is given: `leyyo.project` of the package.json, the monorepo it is built in, `gateway` for `gateway-mono`, or `project` of `dist/leyyo.manifest.json`, since a running image has no monorepo); a package.json of `@velo/rental-service` with `"leyyo": { "project": "rental" }` gives `rental`. `deployEnvironment(env)` names the environment whose config file is read: `DEPLOY_ENV`, else `NODE_ENV`, a blank value counting as unset, `undefined` with neither: `{ DEPLOY_ENV: "staging", NODE_ENV: "production" }` is `staging`, and with a blank `DEPLOY_ENV` it is `production`. With neither, `deployEnv` of `CommonConfig` is `development`, which only a developer machine may leave so: in a Kubernetes pod (`KUBERNETES_SERVICE_HOST`, which Kubernetes sets in every pod) the start fails with the developer error `leyyo.core.environment.unset`, since a pod running as `development` without saying so would make the entity schema at start and loosen the development checks. With `DEPLOY_ENV` set the pod starts; every deployment sets it (in its env or its ConfigMap). The setup of the process ends when the lifecycle reaches `running` (`isSetupDone()`): before it a broken setup rule stops the start (`setupError` answers a `DeveloperError`), after it code loaded late (a lazy unit) fails only the work that loaded it (`setupError` answers a `LateSetupError` with the same key), so a mistake in code loaded while serving never takes the whole service down. A test that starts a second application in one process sets it back with `$testResetSetup()`.',

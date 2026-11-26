@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const UTILITIES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'uuid',
-    level: 'beginner',
+    level: 'build',
     label: 'UUIDs',
     summary:
       '`uuidTool` of `@leyyo/util-uuid` creates and reads UUIDs (RFC 9562) on the `uuid` library: `v4()` is random, `v7()` starts with the current time, so later ones sort after earlier ones and make compact database keys. `isValid(x)` accepts a UUID of any version, the nil and the max UUID included, in any case, and is a type guard; anything that is not a string is `false`. `versionOf(x)` answers the version, `undefined` for anything that is not a UUID. `nil` and `max` are the two special UUIDs. Validating a field of a request is the job of `@IsUuid` of the validators, not of this tool.',
@@ -63,7 +63,7 @@ out('pasted', pasted);`,
   },
   {
     id: 'dates',
-    level: 'beginner',
+    level: 'build',
     label: 'Dates in UTC',
     summary:
       "`dateTool` of `@leyyo/util-date` does date arithmetic in UTC, whatever the time zone of the process, on `date-fns`. A date is a `Date`, milliseconds since the epoch or a text `new Date` reads (ISO 8601); an ISO text without an offset (`2026-01-31T10:00`) is UTC, not local time. Every answer is a new `Date`. `add` and `subtract` move by a whole `amount` of a `TimeUnit` (`year` … `millisecond`; a week is an ISO week, Monday first), and a month keeps its day inside the month: Jan 31 plus a month is Feb 28 (or 29). `startOf` and `endOf` give the first and the last millisecond of the unit that holds a date. `part` reads a `DatePart`: months, quarters and days count from 1, `day-of-week` is ISO (1 Monday … 7 Sunday), `week` the ISO week (1–53), `week-of-month` the day of the month divided by 7, rounded up. A `RelativeTime` (`{ amount, unit, edge? }`) points at a time measured from now or from `from`: `resolve` gives it, `isAfter` and `isBefore` compare a date with it; `edge: ['start', 'day']` moves the moment to the start of its day first (`['end', 'day']` to its last millisecond); an edge other than `start` or `end` fails instead of being taken as `end`. The names are those of the date validators (`@After`, `@Before`, `@InRange`); the values are listed in `TimeUnitItems`, `DatePartItems` and `TimeEdgeItems`. A date that cannot be read, an amount that is not a whole number, an unknown unit, part or edge, or an answer past the range of a `Date` is a `DeveloperError`.",
@@ -127,7 +127,7 @@ runHousekeeping('2026-02-01T02:00:00Z');`,
   },
   {
     id: 'collections',
-    level: 'beginner',
+    level: 'build',
     label: 'Collections',
     summary:
       "`collection` of `@leyyo/util-collection` works on arrays and objects, on `es-toolkit`; answers are new arrays and objects, inputs are never changed. The set operations (`unique`, `isDuplicated`, `intersection`, `difference`, `union`, `includesAny`, `includesEvery`, `toMap`) take an optional `by`, the key that makes two items the same; without it an item is compared by itself (`SameValueZero`). `unique` keeps the first of each key, `toMap` the last. `orderByKeys(items, keys)` puts records loaded by ids back in the order of the ids, the others after them. `sort` orders naturally without a compare function: numbers and bigints first, then texts, dates, booleans and any other value, then `NaN` and invalid dates, `undefined` last; texts by code point (`B` before `a`, and `Ömer` after `Zeynep`) unless a collator is given: `collection.sort(riders, { collator: new Intl.Collator('tr') })` puts `Çağla` after `Can` and `Ömer` after `Oya`. `get(value, path)` reads `'a.b[0].c'` or `['a', 'b', 0, 'c']`, `undefined` when it is not there; `sortKeys` sorts the keys of plain objects, deep by default (`isDeep: false` for the top only); `shuffle` gives a random order. For what JavaScript already does (`items.at(-1)`, `Object.groupBy`), it is used as it is.",
@@ -184,7 +184,7 @@ out('favourites', favourites);`,
   },
   {
     id: 'item-keys',
-    level: 'expert',
+    level: 'scale',
     label: 'Item keys, order and deep comparison',
     summary:
       "`@ItemKey(source)` gives a class the key that makes two of its instances the same, a property name (`@ItemKey('id')`) or a function of the item; every method that takes `by` uses it when no `by` is given, and `isEqual` compares such instances by their key. `@ItemOrder(source)` gives it its order, a property in natural order (which follows a collator too) or a compare function `(a, b) => number`; `sort` uses it when no compare function is given: two items of one class by that class’s order, two items of one class tree (a class and its subclass, or two subclasses) by the order of their nearest common class, so a mixed list keeps one order; a subclass with an `@ItemOrder` of its own keeps it among its own instances. Items with no common class that has an order keep their natural order. Both are decorators of the registry of `@leyyo/core`: a subclass inherits them or overrides them with its own, and a key that is neither a non-empty property name nor a function, or an order that is neither a non-empty property name nor a compare function of two items, is the `DeveloperError` `leyyo.util.collection.invalid-item-key` / `invalid-item-order` as the class is defined. `isEqual` compares plain objects, arrays, maps, sets, dates, typed arrays and class instances field by field; `shouldMatchBigint` makes `5` equal `5n`, `shouldCompareInstancesByReference` makes objects other than plain objects, arrays, dates, regular expressions, maps and sets equal only when they are the same object, and `compare` decides two values first (nested ones too), `undefined` leaving them to the rules. `deepKey(options)` is a `by` that compares deeply with the same rules (without `compare`), one pass per call.",
@@ -248,7 +248,7 @@ out('saved', saved);`,
   },
   {
     id: 'builder',
-    level: 'beginner',
+    level: 'build',
     label: 'Builders',
     summary:
       '`builder` of `@leyyo/util-builder` builds a value of a class or an interface with a fluent chain: one setter per property, then `$finalize()`. `builder.build<T>()` starts from an empty plain object, `build<T>(defaults)` from defaults (an object, or `[key, value]` pairs), `build(Cls)` from `new Cls()`, `build(Cls, args)` from `new Cls(...args)` when `args` is an array, `build(Cls, instance)` from that instance as it is, `build(Cls, defaults)` from `new Cls()` with the defaults. Why `$finalize()` at the end: until then you hold a Proxy, not your object. Every property you read on it is a setter (`chain.hours` is a function, not 3), so passing the chain on, saving it or comparing it gives the wrong thing. `$finalize()` hands back the object itself, the instance of the class you gave (or the plain object of the interface), typed as `T`, and closes the chain. Why the `$`: every other name on the chain is one of your fields, and your class may well have a field called `callback` or `status`. A `$` never starts a field name you would write, so `$finalize`, `$callback` and `$setItem` can never be mistaken for a setter, and no field is ever hidden behind a control. The controls: `$finalize()` ends the chain and returns the value, `$callback(fn)` is called with the value when the chain is finalized, `$setItem(fn)` after every setter. `builder.retrieve(lambda, ...)` runs the lambda on a new chain and returns the value, finalizing a chain the lambda returns. A finalized chain takes no more calls (`leyyo.util.builder.finalized`). Symbols, `then`, `toJSON` and the members of `Object.prototype` are not setters, so a chain is never taken for a promise, `JSON.stringify` never calls a setter and no key replaces the prototype. The defaults are copied by assignment, so the setters of a class run for them; a `__proto__` key among them (as `JSON.parse` makes it from a request body), for a plain object, pairs or a class, stays a plain property and never replaces the prototype either.',
@@ -322,7 +322,7 @@ newStation().name('Alsancak').city('Izmir').docks(16).$finalize();`,
   },
   {
     id: 'either',
-    level: 'beginner',
+    level: 'build',
     label: 'Either',
     summary:
       "`Either` of `@leyyo/util-either` holds one of two choices, often a result or the error that stopped it, so a caller gets an answer without a `try` / `catch`. It is made only through `Either.first(value)` and `Either.second(value)`; the constructor is private. `status` is `'first'` or `'second'` (`EitherStatus`), `isFirst` and `isSecond` say which, `first` and `second` give the value of that choice and `undefined` for the other, and `fold()` gives the plain form (`EitherFold`): `{ status, first }` or `{ status, second }`. `enveloper.either` of `@leyyo/util-enveloper` makes one from a callback.",
@@ -366,7 +366,7 @@ for (const id of ['b-99', 'b-17']) {
   },
   {
     id: 'html',
-    level: 'beginner',
+    level: 'build',
     label: 'HTML in texts',
     summary:
       '`htmlTool` of `@leyyo/util-html` finds and strips HTML tags in texts, such as what users write, on the `sanitize-html` library. `hasTags(text)` finds opening, closing and self-closing tags; comments, doctypes and a lone `1 < 2` are not tags. `strip(text, options)` removes every tag except `allowedTags` and every attribute except `allowedAttributes` (per tag), both empty by default; the content of `script`, `style` and similar tags goes too. The answer is still HTML: `&`, `<` and `>` of the text are escaped, so it can be shown as the content of an element; quotes are not, so inside an attribute value it is escaped for the attribute.',
@@ -418,7 +418,7 @@ out('note', note);`,
   },
   {
     id: 'types',
-    level: 'beginner',
+    level: 'build',
     label: 'Utility types',
     summary:
       '`@leyyo/util-types` holds types only, no code and no dependencies, so a service and a front end use it alike; it needs no `@leyyo/core`. Objects: `Mutable<T>` (`readonly` removed), `OneOrMore<T>`, `ValueOf<T>`, `StrKey<T>` (the string keys), `KeysOfType<T, M>` / `KeysNotOfType<T, M>`, `PickByType<T, M>` / `OmitByType<T, M>` (an optional property counts by its type and stays optional) and `ReplaceType<T, O, N>`. Choices: `Xor<A, B>`, `ExactlyOne<T>` and `AtMostOne<T>`; the other properties are `?: never`, so even `{ id: 1, slug: undefined }` is refused. JSON: `JsonValue` is `JsonPrimitive` (`string`, `number`, `boolean`, `null`), `JsonArray` or `JsonObject`; dates, functions and bigints are refused. Key cases: `CamelToSnake`, `SnakeToCamel`, `CamelToConst`, `ConstToCamel`, where a run of capitals is one word (`userID` becomes `user_id`). Lazy values: `ValueOrCallback<T>` is a value, a `ValueCallback<T>` or a `ValueCallbackAsync<T>`; `T` should not be a function itself.',
@@ -463,7 +463,7 @@ interface PricingOptions {
   },
   {
     id: 'cloak',
-    level: 'expert',
+    level: 'scale',
     label: 'Masked ids',
     summary:
       "`cloak` of `@leyyo/util-cloak` shows the incremental integer ids a service uses inside (database sequences) in another form outside, so they cannot be counted or guessed. Each kind takes its alphabet in a shuffled order, the pattern: `integer` (`0-9`), `hex`, `lower`, `upper`, `letter` (`a-zA-Z`), `base36`, `base62`, `uuid` (`0-9a-f`, always 32 digits, with hyphens unless `hasHyphens: false`; id 0 is the nil UUID) and `custom` (2 to 62 distinct characters of `0-9a-zA-Z`); the kinds are `CloakKindItems`, their type `CloakKind`. Every kind but `uuid` takes `minLength` (1 to 32, 1 by default) and pads shorter ids. The pattern is the secret: anyone who knows it reads the ids, so this is obfuscation, not encryption. `cloak.random(kind)` (`random('custom', length)`) makes one, once, to be kept in a `@Secret` field of the config; one made at start would change the ids on every start and every pod. Each entity gets its own pattern, and the codecs are made after the config is loaded. `encode(id)` takes a non-negative integer up to `Number.MAX_SAFE_INTEGER` or a `bigint` whose masked form fits 64 characters (below 2^128 for a UUID). `decode(text)` answers a `number`, `decodeBigint(text)` a `bigint`; both answer `undefined` for a text this codec did not write (an unknown character, another spelling of the same id, over 64 characters, and for `decode` an id above the safe range), so a caller answers it like a missing record (a `NotFoundError`, as `orderIdOf` below does). A codec logged, inspected or serialized shows only `kind`, `base` and `minLength`; the pattern never goes into the params of its errors either. The masked ids are those of the legacy `@leyyo/mask-id` for the same pattern and minimum length.",
@@ -505,7 +505,7 @@ out('id', id);`,
   },
   {
     id: 'enveloper',
-    level: 'expert',
+    level: 'scale',
     label: 'Error envelopes',
     summary:
       '`enveloper` of `@leyyo/util-enveloper` runs a callback and decides what its error becomes. `swallow(fn, { fallback, log })` answers the fallback (`undefined` without one); `handle(fn, onError, { fallback })` answers `onError(e)`, and the fallback when `onError` throws too; `ignore(fn)` drops the error and the answer; these three log the caught error (`error` lines of `leyyo.util.Enveloper`), and a callback that returns a promise is caught the same way when it rejects. `propagate(fn, { fallback, onOther })` answers the fallback for an `ignored` error, throws a `known` one as it is and any other as `onOther(e)` (`BaseError.cast` by default); `either(fn)` answers `Either.second(e)` with the error cast to a `BaseError`. These two never log: the error is logged once, where it is handled. Each method has an `...Async` twin. `configure` changes the given settings of the shared `enveloper` (`log`, `ignored`, `known`, `onOther`), `fork` makes a new one with them changed, `options` shows the current ones; an ignored error is never logged. A callback (or `onError`) that is not a function is `leyyo.util.enveloper.not-function`, and so is an `onOther` given to `configure`, `fork` or a single `propagate` call (checked before the callback runs); an `onOther` that returns a promise or another thenable in a synchronous `propagate` is `async-on-other`, a promise (or another thenable) in a synchronous `either` is `async-callback` (use `eitherAsync`).',
@@ -591,7 +591,7 @@ try {
   },
   {
     id: 'remote',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'timeouts'],
     label: 'Remote services, defined once',
     summary:
@@ -635,7 +635,7 @@ logger.named('velo.main').info('remote ready', {
   },
   {
     id: 'redis',
-    level: 'guru',
+    level: 'extend',
     label: 'Errors of node-redis',
     summary:
       '`redisErrors.classOf(e, classes)` of `@leyyo/util-redis` tells what kind of failure an error of node-redis is, once for every Leyyo driver on Redis (the vector, search and time series drivers); each driver maps the kind to its own error class (`RedisErrorClasses`). It reads only the class name, the message and the network code of an error, so it depends on no Redis library. `authentication`: a reply `WRONGPASS`, `NOAUTH` or `NOPERM`; `quota`: a reply `OOM`; `query`: any other error reply (`ErrorReply`, `SimpleError`, `BlobError`, `MultiErrorReply`) or a message starting with `ERR`, `WRONGTYPE` or `TSDB`; `timeout`: `TimeoutError` or `CommandTimeoutDuringMaintenanceError`, a command that ran out of time while the connection stayed; `unavailable`: a closed or offline client, a socket error, a network code in the error or its causes. A transaction (`MultiErrorReply`) is read by its first failed reply. A kind the driver leaves out, anything that is not an `Error` and any other failure give `undefined`, so the driver’s own default applies.',

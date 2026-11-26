@@ -20,7 +20,7 @@ export const BROKERS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A broker, a topic and a message',
     summary:
       'A broker carries what happened from the service that knows it to every service that cares: `rentals.rental-created` is published once, and billing, mail and the warehouse each handle it in their own time, even if one of them is down when it happens. A broker carries events only, never a request waiting for its answer: a call that needs an answer goes to the other service over HTTP (`@Remote`), where a time limit, a retry and the error by its class are already the client’s work. A broker is set up once in `main.ts` with its driver, `BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach()`; `BrokerHost` opens it at the start and closes it at the end. `publish(topic, { key, data, dataVersion })` sends a message; `subscribe({ topics, purpose, handler })` reads it in the group `<service>.<purpose>`. Topics are `<domain>.<event-name>` in kebab-case, never with a version, and are made when first used. Why the broker wraps every message in headers of its own instead of sending your data as it is: the receiving service needs to know which shape the data has (`data-version`), how to read it (`content-type`) and which call it belongs to (`correlation-id`). The handler gets that back without reading a header: it runs in a context with the same correlation id, so the log lines of both services share it, and `message.dataVersion` tells the shape. The context fields marked `propagate` (a tenant, a user) travel in the W3C `baggage` header too, and come back only on a broker that trusts its publishers (see the drivers). Who sent a message is not a header of its own: a publisher that must prove it sends a token, which `@Authenticate` checks on the listener.',
@@ -62,7 +62,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
   {
     id: 'listeners',
     principles: ['inversion-of-control'],
-    level: 'beginner',
+    level: 'build',
     label: 'Listeners and producers',
     summary:
       "The event side of controllers and remotes. A `@Listener` class handles topics with its `@OnEvent` methods, which run through the handler pipeline of the core like a route: middleware, `@Input` that checks the data, duration limits; data that does not pass goes to the dead letters without retries, since no retry can fix it. A `@Producer` class publishes with its `@Publish` methods, which check their data before anything is sent, against `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen` (an interface, named on `@Input` by its FQN when it is written: `@Input('velo.rentals.BikeRented')`), as a listener checks what it receives: data that does not fit is a `ValidationError` to the caller, and nothing is sent, so a malformed event never leaves the service. Why check on both sides: the producer’s check catches the bug where it was made, with a stack trace of the caller; the listener’s check protects it from producers it does not control. Why a `@Publish` method’s body is only `return published(rental, options)`: `@Producer` replaces the body with the code that checks and sends; the placeholder is there so TypeScript sees a method that uses its arguments and returns a promise, and it fails with `leyyo.broker.not-a-producer` if the class lacks `@Producer`. Both are injectable; the listeners subscribe at bootstrap, after the brokers open, and stop at shutdown, and the message itself is in the handler context (`ctx.get(EVENT_MESSAGE)`). The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
@@ -177,7 +177,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
   },
   {
     id: 'groups',
-    level: 'beginner',
+    level: 'build',
     label: 'Groups: who gets a message',
     summary:
       'A subscription reads in a group, `<service>.<purpose>`: the pods of one service share it, so each message is handled once by one of them, while another purpose (or another service) is another group and gets every message too. So billing and mail both hear every rental, and ten pods of billing share the work. Some work every pod must do itself, such as clearing a cache it keeps in memory: `isBroadcast: true` gives every instance its own group, `<service>.<purpose>.<instance>`. Why a group per pod and not some “send to all” flag: a group is how every broker shares messages among its members, so the only way for each pod to get every message is to be the only member of a group. The last part is the pod’s `HOSTNAME`, lowercased, which Kubernetes makes unique per pod and which needs no setting; only the library builds these three-part names, a developer gives only the purpose. The cost: every pod that ever ran leaves a group behind on the broker (a driver may drop its queue when the instance goes). `fromBeginning` reads a new group from the oldest message the broker keeps.',
@@ -219,7 +219,7 @@ await app.stop(); // hide`,
   {
     id: 'retries',
     principles: ['retry-backoff', 'graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Retries and dead letters',
     summary:
       'A handler that fails is tried again (`retries`, 3 by default), with a wait that doubles from `retryDelayMs` (1 s) up to `retryMaxDelayMs` (30 s), spread by ±20 %, and then moved to `<topic>.dlq` with `dlq-error` (the FQN of the error’s class, as the answers name it, so `findByFqn` of the core finds the class again; the class name for a class without one, never the message), `dlq-attempts` and `dlq-topic` headers. Why a dead letter and not endless retries: one bad message would hold up every message behind it, and dropping it would lose a payment. So it is put aside, with the reason, until someone fixes the cause and replays it. Why only the broker writes to `.dlq` (a publish there is refused): a dead letter is trusted to carry those headers and nothing else, and the replay moves back only what the broker put there. A dead letter keeps no credentials: the headers the logger masks (`authorization`, `cookie`, `x-api-key`, ... and the keys the application added) are dropped, so a replayed message that needs a token fails again unless its consumer has another way in. Data that fails its `@Input` goes to the dead letters at once, since a retry cannot fix it. The broker’s own redeliveries count as tries too: a message the broker gives back again and again (its pod died on it, its handler overran its grace) reaches the dead letters once its deliveries used up `retries + 1` tries, as `BrokerDeliveryLimitError`, where the server counts deliveries (NATS, SQS, a RabbitMQ quorum queue, Service Bus, Pub/Sub with a dead-letter policy; on Kafka the driver counts per partition, and a rebalance or a restart starts the count again). A dead letter whose own reader fails is never dropped: it is given back to the broker and kept (`.dlq.dlq` does not exist), so fix that reader or stop it. The dead-letter step runs in the event context of the message’s last try, so its log lines carry the message’s correlation id. A stop (of the subscription, a pause, a close) ends a wait at once and aborts the running try’s signal with `BrokerUnavailableError`: the message comes again, never retried in the process or sent to the dead letters.',
@@ -303,7 +303,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'replay',
-    level: 'expert',
+    level: 'scale',
     label: 'Replaying the dead letters',
     summary:
       'Once the cause is fixed (the account opened, the bug deployed), `broker.replay(topic, { limit, idleMs })` moves the dead letters of `<topic>.dlq` back to `<topic>`, key, data and headers without the `dlq-*` ones, so its consumers try them again; it ends after `limit` messages or when none came for `idleMs` (5000), and answers how many it moved. Each message is sent before it leaves the dead letters: a stop between the two sends it twice, never loses it, which is one more reason for idempotent handlers. It runs as a task of the application, `broker.replay`, which `@leyyo/broker` defines when it loads (`brokerReplayTask`): `leyyo run broker.replay payments.payment-captured --limit 100` takes one or more topics (never their `.dlq`), `--broker <name>` (`main` by default), `--limit <n>` and `--idle-ms <ms>`, prints how many dead letters went back to each topic, and refuses anything else as a developer error (`leyyo.broker.replay.invalid-argument`) before it moves a message. Why a task and not an admin endpoint: it runs once, by a person who decided the cause is fixed, with the same code and config as the service, and nothing stays open afterwards.',
@@ -349,7 +349,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'A handler that takes too long',
     summary:
       'One try of a handler takes at most `handlerTimeoutMs` (60 s). When it passes, the try’s `message.signal` is aborted with `HandlerTimeoutError`, and the broker waits up to `handlerGraceMs` (5 % of the timeout, at least a second) for the handler to end: one that ends failed with the timeout and is tried again like any failure; one that does not is logged and left to the broker’s own redelivery, so two tries of one message never run side by side in a process. Why a signal and not a kill: a running promise cannot be cancelled in JavaScript, so the handler is asked to stop and must listen: it passes the signal to `fetch` and to the drivers it calls, and checks it between steps. `callTimeoutMs` (2 minutes) bounds every call of the broker itself (a connect, a publish with the creation of its topic).',
@@ -399,7 +399,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
   {
     id: 'lease',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Leases and fencing: a message another consumer took',
     summary:
       'Every broker on this page delivers at least once: a message can come twice, after a pod died on it, after a lease ran out, after a replay. So a handler must be idempotent, safe to run twice: it upserts by the rental id, or records the ids it handled. leyyo does not deduplicate messages for you; it gives you what such a key needs (the message key, and the partition and offset of Kafka or the stream and sequence of NATS, see the drivers) and keeps two tries of one message from running side by side in one process. On a queue-like broker a consumer holds a message under a lease while its handler runs, and the broker gives the message to another consumer once the lease runs out: the visibility of an SQS message, the ack wait of NATS JetStream, the channel a RabbitMQ message came on (it can be acknowledged only there). Retries in the process may outlast the lease, so the drivers keep it: SQS extends the visibility every third of it, NATS sends progress signals every half of `ackWaitMs`. When that fails (the network drops the extension, the connection or the channel closes), the message is the other consumer’s now, and a handler that goes on would run it a second time beside it, its late writes landing over the newer ones. Fencing stops it: the driver aborts the lease of the message (`leaseLost` of the `WireMessage` it hands the base), and the base aborts the handler’s `signal` with the reason (`BrokerUnavailableError`, `op`: `keep-hidden`, `working`, `channel`, or `lease`), stops waiting for it like at its timeout, and fails the message back without another try and without a dead letter, both of which belong to the consumer that has it now; a lease lost before a try starts means no try at all. Each case is a warning in the log. Kafka, Pub/Sub and Service Bus keep the lease in their library (the partitions of a group member, an ack deadline extended past every try, a lock renewed for at least 30 minutes), so their drivers cannot tell a lost lease and leave `leaseLost` out. Fencing ends what the process controls: a write a handler already sent, or one that ignores its signal, still lands, which is why the handler passes `signal` on and stays idempotent.',
@@ -472,7 +472,7 @@ await app.stop(); // hide`,
   {
     id: 'versions',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Topic names, data versions and the headers the broker writes',
     summary:
       'A topic never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header on the same topic, and a handler dispatches on it, supporting the old and the new while producers move. Why not `rentals.rental-created.v2`: the listeners of the old topic would hear nothing once the producers moved, so every consumer would have to switch on the same day, and the order of one rental’s events would be split over two topics. On one topic the two versions live side by side as long as the slowest consumer needs. A received message without the header is version 1; one whose version is no positive integer, or whose data is no JSON, goes to the dead letters at once, without a try (`BrokerDataVersionInvalidError` for the version), since trying again does not help and dropping it would lose it. The mistakes are developer errors before anything is sent: a topic that is not `<domain>.<event-name>` in kebab-case (`rentals.rentalCreated`), a publish to `.dlq` (only the broker writes there), both refused with `A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq`; a data version that is no positive integer (`A data version is a positive integer`); a header the broker writes itself (`The broker writes this header`), since a header of the caller would break the correlation, the versions or the dead letters. Those are `RESERVED_HEADERS`: `correlation-id`, `data-version` and `content-type` on every message, `message-key` (`BROKER_KEY_HEADER`), where the drivers of a broker without a key of its own carry the key (RabbitMQ, NATS, SNS and SQS, Service Bus, the attributes of Pub/Sub), and `dlq-error`, `dlq-attempts`, `dlq-topic`, which a dead letter carries on `<topic>.dlq` (`BROKER_DLQ_SUFFIX`). A `baggage` header of the caller is not refused: its entries are kept, and the context fields marked `propagate` follow them.',
@@ -517,7 +517,7 @@ await app.stop(); // hide`,
   {
     id: 'policies',
     principles: ['least-privilege', 'single-source'],
-    level: 'expert',
+    level: 'scale',
     label: 'Topic policies: who may read and write',
     summary:
       'A topic may be given by its policy wherever it is given by its name: a `MessagingPolicy` of `@leyyo/core`, kept by the owning service in its types package, with its `owner`, the services that may read it (`access.readers`) and its category. A consumer outside the policy, or a declared producer outside it, is a developer error at the start (`leyyo.core.messaging.not-allowed`); a message published outside it still goes, with a warning. Why in the types package: the owner decides who reads its events, in one place, and every service that imports the topic imports its rule with it. The endpoints a service declares and observes carry the policy, so a registry of the platform sees who reads and writes what.',
@@ -555,7 +555,7 @@ class BillingListener {
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a broker, and one it can run without',
     summary:
       'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which broker is behind: a server that cannot be reached or a broken connection is `BrokerUnavailableError` (503) and marks the broker down; a throttled call or a limit `BrokerQuotaError` (429); a call past `callTimeoutMs` `BrokerTimeoutError` (504); a message too large `BrokerMessageTooLargeError` (413); refused credentials or a missing grant `BrokerAuthenticationError` (500, a problem of the setup). The first four extend the error class of their status, so a route that lets one through answers with that status, and the rider sees “try again” instead of a crash. Every broker is required by default: one that cannot open at the start stops the start. `.optional()` lets the service start without it: its publishes fail at once until it is back, and its listeners subscribe when it is. A publish that must not be lost while the broker is down belongs in the same transaction as the record it is about, relayed later: the outbox.',
@@ -612,7 +612,7 @@ BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
   {
     id: 'drivers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The drivers',
     summary:
       'Kafka (and Redpanda) through the official Confluent client, RabbitMQ through rabbitmq-client, NATS JetStream through nats.js, AWS SNS and SQS, Google Cloud Pub/Sub, Azure Service Bus. Every driver takes the same options under its prefix (`retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`, `callTimeoutMs`, `maxTopics`, `isBaggageTrusted`), a broker named other than `main` reads `BROKER_{DRIVER}_{NAME}_*`, and `.native(...)` takes the library’s own options (TLS, SASL). The cloud drivers take their credentials from `@leyyo/cloud-aws`, `-gcp` and `-azure`, under their own prefix, and the platform’s own identity without them. `isBaggageTrusted` lets a listener take the context fields marked `propagate` (a tenant, a user) from the W3C `baggage` header. Why it is off by default: whoever can publish to a topic could write any tenant into that header, so it is turned on only on a broker inside the platform, where every publisher is a service of it (`BROKER_{DRIVER}_IS_BAGGAGE_TRUSTED`, or `PROPAGATION_TRUSTED_KINDS=event` of the core for every kind of listener). Each driver has a setup class of its own (`BrokerKafkaSetup`, `BrokerRabbitmqSetup`, `BrokerNatsSetup`, `BrokerAwsSetup`, `BrokerGcpSetup`, `BrokerAzureSetup`), whose `.native(...)` takes the library’s options, and the values of the config win over them: the `brokers`, `clientId` and `ssl` of Kafka, the `url` of RabbitMQ, the servers and credentials of NATS, the `region` and `endpoint` of SNS and SQS (one options object for each client), the `projectId` and the emulator of Pub/Sub; Service Bus takes the options of its message client (retries, the WebSocket transport). Kafka and NATS add what only they know about a received message to its context, beside `messaging`: `kafkaCall.partition` and `kafkaCall.offset` (the offset as text, since it is a 64-bit number), `natsCall.stream` and `natsCall.sequence`, for a log line or an idempotency key.',
@@ -650,7 +650,7 @@ log.info('invoice built', { partition: kafkaCall.partition, offset: kafkaCall.of
   },
   {
     id: 'hooks',
-    level: 'expert',
+    level: 'scale',
     label: 'Hooks and requests over a broker',
     summary:
       "`brokerHookTransport(broker)` is the broker transport of every Leyyo hook: the events of the data sources, the hub and the schedulers travel on topics of their own, `leyyo.{channel}`, keyed so the events of one source keep their order. `consume(channel, handler, { mode })` reads them in a shared group (one pod takes each: a trigger) or a broadcast one (every pod: a pause, a cache clear). `request` sends a question with a new `request-id` header (`HOOK_REQUEST_ID_HEADER`) and a `reply-to` header (`HOOK_REPLY_TO_HEADER`) that names its answer’s topic, and waits for the answer on `leyyo.{channel}.reply`, matched by that id, which `brokerHookReplier(broker).answer(channel, handler)` gives on the other side; an error comes back as its own class. The `leyyo.` topics are Leyyo’s own: `publish` and `subscribe` refuse them with a developer error (`Topics starting with leyyo. are Leyyo's`), and only the platform’s services may read and write them.",
@@ -689,7 +689,7 @@ await app.stop(); // hide`,
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics, endpoints and pausing readers',
     summary:
       '`BrokerHost` gives every broker a non-critical health check, `broker-<name>`, which asks the server one cheap question (the topics of Kafka, a PING of NATS, one page of SNS topics) within `callTimeoutMs`. `brokerMetrics` counts `broker_messages_published_total`, `broker_messages_consumed_total` (`result`, a `ConsumeResult`: `ok` at the first try, `retried` after retries, `dead-letter`, also for a message with an invalid `data-version` or past its deliveries, and `kept` for a dead letter whose reader failed and was given back to the broker; `ConsumeResultItems` lists them for a dashboard) and `broker_message_duration_seconds`, retries included. A broker reports its endpoints through the hooks: the consumers it declares at `subscribe`, the producers it observes at their first publish, the Kafka partitions a pod holds. With `MESSAGING_COMMANDS=broker` its readers take the pause and the resume of the hub (`broker.pause-reader`), by service, pod, topic or group, so an operator stops a consumer in every pod while a downstream system is repaired, without a deploy. Why the health check is non-critical: a pod whose broker is down can still answer the requests that need no broker, so Kubernetes should not take it out of service for it.',
@@ -722,7 +722,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
   {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A broker the platform has no driver for gets one by extending `BrokerBase`, with a setup of `BrokerSetup`: the driver opens and closes its client, sends messages on the wire (`WireMessage`: topic, key, data as bytes, headers), starts a consumer (`WireConsumer`) for a group and topics, creates topics, reads its dead letters for a replay, answers the health question (`pingServer`) and maps its library’s errors (`errorClassOf`). It writes the key into `message-key` when its broker has no key, and names dead letter topics with `.dlq`. The base gives it the rest: the topic and header checks, the correlation id, data versions and baggage, retries and their waits, dead letters, handler timeouts and their grace, `callTimeoutMs` (`bounded`), the per-topic cache within `maxTopics` (`topicCache`), listeners and producers, metrics, health, hooks and endpoints. So a driver is the code that knows one library, and every rule on this page holds for it the day it ships. `brokerSuite` of `@leyyo/broker/testing/suite` is the shared suite every driver passes.',

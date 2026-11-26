@@ -16,7 +16,7 @@ export const PAYMENTS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'checkout',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'A hosted checkout, never a card number',
     summary:
       'An application takes payments through a named connection of `@leyyo/payment`, whatever the provider: Stripe, Adyen, PayPal, iyzico and the other drivers have the same operations, setup, lifecycle, health check, metrics and errors. The platform never takes a card number or a CVC: the customer pays on the provider’s page (`checkout`, which answers the `url` to send them to), or the provider’s browser component makes a token that `create` takes (`paymentMethod`: a Stripe `pm_...`, a Square `cnon:...`; `paymentMethodType` beside it gives the kind of the method where a provider wants it, Mercado Pago’s `visa`, since 0.1.13). So 3-D Secure, wallets and the card data stay with the provider, and the application stays in the scope of PCI DSS SAQ A. A connection is set up once in `main.ts` (`PaymentStripe.configure(PAYMENT_STRIPE_CONFIG)` reads `PAYMENT_STRIPE_*`) and taken with `@InjectPayment()`. `PaymentMemory` of `@leyyo/payment/testing` has every feature and the life of a real payment, for tests.',
@@ -68,7 +68,7 @@ await app.stop(); // hide`,
   {
     id: 'checks',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Checked before anything is sent',
     summary:
       'Every request is checked before a driver gets it, so no invalid request reaches a provider, and fails with `PaymentInvalidError` (400) naming the `field`: an `amount` that is a safe integer above zero in the minor unit (never a fraction), an active ISO 4217 `currency` in upper case, a `reference` of 1 to 64 characters, `items` whose quantities times unit amounts add up to the amount, absolute `https` return and cancel URLs (`http` only for `localhost`) without credentials, at most 50 `metadata` keys, a BCP 47 `locale`, an `idempotency-key` and a `payment-id` of safe characters (an id goes into a path), an `expires-at` in the future, and a `customer` with a real e-mail, an E.164 phone, an IP and an ISO 3166-1 country. A driver refuses what its provider cannot take the same way, before the call.',
@@ -102,7 +102,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'money',
-    level: 'beginner',
+    level: 'build',
     label: 'Money in minor units',
     summary:
       "Amounts are integers of the minor unit with an ISO 4217 currency (`{ value: 1050, currency: 'EUR' }` is 10.50 EUR), and nothing is computed in floating point. `paymentCurrencyTool` knows the exponent of every active code (0 for JPY, 2 for EUR, 3 for KWD) and converts between minor units and decimal text (`toDecimal`, `toMinor`); `findExponent` answers `undefined` for a code that is no active currency (`XYZ`), and `rescale(value, from, to)` moves an amount between exponents (ISK 5 as Stripe takes it is 500). A driver gets the amount with its exponent and its decimal text, and rescales where its provider’s digits differ from ISO 4217 (Stripe keeps ISK with two digits that are always `00`, Adyen’s CLP, PayPal’s HUF); an amount that does not fit the provider is refused.",
@@ -128,7 +128,7 @@ out('minor', paymentCurrencyTool.toMinor(typed, 'KWD'));`,
   },
   {
     id: 'life',
-    level: 'expert',
+    level: 'scale',
     label: 'The life of a payment',
     summary:
       "A payment made with a token (`create` with `paymentMethod`) succeeds at once, or stays `authorized` with `capture: 'manual'` until `capture` takes the money, all or a part; `cancel` voids an authorized payment; `refund` gives money back, all that is left or a part, several times; a refund of more than is left is `PaymentRejectedError`. `PaymentStatus` is one of `requires-action` (with an `action`: `redirect` to a `url`, or `client` with a `token` for the provider’s component), `pending`, `authorized`, `succeeded`, `canceled`, `expired`, `failed`, `refunded`, `partially-refunded`; a refund is `pending`, `succeeded`, `failed` or `canceled`. Every driver maps its provider’s statuses and keeps the original in `providerStatus`. `payment.features` lists what a driver can do (`checkout`, `create`, `get`, `capture`, `partial-capture`, `cancel`, `refund`, `partial-refund`, `verify`); an operation outside them fails with `PaymentUnsupportedError` (501) before any call.",
@@ -168,7 +168,7 @@ await app.stop(); // hide`,
   {
     id: 'idempotency',
     principles: ['retry-backoff'],
-    level: 'expert',
+    level: 'scale',
     label: 'Idempotency keys',
     summary:
       'Every operation that changes something (`create`, `checkout`, `capture`, `cancel`, `refund`) carries an idempotency key: the given `idempotencyKey`, else a new UUID. The driver sends it the way its provider takes it (`Idempotency-Key`, `PayPal-Request-Id`, `X-Idempotency-Key`, a body field), and the provider answers the first result again for the same request, or refuses the same key with another request (`PaymentConflictError`). A failed call’s error carries its key in `params.idempotencyKey`: after a `PaymentTimeoutError` the provider may have charged the card, so the call is repeated with that key, never with a new one. No driver retries on its own.',
@@ -207,7 +207,7 @@ await app.stop(); // hide`,
   {
     id: 'notifications',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Notifications, verified',
     summary:
       "`verify({ headers, body })` takes a notification exactly as it came, the raw body before any JSON parsing, and answers its `PaymentEvent`s, or fails with `PaymentSignatureError` (401). The driver checks the provider’s signature (an HMAC compared in constant time with `webhookHmac.isEqual` of `@leyyo/webhook-signature`, its timestamp within `webhookToleranceMs`: 5 minutes unless the driver sets a default of its own, as Paddle does with the 5 seconds of its SDKs since `@leyyo/payment` 0.1.13 and `@leyyo/payment-paddle` 0.1.9) or asks the provider where it signs nothing (Mollie’s classic webhooks, PayPal’s verification API). With `shouldVerifyOffline` (`PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE`, `@leyyo/payment-paypal` 0.1.7) the PayPal driver checks the signature itself, as PayPal documents (`SHA256withRSA` over the transmission id, its time, the webhook id and the CRC32 of the raw body), and adds what PayPal leaves to the receiver: the certificate of `PAYPAL-CERT-URL` is fetched only from an https address of PayPal’s API under `/v1/notifications/certs/`, must be valid now, name `*.paypal.com` and chain to a root Node.js trusts, and is kept until it expires (16 at most); the transmission time must be within the tolerance (5 minutes); nothing of a notification is trusted before that. An event has the provider’s `type`, the ids it carries (`paymentId`, `refundId`, `checkoutId`) and the `status`, `amount` and `reference` when it tells them; events may come twice, so one whose `id` was seen is dropped. A route of `@leyyo/server` takes them with `@PaymentWebhook(connection?)` of `@leyyo/payment-http` (the connection by its name in `payments`, `main` without one): it hands the raw body of the call (`HttpRequest.rawBody`, the bytes as they came) and its headers to the driver’s `verify` before the other checks and the input pipeline, so a forged or changed notification never reaches a validator or the handler (`PaymentSignatureError`, 401; a call without raw bytes, not over HTTP or a multipart form, is refused the same way). The handler reads the events with `ctx.get(PAYMENT_EVENTS)` and acts on each `id` once. A provider that takes one answer only, the `notificationAnswer` of its driver (a `PaymentNotificationAnswer`: `contentType` and `body`; PayTR’s plain text `OK`, without which the order stays in progress), gets it after the handler ran, whatever the handler returned; such a route declares `@Output('string')`, the others answer as they say (`@Status(204)`). The decorator is the route’s security (tags `security` and `secures-itself`, FQN `leyyo.payment.http.PaymentWebhook`): since `@leyyo/payment-http` 0.1.1 an application without a security provider gets no `leyyo.core.security.none` warning for its route; on an application that secures every route, put `@Public()` of `@leyyo/security` next to it. Signed webhooks of senders that are not payment providers are taken by `@VerifyWebhook` (`/webhook-receivers/#verify`).",
@@ -344,7 +344,7 @@ PaymentPaypal.configure({
   },
   {
     id: 'drivers',
-    level: 'expert',
+    level: 'scale',
     label: 'A driver, and what its provider gets',
     summary:
       'Fifteen drivers share the base and differ in how they speak to their provider; most go through `HttpClient` of `@leyyo/http` without the provider’s SDK (the application attaches an http-client provider), Amazon Pay and WeChat Pay sign their requests (RSASSA-PSS, SHA256withRSA). Each turns the same request into its provider’s call: Stripe a form-encoded Checkout Session with one line per item, the reference as `client_reference_id`, the amount in its digits and the idempotency key as a header. `baseUrl` points a driver at a proxy or a fake, as here.',
@@ -432,7 +432,7 @@ const payment = await payments.get('mercadopago').create({
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'Errors, optional connections, health and metrics',
     summary:
       "One class per kind, none carrying a code: `PaymentInvalidError` (400, before anything is sent), `PaymentSignatureError` (401, a notification that cannot be verified), `PaymentDeclinedError` (402, by the issuer or the provider), `PaymentNotFoundError` (404), `PaymentConflictError` (409, a key reused with another request, a call in flight), `PaymentRejectedError` (422, the payment’s state or the provider’s rules), `PaymentCurrencyMismatchError` (422, a capture or a refund in another currency than its payment, found before it is sent: a provider that takes the amount without its currency would give 1000 yen back for 10.00 EUR; `currency` the one asked, `paymentCurrency` the payment’s), `PaymentQuotaError` (429), `PaymentAuthenticationError` (refused credentials: a problem of the setup), `PaymentUnsupportedError` (501), `PaymentProviderError` (502), `PaymentUnavailableError` (503, the only one that marks a connection down) and `PaymentTimeoutError` (504, the work may have been done), and `PaymentOutcomeUnknownError` (502) when the connection broke after a request that changes something was sent and before its answer came: read the payment with `get` first, and repeat the operation only with the key of its `idempotencyKey` param where the driver takes keys for it; a read that breaks so is `PaymentUnavailableError`, and the connection stays up. Connections are named (`PaymentStripe.named('eu')` reads `PAYMENT_STRIPE_EU_*`), opened and closed by `PaymentHost`, `.optional()` lets the application start without one; each has a health check `payment-<name>`, and `payment_operations_total{connection, op, outcome}` and `payment_operation_duration_seconds` count every operation, never by an amount, a currency, an id or a customer. `payments.hook(...)` hears connections open and close.",
@@ -441,7 +441,7 @@ const payment = await payments.get('mercadopago').create({
   },
   {
     id: 'providers',
-    level: 'guru',
+    level: 'extend',
     label: 'The providers, and what is not verified',
     summary:
       'Global (Stripe, Adyen, PayPal, Checkout.com, Mollie, Square, Braintree, Paddle, Amazon Pay), regional (Razorpay in India, Mercado Pago in Latin America, WeChat Pay in China) and Turkish (iyzico, PayTR, Craftgate). The scope is one-off payments and hosted checkout: subscriptions and billing, payouts, marketplaces and split payments, disputes and saved cards are later phases, each an area of its own; the banks’ virtual POS of Turkey stay out as long as they post card data from the merchant. Every driver has passed `paymentSuite` against a fake of its provider; the runs on sandbox accounts, and what the fakes could only guess (Adyen’s session answer and conflict code, Square’s decline status, PayPal’s issue names, Braintree’s decline codes, iyzico’s signature of an answer with a missing field, Amazon Pay’s sandbox, WeChat Pay’s error codes), are still to do. The packages export their values: the base `PAYMENT_DEFAULT_NAME` (`main`), `PAYMENT_CALL_TIMEOUT_MS` (1 minute), `PAYMENT_WEBHOOK_TOLERANCE_MS` (5 minutes), and the value lists `PaymentStatusItems`, `PaymentRefundStatusItems`, `PaymentActionKindItems` (`redirect`, `client`), `PaymentCaptureModeItems` (`automatic`, `manual`) and `PaymentFeatureItems`; each driver its addresses, `PAYMENT_STRIPE_BASE_URL` (`https://api.stripe.com`), `PAYMENT_ADYEN_TEST_URL` (`https://checkout-test.adyen.com`), `PAYMENT_PAYPAL_BASE_URL` and `PAYMENT_PAYPAL_SANDBOX_URL` (`https://api-m.sandbox.paypal.com`), `PAYMENT_MOLLIE_BASE_URL`, `PAYMENT_SQUARE_BASE_URL` and `PAYMENT_SQUARE_SANDBOX_URL` (`https://connect.squareupsandbox.com`), `PAYMENT_BRAINTREE_BASE_URL` and `PAYMENT_BRAINTREE_SANDBOX_URL`, `PAYMENT_RAZORPAY_BASE_URL`, `PAYMENT_MERCADOPAGO_BASE_URL` (`https://api.mercadopago.com`), `PAYMENT_PAYTR_BASE_URL` (`https://www.paytr.com`), `PAYMENT_CRAFTGATE_BASE_URL` and `PAYMENT_CRAFTGATE_SANDBOX_BASE_URL`, `PAYMENT_PADDLE_BASE_URL` and `PAYMENT_PADDLE_SANDBOX_URL` (`https://sandbox-api.paddle.com`), `PAYMENT_IYZICO_BASE_URL` and `PAYMENT_IYZICO_SANDBOX_BASE_URL` (`https://sandbox-api.iyzipay.com`), `PAYMENT_AMAZONPAY_HOSTS` (`na`, `eu`, `jp`) and `PAYMENT_WECHATPAY_BASE_URL` (`https://api.mch.weixin.qq.com`); and the versions and signatures they pin, `PAYMENT_ADYEN_API_VERSION` (`v72`), `PAYMENT_SQUARE_API_VERSION` (`2026-11-18`), `PAYMENT_BRAINTREE_VERSION` (`2019-01-01`), `PAYMENT_AMAZONPAY_ALGORITHM` (`AMZN-PAY-RSASSA-PSS-V2`) and `PAYMENT_WECHATPAY_SCHEME` (`WECHATPAY2-SHA256-RSA2048`).',
@@ -450,7 +450,7 @@ const payment = await payments.get('mercadopago').create({
   },
   {
     id: 'own-driver',
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A driver extends `PaymentBase` and implements the operations its provider has, listing them in `features`, with `errorClassOf(e)` mapping its provider’s codes first and `classOfStatus(status)` after. It gets every request checked and in its wire form (the amount with its exponent and decimal text, the items always there, the idempotency key), refuses what its provider cannot take before the call, and checks signatures with `webhookHmac` of `@leyyo/webhook-signature` (`hmac`, `isEqual` in constant time, `isFresh` for a timestamp), as every driver does since 0.1.9 (`/webhook-signatures/#provider-schemes`). `paymentWebhookTool` and its types `PaymentWebhookTool` and `PaymentHmacAlgorithm` are removed in 0.1.12; 0.1.9 still exports them as deprecated aliases of `webhookHmac`, `WebhookHmac` and `WebhookHmacAlgorithm`. `paymentSuite` of `@leyyo/payment/testing/suite` is the behaviour every driver passes against a fake of its provider: the checks, the statuses, refunds and captures, idempotency, a notification and a tampered one.',

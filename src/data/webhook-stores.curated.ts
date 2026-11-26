@@ -52,7 +52,7 @@ SqlSqlite.create().configure({ file: ':memory:' }).attach(); // the connection '
 export const WEBHOOK_STORES_SECTIONS: readonly PiiSink[] = [
   {
     id: 'choose',
-    level: 'beginner',
+    level: 'build',
     principles: ['solid-d'],
     label: 'Which store',
     summary:
@@ -107,7 +107,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'sql',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-o'],
     label: 'The SQL store on nine databases',
     summary:
@@ -140,7 +140,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'tables',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source'],
     label: 'Tables and indexes',
     summary:
@@ -169,7 +169,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'schema',
-    level: 'expert',
+    level: 'scale',
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
@@ -252,7 +252,7 @@ await job.stop(); // hide`,
   },
   {
     id: 'claims',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast'],
     label: 'Claims and tries, store by store',
     summary:
@@ -318,7 +318,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'document',
-    level: 'expert',
+    level: 'scale',
     principles: ['solid-o'],
     label: 'The document store',
     summary:
@@ -369,7 +369,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'own-store',
-    level: 'guru',
+    level: 'extend',
     principles: ['solid-l', 'dry'],
     label: 'A store of your own',
     summary:

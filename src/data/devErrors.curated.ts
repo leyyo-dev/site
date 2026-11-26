@@ -16,7 +16,7 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'reading',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Reading a developer error',
     summary:
       'A mistake in the code or its setup is a `DeveloperError`, and it tells the developer what to do, not only what went wrong, in four parts: the message (with the application’s own names), `where` (the line of the application’s code, found in the stack outside leyyo and `node_modules`), `why` (the rule in one sentence) and `fix` (the line to write, or the choices). It is the only error with a code: a stable kebab-case key (`leyyo.core.provider.invalid-name`) to search for. Its parts never hold values that may be personal data or secrets, only keys, paths and type names. Most are thrown at the start, before the service serves a call. A log line names it by its FQN, `leyyo.core.DeveloperError` (`leyyo.core.LateSetupError` for one after the start), as the JSON field `error.name` and at the head of the text block; `error.name` in the code and the heading of `.TODO.md` keep the class name, `DeveloperError`. Every key of leyyo has its own page on this site, `https://leyyo.dev/e-<key>/`, with what happened, why, the fix and the tests that show it (`error.address`, or `DeveloperError.addressOf(key)`; a `DeveloperWarning` has it too). The text log prints it as a `docs:` line after `fix:`, the JSON log as the `address` field and `.TODO.md` as `See <address>`; it is never in the message or the params, so neither changes. A key of the application’s own (`velo.shop.unknown-unit`) has no page, and its `address` is `undefined`.',
@@ -51,7 +51,7 @@ out('the text log', record === undefined ? [] : renderText(record).slice(13).spl
   },
   {
     id: 'answered',
-    level: 'beginner',
+    level: 'build',
     label: 'What a caller sees of it',
     summary:
       'A developer error is meant for the developer, never for a caller. When a call meets one (a handler that returns what its `@Output` does not allow, a route closed by a check of the start), the answer is a plain 500 `leyyo.core.InternalError` with nothing of the inside, and the details go to the log with the correlation id of the call, so the developer finds the line from the answer’s id. On a developer machine it is also written to `.TODO.md`.',
@@ -98,7 +98,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'warnings',
-    level: 'expert',
+    level: 'scale',
     label: 'Warnings, and silencing one on purpose',
     summary:
       'A setup that works but is likely a mistake (an overrider that changes nothing, a config key that matches no field, a route without security) is a `DeveloperWarning`: the same four parts, never thrown, logged at `warn` once per key, place and message, so a check that runs again (every test, a loop) never repeats a line. Its key is dot case (`leyyo.core.override.empty`), never kebab like an error’s, so the two are never mixed up; a key in another form is refused with `leyyo.core.warning.invalid-key`. When the case is meant, `@Suppress(key, reason)` on the class or the method silences it there (logged at `debug` with the reason); a warning that names no class is silenced in the settings (`suppress` of `WarningSettings`). A reason is required, so the next developer knows why. `developerWarnings.warn` reads the suppressions itself; a package that decides by other means whether to say something (a check that collects its findings into one report) asks `suppressions.reasonOf(key, { cls, member })`, the reason or `undefined`: a `@Suppress` on the class covers its members, one on a method only that method, and a subclass inherits them. In types: `suppressions` is a `Suppressions`, the target a `WarningTarget`, the options of one `@Suppress` a `SuppressOptions`, and `developerWarnings` a `DeveloperWarnings`.',
@@ -178,7 +178,7 @@ out('reported', reported); // no reason: it goes into the report`,
   },
   {
     id: 'todo',
-    level: 'expert',
+    level: 'scale',
     label: 'The to-do file of a developer machine',
     summary:
       'Some problems are found only while the service runs and only a developer can fix them: a type record that is missing, a permission nobody defined, a setup a lazy module breaks. On a developer machine (`IS_LOCAL=true`) such a problem is logged and written to `.TODO.md` in the folder the application runs from, in full: the message, the params with their sensitive values, the stack and its causes, so the developer acts on it without the logs; the work goes on. The file is never committed and is emptied at every start, so it holds the problems of the current run. A problem with a key of leyyo adds `See https://leyyo.dev/e-<key>/` under its heading; the key of the example below is the application’s own, so it has none. On a server nothing is written: the problem is thrown to its caller and logged once where it is handled. A package reports such a problem through `developerTodos` (a `DeveloperTodos`): `report(error)` logs and writes it on a developer machine and gives `true`, so the caller goes on, or gives `false` elsewhere (with `IS_LOCAL=false` on a server it writes nothing), so the caller throws and the problem reaches the log of the call; `write(error)` only writes, for a problem the caller throws anyway; `isOn` and `path` say whether and where.',
@@ -223,7 +223,7 @@ rmSync(project, { recursive: true });
   },
   {
     id: 'own',
-    level: 'guru',
+    level: 'extend',
     label: 'Developer errors and warnings of your own package',
     summary:
       'A package guides the developers who use it the same way. A mistake in their code or setup is `new DeveloperError(key, message, { ...params, hint, fix })`, with a kebab-case key under the package’s namespace (`velo.catalog.unknown-unit`), the application’s own names in the message and a `fix` they can copy; never personal data or values in it. A check of the setup creates it with `setupError(...)`, which gives a `LateSetupError` after the start. A recommendation is `developerWarnings.warn(key, message, { hint, fix }, { cls, member })`, with a dot-case key and the class it is about, so `@Suppress` on that class silences it. A runtime failure (a server down, a refused input) is never a developer error: it is an error class of its own.',
@@ -277,7 +277,7 @@ out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, 
   {
     id: 'late',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'A mistake found after the start',
     summary:
       'The setup checks run at the start and stop it on a mistake. Code loaded while the service runs (a lazy import, a unit of the catalog) can still break one of their rules; then the same mistake, with the same code, is a `LateSetupError`, a developer error that fails only the work that loaded the code, never the running service. Its code is the one the mistake has during the setup, so a search of the logs finds both.',
@@ -326,7 +326,7 @@ await lifecycle.stop(); // hide`,
   {
     id: 'lint',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Keys checked while they are written',
     summary:
       "The key of a developer error is what a developer searches for, so it is checked before the code runs. `leyyo/developer-error-key` of `@leyyo/cli-eslint` (on at `error` in its recommended config, which `leyyo new` writes) wants the key of `new DeveloperError(key, ...)` and the `$code` of `DeveloperError.from(...)` as a plain string literal of dotted kebab-case segments (`velo.catalog.unknown-unit`), each branch of `a ? 'x.y' : 'x.z'` counted as one; a key built at run time cannot be searched for, so it is refused. `leyyo/developer-warning-key` does the same for the dot-case keys of `developerWarnings.warn`, `new DeveloperWarning` and `@Suppress`. Both run in the editor, in `leyyo doctor` and in CI, and they check only the classes of the platform: a `DeveloperError` of another library is left alone. The rules against native errors (no `new Error(...)`, no `extends Error`, no throwing or rejecting a plain value) are part of each repository’s own ESLint config, not of the plugin.",

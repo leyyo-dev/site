@@ -204,7 +204,7 @@ const EXPENSE_INTRO =
 export const FLOW_ENGINE_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connectors',
-    level: 'beginner',
+    level: 'build',
     principles: ['solid-o', 'inversion-of-control'],
     label: 'A connector the application attaches',
     summary:
@@ -242,7 +242,7 @@ try {
   },
   {
     id: 'describe',
-    level: 'beginner',
+    level: 'build',
     principles: ['single-source'],
     label: 'What an editor sees: describe()',
     summary:
@@ -272,7 +272,7 @@ out('email', email);`,
   },
   {
     id: 'running',
-    level: 'beginner',
+    level: 'build',
     principles: ['separation-of-concerns', 'single-source'],
     label: 'Running a flow: flowEngine.start',
     summary:
@@ -327,7 +327,7 @@ out('failed.error', failed.error);`,
   },
   {
     id: 'references',
-    level: 'beginner',
+    level: 'build',
     principles: ['least-privilege'],
     label: 'References: values of the run in a node’s inputs',
     summary:
@@ -396,7 +396,7 @@ out('letter', printed[0]);`,
   },
   {
     id: 'execute',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', 'least-privilege'],
     label: 'One step: execute',
     summary:
@@ -433,7 +433,7 @@ out('sent', sent); // one mail, and only the secret the connector named`,
   },
   {
     id: 'ports',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', 'ubiquitous-language'],
     label: 'Ports, node ports and their kinds',
     summary:
@@ -470,7 +470,7 @@ try {
   },
   {
     id: 'triggers',
-    level: 'expert',
+    level: 'scale',
     principles: ['inversion-of-control'],
     label: 'Triggers: connectors that start runs',
     summary:
@@ -551,7 +551,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'blueprints',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'separation-of-concerns', 'fail-fast'],
     label: 'Blueprints as JSON and their check: @leyyo/flow-types',
     summary:
@@ -642,7 +642,7 @@ flowEngine.check(notifyOf({ id: 'node-2', connector: 'velo.notify.SendPush@1', i
   },
   {
     id: 'logic-nodes',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'fail-fast'],
     label: 'Logic nodes: If, Switch, Merge',
     summary:
@@ -736,7 +736,7 @@ out('run.waits', run.waits); // the slow courier's hour is gone too`,
   },
   {
     id: 'loops',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', 'timeouts'],
     label: 'Loops: Foreach and While',
     summary:
@@ -830,7 +830,7 @@ out('supplierKeys', supplierKeys);`,
   },
   {
     id: 'waits',
-    level: 'expert',
+    level: 'scale',
     principles: ['separation-of-concerns', 'timeouts'],
     label: 'Waits, signals and wake: Delay and Wait',
     summary:
@@ -924,7 +924,7 @@ out('late?.visits', late?.visits);`,
   },
   {
     id: 'delayer',
-    level: 'expert',
+    level: 'scale',
     principles: ['inversion-of-control', 'solid-d'],
     label: 'The delayer: timerDelayer and delayedDelayer',
     summary:
@@ -977,7 +977,7 @@ out('reminded?.status', reminded?.status);`,
   },
   {
     id: 'recovery',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation', 'separation-of-concerns'],
     label: 'Leases, recovery and the stores',
     summary:
@@ -1039,7 +1039,7 @@ out('run?.owner', run?.owner); // a finished run has no owner`,
   },
   {
     id: 'application',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation', 'inversion-of-control'],
     label: 'The engine in an application: FlowHost and the stores on entities',
     summary:
@@ -1101,7 +1101,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'queue',
-    level: 'expert',
+    level: 'scale',
     principles: ['graceful-degradation', 'inversion-of-control'],
     label: 'Runs on every pod: a queue and drive',
     summary:
@@ -1168,7 +1168,7 @@ export class FlowRunWorker {
   },
   {
     id: 'blueprint-life',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', 'single-source'],
     label: 'Drafts, published and archived versions: flowBlueprints',
     summary:
@@ -1329,7 +1329,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'flow-calls',
-    level: 'expert',
+    level: 'scale',
     principles: ['dry', 'fail-fast'],
     label: 'Flows that call flows: FlowCall',
     summary:
@@ -1436,7 +1436,7 @@ out('july', await paymentOf(july));`,
   },
   {
     id: 'export-import',
-    level: 'expert',
+    level: 'scale',
     principles: ['fail-fast', '12f-5'],
     label: 'Moving flows between environments: export, preflight, import',
     summary:
@@ -1550,7 +1550,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'tasks',
-    level: 'expert',
+    level: 'scale',
     principles: ['least-privilege', 'separation-of-concerns'],
     label: 'Human tasks: the Task node and flowTasks',
     summary:
@@ -1686,7 +1686,7 @@ out('history', history);`,
   },
   {
     id: 'tables',
-    level: 'expert',
+    level: 'scale',
     principles: ['single-source', 'separation-of-concerns'],
     label: 'Tables: Lookup and DecisionTable',
     summary:
@@ -1792,7 +1792,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'expressions',
-    level: 'expert',
+    level: 'scale',
     principles: ['secure-by-default', 'separation-of-concerns'],
     label: 'Expressions: @leyyo/flow-expression',
     summary:
@@ -1866,7 +1866,7 @@ try {
   },
   {
     id: 'code',
-    level: 'guru',
+    level: 'extend',
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Code in a sandbox: @leyyo/flow-code',
     summary:
@@ -1924,7 +1924,7 @@ try {
   },
   {
     id: 'simulation',
-    level: 'expert',
+    level: 'scale',
     principles: ['separation-of-concerns', 'fail-fast'],
     label: 'Trying a flow: flowEngine.simulate',
     summary:
@@ -2051,7 +2051,7 @@ out('ends', ends);`,
   },
   {
     id: 'ids-metrics',
-    level: 'expert',
+    level: 'scale',
     principles: ['ubiquitous-language'],
     label: 'Made ids and metrics',
     summary:
@@ -2134,7 +2134,7 @@ out('counters', Object.fromEntries(counted)); // what Prometheus would scrape`,
   },
   {
     id: 'retries',
-    level: 'expert',
+    level: 'scale',
     principles: ['retry-backoff', 'fail-fast'],
     label: 'Retries, step timeouts and the step limit',
     summary:
@@ -2214,7 +2214,7 @@ out('run.error?.name', run.error?.name);`,
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Testing',
     summary:
       'The pool and the engine are one per process, and a test that attaches a connector would refuse the next test’s `attach` of the same `fqn@version` as a duplicate. `flowConnectors.$testReset()` forgets every connector the test attached and keeps the nodes of leyyo’s own packages (every FQN under `leyyo.`: the logic, task and table nodes, `Expression`, and `Code` once enabled); `flowEngine.$testReset()` gives the engine new memory stores, its own timers (`timerDelayer`), no queue, no secrets, no named tables, no activated flows (it calls the stops of the triggers still listening, without waiting for them, so a test that leaves its application running leaks no listener into the next one) and the default `maxSteps`, `leaseMs` and `maxCallDepth`, and puts a new memory store under the tasks; `flowTasks.$testReset()` does that last part alone. `flowRecoveries.$testReset()` forgets the recoveries the test registered and keeps leyyo’s own (every name under `leyyo.`: the engine’s `leyyo.flow.engine`, the sagas’ `leyyo.flow.saga`), which register only once, when their package loads; so a test may call it after each test and `FlowHost` still recovers the engine’s runs in the tests after it. The metrics of the engine are made again at their first use after `testResets.$testRun()` of `@leyyo/core` (`flowMetrics.$testReset()` alone does the same). Only tests call them, after each test. A test of the runs on entities attaches `MemoryEntityStore` of `@leyyo/entity/testing` and the memory store of delayed jobs, and moves the time with `delayedJobs.runDue(at)` (`delayedJobs.$testReset()` after each test); `FlowHost` joins a test application by its class (`testKit.app({ classes: [EntityStoreHost, FlowHost] })`) with a short `FlowSettings.intervalMs`. A connector’s work is tested through `execute`, which checks the input and the output as in production; secrets are given in the call, and the connector’s side effect is a fake of the service it calls. A flow is tested by `flowEngine.start` on the memory stores, with a delayer that records what it is asked: the test then calls `wake(runId, now)` with a time ahead and `signal(...)` itself, so nothing waits.',
@@ -2275,7 +2275,7 @@ describe('await payment', () => {
   },
   {
     id: 'not-yet',
-    level: 'guru',
+    level: 'extend',
     principles: ['separation-of-concerns'],
     label: 'What the engine does not do yet',
     summary:

@@ -17,7 +17,7 @@ export const SQL_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection and its statements',
     summary:
       'A connection is set up once in `main.ts` with its driver: `SqlPostgres.create().configure(...).attach()`; it opens when the application starts and closes when it stops. A class takes it with `@InjectSql()` and runs statements with `execute(sql, params)`, the parameters written as the database writes them (`$1` for PostgreSQL, `?` for SQLite and MySQL), never glued into the text: the driver sends them apart from the statement, so a value can never change what the statement does. The answer is `{ rows, affected }` on every driver, so a repository moves from SQLite in its tests to PostgreSQL in production without a change. `@leyyo/sql` is a thin layer on purpose, not a data access library: one `execute` for plain statements and the driver’s own client (`native`) for everything else, so nothing stands between you and the database you chose; the price is that there is no query builder or ORM inside it (Knex comes as a package of its own on top of a connection, `@leyyo/sql-knex`). SQLite runs on `node:sqlite`, built into Node.js, so a test needs nothing installed; it is synchronous, and `execute` stays async only so that every driver has the same signature.',
@@ -74,7 +74,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'named',
-    level: 'beginner',
+    level: 'build',
     label: 'Connections by name, from the environment',
     summary:
       "A driver reads its keys from the environment when it is given its config instead of options: `SqlPostgres.create().configure(SQL_POSTGRES_CONFIG)` reads `SQL_POSTGRES_HOST`, `SQL_POSTGRES_PASSWORD`, ... at the start, checked and masked like every config. A second connection has a name, `create('reports')`, and reads its own keys (`SQL_POSTGRES_REPORTS_*`) from a copy of the driver’s config, with no config written by the application. A class asks for it by name (`@InjectSql('reports')`), or by the driver’s class (`@InjectSql(SqlPostgres)`, `@InjectSql(SqlPostgres, 'reports')`) when it needs the driver’s typed client (`native`); `sqls.get(name)` finds the same connection anywhere, outside a class too (`sqls.get()` is `main`), and `sqls.list()` lists them. `config.report()` tells where every key came from. A database is not a provider of the platform, chosen once per service: a service may hold several of a kind, each with its own connections, so they live in a pool by name and are injected by name.",
@@ -122,7 +122,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'transactions',
-    level: 'expert',
+    level: 'scale',
     label: 'Transactions',
     summary:
       '`transaction(work, options?)` runs the statements of `work` on one connection: committed when it ends, rolled back when it throws, and the error thrown again as it is. Inside it, every statement of the same connection joins it, also those of a repository that knows nothing of the transaction (the open transaction travels with the call, not as a parameter), so a service writes `@Transactional()` on its method, Spring’s way, and its repositories stay as they are. `isolation` and `isReadOnly` are the database’s own; `retries` runs the whole work again after a deadlock or a serialization failure; `propagation` says what an open transaction does: `required` (join or open), `requires-new`, `supports`, `mandatory`, `never`, `not-supported`.',
@@ -193,7 +193,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'errors',
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a database, by class',
     summary:
       "An error of the library is turned into a class of what it means, the same for every driver, so code catches `SqlDuplicateError` instead of reading `23505` on PostgreSQL and `ER_DUP_ENTRY` on MySQL: a key that is taken is `SqlDuplicateError` (409), a constraint that failed (a `NOT NULL` column left out) `SqlIntegrityError` (422), a deadlock `SqlDeadlockError` (409), a statement that took too long `SqlTimeoutError` (504), a server that can not be reached `SqlUnavailableError` (503), a limit of the server `SqlQuotaError` (429), refused credentials `SqlAuthenticationError`, and a trigger’s own message `SqlRaisedError`, its message the trigger’s text. The message of the others names the connection and what failed (`SQL database main rejected the statement: the key is taken (execute)`). The library’s error is the cause, in the logs; an answer never carries a query, a host or a value of the row. Why so many classes: a different status is a different class, so a caller catches the meaning, never a code; and only `SqlUnavailableError` marks an optional connection down, so one refused right or one slow statement never takes the whole database out of service. A taken key also says which key it was: `e.table` and `e.fields` of `SqlDuplicateError` (the columns of the key, a list, since a key may span several), never the values, which are often an e-mail address or a phone number and would land in logs and answers. That is what a sign-up needs to show “already taken” under the right field without an async validator or a query before the write (the rules page tells why). Each database tells it its own way: PostgreSQL in the `detail` of its error (`Key (email)=(...)`), SQLite and Oracle 23ai in the message, MySQL and SQL Server never, they name only the constraint. For them, for an older Oracle and for a key over an expression (`lower(email)`), the setup declares the fields once: `.uniques({ uq_users_email: ['email'] })` maps a constraint or index name (or `table.name`, for MySQL’s `PRIMARY`) to its fields, names compared without regard to case, and a declared constraint wins over what the database tells. A key that is neither told nor declared has `fields` empty, so the check `e.fields.includes('email')` fails safe: the error goes on as a plain 409. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.",
@@ -304,7 +304,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'stream-batch',
-    level: 'expert',
+    level: 'scale',
     label: 'Many rows: streams and batches',
     summary:
       '`stream(sql, params)` reads the rows of a select as they come (a server-side cursor on PostgreSQL, row streams elsewhere), so an export of a million rows never holds them all in memory; breaking off the loop ends the statement, and a stream nobody reads for `streamIdleTimeoutMs` (60 s) gives its connection back. `batch(sql, paramSets)` runs one statement for many parameter sets in one transaction, all or none: one set that fails (a taken key) leaves none of the others behind, and the error says `(transaction)`. Every default time limit is a generous ceiling (a statement 5 minutes, a free connection of the pool 10 seconds) that only stops a caller from waiting for ever; each is an option of the driver, and `0` turns it off.',
@@ -407,7 +407,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'operations',
-    level: 'expert',
+    level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
       'Every connection has a health check (`sql-<name>`, a ping, not critical: a database that is down makes the service `DEGRADED`, never restarts every pod, since a restart does not bring a database back; its check resolves while the database answers and throws when it does not) and two metrics, `sql_queries_total{connection, result}` and `sql_query_duration_seconds{connection}`, created at their first use through the core, so `@leyyo/app-infra` serves them when it is imported; the text of a statement never becomes a label (each different text would be a new series). Hooks (`sqls.hook({ opened, closed })`) are told when a connection opens and closes, with how it was configured (`given`: options or config) and its fields; a secret goes out only as a digest. A connection the service can run without says `.optional()`.',
@@ -473,7 +473,7 @@ await app.stop(); // hide`,
   {
     id: 'own-driver',
     principles: ['solid-d', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A database the platform has no driver for (a fork of PostgreSQL, a SQL engine of a cloud) gets one by extending `SqlBase` and `SqlSetup`: the driver opens its library’s client, runs a statement, maps its library’s errors to the classes above (`mapError`, with `isConstraintFailure`, `fieldOf` and the socket codes the base knows), and names its config by the `dsr` rule (`Sql{Driver}Config`, `SQL_{DRIVER}_*`). The lifecycle, the pool, the names, the health check, the metrics, the hooks, transactions and `@Transactional`, streams and batches are the base’s. `sqlSuite` of `@leyyo/sql/testing/suite` runs the tests every driver passes, and the shared data source suite the contract of the area.',

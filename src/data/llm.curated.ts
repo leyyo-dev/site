@@ -18,7 +18,7 @@ export const LLM_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A model and its first chat',
     summary:
       "A model is set up once in `main.ts` with its driver: `LlmOpenai.configure(LLM_OPENAI_CONFIG).attach()` reads `LLM_OPENAI_*` at the start; `LlmHost` opens it when the application starts and closes it when it stops. Opening makes no call to the provider, so a provider that is down never stops the start. A service injects it with `@InjectLlm()` (`main`) or `@InjectLlm('summary')`, typed `LlmBase`, or takes it from the pool: `llms.get()`, `llms.get(name)`, `llms.get(LlmOpenai, name)`. `chat({ system, messages })` answers `{ model, message, text, toolCalls, finish, usage }`: `message` is the answer as an assistant message, appended as it is to go on with the conversation, and `finish` is `stop`, `length`, `tool-calls`, `content-filter` or `other`. The first message is from the user; a call may name another `model` of the same provider, and take `maxTokens`, `temperature` (0 to 2), `topP` and `stop`.",
@@ -70,7 +70,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'stream',
-    level: 'beginner',
+    level: 'build',
     label: 'Streaming an answer',
     summary:
       "`stream(request)` takes what `chat` takes and gives the answer as it comes: `reasoning` and `text` chunks, then one `done` chunk with the whole answer, the same `LlmChatResponse` as `chat`. A caller that leaves the loop (`break`, `return()`, `throw()`) aborts the request, so the provider stops generating and billing; an error the caller throws into the stream comes back as it is, never mapped or counted as the provider’s. A stream that ends without its final event (a proxy that closes the body halfway) fails with `LlmProviderError` and `reason: 'truncated'`, never a cut answer reported as `stop`.",
@@ -126,7 +126,7 @@ await app.stop(); // hide`,
   {
     id: 'tools',
     principles: ['fail-fast'],
-    level: 'beginner',
+    level: 'build',
     label: 'Tools and the tool loop',
     summary:
       'A tool has a `name` (letters, digits, `_` and `-`, at most 64), a `description` and `parameters`: a JSON Schema object, or a zod object schema of `@leyyo/rule-zod`, which the base turns into JSON Schema for the provider (`z.number().int()` becomes an `integer` bounded by the safe integers). `chat` with `tools` gives the calls in `toolCalls` (`{ id, name, input }`); `toolChoice` is `auto` (the default with tools), `none`, `required` or `{ name }`. `run` does the rest: it sends the chat, runs every called tool that has `execute`, sends the results back and chats again, until the model answers without a tool, calls a tool without `execute` (the loop ends there, for the application to answer), or reaches `maxSteps` (10, at most 100) with `LlmStepLimitError`. Arguments that do not fit the zod schema never reach `execute`: the model gets a failed result with every violation and its path, and may call again (`The arguments are not valid: $.shop: Invalid option: expected one of \"kadikoy\"|\"moda\"`). A forced tool is forced in the first step only. `run` answers `{ response, steps, messages, usage }`, the usage of every step added up.',
@@ -182,7 +182,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'output',
-    level: 'beginner',
+    level: 'build',
     label: 'Structured output',
     summary:
       "`output: { name, schema }` asks for an answer that is JSON of the schema; it is parsed into `output`. Each driver uses its provider’s own form: a `json_schema` response format (OpenAI, Mistral), `responseJsonSchema` (Gemini), `output_config.format` (Anthropic), `format` (Ollama), `json_object` with the schema in the system prompt (Qwen), `outputConfig.textFormat` (Bedrock, whose models without it fail with `LlmRequestError`). An answer that is not JSON is `LlmOutputError` with `reason: 'not-json'` (the parser’s error is left out: it quotes the answer). A zod schema also validates and transforms `output`: a misfit is `LlmOutputError` with `reason: 'not-of-schema'` and the `ValidationError` as its cause; a JSON Schema is not checked. A zod type JSON Schema cannot hold (`z.date()`, `z.bigint()`, a transform) is refused before the call with `leyyo.llm.invalid-request`. A refusal of the model ends with `finish: 'content-filter'`, its text in `text` and no `output`.",
@@ -244,7 +244,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'embed',
-    level: 'beginner',
+    level: 'build',
     label: 'Embeddings',
     summary:
       '`embed({ inputs, dimensions?, model? })` gives one vector per input, in the order of the inputs, and `inputTokens`; the model is the `embeddingModel` of the options when the call names none. Drivers split long lists into the batch size of their provider (Qwen takes 10 texts a request). `dimensions` shortens the vectors of the models that can. Anthropic makes no embeddings: `hasEmbeddings` is `false` and `embed` is refused with `leyyo.llm.no-embeddings`. The vectors are stored and searched by a vector store of `@leyyo/vector`, which never depends on this package.',
@@ -280,7 +280,7 @@ await app.stop(); // hide`,
   {
     id: 'providers',
     principles: ['12f-3'],
-    level: 'expert',
+    level: 'scale',
     label: 'The setup of every provider',
     summary:
       'Every driver is set up the same way: `{Driver}.configure(...)` for `main`, `{Driver}.named(name).configure(...)` or `{Driver}.create(name).configure(...)` for another, then `.native(...)`, `.hook(...)`, `.optional()` and `.attach()`. `.configure(...)` takes the options (`{ apiKey, model }`) or the driver’s config, read at the start: its FQN token (`LLM_OPENAI_CONFIG`), its class or an arrow returning it. A config reads `LLM_{DRIVER}_*`; a connection named other than `main` reads `LLM_{DRIVER}_{NAME}_*` (`LLM_OPENAI_SUMMARY_API_KEY`). Every driver gives its library every value itself, so `OPENAI_API_KEY` and the like are never read behind the config. `.native(...)` takes the library’s own options (retries, `fetch`, headers, credential providers); where it sets what the options set, the options win and a warning is logged. A setup left without `.attach()` is attached at the start. Each setup method is called once (`.hook(...)` may repeat) and none after the connection is built: a second call is `leyyo.core.setup.repeated-option`, a call after `.attach()` `leyyo.core.setup.attached`, an `.attach()` without `.configure(...)` `leyyo.llm.missing-options`; the fix of each names the driver’s own class (`LlmAnthropic.named(...)`), so the hint fits the line it points to. A name is kebab-case. Other servers with OpenAI’s chat API (DeepSeek, Groq, xAI, Together, vLLM, LM Studio) run on `@leyyo/llm-openai` with a `baseUrl`.',
@@ -343,7 +343,7 @@ try {
   {
     id: 'parts',
     principles: ['fail-fast'],
-    level: 'expert',
+    level: 'scale',
     label: 'Images, files, recordings: refused, never dropped',
     summary:
       "A user message holds text, images (`{ type: 'image', mediaType, data }` inline or `{ type: 'image', url }`), files (`{ type: 'file', mediaType, data | url, name? }`: PDFs and other documents) and recordings (`{ type: 'audio', mediaType, data | url }` of an `audio/*` type); an assistant message reasoning, text and tool calls; a tool message the results. What a driver takes is in its flags: `hasImageUrls`, `fileTypes`, `hasFileUrls`, `audioTypes`, `hasAudioUrls`, `hasReasoning`, `hasReasoningBudget`, `hasPromptCache` and `hasEmbeddings`. The base refuses everything else before the call with the developer error `leyyo.llm.not-supported`, so a part is never left out in silence and the answer wrong without anyone knowing why; code may choose a path by the flags instead of by the provider’s name. As configured in the example (the flags can differ by model and API): every driver but Bedrock and Ollama takes images by URL; files are PDFs for OpenAI, Azure OpenAI and Mistral, PDFs and plain text for Anthropic, PDFs and `text/*` for Google, PDFs, CSV, Word, Excel, HTML, plain text and Markdown for Bedrock, none for Qwen and Ollama; files by URL on the Responses API, Anthropic, Google and Mistral; recordings on OpenAI’s Chat Completions, Azure OpenAI, Qwen, Google, Mistral and Bedrock, by URL on Qwen and Google; every driver has reasoning, a reasoning budget only Qwen, Anthropic, Google and Bedrock; prompt caching all but Mistral; embeddings all but Anthropic. The value lists are `LlmRoleItems` (`user`, `assistant`, `tool`), `LlmToolModeItems` (`auto`, `none`, `required`), `OpenaiApiItems` (`chat-completions`, `responses`) and `QwenRegionItems` (`international`, `china`).",
@@ -393,7 +393,7 @@ try {
   },
   {
     id: 'reasoning',
-    level: 'expert',
+    level: 'scale',
     label: 'Reasoning, prompt caching, usage and cost',
     summary:
       '`reasoning: { effort }` (`low`, `medium`, `high`) or `{ budgetTokens }` (at least 1024; not both) asks a reasoning model to think first; a provider of budgets gets the budget of an effort, `LLM_REASONING_BUDGETS` (`low` 1024, `medium` 4096, `high` 16384; the efforts are `LlmReasoningEffortItems`, the finish reasons `LlmFinishItems`). The reasoning comes back joined in `reasoning`, as `reasoning` chunks of a stream and as reasoning parts first in the answer’s message, with the provider’s `signature` (or its encrypted `data`), which goes back with the next chat where the provider needs it (Anthropic, Bedrock). `promptCache: true` caches the prefix (the system prompt, the tools and every message but the last): with markers where the provider needs them (Anthropic `cache_control`, Bedrock `cachePoint`), as it is where the provider caches on its own; Mistral refuses it. The usage has `inputTokens` and `outputTokens`, and where the provider gives them `cachedInputTokens`, `cacheWriteTokens` and `reasoningTokens`; with `prices` in the options (per million tokens: `input`, `output`, `cachedInput?`, `cacheWrite?`, looked up by the model that answered, then the one asked for), a priced model’s usage has its `cost`.',
@@ -433,7 +433,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'errors',
-    level: 'expert',
+    level: 'scale',
     label: 'Errors by class',
     summary:
       'Every driver maps its library’s errors to the same classes, the library’s error as their cause: `LlmUnavailableError` (503: not reachable, overloaded, 5xx, a connection that is not open), `LlmTimeoutError` (504), `LlmQuotaError` (429; `retryAfterMs` in its params when the provider says when), `LlmAuthenticationError` (credentials refused, no right to the model), `LlmRequestError` (an unknown model, a prompt too long, a tool or schema refused), `LlmOutputError` (502: output or tool arguments that are not JSON of the schema), `LlmStepLimitError`, `LlmCancelledError` and `LlmProviderError` (anything else). Their params carry the connection (`llm`) and the operation (`op`: `chat`, `stream`, `run`, `embed`, `ping`), with a `reason` where one class has several causes (`LlmRequestError`: `unknown-model`, `embedding-family`, `reasoning-family`, `image-format`; `LlmOutputError`: `not-json`, `not-of-schema`, `tool-arguments`; `LlmProviderError`: `truncated`, `no-answer`, `vector-count`; `LlmUnavailableError`: `not-connected`) and `retryAfterMs` on an `LlmQuotaError`, never a prompt or an answer. The HTTP status comes from the class, never from a driver. A conversation that starts with an assistant message is `leyyo.llm.invalid-request`; a call after the application stopped is `LlmUnavailableError` with the reason `not-connected` (503); `LlmStepLimitError` carries `maxSteps`. A tool that throws in `run` is logged, and the model gets `The tool failed.` as an error result: the error’s message may hold data of the application, so it never reaches the provider, and the loop goes on. Tool arguments a driver cannot read as a JSON object fail the answer with `LlmOutputError`, so no tool runs with `{}`. Mistakes in the code are developer errors with a key: `leyyo.llm.invalid-request`, `no-model`, `not-supported`, `no-embeddings`, `not-open`, `invalid-options`, `invalid-name`; of the setup `missing-options`, `no-config`, `wrong-config` (and `leyyo.core.setup.repeated-option`, `leyyo.core.setup.attached`, whose fix names the driver’s class); of the pool `not-found`, `wrong-class`, `duplicate-name`.',
@@ -492,7 +492,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'timeouts',
-    level: 'expert',
+    level: 'scale',
     label: 'Timeouts, cancelling and retries',
     summary:
       'Every call has a ceiling that only stops it from waiting forever (a half-open connection, a server that stalls after its headers), never one that cuts normal work short: `timeoutMs` for a chat or an embedding (10 minutes, `LLM_DEFAULT_TIMEOUT_MS`: long answers of reasoning models take minutes), `streamIdleTimeoutMs` for the wait for each chunk of a stream (2 minutes, `LLM_DEFAULT_STREAM_IDLE_TIMEOUT_MS`), `pingTimeoutMs` for the health check (15 seconds, `LLM_DEFAULT_PING_TIMEOUT_MS`); 0 turns one off. None of the libraries bounds a body that stalls on its own, so the base races every call and aborts its signal, and gives the timeout to the library too where it has the same kind. A timeout fails with `LlmTimeoutError`, the caller’s `signal` with `LlmCancelledError`; both reach the provider’s request. A stream counts only the wait for the provider: the time the caller takes with a chunk never does. `maxRetries` goes to each library’s own retry: `maxRetries` of OpenAI and Anthropic, the `httpOptions` retry of Google, `maxAttempts` of Bedrock, a backoff of about that many waits for Mistral; Ollama’s library has none, so more than 0 stops `connect` (`leyyo.llm.ollama.no-retries`). There is no retry policy of the LLM area: a shared retry is `@leyyo/util-retry`, a retry that must survive a restart a job of a queue.',
@@ -552,7 +552,7 @@ try {
   {
     id: 'operations',
     principles: ['12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Optional connections, health, metrics and hooks',
     summary:
       'Every connection is required: one that cannot open stops the start. `.optional()` lets the service run without it: when it cannot open, or a call finds the provider unavailable (`LlmUnavailableError`), it is logged once as down, a `ping` is tried in the background, and its calls fail at once with `LlmUnavailableError` until it answers; a timeout or refused credentials never mark it down. `LlmHost` gives every connection a non-critical health check, `llm-<name>`, whose `ping` makes one cheap call that needs the provider and the credentials (listing the models; Bedrock resolves its credentials), never a chat; `usedBy` lists the classes that inject it. `llmMetrics` measures through the core: `llm_operations_total{connection, op, result}`, `llm_operation_duration_seconds{connection, op}`, `llm_tokens_total{connection, model, kind}` and `llm_cost_total{connection, model}`; `op` is `connect`, `ping`, `chat`, `stream` or `embed` (`run` counts as its chats). Labels never hold a prompt, an answer or a tool argument. Both reach the endpoints once the application imports `@leyyo/app-infra`. `llms.hook(...)` takes an `LlmHook`, told when a connection opened (`SourceOpened`: how it was configured, its resolved options, where each key came from) and closed (`SourceClosed`), the API keys as HMAC digests (`SecretDigest`) with a `digestKey`, else left out; `.hook(...)` of a setup attaches one for that connection only. `llmMetrics` (`LlmMetrics`) is what the base measures with: `measured` (an `LlmOperation` and its `OperationResult`), `counted` (a `TokenKind`) and `costed`.',
@@ -620,7 +620,7 @@ LlmOllama.named('local').configure(LLM_OLLAMA_CONFIG).optional().attach();`,
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Testing a service with the memory model',
     summary:
       '`LlmMemory` of `@leyyo/llm/testing` is an `LlmBase` in the process, attached under the name the service uses in production. It has no config, so `.configure(...)` takes options only, with `models` (the models it answers as; another one is `LlmRequestError`) and `dimensions` (16 by default). It gives the replies pushed to `native.replies` first (a text, or `{ text, toolCalls, reasoning, finish }`), and answers on its own otherwise: JSON of the schema for structured output, a call of a tool the last user message names (or that is forced), the outputs of the tools after their results, the user’s text otherwise. A word is a token, so `maxTokens` cuts the answer with `length`, and `stop` cuts it too. It keeps every prompt, as the drivers receive it, in `native.prompts`, and takes every part, reasoning and caching. `llmSuite(file, { attach, unknownModel?, gaps? })` is the suite every driver passes: ping, a chat, a cut answer, a stream, a tool call, the loop, structured output, embeddings, an unknown model, a cancelled call, a closed model, zod tools and zod output.',
@@ -686,7 +686,7 @@ if (env !== undefined) {
   },
   {
     id: 'adapters',
-    level: 'expert',
+    level: 'scale',
     label: 'LangChain and the AI SDK on a Leyyo connection',
     summary:
       '`@leyyo/llm-langchain` makes any connection a LangChain chat model and embeddings: `new LeyyoChatModel({ llm, model?, maxTokens?, temperature?, topP?, stop? })` and `new LeyyoEmbeddings({ llm, model?, dimensions? })`, so chains, agents, retrievers, `bindTools` and `withStructuredOutput` run on any driver. `@leyyo/llm-ai-sdk` makes it a Vercel AI SDK model (the specification `v4` of `@ai-sdk/provider`, the one of `ai` 7): `LeyyoLanguageModel`, `LeyyoEmbeddingModel` and `LeyyoProvider` for a provider registry. `llm` is the name of the connection in `llms` (or the connection itself), `main` when not given. The keys, the timeouts, the prices, the health check and the metrics stay the connection’s, whichever framework calls; the errors of `@leyyo/llm` pass through unchanged. What a Leyyo request has no place for is refused with a developer error (`leyyo.llm.langchain.unsupported`, `leyyo.llm.ai-sdk.unsupported`): a system message after the first, files by a provider’s id, `topK`, a `seed`, provider tools, never dropped.',
@@ -745,7 +745,7 @@ const registry = createProviderRegistry({ leyyo: new LeyyoProvider({ llm: 'summa
   },
   {
     id: 'openai',
-    level: 'expert',
+    level: 'scale',
     label: 'OpenAI’s Responses API and computer use',
     summary:
       "`@leyyo/llm-openai` runs on the Chat Completions API, which the compatible servers share. `api: 'responses'` (`LLM_OPENAI_API=responses`) runs a connection on the Responses API instead: the system prompt is its `instructions`, the reasoning comes back as its summary, PDFs go by URL too, and only it has the built-in tools given to every call of the connection, `webSearch: true` and `fileSearchStores` (on Chat Completions they stop `connect`); it has no stop sequences and takes no recordings. Azure OpenAI inherits it, Qwen refuses it. `computerUse: { displayWidth, displayHeight, environment }` (`OpenaiComputerEnvironmentItems`: `browser`, `mac`, `windows`, `linux`, `ubuntu`; options only, Responses API only) adds OpenAI’s computer use tool: a computer call comes back as a tool call named `openaiComputer.toolName` (`computer`), read with `openaiComputer.callOf(call)` as an `OpenaiComputerCall` (`actions`, `safetyChecks`, `itemId`); after running the actions the application sends `openaiComputer.resultOf(call, screenshot, acknowledged?)` in a tool message. `run` stops at a computer call, since no handler has its name.",
@@ -811,7 +811,7 @@ await app.stop(); // hide`,
   {
     id: 'own-driver',
     principles: ['solid-d', 'solid-l'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A driver extends `LlmBase<Client, Options>` and its setup `LlmSetup`, made with its name, an `LlmFactory` that creates the driver from its `LlmSettings`, the driver’s config class (none without one) and the driver’s class name (`LlmDesk`), which the errors of the setup name in their fix; the base does everything around the provider: it checks every request and refuses what the flags do not allow, fills the defaults, turns zod schemas into JSON Schema, runs the tool loop, races every call against its timeout, parses and validates structured output, adds the cost, measures and tells the hooks. The driver writes `open` (make the client, no call), `shut`, `check` (one cheap call for the health check, given an `LlmCheck`), `complete` (an `LlmPrompt` in, its messages `LlmPromptMessage`, its tools `LlmPromptTool` and its `LlmPromptOutput` checked and filled in; an `LlmReply` out), `streamReply` (`LlmDelta`s: `reasoning` and `text`, then one `reply`), `embedTexts` (an `LlmEmbedding` in, `LlmEmbedded` out, or `this.noEmbeddings()`) and `errorClassOf`, which picks the class of a library error (an `LlmErrorClass`) (`statusClassOf(status)` maps the HTTP statuses); every call gets the `signal` it must pass on, and `timeoutMs` for a library that takes one. It overrides only the flags its provider differs in. `toolCallOf(id, name, args)` reads tool arguments into a call (`LlmOutputError` when they are not a JSON object), `budgetOf(reasoning)` gives the budget of an effort, `truncated()` the error of a cut stream, `libraryOptionsOf(own, defaults)` merges `.native(...)` with the options. `@leyyo/llm/testing/suite` gives it `llmSuite` (it loads Vitest; `@leyyo/llm/testing` with `LlmMemory` loads without it).',

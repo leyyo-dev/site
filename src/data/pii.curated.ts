@@ -49,8 +49,8 @@ export interface PiiSink {
   /** The NestJS 12.6 way. */
   readonly nest: string;
   /**
-   * Who the section is for, on pages split into levels: `beginner` (simple use), `expert`
-   * (production and enterprise use, in detail), `guru` (writing a library, niche work).
+   * Who the section is for, on pages split into levels: `build` (a simple application), `scale`
+   * (enterprise microservices, in detail), `extend` (writing code for leyyo: a package, a driver).
    */
   readonly level?: SectionLevel;
   /**
@@ -61,7 +61,13 @@ export interface PiiSink {
 }
 
 /** The levels a page may split its sections into, in reading order. */
-export type SectionLevel = 'beginner' | 'expert' | 'guru';
+/**
+ * The reader a section is for (the user, 2026-11-27, for every page; the names are Claude's):
+ * `build` writes a simple application, `scale` runs enterprise microservices, `extend` writes code
+ * for leyyo itself (a package, a driver, a decorator). The fourth reader, `learn`, is served by
+ * the first part of a page ("What it is"), the tutorials and Start here.
+ */
+export type SectionLevel = 'build' | 'scale' | 'extend';
 
 /** The ways a value is marked as personal data, as the matrix of the page lists them. */
 export const PII_MARKS = [

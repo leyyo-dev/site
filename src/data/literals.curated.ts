@@ -16,7 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const LITERALS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
-    level: 'beginner',
+    level: 'build',
     label: 'A literal of your own',
     summary:
       "A literal is a list of allowed values with an FQN, used instead of an enum: the list is written once, the type is derived from it, and `{Name}Items` is the list to iterate and to check. Why not an enum? Three reasons. First, zero imports: a literal is a type only, callers write the plain string (`'paid'`) and `import type` it, and TypeScript erases that, so in JavaScript the file that uses a literal imports nothing; an enum is an object at run time, so every file that writes `OrderStatus.Paid` imports the enum's module, one more module at the start and a common way into an import cycle. Second, one name per value: an enum has a key and a value (`BikeKind.Cargo` for `cargo`), a literal only `cargo`, which is also what the wire sends and the key of its text. Third, no second list: the type comes from the list, so a check and the type never drift apart. Only the few places that need the list itself (a select box, a check of an outside value) import `{Name}Items`. That is why `leyyo generate` writes literals only, the ESLint config of `leyyo new` forbids enum declarations, and `leyyo doctor` suggests a literal for an enum it finds. Why `{Name}Items` is typed `readonly [BikeKind, ...BikeKind[]]`: a list that is never empty is what `z.enum(...)` and the env field `f.literal(...)` ask for, and it still shows as plain `BikeKind` in hovers. `ITEMS` stays unexported, so nobody reads around the typed list. `defineLiteral` gives the list its FQN, the name a field writes in its type expression and the key its texts are found under. `leyyo generate literal` writes all of it with the texts of each value. The `// leyyo-define:literal` comment tells people and tools that it is a literal, not just any constant array.",
@@ -106,7 +106,7 @@ export function canRefund(status) {
   },
   {
     id: 'use',
-    level: 'beginner',
+    level: 'build',
     label: 'A literal as the type of a field',
     summary:
       "A field that names the literal’s FQN takes only its values: any case is read as the value, extra spellings given with `alt` are taken too, and anything else is refused at its path, naming the values it takes (the first ten). Code writes the plain string (`'cargo'`), and checks an outside value against `{Name}Items`.",
@@ -150,7 +150,7 @@ try {
   },
   {
     id: 'checks',
-    level: 'expert',
+    level: 'scale',
     label: 'A value that is not in the list',
     summary:
       'A value outside the list is refused before the handler runs, as a `ChoiceMismatchError` at its path inside the `ValidationError` (422) of the call: its params name the type, the kind of what came (never the value itself, which may be personal) and the values it takes, the first ten followed by `…`, so a long list never floods an answer or a log line. A caller tells it apart by its class, not by its message. Code that reads a value from outside a DTO (a file, a header, a row of another system) narrows it with `{Name}Items`, so it never casts a string to the type unchecked.',
@@ -216,7 +216,7 @@ out('city', city);`,
   },
   {
     id: 'texts',
-    level: 'expert',
+    level: 'scale',
     label: 'The texts of the values',
     summary:
       'A value is shown to people in their language: `cargo` is “Cargo” and “Kargo”. The texts live in the language files of the package, one entity per literal under its FQN, a text per value (`assets/i18n/en.json`, `tr.json`); the text server of the platform serves them, and a front end reads them by the FQN and the value. `getFqn(BikeKindItems)` gives that FQN back from the list. Here a literal is simpler than an enum: its value is one kebab-case string that is at once what the wire carries, what the code compares with and the key of its text (`cargo` under `velo.shop.BikeKind`). An enum member has two names, the key the code reads (`PaymentStatus.Paid`) and the value the wire sends (`paid`); its texts are keyed by the value, so a translator and a developer talk about two different words, and a numeric enum sends `1`, which no text file can say anything useful about. (GraphQL is the same for both: an enum value there must be a name, so the GraphQL packages publish `in-progress` as `IN_PROGRESS` and map it back, for literals and enums alike.) English is required for every value of every literal; the test `leyyo generate literal` writes keeps the values and the texts together, so a value added without its text fails the tests, not a screen.',
@@ -255,7 +255,7 @@ out('missingIn(tr)', missingIn(tr));`,
   },
   {
     id: 'platform',
-    level: 'expert',
+    level: 'scale',
     label: 'The literals the platform defines',
     summary:
       'The core and the packages use literals of their own, each with its FQN, so a field of yours can name them and a front end finds their texts: `EnvironmentItems` (`leyyo.core.Environment`: `production`, `development`, `staging`, `test`, the values of `NODE_ENV` and `DEPLOY_ENV`), `ExtraModeItems` (`strip`, `allow`, `reject`: what a DTO does with fields it does not declare), `ConfigKeyCaseItems` (`as-is`, `kebab`, `snake`, `upper-snake`: how `@ConfigKey` spells a key), `LanguageCodeItems` (`leyyo.core.LanguageCode`: the 183 two-letter codes of ISO 639-1, without the withdrawn `iw`, `in`, `ji`, `mo` and `sh`) and `ChangeOutcomeItems` of `@leyyo/app-config` (`leyyo.config.ChangeOutcome`: how a change while running ended). A language code is not a language tag: `tr` is one, `tr-TR` is a tag of BCP 47, and `languageTags` reads tags the way the core, the rule packages and the locales do: `canonical(tag)` writes one in its canonical form (`TR-tr` is `tr-TR`, `en-latn-us` is `en-Latn-US`; `undefined` when it is not well formed, as `tr_TR`), `rangesOf(header)` reads an `Accept-Language` value, best first, without `*`, `q=0` and weights that are no weight.',
@@ -304,7 +304,7 @@ out('saved', saved);`,
   },
   {
     id: 'enum',
-    level: 'guru',
+    level: 'extend',
     label: 'An enum you do not own',
     summary:
       'A library that ships a TypeScript enum (a payment provider’s statuses, a cloud SDK’s regions) can not be turned into a literal, but it can still be a type with an FQN: `defineEnum(Enum, fqn, { alt })` registers it, and a field names it like any literal. Its values, its keys and the extra spellings are taken, all in any case, so `PAID`, `Paid` and `paid` are one value; a value it does not have is refused with a `ChoiceMismatchError`, as outside a literal. New code of your own writes literals; numeric enums are never written (their values say nothing in a log or an answer).',

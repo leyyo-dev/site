@@ -15,7 +15,7 @@ export const LEGACY_SECTIONS: readonly PiiSink[] = [
   {
     id: 'connect',
     principles: ['12f-4'],
-    level: 'beginner',
+    level: 'build',
     label: 'A connection, its keys and the pool',
     summary:
       "Each system has a driver: `LegacySftp`, `LegacySsh`, `LegacyFtp`, `LegacyLdap`, `LegacySoap`, `LegacyImap`. A connection is set up once in `main.ts`: `.configure(LEGACY_SFTP_CONFIG)` reads its keys from the environment and the config files (`LEGACY_SFTP_*`; a connection named other than `main` reads `LEGACY_SFTP_<NAME>_*`), `.configure({ ... })` takes the options in code. `.attach()` builds it there and returns it; a setup left without `.attach()` is attached at the start. `LegacyHost` opens every connection at bootstrap and closes it at shutdown; a required connection that cannot open stops the start. A service takes a connection with `@InjectLegacy(LegacySftp, 'partner')` (typed by its class; `@InjectLegacy('partner')` gives `LegacyBase`) or `legacies.get(LegacySftp, 'partner')`; both are read on every access, so the order of setup and bootstrap does not matter. Names are kebab-case and unique in the pool. `legacies.list()` gives every connection with its `name`, `tech` and `isConnected`; after the stop `isConnected` is `false`.",
@@ -85,7 +85,7 @@ LegacyFtp.named('archive').configure({ host: 'ftp.velo.local', root: '/archive' 
   {
     id: 'files',
     principles: ['solid-l'],
-    level: 'beginner',
+    level: 'build',
     label: 'Files over SFTP and FTP: one interface',
     summary:
       '`LegacySftp` and `LegacyFtp` implement the same `LegacyFiles`: `list`, `stat`, `exists`, `read`, `readStream`, `write`, `rename`, `remove`, `mkdir`, `rmdir`, with `LegacyFileEntry` (`name`, `path`, `type`, `size`, `modifiedAt`) and `LegacyFileType` (`file`, `directory`, `symlink`, `other`), so code that takes `LegacyFiles` moves between them. Paths are POSIX paths relative to the connection’s `root` (absolute, or relative to the login folder), which the driver checks when it opens and never creates; an absolute path, a path with `..`, or the root where a file is needed is a `LegacyRequestError`. `write` takes text, bytes or a stream and writes a temporary file next to the target (`.<name>.<random>.tmp` on SFTP, `.<name>.<random>.part` on FTP), then renames it into place, so a reader never sees half a file; `canOverwrite: false` refuses an existing file with `LegacyConflictError` (409). A missing file is `LegacyNotFoundError` (404), and `rmdir` of a folder that is not empty `LegacyConflictError` (409). `remove`, `rmdir` and `mkdir` do nothing when there is nothing to do; `mkdir` creates the missing parents.',
@@ -135,7 +135,7 @@ await app.stop(); // hide`,
   {
     id: 'ssh',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'Commands over SSH',
     summary:
       '`LegacySsh` keeps one SSH connection (`ssh2`) open from bootstrap to shutdown and runs every command on a channel of its own; a dropped connection is made again by the next operation. `exec(command, { cwd, env, stdin, timeoutMs, maxOutputBytes })` runs a command through the user’s shell and waits for it to end: `{ stdout, stderr, code, signal? }`, the output as UTF-8 text. A non-zero exit code is a result, never an error; a command ended by a signal has `code: null` and its `signal`. `cwd` and `env` are set with a POSIX shell’s `cd` and `export` before the command; an `env` name that is not letters, digits and `_` is a `LegacyRequestError` (400); `stdin` is written to the command’s input. A command longer than its timeout (5 minutes by default) fails with `LegacyTimeoutError` and its channel is closed; output past `maxOutputBytes` (16 MiB by default, stdout and stderr together) fails with `LegacyQuotaError` (429). In a test, `LegacySshMemory` runs no shell: `answer(command, result)` says what a command answers (an exact text or a regular expression, a result or a function of the call), and `commands` lists what it was asked, with `cwd` and `env`. The server is checked by its host key: `hostFingerprint` (`SHA256:...`, as `ssh-keygen -l` prints it) is required, and a server with another key is refused with `LegacyAuthenticationError`.',
@@ -193,7 +193,7 @@ LegacySsh.named('booking')
   {
     id: 'ldap',
     principles: ['secure-by-default'],
-    level: 'beginner',
+    level: 'build',
     label: 'A directory: search and check a password',
     summary:
       '`LegacyLdap` (on `ldapts`) binds as the service account (`bindDn`, `password`; anonymous without them) when it opens, and binds again, after StartTLS when `startTls` is set, on the first operation after the server dropped it. `search(filter, { base, scope, attributes, sizeLimit, paged })` gives the entries that match (`scope` is `base`, `one` or `sub`, the default; the base is `baseDn` when missing); `findOne` the first or `undefined`; `authenticate(dn, password)` whether the password is the user’s, by a bind on a client of its own, `false` for a wrong one and for an empty password without asking the server (LDAP takes it as an anonymous bind). Adding an entry that exists is `LegacyConflictError` (409). `LegacyLdapMemory` keeps a directory in memory with the driver’s errors; its filters are equality, presence, substring, `>=`, `<=`, `&`, `|` and `!`. `add`, `modify` (ldapts `Change` objects), `delete` and `compare` change and check entries. A filter is a text or an ldapts filter object; a value of a user never goes into a filter text by hand: `ldapts.escapeFilter` escapes it, and the filter objects need no escaping. `paged` reads more entries than the server’s own limit (1000 in Active Directory) in pages, as one list.',
@@ -267,7 +267,7 @@ await app.stop(); // hide`,
   },
   {
     id: 'soap',
-    level: 'beginner',
+    level: 'build',
     label: 'SOAP services',
     summary:
       '`LegacySoap` is the client of one WSDL (on the `soap` library): opening loads the WSDL, so a wrong one stops the start. `call(operation, args, { headers, soapHeaders, timeoutMs })` runs an operation by its name and gives `{ result, rawResponse }`, the body of the answer and its XML; an operation the WSDL does not have is a `DeveloperError` (`leyyo.legacy.soap.unknown-operation`). `operations()` lists the WSDL’s operations (`service`, `port`, `operation`, `input`, `output`). `security` is `none`, `basic` (HTTP Basic) or `ws-security` (a UsernameToken, `passwordType` `text` or `digest`); `endpoint` replaces the address in the WSDL. A Fault of the client is `LegacyRequestError` (400), one of the server `LegacySystemError`, a WS-Security Fault or HTTP 401/403 `LegacyAuthenticationError`; the params carry `faultCode`, `faultSubcode`, `faultString` and the HTTP `status`, never the body. The metrics label every call `op="call"`, never with the operation’s name. A Fault of the server (`soap:Server`, `Database offline`) is a `LegacySystemError` with no status of its own: a fault of the service, not of its caller. `LegacySoapMemory` reads no WSDL: `answer(operation, handler)` and `fault(operation, { code, text })` say what an operation answers, and `calls` lists the calls it took.',
@@ -348,7 +348,7 @@ LegacySoap.named('bank')
   },
   {
     id: 'imap',
-    level: 'beginner',
+    level: 'build',
     label: 'A mailbox over IMAP',
     summary:
       '`LegacyImap` (on `imapflow`) reads a mailbox of Exchange, Microsoft 365, Gmail, Dovecot or any IMAP4rev1 server; messages are named by their UID. `mailboxes()`, `search(mailbox, query)` (imapflow’s search object: `{ seen: false, from, since }`), `fetch(mailbox, uids, query)` (`source`, `envelope`, `flags`, `size`, `internalDate`, `bodyStructure`, `headers`), `download(mailbox, uid, part?)` as a stream, `markSeen` / `markUnseen`, `move` (the new UIDs when the server tells them, a `Map` of old UID to new; a moved message keeps its flags), `delete` (for good: `\\Deleted` and EXPUNGE) and `append`. The login is a `password` or an OAuth2 `accessToken` (XOAUTH2), which wins; `secure` (TLS from the start) is the default, and without it the connection must upgrade with STARTTLS before it logs in. Every operation on a mailbox holds imapflow’s lock of the connection, so they run one after the other; a stream of `download` keeps the lock until it is read to its end or destroyed. A mailbox that does not exist is `LegacyNotFoundError` (404). `LegacyImapMemory` keeps the mailboxes in memory; `deliver(mailbox, source, flags?)` puts a message in as a mail server would.',
@@ -390,7 +390,7 @@ await app.stop(); // hide`,
   {
     id: 'timeouts',
     principles: ['timeouts'],
-    level: 'expert',
+    level: 'scale',
     label: 'Timeouts that never wait forever',
     summary:
       'Every wait on a legacy system has a default: a generous ceiling that only stops waiting forever on a system that went silent, never one that cuts normal work short (the table above). Each is an option and a config key with its unit in the name (`connectTimeoutMs`, `timeoutMs`, ...), and `0` turns it off. An operation that runs out of its time is `LegacyTimeoutError` (504) and the connection stays up; a connect of SSH, FTP or IMAP that runs out of its time is `LegacyUnavailableError`, the server cannot be reached. A stream a caller gets (`readStream` of SFTP and FTP, `download` of IMAP) holds something on the server: a file handle, the one control connection of FTP, the lock of a mailbox. A stream nobody reads for `downloadIdleTimeoutMs` (60 seconds by default) is destroyed with `LegacyTimeoutError`, which gives that back; it has an `error` listener from the start, so a failure before anyone reads never ends the process. `legacyDownloadGuard.wrap(stream, { connection, op, idleTimeoutMs, release })` is that guard, for a driver of your own; `LEGACY_DOWNLOAD_IDLE_TIMEOUT_MS` is its default (60,000), `release` runs once whether the stream was read to its end or destroyed, and the error carries `connection`, `op` and `idleTimeoutMs` (504). `close()` of SSH and SFTP says goodbye and destroys the socket of a server that has not closed it within 5 seconds.',
@@ -427,7 +427,7 @@ out('released', remote.destroyed);`,
   {
     id: 'errors',
     principles: ['graceful-degradation'],
-    level: 'expert',
+    level: 'scale',
     label: 'The errors of a legacy system, by class',
     summary:
       'Every driver maps its library’s errors to the same eight classes of `@leyyo/legacy` (the table above), the library’s error as the cause and `connection` and `op` in the params: a caller catches `LegacyNotFoundError`, never an SFTP `NO_SUCH_FILE`, an FTP 550, an LDAP 32 or an IMAP `NONEXISTENT`. Only `LegacyUnavailableError` (503: the system cannot be reached, the connection broke) marks a connection down. A refused login or right is `LegacyAuthenticationError`, 500, a problem of the setup; a timeout of one operation or a refusal for now (FTP 450 and 451, an IMAP `UNAVAILABLE` answer) is `LegacyTimeoutError` (504); a limit, a busy or throttled answer (a SOAP 429, LDAP 51, imapflow’s `ETHROTTLE`, FTP 452 and 552) is `LegacyQuotaError` (429); none of them takes the connection down. Their message names the connection and the operation (`Legacy system bank has no such item (read)`), and the params carry `connection` and `op`. An operation on a connection that was closed is `LegacyUnavailableError` (503). `mapError(e, op)` maps an error of the native client the same way, for code that uses `native`. Mistakes of the code or the setup are `DeveloperError`s with a key (`leyyo.legacy.not-found`, `leyyo.legacy.duplicate-name`, ...), listed below.',
@@ -463,7 +463,7 @@ await app.stop(); // hide`,
   {
     id: 'optional',
     principles: ['graceful-degradation', '12f-11'],
-    level: 'expert',
+    level: 'scale',
     label: 'Optional connections, health, metrics and hooks',
     summary:
       'Every connection is required: one that cannot open at bootstrap stops the start. `.optional()` lets the application start without it: it is logged once as down and tried again in the background, and its operations fail at once with `LegacyUnavailableError` until it is back. An operation that fails with `LegacyUnavailableError` marks it down the same way; the other classes fail that call only, and an error that did not come from the system (a stream or a callback of the caller) never changes the state. `LegacyHost` gives every connection a non-critical health check, `legacy-<name>` (`ping()`: the driver’s cheapest call: `true` on SSH, the attributes of the root on SFTP, a `HEAD` of the service’s address on SOAP), which shows `required: false` for an optional one and `usedBy`, the classes that inject it. `legacyMetrics` counts `legacy_operations_total{connection, op, result}` (`result`: `ok`, `not-found`, `conflict`, `error`) and `legacy_operation_duration_seconds{connection, op}`; `op` is a fixed word (`exec`, `list`, `search`, `call`, ...), never a path, a command or a filter. Both reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`legacies.hook(...)`, or `.hook(...)` of one setup) is told when a connection opens and closes: the area (`legacy`), the driver (`tech`), its name, whether options or a config were given, the resolved options with every `@Secret()` field as an HMAC digest (left out without a `digestKey`), never the values of `.native(...)` (`hasNative` says only whether there were any). A hook runs after the work and never fails it.',
@@ -511,7 +511,7 @@ LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG).optional().attach();
   {
     id: 'secure',
     principles: ['secure-by-default'],
-    level: 'expert',
+    level: 'scale',
     label: 'Credentials, TLS and what leaves the service',
     summary:
       'The secrets of every config (`LEGACY_*_PASSWORD`, `LEGACY_SSH_PRIVATE_KEY`, `LEGACY_SSH_PASSPHRASE`, `LEGACY_IMAP_ACCESS_TOKEN`) are `@Secret()` fields: masked in logs, HMAC digests in hooks. SSH and SFTP check the server’s host key against `hostFingerprint`; skipping the check (`isHostKeyUnchecked`) works only on a developer machine or in the development environment. FTP speaks plain FTP, explicit FTPS (`AUTH TLS`) or implicit FTPS (`security`), its CA and client certificate in `.native({ secureOptions })`; a certificate the client does not trust is `LegacySystemError`. LDAP takes `ldaps://` or `startTls` (never both: `leyyo.legacy.ldap.start-tls-on-ldaps`), its CA in `.native({ tlsOptions })`. SOAP sends its `headers` and the `Authorization` of `basic` only to the origin of the WSDL and of the service, never to a schema imported from another host, and never over plain `http` after an `https` WSDL (a warning is logged); an answer is cut at `maxResponseBytes` (10 MiB by default) with `LegacyQuotaError` as it is read. IMAP logs in with an OAuth2 token where the server takes one.',
@@ -545,7 +545,7 @@ LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG) // LEGACY_IMAP_DAMAGE_A
   },
   {
     id: 'testing',
-    level: 'expert',
+    level: 'scale',
     label: 'Tests without a server',
     summary:
       'Every driver ships a memory double under its `/testing` entry: `LegacySftpMemory`, `LegacyFtpMemory`, `LegacySshMemory`, `LegacyLdapMemory`, `LegacySoapMemory`, `LegacyImapMemory`. Each is a subclass of its driver, set up the same way (`.create(name).configure(...).attach()`), so `legacies.get(LegacySftp)` and `@InjectLegacy(LegacySftp, ...)` give it and its operations run through the base (the open check, the metrics, the state of the connection); it opens no socket. Each covers a documented subset and refuses the rest with a `DeveloperError` (`leyyo.legacy.sftp.memory-unsupported`, `leyyo.legacy.ssh.memory-unknown-command`, `leyyo.legacy.ldap.memory-unsupported`, `leyyo.legacy.imap.memory-unsupported`). `LegacyFilesMemory` of `@leyyo/legacy/testing` is the file server the SFTP and FTP doubles keep their files in (`files`), with the drivers’ path rules: a test of code that takes `LegacyFiles` uses it as it is. Its `stat` of a missing path is `undefined` and `exists` `false`, a folder’s `type` is `directory`, and a write into a missing folder is `LegacyNotFoundError` (404). `legacies.$testReset()` forgets every connection, setup and hook without closing them; `testResets.$testRun()` of `@leyyo/core` runs it with the others.',
@@ -575,7 +575,7 @@ out('b.csv', new TextDecoder().decode(await files.read('inbox/2026/11/b.csv')));
   },
   {
     id: 'native',
-    level: 'guru',
+    level: 'extend',
     label: 'The library underneath',
     summary:
       "Each driver wraps one library and ships it, so an application never installs it itself and the process holds one copy: `ssh2` (`import { ssh2 } from '@leyyo/legacy-ssh'`), `basicFtp`, `ldapts`, `soap` and `imapflow` from their driver packages. `.native(...)` of a setup takes the library’s own options that no environment variable carries (ssh2’s `ConnectConfig` without what the options set, basic-ftp’s TLS and client options, ldapts’ `ClientOptions`, the client options of `soap` with `tls` or a whole `httpsAgent`, imapflow’s options with a `logger`); the driver’s options win over it, with a warning per setting. `native` of an open connection is the library’s client (ssh2’s `Client`, basic-ftp’s `Client`, the `Client` of `soap`, ...) for what the driver does not offer: port forwarding, a shell, another port of a WSDL. Reading it before the connection opens is a `DeveloperError` (`leyyo.legacy.not-open`). Its errors come as the library throws them; `mapError(e, op)` turns them into the classes of the package. On FTP, `native` bypasses the queue of the one control connection, so it is not used while operations run; on IMAP it is a new client after a reconnect.",
@@ -608,7 +608,7 @@ class BookingTunnel {
   {
     id: 'own-driver',
     principles: ['solid-o'],
-    level: 'guru',
+    level: 'extend',
     label: 'A driver of your own',
     summary:
       'A system the platform has no driver for (an AS/400 over a socket, a vendor protocol) gets one by extending `LegacyBase<N, O, C>`: `N` the library’s client, `O` the options (extending `LegacyOptions`: `connectTimeoutMs`, `timeoutMs`), `C` the config class when it differs. It implements `open()` (create the client and connect, reading `this.resolved()`), `shut(native)`, `check(native)` (the cheapest call that proves the system answers, for `ping`) and `errorClassOf(e)` (the class of a library error, `undefined` for `LegacySystemError`); `isNetworkCode(code)` tells Node’s codes of a system that cannot be reached, `warnOwned(native, keys)` warns for the settings of `.native(...)` it sets itself. Each public operation runs through `run(op, (native) => ...)`, which checks the connection is open, maps the errors and measures the operation; `op` is a fixed kebab-case word. A static `create(name)` returns a `LegacySetup` with the driver’s factory and its config class (`@Config(..., { prefix, onDemand: true })`); `configure` and `named` come from the base. The base gives it the rest: the pool, `@InjectLegacy`, the lifecycle, the health check, the metrics, the hooks and optional connections. A memory double extends the driver and overrides `open`, `shut`, `check` and the operations.',

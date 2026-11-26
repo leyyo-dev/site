@@ -16,7 +16,7 @@ import type { PiiSink } from './pii.curated.ts';
 export const DECORATOR_SECTIONS: readonly PiiSink[] = [
   {
     id: 'define',
-    level: 'beginner',
+    level: 'build',
     label: 'A decorator of your own',
     summary:
       'Every decorator of leyyo, the ones of the packages and yours, is defined the same way: an FQN, where it may be written, its tags, and a check of its options. The registry keeps every use, so the code can ask which classes carry it (`registry.classesBy`) and with which options (`registry.decoratorsOf`), and a wrong option fails as the class is defined, with the error its `validate` throws (`@Audited({ retainDays: 0 })` is `velo.shop.audited.invalid-days` below). Why a definition and not a plain function: a plain decorator knows nothing of where it may go and says nothing when it is misused, so a mistake is ignored until something reads it; a definition is checked in one place, and misuse fails at the start. The FQN is its one name in the registry, in error messages and in the manifest, the same whatever file imports it. Defining it takes two calls: `registry.define` makes the definition, and `factory` links the function a class writes to it, so `registry.get(Audited)` finds the definition from the function. These are the standard decorators of the language (TC39), not TypeScript’s `experimentalDecorators`: no `emitDecoratorMetadata`, no `reflect-metadata`, and nothing a bundler or `tsx` can drop. Their metadata lives on `context.metadata` and in the registry.',
@@ -70,7 +70,7 @@ out('rentalAudit', rentalAudit);`,
   },
   {
     id: 'clear',
-    level: 'expert',
+    level: 'scale',
     label: 'What a class inherits, and what it drops',
     summary:
       'A subclass inherits the decorators of its parents. `@ClearProto` drops them: all, the ones named, or the ones with a tag (and is listed itself, so the registry shows that something was dropped on purpose); `@IgnoreRules` does the same for one member. The base keeps its decorators; only the subclass is cleared.',
@@ -110,7 +110,7 @@ out('demo', registry.decoratorsOf(DemoRentalService).map((d) => d.def.fqn));`,
   },
   {
     id: 'instances',
-    level: 'expert',
+    level: 'scale',
     label: 'How a class may be created',
     summary:
       'Three rules of a class that TypeScript can not say: `@StaticClass` is never created (it groups static members), `@Singleton` is created once (the class with its one exported instance), `@FinalClass` is never extended. A broken rule is a developer error at once, with the class and the fix: `leyyo.core.class.static` for a `new` of a static class, `leyyo.core.class.singleton` for a second instance, `leyyo.core.class.final` for an instance of a subclass of a final class (the language has no hook when a class extends another, so the subclass is refused when it is created).',
@@ -157,7 +157,7 @@ try {
   },
   {
     id: 'rules-of-use',
-    level: 'expert',
+    level: 'scale',
     label: 'Where a decorator may be written',
     summary:
       "A definition says where its decorator belongs, and a wrong use fails at the start, not when something reads it later: `targets` (a class, a method, a field, an accessor), `repeat: 'once'` (once per target), `requiresClass` (only in a class that carries another decorator, as a route only in a `@Controller`), `contexts` (only in the handlers of these transports) and `conflicts` (never with another one on the same target). A wrong target (`leyyo.core.decorator.invalid-target`) and a second use (`leyyo.core.decorator.repeated`) fail as the class is defined; `requiresClass` (`leyyo.core.decorator.requires-class`) and `conflicts` once every class is known, at the lock stage of the start (`registry.check()`): the decorator of a member runs before the decorator of its class, so whether the class carries the other decorator is known only later. `alias` gives a decorator another name for a team, narrower but never wider than the original.",
@@ -211,7 +211,7 @@ try {
   },
   {
     id: 'method-interceptors',
-    level: 'expert',
+    level: 'scale',
     label: 'A decorator that wraps a method',
     principles: ['solid-o'],
     summary:
@@ -314,7 +314,7 @@ export const Retryable = retryableDef.factory((options: RetryableOptions) =>
   },
   {
     id: 'own-work',
-    level: 'guru',
+    level: 'extend',
     label: 'A decorator that does work, and the registry as a source',
     summary:
       'A decorator may do work of its own besides being recorded: `onDecorate` runs when it is applied (to write a rule, to register a class), and `replace` gives back what stands in place of the decorated member: a method wrapped, an accessor that resolves late. To wrap a method of a service, `defineMethodInterceptor` (above) does this for you, with an order between several. A tool reads the registry instead of the source: `definitions({ category, tags, context })` lists the decorators of a kind, `classesBy` the classes that carry one, `decoratorsOf` what a class carries with its options, and `onApply` hears every use as it happens, so a package can build its own index (the routes of a controller, the jobs of a scheduler) without a scan of the classes at the start.',
@@ -373,7 +373,7 @@ out('metrics', registry.definitions({ tags: ['metrics'] }).map((d) => d.fqn));`,
   },
   {
     id: 'authors',
-    level: 'guru',
+    level: 'extend',
     label: 'For package authors: definitions, categories, order and replaced classes',
     summary:
       '`registry.define` answers a `DecoratorDef`: its fields are the spec as it was given (`fqn`, `targets`, `category`, `tags`, `contexts`, ...), `factory(fn)` links a decorator function to it (so `registry.get(Audited)` finds the definition), `decorate(options)` makes the decorator, `alias({ fqn })` a narrower one whose `root` is the original and for which `isA(original)` holds. A category says what a decorator is for: one of `BUILTIN_CATEGORIES` (`system`, `marker`, `di`, `lifecycle`, `host`, `endpoint`, `field`, `pipe`, `validator`, `middleware`, `method-interceptor`, `policy`, `doc`; `system` is the core’s own and refused; `method-interceptor` belongs to `defineMethodInterceptor`: `registry.define` with that category fails at once with `leyyo.core.method-interceptor.invalid`, so no method is ever wrapped by a decorator that does not know its `around`) or one added with `registry.defineCategory(name)`; an unknown one is `leyyo.core.decorator.unknown-category` as the decorator is defined. A context is one of `BUILTIN_CONTEXTS` (`http`, `graphql`, `ws`, `grpc`, `mqtt`, `event`, `cron`, `cli`, `http-client`, `event-publisher`) or one a transport adds with `registry.defineContext(name)`. Where the core orders things by constraints (middleware, lifecycle hooks, method interceptors), it uses `stableTopologicalSort(items, constraints)`: the given order is kept, a constraint moves an item only where it must, a constraint on a missing item is ignored, and constraints that form a cycle fail with `leyyo.core.order.cycle` naming the source of each (`Order constraints form a cycle: stock → price (velo.Price), price → stock (velo.Stock)`). A decorator that replaces a class (`@FinalClass`, `@Override`) links the old reference to the new one with `linkReplacement(original, replacement)`; `resolveForward` follows the chain to its latest form and `resolveOriginal` back to the first, which is how the registry, the container and the FQN find a class written before its decorator ran: after `linkReplacement(Desk, GuardedDesk)`, `resolveForward(Desk)` is `GuardedDesk` and `resolveOriginal(GuardedDesk)` is `Desk`.',
