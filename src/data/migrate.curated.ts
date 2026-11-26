@@ -210,7 +210,7 @@ out('applied', report.applied);
 await app.stop(); // hide`,
       },
     ],
-    nest: 'Flyway checks a checksum; the migrations of an ORM usually do not, and an edited migration goes unnoticed.',
+    nest: 'Flyway and Prisma Migrate keep a checksum; TypeORM’s migrations keep none, so an edited migration goes unnoticed there.',
   },
   {
     id: 'seeds',
@@ -364,7 +364,7 @@ try {
 clearInterval(alive); // hide`,
       },
     ],
-    nest: 'Every pod runs the migrations, or a job of the deploy does with no lock, and two deploys at once run them twice.',
+    nest: 'Prisma Migrate and knex take a lock; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
   },
   {
     id: 'running',

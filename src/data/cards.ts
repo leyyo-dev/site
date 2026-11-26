@@ -58,6 +58,8 @@ export interface Card extends LineRange {
   readonly situation: string;
   readonly tags: readonly CardTag[];
   readonly isOnLanding: boolean;
+  /** A candy card: NestJS and its official packages have nothing for it; teams write it by hand. */
+  readonly isCandy?: boolean;
   /**
    * Why the card is off the site for now, when a measurement no longer backs its claim; a
    * withdrawn card is shown nowhere until the reason is gone and this field is removed.
@@ -185,6 +187,7 @@ import '@leyyo/app-infra';
     // Card 19 of common-mono docs/site-home.md; rechecked against NestJS 12.5.1 on 2026-11-20 (run
     // with nestjs-cls 7.0.2, nestjs-pino 5.3.2, @nestjs/axios 12.0.2: HTTP in, axios out, TCP).
     id: 'correlation',
+    isCandy: true,
     title: 'One correlation id, every hop',
     situation: 'Orders calls billing over HTTP and publishes an event; mail consumes it and fails.',
     tags: ['observability', 'short-code'],
@@ -267,6 +270,7 @@ mail     cid=7f3a`,
     // Card 44 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-19. Nest has
     // no relation layer: its best form is the ORM's join with select and a batched call by hand.
     id: 'relations',
+    isCandy: true,
     title: 'Related records: stored as ids, shown with their names',
     situation:
       'A list of 100 order lines shows the bike model and the branch of each by name; the models live in another service.',
@@ -1059,6 +1063,7 @@ export class PaymentService {
     // Card 28 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 (run:
     // store 80, cache 90 after a read that outlived an update).
     id: 'cache-aside',
+    isCandy: true,
     title: "A cache that can't lie",
     situation: 'A bike model is read through Redis while another request updates it.',
     tags: ['short-code'],
@@ -1107,6 +1112,7 @@ async update(id: string, d: BikeModelPatch) {
     // Card 30 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20 with
     // @casl/ability 7.1.3 and @casl/mongoose 9.1.1 (accessibleBy run).
     id: 'record-rules',
+    isCandy: true,
     title: 'Row rules inside the query',
     situation:
       'A branch manager lists only the repair tickets of her branches, and writes only those.',
@@ -1287,6 +1293,7 @@ find() {
   {
     // Card 21 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
     id: 'context-field-rules',
+    isCandy: true,
     title: 'Context fields with rules',
     situation:
       'The branch of the caller, set once, sent on to the next service; the user name, never.',
@@ -1327,6 +1334,7 @@ find() {
   {
     // Card 34 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
     id: 'bulk',
+    isCandy: true,
     title: 'Three calls, one round trip',
     situation: 'A page needs an order, its customer and a new note in one request.',
     tags: ['security'],
@@ -1418,6 +1426,7 @@ nest start --watch`,
     // Card 36 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Both
     // cookie values were produced by running the code.
     id: 'encrypted-cookies',
+    isCandy: true,
     title: 'Cookies nobody can read, keys that rotate',
     situation: 'A session id in a cookie, with keys that change without logging anyone out.',
     tags: ['security', 'short-code'],
@@ -1473,6 +1482,7 @@ nest start --watch`,
   {
     // Card 38 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20.
     id: 'test-data',
+    isCandy: true,
     title: 'Test data that tests what breaks',
     situation: 'Twenty valid orders for a test, the same on every run.',
     tags: ['short-code'],
@@ -1622,6 +1632,7 @@ export class PriceService {
     // Card 13 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Tag
     // `operations` decided by Claude, 2026-11-20, user may revise.
     id: 'warnings',
+    isCandy: true,
     title: 'Warnings you can silence, one at a time',
     situation: 'A startup warning does not apply to one class; keep it for every other class.',
     tags: ['operations'],
@@ -1848,6 +1859,7 @@ book(booking: Booking) {} // leyyo gen records the type: "3" arrives as 3, 73 is
     // pods start paused only once a central application answers broker.paused-readers. Tag
     // `operations` decided by Claude, 2026-11-20, user may revise.
     id: 'pause-consumers',
+    isCandy: true,
     title: 'Stop a consumer on every pod',
     situation: 'The mail service must stop reading order events for a while, on all its pods.',
     tags: ['operations'],
@@ -2066,6 +2078,7 @@ export class OrdersController extends OrdersApi {
     // Card 49 of common-mono docs/site-home.md; checked against NestJS 12.5 on 2026-11-20. Run:
     // tenant A's payload copied into tenant B's row read in clear; the cache held the clear IBAN.
     id: 'encrypted-fields',
+    isCandy: true,
     title: 'Encrypted fields, per tenant, with keys that rotate',
     situation: "Suppliers' IBANs: no backup, cache or other tenant may read them.",
     tags: ['security', 'short-code'],
@@ -2272,6 +2285,7 @@ export class OrderRepository {
     // Card 53 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
     // @openfeature/nestjs-sdk 0.2.7).
     id: 'maintenance-switch',
+    isCandy: true,
     title: 'Turn a route off, without a deploy',
     situation: 'A partner system is down for an hour; the rental routes should say so.',
     tags: ['operations'],
@@ -2557,6 +2571,7 @@ export class RentalResolver {
     // Card 56 of common-mono docs/site-home.md; checked against NestJS 12.5.1 on 2026-11-20 (run,
     // nestjs-cls 7.0.2).
     id: 'memo-per-call',
+    isCandy: true,
     title: 'Once per call, only when it is used',
     situation: "The caller's permissions, read by several services in one call, and by few routes.",
     tags: ['observability', 'short-code'],
@@ -2990,6 +3005,7 @@ paths:
     // @sentry/nestjs 11.15.0: HttpExceptions are never reported). The leyyo side's server is the
     // sample hook server of leyyo/playbook-mono (in memory, no grouping or delivery).
     id: 'error-watch',
+    isCandy: true,
     title: 'Act on an error, without a deploy',
     situation:
       'Payments are declined more than usual; ops wants to see each one, on every pod, now.',
@@ -3046,6 +3062,7 @@ hubAreas.errors(); // HUB_ERRORS_CAN_WATCH=true`,
     // Logger.overrideLogger changed every class of the process). The leyyo side's server is the
     // sample hook server of leyyo/playbook-mono (in memory).
     id: 'logger-levels',
+    isCandy: true,
     title: 'Debug one class in production, now',
     situation:
       'One order fails on some pods; ops wants debug logs of OrderService only, for an hour.',
@@ -3307,6 +3324,7 @@ export class RentalsController {
     // Card 61 of common-mono docs/site-home.md; checked against NestJS 12.6.0 with nestjs-cls
     // 7.0.2 and @nestjs/axios 12.0.2 on 2026-11-21 (both services run, the value arrived).
     id: 'propagate',
+    isCandy: true,
     title: 'A value that travels with the call',
     situation: 'The tenant of a call reaches the pricing service the rentals service calls.',
     tags: ['short-code', 'security'],
@@ -3377,5 +3395,618 @@ export class PricesController {
       result:
         'One word on the field: HTTP, gRPC and messages carry it, personal data never, and only a trusted caller sets it.',
     },
+  },
+  {
+    // Candy card, 2026-11-27. Measured: scenario cron-replicas of /measured-vs-nestjs/ (samples-t18,
+    // 2026-11-26): NestJS 12.6.3 with @nestjs/schedule 12.0.4 ran every tick on both replicas;
+    // @leyyo/scheduler 2.0.24 with @leyyo/scheduler-sql 2.0.7 on PostgreSQL 16 ran each tick once.
+    // The takeover of a dead pod's run is scheduler-t129 of scheduler-mono (`delivery:
+    // 'at-least-once'`), not part of that measurement. The measurement also found a leyyo defect:
+    // two replicas creating the store's tables at the same moment raced; @leyyo/scheduler-sql 2.0.8 fixed it.
+    id: 'cron-once',
+    title: 'A cron job once, not once per pod',
+    situation:
+      'Velo scales the shop to two pods for Black Friday, and the stock count starts running twice.',
+    tags: ['operations'],
+    isOnLanding: true,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/schedule',
+      files: [
+        {
+          file: 'stock-count.service.ts',
+          lang: 'ts',
+          code: `@Cron('*/2 * * * * *')
+async count(): Promise<void> {
+  // the stock count of the branches
+}`,
+        },
+        {
+          file: 'two replicas, samples-t18',
+          lang: 'text',
+          code: `every tick: runs 2, pids 2`,
+        },
+      ],
+      result:
+        'Every pod runs every tick; once per tick is a lock of your own, or a single scheduler pod.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'stock-count.scheduler.ts',
+          lang: 'ts',
+          code: `@Scheduler({ pattern: '*/2 * * * * *', description: 'the stock count of the branches' })
+export class StockCountScheduler extends BaseScheduler {
+  override async run(ctx: SchedulerContext): Promise<void> {
+    // the stock count of ctx.scheduledAt
+  }
+}`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `CronerProvider.create()
+  .scheduler({ store: sqlSchedulerStore('main', { shouldCreateTables: true }) })
+  .attach();`,
+        },
+        {
+          file: 'two replicas, samples-t18',
+          lang: 'text',
+          code: `every tick: runs 1 (whichever replica claimed it)`,
+        },
+      ],
+      result:
+        "Each time runs once, on the pod whose claim came first; with delivery: 'at-least-once' another pod takes over the run of a pod that died.",
+    },
+    more: { href: '/measured-vs-nestjs/#cron-replicas', label: 'Measured on two replicas' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: webhooks-emit and webhooks-main of /webhooks/
+    // (webhooks.curated.ts, outputs in webhooks.generated.json); the sender, pause, disable and
+    // replay from the same page. NestJS side: nothing built in (the `nest` lines of that page); the
+    // queue is @nestjs/bullmq with BullMQ's `attempts` and `backoff`, the call @nestjs/axios.
+    id: 'outgoing-webhooks',
+    title: 'Webhooks to your partners, in one emit',
+    situation:
+      'Acme’s accounting wants to hear when a Velo invoice is paid, and its server is down during every deploy.',
+    tags: ['short-code', 'security'],
+    isOnLanding: true,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/bullmq + @nestjs/axios',
+      files: [
+        {
+          file: 'invoice.service.ts',
+          lang: 'ts',
+          code: `for (const sub of await this.subs.findBy({ owner: 'org-velo' })) {
+  await this.queue.add('send', { subId: sub.id, body }, {
+    attempts: 8,
+    backoff: { type: 'exponential', delay: 5_000 },
+  });
+}`,
+        },
+        {
+          file: 'webhook.processor.ts',
+          lang: 'ts',
+          code: `@Processor('webhooks')
+export class WebhookProcessor extends WorkerHost {
+  async process(job: Job<{ subId: string; body: string }>) {
+    const sub = await this.subs.findOneByOrFail({ id: job.data.subId });
+    const signature = createHmac('sha256', sub.secret).update(job.data.body).digest('base64');
+    await firstValueFrom(this.http.post(sub.url, job.data.body, { headers: { signature } }));
+  }
+}`,
+        },
+      ],
+      result:
+        'One backoff for every receiver; Retry-After, 410, pausing a failing endpoint, replay, one message per event and private addresses are code of your own.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'invoice.service.ts',
+          lang: 'ts',
+          code: `await webhooks.emit({
+  owner: 'org-velo',
+  type: 'invoices.invoice-paid',
+  data: { invoiceId: 'inv-1042', amountEur: 49.9 },
+  key: 'invoice-paid:inv-1042', // one message per paid invoice
+});`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // guards addresses
+dataProtection.configure({ store: new EntityKeyStore() }); // the secrets, encrypted
+webhooks.use(sqlWebhookStore('main'));`,
+        },
+        {
+          file: 'emitted twice',
+          lang: 'text',
+          code: `first: outcome "added", deliveries 2
+again: outcome "kept", deliveries 0`,
+        },
+      ],
+      result:
+        'Standard Webhooks signatures, Svix’s schedule with Retry-After, pause and disable of a failing endpoint, replay, and public addresses only.',
+    },
+    more: { href: '/webhooks/', label: 'Webhooks: endpoints, the sender, replay' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: address-guard-guard and address-guard-dns of
+    // /address-guard/ (address-guard.curated.ts, outputs in address-guard.generated.json). NestJS
+    // side: HttpService of @nestjs/axios has no address check (the `nest` lines of that page).
+    id: 'ssrf-guard',
+    title: 'A URL from a user, never into your cluster',
+    situation: 'Riders paste the link to their CSV export from another app, and Velo fetches it.',
+    tags: ['security'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/axios',
+      files: [
+        {
+          file: 'ride-import.service.ts',
+          lang: 'ts',
+          code: `async fetchExport(url: string): Promise<number> {
+  // http://169.254.169.254/latest/meta-data answers with the pod's credentials
+  const reply = await firstValueFrom(this.http.get(url));
+  return reply.status;
+}`,
+        },
+      ],
+      result:
+        'HttpService calls any address; a check of the URL by hand is passed by a name that resolves to 127.0.0.1.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'ride-import.service.ts',
+          lang: 'ts',
+          code: `async function fetchExport(url: string): Promise<number> {
+  const client = new HttpClient({ baseUrl: url, addressGuard: true, retry: { times: 3 } });
+  const reply = await client.get('');
+  return reply.status;
+}`,
+        },
+        {
+          file: 'answers',
+          lang: 'text',
+          code: `http://169.254.169.254/latest/meta-data
+  403 HttpClientAddressRefusedError: 169.254.169.254 is not a public address (169.254.169.254)
+https://8.8.8.8/rides.csv
+  200`,
+        },
+      ],
+      result:
+        'The socket connects only to the address it checked: names and IPv4 in IPv6 too, never retried; a provider that cannot guard refuses to send.',
+    },
+    more: { href: '/address-guard/', label: 'What the guard refuses, and why on the socket' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: saga-start, saga-compensate and saga-recovery of
+    // /outbox-sagas/ (outbox.curated.ts, outputs in outbox.generated.json). NestJS side: @nestjs/cqrs
+    // 12.1.3, read in its typings: a saga is `(events$: Observable<IEvent>) => Observable<ICommand>`,
+    // with no state, compensation or recovery.
+    id: 'sagas',
+    title: 'A saga that undoes itself and survives a crash',
+    situation:
+      'A rider taps Start ride: the fleet reserves the bike, payments charges the card, and the lock says the bike is out of order.',
+    tags: ['short-code', 'operations'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/cqrs',
+      files: [
+        {
+          file: 'rental.sagas.ts',
+          lang: 'ts',
+          code: `@Saga()
+bikeReserved = (events$: Observable<IEvent>): Observable<ICommand> =>
+  events$.pipe(
+    ofType(BikeReserved),
+    map((e) => new ChargeCard(e.rentalId, e.amount)),
+  );`,
+        },
+      ],
+      result:
+        'A stream from an event to the next command: no state, no compensation, nothing to take over after a crash.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'start-rental.saga.ts',
+          lang: 'ts',
+          code: `const startRental = sagas.define<{ bike: string; amount: number }>({
+  fqn: FQN.of('StartRental'),
+  steps: [
+    {
+      name: 'reserve-bike',
+      run: (d, ctx) => Object.assign(new ReserveBike(), { bike: d.bike, key: ctx.key }),
+      compensate: (d, r) => Object.assign(new ReleaseBike(), { reservation: r['reserve-bike'] as string }),
+    },
+    {
+      name: 'charge-card',
+      run: (d, ctx) => Object.assign(new ChargeCard(), { amount: d.amount, key: ctx.key }),
+      compensate: (d, r) => Object.assign(new RefundCard(), { payment: (r['charge-card'] as string | undefined) ?? '' }),
+    },
+    { name: 'unlock-bike', run: (d) => Object.assign(new UnlockBike(), { bike: d.bike }) },
+  ],
+});`,
+        },
+        {
+          file: 'sent',
+          lang: 'text',
+          code: `the lock refuses (409): reserve b-17, charge 12, unlock b-17, refund pay-12, release res-b-17
+  status "compensated"
+the pod died after the charge: another pod sends unlock b-17
+  status "completed"`,
+        },
+      ],
+      result:
+        'Every step is kept with a lease; a failed step undoes the others last first, and a run of a dead pod goes on from where it stopped.',
+    },
+    more: { href: '/outbox-sagas/#saga', label: 'Sagas: compensation and recovery' },
+  },
+  {
+    // Card of 2026-11-27, not a candy: Prisma Migrate takes an advisory lock and keeps checksums,
+    // knex keeps a lock table. NestJS documents TypeORM first; TypeORM 1.1.2's MigrationExecutor
+    // (read in orm-mono's node_modules) takes no lock and keeps no checksum. leyyo side:
+    // migrate-checksums and migrate-one-pod-timeout of /migrate/ (migrate.curated.ts, outputs in
+    // migrate.generated.json); the default wait is 5 minutes, the example waits 100 ms.
+    id: 'migrations-one-pod',
+    title: 'Ten pods start, the migrations run once',
+    situation:
+      'A deploy starts ten pods of the shop at once, and someone edited V001 instead of writing V002.',
+    tags: ['operations'],
+    isOnLanding: false,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + TypeORM',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `TypeOrmModule.forRoot({
+  // ...
+  migrations: ['dist/migrations/*.js'],
+  migrationsRun: true, // every pod runs them at start
+}),`,
+        },
+      ],
+      result:
+        'TypeORM takes no lock and keeps no checksum, so pods starting together race; Prisma Migrate locks and keeps checksums, knex locks.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'migrations/sqlite/main/V001__shops.sql',
+          lang: 'sql',
+          code: `CREATE TABLE shops (id TEXT PRIMARY KEY, city TEXT); -- city added after it ran`,
+        },
+        {
+          file: 'leyyo run sql.migrate',
+          lang: 'text',
+          code: `DeveloperError: The migration 1 (shops) of sqlite/main changed after it was applied
+MigrateLockTimeoutError: The migrations of main were locked by another process for longer than 100 ms`,
+        },
+      ],
+      result:
+        "One engine for SQL and every data source: the database's lock or a lease, a SHA-256 per file, a step in code beside the files.",
+    },
+    more: { href: '/migrate/', label: 'Migrations: checksums, locks and leases' },
+  },
+  {
+    // Candy card, 2026-11-27. Measured: scenario n-plus-one of /measured-vs-nestjs/ (nvl-t1, nvl-t2,
+    // 2026-11-26): @nestjs/graphql 14.2.2 with Apollo 5 read 50 customers for 50 orders as
+    // documented, 1 + 1 with the DataLoader recipe; @leyyo/graphql 2.0.30 read 1 + 1 with one call
+    // of a batch field. A candy because neither NestJS nor its packages batch: the loader is the
+    // third-party dataloader, wired per request by hand.
+    id: 'graphql-batch',
+    title: '50 customers in one read, without DataLoader',
+    situation:
+      'The order list page is slow, and the database log shows one customer query per order.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/graphql + dataloader',
+      files: [
+        {
+          file: 'customer.loader.ts',
+          lang: 'ts',
+          code: `export function createLoaders(store: OrderStore): Loaders {
+  return { customer: new DataLoader((ids) => Promise.resolve(store.readCustomers(ids))) };
+}`,
+        },
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `context: ({ req }) => ({ req, loaders: createLoaders(store) }), // one per request`,
+        },
+        {
+          file: 'customer.resolver.ts',
+          lang: 'ts',
+          code: `@ResolveField(() => Customer)
+customer(@Parent() order: BookOrder, @Context('loaders') loaders: Loaders) {
+  return loaders.customer.load(order.customerId);
+}`,
+        },
+      ],
+      result:
+        'As documented, 50 resolver calls read 50 customers; the DataLoader recipe gets 1 + 1 reads with a loader per request.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order.resolver.ts',
+          lang: 'ts',
+          code: `@GraphqlField({ isBatch: true })
+@NoInput()
+@Output('velo.shop.Customer[]')
+customer(_input: undefined, ctx: HandlerContext): (CustomerRecord | undefined)[] {
+  const orders = graphqlEngine.parentsOf(ctx) as BookOrder[];
+  return this._store.readCustomers(orders.map((o) => o.customerId));
+}`,
+        },
+      ],
+      result: 'One method gets every parent of the answer: 1 call, 1 + 1 reads, nothing to wire.',
+    },
+    more: { href: '/measured-vs-nestjs/#n-plus-one', label: 'Measured on 50 orders' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: cache-broadcast of /cache/ (#local, cache.curated.ts,
+    // outputs in cache.generated.json). NestJS side: @nestjs/cache-manager with a memory store in
+    // front of Redis, as its documentation shows; a `del` clears this pod's stores only (the
+    // `nest` line of /cache/#local).
+    id: 'forget-every-pod',
+    title: 'A new price, forgotten on every pod',
+    situation:
+      'Price plans are kept in each pod’s memory, and a new price saved on pod A must reach pod B now.',
+    tags: ['short-code', 'operations'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/cache-manager',
+      files: [
+        {
+          file: 'app.module.ts',
+          lang: 'ts',
+          code: `CacheModule.registerAsync({
+  useFactory: () => ({
+    stores: [new Keyv({ store: new CacheableMemory({ lruSize: 1000 }) }), createKeyv(REDIS_URL)],
+  }),
+}),`,
+        },
+        {
+          file: 'plan.service.ts',
+          lang: 'ts',
+          code: `await this.repo.update(id, plan);
+await this.cache.del(\`plan:\${id}\`); // this pod's memory and Redis`,
+        },
+      ],
+      result:
+        'Every other pod keeps its copy until the TTL, unless a pub/sub of your own clears it.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'plans.ts',
+          lang: 'ts',
+          code: `const plans = new CacheAside<Plan>({
+  name: 'plan',
+  load: (id) => planRepo.find(id),
+  local: { maxEntries: 1000 },
+  broadcast: { topic: 'pricing.plan-forgotten', publish }, // every pod hears every forget
+});
+
+await plans.forget(['p-day']);`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `hub.useTopics(brokerHubTopics('main'));`,
+        },
+        {
+          file: 'loads',
+          lang: 'text',
+          code: `pod-a p-day, pod-b p-day
+forget on pod A, then pod-b p-day again: 10`,
+        },
+      ],
+      result:
+        'The forget drops the ids on its pod at once and every pod hears it; a lost publish is a warning, and the TTL stays the bound.',
+    },
+    more: { href: '/cache/#local', label: 'In the process, and on every pod' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: headers-app of /reading-headers/ (#app,
+    // headers.curated.ts, outputs in headers.generated.json). NestJS side: nothing built in; a
+    // guard of your own (the `nest` line of that section).
+    id: 'outdated-apps',
+    title: 'Turn away an app too old to serve',
+    situation:
+      'Version 2.9 of the Velo app still shows last year’s prices, and riders are charged the new ones.',
+    tags: ['short-code', 'standardization'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS',
+      files: [
+        {
+          file: 'min-app-version.guard.ts',
+          lang: 'ts',
+          code: `@Injectable()
+export class MinAppVersionGuard implements CanActivate {
+  canActivate(ctx: ExecutionContext): boolean {
+    const app = String(ctx.switchToHttp().getRequest().headers['app'] ?? '');
+    const [name, version] = app.split('/');
+    if (name === 'velo-app' && semver.lt(version ?? '0.0.0', '3.0.0')) throw new ForbiddenException();
+    return true;
+  }
+}`,
+        },
+      ],
+      result:
+        'A guard per service: parse the header, compare the versions, decide what the app is told.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'price.controller.ts',
+          lang: 'ts',
+          code: `@Controller({ path: '/prices' })
+@CallerApp()
+@CallerAppCheck() // refuses an outdated app when the config says so
+class PriceController {}`,
+        },
+        {
+          file: '.env',
+          lang: 'dotenv',
+          code: `CALLER_APP_MINIMUM="velo-app=3.0.0"
+CALLER_APP_SHOULD_REFUSE=true`,
+        },
+        {
+          file: 'answers',
+          lang: 'text',
+          code: `App: velo-app/2.9.0  403 leyyo.caller.OutdatedAppError, App-Expected-Version: 3.0.0
+App: velo-app/3.2.0  200 { "name": "Spring" }`,
+        },
+      ],
+      result:
+        'The minimum per app is config; an old app gets 403 and the version it needs, a browser passes.',
+    },
+    more: { href: '/reading-headers/#app', label: 'An app too old to serve' },
+  },
+  {
+    // Candy card, 2026-11-27. leyyo side: payments-checkout of /payments/ (payments.curated.ts,
+    // outputs in payments.generated.json). Providers counted in payment-mono/workspaces: 15
+    // drivers, each with test/suite.test.ts running paymentSuite against a fake of its provider;
+    // the sandbox runs are still to do (#providers of that page). NestJS side: no payment module.
+    id: 'one-payment-api',
+    title: 'One payment API, fifteen providers',
+    situation:
+      'Velo takes payments with Stripe in Europe and iyzico in Turkey, and wants Razorpay for India next.',
+    tags: ['portability', 'standardization'],
+    isOnLanding: false,
+    isCandy: true,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + the providers’ SDKs',
+      files: [
+        {
+          file: 'order-payments.service.ts',
+          lang: 'ts',
+          code: `const session = await this.stripe.checkout.sessions.create(
+  {
+    mode: 'payment',
+    line_items: [{ price_data: { currency: 'eur', unit_amount: 1050, product_data: { name: 'R-1001' } }, quantity: 1 }],
+    success_url: 'https://shop.example/orders/return',
+  },
+  { idempotencyKey: 'order-R-1001' },
+);
+// iyzico, Razorpay: another SDK each`,
+        },
+      ],
+      result:
+        'No payment module: one SDK per provider, each with its own amounts, states, errors and notifications.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'order-payments.service.ts',
+          lang: 'ts',
+          code: `return this.payment.checkout({
+  amount: { value: order.totalMinor, currency: 'EUR' }, // 10.50 EUR is 1050
+  reference: order.number,
+  returnUrl: 'https://shop.example/orders/return',
+  idempotencyKey: \`order-\${order.number}\`, // a second click gets the same page
+});`,
+        },
+        {
+          file: 'main.ts',
+          lang: 'ts',
+          code: `PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach();`,
+        },
+      ],
+      result:
+        'One API, one life of a payment and one set of errors over 15 drivers; each passes the shared suite against a fake of its provider, sandbox runs are still to do.',
+    },
+    more: { href: '/payments/', label: 'Payments: checkout, notifications, drivers' },
+  },
+  {
+    // Card of 2026-11-27, not a candy: @nestjs/bullmq has delayed jobs (`delay`, `jobId`,
+    // `job.remove()`). The card shows only what BullMQ leaves to the processor: the check of the
+    // job's records right after the claim, and its recorded reason. leyyo side: delayed-records of
+    // /delayed-jobs/ (#records, delayed-jobs.curated.ts, outputs in delayed-jobs.generated.json).
+    id: 'jobs-tied-to-records',
+    title: 'A reminder that knows the invoice moved on',
+    situation:
+      'Payment reminders go out three days after an invoice; by then one was paid, one trashed, one removed and one corrected.',
+    tags: ['short-code'],
+    isOnLanding: false,
+    nestVersion: '12.6',
+    nest: {
+      label: 'NestJS + @nestjs/bullmq',
+      files: [
+        {
+          file: 'reminder.processor.ts',
+          lang: 'ts',
+          code: `@Processor('reminders')
+export class ReminderProcessor extends WorkerHost {
+  async process(job: Job<{ invoiceId: string }>) {
+    const invoice = await this.invoices.findOneBy({ id: job.data.invoiceId });
+    if (invoice?.status !== 'sent') return; // a check per processor, by hand
+    await this.mail.remind(invoice);
+  }
+}`,
+        },
+      ],
+      result:
+        'The delay is kept in Redis; whether the invoice moved on is a check per processor, and a skip is recorded nowhere unless it logs.',
+    },
+    leyyo: {
+      label: 'leyyo',
+      files: [
+        {
+          file: 'payment-reminder.job.ts',
+          lang: 'ts',
+          code: `@DelayedJob()
+class PaymentReminderJob extends EntityDelayedJob<TiedJobData> {
+  override async run(ctx: DelayedJobContext<TiedJobData>): Promise<void> {
+    // send the reminder
+  }
+}
+
+const records = [recordTies.of(Invoice, id, { field: 'status', values: ['sent'] })]; // or { revision: 1 }
+await delayedJobs.schedule(PaymentReminderJob, { delayMs: 3 * DAY, data: { records }, key: id });`,
+        },
+        {
+          file: 'outcomes',
+          lang: 'text',
+          code: `inv-1 ran, inv-2 record-moved-on, inv-3 record-trashed,
+inv-4 record-removed, inv-5 record-changed`,
+        },
+      ],
+      result:
+        'Read past the cache right after the claim, each skip kept with its reason; the jobs live in the SQL or document database the app has.',
+    },
+    more: { href: '/delayed-jobs/#records', label: 'Jobs tied to records' },
   },
 ];

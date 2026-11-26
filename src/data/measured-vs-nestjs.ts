@@ -1051,7 +1051,7 @@ CronerProvider.create()
           },
         ],
         reading:
-          '`@nestjs/schedule` runs in each process on its own; one run per tick is a lock of your own, or a single scheduler pod. leyyo’s scheduler with a store gives a scheduled time the same run id on every pod, and the pod whose insert of it comes first runs it. One leyyo defect showed up here too: two replicas that create the store’s tables at the same moment can race; it is on the list to fix.',
+          '`@nestjs/schedule` runs in each process on its own; one run per tick is a lock of your own, or a single scheduler pod. leyyo’s scheduler with a store gives a scheduled time the same run id on every pod, and the pod whose insert of it comes first runs it. Two replicas that created the store’s tables at the same moment could race; `@leyyo/scheduler-sql` 2.0.8 creates them safely side by side.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/schedule 12.0.4', 'PostgreSQL 16'],
           leyyo: [
