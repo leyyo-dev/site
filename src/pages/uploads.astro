@@ -13,6 +13,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -54,7 +55,7 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
     <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={UPLOADS_SECTIONS} outputs={outputs} page="uploads">
+  <PartedSections sections={UPLOADS_SECTIONS} outputs={outputs} page="uploads" natural>
     <p>
       An upload is checked twice. When it starts, the client declares what it will send, and the
       service refuses a wrong file before a byte travels. When it ends, the bytes are in the
@@ -117,32 +118,16 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
     </div>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {UPLOADS_DEV_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={UPLOADS_DEV_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       Both packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer;
       <code>@leyyo/bucket-upload</code> takes <code>@leyyo/rule</code> too, and

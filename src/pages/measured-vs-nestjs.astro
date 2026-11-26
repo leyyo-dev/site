@@ -1,0 +1,294 @@
+---
+/**
+ * "Measured against NestJS": the same routes of Velo's web shop run on NestJS 12 and on leyyo, the
+ * same requests sent to both, and what each answered, grouped by topic. The rows where NestJS is
+ * ahead or equal are shown as plainly as the others. The data is `src/data/measured-vs-nestjs.ts`;
+ * nothing here runs at build time: these are measurements, not examples.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { partsOf } from '../components/inline';
+import Kind from '../components/Kind.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { MEASURED_TOPICS, MEASURED_VERDICTS } from '../data/measured-vs-nestjs';
+
+const inline = (text: string) => partsOf(text);
+const scenarios = MEASURED_TOPICS.flatMap((t) => t.scenarios);
+const countOf = (verdict: keyof typeof MEASURED_VERDICTS): number =>
+  scenarios.filter((s) => s.verdict === verdict).length;
+const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e) => e.test);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Measured against NestJS',
+    description:
+      'The same web shop on NestJS 12 and on leyyo, the same requests sent to both, and what each answered: the pitfalls that held, the ones that did not, and where NestJS is ahead.',
+  }}
+  headings={[
+    { depth: 2, slug: 'how', text: 'How it was measured' },
+    { depth: 2, slug: 'results', text: 'The results at a glance' },
+    ...MEASURED_TOPICS.flatMap((t) => [
+      { depth: 2, slug: t.id, text: t.label },
+      ...t.scenarios.map((s) => ({ depth: 3, slug: s.id, text: s.title })),
+    ]),
+  ]}
+>
+  <p>
+    Every framework comparison says its own side wins. This one is a test suite instead of a
+    sentence: the routes of Velo’s web shop were written twice, once on NestJS and once on leyyo,
+    and one suite sent every request to both running applications and recorded what each answered.
+    The starting list was the complaints NestJS developers write most often on Stack Overflow,
+    GitHub and Reddit. Some held. Some did not hold on NestJS 12, and the page says so. In two
+    places leyyo had a defect, one fixed since; the page shows both.
+  </p>
+
+  <h2 id="how">How it was measured</h2>
+  <ul>
+    <li>
+      NestJS 12.6.3 on Express, set up as its documentation sets it up: one global
+      <code>ValidationPipe(&#123; whitelist: true, transform: true &#125;)</code> and
+      <code>enableShutdownHooks()</code>, built with <code>tsc</code>. A scenario adds only the
+      packages the documentation adds for its feature (<code>@nestjs/websockets</code>,
+      <code>@nestjs/microservices</code> with kafkajs, <code>@nestjs/schedule</code>,
+      <code>@nestjs/cqrs</code>). Neither crippled nor tuned: where Nest has a documented option for
+      a case, the scenario says whether it was on.
+    </li>
+    <li>
+      leyyo with the <code>node:http</code> server and the package of each feature, on the versions
+      shown under each scenario.
+    </li>
+    <li>
+      Each application started from its build in a process of its own, as <code>npm start</code>
+      starts it. The messaging scenarios ran on a real Kafka 4.1 broker, the cron scenario on a real
+      PostgreSQL 16, each run on topics and rows of its own.
+    </li>
+    <li>
+      The answers below are what came back: status lines and bodies as they were sent, cut at
+      <code>…</code> where they are long, and log lines as they were written. Each scenario names
+      its test (<code>samples-t2</code> to <code>samples-t21</code>; <code>samples-t1</code> checks
+      that a valid request answers the same on both). Measured on 2026-11-26.
+    </li>
+    <li>
+      The code is excerpted from the two applications. The repository with both and the suite will
+      be public once leyyo is on npm.
+    </li>
+  </ul>
+  <p>
+    A note for reading the leyyo code: a field names its type as a string (
+    <code>@Field('leyyo.core.Integer')</code>) because TypeScript types are gone at runtime, and the
+    name is what the check reads. Every route declares its input and its answer (<code>@Input</code>
+    , <code>@Output</code>) and who may call it (<code>@Public()</code> here), so nothing about a
+    route is left to a default you have to remember. Injection goes through
+    <code>accessor</code> fields, the way a standard (TC39) decorator can reach a field.
+  </p>
+
+  <h2 id="results">The results at a glance</h2>
+  <p>
+    {scenarios.length} scenarios: {countOf('leyyo')} where the reported pitfall held and leyyo
+    answered better, {countOf('equal')} where both handled it alike, {countOf('nest')} where NestJS
+    is ahead, and {countOf('weaker')} where NestJS did better than the complaint says. GraphQL is
+    still being measured.
+  </p>
+  {MEASURED_TOPICS.filter((t) => t.scenarios.length > 0).map((t) => (
+    <div class="ly-mv-glance">
+      <p class="ly-mv-glance-topic">
+        <a href={`#${t.id}`}>{t.label}</a>
+      </p>
+      <ul>
+        {t.scenarios.map((s) => (
+          <li>
+            <a href={`#${s.id}`}>{s.title}</a>
+            <span
+              class={`ly-mv-verdict ly-mv-${s.verdict}`}
+              title={MEASURED_VERDICTS[s.verdict].title}
+            >
+              {MEASURED_VERDICTS[s.verdict].label}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+
+  {MEASURED_TOPICS.map((t) => (
+    <section>
+      <h2 id={t.id}>{t.label}</h2>
+      <p>{inline(t.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+      {t.scenarios.map((s) => (
+        <article class="ly-mv-card">
+          <h3 id={s.id}>{s.title}</h3>
+          <p class="ly-mv-meta">
+            <span
+              class={`ly-mv-verdict ly-mv-${s.verdict}`}
+              title={MEASURED_VERDICTS[s.verdict].title}
+            >
+              {MEASURED_VERDICTS[s.verdict].label}
+            </span>
+            {testsOf(s).map((id) => (
+              <Kind kind="test" name={id} />
+            ))}
+          </p>
+          <p class="ly-mv-situation">
+            {inline(s.situation).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+          </p>
+          <div class="ly-mv-grid">
+            <div class="ly-mv-box">
+              <p class="ly-mv-title">NestJS</p>
+              {s.nest.map((f) => (
+                <Code code={f.code} lang={f.lang} title={f.file} />
+              ))}
+            </div>
+            <div class="ly-mv-box">
+              <p class="ly-mv-title">leyyo</p>
+              {s.leyyo.map((f) => (
+                <Code code={f.code} lang={f.lang} title={f.file} />
+              ))}
+            </div>
+          </div>
+          {s.exchanges.map((e) => (
+            <div class="ly-mv-exchange">
+              <p class="ly-mv-title">
+                {e.label === undefined
+                  ? 'The request'
+                  : inline(e.label).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+              </p>
+              <Code code={e.request} lang={e.requestLang} />
+              <div class="ly-mv-grid">
+                <div class="ly-mv-box">
+                  <p class="ly-mv-title">NestJS answered</p>
+                  <Code code={e.nest} lang={e.answerLang} />
+                </div>
+                <div class="ly-mv-box">
+                  <p class="ly-mv-title">leyyo answered</p>
+                  <Code code={e.leyyo} lang={e.answerLang} />
+                </div>
+              </div>
+            </div>
+          ))}
+          <p class="ly-mv-reading">
+            {inline(s.reading).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+          </p>
+          <p class="ly-mv-versions">
+            <span class="ly-mv-versions-label">NestJS side</span>
+            {s.versions.nest.map((v) => (
+              <Kind kind="version" name={v} />
+            ))}
+          </p>
+          <p class="ly-mv-versions">
+            <span class="ly-mv-versions-label">leyyo side</span>
+            {s.versions.leyyo.map((v) => (
+              <Kind kind="version" name={v} />
+            ))}
+          </p>
+        </article>
+      ))}
+      {t.more !== undefined && (
+        <p class="ly-small">
+          How leyyo does it: <a href={t.more.href}>{t.more.label}</a>
+        </p>
+      )}
+    </section>
+  ))}
+
+  <p>
+    For the same ideas shown concept by concept, see <a href="/from-nestjs/">Coming from NestJS</a>
+    and <a href="/vs-nestjs/">Side by side with NestJS</a>.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  .ly-mv-glance {
+    margin-top: 0.75rem;
+  }
+  .ly-mv-glance-topic {
+    margin: 0;
+    font-weight: 600;
+  }
+  .ly-mv-glance ul {
+    margin-top: 0.25rem;
+  }
+  .ly-mv-glance li .ly-mv-verdict {
+    margin-left: 0.5rem;
+  }
+  .ly-mv-card {
+    margin-top: 2rem;
+  }
+  .ly-mv-meta,
+  .ly-mv-versions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.25rem 0;
+  }
+  .ly-mv-versions {
+    font-size: var(--sl-text-xs);
+  }
+  .ly-mv-versions-label {
+    color: var(--sl-color-gray-3);
+    margin-right: 0.25rem;
+  }
+  .ly-mv-verdict {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    border: 1px solid currentColor;
+  }
+  .ly-mv-leyyo {
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+  .ly-mv-equal {
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  .ly-mv-nest {
+    color: var(--sl-color-red-high);
+    background: var(--sl-color-red-low);
+  }
+  .ly-mv-weaker {
+    color: var(--sl-color-orange-high);
+    background: var(--sl-color-orange-low);
+  }
+  .ly-mv-situation {
+    font-style: italic;
+  }
+  .ly-mv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    gap: 1rem;
+    align-items: start;
+    margin-top: 0.75rem;
+  }
+  .ly-mv-box,
+  .ly-mv-exchange {
+    min-width: 0;
+  }
+  .ly-mv-exchange {
+    margin-top: 1rem;
+  }
+  .ly-mv-title {
+    margin: 0 0 0.25rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .ly-mv-reading {
+    margin-top: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--sl-color-accent);
+    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+    font-size: var(--sl-text-sm);
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

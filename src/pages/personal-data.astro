@@ -58,9 +58,10 @@ const MASKS = [
     Personal data is marked once, where it is defined: a field of a DTO, a key, a field of the call
     context. From there every place a value can leave the service knows it: a log line masks it, an
     error never echoes it, an answer never carries a secret, the OpenAPI document names it, the
-    context never sends it to another service. The outputs below come from running each example
-    against the packages (<code>npm run examples:generate</code>); the parts that need a server
-    quote the code of their package.
+    context never sends it to another service. The examples run as they are shown; a{' '}
+    <code>// →</code> comment shows what a line printed when they were run, a log line or a longer
+    value is shown next to the code, and the parts that need a server quote the code of their
+    package.
   </p>
 
   <h2 id="marks">Marking it once</h2>
@@ -118,7 +119,7 @@ const MASKS = [
   </div>
 
   {PII_SINKS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="pii" />
+    <ExampleSection section={s} outputs={outputs} page="pii" natural />
   ))}
 
   <p class="ly-note">

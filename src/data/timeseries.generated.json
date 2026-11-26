@@ -2,98 +2,96 @@
   "outputs": {
     "timeseries-connect": [
       {
-        "label": "b-17, 08:00 to 09:00",
-        "code": "[\n  {\n    \"tags\": {},\n    \"points\": [\n      \"08:00 92\",\n      \"08:10 85\",\n      \"08:20 77\"\n    ]\n  }\n]"
+        "label": "series",
+        "code": "[\n  {\n    \"tags\": {},\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 92\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:10:00.000Z\"),\n        \"value\": 85\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:20:00.000Z\"),\n        \"value\": 77\n      }\n    ]\n  }\n]"
       }
     ],
     "timeseries-buckets": [
       {
-        "label": "min per shop, 15 minutes",
-        "code": "[\n  {\n    \"shop\": \"kadikoy\",\n    \"buckets\": [\n      \"08:00 58\",\n      \"08:15 51\"\n    ]\n  },\n  {\n    \"shop\": \"moda\",\n    \"buckets\": [\n      \"08:00 64\",\n      \"08:30 49\"\n    ]\n  }\n]"
+        "label": "chart",
+        "code": "[\n  {\n    \"tags\": {\n      \"shop\": \"kadikoy\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 58\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:15:00.000Z\"),\n        \"value\": 51\n      }\n    ]\n  },\n  {\n    \"tags\": {\n      \"shop\": \"moda\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 64\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:30:00.000Z\"),\n        \"value\": 49\n      }\n    ]\n  }\n]"
       }
     ],
     "timeseries-tags-fields": [
       {
-        "label": "revenue per shop that day",
+        "label": "revenue",
         "code": "[\n  {\n    \"shop\": \"kadikoy\",\n    \"eur\": 23\n  },\n  {\n    \"shop\": \"moda\",\n    \"eur\": 7\n  }\n]"
       }
     ],
     "timeseries-large": [
       {
-        "label": "the raw day",
-        "code": "{\n  \"error\": \"TimeseriesTooManyRowsError\",\n  \"message\": \"Time series database main gave more than 100 rows (range)\",\n  \"maxRows\": 100\n}"
+        "label": "too many",
+        "code": "\"Time series database main gave more than 100 rows (range)\""
+      }
+    ],
+    "timeseries-large-windows": [
+      {
+        "label": "window",
+        "code": "72"
       },
       {
-        "label": "the day in windows of six hours",
-        "code": "{\n  \"rowsPerWindow\": [\n    72,\n    72,\n    72,\n    72\n  ],\n  \"total\": 288\n}"
+        "label": "window",
+        "code": "72"
+      },
+      {
+        "label": "window",
+        "code": "72"
+      },
+      {
+        "label": "window",
+        "code": "72"
       }
     ],
     "timeseries-batches": [
       {
-        "label": "landed",
-        "code": "12000"
-      },
-      {
-        "label": "a point without fields",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A point needs a measurement and at least one field\"\n}"
-      },
-      {
-        "label": "still landed",
+        "label": "readings",
         "code": "12000"
       }
     ],
     "timeseries-checks": [
       {
-        "label": "to before from",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A range needs from before to\"\n}"
-      },
-      {
-        "label": "a tag name with a dash",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A range groups by tag names only\"\n}"
-      },
-      {
-        "label": "an empty tag value",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A range filters by tag values that are not empty\"\n}"
-      },
-      {
-        "label": "a median",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A range has an unknown aggregate\"\n}"
-      },
-      {
-        "label": "buckets of 0 ms",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"message\": \"A range needs everyMs as a positive integer\"\n}"
+        "label": "refused",
+        "code": "\"A range needs from before to\""
       }
     ],
     "timeseries-inject": [
       {
-        "label": "to charge at 08:30",
+        "label": "to charge",
         "code": "[\n  \"b-17\",\n  \"b-30\"\n]"
       }
     ],
     "timeseries-records": [
       {
-        "label": "kinds",
-        "code": "{\n  \"atomic\": true,\n  \"plain\": true\n}"
+        "label": "pod-a",
+        "code": "true"
       },
       {
-        "label": "both try",
-        "code": "{\n  \"pod-a\": true,\n  \"pod-b\": false,\n  \"holder\": \"pod-a|2026-11-22T03:00:00Z\"\n}"
+        "label": "pod-b",
+        "code": "false"
       },
       {
-        "label": "pod-a is done",
+        "label": "holder",
+        "code": "\"pod-a|2026-11-22T03:00:00Z\""
+      },
+      {
+        "label": "released",
         "code": "true"
       }
     ],
     "timeseries-errors": [
       {
-        "label": "a write on a lost connection",
-        "code": "{\n  \"error\": \"TimeseriesUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Time series database main is unavailable (write)\"\n}"
+        "label": "503",
+        "code": "\"Time series database main is unavailable (write)\""
       }
     ],
     "timeseries-operations": [
       {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"timeseries\",\n    \"tech\": \"memory\",\n    \"name\": \"fleet\",\n    \"given\": \"options\",\n    \"fields\": {\n      \"maxRows\": 50000\n    }\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"fleet\"\n  }\n]"
+        "label": "opened",
+        "code": "{\n  \"area\": \"timeseries\",\n  \"tech\": \"memory\",\n  \"name\": \"fleet\",\n  \"given\": \"options\",\n  \"fields\": {\n    \"maxRows\": 50000\n  }\n}"
+      },
+      {
+        "label": "closed",
+        "code": "\"fleet\""
       }
     ]
   }

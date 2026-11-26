@@ -89,11 +89,11 @@
       },
       {
         "label": "missing",
-        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"No price table for TRY\",\n    \"params\": {\n      \"$status\": 404\n    }\n  }\n}"
+        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"No price table for TRY\",\n    \"params\": {}\n  },\n  \"status\": 404\n}"
       },
       {
         "label": "broken",
-        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.InternalServerError\",\n    \"message\": \"Internal Server Error\",\n    \"params\": {\n      \"$status\": 500\n    }\n  }\n}"
+        "code": "{\n  \"isOk\": false,\n  \"error\": {\n    \"name\": \"leyyo.core.InternalServerError\",\n    \"message\": \"Internal Server Error\",\n    \"params\": {}\n  },\n  \"status\": 500\n}"
       }
     ],
     "hub-replies-unwrap": [

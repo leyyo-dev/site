@@ -2,15 +2,15 @@
   "outputs": {
     "llm-connect": [
       {
-        "label": "the answer",
-        "code": "{\n  \"model\": \"velo-small\",\n  \"text\": \"A city bike is 6 EUR an hour, and the helmet is free.\",\n  \"finish\": \"stop\",\n  \"usage\": {\n    \"inputTokens\": 20,\n    \"outputTokens\": 13\n  }\n}"
+        "label": "text",
+        "code": "\"A city bike is 6 EUR an hour, and the helmet is free.\""
       },
       {
-        "label": "as a message",
-        "code": "{\n  \"role\": \"assistant\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"A city bike is 6 EUR an hour, and the helmet is free.\"\n    }\n  ]\n}"
+        "label": "usage",
+        "code": "{\n  \"inputTokens\": 20,\n  \"outputTokens\": 13\n}"
       },
       {
-        "label": "the next answer",
+        "label": "next",
         "code": "\"An e-bike is 11 EUR an hour.\""
       },
       {
@@ -20,38 +20,36 @@
     ],
     "llm-stream": [
       {
-        "label": "the done chunk",
-        "code": "{\n  \"text\": \"The Trail Blazer is free at Kadikoy from 14:00.\",\n  \"finish\": \"stop\",\n  \"usage\": {\n    \"inputTokens\": 7,\n    \"outputTokens\": 10\n  }\n}"
+        "label": "usage",
+        "code": "{\n  \"inputTokens\": 7,\n  \"outputTokens\": 10\n}"
       },
       {
-        "label": "the text chunks",
+        "label": "pieces",
         "code": "[\n  \"The \",\n  \"Trail \",\n  \"Blazer \",\n  \"is \",\n  \"free \",\n  \"at \",\n  \"Kadikoy \",\n  \"from \",\n  \"14:00.\"\n]"
-      },
+      }
+    ],
+    "llm-stream-leave": [
       {
-        "label": "left after the first chunk",
+        "label": "first",
         "code": "{\n  \"type\": \"text\",\n  \"text\": \"A \"\n}"
       }
     ],
     "llm-tools": [
       {
-        "label": "execute ran with",
-        "code": "[\n  {\n    \"shop\": \"kadikoy\",\n    \"hours\": 2\n  }\n]"
+        "label": "answer",
+        "code": "\"Kadikoy has 3 bikes free for the next two hours.\""
+      },
+      {
+        "label": "steps",
+        "code": "[\n  \"tool-calls\",\n  \"tool-calls\",\n  \"stop\"\n]"
+      },
+      {
+        "label": "usage",
+        "code": "{\n  \"inputTokens\": 77,\n  \"outputTokens\": 12\n}"
       },
       {
         "label": "what the tools sent back",
         "code": "[\n  {\n    \"output\": \"The arguments are not valid: $.shop: Invalid option: expected one of \\\"kadikoy\\\"|\\\"moda\\\"\",\n    \"isError\": true\n  },\n  {\n    \"output\": \"{\\\"shop\\\":\\\"kadikoy\\\",\\\"hours\\\":2,\\\"free\\\":3}\",\n    \"isError\": false\n  }\n]"
-      },
-      {
-        "label": "the steps",
-        "code": "[\n  \"tool-calls\",\n  \"tool-calls\",\n  \"stop\"\n]"
-      },
-      {
-        "label": "the answer",
-        "code": "\"Kadikoy has 3 bikes free for the next two hours.\""
-      },
-      {
-        "label": "the usage of every step",
-        "code": "{\n  \"inputTokens\": 77,\n  \"outputTokens\": 12\n}"
       },
       {
         "label": "the parameters the provider got",
@@ -60,132 +58,98 @@
     ],
     "llm-output": [
       {
-        "label": "a sample of the schema",
-        "code": "{\n  \"model\": \"text\",\n  \"hourlyEur\": 1,\n  \"isElectric\": false\n}"
-      },
-      {
-        "label": "parsed and validated",
+        "label": "offer",
         "code": "{\n  \"model\": \"Volt Trail\",\n  \"hourlyEur\": 14,\n  \"isElectric\": true\n}"
       },
       {
         "label": "the schema the provider got",
         "code": "{\n  \"name\": \"offer\",\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"model\": {\n        \"type\": \"string\"\n      },\n      \"hourlyEur\": {\n        \"type\": \"number\",\n        \"minimum\": 1\n      },\n      \"isElectric\": {\n        \"type\": \"boolean\"\n      }\n    },\n    \"required\": [\n      \"model\",\n      \"hourlyEur\",\n      \"isElectric\"\n    ],\n    \"additionalProperties\": false\n  }\n}"
-      },
+      }
+    ],
+    "llm-output-misfit": [
       {
-        "label": "refused",
-        "code": "{\n  \"error\": \"LlmOutputError\",\n  \"reason\": \"not-json\"\n}"
-      },
-      {
-        "label": "refused",
-        "code": "{\n  \"error\": \"LlmOutputError\",\n  \"reason\": \"not-of-schema\"\n}"
+        "label": "reason",
+        "code": "\"not-of-schema\""
       }
     ],
     "llm-embed": [
       {
-        "label": "the model and the tokens",
-        "code": "{\n  \"model\": \"velo-embed\",\n  \"inputTokens\": 24,\n  \"dimensions\": 64\n}"
+        "label": "inputTokens",
+        "code": "24"
       },
       {
-        "label": "closest to the question",
-        "code": "[\n  {\n    \"bike\": \"Volt City electric city bike\",\n    \"similarity\": 0.68\n  },\n  {\n    \"bike\": \"City Glide city bike for short rides\",\n    \"similarity\": 0.54\n  },\n  {\n    \"bike\": \"Trail Blazer mountain bike for hills\",\n    \"similarity\": 0.33\n  }\n]"
-      },
-      {
-        "label": "shorter vectors",
-        "code": "8"
+        "label": "best",
+        "code": "\"Volt City electric city bike\""
       }
     ],
     "llm-setup-errors": [
       {
-        "label": "configured twice",
-        "code": "{\n  \"key\": \"leyyo.core.setup.repeated-option\",\n  \"fix\": \"Pass everything in one .configure(...) call on the \\\"support\\\" setup; for a second connection create another setup, e.g. LlmAnthropic.named('other-name').configure(...).\"\n}"
+        "label": "key",
+        "code": "\"leyyo.core.setup.repeated-option\""
       },
       {
-        "label": "changed after attach",
-        "code": "{\n  \"key\": \"leyyo.core.setup.attached\",\n  \"fix\": \"Call the setup methods (.configure, .native, .hook, ...) before .attach() on the \\\"local\\\" setup; for another connection create a new setup, e.g. LlmOllama.named('other-name').\"\n}"
-      },
-      {
-        "label": "attached without configure",
-        "code": "{\n  \"key\": \"leyyo.llm.missing-options\",\n  \"fix\": \"Call .configure(...) on the \\\"cheap\\\" setup, e.g. LlmMistral.named('cheap').configure(...) with its config token, or .configure({ apiKey, model }) with options.\"\n}"
+        "label": "fix",
+        "code": "\"Pass everything in one .configure(...) call on the \\\"support\\\" setup; for a second connection create another setup, e.g. LlmAnthropic.named('other-name').configure(...).\""
       }
     ],
     "llm-parts": [
       {
-        "label": "the flags",
-        "code": "[\n  {\n    \"name\": \"openai\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf\",\n    \"fileUrls\": false,\n    \"audio\": true,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": false,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"responses\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf\",\n    \"fileUrls\": true,\n    \"audio\": false,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": false,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"azure\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf\",\n    \"fileUrls\": false,\n    \"audio\": true,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": false,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"qwen\",\n    \"imageUrls\": true,\n    \"files\": \"\",\n    \"fileUrls\": false,\n    \"audio\": true,\n    \"audioUrls\": true,\n    \"reasoning\": true,\n    \"budget\": true,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"anthropic\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf text/plain\",\n    \"fileUrls\": true,\n    \"audio\": false,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": true,\n    \"promptCache\": true,\n    \"embeddings\": false\n  },\n  {\n    \"name\": \"google\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf text/*\",\n    \"fileUrls\": true,\n    \"audio\": true,\n    \"audioUrls\": true,\n    \"reasoning\": true,\n    \"budget\": true,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"mistral\",\n    \"imageUrls\": true,\n    \"files\": \"application/pdf\",\n    \"fileUrls\": true,\n    \"audio\": true,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": false,\n    \"promptCache\": false,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"bedrock\",\n    \"imageUrls\": false,\n    \"files\": \"application/pdf text/csv application/msword application/vnd.openxmlformats-officedocument.wordprocessingml.document application/vnd.ms-excel application/vnd.openxmlformats-officedocument.spreadsheetml.sheet text/html text/plain text/markdown\",\n    \"fileUrls\": false,\n    \"audio\": true,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": true,\n    \"promptCache\": true,\n    \"embeddings\": true\n  },\n  {\n    \"name\": \"ollama\",\n    \"imageUrls\": false,\n    \"files\": \"\",\n    \"fileUrls\": false,\n    \"audio\": false,\n    \"audioUrls\": false,\n    \"reasoning\": true,\n    \"budget\": false,\n    \"promptCache\": true,\n    \"embeddings\": true\n  }\n]"
-      },
+        "label": "picked",
+        "code": "\"vision\""
+      }
+    ],
+    "llm-parts-refused": [
       {
-        "label": "refused",
+        "label": "key",
         "code": "\"leyyo.llm.not-supported\""
-      },
-      {
-        "label": "refused",
-        "code": "\"leyyo.llm.no-embeddings\""
-      },
-      {
-        "label": "the values",
-        "code": "{\n  \"roles\": [\n    \"user\",\n    \"assistant\",\n    \"tool\"\n  ],\n  \"toolChoices\": [\n    \"auto\",\n    \"none\",\n    \"required\"\n  ],\n  \"openaiApis\": [\n    \"chat-completions\",\n    \"responses\"\n  ],\n  \"qwenRegions\": [\n    \"international\",\n    \"china\"\n  ]\n}"
       }
     ],
     "llm-reasoning": [
       {
-        "label": "the reasoning",
+        "label": "text",
+        "code": "\"Take the coast road; a City Glide is enough.\""
+      },
+      {
+        "label": "reasoning",
         "code": "\"Moda to Kadikoy is flat along the coast.\""
+      },
+      {
+        "label": "usage",
+        "code": "{\n  \"inputTokens\": 16,\n  \"outputTokens\": 17,\n  \"reasoningTokens\": 8,\n  \"cost\": 0.000038\n}"
       },
       {
         "label": "the parts of the message",
         "code": "[\n  \"reasoning\",\n  \"text\"\n]"
-      },
-      {
-        "label": "the usage",
-        "code": "{\n  \"inputTokens\": 16,\n  \"outputTokens\": 17,\n  \"reasoningTokens\": 8,\n  \"cost\": 0.000038\n}"
-      },
-      {
-        "label": "the efforts and their budgets",
-        "code": "{\n  \"efforts\": [\n    \"low\",\n    \"medium\",\n    \"high\"\n  ],\n  \"budgets\": {\n    \"low\": 1024,\n    \"medium\": 4096,\n    \"high\": 16384\n  }\n}"
-      },
-      {
-        "label": "the finish reasons",
-        "code": "[\n  \"stop\",\n  \"length\",\n  \"tool-calls\",\n  \"content-filter\",\n  \"other\"\n]"
       }
     ],
     "llm-errors": [
       {
-        "label": "an unknown model",
-        "code": "{\n  \"error\": \"LlmRequestError\",\n  \"params\": {\n    \"llm\": \"main\",\n    \"model\": \"velo-large\",\n    \"reason\": \"unknown-model\"\n  }\n}"
+        "label": "error",
+        "code": "\"LlmRequestError\""
       },
       {
-        "label": "a loop that never ends",
-        "code": "{\n  \"error\": \"LlmStepLimitError\",\n  \"params\": {\n    \"llm\": \"main\",\n    \"op\": \"run\",\n    \"maxSteps\": 3\n  }\n}"
+        "label": "reason",
+        "code": "\"unknown-model\""
+      }
+    ],
+    "llm-errors-tool": [
+      {
+        "label": "answer",
+        "code": "\"Sorry, I could not book it.\""
       },
       {
-        "label": "what the model got for a tool that threw",
-        "code": "{\n  \"role\": \"tool\",\n  \"content\": [\n    {\n      \"type\": \"tool-result\",\n      \"id\": \"call_4\",\n      \"name\": \"book_bike\",\n      \"output\": \"The tool failed.\",\n      \"isError\": true\n    }\n  ]\n}"
-      },
-      {
-        "label": "a cancelled call",
-        "code": "{\n  \"error\": \"LlmCancelledError\",\n  \"params\": {\n    \"llm\": \"main\",\n    \"op\": \"chat\"\n  }\n}"
-      },
-      {
-        "label": "a request the base refuses",
-        "code": "{\n  \"error\": \"DeveloperError\",\n  \"key\": \"leyyo.llm.invalid-request\"\n}"
-      },
-      {
-        "label": "a closed connection",
-        "code": "{\n  \"error\": \"LlmUnavailableError\",\n  \"params\": {\n    \"llm\": \"main\",\n    \"op\": \"chat\",\n    \"reason\": \"not-connected\",\n    \"$status\": 503\n  }\n}"
+        "label": "what the model got",
+        "code": "{\n  \"role\": \"tool\",\n  \"content\": [\n    {\n      \"type\": \"tool-result\",\n      \"id\": \"call_1\",\n      \"name\": \"book_bike\",\n      \"output\": \"The tool failed.\",\n      \"isError\": true\n    }\n  ]\n}"
       }
     ],
     "llm-timeouts": [
       {
-        "label": "finished",
+        "label": "finish",
         "code": "\"stop\""
       },
       {
-        "label": "read",
+        "label": "text",
         "code": "\"Returns are open until 22:00.\""
-      },
-      {
-        "label": "the defaults",
-        "code": "{\n  \"timeoutMs\": 600000,\n  \"streamIdleTimeoutMs\": 120000,\n  \"pingTimeoutMs\": 15000\n}"
       }
     ],
     "llm-operations": [
@@ -218,52 +182,52 @@
     ],
     "llm-langchain": [
       {
-        "label": "invoke",
-        "code": "{\n  \"content\": \"The Kadikoy shop opens at 08:00.\",\n  \"finish\": \"stop\",\n  \"usage\": {\n    \"input_tokens\": 6,\n    \"output_tokens\": 7,\n    \"total_tokens\": 13\n  }\n}"
+        "label": "content",
+        "code": "\"The Kadikoy shop opens at 08:00.\""
       },
       {
-        "label": "withStructuredOutput",
+        "label": "usage",
+        "code": "{\n  \"input_tokens\": 6,\n  \"output_tokens\": 7,\n  \"total_tokens\": 13\n}"
+      },
+      {
+        "label": "hours",
         "code": "{\n  \"shop\": \"kadikoy\",\n  \"opensAt\": \"08:00\"\n}"
+      },
+      {
+        "label": "dimensions",
+        "code": "4"
       },
       {
         "label": "the temperature the connection got",
         "code": "0.2"
-      },
-      {
-        "label": "embedQuery",
-        "code": "4"
       }
     ],
     "llm-openai-computer": [
       {
-        "label": "run stopped at the computer call",
-        "code": "\"tool-calls\""
-      },
-      {
-        "label": "the actions",
+        "label": "actions",
         "code": "[\n  {\n    \"type\": \"click\",\n    \"x\": 640,\n    \"y\": 120,\n    \"button\": \"left\"\n  }\n]"
       },
       {
-        "label": "the result",
-        "code": "{\n  \"type\": \"tool-result\",\n  \"id\": \"call_1\",\n  \"name\": \"computer\",\n  \"output\": \"{\\\"screenshot\\\":\\\"https://velo.example/shots/after-click.png\\\"}\"\n}"
-      },
-      {
-        "label": "the next answer",
+        "label": "answer",
         "code": "\"The rental of b-17 is extended to 18:00.\""
       },
       {
-        "label": "the environments",
-        "code": "[\n  \"browser\",\n  \"mac\",\n  \"windows\",\n  \"linux\",\n  \"ubuntu\"\n]"
+        "label": "the result sent back",
+        "code": "{\n  \"type\": \"tool-result\",\n  \"id\": \"call_1\",\n  \"name\": \"computer\",\n  \"output\": \"{\\\"screenshot\\\":\\\"https://velo.example/shots/after-click.png\\\"}\"\n}"
       }
     ],
     "llm-own-driver": [
       {
-        "label": "a known question",
-        "code": "{\n  \"text\": \"Moda shop is at Moda Caddesi 12.\",\n  \"finish\": \"stop\",\n  \"usage\": {\n    \"inputTokens\": 5,\n    \"outputTokens\": 7\n  },\n  \"tech\": \"desk\"\n}"
+        "label": "text",
+        "code": "\"Moda shop is at Moda Caddesi 12.\""
       },
       {
-        "label": "a stalled one",
-        "code": "{\n  \"error\": \"LlmTimeoutError\",\n  \"params\": {\n    \"llm\": \"main\",\n    \"op\": \"chat\",\n    \"timeoutMs\": 50,\n    \"$status\": 504\n  }\n}"
+        "label": "usage",
+        "code": "{\n  \"inputTokens\": 5,\n  \"outputTokens\": 7\n}"
+      },
+      {
+        "label": "stalled",
+        "code": "{\n  \"llm\": \"main\",\n  \"op\": \"chat\",\n  \"timeoutMs\": 50,\n  \"$status\": 504\n}"
       }
     ]
   }

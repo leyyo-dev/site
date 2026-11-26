@@ -5,11 +5,17 @@
  * `console.log(expr);`, followed by `// → <value>` when the value it recorded fits on the line, so
  * the code reads as an application's code. A value that does not fit stays in the output box under
  * the code, with its label. Anything the display cannot place for sure (an `out` in a loop, an
- * `out` followed by more code on its line) keeps its output box, so nothing is ever lost.
+ * `out` followed by more code on its line) keeps its output box, so nothing is ever lost. An `out`
+ * that is the body of an `if`, `else`, `for` or `while` without braces on the same line is shown as
+ * `if (bike) console.log(bike);` too; the value of one in a loop stays in the box. A label written
+ * by several `out`s gets its values inline in order, when it recorded one value per `out`.
  *
  * Lines a reader needs not see (the wiring of a test kit, a class standing in for a library's) are
  * left out of the display: a line ending with the comment `// hide`, and every line from a line
- * `// hide-start` to a line `// hide-end`. They still run.
+ * `// hide-start` to a line `// hide-end`. They still run. An import line may end with `// hide`
+ * too (`commands/examples.cjs` accepts a comment after an import). A line `// compiled-end` alone
+ * ends the part of an example that is compiled and shown as TypeScript and JavaScript side by
+ * side (`compiled` of the example); it is left out of the display too.
  *
  * A recorded value keeps what JSON loses (`commands/examples.cjs`): `undefined` is written as
  * `undefined`, a `Date` as `new Date("2026-03-01T09:00:00.000Z")`. The natural display shows them
@@ -35,6 +41,8 @@ export interface ExampleDisplay {
   of(code: string, outputs: readonly ExampleOutput[]): NaturalExample;
   /** A recorded value for an output box: a `Date` as its ISO string, `undefined` as it is. */
   plain(recorded: string): string;
+  /** The code without its hidden lines (`// hide`, `// hide-start` … `// hide-end`, `// compiled-end`). */
+  visible(code: string): string;
 }
 
 /** An `out('label', expr);` statement of the run source. */
@@ -45,6 +53,8 @@ interface OutCall {
   readonly expr: string;
   /** Whether nothing but blanks follows the statement on its line. */
   readonly isLineEnd: boolean;
+  /** Whether the statement is the body of a `for` or `while` without braces: it may run many times. */
+  readonly isLoopBody: boolean;
 }
 
 /** The longest value written after `// →`; a longer one stays in the output box. */
@@ -58,26 +68,34 @@ const DATE_MARK = '\u0000date:';
 const HIDE_MARK = 'hide';
 const HIDE_START = 'hide-start';
 const HIDE_END = 'hide-end';
+/** Ends the compiled part of an example (`compiled`); hidden like `// hide`. */
+const COMPILED_END = 'compiled-end';
 
 class ExampleDisplayImpl implements ExampleDisplay {
   of(source: string, recorded: readonly ExampleOutput[]): NaturalExample {
-    const code = this._visible(source);
+    const code = this.visible(source);
     const calls = this._calls(code);
     const plainOf = (list: readonly ExampleOutput[]): ExampleOutput[] =>
       list.map((o) => ({ label: o.label, code: this.plain(o.code) }));
     if (calls === undefined || calls.length === 0) return { code, outputs: plainOf(recorded) };
-    // An output belongs to a call only when each label has as many calls as outputs.
+    // An output belongs to a call only when each label has as many calls as outputs: then the
+    // calls of a label take its outputs in order.
     const callsOf = new Map<string, number>();
     for (const c of calls) callsOf.set(c.label, (callsOf.get(c.label) ?? 0) + 1);
     const outputsOf = new Map<string, ExampleOutput[]>();
     for (const o of recorded) outputsOf.set(o.label, [...(outputsOf.get(o.label) ?? []), o]);
+    const matched = new Set(
+      [...callsOf]
+        .filter(([label, count]) => outputsOf.get(label)?.length === count)
+        .map(([l]) => l),
+    );
     const inlined = new Set<ExampleOutput>();
     let shown = '';
     let at = 0;
     for (const c of calls) {
-      const own = outputsOf.get(c.label) ?? [];
-      const output = own.length === callsOf.get(c.label) ? own.shift() : undefined;
-      const value = output === undefined || !c.isLineEnd ? undefined : this._short(output);
+      const output = matched.has(c.label) ? outputsOf.get(c.label)?.shift() : undefined;
+      const isInline = output !== undefined && c.isLineEnd && !c.isLoopBody;
+      const value = isInline ? this._short(output) : undefined;
       if (output !== undefined && value !== undefined) inlined.add(output);
       shown += code.slice(at, c.start) + `console.log(${c.expr});`;
       if (value !== undefined) shown += ` // → ${value}`;
@@ -93,8 +111,7 @@ class ExampleDisplayImpl implements ExampleDisplay {
     );
   }
 
-  /** The code without its hidden lines (`// hide`, `// hide-start` … `// hide-end`). */
-  private _visible(code: string): string {
+  visible(code: string): string {
     const marks = this._hideMarks(code);
     if (marks.size === 0) return code;
     const lines = code.split('\n');
@@ -142,7 +159,7 @@ class ExampleDisplayImpl implements ExampleDisplay {
         const line = code.slice(0, index).split('\n').length - 1;
         const lineStart = code.lastIndexOf('\n', index - 1) + 1;
         const isAlone = code.slice(lineStart, index).trim() === '';
-        if (text === HIDE_MARK) marks.set(line, HIDE_MARK);
+        if (text === HIDE_MARK || (text === COMPILED_END && isAlone)) marks.set(line, HIDE_MARK);
         if ((text === HIDE_START || text === HIDE_END) && isAlone) marks.set(line, text);
       }
       index = skipped;
@@ -160,8 +177,9 @@ class ExampleDisplayImpl implements ExampleDisplay {
         index = skipped;
         continue;
       }
-      if (code.startsWith('out(', index) && this._isStatementStart(code, index)) {
-        const call = this._call(code, index);
+      const kind = code.startsWith('out(', index) ? this._statementKind(code, index) : undefined;
+      if (kind !== undefined) {
+        const call = this._call(code, index, kind === 'loop');
         if (call === undefined) return undefined;
         calls.push(call);
         index = call.end;
@@ -179,8 +197,46 @@ class ExampleDisplayImpl implements ExampleDisplay {
     return before < 0 || '\n{};'.includes(code[before] ?? '');
   }
 
+  /**
+   * What the `out(` at `index` is: a statement of its own (`plain`), the body of an `if` or `else`
+   * without braces on the same line (`if (bike) out(...)`), the body of a `for` or `while` without
+   * braces (`loop`), or no statement (`undefined`: part of an expression).
+   */
+  private _statementKind(code: string, index: number): 'plain' | 'if' | 'loop' | undefined {
+    if (this._isStatementStart(code, index)) return 'plain';
+    const lineStart = code.lastIndexOf('\n', index - 1) + 1;
+    const before = code.slice(lineStart, index);
+    if (/^\s*(?:\}\s*)?else\s+$/.test(before)) return 'if';
+    const head = /^\s*(?:\}\s*)?(?:else\s+)?(if|for|while)\s*\($/.exec(
+      before.slice(0, before.indexOf('(') + 1),
+    );
+    if (head === null) return undefined;
+    const close = this._closing(code, lineStart + before.indexOf('('));
+    if (close === undefined || close >= index || code.slice(close + 1, index).trim() !== '') {
+      return undefined;
+    }
+    return head[1] === 'if' ? 'if' : 'loop';
+  }
+
+  /** The index of the `)` that closes the `(` at `open`, past strings and comments. */
+  private _closing(code: string, open: number): number | undefined {
+    let depth = 0;
+    let at = open;
+    while (at < code.length) {
+      const skipped = this._skip(code, at);
+      if (skipped !== at) {
+        at = skipped;
+        continue;
+      }
+      if (code[at] === '(') depth++;
+      if (code[at] === ')' && --depth === 0) return at;
+      at++;
+    }
+    return undefined;
+  }
+
   /** The `out` statement at `index`: its label, its expression and where it ends. */
-  private _call(code: string, index: number): OutCall | undefined {
+  private _call(code: string, index: number, isLoopBody: boolean): OutCall | undefined {
     let at = index + 'out('.length;
     const quote = code[at];
     if (quote !== "'" && quote !== '"') return undefined;
@@ -212,7 +268,7 @@ class ExampleDisplayImpl implements ExampleDisplay {
     if (code[end] === ';') end++;
     const lineEnd = code.indexOf('\n', end);
     const rest = code.slice(end, lineEnd < 0 ? code.length : lineEnd);
-    return { start: index, end, label, expr, isLineEnd: rest.trim() === '' };
+    return { start: index, end, label, expr, isLineEnd: rest.trim() === '', isLoopBody };
   }
 
   /** The index after a string, a template literal or a comment at `index`; `index` otherwise. */

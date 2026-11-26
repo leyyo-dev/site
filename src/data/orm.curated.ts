@@ -414,12 +414,13 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Errors as the classes of SQL',
     summary:
-      'Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.',
+      'Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. The error carries the params its message needs: the database and the operation (`mapError(e, op?)`, `execute` by default), and what the ORM’s error tells, the failed constraint, or for a taken key of MongoDB its collection, index and key fields (never their values). So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.',
     examples: [
       {
         id: 'orm-errors',
         title: 'A shop name taken twice',
-        intro: 'TypeORM throws its `QueryFailedError`; `mapError` makes the class of SQL of it.',
+        intro:
+          'TypeORM throws its `QueryFailedError`; `mapError` makes the class of SQL of it, its message filled.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
@@ -446,9 +447,7 @@ try {
   await db.repository(Shop).insert({ name: 'Kadikoy' });
 } catch (e) {
   const error = db.mapError(e);
-  if (error instanceof SqlDuplicateError) {
-    out('error', error.name);
-  }
+  if (error instanceof SqlDuplicateError) out('error', error.message);
 }
 await app.stop(); // hide`,
       },

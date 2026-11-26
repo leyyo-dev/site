@@ -15,7 +15,7 @@
     "carry-back": [
       {
         "label": "answer",
-        "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"No rental r-1042\",\n  \"params\": {\n    \"$status\": 404\n  },\n  \"correlation\": \"c-7f3a91\",\n  \"services\": [\n    \"rentals\"\n  ]\n}"
+        "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"No rental r-1042\",\n  \"params\": {},\n  \"status\": 404,\n  \"correlation\": \"c-7f3a91\",\n  \"services\": [\n    \"rentals\"\n  ]\n}"
       },
       {
         "label": "log line (info)",

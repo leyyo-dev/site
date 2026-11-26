@@ -25,19 +25,20 @@ export const LLM_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'llm-connect',
-        title: 'The support desk of Velo',
+        title: 'A support desk that answers price questions',
         intro:
-          'The memory model stands for OpenAI here: it gives the reply the example pushes. The same service runs on every driver.',
+          'Riders keep asking the same questions in the chat window. The support service sends the conversation so far and gets one sentence back; the next question goes with the answer before it. `main.ts` attached OpenAI; the memory model stands in for it here and gives the replies it was handed.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { InjectLlm, LlmHost, llms, type LlmBase, type LlmMessage } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// support.service.ts
 @Injectable()
 class SupportService {
-  @InjectLlm() accessor llm!: LlmBase;
+  @InjectLlm() accessor llm!: LlmBase; // the main connection, whatever main.ts attached
 
   ask(messages: LlmMessage[]) {
     return this.llm.chat({
@@ -47,25 +48,22 @@ class SupportService {
   }
 }
 
-const app = await testKit.app({
-  classes: [SupportService, LlmHost],
-  setup: () => {
-    LlmMemory.configure({ model: 'velo-small' }).attach(); // main.ts: LlmOpenai.configure(LLM_OPENAI_CONFIG).attach()
-  },
-});
-const memory = llms.get(LlmMemory);
-memory.native.replies.push('A city bike is 6 EUR an hour, and the helmet is free.', 'An e-bike is 11 EUR an hour.');
+// main.ts: LlmOpenai.configure(LLM_OPENAI_CONFIG).attach();
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [SupportService, LlmHost] }); // hide
+const memory = llms.get(LlmMemory); // hide
+memory.native.replies.push('A city bike is 6 EUR an hour, and the helmet is free.', 'An e-bike is 11 EUR an hour.'); // hide
+const support = app.get(SupportService); // hide
 
-const support = app.get(SupportService);
 const question: LlmMessage = { role: 'user', content: 'How much is a city bike?' };
 const first = await support.ask([question]);
-out('the answer', { model: first.model, text: first.text, finish: first.finish, usage: first.usage });
-out('as a message', first.message);
+out('text', first.text);
+out('usage', first.usage);
 
 const second = await support.ask([question, first.message, { role: 'user', content: 'And an e-bike?' }]);
-out('the next answer', second.text);
-out('the roles the model got', memory.native.prompts.at(-1)?.messages.map((m) => m.role));
-await app.stop();`,
+out('next', second.text);
+out('the roles the model got', memory.native.prompts.at(-1)?.messages.map((m) => m.role)); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'No LLM package: the SDK of each provider (or the AI SDK, LangChain) wrapped in a provider of your own with `useFactory`, an injection token per model and a shutdown hook written by hand.',
@@ -79,32 +77,48 @@ await app.stop();`,
     examples: [
       {
         id: 'llm-stream',
-        title: 'An answer as it is written',
-        intro: 'The memory model streams its reply word by word.',
+        title: 'Show the answer while it is being written',
+        intro:
+          'A reply of a few seconds feels broken in a chat window if nothing moves. The chat endpoint writes each piece as it comes; the last chunk carries the whole answer and its usage.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [LlmHost], setup: () => void LlmMemory.configure({ model: 'velo-small' }).attach() });
-const memory = llms.get(LlmMemory);
-const messages = [{ role: 'user' as const, content: 'Is the Trail Blazer free this afternoon?' }];
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push('The Trail Blazer is free at Kadikoy from 14:00.'); // hide
 
-memory.native.replies.push('The Trail Blazer is free at Kadikoy from 14:00.');
-const pieces: string[] = [];
-for await (const chunk of memory.stream({ messages })) {
+// chat.controller.ts
+const pieces: string[] = []; // what the browser gets, piece by piece
+for await (const chunk of llms.get().stream({ messages: [{ role: 'user', content: 'Is the Trail Blazer free this afternoon?' }] })) {
   if (chunk.type === 'text') pieces.push(chunk.text);
-  if (chunk.type === 'done') out('the done chunk', { text: chunk.response.text, finish: chunk.response.finish, usage: chunk.response.usage });
+  if (chunk.type === 'done') out('usage', chunk.response.usage);
 }
-out('the text chunks', pieces);
+out('pieces', pieces);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'llm-stream-leave',
+        title: 'Stop paying when the rider closes the chat',
+        intro:
+          'The rider closed the tab after the first words. Leaving the loop aborts the request, so the provider stops generating and billing.',
+        kind: 'run',
+        logs: false,
+        code: `import { LlmHost, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-memory.native.replies.push('A long answer the caller does not wait for.');
-for await (const chunk of memory.stream({ messages })) {
-  out('left after the first chunk', chunk);
-  break; // aborts the request of the provider
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push('A long answer the rider does not wait for.'); // hide
+
+for await (const chunk of llms.get().stream({ messages: [{ role: 'user', content: 'Tell me about every bike you have.' }] })) {
+  out('first', chunk);
+  break; // the socket closed: aborts the request of the provider
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'The stream of each SDK as it is (`for await` over its own events), or the AI SDK’s `streamText`; leaving a stream does not cancel the request unless the code aborts it.',
@@ -115,52 +129,53 @@ await app.stop();`,
     level: 'beginner',
     label: 'Tools and the tool loop',
     summary:
-      'A tool has a `name` (letters, digits, `_` and `-`, at most 64), a `description` and `parameters`: a JSON Schema object, or a zod object schema of `@leyyo/rule-zod`, which the base turns into JSON Schema for the provider. `chat` with `tools` gives the calls in `toolCalls` (`{ id, name, input }`); `toolChoice` is `auto` (the default with tools), `none`, `required` or `{ name }`. `run` does the rest: it sends the chat, runs every called tool that has `execute`, sends the results back and chats again, until the model answers without a tool, calls a tool without `execute` (the loop ends there, for the application to answer), or reaches `maxSteps` (10, at most 100) with `LlmStepLimitError`. Arguments that do not fit the zod schema never reach `execute`: the model gets a failed result with every violation and its path, and may call again. A forced tool is forced in the first step only. `run` answers `{ response, steps, messages, usage }`, the usage of every step added up.',
+      'A tool has a `name` (letters, digits, `_` and `-`, at most 64), a `description` and `parameters`: a JSON Schema object, or a zod object schema of `@leyyo/rule-zod`, which the base turns into JSON Schema for the provider (`z.number().int()` becomes an `integer` bounded by the safe integers). `chat` with `tools` gives the calls in `toolCalls` (`{ id, name, input }`); `toolChoice` is `auto` (the default with tools), `none`, `required` or `{ name }`. `run` does the rest: it sends the chat, runs every called tool that has `execute`, sends the results back and chats again, until the model answers without a tool, calls a tool without `execute` (the loop ends there, for the application to answer), or reaches `maxSteps` (10, at most 100) with `LlmStepLimitError`. Arguments that do not fit the zod schema never reach `execute`: the model gets a failed result with every violation and its path, and may call again (`The arguments are not valid: $.shop: Invalid option: expected one of \"kadikoy\"|\"moda\"`). A forced tool is forced in the first step only. `run` answers `{ response, steps, messages, usage }`, the usage of every step added up.',
     examples: [
       {
         id: 'llm-tools',
-        title: 'Free bikes of a shop',
+        title: 'Let the model look up free bikes',
         intro:
-          'The pushed replies stand for the model: a call with a shop that does not exist, a call that fits, then the answer.',
+          'A rider asks whether Kadikoy has bikes for two hours; only the booking service knows. The model calls the tool, first with a shop that does not exist (the arguments never reach `execute`, the model is told why), then with one that fits, and answers with the result.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, llms, type LlmToolHandler } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
 import { z } from '@leyyo/rule-zod';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// availability.tool.ts
 const Availability = z.object({ shop: z.enum(['kadikoy', 'moda']), hours: z.number().int().min(1) });
-const free: Record<string, number> = { kadikoy: 3, moda: 0 };
-const ran: unknown[] = [];
+const free: Record<string, number> = { kadikoy: 3, moda: 0 }; // from the booking service
 const checkAvailability: LlmToolHandler<z.output<typeof Availability>> = {
   name: 'check_availability',
   description: 'The bikes of a Velo shop that are free for some hours',
   parameters: Availability,
-  execute: ({ shop, hours }) => {
-    ran.push({ shop, hours });
-    return { shop, hours, free: free[shop] };
-  },
+  execute: ({ shop, hours }) => ({ shop, hours, free: free[shop] }),
 };
 
-const app = await testKit.app({ classes: [LlmHost], setup: () => void LlmMemory.configure({ model: 'velo-small' }).attach() });
-const memory = llms.get(LlmMemory);
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+const memory = llms.get(LlmMemory); // hide
+// hide-start
 memory.native.replies.push(
   { toolCalls: [{ name: 'check_availability', input: { shop: 'besiktas', hours: 2 } }] },
   { toolCalls: [{ name: 'check_availability', input: { shop: 'kadikoy', hours: 2 } }] },
   'Kadikoy has 3 bikes free for the next two hours.',
 );
-const result = await memory.run({
+// hide-end
+
+// booking-assistant.service.ts
+const result = await llms.get().run({
   system: 'You help customers of Velo find a bike.',
   messages: [{ role: 'user', content: 'Any bikes at Kadikoy for two hours?' }],
   tools: [checkAvailability],
 });
-out('execute ran with', ran);
-out('what the tools sent back', result.messages.filter((m) => m.role === 'tool').flatMap((m) => m.content).map((p) => ({ output: p.output, isError: p.isError ?? false })));
-out('the steps', result.steps.map((s) => s.finish));
-out('the answer', result.response.text);
-out('the usage of every step', result.usage);
-out('the parameters the provider got', memory.native.prompts[0]?.tools[0]?.parameters);
-await app.stop();`,
+out('answer', result.response.text);
+out('steps', result.steps.map((step) => step.finish));
+out('usage', result.usage);
+out('what the tools sent back', result.messages.filter((m) => m.role === 'tool').flatMap((m) => m.content).map((p) => ({ output: p.output, isError: p.isError ?? false }))); // hide
+out('the parameters the provider got', memory.native.prompts[0]?.tools[0]?.parameters); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'The loop of an agent framework (the AI SDK’s `stopWhen`, LangChain’s agents), with the glue to the application’s errors and logs written by hand.',
@@ -174,37 +189,55 @@ await app.stop();`,
     examples: [
       {
         id: 'llm-output',
-        title: 'A bike offer as an object',
+        title: 'A bike suggestion the shop can put on a card',
         intro:
-          'On its own the memory model answers a sample of the schema; the pushed replies show a good answer, one that is not JSON and one that does not fit.',
+          'The suggestion goes into a product card, so it has to be an object, not prose. A zod schema asks for it and checks it; `output` is the parsed, validated value.',
+        kind: 'run',
+        logs: false,
+        code: `import { LlmHost, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { z } from '@leyyo/rule-zod';
+import { testKit } from '@leyyo/test'; // hide
+
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+const memory = llms.get(LlmMemory); // hide
+memory.native.replies.push('{"model":"Volt Trail","hourlyEur":14,"isElectric":true}'); // hide
+
+// suggestion.service.ts
+const Offer = z.object({ model: z.string(), hourlyEur: z.number().min(1), isElectric: z.boolean() });
+const answer = await llms.get().chat({
+  messages: [{ role: 'user', content: 'Suggest a bike for a hilly ride.' }],
+  output: { name: 'offer', schema: Offer },
+});
+out('offer', answer.output);
+out('the schema the provider got', memory.native.prompts.at(-1)?.output); // hide
+await app.stop(); // hide`,
+      },
+      {
+        id: 'llm-output-misfit',
+        title: 'The model priced a bike at zero',
+        intro:
+          'Once in a while the answer is JSON but not of the schema. The card is never filled with it: the call fails with the reason, and the service shows the default card.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, LlmOutputError, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
 import { z } from '@leyyo/rule-zod';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
+
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push('{"model":"Volt Trail","hourlyEur":0,"isElectric":true}'); // hide
 
 const Offer = z.object({ model: z.string(), hourlyEur: z.number().min(1), isElectric: z.boolean() });
-const app = await testKit.app({ classes: [LlmHost], setup: () => void LlmMemory.configure({ model: 'velo-small' }).attach() });
-const memory = llms.get(LlmMemory);
-const ask = () =>
-  memory.chat({
-    messages: [{ role: 'user', content: 'Suggest a bike for a hilly ride.' }],
-    output: { name: 'offer', schema: Offer },
-  });
-
-out('a sample of the schema', (await ask()).output);
-memory.native.replies.push('{"model":"Volt Trail","hourlyEur":14,"isElectric":true}');
-out('parsed and validated', (await ask()).output);
-out('the schema the provider got', memory.native.prompts.at(-1)?.output);
-
-for (const reply of ['The Volt Trail, 14 EUR an hour.', '{"model":"Volt Trail","hourlyEur":0,"isElectric":true}']) {
-  memory.native.replies.push(reply);
-  await ask().catch((e: unknown) => {
-    if (e instanceof LlmOutputError) out('refused', { error: e.name, reason: e.params.reason });
-  });
+try {
+  await llms.get().chat({ messages: [{ role: 'user', content: 'Suggest a bike for a hilly ride.' }], output: { name: 'offer', schema: Offer } });
+} catch (e) {
+  if (!(e instanceof LlmOutputError)) throw e;
+  out('reason', e.params.reason); // show the default card
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'The structured output of each SDK (a `response_format` here, a tool there), validated by hand, or the AI SDK’s `Output.object`.',
@@ -218,28 +251,28 @@ await app.stop();`,
     examples: [
       {
         id: 'llm-embed',
-        title: 'Which bike a question is about',
+        title: 'Which bike is the rider asking about?',
         intro:
-          'The memory model hashes the words of a text, so texts that share words are close; a real model knows meaning, not just words.',
+          '“An electric bike for the city” names no model. The search service embeds the catalog and the question and takes the closest. The memory model hashes words, so texts that share words are close; a real model knows meaning, not just words.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmMemory.configure({ embeddingModel: 'velo-embed', dimensions: 64 }).attach(),
-});
-const memory = llms.get(LlmMemory);
+LlmMemory.configure({ embeddingModel: 'velo-embed', dimensions: 64 }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+
+// bike-search.service.ts
 const bikes = ['Trail Blazer mountain bike for hills', 'City Glide city bike for short rides', 'Volt City electric city bike'];
-const { model, vectors, inputTokens } = await memory.embed({ inputs: [...bikes, 'an electric bike for the city'] });
-const cosine = (a: readonly number[], b: readonly number[]) => a.reduce((sum, v, i) => sum + v * (b[i] ?? 0), 0);
+const { vectors, inputTokens } = await llms.get().embed({ inputs: [...bikes, 'an electric bike for the city'] });
+out('inputTokens', inputTokens);
+
 const question = vectors[3] ?? [];
-out('the model and the tokens', { model, inputTokens, dimensions: question.length });
-out('closest to the question', bikes.map((b, i) => ({ bike: b, similarity: Math.round(cosine(question, vectors[i] ?? []) * 100) / 100 })).sort((a, b) => b.similarity - a.similarity));
-out('shorter vectors', (await memory.embed({ inputs: ['city bike'], dimensions: 8 })).vectors[0]?.length);
-await app.stop();`,
+const similarity = (vector: readonly number[]) => vector.reduce((sum, v, i) => sum + v * (question[i] ?? 0), 0); // the vectors are normalized
+const ranked = bikes.map((bike, i) => ({ bike, score: similarity(vectors[i] ?? []) })).sort((a, b) => b.score - a.score);
+out('best', ranked[0]?.bike);
+await app.stop(); // hide`,
       },
     ],
     nest: 'The embedding call of each SDK, its batch size and its answer shape handled by hand.',
@@ -285,31 +318,24 @@ LlmOpenai.create('groq')
       },
       {
         id: 'llm-setup-errors',
-        title: 'A setup used twice',
+        title: 'The support model, configured twice after a merge',
         intro:
-          'A second `.configure(...)`, a change after `.attach()` and an `.attach()` with nothing to build: each fix names the class of the driver at hand. Nothing is opened, so no call leaves the process.',
+          'Two branches each added a `.configure(...)` to the support model, and the merge kept both. The start stops with a key and a fix that names the driver’s own class, instead of one of them winning in silence. Nothing is opened, so no call leaves the process.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError } from '@leyyo/core';
 import { LlmAnthropic } from '@leyyo/llm-anthropic';
-import { LlmMistral } from '@leyyo/llm-mistral';
-import { LlmOllama } from '@leyyo/llm-ollama';
 
-const caught = (work: () => unknown) => {
-  try {
-    work();
-    return 'no error';
-  } catch (e) {
-    if (e instanceof DeveloperError) return { key: e.code, fix: e.params['fix'] };
-    throw e;
-  }
-};
-
-out('configured twice', caught(() => LlmAnthropic.named('support').configure({ apiKey: 'not-sent', model: 'claude-haiku-5-5' }).configure({ apiKey: 'not-sent', model: 'claude-sonnet-5-5' })));
-const local = LlmOllama.named('local').configure({ model: 'qwen2.5:1.5b' });
-local.attach();
-out('changed after attach', caught(() => local.optional()));
-out('attached without configure', caught(() => LlmMistral.create('cheap').attach()));`,
+// main.ts
+try {
+  LlmAnthropic.named('support')
+    .configure({ apiKey: 'not-sent', model: 'claude-haiku-5-5' })
+    .configure({ apiKey: 'not-sent', model: 'claude-sonnet-5-5' });
+} catch (e) {
+  if (!(e instanceof DeveloperError)) throw e;
+  out('key', e.code);
+  out('fix', e.params['fix']);
+}`,
       },
     ],
     nest: 'A `useFactory` provider per client with `ConfigService.get(...)` per key, and the SDK’s own environment variables read behind it.',
@@ -320,59 +346,47 @@ out('attached without configure', caught(() => LlmMistral.create('cheap').attach
     level: 'expert',
     label: 'Images, files, recordings: refused, never dropped',
     summary:
-      "A user message holds text, images (`{ type: 'image', mediaType, data }` inline or `{ type: 'image', url }`), files (`{ type: 'file', mediaType, data | url, name? }`: PDFs and other documents) and recordings (`{ type: 'audio', mediaType, data | url }` of an `audio/*` type); an assistant message reasoning, text and tool calls; a tool message the results. What a driver takes is in its flags: `hasImageUrls`, `fileTypes`, `hasFileUrls`, `audioTypes`, `hasAudioUrls`, `hasReasoning`, `hasReasoningBudget`, `hasPromptCache` and `hasEmbeddings`. The base refuses everything else before the call with the developer error `leyyo.llm.not-supported`, so a part is never left out in silence and the answer wrong without anyone knowing why; code may choose a path by the flags instead of by the provider’s name.",
+      "A user message holds text, images (`{ type: 'image', mediaType, data }` inline or `{ type: 'image', url }`), files (`{ type: 'file', mediaType, data | url, name? }`: PDFs and other documents) and recordings (`{ type: 'audio', mediaType, data | url }` of an `audio/*` type); an assistant message reasoning, text and tool calls; a tool message the results. What a driver takes is in its flags: `hasImageUrls`, `fileTypes`, `hasFileUrls`, `audioTypes`, `hasAudioUrls`, `hasReasoning`, `hasReasoningBudget`, `hasPromptCache` and `hasEmbeddings`. The base refuses everything else before the call with the developer error `leyyo.llm.not-supported`, so a part is never left out in silence and the answer wrong without anyone knowing why; code may choose a path by the flags instead of by the provider’s name. As configured in the example (the flags can differ by model and API): every driver but Bedrock and Ollama takes images by URL; files are PDFs for OpenAI, Azure OpenAI and Mistral, PDFs and plain text for Anthropic, PDFs and `text/*` for Google, PDFs, CSV, Word, Excel, HTML, plain text and Markdown for Bedrock, none for Qwen and Ollama; files by URL on the Responses API, Anthropic, Google and Mistral; recordings on OpenAI’s Chat Completions, Azure OpenAI, Qwen, Google, Mistral and Bedrock, by URL on Qwen and Google; every driver has reasoning, a reasoning budget only Qwen, Anthropic, Google and Bedrock; prompt caching all but Mistral; embeddings all but Anthropic. The value lists are `LlmRoleItems` (`user`, `assistant`, `tool`), `LlmToolModeItems` (`auto`, `none`, `required`), `OpenaiApiItems` (`chat-completions`, `responses`) and `QwenRegionItems` (`international`, `china`).",
     examples: [
       {
         id: 'llm-parts',
-        title: 'What each driver takes',
+        title: 'Send the damage photo to a model that can see it',
         intro:
-          'The connections are only set up, never opened, so no call leaves the process: the flags and the refusals are the base’s.',
+          'A rider returns a bike and uploads a photo of a scratch. The local Ollama model is cheap but takes no image by URL; the service picks a connection by its flags, not by the name of the provider. The connections are only set up, never opened, so no call leaves the process.',
+        kind: 'run',
+        logs: false,
+        code: `import { llms } from '@leyyo/llm';
+import { LlmAnthropic } from '@leyyo/llm-anthropic';
+import { LlmOllama } from '@leyyo/llm-ollama';
+
+// main.ts
+LlmOllama.named('local').configure({ model: 'qwen2.5:1.5b' }).attach();
+LlmAnthropic.named('vision').configure({ apiKey: 'not-sent', model: 'claude-haiku-5-5' }).attach();
+
+// damage-report.service.ts
+const candidates = [llms.get('local'), llms.get('vision')]; // the cheapest first
+const llm = candidates.find((connection) => connection.hasImageUrls);
+out('picked', llm?.name);`,
+      },
+      {
+        id: 'llm-parts-refused',
+        title: 'The photo sent to the local model anyway',
+        intro:
+          'Had the service not looked at the flags, the image would not be dropped and the model left guessing: the call is refused before it leaves.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError } from '@leyyo/core';
-import { LlmRoleItems, LlmToolModeItems } from '@leyyo/llm';
-import { LlmAnthropic } from '@leyyo/llm-anthropic';
-import { LlmAzureOpenai } from '@leyyo/llm-azure-openai';
-import { LlmBedrock } from '@leyyo/llm-bedrock';
-import { LlmGoogle } from '@leyyo/llm-google';
-import { LlmMistral } from '@leyyo/llm-mistral';
+import { llms } from '@leyyo/llm';
 import { LlmOllama } from '@leyyo/llm-ollama';
-import { LlmOpenai, OpenaiApiItems } from '@leyyo/llm-openai';
-import { LlmQwen, QwenRegionItems } from '@leyyo/llm-qwen';
 
-const key = 'not-sent';
-const drivers = [
-  LlmOpenai.named('openai').configure({ apiKey: key, model: 'gpt-5-mini' }).attach(),
-  LlmOpenai.named('responses').configure({ apiKey: key, model: 'gpt-5-mini', api: 'responses' }).attach(),
-  LlmAzureOpenai.named('azure').configure({ apiKey: key, endpoint: 'https://velo.openai.azure.com', apiVersion: '2025-04-01-preview', model: 'gpt-5-mini' }).attach(),
-  LlmQwen.named('qwen').configure({ apiKey: key, region: 'international', model: 'qwen-plus' }).attach(),
-  LlmAnthropic.named('anthropic').configure({ apiKey: key, model: 'claude-haiku-5-5' }).attach(),
-  LlmGoogle.named('google').configure({ apiKey: key, model: 'gemini-2.5-flash' }).attach(),
-  LlmMistral.named('mistral').configure({ apiKey: key, model: 'mistral-small-latest' }).attach(),
-  LlmBedrock.named('bedrock').configure({ region: 'eu-central-1', model: 'amazon.nova-micro-v1:0' }).attach(),
-  LlmOllama.named('ollama').configure({ model: 'qwen2.5:1.5b' }).attach(),
-];
-out('the flags', drivers.map((d) => ({
-  name: d.name,
-  imageUrls: d.hasImageUrls,
-  files: d.fileTypes.join(' '),
-  fileUrls: d.hasFileUrls,
-  audio: d.audioTypes.length > 0,
-  audioUrls: d.hasAudioUrls,
-  reasoning: d.hasReasoning,
-  budget: d.hasReasoningBudget,
-  promptCache: d.hasPromptCache,
-  embeddings: d.hasEmbeddings,
-})));
+LlmOllama.named('local').configure({ model: 'qwen2.5:1.5b' }).attach(); // main.ts
 
-const [ollama, anthropic] = [drivers[8], drivers[4]];
 const photo = { role: 'user' as const, content: [{ type: 'text' as const, text: 'Is this bike damaged?' }, { type: 'image' as const, url: 'https://velo.example/returns/b-17.jpg' }] };
-for (const call of [() => ollama?.chat({ messages: [photo] }), () => anthropic?.embed({ inputs: ['city bike'] })]) {
-  await Promise.resolve().then(call).catch((e: unknown) => {
-    if (e instanceof DeveloperError) out('refused', e.code);
-  });
-}
-out('the values', { roles: LlmRoleItems, toolChoices: LlmToolModeItems, openaiApis: OpenaiApiItems, qwenRegions: QwenRegionItems });`,
+try {
+  await llms.get('local').chat({ messages: [photo] });
+} catch (e) {
+  if (e instanceof DeveloperError) out('key', e.code);
+}`,
       },
     ],
     nest: 'Whatever the chosen SDK does: one drops a part it cannot send, another fails at the provider with its own error.',
@@ -382,37 +396,37 @@ out('the values', { roles: LlmRoleItems, toolChoices: LlmToolModeItems, openaiAp
     level: 'expert',
     label: 'Reasoning, prompt caching, usage and cost',
     summary:
-      '`reasoning: { effort }` (`low`, `medium`, `high`) or `{ budgetTokens }` (at least 1024; not both) asks a reasoning model to think first; a provider of budgets gets the budget of an effort, `LLM_REASONING_BUDGETS`. The reasoning comes back joined in `reasoning`, as `reasoning` chunks of a stream and as reasoning parts first in the answer’s message, with the provider’s `signature` (or its encrypted `data`), which goes back with the next chat where the provider needs it (Anthropic, Bedrock). `promptCache: true` caches the prefix (the system prompt, the tools and every message but the last): with markers where the provider needs them (Anthropic `cache_control`, Bedrock `cachePoint`), as it is where the provider caches on its own; Mistral refuses it. The usage has `inputTokens` and `outputTokens`, and where the provider gives them `cachedInputTokens`, `cacheWriteTokens` and `reasoningTokens`; with `prices` in the options (per million tokens: `input`, `output`, `cachedInput?`, `cacheWrite?`, looked up by the model that answered, then the one asked for), a priced model’s usage has its `cost`.',
+      '`reasoning: { effort }` (`low`, `medium`, `high`) or `{ budgetTokens }` (at least 1024; not both) asks a reasoning model to think first; a provider of budgets gets the budget of an effort, `LLM_REASONING_BUDGETS` (`low` 1024, `medium` 4096, `high` 16384; the efforts are `LlmReasoningEffortItems`, the finish reasons `LlmFinishItems`). The reasoning comes back joined in `reasoning`, as `reasoning` chunks of a stream and as reasoning parts first in the answer’s message, with the provider’s `signature` (or its encrypted `data`), which goes back with the next chat where the provider needs it (Anthropic, Bedrock). `promptCache: true` caches the prefix (the system prompt, the tools and every message but the last): with markers where the provider needs them (Anthropic `cache_control`, Bedrock `cachePoint`), as it is where the provider caches on its own; Mistral refuses it. The usage has `inputTokens` and `outputTokens`, and where the provider gives them `cachedInputTokens`, `cacheWriteTokens` and `reasoningTokens`; with `prices` in the options (per million tokens: `input`, `output`, `cachedInput?`, `cacheWrite?`, looked up by the model that answered, then the one asked for), a priced model’s usage has its `cost`.',
     examples: [
       {
         id: 'llm-reasoning',
         title: 'What a route suggestion costs',
         intro:
-          'The memory model thinks `Thinking: <the question>` and counts a word as a token; the prices are per million tokens.',
+          'Finance wants to know what the route planner costs per question. With the model’s prices in the options, every usage carries its cost. Here the model thinks one sentence first; the memory model counts a word as a token.',
         kind: 'run',
         logs: false,
-        code: `import { LLM_REASONING_BUDGETS, LlmFinishItems, LlmHost, LlmReasoningEffortItems, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { LlmHost, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmMemory.configure({ model: 'velo-small', prices: { 'velo-small': { input: 0.25, output: 2, cachedInput: 0.025 } } }).attach(),
-});
-const memory = llms.get(LlmMemory);
-memory.native.replies.push({ reasoning: 'Moda to Kadikoy is flat along the coast.', text: 'Take the coast road; a City Glide is enough.' });
-const answer = await memory.chat({
+// main.ts: prices per million tokens, in the options of the connection
+const prices = { 'velo-small': { input: 0.25, output: 2, cachedInput: 0.025 } };
+LlmMemory.configure({ model: 'velo-small', prices }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push({ reasoning: 'Moda to Kadikoy is flat along the coast.', text: 'Take the coast road; a City Glide is enough.' }); // hide
+
+// route-planner.service.ts
+const answer = await llms.get().chat({
   system: 'You plan bike routes in Istanbul for customers of Velo.',
   messages: [{ role: 'user', content: 'Which bike from Moda to Kadikoy?' }],
   reasoning: { effort: 'low' },
-  promptCache: true,
+  promptCache: true, // the system prompt is the same for every rider
 });
-out('the reasoning', answer.reasoning);
-out('the parts of the message', answer.message.content.map((p) => p.type));
-out('the usage', answer.usage);
-out('the efforts and their budgets', { efforts: LlmReasoningEffortItems, budgets: LLM_REASONING_BUDGETS });
-out('the finish reasons', LlmFinishItems);
-await app.stop();`,
+out('text', answer.text);
+out('reasoning', answer.reasoning);
+out('usage', answer.usage);
+out('the parts of the message', answer.message.content.map((p) => p.type)); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each SDK’s own reasoning and caching options and its own usage shape; the cost computed by hand per provider.',
@@ -422,55 +436,56 @@ await app.stop();`,
     level: 'expert',
     label: 'Errors by class',
     summary:
-      'Every driver maps its library’s errors to the same classes, the library’s error as their cause: `LlmUnavailableError` (503: not reachable, overloaded, 5xx, a connection that is not open), `LlmTimeoutError` (504), `LlmQuotaError` (429; `retryAfterMs` in its params when the provider says when), `LlmAuthenticationError` (credentials refused, no right to the model), `LlmRequestError` (an unknown model, a prompt too long, a tool or schema refused), `LlmOutputError` (502: output or tool arguments that are not JSON of the schema), `LlmStepLimitError`, `LlmCancelledError` and `LlmProviderError` (anything else). Their params carry the connection (`llm`) and the operation (`op`: `chat`, `stream`, `run`, `embed`, `ping`), with a `reason` where one class has several causes (`LlmRequestError`: `unknown-model`, `embedding-family`, `reasoning-family`, `image-format`; `LlmOutputError`: `not-json`, `not-of-schema`, `tool-arguments`; `LlmProviderError`: `truncated`, `no-answer`, `vector-count`; `LlmUnavailableError`: `not-connected`) and `retryAfterMs` on an `LlmQuotaError`, never a prompt or an answer. The HTTP status comes from the class, never from a driver. A tool that throws in `run` is logged, and the model gets `The tool failed.`: the error’s message may hold data of the application, so it never reaches the provider, and the loop goes on. Tool arguments a driver cannot read as a JSON object fail the answer with `LlmOutputError`, so no tool runs with `{}`. Mistakes in the code are developer errors with a key: `leyyo.llm.invalid-request`, `no-model`, `not-supported`, `no-embeddings`, `not-open`, `invalid-options`, `invalid-name`; of the setup `missing-options`, `no-config`, `wrong-config` (and `leyyo.core.setup.repeated-option`, `leyyo.core.setup.attached`, whose fix names the driver’s class); of the pool `not-found`, `wrong-class`, `duplicate-name`.',
+      'Every driver maps its library’s errors to the same classes, the library’s error as their cause: `LlmUnavailableError` (503: not reachable, overloaded, 5xx, a connection that is not open), `LlmTimeoutError` (504), `LlmQuotaError` (429; `retryAfterMs` in its params when the provider says when), `LlmAuthenticationError` (credentials refused, no right to the model), `LlmRequestError` (an unknown model, a prompt too long, a tool or schema refused), `LlmOutputError` (502: output or tool arguments that are not JSON of the schema), `LlmStepLimitError`, `LlmCancelledError` and `LlmProviderError` (anything else). Their params carry the connection (`llm`) and the operation (`op`: `chat`, `stream`, `run`, `embed`, `ping`), with a `reason` where one class has several causes (`LlmRequestError`: `unknown-model`, `embedding-family`, `reasoning-family`, `image-format`; `LlmOutputError`: `not-json`, `not-of-schema`, `tool-arguments`; `LlmProviderError`: `truncated`, `no-answer`, `vector-count`; `LlmUnavailableError`: `not-connected`) and `retryAfterMs` on an `LlmQuotaError`, never a prompt or an answer. The HTTP status comes from the class, never from a driver. A conversation that starts with an assistant message is `leyyo.llm.invalid-request`; a call after the application stopped is `LlmUnavailableError` with the reason `not-connected` (503); `LlmStepLimitError` carries `maxSteps`. A tool that throws in `run` is logged, and the model gets `The tool failed.` as an error result: the error’s message may hold data of the application, so it never reaches the provider, and the loop goes on. Tool arguments a driver cannot read as a JSON object fail the answer with `LlmOutputError`, so no tool runs with `{}`. Mistakes in the code are developer errors with a key: `leyyo.llm.invalid-request`, `no-model`, `not-supported`, `no-embeddings`, `not-open`, `invalid-options`, `invalid-name`; of the setup `missing-options`, `no-config`, `wrong-config` (and `leyyo.core.setup.repeated-option`, `leyyo.core.setup.attached`, whose fix names the driver’s class); of the pool `not-found`, `wrong-class`, `duplicate-name`.',
     examples: [
       {
         id: 'llm-errors',
-        title: 'What a caller catches',
+        title: 'A model name from an old config',
         intro:
-          'A model the connection does not serve, a loop that never ends, a tool that throws, a cancelled call and a closed connection.',
+          'Someone set `velo-large` in the settings of the booking assistant, a model the connection does not serve. The call fails with a class the service can tell apart, and its reason.',
+        kind: 'run',
+        logs: false,
+        code: `import { LlmHost, LlmRequestError, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+LlmMemory.configure({ model: 'velo-small', models: ['velo-small'] }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+
+try {
+  await llms.get().chat({ model: 'velo-large', messages: [{ role: 'user', content: 'Book the Trail Blazer for tomorrow.' }] });
+} catch (e) {
+  if (!(e instanceof LlmRequestError)) throw e;
+  out('error', e.name);
+  out('reason', e.params.reason);
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'llm-errors-tool',
+        title: 'A tool that throws, with a customer’s e-mail in its error',
+        intro:
+          'The booking tool fails because the shop is closed, and its error holds the customer’s e-mail. The error is logged in the service; the model only hears that the tool failed, and the loop goes on.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError } from '@leyyo/core';
-import { LlmCancelledError, LlmHost, LlmRequestError, LlmStepLimitError, LlmUnavailableError, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+import { LlmHost, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmMemory.configure({ model: 'velo-small', models: ['velo-small'] }).attach(),
-});
-const memory = llms.get(LlmMemory);
-const messages = [{ role: 'user' as const, content: 'Book the Trail Blazer for tomorrow.' }];
-const caught = async (work: () => Promise<unknown>) => {
-  try {
-    await work();
-    return 'no error';
-  } catch (e) {
-    if (e instanceof DeveloperError) return { error: e.name, key: e.code };
-    if (e instanceof LlmRequestError || e instanceof LlmStepLimitError || e instanceof LlmCancelledError || e instanceof LlmUnavailableError) {
-      return { error: e.name, params: e.params };
-    }
-    throw e;
-  }
+LlmMemory.configure({ model: 'velo-small' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push({ toolCalls: [{ name: 'book_bike' }] }, 'Sorry, I could not book it.'); // hide
+
+const bookBike = {
+  name: 'book_bike',
+  description: 'Books a bike',
+  execute: () => Promise.reject(new DeveloperError('velo.booking.closed-shop', { customer: 'ayse@velo.example' })),
 };
-
-out('an unknown model', await caught(() => memory.chat({ model: 'velo-large', messages })));
-const book = { name: 'book_bike', description: 'Books a bike', execute: () => ({ booked: false }) };
-memory.native.replies.push(...Array.from({ length: 3 }, () => ({ toolCalls: [{ name: 'book_bike' }] })));
-out('a loop that never ends', await caught(() => memory.run({ messages, tools: [book], maxSteps: 3 })));
-
-const failing = { name: 'book_bike', description: 'Books a bike', execute: () => Promise.reject(new DeveloperError('velo.booking.closed-shop', { customer: 'ayse@velo.example' })) };
-memory.native.replies.push({ toolCalls: [{ name: 'book_bike' }] }, 'Sorry, I could not book it.');
-const result = await memory.run({ messages, tools: [failing] });
-out('what the model got for a tool that threw', result.messages.at(-2));
-
-const cancel = new AbortController();
-cancel.abort();
-out('a cancelled call', await caught(() => memory.chat({ messages, signal: cancel.signal })));
-out('a request the base refuses', await caught(() => memory.chat({ messages: [{ role: 'assistant', content: 'Hello' }] })));
-await app.stop();
-out('a closed connection', await caught(() => memory.chat({ messages })));`,
+const result = await llms.get().run({ messages: [{ role: 'user', content: 'Book the Trail Blazer for tomorrow.' }], tools: [bookBike] });
+out('answer', result.response.text);
+out('what the model got', result.messages.at(-2)); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'The SDK’s errors reach the exception filter as they are, a class per provider, mapped by hand where it matters.',
@@ -484,30 +499,29 @@ out('a closed connection', await caught(() => memory.chat({ messages })));`,
     examples: [
       {
         id: 'llm-timeouts',
-        title: 'A slow reader is not a slow provider',
+        title: 'A slow browser is not a slow provider',
         intro:
-          'The stream may wait 30 ms for each chunk; the reader takes 60 ms with each, and the stream still ends.',
+          'The chat endpoint writes every piece to a rider on a train, which takes a while. The idle limit counts only the wait for the provider: here it waits at most 30 ms for each chunk, the writing takes 60 ms each, and the stream still ends.',
         kind: 'run',
         logs: false,
-        code: `import { LlmHost, llms, LLM_DEFAULT_PING_TIMEOUT_MS, LLM_DEFAULT_STREAM_IDLE_TIMEOUT_MS, LLM_DEFAULT_TIMEOUT_MS } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { LlmHost, llms } from '@leyyo/llm';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmMemory.configure({ model: 'velo-small', streamIdleTimeoutMs: 30 }).attach(),
-});
-const memory = llms.get(LlmMemory);
-memory.native.replies.push('Returns are open until 22:00.');
-const read: string[] = [];
-for await (const chunk of memory.stream({ messages: [{ role: 'user', content: 'Until when can I return a bike?' }] })) {
-  if (chunk.type === 'text') read.push(chunk.text);
-  if (chunk.type === 'done') out('finished', chunk.response.finish);
-  await new Promise((resolve) => setTimeout(resolve, 60));
+// main.ts: LLM_OPENAI_STREAM_IDLE_TIMEOUT_MS=30 (2 minutes by default)
+LlmMemory.configure({ model: 'velo-small', streamIdleTimeoutMs: 30 }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+llms.get(LlmMemory).native.replies.push('Returns are open until 22:00.'); // hide
+const writeToRider = () => new Promise((resolve) => setTimeout(resolve, 60)); // a slow socket
+
+let text = '';
+for await (const chunk of llms.get().stream({ messages: [{ role: 'user', content: 'Until when can I return a bike?' }] })) {
+  if (chunk.type === 'text') text += chunk.text;
+  if (chunk.type === 'done') out('finish', chunk.response.finish);
+  await writeToRider();
 }
-out('read', read.join(''));
-out('the defaults', { timeoutMs: LLM_DEFAULT_TIMEOUT_MS, streamIdleTimeoutMs: LLM_DEFAULT_STREAM_IDLE_TIMEOUT_MS, pingTimeoutMs: LLM_DEFAULT_PING_TIMEOUT_MS });
-await app.stop();`,
+out('text', text);
+await app.stop(); // hide`,
       },
       {
         id: 'llm-retries',
@@ -545,16 +559,17 @@ try {
     examples: [
       {
         id: 'llm-operations',
-        title: 'What operations see of the support model',
+        title: 'What ops see of the support model',
         intro:
-          'A metrics and a health backend of the example’s own stand for `@leyyo/app-infra`; a hook keeps the events.',
+          'Ops want to know whether the support model is up, what it costs and how it was configured on each pod. The health check, the metrics and a hook give it, without a line in the support service. The metrics and health backends of `@leyyo/app-infra` are stood in for here; the box shows what they got.',
         kind: 'run',
         logs: false,
         code: `import { healthChecks, metricFactory, type HealthCheckSpec, type MetricLabels } from '@leyyo/core';
 import { LlmHost, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { testKit } from '@leyyo/test';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const counted = new Map<string, number>();
 const count = (name: string) => ({
   inc: (labels: MetricLabels, value = 1) => {
@@ -567,27 +582,27 @@ const count = (name: string) => ({
 metricFactory.use({ createCounter: (s) => count(s.name), createHistogram: (s) => count(s.name), createGauge: (s) => count(s.name) });
 const checks: HealthCheckSpec[] = [];
 healthChecks.use({ register: (c) => void checks.push(c), check: async () => ({ status: 'UP' }) });
-
 const heard: unknown[] = [];
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => {
-    llms.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
-    LlmMemory.named('support').configure({ model: 'velo-small', prices: { 'velo-small': { input: 0.25, output: 2 } } }).attach();
-  },
+// hide-end
+// main.ts
+llms.hook({
+  opened: (e) => heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields }),
+  closed: (e) => heard.push({ event: 'closed', name: e.name }),
 });
-const support = llms.get('support');
-await support.chat({ messages: [{ role: 'user', content: 'Where is the Moda shop?' }] });
-await support.embed({ model: 'velo-embed', inputs: ['Moda shop'] });
+// LlmOpenai.named('support').configure({ ...LLM_OPENAI_SUPPORT_OPTIONS, prices: { 'velo-small': { input: 0.25, output: 2 } } }).attach();
+LlmMemory.named('support').configure({ model: 'velo-small', prices: { 'velo-small': { input: 0.25, output: 2 } } }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
 
+// a day of support
+await llms.get('support').chat({ messages: [{ role: 'user', content: 'Where is the Moda shop?' }] });
+await llms.get('support').embed({ model: 'velo-embed', inputs: ['Moda shop'] });
+// hide-start
 const check = checks.find((c) => c.name === 'llm-support');
 out('the health check', { name: check?.name, critical: check?.critical, result: await check?.check(new AbortController().signal).then(() => 'UP', () => 'DOWN') });
 out('the metrics', [...counted.entries()].filter(([key]) => !key.startsWith('llm_operation_duration')).map(([key, value]) => key + ' ' + value));
 await app.stop();
-out('the hook heard', heard);`,
+out('the hook heard', heard);
+// hide-end`,
       },
       {
         id: 'llm-optional',
@@ -678,35 +693,35 @@ if (env !== undefined) {
     examples: [
       {
         id: 'llm-langchain',
-        title: 'A LangChain model on the memory model',
+        title: 'A LangChain chain on the shop’s own connection',
         intro:
-          'LangChain’s `invoke`, `withStructuredOutput` and embeddings, answered by the Leyyo connection.',
+          'The search team wrote their retriever in LangChain. `LeyyoChatModel` and `LeyyoEmbeddings` put it on the connection `main.ts` already set up, with its keys, timeouts, prices and metrics.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, llms } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
 import { LeyyoChatModel, LeyyoEmbeddings } from '@leyyo/llm-langchain';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmMemory.configure({ model: 'velo-small', embeddingModel: 'velo-embed' }).attach(),
-});
-const memory = llms.get(LlmMemory);
+LlmMemory.configure({ model: 'velo-small', embeddingModel: 'velo-embed' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+const memory = llms.get(LlmMemory); // hide
+memory.native.replies.push('The Kadikoy shop opens at 08:00.', '{"shop":"kadikoy","opensAt":"08:00"}'); // hide
+
+// shop-hours.chain.ts
 const model = new LeyyoChatModel({ temperature: 0.2 }); // the connection main
-
-memory.native.replies.push('The Kadikoy shop opens at 08:00.');
 const answer = await model.invoke('When does the Kadikoy shop open?');
-out('invoke', { content: answer.content, finish: answer.response_metadata.finish_reason, usage: answer.usage_metadata });
+out('content', answer.content);
+out('usage', answer.usage_metadata);
 
 const Hours = { type: 'object', properties: { shop: { type: 'string' }, opensAt: { type: 'string' } }, required: ['shop', 'opensAt'], additionalProperties: false };
-memory.native.replies.push('{"shop":"kadikoy","opensAt":"08:00"}');
-out('withStructuredOutput', await model.withStructuredOutput(Hours, { name: 'hours' }).invoke('When does the Kadikoy shop open?'));
-out('the temperature the connection got', memory.native.prompts.at(-1)?.temperature);
+const hours = await model.withStructuredOutput(Hours, { name: 'hours' }).invoke('When does the Kadikoy shop open?');
+out('hours', hours);
 
 const vector = await new LeyyoEmbeddings({ dimensions: 4 }).embedQuery('city bike');
-out('embedQuery', vector.length);
-await app.stop();`,
+out('dimensions', vector.length);
+out('the temperature the connection got', memory.native.prompts.at(-1)?.temperature); // hide
+await app.stop(); // hide`,
       },
       {
         id: 'llm-ai-sdk',
@@ -733,7 +748,7 @@ const registry = createProviderRegistry({ leyyo: new LeyyoProvider({ llm: 'summa
     level: 'expert',
     label: 'OpenAI’s Responses API and computer use',
     summary:
-      "`@leyyo/llm-openai` runs on the Chat Completions API, which the compatible servers share. `api: 'responses'` (`LLM_OPENAI_API=responses`) runs a connection on the Responses API instead: the system prompt is its `instructions`, the reasoning comes back as its summary, PDFs go by URL too, and only it has the built-in tools given to every call of the connection, `webSearch: true` and `fileSearchStores` (on Chat Completions they stop `connect`); it has no stop sequences and takes no recordings. Azure OpenAI inherits it, Qwen refuses it. `computerUse: { displayWidth, displayHeight, environment }` (`browser`, `mac`, `windows`, `linux`, `ubuntu`; options only, Responses API only) adds OpenAI’s computer use tool: a computer call comes back as a tool call named `openaiComputer.toolName` (`computer`), read with `openaiComputer.callOf(call)` as an `OpenaiComputerCall` (`actions`, `safetyChecks`, `itemId`); after running the actions the application sends `openaiComputer.resultOf(call, screenshot, acknowledged?)` in a tool message. `run` stops at a computer call, since no handler has its name.",
+      "`@leyyo/llm-openai` runs on the Chat Completions API, which the compatible servers share. `api: 'responses'` (`LLM_OPENAI_API=responses`) runs a connection on the Responses API instead: the system prompt is its `instructions`, the reasoning comes back as its summary, PDFs go by URL too, and only it has the built-in tools given to every call of the connection, `webSearch: true` and `fileSearchStores` (on Chat Completions they stop `connect`); it has no stop sequences and takes no recordings. Azure OpenAI inherits it, Qwen refuses it. `computerUse: { displayWidth, displayHeight, environment }` (`OpenaiComputerEnvironmentItems`: `browser`, `mac`, `windows`, `linux`, `ubuntu`; options only, Responses API only) adds OpenAI’s computer use tool: a computer call comes back as a tool call named `openaiComputer.toolName` (`computer`), read with `openaiComputer.callOf(call)` as an `OpenaiComputerCall` (`actions`, `safetyChecks`, `itemId`); after running the actions the application sends `openaiComputer.resultOf(call, screenshot, acknowledged?)` in a tool message. `run` stops at a computer call, since no handler has its name.",
     examples: [
       {
         id: 'llm-openai-setup',
@@ -756,37 +771,39 @@ LlmOpenai.named('browser')
       },
       {
         id: 'llm-openai-computer',
-        title: 'One turn of computer use',
+        title: 'Extend a rental in the old back office',
         intro:
-          'The memory model gives the computer call the Responses API would give; the application clicks and sends the screenshot.',
+          'The old back office has no API, only a web page. The model answers with a computer call; `run` stops there, the application clicks and sends the screenshot back, and the model goes on. The memory model gives the call the Responses API would give.',
         kind: 'run',
         logs: false,
         code: `import { LlmHost, llms, type LlmMessage } from '@leyyo/llm';
-import { LlmMemory } from '@leyyo/llm/testing';
-import { OpenaiComputerEnvironmentItems, openaiComputer } from '@leyyo/llm-openai';
-import { testKit } from '@leyyo/test';
+import { LlmMemory } from '@leyyo/llm/testing'; // hide
+import { openaiComputer } from '@leyyo/llm-openai';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [LlmHost], setup: () => void LlmMemory.named('browser').configure({ model: 'computer-use-preview' }).attach() });
-const browser = llms.get(LlmMemory, 'browser');
-browser.native.replies.push(
+LlmMemory.named('browser').configure({ model: 'computer-use-preview' }).attach(); // hide
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+// hide-start
+llms.get(LlmMemory, 'browser').native.replies.push(
   { toolCalls: [{ id: 'call_1', name: 'computer', input: { actions: [{ type: 'click', x: 640, y: 120, button: 'left' }], safetyChecks: [], itemId: 'cu_1' } }] },
   'The rental of b-17 is extended to 18:00.',
 );
-const messages: LlmMessage[] = [{ role: 'user', content: 'Extend the rental of b-17 to 18:00 in the back office.' }];
-const looped = await browser.run({ messages, tools: [] });
-out('run stopped at the computer call', looped.response.finish);
+// hide-end
+const browser = llms.get('browser');
+const clickAndShoot = async () => ({ type: 'image' as const, url: 'https://velo.example/shots/after-click.png' }); // Playwright, in the real thing
 
-const call = looped.response.toolCalls[0];
-const computer = call === undefined ? undefined : openaiComputer.callOf(call);
-out('the actions', computer?.actions);
-if (call !== undefined && computer !== undefined) {
-  const result = openaiComputer.resultOf(call, { type: 'image', url: 'https://velo.example/shots/after-click.png' });
-  out('the result', result);
-  const next = await browser.chat({ messages: [...looped.messages, { role: 'tool', content: [result] }] });
-  out('the next answer', next.text);
-}
-out('the environments', OpenaiComputerEnvironmentItems);
-await app.stop();`,
+// back-office.agent.ts
+const messages: LlmMessage[] = [{ role: 'user', content: 'Extend the rental of b-17 to 18:00 in the back office.' }];
+const turn = await browser.run({ messages, tools: [] }); // stops at the computer call
+const call = turn.response.toolCalls[0]!;
+const computer = openaiComputer.callOf(call);
+out('actions', computer.actions);
+
+const result = openaiComputer.resultOf(call, await clickAndShoot());
+const next = await browser.chat({ messages: [...turn.messages, { role: 'tool', content: [result] }] });
+out('answer', next.text);
+out('the result sent back', result); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'OpenAI’s SDK used directly for the Responses API and its computer calls, or tools such as Stagehand around Playwright.',
@@ -801,14 +818,14 @@ await app.stop();`,
     examples: [
       {
         id: 'llm-own-driver',
-        title: 'The answer desk of Velo as a driver',
+        title: 'The front desk’s answer list as a model',
         intro:
-          'A provider that answers known questions and stalls on the rest; the base adds the checks, the tool loop and the timeout.',
+          'The front desk keeps a list of answers to the questions riders ask most, behind an API that hangs on anything else. As a driver it gets everything else from the base: the checks, the tool loop, the metrics and the timeout that ends the hang.',
         kind: 'run',
         logs: false,
         code: `import type { HookSet } from '@leyyo/core';
 import { LlmBase, LlmHost, LlmSetup, LlmTimeoutError, llms, type LlmCheck, type LlmDelta, type LlmEmbedded, type LlmErrorClass, type LlmHook, type LlmOptions, type LlmPrompt, type LlmReply, type LlmSettings } from '@leyyo/llm';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 interface DeskClient { readonly answers: ReadonlyMap<string, string> }
 interface LlmDeskOptions extends LlmOptions { readonly answers: Readonly<Record<string, string>> }
@@ -857,17 +874,20 @@ class LlmDesk extends LlmBase<DeskClient, LlmDeskOptions> {
   }
 }
 
-const app = await testKit.app({
-  classes: [LlmHost],
-  setup: () => void LlmDesk.configure({ model: 'desk-1', timeoutMs: 50, answers: { 'Where is the Moda shop?': 'Moda shop is at Moda Caddesi 12.' } }).attach(),
-});
-const desk = llms.get(LlmDesk);
-const known = await desk.chat({ messages: [{ role: 'user', content: 'Where is the Moda shop?' }] });
-out('a known question', { text: known.text, finish: known.finish, usage: known.usage, tech: desk.tech });
-await desk.chat({ messages: [{ role: 'user', content: 'Can I bring my dog?' }] }).catch((e: unknown) => {
-  if (e instanceof LlmTimeoutError) out('a stalled one', { error: e.name, params: e.params });
-});
-await app.stop();`,
+// main.ts
+LlmDesk.configure({ model: 'desk-1', timeoutMs: 50, answers: { 'Where is the Moda shop?': 'Moda shop is at Moda Caddesi 12.' } }).attach();
+const app = await testKit.app({ classes: [LlmHost] }); // hide
+
+const known = await llms.get().chat({ messages: [{ role: 'user', content: 'Where is the Moda shop?' }] });
+out('text', known.text);
+out('usage', known.usage);
+
+try {
+  await llms.get().chat({ messages: [{ role: 'user', content: 'Can I bring my dog?' }] });
+} catch (e) {
+  if (e instanceof LlmTimeoutError) out('stalled', e.params);
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'A service of your own around the client; nothing it shares with the services of other providers.',

@@ -1157,3 +1157,37 @@ nothing of the runtime is loaded into the editor.
 **common-u208** common-t479, common-t480, common-t482, common-t483, common-t1175, common-t1176, common-t1178, cli-t369
 
 **common-e1284** common-t484, common-t487, common-t1177
+
+### Contract names the same on every run (2026-11-26)
+
+**Situation.** A service publishes its OpenAPI document, its AsyncAPI document and its GraphQL
+schema, and clients generate code from them. A class without an FQN used to get a number
+(`View_1`, `OrderDto$3`, `Order001`) that depended on the order modules were loaded, so a
+regenerated client changed for no reason, and two classes of one name hid behind `_2`.
+
+**In NestJS.** `@nestjs/swagger` names a schema by its class name. Two DTOs of one name in two
+modules overwrite each other in `components.schemas` without a word, and a generic answer needs a
+hand-written class per item type to get a name at all.
+
+**What Leyyo offers.** `contractNames` of `@leyyo/core` names every class a contract meets: by its
+FQN; a class the framework makes (an entity's view, a mapped type, the inputs of `EntityApi`) by a
+name derived from its source (`velo.orders.OrderView`, `velo.orders.PartialOrderDto`); a class
+without an FQN by its class name, with the developer warning `leyyo.core.fqn.missing` once per
+class (its fix: `@Fqn(FQN)`). An error sent over the wire without an FQN gets the same warning.
+Two types with one name in one contract are the developer error
+`leyyo.core.contract.name-clash`, naming both and where they were met. The OpenAPI and AsyncAPI
+documents and the GraphQL schema all name through it.
+
+**Why.** A name in a contract is an interface with every client; it must not move when the code
+is loaded in another order, and a clash must stop the build instead of shipping two types under
+one name.
+
+**common-u1405** common-t1393, common-t1394, common-t1396, common-t1397, common-t1399, common-t1403, doc-t46, doc-t126, doc-t127, graphql-t117, graphql-t204, entity-t600
+
+**common-e1406** common-t1395, common-t1398, common-t1400, common-t1402, common-t1404, doc-t124, doc-t125, graphql-t205, entity-t601, entity-t602
+
+**common-d1407** common-t1401, doc-t113, doc-t123, graphql-t116, graphql-t118 — Two classes named `CustomerDto` in two packages without FQNs: Leyyo refuses the document; in Nest one schema silently replaces the other
+
+## The NestJS way and the Leyyo way
+
+- Two classes named `CustomerDto` in two packages without FQNs: Leyyo refuses the document; in Nest one schema silently replaces the other

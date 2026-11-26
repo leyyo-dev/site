@@ -449,7 +449,8 @@ const log = logger.named('velo.shop.StockService');
 for (let index = 0; index < 100; index++) {
   log.info('stock counted', { branch: 'izmir-alsancak', bikes: index });
 }
-out('dropped', agent.dropped);
+const dropped = agent.dropped; // { lines, bytes }
+out('dropped.lines', dropped.lines);
 stuck.destroy(); // the agent goes away: the writer stops, the process goes on`,
       },
     ],

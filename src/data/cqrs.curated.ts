@@ -24,18 +24,19 @@ export const CQRS_SECTIONS: readonly PiiSink[] = [
     principles: ['separation-of-concerns', 'solid-s'],
     label: 'A command and its handler',
     summary:
-      'A command is something to do: it may change state and returns at most one value, the id of a new record. Its class is a DTO marked `@Command()` that extends `CommandDto<R>`, `R` being what the handler returns (`void` when left out); `CommandDto` adds no field and no code, it only carries `R` to `commands.send`. Its fields carry the rules of `@leyyo/core` (`@Field`), like any DTO. The class has exactly one handler, `@CommandHandler(Class)`, a class the container creates like a service (so it takes `inject(...)`) and that implements `CommandExecutor<C>`, whose `execute(command)` is checked against `R`. `await commands.send(command)` validates the command with the field rules of its class first, so an invalid one never reaches the handler (`ValidationError`, 422), then runs the handler in the context of the caller (its correlation id, its user) and resolves with its result. The handlers are found when the application starts and forgotten after it stopped: `commands.has(Class)` says whether a class has one now.',
+      'A command is something to do: it may change state and returns at most one value, the id of a new record. Its class is a DTO marked `@Command()` that extends `CommandDto<R>`, `R` being what the handler returns (`void` when left out); `CommandDto` adds no field and no code, it only carries `R` to `commands.send`. Its fields carry the rules of `@leyyo/core` (`@Field`), like any DTO. The class has exactly one handler, `@CommandHandler(Class)`, a class the container creates like a service (so it takes `inject(...)`) and that implements `CommandExecutor<C>`, whose `execute(command)` is checked against `R`. `await commands.send(command)` validates the command with the field rules of its class first, so an invalid one never reaches the handler (`ValidationError`, 422), then runs the handler in the context of the caller (its correlation id, its user) and resolves with its result. The handlers are found when the application starts and forgotten after it stopped: `commands.has(Class)` says whether a class has one now. `@Infer` is the suggested form where a class is needed: each type is written once, in TypeScript, so a `@Field` can never drift from it, and the rules sit in the types. Under the example the TypeScript and the JavaScript it becomes stand side by side, with the record `leyyo gen` keeps.',
     examples: [
       {
         id: 'cqrs-commands',
         title: 'Starting a rental',
         intro:
-          '`testKit.app` starts an application with only these classes, as `main.ts` would with the classes it imports.',
+          '`app` stands for the running service, started with these classes as `main.ts` would start it with the classes it imports.',
         kind: 'run',
         logs: false,
+        compiled: 'start-rental',
         code: `import { Field, inject, Injectable } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class RentalStore {
@@ -58,12 +59,64 @@ class StartRentalHandler implements CommandExecutor<StartRental> {
     return id;
   }
 }
+// compiled-end
 
-const app = await testKit.app({ classes: [RentalStore, StartRentalHandler] });
+const app = await testKit.app({ classes: [RentalStore, StartRentalHandler] }); // hide
 
 const rentalId = await commands.send(Object.assign(new StartRental(), { bikeId: 'b-17', riderId: 'u-42' }));
 out('rentalId', rentalId);
 out('rental', app.get(RentalStore).rentals.get(rentalId));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'cqrs-commands-infer',
+        title: 'The same command with its types from TypeScript (suggested)',
+        intro:
+          'A command stays a class, since it is sent and routed by its class; `@Infer` takes the types of its fields from TypeScript instead of `@Field`, recorded by `leyyo gen`. `app` stands for the running service.',
+        kind: 'run',
+        logs: false,
+        compiled: 'start-rental',
+        code: `import { defineNamespace, Fqn, Infer, inject, Injectable, ValidationError } from '@leyyo/core';
+import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
+import type { PlainText } from '@leyyo/rule-types';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.rentals');
+
+@Injectable()
+export class RentalStore {
+  readonly rentals = new Map<string, { bikeId: string; riderId: string }>();
+}
+
+@Fqn(FQN)
+@Command()
+@Infer()
+export class StartRental extends CommandDto<string> {
+  bikeId!: PlainText;
+  riderId!: PlainText;
+}
+
+@CommandHandler(StartRental)
+export class StartRentalHandler implements CommandExecutor<StartRental> {
+  private readonly _store = inject(RentalStore);
+
+  execute(command: StartRental): string {
+    const id = \`r-\${this._store.rentals.size + 1}\`;
+    this._store.rentals.set(id, { bikeId: command.bikeId, riderId: command.riderId });
+    return id;
+  }
+}
+// compiled-end
+
+const app = await testKit.app({ classes: [RentalStore, StartRentalHandler] }); // hide
+
+const rentalId = await commands.send(Object.assign(new StartRental(), { bikeId: 'b-17', riderId: 'u-42' }));
+out('rentalId', rentalId);
+try {
+  await commands.send(Object.assign(new StartRental(), { bikeId: 'b-18' }));
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+}
 await app.stop(); // hide`,
       },
       {
@@ -679,7 +732,7 @@ await app.stop(); // hide`,
     principles: ['retry-backoff', 'fail-fast'],
     label: 'The result of a queued command: a reply queue',
     summary:
-      "A command through a queue resolves with the id of its job, but the sender sometimes needs what the handler returned (the id of a payment) and must not wait for it in memory: the pod that sent it may stop before the answer comes. A route with `reply` names a queue for the answers: `cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' })` adds the header `Reply-To` to every job, and the worker of the other service, `cqrsQueueWorker` as before, answers there once per job with a `CqrsQueueReply`: `jobId` (the id that `commands.send` answered, so the sender matches the reply to what it sent), `command` (the class name) and either `result` (what the handler returned, as JSON; `null` for nothing) or `error` (`name`, the FQN of the error class; `message`; `params`, without the error’s own `$` fields such as its HTTP status `$status`, which stay inside the service). Only a refusal is answered as an error: a `DeveloperError` or a 4xx error other than 408 and 429 (`ConflictError`, `ForbiddenError`, `ValidationError` of data that breaks the field rules). A refusal ends the job without another try, since trying again would refuse again (its job is `completed`, its answer the error). A runtime failure (a 5xx error, 408, 429, an error that is not of Leyyo) fails the try as usual and is answered only when a later try succeeds or refuses; a job that fails for good sends no reply, so the sender waits with a timeout. The sending service takes the replies with `cqrsQueueReplies(queue, handle, { connection?, concurrency? })`, called at import like `cqrsQueueWorker`: it makes a `@Worker` class named after the queue (`PaymentsRepliesReplyWorker`) that hands every reply to `handle` (`CqrsQueueReplyHandler`) on whichever pod takes it; nothing waits in memory, so a reply survives the pod that sent the command, and an error of `handle` fails the try, tried again as the queue says. The worker answers on its own connection, so both services share the queue system. The types do not tell a queued answer from a handler’s: `ChargeCard extends CommandDto<string>` keeps the handler’s result (the payment id), and `commands.send` is typed with it on every route, while through a queue it resolves with the job id, a string as well; the route decides, so write it next to the route. A `@leyyo/flow-saga` step waits for the reply with `awaitReply` (`cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`), and a refusal undoes the steps before it. The same round trip ran on the memory queue, on BullMQ (Redis) and on SQS (ElasticMQ).",
+      "A command through a queue resolves with the id of its job, but the sender sometimes needs what the handler returned (the id of a payment) and must not wait for it in memory: the pod that sent it may stop before the answer comes. A route with `reply` names a queue for the answers: `cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' })` adds the header `Reply-To` to every job, and the worker of the other service, `cqrsQueueWorker` as before, answers there once per job with a `CqrsQueueReply`: `jobId` (the id that `commands.send` answered, so the sender matches the reply to what it sent), `command` (the class name) and either `result` (what the handler returned, as JSON; `null` for nothing) or `error` (`name`, the FQN of the error class; `message`; `params`, without the error’s own `$` fields such as its HTTP status `$status`, which stay inside the service). Only a refusal is answered as an error: a `DeveloperError` or a 4xx error other than 408 and 429 (`ConflictError`, `ForbiddenError`, `ValidationError` of data that breaks the field rules). A refusal ends the job without another try, since trying again would refuse again (its job is `completed`, its answer the error). A runtime failure (a 5xx error, 408, 429, an error that is not of Leyyo) fails the try as usual and is answered only when a later try succeeds or refuses; a job that fails for good sends no reply, so the sender waits with a timeout. The sending service takes the replies with `cqrsQueueReplies(queue, handle, { connection?, concurrency? })`, called at import like `cqrsQueueWorker`: it makes a `@Worker` class named after the queue (`PaymentsRepliesReplyWorker`) that hands every reply to `handle` (`CqrsQueueReplyHandler`) on whichever pod takes it; nothing waits in memory, so a reply survives the pod that sent the command, and an error of `handle` fails the try, tried again as the queue says. Sooner or later a reply comes back before `commands.send` has even resolved: the worker was faster than the job id on its way back to the sender, and a `handle` that looks the job id up among the ids recorded after `await send` finds nothing and drops a good answer. A saga step with `awaitReply` keeps such early replies until its run gets there; a `handle` of your own keeps an unmatched reply for a short time (the example below keeps every reply by its job id), or throws for it, so the queue gives it again after its retry delay. The worker answers on its own connection, so both services share the queue system. The types do not tell a queued answer from a handler’s: `ChargeCard extends CommandDto<string>` keeps the handler’s result (the payment id), and `commands.send` is typed with it on every route, while through a queue it resolves with the job id, a string as well; the route decides, so write it next to the route. A `@leyyo/flow-saga` step waits for the reply with `awaitReply` (`cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply))`), and a refusal undoes the steps before it. The same round trip ran on the memory queue, on BullMQ (Redis) and on SQS (ElasticMQ).",
     examples: [
       {
         id: 'cqrs-queue-replies',
@@ -727,6 +780,7 @@ commands.route(Sent, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments
 const answers = new Map<string, unknown>(); // by job id
 const replyWorker = cqrsQueueReplies('payments.replies', (reply) => {
   const { jobId, command, ...answer } = reply;
+  // every reply is kept by its job id: one may come before send() has resolved
   answers.set(jobId, answer); // a saga goes on here: sagas.reply(reply)
 });
 

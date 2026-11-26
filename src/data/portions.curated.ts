@@ -61,6 +61,142 @@ const SETUP = `await MemoryEntityStore.create().attach().connect(); // hide
 let language = 'en'; // hide
 entityContext.use({ user: () => 'u-emma', language: () => language, isolation: { tenant: () => 'velo-istanbul' } }); // hide`;
 
+/**
+ * The rental screen of the section `join-or-portions`: five entities around a rental. The same
+ * model and records ran on PostgreSQL 16 for the SQL of `ISSUED_SQL`.
+ */
+const RENTAL_MODEL = `const CATALOG = defineNamespace('velo.catalog');
+const FLEET = defineNamespace('velo.fleet');
+const RENTALS = defineNamespace('velo.rentals');
+
+@Entity(CATALOG, { mode: 'current' })
+class BikeModel {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InPair('name') name!: string;
+}
+
+@Entity(CATALOG, { mode: 'current' })
+class Accessory {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InPair('name') name!: string;
+}
+
+@Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
+class Station {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InPair('name') name!: string;
+}
+
+@Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
+class Bike {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InPair('name') frameNo!: string;
+  @Field('object') @Relation(() => BikeModel, { inPortion: true }) model!: { id: string };
+  @Field('object') @Relation(() => Station, { inPortion: true }) station!: { id: string };
+}
+
+@Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
+class Rider {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @InPair('name') fullName!: string;
+}
+
+@Entity(RENTALS, { isolation: ['tenant'], mode: 'current' })
+class Rental {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable() status!: string;
+  @Field('object') @Relation(() => Bike) @Filterable() bike!: { id: string };
+  @Field('object') @Relation(() => Rider) rider!: { id: string };
+  @Field('object[]') @Relation(() => Accessory, { isMany: true }) extras!: { id: string }[];
+}`;
+
+const RENTAL_REPOS = `// hide-start
+const repo = <T,>(entity: new () => T, collection: string) => new (class extends Repo<T> { constructor() { super(entity, { collection, ids: 'given' }); } })();
+const models = repo(BikeModel, 'bike_models');
+const accessories = repo(Accessory, 'accessories');
+const stations = repo(Station, 'stations');
+const bikes = repo(Bike, 'bikes');
+const riders = repo(Rider, 'riders');
+const rentals = repo(Rental, 'rentals');
+await models.insert({ id: 'rondine', name: 'Corvelli Rondine' });
+await models.insert({ id: 'fjord', name: 'Nordvind Fjord' });
+await accessories.insert({ id: 'helmet', name: 'Helmet' });
+await accessories.insert({ id: 'child-seat', name: 'Child seat' });
+await accessories.insert({ id: 'lock', name: 'D-lock' });
+await stations.insert({ id: 'kadikoy', name: 'Kadıköy Pier' });
+await stations.insert({ id: 'besiktas', name: 'Beşiktaş Square' });
+await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', model: { id: 'rondine' }, station: { id: 'kadikoy' } });
+await bikes.insert({ id: 'VX-1043', frameNo: 'VX-1043', model: { id: 'rondine' }, station: { id: 'kadikoy' } });
+await bikes.insert({ id: 'NV-7', frameNo: 'NV-7', model: { id: 'fjord' }, station: { id: 'kadikoy' } });
+await bikes.insert({ id: 'NV-8', frameNo: 'NV-8', model: { id: 'fjord' }, station: { id: 'besiktas' } });
+await riders.insert({ id: 'r-emma', fullName: 'Emma Lind' });
+await riders.insert({ id: 'r-deniz', fullName: 'Deniz Kaya' });
+await riders.insert({ id: 'r-ali', fullName: 'Ali Demir' });
+await rentals.insert({ id: 'R-1', status: 'open', bike: { id: 'VX-1042' }, rider: { id: 'r-emma' }, extras: [{ id: 'helmet' }, { id: 'lock' }] });
+await rentals.insert({ id: 'R-2', status: 'open', bike: { id: 'VX-1043' }, rider: { id: 'r-deniz' }, extras: [{ id: 'helmet' }, { id: 'child-seat' }, { id: 'lock' }] });
+await rentals.insert({ id: 'R-3', status: 'open', bike: { id: 'NV-7' }, rider: { id: 'r-ali' }, extras: [] });
+await rentals.insert({ id: 'R-4', status: 'open', bike: { id: 'NV-8' }, rider: { id: 'r-emma' }, extras: [{ id: 'helmet' }] });
+await rentals.insert({ id: 'R-5', status: 'closed', bike: { id: 'VX-1042' }, rider: { id: 'r-deniz' }, extras: [{ id: 'lock' }] });
+// hide-end`;
+
+/**
+ * The open rentals at Kadıköy Pier as a relational schema reads them: the query a developer writes
+ * by hand, run on PostgreSQL 16 against tables of the same records (`rental_extras` for the many
+ * relation). It answered 6 rows for 3 rentals.
+ */
+export const JOIN_SQL = `SELECT r.id, ri.full_name AS rider, b.frame_no, m.name AS model, s.name AS station, a.name AS extra
+FROM rentals r
+JOIN riders ri ON ri.id = r.rider_id
+JOIN bikes b ON b.id = r.bike_id
+JOIN bike_models m ON m.id = b.model_id
+JOIN stations s ON s.id = b.station_id
+LEFT JOIN rental_extras x ON x.rental_id = r.id
+LEFT JOIN accessories a ON a.id = x.accessory_id
+WHERE r.status = $1 AND s.id = $2
+ORDER BY r.id, a.name
+-- $1 = 'open', $2 = 'kadikoy'`;
+
+/** The 6 rows the join answered, as psql prints them. */
+export const JOIN_ROWS = ` id  |   rider    | frame_no |      model       |   station    |   extra
+-----+------------+----------+------------------+--------------+------------
+ R-1 | Emma Lind  | VX-1042  | Corvelli Rondine | Kadıköy Pier | D-lock
+ R-1 | Emma Lind  | VX-1042  | Corvelli Rondine | Kadıköy Pier | Helmet
+ R-2 | Deniz Kaya | VX-1043  | Corvelli Rondine | Kadıköy Pier | Child seat
+ R-2 | Deniz Kaya | VX-1043  | Corvelli Rondine | Kadıköy Pier | D-lock
+ R-2 | Deniz Kaya | VX-1043  | Corvelli Rondine | Kadıköy Pier | Helmet
+ R-3 | Ali Demir  | NV-7     | Nordvind Fjord   | Kadıköy Pier |
+(6 rows)`;
+
+/**
+ * The statements `rentals.list(...)` and `rentals.views(...)` sent for the same read, on
+ * `@leyyo/entity-postgres` 2.0.15 and PostgreSQL 16: captured from the `pg` driver (8.23.1) by
+ * wrapping `Client.prototype.query` around the run, verbatim, in the order they were sent. The
+ * schema of the run was `velo_portions`.
+ */
+export const ISSUED_SQL = `-- rentals.list(...): the page and its total, sent together
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."rentals" d WHERE ((d."value" #> '{tenant,id}') = $1::jsonb) AND ((d."value" #> '{_revision}') IS NOT NULL) AND ((d."value" #> '{_trashId}') IS NULL) AND ((d."value" #> '{status}') = $2::jsonb) AND ((d."value" #> '{bike,station,id}') = $3::jsonb) ORDER BY (d."value" #> '{id}') ASC NULLS FIRST LIMIT 20 OFFSET 0
+-- params: ["\\"velo-istanbul\\"","\\"open\\"","\\"kadikoy\\""]
+SELECT COUNT(*) AS n FROM "velo_portions"."rentals" d WHERE ((d."value" #> '{tenant,id}') = $1::jsonb) AND ((d."value" #> '{_revision}') IS NOT NULL) AND ((d."value" #> '{_trashId}') IS NULL) AND ((d."value" #> '{status}') = $2::jsonb) AND ((d."value" #> '{bike,station,id}') = $3::jsonb)
+-- params: ["\\"velo-istanbul\\"","\\"open\\"","\\"kadikoy\\""]
+
+-- rentals.views(page.items): one read by key per target entity, all sent at once
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."bikes" d WHERE d."key" IN ($1, $2, $3)
+-- params: ["velo-istanbul::VX-1042","velo-istanbul::VX-1043","velo-istanbul::NV-7"]
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."bike_models" d WHERE d."key" IN ($1, $2)
+-- params: ["rondine","fjord"]
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."stations" d WHERE d."key" = $1
+-- params: ["velo-istanbul::kadikoy"]
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."accessories" d WHERE d."key" IN ($1, $2, $3)
+-- params: ["helmet","lock","child-seat"]
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."riders" d WHERE d."key" IN ($1, $2, $3)
+-- params: ["velo-istanbul::r-emma","velo-istanbul::r-deniz","velo-istanbul::r-ali"]`;
+
+/** The same read again, right after, in the same process: the pairs came from its pair cache. */
+export const ISSUED_AGAIN_SQL = `-- rentals.list(...): as before
+SELECT d."key" AS "key", d."value" AS "value", d."cas" AS "cas" FROM "velo_portions"."rentals" d WHERE ... LIMIT 20 OFFSET 0
+SELECT COUNT(*) AS n FROM "velo_portions"."rentals" d WHERE ...
+-- rentals.views(page.items): no statement; every pair was in the pod's pair cache`;
+
 export const PORTIONS_SECTIONS: readonly PiiSink[] = [
   {
     id: 'portion',
@@ -221,6 +357,42 @@ out('row', row);`,
       },
     ],
     nest: 'A select of the name per relation, a DTO per shape, and a name copied into the record or read again per row.',
+  },
+  {
+    id: 'join-or-portions',
+    level: 'expert',
+    label: 'A join next to portions: the SQL of both',
+    summary:
+      'The screen of open rentals at Kadıköy Pier needs five related entities together: each rental with its rider, its bike, the bike’s model and station, and its extras (a many relation: helmet, lock, child seat). A relational schema answers it with one statement of six joins. A repository answers it with a list of the rentals, filtered on the station id their portions store, and one read by key per target entity to fill the pairs. Both ran on PostgreSQL 16 with the same records (5 rentals, 3 of them open at Kadıköy Pier); the SQL of each, and what it costs, follows the example.',
+    examples: [
+      {
+        id: 'portions-join-rentals',
+        title: 'The open rentals at Kadıköy Pier',
+        intro:
+          'The entities a developer declares, and the read. Hidden lines create the repositories and the records: 2 models, 3 accessories, 2 stations, 4 bikes, 3 riders and 5 rentals.',
+        kind: 'run',
+        logs: false,
+        code: `${IMPORTS.replace('I18n, ', '')}
+
+${RENTAL_MODEL}
+
+${SETUP}
+${RENTAL_REPOS}
+
+const page = await rentals.list({
+  where: [
+    { name: 'status', op: 'eq', values: ['open'] },
+    { name: 'bike.station.id', op: 'eq', values: ['kadikoy'] },
+  ],
+  orderBy: [{ name: 'id', direction: 'asc' }],
+});
+const rows = await rentals.views(page.items);
+
+const screen = rows.map(({ id, rider, bike, extras }) => ({ id, rider, bike, extras }));
+out('screen', screen);`,
+      },
+    ],
+    nest: 'The join of the first box, written in a repository method or emitted by the ORM: TypeORM’s `relations` option loads relations with LEFT JOINs by default, so `find({ relations: { rider: true, bike: { model: true, station: true }, extras: true } })` reads the same multiplied rows and folds them back into entities.',
   },
   {
     id: 'current-historical',

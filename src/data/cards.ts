@@ -59,6 +59,11 @@ export interface Card extends LineRange {
   readonly tags: readonly CardTag[];
   readonly isOnLanding: boolean;
   /**
+   * Why the card is off the site for now, when a measurement no longer backs its claim; a
+   * withdrawn card is shown nowhere until the reason is gone and this field is removed.
+   */
+  readonly withdrawn?: string;
+  /**
    * The NestJS release the NestJS side was checked against (`12.6`); every card says it, so a
    * reader knows what was compared.
    */
@@ -597,7 +602,13 @@ paths:
                 total:
                   type: integer
                 # …
-              required: [status, total]`,
+              required: [status, total]
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/velo.orders.OrderView'`,
         },
         {
           file: 'order.resolver.ts',
@@ -1728,6 +1739,9 @@ this.config.changes$.subscribe((e) => e.path === 'DB_POOL_SIZE' && this.resize(e
     situation: 'Kubernetes replaces a pod while requests run; one shutdown hook hangs.',
     tags: ['operations'],
     isOnLanding: false,
+    // The user, 2026-11-26: samples-mono 05.1 (NestJS 12.6.3) measured Nest draining correctly
+    // with enableShutdownHooks(), while leyyo exited 1 after ~10 s on the keep-alive drain.
+    withdrawn: 'server-370: leyyo exits 1 on the keep-alive drain; back when it is fixed',
     nestVersion: '12.6',
     nest: {
       label: 'NestJS + terminus',
@@ -2471,14 +2485,9 @@ export class RentalResolver {
     modelId: String!
 
     """Value at least 18"""
-    riderAge: Long!
+    riderAge: Float!
   ): Boolean
-}
-
-"""
-An integer beyond 32 bits, sent as its decimal text, e.g. "9007199254740993"
-"""
-scalar Long`,
+}`,
         },
       ],
       result:
@@ -2561,6 +2570,38 @@ export type RefundRequestDto = z.infer<typeof RefundRequest>; // iban: string`,
 create(@Body({ schema: RefundRequest }) input: RefundRequestDto) { ... }
 // input.email: 'Defne.Yildirim@MAIL.example', as sent`,
         },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# read from the zod schema; the IBAN is a plain string
+paths:
+  /refunds:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  pattern: ^(?:[A-Za-z0-9_'+\\-]+\\.)*… # zod's own
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 9
+                reason:
+                  type: string
+                  maxLength: 80
+                iban:
+                  type: string
+              required: [email, quantity, reason, iban]
+      responses:
+        '201':
+          description: ''`,
+        },
       ],
       result:
         'One schema; normalizing and the country are your code, the email stays as sent, the type is a plain string.',
@@ -2588,6 +2629,50 @@ create(@Body({ schema: RefundRequest }) input: RefundRequestDto) { ... }
           code: `@Post()
 create(input: RefundRequest): Promise<Refund> { ... }
 // input.iban: 'TR330006100519786457841326', input.email: 'Defne.Yildirim@mail.example'`,
+        },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `paths:
+  /refunds:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  x-leyyo-pipes:
+                    - { pipe: leyyo.core.ToEmail, mode: beforeValidate }
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 9
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                iban:
+                  type: string
+                  pattern: ^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$
+                  x-leyyo-pipes:
+                    - { pipe: leyyo.rule.ToIban, mode: beforeValidate }
+              required: [email, quantity, reason, iban]
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/velo.shop.Refund'
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/leyyo.http.Error'`,
         },
       ],
       result:
@@ -2635,6 +2720,31 @@ export type CreateReviewDto = z.infer<typeof CreateReview>;`,
           code: `@Post()
 create(@Body({ schema: CreateReview }) input: CreateReviewDto) { ... }`,
         },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# read from the zod schema: only the two regexes, no refine
+paths:
+  /reviews:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  pattern: ^[^\\r\\n]*$
+                body:
+                  type: string
+                  pattern: ^[^\\t]*$
+              required: [title, body]
+      responses:
+        '201':
+          description: ''`,
+        },
       ],
       result:
         'One schema; every line, word and white-space rule is a regex or a refine you write and name yourself.',
@@ -2664,6 +2774,47 @@ create(@Body({ schema: CreateReview }) input: CreateReviewDto) { ... }`,
           lang: 'ts',
           code: `@Post()
 create(input: CreateReview): Promise<Review> { ... }`,
+        },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `paths:
+  /reviews:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  pattern: ^(?!\\s)(?![\\s\\S]*\\s$)
+                  allOf:
+                    - pattern: ^[^\\n\\r]*$
+                  x-leyyo-rules:
+                    - { rule: leyyo.rule.MaxWords, options: 8 }
+                body:
+                  type: string
+                  pattern: ^[^\\t]*$
+                  x-leyyo-rules:
+                    - { rule: leyyo.rule.MinWords, options: 5 }
+                    - { rule: leyyo.rule.MaxWords, options: 50 }
+                    - { rule: leyyo.rule.MaxLines, options: 5 }
+                    - { rule: leyyo.rule.NoEmptyLines }
+              required: [title, body]
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/velo.shop.Review'
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/leyyo.http.Error'`,
         },
       ],
       result:
@@ -2698,6 +2849,28 @@ export type RefundTargetDto = z.infer<typeof RefundTarget>;`,
           code: `@Post()
 create(@Body({ schema: RefundTarget }) input: RefundTargetDto) { ... }`,
         },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# read from the zod schema; the refines are gone
+paths:
+  /refund-targets:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cardId:
+                  type: string
+                iban:
+                  type: string
+      responses:
+        '201':
+          description: ''`,
+        },
       ],
       result:
         "A refine per rule, written and worded by hand; class-validator has no class-level rule, and with @ValidateIf 'not both' passes.",
@@ -2717,6 +2890,36 @@ create(@Body({ schema: RefundTarget }) input: RefundTargetDto) { ... }`,
           code: `@Post()
 create(input: RefundTarget): Promise<Refund> { ... }
 // {} → 422 at $: Must have one of the keys cardId, iban`,
+        },
+        {
+          file: 'openapi.yaml',
+          lang: 'yaml',
+          code: `# the key rules are checked by the server; the document shows the fields
+paths:
+  /refund-targets:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cardId:
+                  type: string
+                iban:
+                  type: string
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/velo.shop.Refund'
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/leyyo.http.Error'`,
         },
       ],
       result:

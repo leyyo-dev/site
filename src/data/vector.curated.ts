@@ -9,6 +9,11 @@
  * is by `npm run examples:generate vector` (`commands/examples.cjs`); its outputs go into
  * `vector.generated.json`.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
+ * misuse errors are told in the summaries.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -21,24 +26,21 @@ export const VECTOR_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A store, a collection and the closest records',
     summary:
-      'A vector store keeps records of an id, a vector (an embedding a model made of a text, an image, a product) and metadata, and finds the records closest to a vector: the articles nearest a question, the products like the one on the screen. It is set up once in `main.ts` with its driver, `VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()`; `VectorHost` opens it at the start and closes it at the end. A collection has a `dimension` (that of the model), a `metric` and the metadata `fields` it filters on. `upsert` writes records, `query` answers the `limit` closest ones with their distance, closest first, `get`, `delete` and `count` do what they say.',
+      'A vector store keeps records of an id, a vector (an embedding a model made of a text, an image, a product) and metadata, and finds the records closest to a vector: the articles nearest a question, the products like the one on the screen. It is set up once in `main.ts` with its driver, `VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()`; `VectorHost` opens it at the start and closes it at the end. A collection has a `dimension` (that of the model), a `metric` and the metadata `fields` it filters on. `upsert` writes records, `query` answers the `limit` closest ones with their distance, closest first, `get` (a record with its vector and metadata), `delete` and `count` do what they say.',
     examples: [
       {
         id: 'vector-connect',
         title: 'Bikes like the one on the screen',
         intro:
-          'Three dimensions here, how much a bike is for the city, the mountain and electric; a model gives 768 or 1536.',
+          'Three dimensions here, how much a bike is for the city, the mountain and electric; a model gives 768 or 1536. The memory store of `@leyyo/vector` stands for Qdrant; the same code runs on every driver.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [VectorHost],
-  setup: () => {
-    VectorMemory.configure({}).attach(); // main.ts: VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()
-  },
-});
+// main.ts: VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach();
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
 await store.createCollection('bikes', { dimension: 3, metric: 'cosine', fields: { shop: 'string', hourlyEur: 'number' } });
 await store.upsert('bikes', [
@@ -47,13 +49,36 @@ await store.upsert('bikes', [
   { id: 'b-30', vector: [0.2, 0.7, 0.8], metadata: { shop: 'moda', hourlyEur: 14 } }, // Volt Trail
   { id: 'b-44', vector: [0.8, 0.0, 0.7], metadata: { shop: 'besiktas', hourlyEur: 12 } }, // Volt City
 ]);
-const round = (d: number) => Math.round(d * 1000) / 1000;
-const like = await store.query('bikes', { vector: [0.15, 0.85, 0.1], limit: 3 }); // a mountain bike, a little electric
-out('the three closest', like.map((m) => ({ id: m.id, distance: round(m.distance), shop: m.metadata.shop })));
-out('get', await store.get('bikes', ['b-21']));
+
+const onScreen = [0.15, 0.85, 0.1]; // a mountain bike, a little electric
+const similar = await store.query('bikes', { vector: onScreen, limit: 3 });
+out('similar', similar.map((m) => \`\${m.id} \${m.distance.toFixed(3)} \${m.metadata.shop}\`));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'vector-connect-get',
+        title: 'A bike leaves the fleet',
+        intro: 'Read by its id with its vector, then removed.',
+        kind: 'run',
+        logs: false,
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
+const store = vectors.get();
+await store.createCollection('bikes', { dimension: 3, fields: { shop: 'string' } });
+await store.upsert('bikes', [
+  { id: 'b-17', vector: [0.1, 0.9, 0.0], metadata: { shop: 'kadikoy' } },
+  { id: 'b-21', vector: [0.9, 0.1, 0.0], metadata: { shop: 'moda' } },
+]);
+
+const [cityGlide] = await store.get('bikes', ['b-21']);
+out('b-21', cityGlide);
+
 await store.delete('bikes', ['b-21']);
 out('count', await store.count('bikes'));
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'No vector module: the client of Qdrant, Pinecone or pgvector as a provider, each with its own calls, its own filters and its own form of score (a similarity here, a distance there).',
@@ -71,24 +96,25 @@ await app.stop();`,
         intro: 'The order is often the same; the numbers are not, and lower is always closer.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
-const records = [
+const bikes = [
   { id: 'b-17', vector: [0.1, 0.9, 0.0] },
   { id: 'b-30', vector: [0.2, 0.7, 0.8] },
   { id: 'b-44', vector: [0.8, 0.0, 0.7] },
 ];
-const round = (d: number) => Math.round(d * 1000) / 1000;
+
 for (const metric of ['cosine', 'euclidean', 'dot'] as const) {
   await store.createCollection(\`bikes_\${metric}\`, { dimension: 3, metric });
-  await store.upsert(\`bikes_\${metric}\`, records);
-  const found = await store.query(\`bikes_\${metric}\`, { vector: [0.15, 0.85, 0.1], limit: 3 });
-  out(metric, found.map((m) => \`\${m.id} \${round(m.distance)}\`));
+  await store.upsert(\`bikes_\${metric}\`, bikes);
+  const similar = await store.query(\`bikes_\${metric}\`, { vector: [0.15, 0.85, 0.1], limit: 3 });
+  out(metric, similar.map((m) => \`\${m.id} \${m.distance.toFixed(3)}\`));
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each client returns its own score; a threshold written for one store means something else on the next.',
@@ -98,7 +124,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'The closest, among those that match',
     summary:
-      'A query may take a `filter` on the metadata fields of the collection: conditions joined with AND, with `eq`, `not-eq`, `gt`, `gte`, `lt`, `lte`, `in` and `not-in`, on `string`, `number` and `boolean` fields. The store filters before it ranks, so `limit: 3` gives three matching records, never three records of which some are then dropped. A field must be declared in the collection’s `fields`; a store that cannot filter at all says so in `hasFilter` and refuses a filter instead of ignoring it. Matches carry their vectors only when `includeVectors` asks.',
+      'A query may take a `filter` on the metadata fields of the collection: conditions joined with AND, with `eq`, `not-eq`, `gt`, `gte`, `lt`, `lte`, `in` and `not-in`, on `string`, `number` and `boolean` fields. The store filters before it ranks, so `limit: 3` gives three matching records, never three records of which some are then dropped. A field must be declared in the collection’s `fields`; a store that cannot filter at all says so in `hasFilter` and refuses a filter instead of ignoring it (the memory store filters: `hasFilter` is `true`). Matches carry their vectors only when `includeVectors` asks.',
     examples: [
       {
         id: 'vector-filters',
@@ -106,10 +132,11 @@ await app.stop();`,
         intro: 'The same question as before, with conditions.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
 await store.createCollection('bikes', { dimension: 3, fields: { shop: 'string', hourlyEur: 'number', isElectric: 'boolean' } });
 await store.upsert('bikes', [
@@ -119,7 +146,8 @@ await store.upsert('bikes', [
   { id: 'b-44', vector: [0.8, 0.0, 0.7], metadata: { shop: 'besiktas', hourlyEur: 12, isElectric: true } },
   { id: 'b-52', vector: [0.3, 0.8, 0.1], metadata: { shop: 'besiktas', hourlyEur: 8, isElectric: false } },
 ]);
-const found = await store.query('bikes', {
+
+const similar = await store.query('bikes', {
   vector: [0.15, 0.85, 0.1],
   limit: 2,
   filter: [
@@ -128,9 +156,8 @@ const found = await store.query('bikes', {
   ],
   includeVectors: true,
 });
-out('two, closest first', found.map((m) => ({ id: m.id, vector: m.vector, metadata: m.metadata })));
-out('the store filters', store.hasFilter);
-await app.stop();`,
+out('similar', similar.map((m) => ({ id: m.id, vector: m.vector, metadata: m.metadata })));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each store has its own filter language (a Qdrant `must`, a Pinecone `$in`, a `WHERE` on pgvector), written for each.',
@@ -141,35 +168,32 @@ await app.stop();`,
     level: 'expert',
     label: 'What a call is checked for, and where',
     summary:
-      'A call is checked in two places. The base checks its shape before anything is sent, a developer error on every driver: a `limit` outside 1 to 1000, an id given twice in one `upsert`, a collection name that is not snake_case, a vector that is no plain list of numbers. What the collection is (its dimension, its fields) is known to the store, since another process may have made it; a vector of another dimension or a filter on a field it did not declare is `VectorQueryError` (the memory store adds a `reason`: `wrong-dimension`, `undeclared-field`), the same class on every driver, instead of a different message from each library or a silent wrong answer. The metric is the collection’s and never changes; a new model with another dimension is a new collection, filled by a migration.',
+      'A call is checked in two places. The base checks its shape before anything is sent, a developer error on every driver: a `limit` outside 1 to 1000 (`Invalid query: the limit is an integer from 1 to 1000`), an id given twice in one `upsert` (`A record id is given twice`), a collection name that is not snake_case of 3 to 45 characters (`Bikes`), a vector that is no plain list of numbers. What the collection is (its dimension, its fields) is known to the store, since another process may have made it; a vector of another dimension or a filter on a field it did not declare is `VectorQueryError` (the memory store adds a `reason`: `wrong-dimension`, `undeclared-field`), the same class on every driver, instead of a different message from each library or a silent wrong answer. The metric is the collection’s and never changes; a new model with another dimension is a new collection, filled by a migration.',
     examples: [
       {
         id: 'vector-checks',
-        title: 'Mistakes, and who catches them',
+        title: 'An embedding of another model',
         intro:
-          'The base refuses the shape of a call; the store refuses what does not fit its collection.',
+          'The collection was made for three dimensions; a vector of four comes from a model that changed. The store refuses it with the same class on every driver.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, VectorQueryError, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
 await store.createCollection('bikes', { dimension: 3, fields: { shop: 'string' } });
-const failure = async (what: string, call: () => Promise<unknown>) => {
-  try {
-    await call();
-  } catch (e) {
-    const error = e as Error & { params?: Record<string, unknown> };
-    out(what, { error: error.name, message: error.message, reason: error.params?.['reason'] ?? null });
+
+try {
+  await store.upsert('bikes', [{ id: 'b-1', vector: [0.1, 0.2, 0.3, 0.4] }]);
+} catch (e) {
+  if (e instanceof VectorQueryError) {
+    out('message', e.message);
+    out('reason', e.params['reason']);
   }
-};
-await failure('a vector of four', () => store.upsert('bikes', [{ id: 'b-1', vector: [0.1, 0.2, 0.3, 0.4] }]));
-await failure('a limit of 5000', () => store.query('bikes', { vector: [0.1, 0.2, 0.3], limit: 5000 }));
-await failure('a field never declared', () => store.query('bikes', { vector: [0.1, 0.2, 0.3], limit: 3, filter: [{ name: 'colour', op: 'eq', values: ['red'] }] }));
-await failure('an id twice', () => store.upsert('bikes', [{ id: 'b-1', vector: [1, 0, 0] }, { id: 'b-1', vector: [0, 1, 0] }]));
-await failure('a collection in capitals', () => store.createCollection('Bikes', { dimension: 3 }));
-await app.stop();`,
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'The library or the server finds the mistake, each with its own message; a vector of the wrong size reaches Pinecone and fails there.',
@@ -179,38 +203,40 @@ await app.stop();`,
     level: 'expert',
     label: 'In the process: SQLite with sqlite-vec',
     summary:
-      '`@leyyo/vector-sqlite` keeps the collections in SQLite with the sqlite-vec extension, on the `node:sqlite` of `@leyyo/sql-sqlite`: a file, or `:memory:` for tests and for data rebuilt at the start, nothing to run beside the service. Queries are exact and filters run on the JSON of the metadata. LanceDB and Faiss run in the process too. The same calls as on a server; only the metrics differ, and the store says which it has before a collection is made.',
+      '`@leyyo/vector-sqlite` keeps the collections in SQLite with the sqlite-vec extension, on the `node:sqlite` of `@leyyo/sql-sqlite`: a file, or `:memory:` for tests and for data rebuilt at the start, nothing to run beside the service. Queries are exact and filters run on the JSON of the metadata. LanceDB and Faiss run in the process too. The same calls as on a server; only the metrics differ, and the store says which it has before a collection is made (`cosine` and `euclidean`): a `dot` collection is refused with `This vector store has no collections of this metric`.',
     examples: [
       {
         id: 'vector-sqlite',
         title: 'The same bikes in SQLite',
-        intro: 'An in-memory database; the dot product is refused, since sqlite-vec has none.',
+        intro: 'An in-memory database; the store says which metrics it has.',
         kind: 'run',
         logs: false,
         code: `import { VectorHost, vectors } from '@leyyo/vector';
 import { VectorSqlite } from '@leyyo/vector-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [VectorHost],
-  setup: () => void VectorSqlite.configure({ file: ':memory:' }).attach(), // VECTOR_SQLITE_FILE, or SQL_SQLITE_FILE
+  setup: () => {
+// hide-end
+VectorSqlite.configure({ file: ':memory:' }).attach(); // VECTOR_SQLITE_FILE, or SQL_SQLITE_FILE
+// hide-start
+  },
 });
+// hide-end
 const store = vectors.get();
-out('metrics it has', store.metrics);
+out('metrics', store.metrics);
+
 await store.createCollection('bikes', { dimension: 3, metric: 'cosine', fields: { shop: 'string' } });
 await store.upsert('bikes', [
   { id: 'b-17', vector: [0.1, 0.9, 0.0], metadata: { shop: 'kadikoy' } },
   { id: 'b-30', vector: [0.2, 0.7, 0.8], metadata: { shop: 'moda' } },
   { id: 'b-44', vector: [0.8, 0.0, 0.7], metadata: { shop: 'besiktas' } },
 ]);
-const round = (d: number) => Math.round(d * 1000) / 1000;
-out('closest', (await store.query('bikes', { vector: [0.15, 0.85, 0.1], limit: 2 })).map((m) => \`\${m.id} \${round(m.distance)}\`));
-try {
-  await store.createCollection('bikes_dot', { dimension: 3, metric: 'dot' });
-} catch (e) {
-  out('a dot product collection', { error: (e as Error).name, message: (e as Error).message });
-}
-await app.stop();`,
+const similar = await store.query('bikes', { vector: [0.15, 0.85, 0.1], limit: 2 });
+out('similar', similar.map((m) => \`\${m.id} \${m.distance.toFixed(3)}\`));
+await app.stop(); // hide`,
       },
     ],
     nest: 'sqlite-vec loaded by hand into a connection, its virtual tables and SQL written by hand.',
@@ -226,46 +252,52 @@ await app.stop();`,
       {
         id: 'vector-inject',
         title: 'Help articles found by a question',
-        intro: 'The service embeds the articles once and each question as it comes.',
+        intro:
+          'The service embeds the articles once and each question as it comes. `embed` stands for a model (hidden): it marks which of a few words a text has.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
-import { InjectVector, VectorHost, VectorMemory, type VectorBase } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+import { InjectVector, VectorHost, type VectorBase } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const WORDS = ['return', 'late', 'fee', 'battery', 'charge', 'helmet', 'child'];
-const embed = async (text: string) => WORDS.map((w) => (text.toLowerCase().includes(w) ? 1 : 0)); // stands in for a model
-
+const embed = async (text: string) => WORDS.map((w) => (text.toLowerCase().includes(w) ? 1 : 0));
+// hide-end
 @Injectable()
 class HelpSearch {
   @InjectVector('help') accessor help!: VectorBase;
 
   async load(articles: Record<string, string>): Promise<void> {
-    await this.help.createCollection('articles', { dimension: WORDS.length, fields: { title: 'string' } });
-    await this.help.upsert('articles', await Promise.all(Object.entries(articles).map(async ([id, title]) => ({ id, vector: await embed(title), metadata: { title } }))));
+    await this.help.createCollection('articles', { dimension: 7, fields: { title: 'string' } });
+    const records = await Promise.all(Object.entries(articles).map(async ([id, title]) => ({ id, vector: await embed(title), metadata: { title } })));
+    await this.help.upsert('articles', records);
   }
 
   async ask(question: string) {
-    const found = await this.help.query('articles', { vector: await embed(question), limit: 1 });
-    return found[0]?.metadata.title;
+    const [best] = await this.help.query('articles', { vector: await embed(question), limit: 1 });
+    return best?.metadata.title;
   }
 }
 
+// main.ts: VectorPostgres.named('help').configure(VECTOR_POSTGRES_CONFIG).attach();
+// hide-start
 const app = await testKit.app({
   classes: [VectorHost, HelpSearch],
-  setup: () => void VectorMemory.create('help').configure({}).attach(), // VectorPostgres.named('help').configure(VECTOR_POSTGRES_CONFIG)
+  setup: () => { VectorMemory.create('help').configure({}).attach(); },
 });
-const help = app.get(HelpSearch);
-await help.load({
+// hide-end
+const helpSearch = app.get(HelpSearch);
+await helpSearch.load({
   'a-1': 'The fee when you return a bike late',
   'a-2': 'How long an e-bike battery takes to charge',
   'a-3': 'A helmet for a child',
 });
-out('answers', {
-  'I came back two hours late, what is the fee?': await help.ask('I came back two hours late, what is the fee?'),
-  'how do I charge the battery': await help.ask('how do I charge the battery'),
-});
-await app.stop();`,
+
+out('late', await helpSearch.ask('I came back two hours late, what is the fee?'));
+out('battery', await helpSearch.ask('how do I charge the battery'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A provider with a token of your own holding the client; the model and the store wired by hand in each service.',
@@ -279,21 +311,23 @@ await app.stop();`,
     examples: [
       {
         id: 'vector-langchain',
-        title: 'A retriever of LangChain over the memory store',
+        title: 'A retriever of LangChain over the store',
         intro:
-          'Any object with `embedDocuments` and `embedQuery` is a LangChain embeddings; the word-count model again.',
+          'Any object with `embedDocuments` and `embedQuery` is a LangChain embeddings; here the word model again (hidden). The memory store stands for the one the service set up.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
 import { LangChainVectorStore } from '@leyyo/vector-langchain';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const WORDS = ['return', 'late', 'fee', 'battery', 'charge', 'helmet'];
 const one = (text: string) => WORDS.map((w) => (text.toLowerCase().includes(w) ? 1 : 0));
 const embeddings = { embedDocuments: async (texts: string[]) => texts.map(one), embedQuery: async (text: string) => one(text) };
-
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
-await vectors.get().createCollection('help', { dimension: WORDS.length, fields: { text: 'string', lang: 'string' } });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } });
+// hide-end
+await vectors.get().createCollection('help', { dimension: 6, fields: { text: 'string', lang: 'string' } });
 const store = new LangChainVectorStore(embeddings, { collection: 'help' });
 await store.addDocuments(
   [
@@ -302,9 +336,11 @@ await store.addDocuments(
   ],
   { ids: ['a-1', 'a-2'] },
 );
-const found = await store.similaritySearchWithScore('battery charge', 1);
-out('found', found.map(([doc, distance]) => ({ text: doc.pageContent, metadata: doc.metadata, distance })));
-await app.stop();`,
+
+const [[doc, distance]] = await store.similaritySearchWithScore('battery charge', 1);
+out('text', doc.pageContent);
+out('distance', distance);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A LangChain integration per store (`@langchain/qdrant`, `@langchain/pinecone`, ...), each with its own setup beside the one the service has.',
@@ -315,28 +351,33 @@ await app.stop();`,
     level: 'expert',
     label: 'Markers: leases and locks in the store',
     summary:
-      'A marker is a small keyed text the driver keeps beside the collections, for leases and locks across pods: a re-embedding with a new model that only one pod may run, the history of migrations. `setMarkerIf(key, expected, next)` writes only while the marker holds `expected` (`undefined`: while it is missing), atomically; a write that lost answers `false`. PostgreSQL, SQLite, MongoDB, Couchbase and Redis write them in their own atomic way; Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB and S3 Vectors have no conditional write, so `hasMarkers` is `false` there and a marker is refused, never faked. (It is called a marker, not a record, because a record is the vector row here.)',
+      'A marker is a small keyed text the driver keeps beside the collections, for leases and locks across pods: a re-embedding with a new model that only one pod may run, the history of migrations. `setMarkerIf(key, expected, next)` writes only while the marker holds `expected` (`undefined`: while it is missing), atomically; a write that lost answers `false`, and writing `undefined` over the value it holds removes it (`getMarker` then answers `undefined`). PostgreSQL, SQLite, MongoDB, Couchbase and Redis write them in their own atomic way; Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB and S3 Vectors have no conditional write, so `hasMarkers` is `false` there and a marker is refused, never faked. (It is called a marker, not a record, because a record is the vector row here.)',
     examples: [
       {
         id: 'vector-markers',
         title: 'Two pods want to re-embed',
-        intro: 'One takes the lease; the other waits for it.',
+        intro: 'Both start at once; one takes the lease, the other waits for it.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
-out('has markers', store.hasMarkers);
-const [a, b] = await Promise.all([
-  store.setMarkerIf('lease:re-embed', undefined, 'pod-a|2026-11-22T11:00:00Z'),
-  store.setMarkerIf('lease:re-embed', undefined, 'pod-b|2026-11-22T11:00:00Z'),
+const lease = 'lease:re-embed';
+
+const [podA, podB] = await Promise.all([
+  store.setMarkerIf(lease, undefined, 'pod-a|2026-11-22T11:00:00Z'),
+  store.setMarkerIf(lease, undefined, 'pod-b|2026-11-22T11:00:00Z'),
 ]);
-out('both try', { 'pod-a': a, 'pod-b': b, holder: await store.getMarker('lease:re-embed') });
-out('pod-a is done', await store.setMarkerIf('lease:re-embed', 'pod-a|2026-11-22T11:00:00Z', undefined));
-out('left', (await store.getMarker('lease:re-embed')) ?? null);
-await app.stop();`,
+out('pod-a', podA);
+out('pod-b', podB);
+out('holder', await store.getMarker(lease));
+
+const released = await store.setMarkerIf(lease, 'pod-a|2026-11-22T11:00:00Z', undefined); // pod-a is done
+out('released', released);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A lock in another store, or none: two pods re-embedding at once each pay the model for the whole set.',
@@ -352,23 +393,24 @@ await app.stop();`,
       {
         id: 'vector-errors',
         title: 'A store that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        intro: 'A hidden line closes the connection to stand for a lost one.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, VectorUnavailableError, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [VectorHost], setup: () => void VectorMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}).attach(); } }); // hide
 const store = vectors.get();
 await store.createCollection('bikes', { dimension: 3 });
-await store.close();
+await store.close(); // hide
+
 try {
   await store.query('bikes', { vector: [0.1, 0.9, 0], limit: 3 });
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('a query on a lost connection', { error: error.name, status: error.params['$status'], message: error.message });
+  if (e instanceof VectorUnavailableError) out('503', e.message);
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
       {
         id: 'vector-optional',
@@ -432,25 +474,33 @@ vectorMigrations.define({
       {
         id: 'vector-operations',
         title: 'What a hook hears',
-        intro: 'A hook on the area, attached before the start.',
+        intro:
+          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory store stands for the real one.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { VectorHost, vectors } from '@leyyo/vector';
+import { VectorMemory } from '@leyyo/vector'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const heard: unknown[] = [];
+// hide-start
 const app = await testKit.app({
   classes: [VectorHost],
   setup: () => {
-    vectors.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, driver: e.driver }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
+// hide-end
+vectors.hook({
+  opened: (e) => {
+    out('opened', { area: e.area, tech: e.tech, name: e.name, driver: e.driver });
+  },
+  closed: (e) => {
+    out('closed', e.name);
+  },
+});
+// hide-start
     VectorMemory.named('docs').configure({}).attach();
   },
 });
 await app.stop();
-out('the hook heard', heard);`,
+// hide-end`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and an indicator written for each store; metrics through a library of your choice.',

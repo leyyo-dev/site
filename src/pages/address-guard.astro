@@ -11,6 +11,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -144,32 +145,16 @@ const PROVIDERS: readonly { pkg: string; guards: string }[] = [
     </p>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ADDRESS_GUARD_DEV_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={ADDRESS_GUARD_DEV_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       The guard is part of <code>@leyyo/http</code> from 2.0.29 and uses only <code>node:dns</code>
       and <code>node:net</code> (<code>BlockList</code>). It decides by address, not by name: a name

@@ -187,11 +187,12 @@ const errors = catalogs.errors.filter(
     The examples run in memory, each in a process of its own: <code>textReaderOf</code> of{' '}
     <code>@leyyo/i18n-client/testing</code> stands for the text server, <code>BrokerMemory</code> of{' '}
     <code>@leyyo/broker/testing</code> for a broker and the in-process server of{' '}
-    <code>@leyyo/test</code> for HTTP. What needs a real text server is shown as code. The outputs
-    come from running each example with <code>npm run examples:generate</code>.
+    <code>@leyyo/test</code> for HTTP. Those stand-ins are left out of the code shown. What needs a
+    real text server is shown as code. A <code>// →</code> comment shows what a line printed when
+    the examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={TRANSLATIONS_SECTIONS} outputs={outputs} page="translations">
+  <PartedSections sections={TRANSLATIONS_SECTIONS} outputs={outputs} page="translations" natural>
     <p>
       The texts a package ships in its own <code>assets/i18n</code> are fixed at build time (
       <a href="/texts/">Texts by FQN</a>). Some texts change after a deploy: a translator fixes a

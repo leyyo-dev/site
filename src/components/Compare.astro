@@ -14,7 +14,9 @@ interface Props {
 
 const { isLanding = false } = Astro.props;
 const line = Astro.locals.line ?? lineTool.current.id;
-const cards = CARDS.filter((c) => lineTool.holds(c, line) && (!isLanding || c.isOnLanding));
+const cards = CARDS.filter(
+  (c) => c.withdrawn === undefined && lineTool.holds(c, line) && (!isLanding || c.isOnLanding),
+);
 // Only the answers that have cards on this page: an answer never leads to "0 examples".
 const tags = TAGS.filter((t) => cards.some((c) => c.tags.includes(t.tag)));
 const answerOf = Object.fromEntries(tags.map((t) => [t.tag, t.answer]));

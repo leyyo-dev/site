@@ -97,12 +97,17 @@ const SETTING_MEANS: Record<string, string> = {
   <p>
     The examples run in memory: <code>MemoryKeyStore</code> of <code>@leyyo/protect/testing</code>{' '}
     and the memory entity store of <code>@leyyo/entity/testing</code> stand for the database, and a
-    master key is made for each run. The outputs come from running each example against the packages
-    with <code>npm run examples:generate</code>; payloads, keys and times are left out of them, so
-    they show lengths, ids and what reads back.
+    master key is made for each run. The examples run as they are shown; a<code>// →</code> comment
+    shows what a line printed when they were run, and a longer value is shown next to the code. No
+    payload, key or time is printed, since they change at every run.
   </p>
 
-  <PartedSections sections={DATA_PROTECTION_SECTIONS} outputs={outputs} page="data-protection">
+  <PartedSections
+    sections={DATA_PROTECTION_SECTIONS}
+    outputs={outputs}
+    page="data-protection"
+    natural
+  >
     <p>
       <code>@leyyo/protect</code> protects values that leave the process and come back, or rest in a
       store: cookies, CSRF tokens, links with a token, sensitive fields of records. A protected

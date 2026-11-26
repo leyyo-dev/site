@@ -12,6 +12,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -51,27 +52,33 @@ const ONCE: readonly { found: string; call: string }[] = [
 <StarlightPage
   frontmatter={{
     title: 'Receiving webhooks',
-    description: `How a ${line.label} route takes webhooks: @VerifyWebhook checks the signature of the sender over the raw body before anything reads the call (Standard Webhooks, Stripe, GitHub, Slack, Shopify), reads its secrets on every call, and runs each message once by its id.`,
+    description: `How a ${line.label} route takes webhooks: @VerifyWebhook checks the signature of the sender over the raw body before anything reads the call (Standard Webhooks, Stripe, GitHub, Slack, Shopify, QStash), reads its secrets on every call, and runs each message once by its id.`,
   }}
   headings={partHeadings(WEBHOOK_RECEIVERS_SECTIONS)}
 >
   <p>
-    The examples start a test application and send each call with <code>app.inject</code> the way a
-    provider does: the bytes of the body as they came (<code>rawBody</code>), which the in-memory
-    server also parses. The calls are signed in the example, so they run offline; the outputs hold
-    statuses, error names and what the handlers saw. The outputs come from running each example
-    against the packages with <code>npm run examples:generate</code>.
+    The examples run as they are shown, against the published packages: they start a test
+    application and send each call with <code>app.inject</code> the way a sender does, the bytes of
+    the body as they came (<code>rawBody</code>), which the in-memory server also parses. Where an
+    example sends several calls, <code>send(path, body, headers)</code> does that and answers the
+    status, with the name of the error after it. A <code>// →</code> comment shows what a line
+    printed when the examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={WEBHOOK_RECEIVERS_SECTIONS} outputs={outputs} page="webhook-receivers">
+  <PartedSections
+    sections={WEBHOOK_RECEIVERS_SECTIONS}
+    outputs={outputs}
+    page="webhook-receivers"
+    natural
+  >
     <p>
       A service that takes webhooks gets calls from outside, signed by their sender with a secret
       they share. <Kind kind="package" name="@leyyo/webhook-receiver" /> gives a route of
       <Kind kind="package" name="@leyyo/server" /> one decorator for it,
       <code>@VerifyWebhook</code>: it checks the signature over the raw body before the other checks
       and the input pipeline, and runs each message once, however often the sender tries. The
-      schemes themselves (the Standard Webhooks spec and those of Stripe, GitHub, Slack and Shopify)
-      are those of <Kind kind="package" name="@leyyo/webhook-signature" />, on
+      schemes themselves (the Standard Webhooks spec and those of Stripe, GitHub, Slack, Shopify and
+      QStash) are those of <Kind kind="package" name="@leyyo/webhook-signature" />, on
       <a href="/webhook-signatures/#provider-schemes">webhook signatures</a>, which also signs what
       a service sends. The raw body is <code>HttpRequest.rawBody</code> of the
       <a href="/http-server/#bodies">HTTP server</a>.
@@ -153,32 +160,16 @@ const ONCE: readonly { found: string; call: string }[] = [
     </p>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {WEBHOOK_RECEIVERS_DEV_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={WEBHOOK_RECEIVERS_DEV_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       The package needs Node.js 24 or later and takes <code>@leyyo/core</code>,
       <code>@leyyo/server</code> and <code>@leyyo/webhook-signature</code> as peers. Its error and
@@ -210,8 +201,8 @@ const ONCE: readonly { found: string; call: string }[] = [
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack and Shopify are projects
-    and trademarks of their own authors; leyyo is not affiliated with them.
+    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack, Shopify and Upstash are
+    projects and trademarks of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

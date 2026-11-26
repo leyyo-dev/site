@@ -14,6 +14,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -118,32 +119,16 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
     </div>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {DEVELOPER_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={DEVELOPER_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       <code>@leyyo/delayed</code> needs Node.js 24 or later and takes <code>@leyyo/core</code>{' '}
       (2.0.95 or later, for <code>schemaSteps</code>) and <code>@leyyo/util-retry</code> as peers

@@ -3,20 +3,20 @@
     "from-nestjs-routes": [
       {
         "label": "GET /bikes/b-17",
-        "code": "{\n  \"id\": \"b-17\",\n  \"model\": \"Trail Blazer\"\n}"
+        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\"\n  }\n}"
       },
       {
         "label": "GET /bikes/b-99",
-        "code": "{\n  \"status\": 404,\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"Not Found\",\n  \"params\": {\n    \"entity\": \"bike\",\n    \"id\": \"b-99\",\n    \"$status\": 404\n  }\n}"
+        "code": "{\n  \"status\": 404,\n  \"body\": {\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"message\": \"Not Found\",\n    \"params\": {\n      \"entity\": \"bike\",\n      \"id\": \"b-99\"\n    }\n  }\n}"
       }
     ],
     "from-nestjs-validation": [
       {
-        "label": "a good one",
+        "label": "POST /rentals { bikeId: \"b-17\", hours: \"3\" }",
         "code": "{\n  \"bikeId\": \"b-17\",\n  \"hours\": 3\n}"
       },
       {
-        "label": "a bad one",
+        "label": "POST /rentals { hours: 100 }",
         "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"problems\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"at\": \"$.bikeId\"\n    },\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"at\": \"$.hours\"\n    }\n  ]\n}"
       }
     ],
@@ -28,48 +28,52 @@
     ],
     "from-nestjs-di": [
       {
-        "label": "a cargo bike for 3 hours",
+        "label": "cargoForThree",
         "code": "36"
-      },
-      {
-        "label": "with a fake price list",
-        "code": "15"
       }
     ],
     "from-nestjs-pipeline": [
       {
-        "label": "the answers",
-        "code": "{\n  \"izmir\": \"booked\",\n  \"berlin\": \"403 ShopClosedError\"\n}"
+        "label": "POST /rentals, shop: izmir",
+        "code": "{\n  \"status\": 201,\n  \"body\": \"booked\"\n}"
       },
       {
-        "label": "the interceptor saw",
-        "code": "[\n  \"RentalsController.create\"\n]"
+        "label": "POST /rentals, shop: berlin",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"ShopClosedError\"\n}"
+      },
+      {
+        "label": "logged",
+        "code": "[\n  \"handled {\\\"handler\\\":\\\"RentalsController.create\\\"}\"\n]"
       }
     ],
     "from-nestjs-errors": [
       {
-        "label": "book b-17",
-        "code": "{\n  \"status\": 409,\n  \"name\": \"velo.shop.BikeTakenError\",\n  \"message\": \"Bike b-17 is taken until 18:00\",\n  \"params\": {\n    \"bikeId\": \"b-17\",\n    \"until\": \"18:00\",\n    \"$status\": 409\n  }\n}"
+        "label": "POST /bookings { bikeId: \"b-17\" }",
+        "code": "{\n  \"status\": 409,\n  \"body\": {\n    \"name\": \"velo.shop.BikeTakenError\",\n    \"message\": \"Bike b-17 is taken until 18:00\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"until\": \"18:00\"\n    }\n  }\n}"
       },
       {
-        "label": "book b-21",
-        "code": "{\n  \"status\": 500,\n  \"name\": \"InternalError\",\n  \"message\": \"Internal error\",\n  \"params\": {}\n}"
+        "label": "POST /bookings { bikeId: \"b-21\" }",
+        "code": "{\n  \"status\": 500,\n  \"body\": {\n    \"name\": \"InternalError\",\n    \"message\": \"Internal error\",\n    \"params\": {}\n  }\n}"
       }
     ],
     "from-nestjs-config": [
       {
-        "label": "a good deploy",
-        "code": "{\n  \"maxHours\": 72,\n  \"currency\": \"TRY\"\n}"
+        "label": "maxHours",
+        "code": "72"
       },
       {
-        "label": "a wrong deploy",
+        "label": "currency",
+        "code": "\"TRY\""
+      },
+      {
+        "label": "a deploy with RENTALS_MAX_HOURS=1000 and RENTALS_CURRENCY=USD",
         "code": "{\n  \"error\": \"ConfigLoadError\",\n  \"problems\": [\n    \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n    \"RENTALS_MAX_HOURS: Must be at most 168\"\n  ]\n}"
       }
     ],
     "from-nestjs-testing": [
       {
-        "label": "app.call",
-        "code": "{\n  \"ok\": true,\n  \"body\": 15\n}"
+        "label": "quote",
+        "code": "15"
       }
     ]
   }

@@ -1,0 +1,81 @@
+---
+/**
+ * Pills grouped under a parent pill, instead of a two-column table whose first column is one pill
+ * and whose second a row of pills (a package and its developer error keys): the parent on its own
+ * line, its children indented below it and wrapping freely, so a long name never squeezes a column.
+ * `<PillGroups groups={[{ parent: { kind: 'package', name: '@leyyo/x' }, children: [...] }]} />`.
+ */
+import Kind from './Kind.astro';
+import type { KindName } from './kinds';
+
+interface Pill {
+  readonly kind: KindName;
+  readonly name: string;
+  readonly href?: string | undefined;
+}
+
+interface Group {
+  readonly parent: Pill;
+  readonly children: readonly Pill[];
+}
+
+interface Props {
+  readonly groups: readonly Group[];
+}
+
+const { groups } = Astro.props;
+---
+
+<dl class="ly-pg not-content">
+  {groups.map((g) => (
+    <div class="ly-pg-group">
+      <dt>
+        <Kind kind={g.parent.kind} name={g.parent.name} href={g.parent.href} />
+      </dt>
+      <dd>
+        <ul class="ly-pg-children">
+          {g.children.map((c) => (
+            <li>
+              <Kind kind={c.kind} name={c.name} href={c.href} />
+            </li>
+          ))}
+        </ul>
+      </dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .ly-pg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-block: 1rem 0;
+    padding: 0;
+  }
+  .ly-pg dt,
+  .ly-pg dd {
+    margin: 0;
+    padding: 0;
+  }
+  .ly-pg dd {
+    margin-block-start: 0.4rem;
+    margin-inline-start: 0.55rem;
+    padding-inline-start: 0.85rem;
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+  }
+  .ly-pg-children {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ly-pg-children li {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+</style>

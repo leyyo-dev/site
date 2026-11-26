@@ -8,6 +8,11 @@
  * here and run as it is by `npm run examples:generate widecolumn` (`commands/examples.cjs`); its
  * outputs go into `widecolumn.generated.json`.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
+ * misuse errors are told in the summaries.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -26,28 +31,46 @@ export const WIDECOLUMN_SECTIONS: readonly PiiSink[] = [
         id: 'widecolumn-connect',
         title: 'The state of a bike',
         intro:
-          'The memory database here; the same calls run on Bigtable, HBase, Cassandra and Azure Tables.',
+          'The memory database of `@leyyo/widecolumn/testing` stands for Bigtable here; the same calls run on Bigtable, HBase, Cassandra and Azure Tables.',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [WidecolumnHost],
-  setup: () => {
-    WidecolumnMemory.configure({}).attach(); // main.ts: WidecolumnBigtable.configure(WIDECOLUMN_BIGTABLE_CONFIG).attach()
-  },
-});
+// main.ts: WidecolumnBigtable.configure(WIDECOLUMN_BIGTABLE_CONFIG).attach();
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('bikes', ['info', 'state']);
 await db.put('bikes', 'b-17', { info: { model: 'Trail Blazer', shop: 'kadikoy' }, state: { battery: '81', lock: 'closed' } });
 await db.put('bikes', 'b-17', { state: { battery: '64' } }); // only this cell changes
-out('the row', await db.find('bikes', 'b-17'));
+
+const bike = await db.find('bikes', 'b-17');
+out('bike', bike);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'widecolumn-connect-delete',
+        title: 'A lock taken off, a bike that is not there',
+        intro: 'One column deleted; `find` of a missing row answers `undefined`.',
+        kind: 'run',
+        logs: false,
+        code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
+const db = widecolumns.get();
+await db.createTable('bikes', ['info', 'state']);
+await db.put('bikes', 'b-17', { state: { battery: '64', lock: 'closed' } });
+
 await db.delete('bikes', 'b-17', ['state:lock']);
-out('after deleting one column', (await db.find('bikes', 'b-17'))?.cells.state);
-out('a row that does not exist', (await db.find('bikes', 'b-99')) ?? null);
-await app.stop();`,
+const bike = await db.find('bikes', 'b-17');
+out('state', bike?.cells.state);
+
+const missing = await db.find('bikes', 'b-99');
+out('b-99', missing);
+await app.stop(); // hide`,
       },
     ],
     nest: 'No module for wide-column databases: `@google-cloud/bigtable` or `cassandra-driver` as a provider, each with its own data model (mutations, CQL rows, entities) and its own calls.',
@@ -57,7 +80,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Row keys make the reads',
     summary:
-      'A wide-column table has no secondary index: what can be read fast is a row by its key and a run of rows next to each other in key order. So the row key is designed for the reads: `bike#b-17#2026-11-22T08:15` keeps the rides of one bike together and in time order, and `scan(table, { prefix })` reads them; `start` (inclusive) and `end` (exclusive) read a range, such as one day. A key that starts with something that grows (a time alone) writes every new row at the end of the table, onto one server; a key that starts with the bike spreads the writes. Rows sort by the UTF-8 bytes of their keys, so a number in a key is padded (`0042`), a time is ISO 8601, and a prefix ends with its separator: `bike#b-17` also finds `bike#b-170`.',
+      'A wide-column table has no secondary index: what can be read fast is a row by its key and a run of rows next to each other in key order. So the row key is designed for the reads: `bike#b-17#2026-11-22T08:15` keeps the rides of one bike together and in time order, and `scan(table, { prefix })` reads them; `start` (inclusive) and `end` (exclusive) read a range, such as one day. A key that starts with something that grows (a time alone) writes every new row at the end of the table, onto one server; a key that starts with the bike spreads the writes. Rows sort by the UTF-8 bytes of their keys, so a number in a key is padded (`0042`), a time is ISO 8601, and a prefix ends with its separator: `bike#b-17` also finds `bike#b-170`. A scan with only a `limit` reads the first rows of the table in key order.',
     examples: [
       {
         id: 'widecolumn-row-keys',
@@ -66,27 +89,24 @@ await app.stop();`,
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [WidecolumnHost], setup: () => void WidecolumnMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('rides', ['ride']);
-const rides = [
-  ['bike#b-21#2026-11-21T18:40', 'moda', '12'],
-  ['bike#b-17#2026-11-22T08:15', 'kadikoy', '25'],
-  ['bike#b-17#2026-11-21T17:05', 'kadikoy', '40'],
-  ['bike#b-17#2026-11-22T12:30', 'moda', '15'],
-  ['bike#b-170#2026-11-22T09:00', 'besiktas', '30'],
-] as const;
-for (const [key, shop, minutes] of rides) await db.put('rides', key, { ride: { shop, minutes } });
+await db.put('rides', 'bike#b-21#2026-11-21T18:40', { ride: { shop: 'moda', minutes: '12' } });
+await db.put('rides', 'bike#b-17#2026-11-22T08:15', { ride: { shop: 'kadikoy', minutes: '25' } });
+await db.put('rides', 'bike#b-17#2026-11-21T17:05', { ride: { shop: 'kadikoy', minutes: '40' } });
+await db.put('rides', 'bike#b-17#2026-11-22T12:30', { ride: { shop: 'moda', minutes: '15' } });
+await db.put('rides', 'bike#b-170#2026-11-22T09:00', { ride: { shop: 'besiktas', minutes: '30' } });
 
-const keys = (rows: { key: string }[]) => rows.map((r) => r.key);
-out('every ride of b-17, in time order', keys(await db.scan('rides', { prefix: 'bike#b-17#' })));
-out('without the last separator, b-170 comes too', keys(await db.scan('rides', { prefix: 'bike#b-17' })));
-out('b-17 on 2026-11-22', keys(await db.scan('rides', { start: 'bike#b-17#2026-11-22', end: 'bike#b-17#2026-11-23' })));
-out('the first two rows of the table', keys(await db.scan('rides', { limit: 2 })));
-await app.stop();`,
+const history = await db.scan('rides', { prefix: 'bike#b-17#' });
+out('b-17', history.map((r) => r.key));
+
+const oneDay = await db.scan('rides', { start: 'bike#b-17#2026-11-22', end: 'bike#b-17#2026-11-23' });
+out('b-17 on 2026-11-22', oneDay.map((r) => r.key));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each client reads a range its own way (a row range of Bigtable, a scanner of HBase, a clustering key of CQL), written for each.',
@@ -96,33 +116,38 @@ await app.stop();`,
     level: 'beginner',
     label: 'Families and columns',
     summary:
-      "A table declares its column families when it is made; their qualifiers are free, so a row of a rental may have a column per stop it made. A read or a scan asks only for what it needs with `columns`: a family (`state`) or one column (`state:battery`), so a row of a thousand cells does not travel whole for one value. `delete` takes the same: a family, columns, or the whole row. Values are text by default; `as: 'bytes'` reads them as bytes (a packed reading, an image thumbnail), and a write takes a `Uint8Array` for them.",
+      "A table declares its column families when it is made; their qualifiers are free, so a row of a rental may have a column per stop it made. A read or a scan asks only for what it needs with `columns`: a family (`state`) or one column (`state:battery`), so a row of a thousand cells does not travel whole for one value. `delete` takes the same: a family (the row keeps its other families), columns, or the whole row. Values are text by default; `as: 'bytes'` reads them as bytes (a packed reading, an image thumbnail), and a write takes a `Uint8Array` for them.",
     examples: [
       {
         id: 'widecolumn-families',
-        title: 'Only the battery, and a whole family gone',
+        title: 'Only the minutes, only the stops, the raw GPS',
         intro: 'A ride with a column per stop, read in parts.',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [WidecolumnHost], setup: () => void WidecolumnMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('rides', ['ride', 'stops', 'raw']);
-await db.put('rides', 'bike#b-17#2026-11-22T08:15', {
+const key = 'bike#b-17#2026-11-22T08:15';
+await db.put('rides', key, {
   ride: { shop: 'kadikoy', minutes: '25' },
   stops: { '08:21': 'moda', '08:33': 'fenerbahce' },
   raw: { gps: new Uint8Array([0x29, 0x0f, 0x3a, 0x12]) },
 });
-const key = 'bike#b-17#2026-11-22T08:15';
-out('one column', await db.find('rides', key, { columns: ['ride:minutes'] }));
-out('one family', (await db.find('rides', key, { columns: ['stops'] }))?.cells);
-out('as bytes', [...((await db.find('rides', key, { columns: ['raw:gps'], as: 'bytes' }))?.cells.raw?.gps ?? [])]);
-await db.delete('rides', key, ['stops']);
-out('after deleting the family', Object.keys((await db.find('rides', key))?.cells ?? {}));
-await app.stop();`,
+
+const minutes = await db.find('rides', key, { columns: ['ride:minutes'] });
+out('minutes', minutes?.cells);
+
+const stops = await db.find('rides', key, { columns: ['stops'] });
+out('stops', stops?.cells);
+
+const raw = await db.find('rides', key, { columns: ['raw:gps'], as: 'bytes' });
+const gps = raw?.cells.raw?.gps as Uint8Array;
+out('gps', Buffer.from(gps).toString('hex'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each client filters columns its own way (a family filter of Bigtable, a column list of HBase, a `SELECT` of CQL).',
@@ -133,29 +158,50 @@ await app.stop();`,
     level: 'expert',
     label: 'Conditional writes: locks and first values',
     summary:
-      '`putIf(table, key, check, cells)` writes only while one cell holds a value, or is missing (`value: undefined`), atomically on every database: two processes that read the same value never both write. `deleteIf` deletes the same way. They make locks, leases and first values across pods without another store: a nightly report only one pod runs, a bike reserved by one user only. Each database does it in its own way, a lightweight transaction on Cassandra, `checkAndMutateRow` on Bigtable, check-and-put on HBase, an ETag on Azure Tables; the call is the same.',
+      '`putIf(table, key, check, cells)` writes only while one cell holds a value, or is missing (`value: undefined`), atomically on every database: two processes that read the same value never both write. `deleteIf` deletes the same way, so only the holder of a lock frees it; once it is freed, the next `putIf` with `value: undefined` takes it. They make locks, leases and first values across pods without another store: a nightly report only one pod runs, a bike reserved by one user only. Each database does it in its own way, a lightweight transaction on Cassandra, `checkAndMutateRow` on Bigtable, check-and-put on HBase, an ETag on Azure Tables; the call is the same.',
     examples: [
       {
         id: 'widecolumn-conditional',
         title: 'Two users reserve the same bike',
-        intro:
-          'The first one wins; the other is told it lost. The holder gives it back with `deleteIf`.',
+        intro: 'Both tap at once; the first one wins, the other is told it lost.',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [WidecolumnHost], setup: () => void WidecolumnMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('bikes', ['hold']);
-const reserve = (user: string) => db.putIf('bikes', 'b-17', { column: 'hold:user', value: undefined }, { hold: { user, until: '2026-11-22T08:30:00Z' } });
+const reserve = (user: string) =>
+  db.putIf('bikes', 'b-17', { column: 'hold:user', value: undefined }, { hold: { user, until: '2026-11-22T08:30:00Z' } });
+
 const [ada, bora] = await Promise.all([reserve('u-ada'), reserve('u-bora')]);
-out('both try', { 'u-ada': ada, 'u-bora': bora, holder: (await db.find('bikes', 'b-17'))?.cells.hold?.user });
-out('bora tries to free it', await db.deleteIf('bikes', 'b-17', { column: 'hold:user', value: 'u-bora' }, ['hold']));
-out('ada frees it', await db.deleteIf('bikes', 'b-17', { column: 'hold:user', value: 'u-ada' }, ['hold']));
-out('bora reserves it now', await reserve('u-bora'));
-await app.stop();`,
+out('ada', ada);
+out('bora', bora);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'widecolumn-conditional-release',
+        title: 'Only the holder frees the bike',
+        intro: 'Ada holds it; a `deleteIf` of Bora finds another holder and changes nothing.',
+        kind: 'run',
+        logs: false,
+        code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
+const db = widecolumns.get();
+await db.createTable('bikes', ['hold']);
+await db.put('bikes', 'b-17', { hold: { user: 'u-ada', until: '2026-11-22T08:30:00Z' } });
+
+const byBora = await db.deleteIf('bikes', 'b-17', { column: 'hold:user', value: 'u-bora' }, ['hold']);
+out('freed by bora', byBora);
+
+const byAda = await db.deleteIf('bikes', 'b-17', { column: 'hold:user', value: 'u-ada' }, ['hold']);
+out('freed by ada', byAda);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each client has its own conditional write (an `IF` of CQL, a `checkAndMutate` with filters), when the developer knows it exists.',
@@ -166,38 +212,27 @@ await app.stop();`,
     level: 'expert',
     label: 'What a call is checked for, and the limit of a scan',
     summary:
-      'Every call is checked before it reaches the database, the same on every driver: a row key is not empty, a column is a family or `family:qualifier`, a scan takes a prefix or a range, not both, a conditional write names one cell. A table or a family the database lacks is a `WidecolumnQueryError` of the database, as Bigtable and HBase answer; the memory database answers the same. A scan reads at most `maxScanRows` rows (100 000 by default): a larger `limit` is lowered to it, with a warning logged once per connection, never refused, since a limit may come from a user. `timeoutMs` (5 minutes) bounds every operation.',
+      'Every call is checked before it reaches the database, the same on every driver: a row key is not empty, a column is a family or `family:qualifier`, a scan takes a prefix or a range, not both, a conditional write names one cell (`A row key is not empty`, `A scan takes a prefix or a range of keys, not both`: developer errors). A table or a family the database lacks is a `WidecolumnQueryError` of the database, as Bigtable and HBase answer; the memory database answers the same. A scan reads at most `maxScanRows` rows (100 000 by default): a larger `limit` is lowered to it, with a warning logged once per connection, never refused, since a limit may come from a user. `timeoutMs` (5 minutes) bounds every operation.',
     examples: [
       {
         id: 'widecolumn-checks',
-        title: 'Mistakes, and a scan that asks for too much',
-        intro: '`maxScanRows` is 3 here, so a scan of 50 reads 3.',
+        title: 'A scan that asks for too much',
+        intro:
+          'The limit comes from a page of the admin panel; `maxScanRows` is 3 here (`WIDECOLUMN_BIGTABLE_MAX_SCAN_ROWS` in a service), so a scan of 50 reads 3.',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [WidecolumnHost],
-  setup: () => void WidecolumnMemory.configure({ maxScanRows: 3 }).attach(), // WIDECOLUMN_BIGTABLE_MAX_SCAN_ROWS
-});
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({ maxScanRows: 3 }).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('rides', ['ride']);
 for (const n of [1, 2, 3, 4, 5]) await db.put('rides', \`bike#b-17#000\${n}\`, { ride: { minutes: String(n * 10) } });
-const failure = async (what: string, call: () => Promise<unknown>) => {
-  try {
-    await call();
-  } catch (e) {
-    out(what, { error: (e as Error).name, message: (e as Error).message });
-  }
-};
-await failure('an empty key', () => db.find('rides', ''));
-await failure('a column without its family', () => db.find('rides', 'bike#b-17#0001', { columns: [':minutes'] }));
-await failure('a prefix and a range', () => db.scan('rides', { prefix: 'bike#', start: 'bike#b-1' }));
-await failure('a family the table lacks', () => db.put('rides', 'bike#b-17#0001', { battery: { level: '80' } }));
-out('a scan of 50', (await db.scan('rides', { limit: 50 })).length);
-await app.stop();`,
+
+const rows = await db.scan('rides', { limit: 50 });
+out('rows', rows.length);
+await app.stop(); // hide`,
       },
     ],
     nest: 'The library or the server finds the mistake, each with its own message; a scan without a limit reads the table into memory.',
@@ -218,8 +253,8 @@ await app.stop();`,
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { InjectWidecolumn, WidecolumnHost, type WidecolumnBase } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const reversed = (iso: string) => String(9999999999999 - Date.parse(iso)).padStart(13, '0');
 
@@ -241,17 +276,22 @@ class Telemetry {
   }
 }
 
+// main.ts: WidecolumnBigtable.named('telemetry').configure(WIDECOLUMN_BIGTABLE_CONFIG).attach();
+// hide-start
 const app = await testKit.app({
   classes: [WidecolumnHost, Telemetry],
-  setup: () => void WidecolumnMemory.create('telemetry').configure({}).attach(), // WidecolumnBigtable.named('telemetry')...
+  setup: () => { WidecolumnMemory.create('telemetry').configure({}).attach(); },
 });
+// hide-end
 const telemetry = app.get(Telemetry);
 await telemetry.prepare();
 await telemetry.record('b-17', '2026-11-22T08:00:00Z', 82, 40.9901, 29.0263);
 await telemetry.record('b-17', '2026-11-22T08:01:00Z', 81, 40.9895, 29.0281);
 await telemetry.record('b-21', '2026-11-22T08:00:30Z', 55, 40.9812, 29.0405);
-out('the last reading of b-17', await telemetry.latest('b-17'));
-await app.stop();`,
+
+const latest = await telemetry.latest('b-17');
+out('latest', latest);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A provider with a token of your own holding the client; nothing tells which classes use it.',
@@ -267,24 +307,24 @@ await app.stop();`,
       {
         id: 'widecolumn-errors',
         title: 'A connection that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        intro: 'A hidden line closes the connection to stand for a lost one.',
         kind: 'run',
         logs: false,
-        code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { WidecolumnHost, WidecolumnUnavailableError, widecolumns } from '@leyyo/widecolumn';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [WidecolumnHost], setup: () => void WidecolumnMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}).attach(); } }); // hide
 const db = widecolumns.get();
 await db.createTable('bikes', ['info']);
-await db.close();
+await db.close(); // hide
+
 try {
   await db.find('bikes', 'b-17');
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('a find on a lost connection', { error: error.name, status: error.params['$status'], message: error.message });
+  if (e instanceof WidecolumnUnavailableError) out('503', e.message);
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
       {
         id: 'widecolumn-optional',
@@ -374,26 +414,33 @@ widecolumnMigrations.define({
       {
         id: 'widecolumn-operations',
         title: 'What a hook hears',
-        intro: 'A hook on the area, attached before the start.',
+        intro:
+          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory database stands for the real one.',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
-import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
-import { testKit } from '@leyyo/test';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const heard: unknown[] = [];
+// hide-start
 const app = await testKit.app({
   classes: [WidecolumnHost],
   setup: () => {
-    widecolumns.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
+// hide-end
+widecolumns.hook({
+  opened: (e) => {
+    out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
+  },
+  closed: (e) => {
+    out('closed', e.name);
+  },
+});
+// hide-start
     WidecolumnMemory.named('telemetry').configure({ maxScanRows: 5000 }).attach();
   },
 });
 await app.stop();
-out('the hook heard', heard);`,
+// hide-end`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and an indicator written for each database; metrics through a library of your choice.',

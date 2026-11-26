@@ -12,19 +12,29 @@ import { FROM_NESTJS_SECTIONS, NEST_PITFALLS } from '../data/from-nestjs.curated
 import generated from '../data/from-nestjs.generated.json';
 import numbers from '../data/example-numbers.json';
 import Kind from '../components/Kind.astro';
+import { exampleDisplay } from '../components/natural';
 
 const outputs = generated.outputs as Record<
   string,
   readonly { label: string; code: string }[] | undefined
 >;
 const inline = (text: string) => partsOf(text);
-const outputsOf = (id: string, kind: string, result: string | undefined) => {
+/**
+ * An example as the page shows it: a run example drawn `natural` (`natural.ts`), its `out(...)`
+ * shown as `console.log(...)` with short values in a `// →` comment and the rest in boxes under
+ * the cards; a code example as written, with what happens.
+ */
+const shownOf = (id: string, kind: string, code: string, result: string | undefined) => {
   if (kind === 'code')
-    return result === undefined ? [] : [{ label: 'What happens', code: result, lang: 'text' }];
+    return {
+      code,
+      outputs: result === undefined ? [] : [{ label: 'What happens', code: result, lang: 'text' }],
+    };
   const list = outputs[id];
   // The build stops here: an example the generated file lacks would show no output.
   if (list === undefined) throw new TypeError(`${id}: run npm run examples:generate from-nestjs`);
-  return list.map((o) => ({ ...o, lang: 'json' }));
+  const shown = exampleDisplay.of(code, list);
+  return { code: shown.code, outputs: shown.outputs.map((o) => ({ ...o, lang: 'json' })) };
 };
 /** The permanent number of an example (`commands/example-numbers.cjs`): `from-nestjs-e3`. */
 const numbered = numbers.pages['from-nestjs'].examples as Record<
@@ -56,46 +66,52 @@ const numberOf = (id: string): string => {
     Leyyo looks like NestJS at first sight: classes, decorators, controllers, injection. Most of
     what you know carries over; what differs is where Nest leaves a choice to you and Leyyo makes it
     once, for every service. The concepts below come in the order you meet them in a Nest project.
-    The NestJS code is written as the NestJS 12 docs write it; every Leyyo example runs with the
-    published packages, and its output is shown as it came.
+    The NestJS code is written as the NestJS 12 docs write it; every Leyyo example runs as it is
+    shown, against the published packages. A <code>// →</code> comment shows what a line printed
+    when the examples were run; a request and its answer, or a longer value, is shown under the
+    code.
   </p>
   <p>
     Leyyo is built on the standard TC39 decorators, so a Nest code base (experimental decorators)
     does not switch to it piecemeal; it is for new services. To start one, see
     <a href="/getting-started/">Getting started</a>; to see the same service in both, see
-    <a href="/vs-nestjs/">Side by side with NestJS</a>.
+    <a href="/vs-nestjs/">Side by side with NestJS</a>; to see the pitfalls below measured on two
+    running applications, the ones that held and the ones that did not, see
+    <a href="/measured-vs-nestjs/">Measured against NestJS</a>.
   </p>
 
   {FROM_NESTJS_SECTIONS.map((s) => (
     <section>
       <h2 id={s.id}>{s.label}</h2>
       <p>{inline(s.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
-      {s.examples.map((e) => (
-        <article class="ly-fn-card" id={e.id}>
-          <div class="ly-fn-grid">
-            <div class="ly-fn-box">
-              <p class="ly-fn-title">NestJS</p>
-              <Code code={s.nestCode} lang="ts" />
+      {s.examples
+        .map((e) => ({ e, shown: shownOf(e.id, e.kind, e.code, e.result) }))
+        .map(({ e, shown }) => (
+          <article class="ly-fn-card" id={e.id}>
+            <div class="ly-fn-grid">
+              <div class="ly-fn-box">
+                <p class="ly-fn-title">NestJS</p>
+                <Code code={s.nestCode} lang="ts" />
+              </div>
+              <div class="ly-fn-box">
+                <p class="ly-fn-title">
+                  Leyyo: {inline(e.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}{' '}
+                  <Kind kind="example" name={numberOf(e.id)} href={`#${e.id}`} />
+                </p>
+                <p class="ly-fn-intro">
+                  {inline(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                </p>
+                <Code code={shown.code} lang="ts" />
+              </div>
             </div>
-            <div class="ly-fn-box">
-              <p class="ly-fn-title">
-                Leyyo: {inline(e.title).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}{' '}
-                <Kind kind="example" name={numberOf(e.id)} href={`#${e.id}`} />
-              </p>
-              <p class="ly-fn-intro">
-                {inline(e.intro).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
-              </p>
-              <Code code={e.code} lang="ts" />
-            </div>
-          </div>
-          {outputsOf(e.id, e.kind, e.result).map((o) => (
-            <div class="ly-fn-out">
-              <p class="ly-fn-title">{o.label}</p>
-              <Code code={o.code} lang={o.lang} />
-            </div>
-          ))}
-        </article>
-      ))}
+            {shown.outputs.map((o) => (
+              <div class="ly-fn-out">
+                <p class="ly-fn-title">{o.label}</p>
+                <Code code={o.code} lang={o.lang} />
+              </div>
+            ))}
+          </article>
+        ))}
       {s.pitfall !== undefined && (
         <p class="ly-fn-pitfall">
           <strong>The Nest pitfall that goes away:</strong>{' '}

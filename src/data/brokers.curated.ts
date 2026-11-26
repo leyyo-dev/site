@@ -62,19 +62,21 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Listeners and producers',
     summary:
-      "The event side of controllers and remotes. A `@Listener` class handles topics with its `@OnEvent` methods, which run through the handler pipeline of the core like a route: middleware, `@Input` that checks the data, duration limits; data that does not pass goes to the dead letters without retries. A `@Producer` class publishes with its `@Publish` methods, which check their data before anything is sent, against `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen` (an interface, named on `@Input` by its FQN when it is written: `@Input('velo.rentals.BikeRented')`), as a listener checks what it receives: data that does not fit is a `ValidationError` to the caller, and nothing is sent, so a malformed event never leaves the service. Both are injectable; the listeners subscribe at bootstrap, after the brokers open, and stop at shutdown, and the message itself is in the handler context (`ctx.get(EVENT_MESSAGE)`).",
+      "The event side of controllers and remotes. A `@Listener` class handles topics with its `@OnEvent` methods, which run through the handler pipeline of the core like a route: middleware, `@Input` that checks the data, duration limits; data that does not pass goes to the dead letters without retries. A `@Producer` class publishes with its `@Publish` methods, which check their data before anything is sent, against `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen` (an interface, named on `@Input` by its FQN when it is written: `@Input('velo.rentals.BikeRented')`), as a listener checks what it receives: data that does not fit is a `ValidationError` to the caller, and nothing is sent, so a malformed event never leaves the service. Both are injectable; the listeners subscribe at bootstrap, after the brokers open, and stop at shutdown, and the message itself is in the handler context (`ctx.get(EVENT_MESSAGE)`). The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'brokers-listeners',
         title: 'A producer of rentals and a listener of billing',
-        intro: 'Both are classes of the application; the test kit starts them with the broker.',
+        intro:
+          'Both are classes of the application; `app` stands for the running service, with the broker in memory.',
         kind: 'run',
         logs: false,
+        compiled: 'rentals',
         code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, brokers, published, type ProduceOptions } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import { MinLength } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class RentalCreatedDto {
   @Field('string') @MinLength(1) bikeId!: string;
@@ -100,10 +102,63 @@ class RentalProducer {
     return published(rental, options); // replaced by @Producer
   }
 }
+// compiled-end
 
-const app = await testKit.app({ classes: [BrokerHost, BillingListener, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [BrokerHost, BillingListener, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
 
 await app.get(RentalProducer).created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
+await (brokers.get() as BrokerMemory).drain(); // hide
+await app.stop(); // hide`,
+      },
+      {
+        id: 'brokers-listeners-interface',
+        title: 'The same event as an interface (suggested)',
+        intro:
+          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the producer checks what it sends and the listener what it receives against the interface. It can live in the types package of the service, where the services that listen take it from.',
+        kind: 'run',
+        logs: false,
+        compiled: 'rentals',
+        code: `import { defineNamespace, Fqn, ValidationError, type HandlerContext } from '@leyyo/core';
+import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, brokers, published, type ProduceOptions } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import type { Integer, PlainText } from '@leyyo/rule-types';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.rentals');
+
+export interface RentalCreated {
+  bikeId: PlainText;
+  hours: Integer<{ min: 1 }>;
+}
+
+@Fqn(FQN)
+@Listener({ purpose: 'billing' })
+export class BillingListener {
+  @OnEvent('rentals.rental-created')
+  async created(rental: RentalCreated, ctx: HandlerContext): Promise<void> {
+    const invoice = { rentalId: ctx.get(EVENT_MESSAGE).key, bikeId: rental.bikeId, eur: rental.hours * 9 };
+    out('invoice', invoice);
+  }
+}
+
+@Fqn(FQN)
+@Producer()
+export class RentalProducer {
+  @Publish('rentals.rental-created', { dataVersion: 1 })
+  created(rental: RentalCreated, options?: ProduceOptions): Promise<void> {
+    return published(rental, options); // replaced by @Producer
+  }
+}
+// compiled-end
+
+const app = await testKit.app({ classes: [BrokerHost, BillingListener, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
+
+await app.get(RentalProducer).created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
+try {
+  await app.get(RentalProducer).created({ bikeId: '', hours: 0 }, { key: 'r-1002' });
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+}
 await (brokers.get() as BrokerMemory).drain(); // hide
 await app.stop(); // hide`,
       },

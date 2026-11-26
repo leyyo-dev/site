@@ -18,6 +18,24 @@
         "code": "\"\""
       }
     ],
+    "types-expressions-interface": [
+      {
+        "label": "maxHours",
+        "code": "12"
+      },
+      {
+        "label": "izmir",
+        "code": "7"
+      },
+      {
+        "label": "openHours",
+        "code": "[\n  9,\n  18\n]"
+      },
+      {
+        "label": "note",
+        "code": "\"\""
+      }
+    ],
     "types-expressions-refused": [
       {
         "label": "refused",
@@ -25,6 +43,16 @@
       }
     ],
     "types-generics": [
+      {
+        "label": "items",
+        "code": "[\n  {\n    \"model\": \"Trail Blazer\"\n  }\n]"
+      },
+      {
+        "label": "total",
+        "code": "1"
+      }
+    ],
+    "types-generics-interface": [
       {
         "label": "items",
         "code": "[\n  {\n    \"model\": \"Trail Blazer\"\n  }\n]"
@@ -48,6 +76,16 @@
       {
         "label": "refused",
         "code": "[\n  \"Expected velo.shop.CityBike | velo.shop.CargoBike at $.bike.type, got string\"\n]"
+      }
+    ],
+    "types-unions-interface": [
+      {
+        "label": "loadKg",
+        "code": "80"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  \"Expected velo.catalog.CityBike | velo.catalog.CargoBike at $.bike.type, got string\"\n]"
       }
     ],
     "types-checks": [
@@ -220,5 +258,40 @@
         "code": "false"
       }
     ]
+  },
+  "compiled": {
+    "types-expressions": {
+      "file": "rental-plan",
+      "ts": "import { Field, parseInput } from '@leyyo/core';\n\nclass RentalPlan {\n  @Field(\"'hourly' | 'daily'\") kind!: 'hourly' | 'daily';\n  @Field('leyyo.core.Integer | null') maxHours!: number | null;\n  @Field('List<leyyo.core.PlainText>') extras!: string[];\n  @Field('Map<leyyo.core.PlainText, leyyo.core.Integer>') stock!: Map<string, number>;\n  @Field('[leyyo.core.Integer, leyyo.core.Integer]') openHours!: [number, number];\n  @Field(\"leyyo.core.PlainText | ''\") note!: string;\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { Field, parseInput } from '@leyyo/core';\nlet RentalPlan = (() => {\n    let _kind_decorators;\n    let _kind_initializers = [];\n    let _kind_extraInitializers = [];\n    let _maxHours_decorators;\n    let _maxHours_initializers = [];\n    let _maxHours_extraInitializers = [];\n    let _extras_decorators;\n    let _extras_initializers = [];\n    let _extras_extraInitializers = [];\n    let _stock_decorators;\n    let _stock_initializers = [];\n    let _stock_extraInitializers = [];\n    let _openHours_decorators;\n    let _openHours_initializers = [];\n    let _openHours_extraInitializers = [];\n    let _note_decorators;\n    let _note_initializers = [];\n    let _note_extraInitializers = [];\n    return class RentalPlan {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _kind_decorators = [Field(\"'hourly' | 'daily'\")];\n            _maxHours_decorators = [Field('leyyo.core.Integer | null')];\n            _extras_decorators = [Field('List<leyyo.core.PlainText>')];\n            _stock_decorators = [Field('Map<leyyo.core.PlainText, leyyo.core.Integer>')];\n            _openHours_decorators = [Field('[leyyo.core.Integer, leyyo.core.Integer]')];\n            _note_decorators = [Field(\"leyyo.core.PlainText | ''\")];\n            __esDecorate(null, null, _kind_decorators, { kind: \"field\", name: \"kind\", static: false, private: false, access: { has: obj => \"kind\" in obj, get: obj => obj.kind, set: (obj, value) => { obj.kind = value; } }, metadata: _metadata }, _kind_initializers, _kind_extraInitializers);\n            __esDecorate(null, null, _maxHours_decorators, { kind: \"field\", name: \"maxHours\", static: false, private: false, access: { has: obj => \"maxHours\" in obj, get: obj => obj.maxHours, set: (obj, value) => { obj.maxHours = value; } }, metadata: _metadata }, _maxHours_initializers, _maxHours_extraInitializers);\n            __esDecorate(null, null, _extras_decorators, { kind: \"field\", name: \"extras\", static: false, private: false, access: { has: obj => \"extras\" in obj, get: obj => obj.extras, set: (obj, value) => { obj.extras = value; } }, metadata: _metadata }, _extras_initializers, _extras_extraInitializers);\n            __esDecorate(null, null, _stock_decorators, { kind: \"field\", name: \"stock\", static: false, private: false, access: { has: obj => \"stock\" in obj, get: obj => obj.stock, set: (obj, value) => { obj.stock = value; } }, metadata: _metadata }, _stock_initializers, _stock_extraInitializers);\n            __esDecorate(null, null, _openHours_decorators, { kind: \"field\", name: \"openHours\", static: false, private: false, access: { has: obj => \"openHours\" in obj, get: obj => obj.openHours, set: (obj, value) => { obj.openHours = value; } }, metadata: _metadata }, _openHours_initializers, _openHours_extraInitializers);\n            __esDecorate(null, null, _note_decorators, { kind: \"field\", name: \"note\", static: false, private: false, access: { has: obj => \"note\" in obj, get: obj => obj.note, set: (obj, value) => { obj.note = value; } }, metadata: _metadata }, _note_initializers, _note_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        kind = __runInitializers(this, _kind_initializers, void 0);\n        maxHours = (__runInitializers(this, _kind_extraInitializers), __runInitializers(this, _maxHours_initializers, void 0));\n        extras = (__runInitializers(this, _maxHours_extraInitializers), __runInitializers(this, _extras_initializers, void 0));\n        stock = (__runInitializers(this, _extras_extraInitializers), __runInitializers(this, _stock_initializers, void 0));\n        openHours = (__runInitializers(this, _stock_extraInitializers), __runInitializers(this, _openHours_initializers, void 0));\n        note = (__runInitializers(this, _openHours_extraInitializers), __runInitializers(this, _note_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _note_extraInitializers);\n        }\n    };\n})();"
+    },
+    "types-expressions-interface": {
+      "file": "rental-plan",
+      "ts": "import { defineNamespace, parseInput } from '@leyyo/core';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.plans');\n\nexport interface RentalPlan {\n  kind: 'hourly' | 'daily';\n  maxHours: Integer | null;\n  extras: PlainText[];\n  stock: Map<PlainText, Integer>;\n  openHours: [Integer, Integer];\n  note: PlainText | '';\n}",
+      "js": "import { defineNamespace, parseInput } from '@leyyo/core';\nconst FQN = defineNamespace('velo.plans');",
+      "types": "{\n  \"types\": {\n    \"velo.plans.RentalPlan\": {\n      \"fields\": {\n        \"kind\": {\n          \"type\": \"'hourly' | 'daily'\"\n        },\n        \"maxHours\": {\n          \"type\": \"leyyo.core.Integer | null\"\n        },\n        \"extras\": {\n          \"type\": \"leyyo.core.PlainText[]\"\n        },\n        \"stock\": {\n          \"type\": \"Map<leyyo.core.PlainText, leyyo.core.Integer>\"\n        },\n        \"openHours\": {\n          \"type\": \"[leyyo.core.Integer, leyyo.core.Integer]\"\n        },\n        \"note\": {\n          \"type\": \"leyyo.core.PlainText | ''\"\n        }\n      }\n    }\n  }\n}"
+    },
+    "types-generics": {
+      "file": "page",
+      "ts": "import { Dto, Field, generic, parseInput } from '@leyyo/core';\n\nclass BikeDto {\n  @Field('leyyo.core.PlainText') model!: string;\n}\n\n@Dto({ params: ['T'] })\nclass PageDto<T> {\n  @Field('T[]') items!: T[];\n  @Field('leyyo.core.Integer') total = 0;\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { Dto, Field, generic, parseInput } from '@leyyo/core';\nlet BikeDto = (() => {\n    let _model_decorators;\n    let _model_initializers = [];\n    let _model_extraInitializers = [];\n    return class BikeDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _model_decorators = [Field('leyyo.core.PlainText')];\n            __esDecorate(null, null, _model_decorators, { kind: \"field\", name: \"model\", static: false, private: false, access: { has: obj => \"model\" in obj, get: obj => obj.model, set: (obj, value) => { obj.model = value; } }, metadata: _metadata }, _model_initializers, _model_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        model = __runInitializers(this, _model_initializers, void 0);\n        constructor() {\n            __runInitializers(this, _model_extraInitializers);\n        }\n    };\n})();\nlet PageDto = (() => {\n    let _classDecorators = [Dto({ params: ['T'] })];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _items_decorators;\n    let _items_initializers = [];\n    let _items_extraInitializers = [];\n    let _total_decorators;\n    let _total_initializers = [];\n    let _total_extraInitializers = [];\n    var PageDto = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _items_decorators = [Field('T[]')];\n            _total_decorators = [Field('leyyo.core.Integer')];\n            __esDecorate(null, null, _items_decorators, { kind: \"field\", name: \"items\", static: false, private: false, access: { has: obj => \"items\" in obj, get: obj => obj.items, set: (obj, value) => { obj.items = value; } }, metadata: _metadata }, _items_initializers, _items_extraInitializers);\n            __esDecorate(null, null, _total_decorators, { kind: \"field\", name: \"total\", static: false, private: false, access: { has: obj => \"total\" in obj, get: obj => obj.total, set: (obj, value) => { obj.total = value; } }, metadata: _metadata }, _total_initializers, _total_extraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            PageDto = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        items = __runInitializers(this, _items_initializers, void 0);\n        total = (__runInitializers(this, _items_extraInitializers), __runInitializers(this, _total_initializers, 0));\n        constructor() {\n            __runInitializers(this, _total_extraInitializers);\n        }\n    };\n    return PageDto = _classThis;\n})();"
+    },
+    "types-generics-interface": {
+      "file": "page",
+      "ts": "import { defineNamespace, parseInput } from '@leyyo/core';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.lists');\n\nexport interface Bike {\n  model: PlainText;\n}\nexport interface Page<T> {\n  items: T[];\n  total: Integer;\n}",
+      "js": "import { defineNamespace, parseInput } from '@leyyo/core';\nconst FQN = defineNamespace('velo.lists');",
+      "types": "{\n  \"types\": {\n    \"velo.lists.Bike\": {\n      \"fields\": {\n        \"model\": {\n          \"type\": \"leyyo.core.PlainText\"\n        }\n      }\n    },\n    \"velo.lists.Page\": {\n      \"params\": [\n        \"T\"\n      ],\n      \"fields\": {\n        \"items\": {\n          \"type\": \"T[]\"\n        },\n        \"total\": {\n          \"type\": \"leyyo.core.Integer\"\n        }\n      }\n    }\n  }\n}"
+    },
+    "types-unions": {
+      "file": "bikes",
+      "ts": "import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';\n\nconst FQN = defineNamespace('velo.shop');\n\n@Fqn(FQN)\nclass CityBike {\n  @Field(\"'city'\") type = 'city' as const;\n  @Field('leyyo.core.Integer') gears!: number;\n}\n\n@Fqn(FQN)\nclass CargoBike {\n  @Field(\"'cargo'\") type = 'cargo' as const;\n  @Field('leyyo.core.Integer') loadKg!: number;\n}\n\nclass RentalRequest {\n  @Field('velo.shop.CityBike | velo.shop.CargoBike') bike!: CityBike | CargoBike;\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';\nconst FQN = defineNamespace('velo.shop');\nlet CityBike = (() => {\n    let _classDecorators = [Fqn(FQN)];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _type_decorators;\n    let _type_initializers = [];\n    let _type_extraInitializers = [];\n    let _gears_decorators;\n    let _gears_initializers = [];\n    let _gears_extraInitializers = [];\n    var CityBike = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _type_decorators = [Field(\"'city'\")];\n            _gears_decorators = [Field('leyyo.core.Integer')];\n            __esDecorate(null, null, _type_decorators, { kind: \"field\", name: \"type\", static: false, private: false, access: { has: obj => \"type\" in obj, get: obj => obj.type, set: (obj, value) => { obj.type = value; } }, metadata: _metadata }, _type_initializers, _type_extraInitializers);\n            __esDecorate(null, null, _gears_decorators, { kind: \"field\", name: \"gears\", static: false, private: false, access: { has: obj => \"gears\" in obj, get: obj => obj.gears, set: (obj, value) => { obj.gears = value; } }, metadata: _metadata }, _gears_initializers, _gears_extraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            CityBike = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        type = __runInitializers(this, _type_initializers, 'city');\n        gears = (__runInitializers(this, _type_extraInitializers), __runInitializers(this, _gears_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _gears_extraInitializers);\n        }\n    };\n    return CityBike = _classThis;\n})();\nlet CargoBike = (() => {\n    let _classDecorators = [Fqn(FQN)];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _type_decorators;\n    let _type_initializers = [];\n    let _type_extraInitializers = [];\n    let _loadKg_decorators;\n    let _loadKg_initializers = [];\n    let _loadKg_extraInitializers = [];\n    var CargoBike = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _type_decorators = [Field(\"'cargo'\")];\n            _loadKg_decorators = [Field('leyyo.core.Integer')];\n            __esDecorate(null, null, _type_decorators, { kind: \"field\", name: \"type\", static: false, private: false, access: { has: obj => \"type\" in obj, get: obj => obj.type, set: (obj, value) => { obj.type = value; } }, metadata: _metadata }, _type_initializers, _type_extraInitializers);\n            __esDecorate(null, null, _loadKg_decorators, { kind: \"field\", name: \"loadKg\", static: false, private: false, access: { has: obj => \"loadKg\" in obj, get: obj => obj.loadKg, set: (obj, value) => { obj.loadKg = value; } }, metadata: _metadata }, _loadKg_initializers, _loadKg_extraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            CargoBike = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        type = __runInitializers(this, _type_initializers, 'cargo');\n        loadKg = (__runInitializers(this, _type_extraInitializers), __runInitializers(this, _loadKg_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _loadKg_extraInitializers);\n        }\n    };\n    return CargoBike = _classThis;\n})();\nlet RentalRequest = (() => {\n    let _bike_decorators;\n    let _bike_initializers = [];\n    let _bike_extraInitializers = [];\n    return class RentalRequest {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _bike_decorators = [Field('velo.shop.CityBike | velo.shop.CargoBike')];\n            __esDecorate(null, null, _bike_decorators, { kind: \"field\", name: \"bike\", static: false, private: false, access: { has: obj => \"bike\" in obj, get: obj => obj.bike, set: (obj, value) => { obj.bike = value; } }, metadata: _metadata }, _bike_initializers, _bike_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        bike = __runInitializers(this, _bike_initializers, void 0);\n        constructor() {\n            __runInitializers(this, _bike_extraInitializers);\n        }\n    };\n})();"
+    },
+    "types-unions-interface": {
+      "file": "bikes",
+      "ts": "import { defineNamespace, parseInput, ValidationError } from '@leyyo/core';\nimport type { Integer } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.catalog');\n\nexport interface CityBike {\n  type: 'city';\n  gears: Integer;\n}\nexport interface CargoBike {\n  type: 'cargo';\n  loadKg: Integer;\n}\nexport interface RentalRequest {\n  bike: CityBike | CargoBike;\n}",
+      "js": "import { defineNamespace, parseInput, ValidationError } from '@leyyo/core';\nconst FQN = defineNamespace('velo.catalog');",
+      "types": "{\n  \"types\": {\n    \"velo.catalog.CargoBike\": {\n      \"fields\": {\n        \"type\": {\n          \"type\": \"'cargo'\"\n        },\n        \"loadKg\": {\n          \"type\": \"leyyo.core.Integer\"\n        }\n      }\n    },\n    \"velo.catalog.CityBike\": {\n      \"fields\": {\n        \"type\": {\n          \"type\": \"'city'\"\n        },\n        \"gears\": {\n          \"type\": \"leyyo.core.Integer\"\n        }\n      }\n    },\n    \"velo.catalog.RentalRequest\": {\n      \"fields\": {\n        \"bike\": {\n          \"type\": \"velo.catalog.CityBike | velo.catalog.CargoBike\"\n        }\n      }\n    }\n  }\n}"
+    }
   }
 }

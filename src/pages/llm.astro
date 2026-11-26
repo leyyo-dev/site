@@ -173,13 +173,14 @@ const MORE = [
   headings={partHeadings(LLM_SECTIONS)}
 >
   <p>
-    The examples run on the memory model of <code>@leyyo/llm/testing</code> (nothing to install, no
-    key, no network), which gives the replies an example pushes and answers on its own otherwise.
-    The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    The examples run on the memory model of <code>@leyyo/llm/testing</code> in place of a provider
+    (nothing to install, no key, no network), handed the replies a provider would give; the lines
+    that set it up are left out of the code shown. The examples run as they are shown; a{' '}
+    <code>// →</code> comment shows what a line printed when they were run, and a longer value is
+    shown next to the code.
   </p>
 
-  <PartedSections sections={LLM_SECTIONS} outputs={outputs} page="llm">
+  <PartedSections sections={LLM_SECTIONS} outputs={outputs} page="llm" natural>
     <p>
       <code>@leyyo/llm</code> gives every model provider one shape: a named connection set up the
       same way from options or from the environment, opened at the start and closed at shutdown,

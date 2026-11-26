@@ -52,6 +52,18 @@
         "code": "\"u-7\""
       }
     ],
+    "websocket-contract": [
+      {
+        "label": "answer",
+        "code": "{\n  \"type\": \"rentals.end\",\n  \"replyTo\": \"1\",\n  \"data\": {\n    \"id\": \"r-1001\",\n    \"status\": \"ended\",\n    \"priceCents\": 1250\n  }\n}"
+      }
+    ],
+    "websocket-contract-start": [
+      {
+        "label": "the start fails",
+        "code": "\"RentalSocket does not serve RentalSocketApi.extend of rentals.extend\""
+      }
+    ],
     "websocket-authentication": [
       {
         "label": "before auth",
@@ -115,7 +127,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"topic\": \"rental.record-updated\",\n  \"$status\": 403\n}"
+        "code": "{\n  \"topic\": \"rental.record-updated\"\n}"
       }
     ],
     "websocket-live-resume": [

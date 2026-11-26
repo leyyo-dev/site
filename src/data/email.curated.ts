@@ -13,15 +13,18 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-/** A fake provider in the process: it keeps what it got and answers as the provider would. */
-const FAKE = `const got: { method: string; path: string; auth?: string; body: unknown }[] = [];
+/**
+ * A fake provider in the process: it keeps what it got (`requests`) and answers as the provider
+ * would. Hidden in the natural display: the intro of an example that uses it says what it stands for.
+ */
+const FAKE = `// hide-start
+const requests: { method: string; path: string; body: unknown }[] = [];
 const fake = createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
     const path = req.url ?? '';
-    const auth = req.headers.authorization ?? req.headers['x-postmark-server-token'] ?? req.headers['api-key'];
-    got.push({ method: req.method ?? '', path, auth: auth === undefined ? undefined : '<key>', body: raw === '' ? undefined : JSON.parse(raw) });
+    requests.push({ method: req.method ?? '', path, body: raw === '' ? undefined : JSON.parse(raw) });
     const answer = (status: number, body?: unknown, headers: Record<string, string> = {}) => {
       res.writeHead(status, { 'content-type': 'application/json', ...headers });
       res.end(body === undefined ? '' : JSON.stringify(body));
@@ -37,7 +40,8 @@ const fake = createServer((req, res) => {
   });
 });
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
-const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;`;
+const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end`;
 
 export const EMAIL_SECTIONS: readonly PiiSink[] = [
   {
@@ -46,28 +50,29 @@ export const EMAIL_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A message and its sender',
     summary:
-      "An application sends e-mail through a named connection of `@leyyo/email`, whatever the provider: `EmailSmtp`, `EmailResend`, `EmailSes` and the other drivers all have the same `send(message)`, setup, lifecycle, health check, metrics and errors, and the code that sends never names the provider. A connection is set up once in `main.ts` (`EmailResend.configure(EMAIL_RESEND_CONFIG)` reads `EMAIL_RESEND_*`), opened at bootstrap by `EmailHost` and closed at shutdown; a class takes it with `@InjectEmail()` (`main`) or `@InjectEmail('alerts')`, code anywhere with `emails.get(name)`. A message has `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `text`, `html`, `attachments`, `headers` and `tags`; a recipient is a string (`Ada Lovelace <ada@mail.example>`) or `{ address, name }`, and `from` falls back to the connection’s own. `send` answers the provider’s `messageId` and the `accepted` addresses. `EmailMemory` of `@leyyo/email/testing` sends nothing and keeps every message as a driver gets it, for tests.",
+      'An application sends e-mail through a named connection of `@leyyo/email`, whatever the provider: `EmailSmtp`, `EmailResend`, `EmailSes` and the other drivers all have the same `send(message)`, setup, lifecycle, health check, metrics and errors, and the code that sends never names the provider. A connection is set up once in `main.ts` (`EmailResend.configure(EMAIL_RESEND_CONFIG)` reads `EMAIL_RESEND_*`), opened at bootstrap by `EmailHost` and closed at shutdown; a class takes it with `@InjectEmail()` (`main`) or `@InjectEmail(\'alerts\')`, code anywhere with `emails.get(name)`. A message has `from`, `to`, `cc`, `bcc`, `replyTo`, `subject`, `text`, `html`, `attachments`, `headers` and `tags`; a recipient is a string (`Ada Lovelace <ada@mail.example>`) or `{ address, name }`, and `from` falls back to the connection’s own. A driver gets every address with its name quoted (`"Zofia Wójcik" <Zofia.Wojcik@mail.example>`), the domain in lower case and the local part as it was, and `recipients`, every address of `to`, `cc` and `bcc` once. `send` answers the provider’s `messageId` and the `accepted` addresses. `EmailMemory` of `@leyyo/email/testing` sends nothing and keeps every message as a driver gets it, for tests.',
     examples: [
       {
         id: 'email-send',
-        title: 'A rental is ready',
+        title: 'Tell the rider the bike is waiting',
         intro:
-          'A service sends through the injected connection; the memory connection shows the message as every driver gets it.',
+          'The branch has prepared the bike; the rider should hear it before they leave home. The mailer never names the provider: `main.ts` attached Resend, and a test attaches the memory connection instead.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { EmailHost, InjectEmail, type EmailBase } from '@leyyo/email';
-import { EmailMemory } from '@leyyo/email/testing';
-import { testKit } from '@leyyo/test';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// rental-mailer.service.ts
 @Injectable()
 class RentalMailer {
-  @InjectEmail() accessor email!: EmailBase;
+  @InjectEmail() accessor email!: EmailBase; // the main connection, whatever main.ts attached
 
   ready(rental: { id: string; email: string; name: string }) {
     return this.email.send({
       to: { address: rental.email, name: rental.name },
-      cc: 'Branch Kadıköy <kadikoy@velo.example>',
+      cc: 'Branch Kadıköy <kadikoy@velo.example>', // the branch wants a copy
       subject: 'Your rental is ready',
       text: \`Rental \${rental.id} waits at the branch.\`,
       html: \`<p>Rental <b>\${rental.id}</b> waits at the branch.</p>\`,
@@ -76,16 +81,15 @@ class RentalMailer {
   }
 }
 
-let memory!: EmailMemory;
-const app = await testKit.app({
-  classes: [EmailHost, RentalMailer],
-  setup: () => void (memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach()), // main.ts: EmailResend.configure(EMAIL_RESEND_CONFIG)
-});
-const sent = await app.get(RentalMailer).ready({ id: 'R-1001', email: 'Zofia.Wojcik@Mail.Example', name: 'Zofia Wójcik' });
-out('send answered', sent);
-const wire = memory.last!;
-out('what a driver gets', { from: wire.from.formatted, to: wire.to.map((a) => a.formatted), cc: wire.cc?.map((a) => a.formatted), recipients: wire.recipients, subject: wire.subject, tags: wire.tags });
-await app.stop();`,
+// main.ts: EmailResend.configure(EMAIL_RESEND_CONFIG).attach();
+const memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // hide
+const app = await testKit.app({ classes: [EmailHost, RentalMailer] }); // hide
+const mailer = app.get(RentalMailer); // hide
+
+const sent = await mailer.ready({ id: 'R-1001', email: 'Zofia.Wojcik@Mail.Example', name: 'Zofia Wójcik' });
+out('sent', sent);
+out('what the provider gets', { from: memory.last!.from.formatted, to: memory.last!.to.map((a) => a.formatted), cc: memory.last!.cc?.map((a) => a.formatted) }); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: '`@nestjs-modules/mailer` on nodemailer: SMTP or a nodemailer transport per provider, each with its own options and errors; a provider’s HTTP API needs its own SDK and its own service.',
@@ -96,34 +100,32 @@ await app.stop();`,
     level: 'beginner',
     label: 'Checked before anything is sent',
     summary:
-      '`send` checks the message before a byte leaves and fails with `EmailInvalidError` (400), its `field` naming the part: at least one recipient in `to`, `cc` or `bcc`; a subject of one line; a text or an HTML body (or a template); addresses that are addresses; names, headers and file names without a line break (a line break in a header is how a message gets extra recipients injected); and no header the message’s own fields set (`From`, `To`, `Subject`, ...). A `from` of the connection that is no mailbox stops the connect (`leyyo.email.wrong-from`). The memory connection checks the same way, so a test finds a bad message before production does.',
+      '`send` checks the message before a byte leaves and fails with `EmailInvalidError` (400), its `field` naming the part: at least one recipient in `to`, `cc` or `bcc` (else `to`); a subject of one line (`subject`); a text or an HTML body, or a template (`body`); addresses that are addresses, and names without a line break (the field of the address, `to` for a recipient of `to`); headers and file names without a line break; and no header the message’s own fields set (`From`, `To`, `Subject`, `Bcc`, ...; `headers`). A line break in a header is how a message gets extra recipients injected, as a name typed into a form can try. A `from` of the connection that is no mailbox stops the connect (`leyyo.email.wrong-from`). The memory connection checks the same way, so a test finds a bad message before production does.',
     examples: [
       {
         id: 'email-checks',
-        title: 'Five messages that never leave',
-        intro: 'Each refused with the field it is about; nothing reaches the connection.',
+        title: 'A sign-up form that tries to add a Bcc',
+        intro:
+          'Someone typed a line break and a `Bcc:` header into the name field of the sign-up form, hoping the welcome mail would go to a list of strangers. It never leaves the service.',
         kind: 'run',
         logs: false,
-        code: `import { EmailHost } from '@leyyo/email';
-import { EmailMemory } from '@leyyo/email/testing';
-import { testKit } from '@leyyo/test';
+        code: `import type { BaseError } from '@leyyo/core';
+import { EmailHost, emails } from '@leyyo/email';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-let memory!: EmailMemory;
-const app = await testKit.app({ classes: [EmailHost], setup: () => void (memory = EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach()) });
-const tries: Record<string, Parameters<EmailMemory['send']>[0]> = {
-  'no recipient': { subject: 'Hi', text: 'x' },
-  'a subject of two lines': { to: 'ada@mail.example', subject: 'Hi\\nBcc: all@mail.example', text: 'x' },
-  'a name with a line break': { to: { address: 'ada@mail.example', name: 'Ada\\r\\nBcc: all@mail.example' }, subject: 'Hi', text: 'x' },
-  'a header the message sets': { to: 'ada@mail.example', subject: 'Hi', text: 'x', headers: { Bcc: 'all@mail.example' } },
-  'no address': { to: 'ada at mail', subject: 'Hi', text: 'x' },
-};
-const refused: Record<string, unknown> = {};
-for (const [what, message] of Object.entries(tries)) {
-  refused[what] = await memory.send(message).then(() => 'sent', (e: Error & { params: Record<string, unknown> }) => ({ error: e.name, field: e.params['field'] }));
+EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach(); // hide
+const app = await testKit.app({ classes: [EmailHost] }); // hide
+
+// welcome.service.ts
+const rider = { email: 'ada@mail.example', name: 'Ada\\r\\nBcc: everyone@mail.example' }; // from the form
+try {
+  await emails.get().send({ to: { address: rider.email, name: rider.name }, subject: 'Welcome to Velo', text: 'Your account is ready.' });
+} catch (e) {
+  out('error', (e as BaseError).name);
+  out('field', (e as BaseError).params['field']);
 }
-out('refused', refused);
-out('messages the connection got', memory.sent.length);
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'nodemailer checks little before it talks to the server; a header with a line break is the application’s to catch.',
@@ -133,45 +135,61 @@ await app.stop();`,
     level: 'beginner',
     label: 'Templates stored at the provider',
     summary:
-      'A message carries its own content or a template stored at the provider: `template: { id, data }`, the provider’s id or name and its variables. With a template, `text` and `html` are refused and `subject` is optional (the template’s own when missing); each driver sends it in its provider’s fields (Resend `template.variables`, SendGrid `dynamic_template_data`, Postmark `TemplateModel`, Brevo `params`). A driver whose provider has no stored templates (SMTP, Microsoft Graph, Gmail, Yandex, ACS, Scaleway, Cloudflare, Oracle) refuses a template message, one whose provider numbers its templates (Brevo, Mailjet, Tencent) refuses an id that is no number, each before the call. `data` may hold personal data; the package never logs it.',
+      'A message carries its own content or a template stored at the provider: `template: { id, data }`, the provider’s id or name and its variables. With a template, `text` and `html` are refused (`EmailInvalidError`, field `body`) and `subject` is optional (the template’s own when missing); each driver sends it in its provider’s fields (Resend `template.variables`, SendGrid `dynamic_template_data`, Postmark `TemplateModel`, Brevo `params`). A driver whose provider has no stored templates (SMTP, Microsoft Graph, Gmail, Yandex, ACS, Scaleway, Cloudflare, Oracle) refuses a template message, one whose provider numbers its templates (Brevo, Mailjet, Tencent) refuses an id that is no number (`EmailInvalidError`, field `template`), each before the call: the provider never gets the request. `data` may hold personal data; the package never logs it.',
     examples: [
       {
         id: 'email-templates',
-        title: 'A template, and two that are refused',
+        title: 'Let marketing change the mail without a deploy',
         intro:
-          'The memory connection takes a template; a template with a body of its own is refused there, and Brevo refuses an id that is not a number before any call.',
+          'Marketing keeps the “rental ready” mail in the provider’s editor; the service sends only its id and the values to fill in. The subject is the template’s own.',
         kind: 'run',
         logs: false,
-        code: `import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { EmailHost } from '@leyyo/email';
-import { EmailMemory } from '@leyyo/email/testing';
+        code: `import { EmailHost, emails } from '@leyyo/email';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const memory = EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach(); // hide
+const app = await testKit.app({ classes: [EmailHost] }); // hide
+
+const sent = await emails.get().send({
+  to: 'zofia@mail.example',
+  template: { id: 'rental-ready', data: { name: 'Zofia', rental: 'R-1001' } },
+});
+out('sent', sent);
+out('what the provider gets', memory.last!.template); // hide
+await app.stop(); // hide`,
+      },
+      {
+        id: 'email-templates-brevo',
+        title: 'A template name where Brevo wants a number',
+        intro:
+          'The newsletter moved to Brevo, and the code still sends the template by its name. Brevo numbers its templates, so the send fails before any call, not as a bounce at the provider.',
+        kind: 'run',
+        logs: false,
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
+import type { BaseError } from '@leyyo/core';
+import { EmailHost, emails } from '@leyyo/email';
 import { EmailBrevo } from '@leyyo/email-brevo';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 ${FAKE}
 
-let memory!: EmailMemory;
-let brevo!: EmailBrevo;
-const app = await testKit.app({
-  classes: [EmailHost],
-  setup: () => {
-    FetchProvider.create().attach();
-    memory = EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach();
-    brevo = EmailBrevo.named('newsletter').configure({ apiKey: 'xkeysib-test', baseUrl, from: 'news@velo.example' }).attach();
-  },
-});
-await memory.send({ to: 'zofia@mail.example', template: { id: 'rental-ready', data: { name: 'Zofia', rental: 'R-1001' } } });
-out('a template message, as a driver gets it', { template: memory.last!.template, subject: memory.last!.subject });
+// main.ts
+FetchProvider.create().attach();
+EmailBrevo.named('newsletter').configure({ apiKey: 'xkeysib-test', from: 'news@velo.example', baseUrl }).attach(); // baseUrl: a fake Brevo here
+const app = await testKit.app({ classes: [EmailHost] }); // hide
 
-const refusal = (p: Promise<unknown>) => p.then(() => 'sent', (e: Error & { params: Record<string, unknown> }) => ({ error: e.name, field: e.params['field'] }));
-out('a template with a body of its own', await refusal(memory.send({ to: 'zofia@mail.example', template: { id: 'rental-ready', data: {} }, text: 'Hi' })));
-const before = got.length;
-out('Brevo, an id that is not a number', await refusal(brevo.send({ to: 'zofia@mail.example', template: { id: 'rental-ready', data: {} } })));
-out('calls to Brevo for it', got.length - before);
-await app.stop();
-fake.close();`,
+// newsletter.service.ts
+try {
+  await emails.get('newsletter').send({ to: 'zofia@mail.example', template: { id: 'spring-rides', data: {} } });
+} catch (e) {
+  out('error', (e as BaseError).name);
+  out('field', (e as BaseError).params['field']);
+}
+await app.stop(); // hide
+fake.close(); // hide`,
       },
     ],
     nest: 'Templates are rendered in the application (Handlebars, Pug) or sent through each provider’s SDK with its own field names.',
@@ -181,91 +199,70 @@ fake.close();`,
     level: 'expert',
     label: 'The drivers, and what each provider gets',
     summary:
-      'Nineteen drivers share the base and differ only in how they deliver. The HTTP drivers speak their provider’s API through `HttpClient` of `@leyyo/http`, without the provider’s SDK (the application attaches an http-client provider: `@leyyo/http-fetch` or `@leyyo/http-axios`); SMTP runs on nodemailer, SES and Yandex on the AWS SDK, Oracle on the OCI SDK. Each driver turns the same message into its provider’s body: recipients as `"Name" <address>` or objects, tags as the provider’s tags or categories, attachments in base64, a template in its fields. `baseUrl` points a driver at a proxy or a fake, as here, where one message goes to four providers and the requests they got are shown as they arrived (the keys left out). The connect of some drivers reads something free (SendGrid its scopes, Postmark its server, Brevo its account), so a wrong key stops the start; others make no call, and a wrong key shows at the first send.',
+      'Nineteen drivers share the base and differ only in how they deliver. The HTTP drivers speak their provider’s API through `HttpClient` of `@leyyo/http`, without the provider’s SDK (the application attaches an http-client provider: `@leyyo/http-fetch` or `@leyyo/http-axios`); SMTP runs on nodemailer, SES and Yandex on the AWS SDK, Oracle on the OCI SDK. Each driver turns the same message into its provider’s body: recipients as `"Name" <address>` or objects, tags as the provider’s tags or categories, attachments in base64, a template in its fields. `baseUrl` points a driver at a proxy or a fake, as here, where one message goes to four providers and the requests they got are shown as they arrived. Each driver exports its default addresses: `EMAIL_RESEND_BASE_URL` (`https://api.resend.com`), `EMAIL_SENDGRID_BASE_URL` (`https://api.sendgrid.com`), `EMAIL_POSTMARK_BASE_URL` (`https://api.postmarkapp.com`), `EMAIL_BREVO_BASE_URL` (`https://api.brevo.com`), `EMAIL_MAILJET_BASE_URL` (`https://api.mailjet.com`), `EMAIL_MAILGUN_BASE_URL` and `EMAIL_MAILGUN_EU_BASE_URL` (`https://api.eu.mailgun.net`), `EMAIL_SPARKPOST_BASE_URL` and `EMAIL_SPARKPOST_EU_BASE_URL` (`https://api.eu.sparkpost.com`), `EMAIL_MAILTRAP_BASE_URL` (`https://send.api.mailtrap.io`) and `EMAIL_MAILTRAP_SANDBOX_URL` (`https://sandbox.api.mailtrap.io`), `EMAIL_ALIBABA_BASE_URL` (`https://dm.aliyuncs.com/`), `EMAIL_ALIBABA_SINGAPORE_BASE_URL` and `EMAIL_ALIBABA_FRANKFURT_BASE_URL`, `EMAIL_TENCENT_ENDPOINT` (`https://ses.tencentcloudapi.com`) and `EMAIL_TENCENT_INTL_ENDPOINT`, `EMAIL_YANDEX_ENDPOINT` (`https://postbox.cloud.yandex.net`) with `EMAIL_YANDEX_REGION` (`ru-central1`), `EMAIL_AZURE_GRAPH_URL` (`https://graph.microsoft.com/v1.0/`), `EMAIL_GMAIL_API_URL` (`https://gmail.googleapis.com/gmail/v1/`), `EMAIL_ACS_API_VERSION` (`2025-09-01`), `EMAIL_SCALEWAY_BASE_URL` with `EMAIL_SCALEWAY_REGION` (`fr-par`) and `EMAIL_CLOUDFLARE_BASE_URL` (`https://api.cloudflare.com/client/v4/`); the OAuth scopes of the clouds, `EMAIL_AZURE_SCOPE` (`https://graph.microsoft.com/.default`), `EMAIL_ACS_SCOPE` (`https://communication.azure.com/.default`) and `EMAIL_GMAIL_SCOPE` (`https://www.googleapis.com/auth/gmail.send`); and the limits a message is checked against before the call: attachments up to `EMAIL_AZURE_MAX_ATTACHMENT_BYTES` (3 MB), `EMAIL_ACS_MAX_ATTACHMENT_BYTES` (7.5 MB), `EMAIL_TENCENT_MAX_ATTACHMENT_BYTES` (4 MB), `EMAIL_SCALEWAY_MAX_ATTACHMENT_BYTES` (1.5 MB) and `EMAIL_CLOUDFLARE_MAX_ATTACHMENT_BYTES` (18 MB), recipients up to `EMAIL_ACS_MAX_RECIPIENTS` and `EMAIL_CLOUDFLARE_MAX_RECIPIENTS` (50 each). The default connection is `EMAIL_DEFAULT_NAME` (`main`). The connect of some drivers reads something free (SendGrid its scopes, Postmark its server, Brevo its account), so a wrong key stops the start; others make no call, and a wrong key shows at the first send.',
     examples: [
       {
         id: 'email-drivers',
-        title: 'One message, four providers',
+        title: 'The same mail through four providers',
         intro:
-          'Resend, SendGrid, Postmark and Brevo pointed at a fake provider; the requests as they arrived.',
+          'Velo moved from Resend to SendGrid in one country and Brevo in another; the mailer did not change. Four connections point at a fake provider in the process, and the box shows each request as the provider got it.',
         kind: 'run',
         logs: false,
-        code: `import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
 import { EmailHost, emails } from '@leyyo/email';
 import { EmailResend } from '@leyyo/email-resend';
 import { EmailSendgrid } from '@leyyo/email-sendgrid';
 import { EmailPostmark } from '@leyyo/email-postmark';
 import { EmailBrevo } from '@leyyo/email-brevo';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 ${FAKE}
 
-const app = await testKit.app({
-  classes: [EmailHost],
-  setup: () => {
-    FetchProvider.create().attach(); // the http-client area the HTTP drivers send through
-    const from = 'Velo <noreply@velo.example>';
-    EmailResend.named('resend').configure({ apiKey: 're_test', baseUrl, from }).attach();
-    EmailSendgrid.named('sendgrid').configure({ apiKey: 'SG.test', baseUrl, from }).attach();
-    EmailPostmark.named('postmark').configure({ serverToken: 'pm-test', baseUrl, from }).attach();
-    EmailBrevo.named('brevo').configure({ apiKey: 'xkeysib-test', baseUrl, from }).attach();
-  },
-});
-out('connect calls', got.map((g) => \`\${g.method} \${g.path}\`));
-got.length = 0;
-const message = { to: { address: 'zofia@mail.example', name: 'Zofia Wójcik' }, subject: 'Your rental is ready', text: 'Rental R-1001 waits at the branch.', tags: ['rental'] };
-for (const name of ['resend', 'sendgrid', 'postmark', 'brevo']) {
-  const sent = await emails.get(name).send(message);
-  const request = got.at(-1)!;
-  out(name, { request: \`\${request.method} \${request.path}\`, body: request.body, messageId: sent.messageId });
-}
-await app.stop();
-fake.close();`,
+// main.ts: one connection per provider (baseUrl: the fake provider here)
+const from = 'Velo <noreply@velo.example>';
+FetchProvider.create().attach(); // the http-client the HTTP drivers send through
+EmailResend.named('resend').configure({ apiKey: 're_test', from, baseUrl }).attach();
+EmailSendgrid.named('sendgrid').configure({ apiKey: 'SG.test', from, baseUrl }).attach();
+EmailPostmark.named('postmark').configure({ serverToken: 'pm-test', from, baseUrl }).attach();
+EmailBrevo.named('brevo').configure({ apiKey: 'xkeysib-test', from, baseUrl }).attach();
+const app = await testKit.app({ classes: [EmailHost] }); // hide
+requests.length = 0; // hide
+
+const message = {
+  to: { address: 'zofia@mail.example', name: 'Zofia Wójcik' },
+  subject: 'Your rental is ready',
+  text: 'Rental R-1001 waits at the branch.',
+  tags: ['rental'],
+};
+const sent = await emails.get('resend').send(message);
+out('messageId', sent.messageId);
+
+await emails.get('sendgrid').send(message);
+await emails.get('postmark').send(message);
+await emails.get('brevo').send(message);
+out('what the providers got', requests); // hide
+await app.stop(); // hide
+fake.close(); // hide`,
       },
       {
         id: 'email-limits',
-        title: 'The addresses and limits each driver knows',
+        title: 'A newsletter that fits Azure Communication Services',
         intro:
-          'Exported by the drivers: their default addresses (regions, sandboxes), the OAuth scope of the clouds, and the limits a message is checked against before the call.',
+          'ACS takes at most 50 recipients a message and 7.5 MB of attachments. The drivers export their limits, so the newsletter job plans by them instead of finding out from a refusal.',
         kind: 'run',
         logs: false,
-        code: `import { EMAIL_DEFAULT_NAME } from '@leyyo/email';
-import { EMAIL_RESEND_BASE_URL } from '@leyyo/email-resend';
-import { EMAIL_SENDGRID_BASE_URL } from '@leyyo/email-sendgrid';
-import { EMAIL_POSTMARK_BASE_URL } from '@leyyo/email-postmark';
-import { EMAIL_BREVO_BASE_URL } from '@leyyo/email-brevo';
-import { EMAIL_MAILJET_BASE_URL } from '@leyyo/email-mailjet';
-import { EMAIL_MAILGUN_BASE_URL, EMAIL_MAILGUN_EU_BASE_URL } from '@leyyo/email-mailgun';
-import { EMAIL_SPARKPOST_BASE_URL, EMAIL_SPARKPOST_EU_BASE_URL } from '@leyyo/email-sparkpost';
-import { EMAIL_MAILTRAP_BASE_URL, EMAIL_MAILTRAP_SANDBOX_URL } from '@leyyo/email-mailtrap';
-import { EMAIL_ALIBABA_BASE_URL, EMAIL_ALIBABA_FRANKFURT_BASE_URL, EMAIL_ALIBABA_SINGAPORE_BASE_URL } from '@leyyo/email-alibaba';
-import { EMAIL_TENCENT_ENDPOINT, EMAIL_TENCENT_INTL_ENDPOINT, EMAIL_TENCENT_MAX_ATTACHMENT_BYTES } from '@leyyo/email-tencent';
-import { EMAIL_YANDEX_ENDPOINT, EMAIL_YANDEX_REGION } from '@leyyo/email-yandex';
-import { EMAIL_AZURE_GRAPH_URL, EMAIL_AZURE_MAX_ATTACHMENT_BYTES, EMAIL_AZURE_SCOPE } from '@leyyo/email-azure';
-import { EMAIL_GMAIL_API_URL, EMAIL_GMAIL_SCOPE } from '@leyyo/email-gmail';
-import { EMAIL_ACS_API_VERSION, EMAIL_ACS_MAX_ATTACHMENT_BYTES, EMAIL_ACS_MAX_RECIPIENTS, EMAIL_ACS_SCOPE } from '@leyyo/email-acs';
-import { EMAIL_SCALEWAY_BASE_URL, EMAIL_SCALEWAY_MAX_ATTACHMENT_BYTES, EMAIL_SCALEWAY_REGION } from '@leyyo/email-scaleway';
-import { EMAIL_CLOUDFLARE_BASE_URL, EMAIL_CLOUDFLARE_MAX_ATTACHMENT_BYTES, EMAIL_CLOUDFLARE_MAX_RECIPIENTS } from '@leyyo/email-cloudflare';
+        code: `import { EMAIL_ACS_MAX_ATTACHMENT_BYTES, EMAIL_ACS_MAX_RECIPIENTS } from '@leyyo/email-acs';
 
-const mb = (bytes: number) => \`\${Math.round((bytes / 1024 / 1024) * 10) / 10} MB\`;
-out('the default connection', EMAIL_DEFAULT_NAME);
-out('addresses', {
-  resend: EMAIL_RESEND_BASE_URL, sendgrid: EMAIL_SENDGRID_BASE_URL, postmark: EMAIL_POSTMARK_BASE_URL, brevo: EMAIL_BREVO_BASE_URL, mailjet: EMAIL_MAILJET_BASE_URL,
-  mailgun: [EMAIL_MAILGUN_BASE_URL, EMAIL_MAILGUN_EU_BASE_URL], sparkpost: [EMAIL_SPARKPOST_BASE_URL, EMAIL_SPARKPOST_EU_BASE_URL], mailtrap: [EMAIL_MAILTRAP_BASE_URL, EMAIL_MAILTRAP_SANDBOX_URL],
-  alibaba: [EMAIL_ALIBABA_BASE_URL, EMAIL_ALIBABA_SINGAPORE_BASE_URL, EMAIL_ALIBABA_FRANKFURT_BASE_URL], tencent: [EMAIL_TENCENT_ENDPOINT, EMAIL_TENCENT_INTL_ENDPOINT],
-  yandex: { endpoint: EMAIL_YANDEX_ENDPOINT, region: EMAIL_YANDEX_REGION }, azure: EMAIL_AZURE_GRAPH_URL, gmail: EMAIL_GMAIL_API_URL,
-  acs: { apiVersion: EMAIL_ACS_API_VERSION }, scaleway: { base: EMAIL_SCALEWAY_BASE_URL, region: EMAIL_SCALEWAY_REGION }, cloudflare: EMAIL_CLOUDFLARE_BASE_URL,
-});
-out('scopes of the clouds', { azure: EMAIL_AZURE_SCOPE, acs: EMAIL_ACS_SCOPE, gmail: EMAIL_GMAIL_SCOPE });
-out('limits checked before the call', {
-  azure: { attachments: mb(EMAIL_AZURE_MAX_ATTACHMENT_BYTES) },
-  acs: { attachments: mb(EMAIL_ACS_MAX_ATTACHMENT_BYTES), recipients: EMAIL_ACS_MAX_RECIPIENTS },
-  tencent: { attachments: mb(EMAIL_TENCENT_MAX_ATTACHMENT_BYTES) },
-  scaleway: { attachments: mb(EMAIL_SCALEWAY_MAX_ATTACHMENT_BYTES) },
-  cloudflare: { attachments: mb(EMAIL_CLOUDFLARE_MAX_ATTACHMENT_BYTES), recipients: EMAIL_CLOUDFLARE_MAX_RECIPIENTS },
-});`,
+// newsletter.job.ts
+const subscribers = Array.from({ length: 120 }, (_, index) => \`rider-\${index + 1}@mail.example\`);
+const batches = Math.ceil(subscribers.length / EMAIL_ACS_MAX_RECIPIENTS);
+out('batches', batches);
+
+const brochure = new Uint8Array(9 * 1024 * 1024); // the spring brochure, 9 MB
+const shouldLink = brochure.byteLength > EMAIL_ACS_MAX_ATTACHMENT_BYTES; // too big: send a link instead
+out('shouldLink', shouldLink);`,
       },
     ],
     nest: 'One SDK per provider, each with its own client, message shape and errors; switching providers rewrites the service.',
@@ -276,58 +273,85 @@ out('limits checked before the call', {
     level: 'expert',
     label: 'Errors, by what they mean',
     summary:
-      'Whatever the provider answers, the error is one of seven classes: `EmailInvalidError` (400, found before sending), `EmailRejectedError` (422, the provider refused this message), `EmailAuthenticationError` (refused credentials or sender: a problem of the setup), `EmailQuotaError` (429), `EmailTimeoutError` (504), `EmailUnavailableError` (503, the provider cannot be reached) and `EmailProviderError` (502, anything else), the provider’s own error as the cause. A driver maps its provider’s error names first and the HTTP status after (401 and 403 authentication, 429 quota, 408 and 504 timeout, 502 and 503 unavailable, another 4xx rejected). `callTimeoutMs` (`EMAIL_CALL_TIMEOUT_MS`, 1 minute) bounds one send; at its end the send fails with `EmailTimeoutError`, though the provider may still deliver it. There are no retries in the drivers: a send that should be retried goes through a queue.',
+      'Whatever the provider answers, the error is one of seven classes: `EmailInvalidError` (400, found before sending), `EmailRejectedError` (422, the provider refused this message), `EmailAuthenticationError` (refused credentials or sender: a problem of the setup), `EmailQuotaError` (429), `EmailTimeoutError` (504), `EmailUnavailableError` (503, the provider cannot be reached) and `EmailProviderError` (502, anything else), the provider’s own error as the cause. A caller of the service gets the quota (429) and the rejection (422) by their names; a timeout as `504`, an authentication error as `500` and a provider error as `502`, each named `InternalError`: they are faults of the service, not of the caller. Resend’s `internal_server_error` is a provider error by its name, even with a 503. A driver maps its provider’s error names first and the HTTP status after (401 and 403 authentication, 429 quota, 408 and 504 timeout, 502 and 503 unavailable, another 4xx rejected). `callTimeoutMs` (`EMAIL_CALL_TIMEOUT_MS`, 1 minute) bounds one send; at its end the send fails with `EmailTimeoutError`, though the provider may still deliver it. There are no retries in the drivers: a send that should be retried goes through a queue.',
     examples: [
       {
         id: 'email-errors',
-        title: 'What Resend answers, as the error classes',
+        title: 'Resend says “too many requests”',
         intro:
-          'A fake Resend answering its own error names and statuses, then a send slower than its limit.',
+          'The receipts of a busy Saturday hit Resend’s rate limit. The service tells the quota apart by its class, and a caller of the service gets a 429 it can retry later. A fake Resend in the process answers `429 rate_limit_exceeded`.',
         kind: 'run',
         logs: false,
-        code: `import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { EmailHost, emails } from '@leyyo/email';
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
 import { toErrorResult } from '@leyyo/core';
+import { EmailHost, EmailQuotaError, emails } from '@leyyo/email';
 import { EmailResend } from '@leyyo/email-resend';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const answers = [
-  [401, { name: 'invalid_api_key', message: 'API key is invalid' }],
-  [429, { name: 'rate_limit_exceeded', message: 'Too many requests' }],
-  [422, { name: 'validation_error', message: 'Invalid \\'to\\' field' }],
-  [503, { name: 'internal_server_error', message: 'Unavailable' }],
-] as const;
-let next = 0;
+// hide-start
 const fake = createServer((req, res) => {
   req.resume();
   req.on('end', () => {
-    if (next >= answers.length) return void setTimeout(() => res.end('{}'), 300); // a slow answer
-    const [status, body] = answers[next++]!;
-    res.writeHead(status, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(body));
+    res.writeHead(429, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ name: 'rate_limit_exceeded', message: 'Too many requests' }));
   });
 });
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
 const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end
+// main.ts
+FetchProvider.create().attach();
+EmailResend.configure({ apiKey: 're_test', from: 'noreply@velo.example', baseUrl }).attach(); // baseUrl: the fake Resend
+const app = await testKit.app({ classes: [EmailHost] }); // hide
 
-const app = await testKit.app({
-  classes: [EmailHost],
-  setup: () => {
-    FetchProvider.create().attach();
-    EmailResend.configure({ apiKey: 're_test', baseUrl, from: 'noreply@velo.example', callTimeoutMs: 100 }).attach();
-  },
-});
-const results: string[] = [];
-for (let i = 0; i <= answers.length; i++) {
-  const e = await emails.get().send({ to: 'zofia@mail.example', subject: 'Hi', text: 'x' }).then(() => undefined, (x: unknown) => x);
-  const answer = toErrorResult(e);
-  results.push(answer.ok ? 'sent' : \`\${(e as Error).name}: a caller of the service gets \${answer.status} \${answer.body.name}\`);
+// receipt.service.ts
+try {
+  await emails.get().send({ to: 'zofia@mail.example', subject: 'Your receipt', text: 'Thanks for riding.' });
+} catch (e) {
+  if (e instanceof EmailQuotaError) out('error', e.name);
+  const reply = toErrorResult(e); // what a caller of the service gets
+  if (!reply.ok) out('status', reply.status);
 }
-out('errors', results);
-await app.stop();
-fake.close();`,
+await app.stop(); // hide
+fake.close(); // hide`,
+      },
+      {
+        id: 'email-errors-timeout',
+        title: 'A provider that hangs',
+        intro:
+          'The provider takes the request and never answers in time. The send gives up at its call limit (a minute by default, 100 ms here) instead of holding the request of the rider; the mail may still be delivered.',
+        kind: 'run',
+        logs: false,
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
+import type { BaseError } from '@leyyo/core';
+import { EmailHost, emails } from '@leyyo/email';
+import { EmailResend } from '@leyyo/email-resend';
+import { FetchProvider } from '@leyyo/http-fetch';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+const fake = createServer((req, res) => {
+  req.resume();
+  req.on('end', () => void setTimeout(() => res.end('{}'), 300));
+});
+await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
+const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end
+// main.ts (EMAIL_RESEND_CALL_TIMEOUT_MS)
+FetchProvider.create().attach();
+EmailResend.configure({ apiKey: 're_test', from: 'noreply@velo.example', callTimeoutMs: 100, baseUrl }).attach();
+const app = await testKit.app({ classes: [EmailHost] }); // hide
+
+try {
+  await emails.get().send({ to: 'zofia@mail.example', subject: 'Your receipt', text: 'Thanks for riding.' });
+} catch (e) {
+  out('error', (e as BaseError).name);
+}
+await app.stop(); // hide
+fake.close(); // hide`,
       },
     ],
     nest: 'Each SDK throws its own errors; a 429 of SendGrid and a 429 of SES are different classes to catch.',
@@ -342,28 +366,36 @@ fake.close();`,
     examples: [
       {
         id: 'email-operations',
-        title: 'An alerts connection that is down',
+        title: 'The alerts provider is down, the shop is not',
         intro:
-          'The application starts without it; its sends fail at once, the main connection sends.',
+          'Ops alerts go through a second provider. When it cannot be reached at start, the shop starts anyway: the alerts fail at once, and rental mails keep going out through the main connection.',
         kind: 'run',
         logs: false,
-        code: `import { EmailHost, EmailUnavailableError, emails } from '@leyyo/email';
-import { EmailMemory } from '@leyyo/email/testing';
-import { testKit } from '@leyyo/test';
+        code: `import type { BaseError } from '@leyyo/core';
+import { EmailHost, EmailUnavailableError, emails } from '@leyyo/email';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [EmailHost],
-  setup: () => {
-    EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach();
-    EmailMemory.create('alerts').configure({ from: 'alerts@velo.example' }).optional().attach()
-      .failOpen(new EmailUnavailableError({ connection: 'alerts', op: 'connect' })); // a provider that cannot be reached
-  },
-});
-out('the application started', true);
-const message = { to: 'ops@velo.example', subject: 'Dock d-3 is full', text: 'x' };
-out('alerts', await emails.get('alerts').send(message).then(() => 'sent', (e: Error) => e.name));
-out('main', (await emails.get().send(message)).messageId);
-await app.stop();`,
+// main.ts
+// EmailResend.configure(EMAIL_RESEND_CONFIG).attach();
+// EmailPostmark.named('alerts').configure(EMAIL_POSTMARK_CONFIG).optional().attach(); // the shop runs without it
+// hide-start
+EmailMemory.create().configure({ from: 'noreply@velo.example' }).attach();
+EmailMemory.create('alerts').configure({ from: 'alerts@velo.example' }).optional().attach()
+  .failOpen(new EmailUnavailableError({ connection: 'alerts', op: 'connect' }));
+const app = await testKit.app({ classes: [EmailHost] });
+// hide-end
+
+const alert = { to: 'ops@velo.example', subject: 'Dock d-3 is full', text: 'Dock d-3 has no free slot.' };
+try {
+  await emails.get('alerts').send(alert);
+} catch (e) {
+  out('alerts', (e as BaseError).name);
+}
+
+const sent = await emails.get().send(alert);
+out('main', sent.messageId);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A transport that fails to verify is the application’s to handle; health checks and metrics are written per project.',
@@ -378,31 +410,26 @@ await app.stop();`,
     examples: [
       {
         id: 'email-at-a-time',
-        title: 'An invoice tomorrow morning, with its PDF',
+        title: 'Send the invoice tomorrow morning, not at midnight',
         intro:
-          'The memory connection and the memory store of delayed jobs; a round runs at a time moved by hand. The job keeps the PDF in base64, and the driver gets its bytes back.',
+          'Rentals end late at night, and nobody wants an invoice at 23:58. The invoice job schedules the mail for the morning, with its PDF; the job keeps the PDF in base64 and the driver gets the same bytes back.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
+        code: `import { delayedJobs } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 import { EmailHost } from '@leyyo/email';
 import { emailSchedule, type EmailSendData } from '@leyyo/email/delayed';
-import { EmailMemory } from '@leyyo/email/testing';
-import { testKit } from '@leyyo/test';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const HOUR = 60 * 60 * 1000;
-const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at
+// main.ts: EmailResend.configure(EMAIL_RESEND_CONFIG).attach(); delayedJobs.use(sqlDelayedStore('main'));
+const memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // hide
+delayedJobs.use(memoryDelayedStore()); // hide
+const app = await testKit.app({ classes: [EmailHost] }); // hide
 
-let memory!: EmailMemory;
-const app = await testKit.app({
-  classes: [EmailHost],
-  setup: () => {
-    memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // main.ts: EmailResend.configure(EMAIL_RESEND_CONFIG)
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
-  },
-});
-const pdf = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55]); // %PDF-1.7
+// invoice.service.ts
+const pdf = new TextEncoder().encode('%PDF-1.7'); // the rendered invoice
 const invoice = await emailSchedule.send(
   'main',
   {
@@ -414,25 +441,45 @@ const invoice = await emailSchedule.send(
       { filename: 'note.txt', content: 'Thank you for riding with Velo.' },
     ],
   },
-  { delayMs: 12 * HOUR, key: 'invoice-mail:inv-1042' },
+  { delayMs: 12 * HOUR, key: 'invoice-mail:inv-1042' }, // one mail per invoice, even if called twice
 );
-out('the job keeps', ((await delayedJobs.find(invoice.id))?.data as EmailSendData).attachments);
-const wrong = await emailSchedule.send('main', { to: 'zofia at mail.example', subject: 'Your invoice inv-1043', text: 'x' }, { delayMs: 12 * HOUR });
-out('the next morning', await delayedJobs.runDue(later(13 * HOUR)));
-out(
-  'what the driver got',
-  memory.sent.map((m) => ({ to: m.to.map((a) => a.address), subject: m.subject, attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.filename.endsWith('.pdf') ? [...a.content] : Buffer.from(a.content).toString() })) })),
+const job = await delayedJobs.find(invoice.id);
+out('stored', (job?.data as EmailSendData).attachments);
+
+await delayedJobs.runDue(new Date(Date.now() + 13 * HOUR)); // hide
+out('the PDF the provider got', new TextDecoder().decode(memory.last!.attachments[0]?.content)); // hide
+await app.stop(); // hide`,
+      },
+      {
+        id: 'email-at-a-time-wrong',
+        title: 'A typo in an address, found the next morning',
+        intro:
+          'A reminder was scheduled for an address with a typo. The message is checked when it is sent, so the job is parked at once instead of being tried again and again; its last error says why.',
+        kind: 'run',
+        logs: false,
+        code: `import { delayedJobs } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
+import { EmailHost } from '@leyyo/email';
+import { emailSchedule } from '@leyyo/email/delayed';
+import { EmailMemory } from '@leyyo/email/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const HOUR = 60 * 60 * 1000;
+EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // hide
+delayedJobs.use(memoryDelayedStore()); // hide
+const app = await testKit.app({ classes: [EmailHost] }); // hide
+
+const reminder = await emailSchedule.send(
+  'main',
+  { to: 'zofia at mail.example', subject: 'Your rental ends tomorrow', text: 'Bring the bike back by 18:00.' },
+  { delayMs: 12 * HOUR },
 );
-out('the wrong address', (await delayedJobs.find(wrong.id))?.lastError);
-const codeOf = async (f: () => Promise<unknown>) => {
-  try {
-    return await f();
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : String(e);
-  }
-};
-out('an unknown connection', await codeOf(() => emailSchedule.send('alerts', { to: 'ops@velo.example', subject: 's', text: 't' }, { delayMs: HOUR })));
-await app.stop();`,
+await delayedJobs.runDue(new Date(Date.now() + 13 * HOUR)); // hide
+
+// the next morning, on the parked jobs screen
+const job = await delayedJobs.find(reminder.id);
+out('lastError', job?.lastError);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A BullMQ delayed job per mail and a processor that calls the transport; attachments are the application’s to keep until then.',

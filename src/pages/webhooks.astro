@@ -46,15 +46,16 @@ const DEVELOPER_ERRORS: readonly string[] = [
   headings={partHeadings(WEBHOOKS_SECTIONS)}
 >
   <p>
-    The examples run in memory, nothing to install: the memory store and the memory receiver of
-    <code>@leyyo/webhook/testing</code> behind the memory HTTP client of
-    <code>@leyyo/http/testing</code>, and the memory key store of <code>@leyyo/protect</code>. The
-    rounds of the sender run by hand at the time a delivery is due, with no jitter, so the waits are
-    exact and nothing waits. The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    The examples run as they are shown, in memory, nothing to install. What only makes them run is
+    left out of the page: the memory store, a stand-in for the partner’s server (whose answers each
+    intro tells), the key store of <code>@leyyo/protect</code>, and the rounds of the sender, which
+    <code>WebhookHost</code> runs every second in a service; here they run at fixed times with no
+    jitter, so the times and waits are exact. A <code>// →</code> comment shows what a line printed
+    when the examples were run; a longer value is shown next to the code. How to test a service that
+    sends is in the last section.
   </p>
 
-  <PartedSections sections={WEBHOOKS_SECTIONS} outputs={outputs} page="webhooks">
+  <PartedSections sections={WEBHOOKS_SECTIONS} outputs={outputs} page="webhooks" natural>
     <p>
       <Kind kind="package" name="@leyyo/webhook" /> is the sending side of leyyo/webhook-mono:
       endpoints, <code>emit</code>, the sender and the store contract. Its stores are

@@ -17,7 +17,7 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A DTO: fields with types and rules',
     summary:
-      'A DTO is a class whose fields say their type with `@Field` and their rules with validators: the type is cast on the way in (a `"5"` from a query becomes `5`, a date text a `Date`), the rules checked after, every problem collected with its path, never just the first. A field with `| undefined` is optional; a field with a value in the class has a default; a nested DTO (`@Field(LineDto)`, or by its FQN inside a type expression: `List<velo.shop.RentalLine>`; the DTO gets its FQN from the namespace, `@Fqn(FQN)`, or `@Fqn(FQN.of(\'RentalLine\'))` for a name other than the class’s, and only the type expression that finds it writes the string) or a list of them is checked to the bottom in the same pass. On the way out, only the declared fields leave: whatever else the handler’s object holds (a password hash, an internal flag) never reaches the answer.',
+      "A DTO is a class whose fields say their type with `@Field` and their rules with validators: the type is cast on the way in (a `\"5\"` from a query becomes `5`, a date text a `Date`), the rules checked after, every problem collected with its path, never just the first. A field with `| undefined` is optional; a field with a value in the class has a default; a nested DTO (`@Field(LineDto)`, or by its FQN inside a type expression: `List<velo.shop.RentalLine>`; the DTO gets its FQN from the namespace, `@Fqn(FQN)`, or `@Fqn(FQN.of('RentalLine'))` for a name other than the class’s, and only the type expression that finds it writes the string) or a list of them is checked to the bottom in the same pass. On the way out, only the declared fields leave: whatever else the handler’s object holds (a password hash, an internal flag) never reaches the answer. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'dtos-basics',
@@ -26,6 +26,7 @@ export const DTOS_SECTIONS: readonly PiiSink[] = [
           'Everything came as text, as a form or a query sends it: the start becomes a `Date`, the hours a number, each line a `LineDto`, and the currency takes its default.',
         kind: 'run',
         logs: false,
+        compiled: 'rental',
         code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
 import { Max, Min, MinLength } from '@leyyo/rule-validator';
 
@@ -42,10 +43,42 @@ class RentalDto {
   @Field('leyyo.core.PlainText | undefined') note?: string;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
 }
+// compiled-end
 
 const rental = parseInput<RentalDto>(
   { startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: '3' }] },
   RentalDto,
+);
+out('rental', rental);`,
+      },
+      {
+        id: 'dtos-basics-interface',
+        title: 'The same rental as an interface (suggested)',
+        intro:
+          "No class and no decorator: the rules are in the types (`Integer<{ min: 1; max: 72 }>`), `leyyo gen` records them, and the value stays a plain object. An interface has no defaults, so the currency is optional here; a default lives in a class field, or in the `default` option of a format (`PlainText<{ default: 'none' }>`).",
+        kind: 'run',
+        logs: false,
+        compiled: 'rental',
+        code: `import { defineNamespace, parseInput } from '@leyyo/core';
+import type { Integer, PlainText } from '@leyyo/rule-types';
+
+const FQN = defineNamespace('velo.shop');
+
+export interface RentalLine {
+  bikeId: PlainText<{ min: 2 }>;
+  hours: Integer<{ min: 1; max: 72 }>;
+}
+export interface Rental {
+  startsAt: Date;
+  lines: RentalLine[];
+  note?: PlainText;
+  currency?: 'EUR' | 'TRY';
+}
+// compiled-end
+
+const rental = parseInput<Rental>(
+  { startsAt: '2026-11-21T10:00:00Z', lines: [{ bikeId: 'b-17', hours: '3' }] },
+  FQN.of('Rental'),
 );
 out('rental', rental);`,
       },
@@ -180,7 +213,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'DTOs made from others',
     summary:
-      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`).',
+      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included): the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`). Used directly (`@Input(PartialType(OrderDto))`), such a class is named in the OpenAPI document and the GraphQL schema after its base, `velo.orders.PartialOrderDto`, the same on every run; two `PartialType(OrderDto)` are one type, while two `PickType`s of other fields would clash under one name (`leyyo.core.contract.name-clash`): name them with subclasses of your own (`class OrderSummaryDto extends PickType(...)`).',
     examples: [
       {
         id: 'dtos-mapped',

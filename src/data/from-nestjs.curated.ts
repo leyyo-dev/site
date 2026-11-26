@@ -85,16 +85,18 @@ export class BikesController {
     examples: [
       {
         id: 'from-nestjs-routes',
-        title: 'A bike by its id',
-        intro: 'One input, its field from the path; one output.',
+        title: '`@Param` and `NotFoundException`, as one input and an error class',
+        intro:
+          'The first route everyone writes: a bike by its id, and a 404 when there is none. The id comes in one input whose field says it is read from the path; the 404 is a class with its params, not a status and a string.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// bikes.controller.ts
 class BikeId {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
@@ -102,7 +104,7 @@ class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') model!: string;
 }
-const bikes = new Map([['b-17', Object.assign(new Bike(), { id: 'b-17', model: 'Trail Blazer' })]]);
+const bikes = new Map([['b-17', Object.assign(new Bike(), { id: 'b-17', model: 'Trail Blazer' })]]); // the store
 
 @Controller({ path: '/bikes' })
 @Public()
@@ -116,13 +118,15 @@ class BikesController {
     return bike;
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
-out('GET /bikes/b-17', (await app.inject({ method: 'GET', path: '/bikes/b-17' })).body);
+const found = await app.inject({ method: 'GET', path: '/bikes/b-17' });
+out('GET /bikes/b-17', { status: found.status, body: found.body });
 const missing = await app.inject({ method: 'GET', path: '/bikes/b-99' });
 const { name, message, params } = missing.body as { name: string; message: string; params: unknown };
-out('GET /bikes/b-99', { status: missing.status, name, message, params });
-await app.stop();`,
+out('GET /bikes/b-99', { status: missing.status, body: { name, message, params } });
+await app.stop();
+// hide-end`,
       },
     ],
     more: [
@@ -150,8 +154,9 @@ app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));`,
     examples: [
       {
         id: 'from-nestjs-validation',
-        title: 'A rental of too many hours, without a bike',
-        intro: 'Every problem at once, each at its path; the handler never runs.',
+        title: 'A DTO that is checked without a `ValidationPipe`',
+        intro:
+          'A rental of 100 hours, and no bike: the kind of request a mobile app sends after an update gone wrong. Every problem comes back at once, each at its path, and the handler never runs. A good request’s `"3"` arrives as the number 3.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
@@ -159,8 +164,9 @@ import { Body, Post } from '@leyyo/common-http';
 import { Max, Min } from '@leyyo/rule-validator';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// rentals.controller.ts
 class CreateRental {
   @Body() @Field('leyyo.core.PlainText') bikeId!: string;
   @Body() @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number;
@@ -180,13 +186,14 @@ class RentalsController {
     return Object.assign(new Rental(), input);
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
-out('a good one', (await app.inject({ method: 'POST', path: '/rentals', body: { bikeId: 'b-17', hours: '3' } })).body);
+out('POST /rentals { bikeId: "b-17", hours: "3" }', (await app.inject({ method: 'POST', path: '/rentals', body: { bikeId: 'b-17', hours: '3' } })).body);
 const bad = await app.inject({ method: 'POST', path: '/rentals', body: { hours: 100 } });
 const answer = bad.body as { name: string; items: { name: string; params: { path?: string; field?: string } }[] };
-out('a bad one', { status: bad.status, name: answer.name, problems: answer.items.map((i) => ({ name: i.name, at: i.params.path ?? i.params.field })) });
-await app.stop();`,
+out('POST /rentals { hours: 100 }', { status: bad.status, name: answer.name, problems: answer.items.map((i) => ({ name: i.name, at: i.params.path ?? i.params.field })) });
+await app.stop();
+// hide-end`,
       },
     ],
     more: [
@@ -213,17 +220,18 @@ findOne(@Param('id') id: string) {
     examples: [
       {
         id: 'from-nestjs-output',
-        title: 'A user record with its password hash',
+        title: 'No `@Exclude()` to remember',
         intro:
-          'The handler returns the record as the store gives it; the answer is cut to the output type.',
+          'The store hands back the whole user record, password hash and an internal score included, and the handler returns it as it is. The answer holds what the output type declares, nothing more.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// users.controller.ts
 class UserId {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
@@ -242,13 +250,14 @@ class UsersController {
   @Input(UserId)
   @Output(UserView)
   one(input: UserId): UserView {
-    return store[input.id] as UserView; // the whole record, as a store would return it
+    return store[input.id] as UserView; // the whole record, as the store returns it
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [UsersController, HttpServerHost] });
 out('GET /users/u-1', (await app.inject({ method: 'GET', path: '/users/u-1' })).body);
-await app.stop();`,
+await app.stop();
+// hide-end`,
       },
     ],
     more: [
@@ -260,7 +269,7 @@ await app.stop();`,
     id: 'di',
     label: 'Dependency injection, without modules',
     summary:
-      'Nest injects through constructor parameters and needs every provider listed in a module, exported to be used elsewhere, and `forwardRef` on both sides of a cycle. Leyyo injects into accessors (`@Inject(X) accessor x!: X`), read lazily and checked when the container locks, so a missing key fails the start, not the first request. There are no modules: an imported `@Injectable` is known. A test sets an accessor directly.',
+      'Nest injects through constructor parameters and needs every provider listed in a module, exported to be used elsewhere, and `forwardRef` on both sides of a cycle. Leyyo injects into accessors (`@Inject(X) accessor x!: X`), read lazily and checked when the container locks, so a missing key fails the start, not the first request. There are no modules: an imported `@Injectable` is known. A test sets an accessor directly: the quote of a cargo bike for 3 hours is 36 with the real price list (12 an hour), 15 once a test sets `quotes.prices` to a list of 5.',
     nestCode: `@Injectable()
 export class QuoteService {
   constructor(private readonly prices: PriceService) {}
@@ -277,13 +286,15 @@ export class QuotesModule {}`,
     examples: [
       {
         id: 'from-nestjs-di',
-        title: 'A quote from the prices',
-        intro: 'No module; the test replaces a dependency by setting the accessor.',
+        title: 'A constructor injection, without a module',
+        intro:
+          'The quote service needs the price list. There is no module to list both in, and no export to forget: the accessor names the dependency, and it is read when first used.',
         kind: 'run',
         logs: false,
         code: `import { Inject, Injectable } from '@leyyo/core';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// price.service.ts
 @Injectable()
 class PriceService {
   hourly(model: string): number {
@@ -291,6 +302,7 @@ class PriceService {
   }
 }
 
+// quote.service.ts
 @Injectable()
 class QuoteService {
   @Inject(PriceService) accessor prices!: PriceService;
@@ -300,12 +312,11 @@ class QuoteService {
   }
 }
 
-const app = await testKit.app({ classes: [PriceService, QuoteService] });
-const quotes = app.get(QuoteService);
-out('a cargo bike for 3 hours', quotes.quote('cargo', 3));
-quotes.prices = { hourly: () => 5 } as unknown as PriceService; // what a test does
-out('with a fake price list', quotes.quote('cargo', 3));
-await app.stop();`,
+const app = await testKit.app({ classes: [PriceService, QuoteService] }); // hide
+const quotes = app.get(QuoteService); // hide
+const cargoForThree = quotes.quote('cargo', 3);
+out('cargoForThree', cargoForThree);
+await app.stop(); // hide`,
       },
     ],
     more: [
@@ -332,19 +343,20 @@ create(@Body() dto: CreateRentalDto) { ... }`,
     examples: [
       {
         id: 'from-nestjs-pipeline',
-        title: 'A check with its own error, around the call an interceptor',
+        title: 'A guard with its own error, and an interceptor',
         intro:
-          'The check refuses Berlin with `ShopClosedError`; the interceptor sees every call it lets through.',
+          'The Berlin shop is closed for the winter. A check refuses its rentals with `ShopClosedError` instead of a bare 403; an interceptor logs every call the check lets through.',
         kind: 'run',
         logs: false,
-        code: `import { defineCheck, defineInterceptor, defineNamespace, ForbiddenError, NoInput, Output } from '@leyyo/core';
+        code: `import { defineCheck, defineInterceptor, defineNamespace, ForbiddenError, logger, NoInput, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
+// shop-open.check.ts
 class ShopClosedError extends ForbiddenError {
   static override readonly defMessage: string = 'The shop is closed';
 }
@@ -352,15 +364,17 @@ const openDef = defineCheck({ fqn: FQN.of('ShopOpen'), contexts: ['http'], failu
 const ShopOpen = openDef.factory(() => openDef.decorate());
 openDef.setCallback((ctx) => ctx.get(HTTP_REQUEST).headers['shop'] !== 'berlin');
 
-const timed: string[] = [];
+// timed.interceptor.ts
+const log = logger.named('velo.shop.Timed');
 const timedDef = defineInterceptor({ fqn: FQN.of('Timed'), contexts: ['http'] });
 const Timed = timedDef.factory(() => timedDef.decorate());
 timedDef.setCallback(async (ctx, _options, call) => {
   const result = await call();
-  timed.push(\`\${ctx.host.name}.\${ctx.member}\`);
+  log.info('handled', { handler: \`\${ctx.host.name}.\${ctx.member}\` });
   return result;
 });
 
+// rentals.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
 @ShopOpen()
@@ -373,16 +387,15 @@ class RentalsController {
     return 'booked';
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
-const result: Record<string, unknown> = {};
-for (const shop of ['izmir', 'berlin']) {
-  const answer = await app.inject({ method: 'POST', path: '/rentals', headers: { shop } });
-  result[shop] = answer.status < 400 ? answer.body : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
-}
-out('the answers', result);
-out('the interceptor saw', timed);
-await app.stop();`,
+const izmir = await app.inject({ method: 'POST', path: '/rentals', headers: { shop: 'izmir' } });
+out('POST /rentals, shop: izmir', { status: izmir.status, body: izmir.body });
+const berlin = await app.inject({ method: 'POST', path: '/rentals', headers: { shop: 'berlin' } });
+out('POST /rentals, shop: berlin', { status: berlin.status, name: (berlin.body as { name: string }).name });
+out('logged', app.logs.filter((l) => l.logger === 'velo.shop.Timed').map((l) => \`\${l.message} \${JSON.stringify(l.fields)}\`));
+await app.stop();
+// hide-end`,
       },
     ],
     more: [
@@ -402,22 +415,24 @@ await app.stop();`,
     examples: [
       {
         id: 'from-nestjs-errors',
-        title: 'A bike that is taken, and a bug',
+        title: 'An error class instead of an `errorCode` string',
         intro:
-          'The class names the error on the wire; a mistake inside answers without its details.',
+          'Two riders want bike b-17 at the same time; the second gets an error the app can tell apart by its name. And a bug in the price code answers a plain 500, without the stack or the message of the bug.',
         kind: 'run',
         logs: false,
         code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, Output } from '@leyyo/core';
 import { Body, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
+// bike-taken.error.ts
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken until {{until}}' })
 class BikeTakenError extends ConflictError {}
 
+// bookings.controller.ts
 class Booking {
   @Body() @Field('leyyo.core.PlainText') bikeId!: string;
 }
@@ -433,14 +448,15 @@ class BookingsController {
     throw new TypeError('cannot read properties of undefined (reading "price")'); // a bug
   }
 }
-
+// hide-start
 const app = await testKit.app({ classes: [BookingsController, HttpServerHost] });
 for (const bikeId of ['b-17', 'b-21']) {
   const answer = await app.inject({ method: 'POST', path: '/bookings', body: { bikeId } });
   const { name, message, params } = answer.body as { name: string; message: string; params: unknown };
-  out(\`book \${bikeId}\`, { status: answer.status, name, message, params });
+  out(\`POST /bookings { bikeId: "\${bikeId}" }\`, { status: answer.status, body: { name, message, params } });
 }
-await app.stop();`,
+await app.stop();
+// hide-end`,
       },
     ],
     more: [
@@ -464,30 +480,37 @@ export class RentalsService {
     examples: [
       {
         id: 'from-nestjs-config',
-        title: 'Two deploys, one with a wrong value',
-        intro: 'The same class read from two environments.',
+        title: 'A typed config instead of `ConfigService.get<number>`',
+        intro:
+          'Ops set the rental limit to 72 hours and the currency to TRY. The value arrives as a number, checked; the box also shows another deploy with a typo-sized mistake, which stops the start with the names of the keys.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
+        code: `import { Config, config, defineNamespace, Field } from '@leyyo/core';
+import { envSource } from '@leyyo/core'; // hide
 import { Max } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
 
+// rentals.config.ts
 @Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
 }
 
-config.load({ sources: [envSource({ env: { RENTALS_MAX_HOURS: '72', RENTALS_CURRENCY: 'TRY' } })] });
-out('a good deploy', { ...config.get(RentalsConfig) });
-
+// the pod's environment: RENTALS_MAX_HOURS=72, RENTALS_CURRENCY=TRY
+config.load({ sources: [envSource({ env: { RENTALS_MAX_HOURS: '72', RENTALS_CURRENCY: 'TRY' } })] }); // hide
+const rentals = config.get(RentalsConfig);
+out('maxHours', rentals.maxHours);
+out('currency', rentals.currency);
+// hide-start
 try {
   config.load({ sources: [envSource({ env: { RENTALS_MAX_HOURS: '1000', RENTALS_CURRENCY: 'USD' } })] });
 } catch (e) {
-  const error = e as { name: string; message: string; items?: { message: string }[] };
-  out('a wrong deploy', { error: error.name, problems: (error.items ?? []).map((i) => i.message) });
-}`,
+  const error = e as { name: string; items?: { message: string }[] };
+  out('a deploy with RENTALS_MAX_HOURS=1000 and RENTALS_CURRENCY=USD', { error: error.name, problems: (error.items ?? []).map((i) => i.message) });
+}
+// hide-end`,
       },
     ],
     more: [
@@ -514,9 +537,9 @@ await request(app.getHttpServer()).get('/quotes/cargo').expect(200);`,
     examples: [
       {
         id: 'from-nestjs-testing',
-        title: 'A quote, with a fake price list',
+        title: '`Test.createTestingModule`, without the module',
         intro:
-          'The controller called through the whole pipeline, its dependency replaced by the test.',
+          'The test runs the controller through its whole pipeline, with the price list replaced, and no server or supertest.',
         kind: 'run',
         logs: false,
         code: `import { Field, Inject, Injectable, Input, Output } from '@leyyo/core';
@@ -548,13 +571,14 @@ class QuotesController {
   }
 }
 
+// quotes.test.ts
 const app = await testKit.app({
   classes: [PriceList, QuotesController, HttpServerHost],
   overrides: [{ key: PriceList, provider: { useValue: { hourly: () => 5 } } }],
 });
 const result = await app.call(QuotesController, 'quote', { model: 'cargo' });
-out('app.call', { ok: result.ok, body: result.ok ? result.body : undefined });
-await app.stop();`,
+if (result.ok) out('quote', result.body);
+await app.stop(); // hide`,
       },
     ],
     more: [

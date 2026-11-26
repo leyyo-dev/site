@@ -10,6 +10,11 @@
  * sent; what only clamd, S3 or Azure show is quoted (`kind: 'code'`). `npm run examples:generate scanners`
  * (`commands/examples.cjs`) runs them; their outputs go into `scanners.generated.json`.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
+ * misuse errors are told in the summaries.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -26,25 +31,42 @@ export const SCANNERS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'scanners-connect',
-        title: 'A rider’s document, then the EICAR test file',
-        intro: 'The memory scanner here; the same code runs on clamd.',
+        title: 'A rider’s driving licence',
+        intro:
+          'The memory scanner of `@leyyo/scanner/testing` stands for clamd; the same code runs on it. The test kit starts the application.',
         kind: 'run',
         logs: false,
         code: `import { ScannerHost, scanners } from '@leyyo/scanner';
-import { EICAR, EICAR_THREAT, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [ScannerHost],
-  setup: () => void ScannerMemory.create().configure({}).attach(), // main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)
-});
+// main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG).attach();
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
+
 const licence = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
-out('a clean document', await scanners.scan(licence));
-const result = await scanners.scan(Buffer.from('attachment: ' + EICAR, 'latin1'));
-out('the EICAR test file', result);
-out('the threat of the memory scanner', result.threats[0] === EICAR_THREAT);
-out('one connection', { name: scanners.get().name, tech: scanners.get().tech, isConnected: scanners.get().isConnected });
-await app.stop();`,
+const result = await scanners.scan(licence);
+out('result', result);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'scanners-connect-eicar',
+        title: 'An attachment with the EICAR test string',
+        intro:
+          'The harmless test file every anti-virus reports; the memory scanner names it as clamd does.',
+        kind: 'run',
+        logs: false,
+        code: `import { ScannerHost, scanners } from '@leyyo/scanner';
+import { EICAR } from '@leyyo/scanner/testing';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
+
+const attachment = Buffer.from('attachment: ' + EICAR, 'latin1');
+const result = await scanners.scan(attachment);
+out('verdict', result.verdict);
+out('threats', result.threats);
+await app.stop(); // hide`,
       },
     ],
     nest: 'No scanning module: a community client of clamd (`clamscan`, `clamdjs`) in a provider of your own, its errors mapped by hand; a timeout or a refused connection is often read as "no virus found".',
@@ -60,10 +82,11 @@ await app.stop();`,
       {
         id: 'scanners-validator',
         title: 'The end of an upload, with its scan result',
-        intro: 'Five values of the field; only a clean result passes.',
+        intro:
+          'The code that scanned the licence puts the result into the DTO; a clean result passes.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, parseInput, type ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
 import { IsVirusFree, type ScanResult } from '@leyyo/scanner';
 
 const FQN = defineNamespace('velo.riders');
@@ -74,19 +97,33 @@ class LicenceUploaded {
   @Field('unknown') @IsVirusFree() scan!: ScanResult;
 }
 
-const check = (scan: unknown): unknown => {
-  try {
-    parseInput({ key: 'licences/u-7.pdf', scan }, LicenceUploaded);
-    return 'passes';
-  } catch (e) {
-    return (e as ValidationError).items.map((i) => String(i.params['path']) + ': ' + i.message);
-  }
-};
-out('clean', check({ verdict: 'clean', threats: [], engines: ['main'] }));
-out('infected', check({ verdict: 'infected', threats: ['Eicar-Test-Signature'], engines: ['main'] }));
-out('still being scanned', check({ verdict: 'pending', threats: [], engines: ['guardduty'] }));
-out('never scanned', check(undefined));
-out('a result no engine gave', check({ verdict: 'clean', threats: [], engines: [] }));`,
+const scan: ScanResult = { verdict: 'clean', threats: [], engines: ['main'] };
+const uploaded = parseInput({ key: 'licences/u-7.pdf', scan }, LicenceUploaded);
+out('uploaded', uploaded);`,
+      },
+      {
+        id: 'scanners-validator-pending',
+        title: 'A licence GuardDuty is still scanning',
+        intro: 'A `pending` verdict is never clean.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
+import { IsVirusFree, type ScanResult } from '@leyyo/scanner';
+
+const FQN = defineNamespace('velo.licences');
+
+@Fqn(FQN)
+class LicenceUploaded {
+  @Field('string') key!: string;
+  @Field('unknown') @IsVirusFree() scan!: ScanResult;
+}
+
+const scan: ScanResult = { verdict: 'pending', threats: [], engines: ['guardduty'] };
+try {
+  parseInput({ key: 'licences/u-7.pdf', scan }, LicenceUploaded);
+} catch (e) {
+  if (e instanceof ValidationError) out('problems', e.items.map((i) => i.message));
+}`,
       },
     ],
     nest: 'A boolean the service sets by hand (`isClean: true`), which nothing checks for having been set by a scan.',
@@ -127,44 +164,53 @@ ScannerClamav.named('spare')
     level: 'beginner',
     label: 'Stored objects: a verdict that comes later',
     summary:
-      'The scanning services of the clouds take no content: they scan an object in their own storage when it is written, and keep the verdict on the object. `scanObject({ bucket, key, version? }, { waitMs, pollMs })` (`ScanObject`, `ScanObjectOptions`) reads the verdict a scanner has for a stored object; nothing is sent. Such a verdict can be missing yet, so `ScanVerdict` has a third value, `pending`: the service is still scanning, or has not seen the object. Only `scanObject` gives it (a driver that answers `pending` to `scan` is a `ScannerSystemError`: a scan of content always ends with a verdict), and it is never clean: `@IsVirusFree()` fails it. `waitMs` (0 by default: one look) looks again every `pollMs` (1000 by default) while the answer is `pending`, and when the time is up answers what it has, `pending` too. A request that uploaded a photo can wait a few seconds; a longer wait belongs in a job of the application, never in a request. `bucket` and `key` are the storage’s own names, not a bucket connection of leyyo (a prefix of `@leyyo/bucket` is part of the key); a `version` is an object of its own. An object without a bucket or a key (or with a version that is no text) is the developer error `leyyo.scanner.invalid-object`, a `waitMs` or `pollMs` below 0 or not finite `leyyo.scanner.invalid-wait`. `scanners.scanObject` asks every connection that gives verdicts of objects and merges them; a scan that waited counts once in the metrics, with its last verdict. In tests `ScannerMemory` stands for the storage and the service: `putObject(object, content, { isPending })` stores an object, scanned at once or `pending` until `finishObject(object)`, and an object it was never given is `pending`, as a service has no verdict for an object it has not seen.',
+      'The scanning services of the clouds take no content: they scan an object in their own storage when it is written, and keep the verdict on the object. `scanObject({ bucket, key, version? }, { waitMs, pollMs })` (`ScanObject`, `ScanObjectOptions`) reads the verdict a scanner has for a stored object; nothing is sent. Such a verdict can be missing yet, so `ScanVerdict` has a third value, `pending`: the service is still scanning, or has not seen the object. Only `scanObject` gives it (a driver that answers `pending` to `scan` is a `ScannerSystemError`: a scan of content always ends with a verdict), and it is never clean: `@IsVirusFree()` fails it. `waitMs` (0 by default: one look) looks again every `pollMs` (1000 by default) while the answer is `pending`, and when the time is up answers what it has, `pending` too. A request that uploaded a photo can wait a few seconds; a longer wait belongs in a job of the application, never in a request. `bucket` and `key` are the storage’s own names, not a bucket connection of leyyo (a prefix of `@leyyo/bucket` is part of the key); a `version` is an object of its own. An object without a bucket or a key (or with a version that is no text) is the developer error `leyyo.scanner.invalid-object`, a `waitMs` or `pollMs` below 0 or not finite `leyyo.scanner.invalid-wait`. `scanners.scanObject` asks every connection that gives verdicts of objects and merges them; a scan that waited counts once in the metrics, with its last verdict. In tests `ScannerMemory` stands for the storage and the service: `putObject(object, content, { isPending })` stores an object, scanned at once or `pending` until `finishObject(object)`, and an object it was never given is `pending`, as a service has no verdict for an object it has not seen; so is another `version` of an object it has, and an object stored with the EICAR string answers `infected` with `Eicar-Test-Signature`.',
     examples: [
       {
         id: 'scanners-objects',
         title: 'A rider’s licence in the bucket of uploads',
         intro:
-          'The memory scanner plays the bucket and the scanning service; in production `ScannerAws` or `ScannerAzure` reads the tag the service wrote.',
+          'The memory scanner plays the bucket and the scanning service: hidden lines put the licence into it, still being scanned, and end the scan 30 ms later. In production `ScannerAws` or `ScannerAzure` reads the tag the service wrote.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { ScannerHost, scanners } from '@leyyo/scanner';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-let service!: ScannerMemory;
-const app = await testKit.app({
-  classes: [ScannerHost],
-  setup: () => {
-    service = ScannerMemory.create().configure({}).attach(); // main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG)
-  },
-});
+// main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG).attach();
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
 const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
-const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
-out('an object the service has not seen', await scanners.scanObject(licence));
+// hide-start
+const service = scanners.get() as ScannerMemory;
+service.putObject(licence, new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n'), { isPending: true });
+setTimeout(() => service.finishObject(licence), 30);
+// hide-end
 
-service.putObject(licence, pdf, { isPending: true }); // uploaded; the service is scanning it
-out('one look while it scans', (await scanners.scanObject(licence)).verdict);
-out('a wait that runs out', (await scanners.scanObject(licence, { waitMs: 30, pollMs: 10 })).verdict);
-setTimeout(() => service.finishObject(licence), 30); // the service ends its scan
-out('a wait that gets the verdict', await scanners.scanObject(licence, { waitMs: 5000, pollMs: 10 }));
+const result = await scanners.scanObject(licence, { waitMs: 5000, pollMs: 10 });
+out('result', result);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'scanners-objects-pending',
+        title: 'A wait that runs out',
+        intro:
+          'The service is still scanning when `waitMs` is over (hidden lines put the licence, pending).',
+        kind: 'run',
+        logs: false,
+        code: `import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const evil = { bucket: 'velo-uploads', key: 'licences/u-8.pdf' };
-service.putObject(evil, Buffer.from(EICAR, 'latin1'));
-out('an infected object', await scanners.scanObject(evil));
-out('another version of the licence', (await scanners.scanObject({ ...licence, version: 'v2' })).verdict);
-out('an object without a key', await testTool.rejectionCodeOf(scanners.scanObject({ bucket: 'velo-uploads', key: '' })));
-out('a wait below 0', await testTool.rejectionCodeOf(scanners.scanObject(licence, { waitMs: -1 })));
-await app.stop();`,
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
+const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+// hide-start
+const service = scanners.get() as ScannerMemory;
+service.putObject(licence, new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n'), { isPending: true });
+// hide-end
+
+const result = await scanners.scanObject(licence, { waitMs: 30, pollMs: 10 });
+out('verdict', result.verdict);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A call to the cloud SDK in a service of your own that reads the tag; a missing tag easily reads as "no threat", and the waiting is written by hand.',
@@ -248,14 +294,14 @@ const result = await scanners.scanObject({ bucket: 'uploads', key: 'licences/u-7
       {
         id: 'scanners-inject',
         title: 'The licence check of a rider',
-        intro: 'The service scans and refuses an infected file with a 422 of its own.',
+        intro: 'The service scans and refuses an infected file with an answer of its own.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { InjectScanner, ScannerHost, scanners, type ScannerBase } from '@leyyo/scanner';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { InjectScanner, ScannerHost, type ScannerBase } from '@leyyo/scanner';
+import { EICAR } from '@leyyo/scanner/testing';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class LicenceService {
@@ -267,16 +313,18 @@ class LicenceService {
   }
 }
 
+// main.ts: ScannerClamav.named('licences').configure(SCANNER_CLAMAV_CONFIG).attach();
+// hide-start
 const app = await testKit.app({
   classes: [ScannerHost, LicenceService],
-  setup: () => void ScannerMemory.create('licences').configure({}).attach(), // ScannerClamav.named('licences')...
+  setup: () => { ScannerMemory.create('licences').configure({}).attach(); },
 });
-const service = app.get(LicenceService);
-out('a clean file', await service.accept(new Uint8Array([0x25, 0x50, 0x44, 0x46])));
-out('the EICAR file', await service.accept(Buffer.from(EICAR, 'latin1')));
-out('find and list', { found: scanners.find('licences')?.name, missing: scanners.find('other') ?? null, all: scanners.list().map((s) => s.name) });
-out('get of a name nobody attached', testTool.codeOf(() => scanners.get('other')));
-await app.stop();`,
+// hide-end
+const licences = app.get(LicenceService);
+
+out('a clean file', await licences.accept(new TextEncoder().encode('%PDF-1.7')));
+out('the EICAR file', await licences.accept(Buffer.from(EICAR, 'latin1')));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A provider with a token of your own holding the client; nothing tells which classes use it.',
@@ -293,33 +341,48 @@ await app.stop();`,
         id: 'scanners-streams',
         title: 'A ride export streamed from a bucket',
         intro:
-          'The EICAR string split over two chunks is still found; then the mistakes a stream meets.',
+          'The stream stands for the body of a `get`; the EICAR string is split over its two chunks and still found.',
         kind: 'run',
         logs: false,
         code: `import { Readable } from 'node:stream';
-import { testTool } from '@leyyo/core/testing';
 import { ScannerHost, scanners } from '@leyyo/scanner';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { EICAR } from '@leyyo/scanner/testing';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [ScannerHost], setup: () => void ScannerMemory.create().configure({}).attach() });
-const evil = Buffer.from('ride,minutes\\nr-1001,42\\n' + EICAR, 'latin1');
-const split = () => Readable.from([evil.subarray(0, 30), evil.subarray(30)]); // two chunks, the string across them
-out('a stream, one scanner', await scanners.scan(split()));
-out('a stream in text mode', await testTool.rejectionCodeOf(scanners.scan(Readable.from(['ride,minutes\\n']))));
-out('a text instead of bytes', await testTool.rejectionCodeOf(() => scanners.get().scan('ride,minutes' as unknown as Uint8Array)));
-await app.stop();
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
 
-const two = await testKit.app({
+const csv = Buffer.from('ride,minutes\\nr-1001,42\\n' + EICAR, 'latin1');
+const exportStream = Readable.from([csv.subarray(0, 30), csv.subarray(30)]);
+const result = await scanners.scan(exportStream);
+out('result', result);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'scanners-streams-one',
+        title: 'A stream when two scanners are attached',
+        intro: 'A stream is read once, so it goes to one connection by name.',
+        kind: 'run',
+        logs: false,
+        code: `import { Readable } from 'node:stream';
+import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+const app = await testKit.app({
   classes: [ScannerHost],
   setup: () => {
     ScannerMemory.create().configure({}).attach();
-    ScannerMemory.create('second').configure({}).attach();
+    ScannerMemory.create('second-opinion').configure({}).attach();
   },
 });
-out('a stream, two scanners', await testTool.rejectionCodeOf(scanners.scan(split())));
-out('the same stream to one of them', (await scanners.get('second').scan(split())).verdict);
-await two.stop();`,
+// hide-end
+
+const exportStream = Readable.from([Buffer.from('ride,minutes\\n'), Buffer.from('r-1001,42\\n')]);
+const result = await scanners.get('main').scan(exportStream);
+out('result', result);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A client that takes a stream when it has a method for it; whether a stream is read twice, or a text stream sent as it is, is found in production.',
@@ -335,23 +398,33 @@ await two.stop();`,
       {
         id: 'scanners-engines',
         title: 'Two pools of clamd',
-        intro: 'Two memory scanners stand for them.',
+        intro:
+          'Two memory scanners stand for them; an infected answer of either makes the result infected.',
         kind: 'run',
         logs: false,
         code: `import { ScannerHost, scanners } from '@leyyo/scanner';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { EICAR } from '@leyyo/scanner/testing';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG).attach();
+//          ScannerClamav.named('second-opinion').configure(SCANNER_CLAMAV_CONFIG).attach();
+// hide-start
 const app = await testKit.app({
   classes: [ScannerHost],
   setup: () => {
-    ScannerMemory.create().configure({}).attach(); // ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)
-    ScannerMemory.create('second-opinion').configure({}).attach(); // ScannerClamav.named('second-opinion')...
+    ScannerMemory.create().configure({}).attach();
+    ScannerMemory.create('second-opinion').configure({}).attach();
   },
 });
-out('clean', await scanners.scan(new TextEncoder().encode('Rental r-1001')));
-out('infected', await scanners.scan(Buffer.from(EICAR, 'latin1')));
-await app.stop();`,
+// hide-end
+
+const contract = await scanners.scan(new TextEncoder().encode('Rental r-1001'));
+out('contract', contract);
+
+const attachment = await scanners.scan(Buffer.from(EICAR, 'latin1'));
+out('attachment', attachment);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Two clients called one after the other and their answers merged by hand.',
@@ -368,58 +441,50 @@ await app.stop();`,
         id: 'scanners-content-and-objects',
         title: 'clamd and GuardDuty in one service',
         intro:
-          'Connections attached and never opened, so nothing reaches clamd, S3 or Azure; then two memory scanners stand for two services.',
+          'Both attached and never opened, so nothing reaches clamd or S3; each says what it does.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { ScannerHost, scanners } from '@leyyo/scanner';
-import { ScannerAws } from '@leyyo/scanner-aws';
-import { ScannerAzure } from '@leyyo/scanner-azure';
+        code: `import { ScannerAws } from '@leyyo/scanner-aws';
 import { ScannerClamav } from '@leyyo/scanner-clamav';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const bytes = new TextEncoder().encode('Rental r-1001');
-const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
-ScannerClamav.create().configure({ host: 'clamd' }).attach();
-ScannerAws.create('guardduty').configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
-out('what each one does', scanners.list().map((s) => ({ name: s.name, tech: s.tech, canScan: s.canScan, canScanObject: s.canScanObject })));
-out('scan of GuardDuty', await testTool.rejectionCodeOf(scanners.get('guardduty').scan(bytes)));
-out('scanObject of clamd', await testTool.rejectionCodeOf(scanners.get().scanObject(licence)));
-await testKit.reset();
+const clamd = ScannerClamav.create().configure({ host: 'clamd' }).attach();
+const guardDuty = ScannerAws.create('guardduty').configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
 
-ScannerAws.create().configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
-out('scanners.scan with GuardDuty only', await testTool.rejectionCodeOf(scanners.scan(bytes)));
-await testKit.reset();
-ScannerClamav.create().configure({ host: 'clamd' }).attach();
-out('scanners.scanObject with clamd only', await testTool.rejectionCodeOf(scanners.scanObject(licence)));
-await testKit.reset();
+out('clamd', { canScan: clamd.canScan, canScanObject: clamd.canScanObject });
+out('guardDuty', { canScan: guardDuty.canScan, canScanObject: guardDuty.canScanObject });
+await testKit.reset(); // hide`,
+      },
+      {
+        id: 'scanners-content-and-objects-merge',
+        title: 'Two services, one of them still scanning',
+        intro:
+          'Two memory scanners stand for two scanning services; hidden lines give both the licence, the second one still scanning it.',
+        kind: 'run',
+        logs: false,
+        code: `import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const none = ScannerAzure.create().configure({ container: 'uploads' }).attach();
-out('Azure without an account', await testTool.rejectionCodeOf(() => none.connect()));
-const two = ScannerAzure.create('two').configure({ container: 'uploads', connectionString: 'UseDevelopmentStorage=true', tenantId: 'velo', clientId: 'scanner', clientSecret: 'secret' }).attach();
-out('Azure with two ways in', await testTool.rejectionCodeOf(() => two.connect()));
-await testKit.reset();
-
-let first!: ScannerMemory;
-let second!: ScannerMemory;
+// hide-start
 const app = await testKit.app({
   classes: [ScannerHost],
   setup: () => {
-    first = ScannerMemory.create().configure({}).attach(); // GuardDuty
-    second = ScannerMemory.create('second-opinion').configure({}).attach(); // a second service
+    ScannerMemory.create().configure({}).attach();
+    ScannerMemory.create('second-opinion').configure({}).attach();
   },
 });
-first.putObject(licence, bytes);
-second.putObject(licence, bytes, { isPending: true });
-out('clean and pending', await scanners.scanObject(licence));
-second.finishObject(licence);
-out('clean and clean', (await scanners.scanObject(licence)).verdict);
-const evil = { bucket: 'velo-uploads', key: 'licences/u-8.pdf' };
-first.putObject(evil, Buffer.from(EICAR, 'latin1'));
-second.putObject(evil, Buffer.from(EICAR, 'latin1'), { isPending: true });
-out('infected and pending', await scanners.scanObject(evil));
-await app.stop();`,
+// hide-end
+const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+// hide-start
+const pdf = new TextEncoder().encode('%PDF-1.7');
+(scanners.get() as ScannerMemory).putObject(licence, pdf);
+(scanners.get('second-opinion') as ScannerMemory).putObject(licence, pdf, { isPending: true });
+// hide-end
+
+const result = await scanners.scanObject(licence);
+out('result', result);
+await app.stop(); // hide`,
       },
     ],
     nest: 'One client per service called by hand in each place that needs it; a merge of their answers, and a "not yet" among them, written again in each.',
@@ -461,79 +526,83 @@ anything else, AccessDenied too         → ScannerSystemError (500)`,
     level: 'expert',
     label: 'Verdicts as events',
     summary:
-      "The tags only say clean or infected; both services also push every verdict as an event, with the threat names: GuardDuty to EventBridge (`source` `aws.guardduty`, `detail-type` `GuardDuty Malware Protection Object Scan Result`), Defender to Event Grid (`Microsoft.Security.MalwareScanningResult`, in the Event Grid schema or the CloudEvents schema). An application that reacts to a verdict (release the upload, quarantine it, tell the rider) takes the event instead of polling `scanObject`. Leyyo reads and dispatches the events; it has no transport and keeps no verdict: the SQS consumer, the Lambda handler or the HTTP route is the application's, and so is the table where its uploads are marked. `connection.verdictOf(event)` reads one event, as an object or as its JSON (the body of an SQS message or of an HTTP request, parsed once), with no call to the cloud and no open connection, and answers an `ObjectVerdict`: `object` (`bucket`, `key`, `version`, as the event names them), `engine` (the connection that read it), and either `result` (a `ScanResult`, `clean`, or `infected` with the threat names) or `error`. It answers `undefined` for anything that is not its service's verdict event (other GuardDuty events, `Microsoft.Storage.BlobCreated`, events of other sources), so one queue may carry other events too. A scan that ended without a verdict (GuardDuty's `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED`; Defender's `Not Scanned`, `Error`; any value a later release adds) is not thrown: it is a verdict with `error`, a `ScannerSystemError` with `op: 'event'`, the service's value as `reason` and its explanation (`statusReasons`, `notScannedReason`) as `detail`. Thrown, a queue would deliver the event again and again; it is never clean either way. An event is never `pending`: it comes when a scan ended. `verdictOf` never throws for what an event says; it throws only for a wiring mistake: an event of the service's type without its object or result is `leyyo.scanner.invalid-event` (an envelope left around it, a transform of the EventBridge rule), an array is `leyyo.scanner.event-array` (an Event Grid delivery holds several events: loop over it), and a driver that reads no events (ClamAV) is `leyyo.scanner.unsupported`; `canReadEvents` tells which drivers do. `scanners.receive(event)` asks the connections that read events in the order they were attached; the first that knows the event gives the verdict, then every listener of `scanners.onVerdict(listener)` (a `ScannerVerdictListener`) is awaited, one after the other in the order they were added, and the verdict is answered (`undefined`, and no listener called, for an event no connection knows). `onVerdict` gives back the function that removes the listener. A listener that fails makes `receive` reject with its error, so the transport delivers the event again; the listeners before it ran and run again then, so listeners must be idempotent. With no connection that reads events, `receive` is `leyyo.scanner.none-for-events` (`leyyo.scanner.none-attached` with none at all). Events are read, not scanned: they count nothing in `scanner_scans_total`. In tests `ScannerMemory` reads events of its own shape, `{ type: SCANNER_MEMORY_EVENT, bucket, key, version?, verdict, threats }` or `failure` instead of `verdict` (`ScannerMemoryEvent`); an event of that type without a bucket, a key or a known verdict is `leyyo.scanner.invalid-event`. The fields are read as the AWS and Microsoft documents give them and are tested on their samples; two points are not yet confirmed on a real account: whether GuardDuty URL-encodes `objectKey` (the driver takes it as it comes, while Defender’s `blobUri` is decoded), and the exact CloudEvents form of Defender’s event.",
+      "The tags only say clean or infected; both services also push every verdict as an event, with the threat names: GuardDuty to EventBridge (`source` `aws.guardduty`, `detail-type` `GuardDuty Malware Protection Object Scan Result`), Defender to Event Grid (`Microsoft.Security.MalwareScanningResult`, in the Event Grid schema or the CloudEvents schema). An application that reacts to a verdict (release the upload, quarantine it, tell the rider) takes the event instead of polling `scanObject`. Leyyo reads and dispatches the events; it has no transport and keeps no verdict: the SQS consumer, the Lambda handler or the HTTP route is the application's, and so is the table where its uploads are marked. `connection.verdictOf(event)` reads one event, as an object or as its JSON (the body of an SQS message or of an HTTP request, parsed once), with no call to the cloud and no open connection, and tells no listener (only `scanners.receive` does), and answers an `ObjectVerdict`: `object` (`bucket`, `key`, `version`, as the event names them), `engine` (the connection that read it), and either `result` (a `ScanResult`, `clean`, or `infected` with the threat names) or `error`. It answers `undefined` for anything that is not its service's verdict event (other GuardDuty events, `Microsoft.Storage.BlobCreated`, events of other sources), so one queue may carry other events too. A scan that ended without a verdict (GuardDuty's `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED`; Defender's `Not Scanned`, `Error`; any value a later release adds) is not thrown: it is a verdict with `error`, a `ScannerSystemError` with `op: 'event'`, the service's value as `reason` and its explanation (`statusReasons`, `notScannedReason`) as `detail`. Thrown, a queue would deliver the event again and again; it is never clean either way. An event is never `pending`: it comes when a scan ended. `verdictOf` never throws for what an event says; it throws only for a wiring mistake: an event of the service's type without its object or result is `leyyo.scanner.invalid-event` (an envelope left around it, a transform of the EventBridge rule), an array is `leyyo.scanner.event-array` (an Event Grid delivery holds several events: loop over it), and a driver that reads no events (ClamAV) is `leyyo.scanner.unsupported`; `canReadEvents` tells which drivers do. `scanners.receive(event)` asks the connections that read events in the order they were attached; the first that knows the event gives the verdict, then every listener of `scanners.onVerdict(listener)` (a `ScannerVerdictListener`) is awaited, one after the other in the order they were added, and the verdict is answered (`undefined`, and no listener called, for an event no connection knows). `onVerdict` gives back the function that removes the listener. A listener that fails makes `receive` reject with its error, so the transport delivers the event again; the listeners before it ran and run again then, so listeners must be idempotent. With no connection that reads events, `receive` is `leyyo.scanner.none-for-events` (`leyyo.scanner.none-attached` with none at all). Events are read, not scanned: they count nothing in `scanner_scans_total`. In tests `ScannerMemory` reads events of its own shape, `{ type: SCANNER_MEMORY_EVENT, bucket, key, version?, verdict, threats }` or `failure` instead of `verdict` (`ScannerMemoryEvent`); an event of that type without a bucket, a key or a known verdict is `leyyo.scanner.invalid-event`. The fields are read as the AWS and Microsoft documents give them and are tested on their samples; two points are not yet confirmed on a real account: whether GuardDuty URL-encodes `objectKey` (the driver takes it as it comes, while Defender’s `blobUri` is decoded), and the exact CloudEvents form of Defender’s event.",
     examples: [
       {
         id: 'scanners-events',
         title: 'Licences released or quarantined as their verdicts come',
         intro:
-          'The memory scanner reads events of its own shape; in production the same listener gets the verdicts of GuardDuty or Defender.',
+          'Three verdicts arrive: a clean licence, an infected one as the JSON body of an SQS message, and one the service could not scan. The memory scanner stands for GuardDuty and reads events of its own shape (built in hidden lines); in production the same listener gets the verdicts of GuardDuty or Defender, from a queue, a Lambda or a webhook.',
+        kind: 'run',
+        logs: false,
+        code: `import { scanners } from '@leyyo/scanner';
+import { EICAR_THREAT, SCANNER_MEMORY_EVENT } from '@leyyo/scanner/testing'; // hide
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+ScannerMemory.create().configure({}).attach(); // hide
+
+// hide-start
+const cleanEvent = { type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', key: 'licences/u-7.pdf', verdict: 'clean' };
+const infectedSqsBody = JSON.stringify({ type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', key: 'licences/u-8.pdf', verdict: 'infected', threats: [EICAR_THREAT] });
+const skippedEvent = { type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', key: 'licences/u-9.pdf', failure: 'UNSUPPORTED' };
+// hide-end
+scanners.onVerdict(async (verdict) => {
+  if (verdict.result?.verdict === 'clean') out('release', verdict.object.key);
+  else out('quarantine', { key: verdict.object.key, threats: verdict.result?.threats, reason: verdict.error?.params['reason'] });
+});
+
+await scanners.receive(cleanEvent);
+await scanners.receive(infectedSqsBody); // the JSON body of an SQS message
+await scanners.receive(skippedEvent);
+await testKit.reset(); // hide`,
+      },
+      {
+        id: 'scanners-events-redelivery',
+        title: 'A listener that fails, and the event delivered again',
+        intro:
+          'The table of uploads is down at the first delivery; the queue brings the message (`sqsBody`, a clean verdict, built in a hidden line) again.',
         kind: 'run',
         logs: false,
         code: `import { ServiceUnavailableError } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { scanners, type ObjectVerdict } from '@leyyo/scanner';
-import { ScannerClamav } from '@leyyo/scanner-clamav';
-import { EICAR_THREAT, SCANNER_MEMORY_EVENT, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { scanners } from '@leyyo/scanner';
+import { SCANNER_MEMORY_EVENT } from '@leyyo/scanner/testing'; // hide
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const service = ScannerMemory.create().configure({}).attach(); // main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG)
-const released: string[] = [];
-const quarantined: unknown[] = [];
-const off = scanners.onVerdict(async (v) => {
-  if (v.result?.verdict === 'clean') released.push(v.object.key);
-  else quarantined.push({ key: v.object.key, threats: v.result?.threats ?? [], reason: v.error?.params['reason'] ?? null });
-});
-const event = (key: string, rest: object): object => ({ type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', key, ...rest });
-const shown = (v: ObjectVerdict | undefined): unknown =>
-  v === undefined ? null : { object: v.object, engine: v.engine, result: v.result ?? null, error: v.error === undefined ? null : { name: v.error.name, op: v.error.params['op'], reason: v.error.params['reason'] } };
-
-out('a clean licence', shown(await scanners.receive(event('licences/u-7.pdf', { verdict: 'clean' }))));
-out('an infected one, the JSON of an SQS body', shown(await scanners.receive(JSON.stringify(event('licences/u-8.pdf', { verdict: 'infected', threats: [EICAR_THREAT] })))));
-out('a scan without a verdict', shown(await scanners.receive(event('licences/u-9.pdf', { failure: 'UNSUPPORTED' }))));
-out('an event of another kind', shown(await scanners.receive({ type: 'velo.rides.ride-ended', rideId: 'r-1001' })));
-out('one connection reads it, nobody is told', shown(service.verdictOf(event('licences/u-10.pdf', { verdict: 'clean' }))));
-out('what the listener did', { released: [...released], quarantined: [...quarantined] });
-
+ScannerMemory.create().configure({}).attach(); // hide
 let isTableDown = true;
-const offTable = scanners.onVerdict(async () => {
+
+scanners.onVerdict(async (verdict) => {
   if (isTableDown) throw new ServiceUnavailableError('The uploads table is down');
+  out('released', verdict.object.key);
 });
-out('a listener that fails', ((await testTool.rejectionOf(scanners.receive(event('licences/u-11.pdf', { verdict: 'clean' })))) as Error).message);
-isTableDown = false; // the queue delivers the event again
-out('delivered again', (await scanners.receive(event('licences/u-11.pdf', { verdict: 'clean' })))?.result?.verdict);
-out('the first listener ran twice', [...released]);
-off();
-offTable();
 
-out('an array of events', testTool.codeOf(() => service.verdictOf([event('licences/u-12.pdf', { verdict: 'clean' })])));
-out('a verdict event without its key', testTool.codeOf(() => service.verdictOf({ type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', verdict: 'clean' })));
-await testKit.reset();
+const sqsBody = JSON.stringify({ type: SCANNER_MEMORY_EVENT, bucket: 'velo-uploads', key: 'licences/u-11.pdf', verdict: 'clean' }); // hide
+try {
+  await scanners.receive(sqsBody);
+} catch (e) {
+  out('left on the queue', (e as Error).message);
+}
 
-const clamd = ScannerClamav.create().configure({ host: 'clamd' }).attach();
-out('ClamAV reads no events', { canReadEvents: clamd.canReadEvents, verdictOf: testTool.codeOf(() => clamd.verdictOf({})) });
-out('receive with ClamAV only', await testTool.rejectionCodeOf(scanners.receive(event('licences/u-7.pdf', { verdict: 'clean' }))));
-await testKit.reset();`,
+isTableDown = false; // the table is back; the queue delivers the message again
+await scanners.receive(sqsBody);
+await testKit.reset(); // hide`,
       },
       {
         id: 'scanners-events-cloud',
-        title: 'The events of GuardDuty and Defender, read offline',
+        title: 'A GuardDuty verdict from EventBridge',
         intro:
-          'The samples of the AWS and Microsoft documents, their placeholders filled; the drivers are attached and never opened, so nothing reaches AWS or Azure.',
+          'The sample of the AWS documents, its placeholders filled, is the body of the SQS message (hidden here). The driver is attached and never opened: reading an event calls nothing.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { scanners, type ObjectVerdict } from '@leyyo/scanner';
+        code: `import { scanners } from '@leyyo/scanner';
 import { ScannerAws } from '@leyyo/scanner-aws';
-import { ScannerAzure } from '@leyyo/scanner-azure';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 ScannerAws.create('guardduty').configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
-ScannerAzure.create('defender').configure({ container: 'uploads', url: 'https://velo.blob.core.windows.net' }).attach();
-const shown = (v: ObjectVerdict | undefined): unknown =>
-  v === undefined ? null : { object: v.object, engine: v.engine, result: v.result ?? null, error: v.error === undefined ? null : { name: v.error.name, params: v.error.params } };
-
-const guardDuty = (status: string, scanStatus: string, rest: object = {}): object => ({
+// hide-start
+const sqsBody = JSON.stringify({
   version: '0',
   id: '72c7d362-737a-6dce-fc78-9e27a0171419',
   'detail-type': 'GuardDuty Malware Protection Object Scan Result',
@@ -542,37 +611,97 @@ const guardDuty = (status: string, scanStatus: string, rest: object = {}): objec
   region: 'eu-central-1',
   detail: {
     schemaVersion: '1.0',
-    scanStatus,
+    scanStatus: 'COMPLETED',
     resourceType: 'S3_OBJECT',
     s3ObjectDetails: { bucketName: 'velo-uploads', objectKey: 'licences/u-8.pdf', versionId: 'd41d8cd98f00b204e9800998eEXAMPLE' },
-    scanResultDetails: { scanResultStatus: status, threats: null, statusReasons: null, ...rest },
+    scanResultDetails: { scanResultStatus: 'THREATS_FOUND', threats: [{ name: 'EICAR-Test-File (not a virus)', source: 'AMAZON' }], statusReasons: null },
   },
 });
-out('GuardDuty found a threat', shown(await scanners.receive(guardDuty('THREATS_FOUND', 'COMPLETED', { threats: [{ name: 'EICAR-Test-File (not a virus)', source: 'AMAZON' }] }))));
-out('GuardDuty skipped it', shown(await scanners.receive(JSON.stringify(guardDuty('UNSUPPORTED', 'SKIPPED', { statusReasons: ['PASSWORD_PROTECTED'] })))));
+// hide-end
 
-const defender = (result: string, details: object, blobUri = 'https://velo.blob.core.windows.net/uploads/licences/u-7%20front.pdf?versionid=2026-11-26T10:00:00.0000000Z'): object => ({
-  id: 'aaaa0000-bb11-2222-33cc-444444dddddd',
-  subject: 'storageAccounts/velo/containers/uploads/blobs/licences/u-7 front.pdf',
-  data: { blobUri, scanResultType: result, scanResultDetails: details },
-  eventType: 'Microsoft.Security.MalwareScanningResult',
-  dataVersion: '1.0',
-  metadataVersion: '1',
-  topic: '/subscriptions/0000/resourceGroups/velo/providers/Microsoft.EventGrid/topics/malware-results',
+const verdict = await scanners.receive(sqsBody);
+out('verdict', verdict);
+await testKit.reset(); // hide`,
+      },
+      {
+        id: 'scanners-events-cloud-skipped',
+        title: 'A file GuardDuty did not scan',
+        intro:
+          'A password-protected archive: the event says `UNSUPPORTED`, with the reason. The verdict carries an error instead of a result; nothing is thrown, so the queue does not deliver it again.',
+        kind: 'run',
+        logs: false,
+        code: `import { scanners } from '@leyyo/scanner';
+import { ScannerAws } from '@leyyo/scanner-aws';
+import { testKit } from '@leyyo/test'; // hide
+
+ScannerAws.create('guardduty').configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach();
+// hide-start
+const sqsBody = JSON.stringify({
+  version: '0',
+  id: '72c7d362-737a-6dce-fc78-9e27a0171419',
+  'detail-type': 'GuardDuty Malware Protection Object Scan Result',
+  source: 'aws.guardduty',
+  account: '111122223333',
+  region: 'eu-central-1',
+  detail: {
+    schemaVersion: '1.0',
+    scanStatus: 'SKIPPED',
+    resourceType: 'S3_OBJECT',
+    s3ObjectDetails: { bucketName: 'velo-uploads', objectKey: 'exports/rides-2026.zip', versionId: 'd41d8cd98f00b204e9800998eEXAMPLE' },
+    scanResultDetails: { scanResultStatus: 'UNSUPPORTED', threats: null, statusReasons: ['PASSWORD_PROTECTED'] },
+  },
 });
-out('Defender found it clean', shown(await scanners.receive(defender('No threats found', { malwareNamesFound: [] }))));
-const malicious = defender('Malicious', { malwareNamesFound: ['DOS/EICAR_Test_File'] }) as { id: string; data: object };
-const cloudEvent = { specversion: '1.0', type: 'Microsoft.Security.MalwareScanningResult', source: '/subscriptions/0000', id: malicious.id, data: malicious.data };
-out('the same in the CloudEvents schema', shown(await scanners.receive(cloudEvent)));
-out('Defender did not scan it', shown(await scanners.receive(defender('Not Scanned', { notScannedReason: 'SAM259206: Not scanned - blob exceeded the maximum allowed size of 50 GB.' }))));
-out('Event Grid created a blob', shown(await scanners.receive({ eventType: 'Microsoft.Storage.BlobCreated', data: {} })));
+// hide-end
 
-const validation = [{ id: '2d1781af', eventType: 'Microsoft.EventGrid.SubscriptionValidationEvent', data: { validationCode: '512d38b6-c7b8-40c8-89fe-f46f9e9622b6' } }];
-out('the subscription handshake', ScannerAzure.validationOf(JSON.stringify(validation)));
-out('a scan result is no handshake', ScannerAzure.validationOf([defender('Malicious', {})]) ?? null);
-out('an Event Grid array to receive', await testTool.rejectionCodeOf(scanners.receive([defender('Malicious', {})])));
-out('a result without its blob', await testTool.rejectionCodeOf(scanners.receive(defender('Malicious', {}, 'https://velo.blob.core.windows.net/uploads'))));
-await testKit.reset();`,
+const verdict = await scanners.receive(sqsBody);
+out('error', verdict?.error?.name);
+out('params', verdict?.error?.params);
+await testKit.reset(); // hide`,
+      },
+      {
+        id: 'scanners-events-defender',
+        title: 'A Defender verdict from Event Grid',
+        intro:
+          'The sample of the Microsoft documents in the CloudEvents schema (hidden); the blob’s name is decoded from its address, the version taken from it.',
+        kind: 'run',
+        logs: false,
+        code: `import { scanners } from '@leyyo/scanner';
+import { ScannerAzure } from '@leyyo/scanner-azure';
+import { testKit } from '@leyyo/test'; // hide
+
+ScannerAzure.create('defender').configure({ container: 'uploads', url: 'https://velo.blob.core.windows.net' }).attach();
+// hide-start
+const event = {
+  specversion: '1.0',
+  type: 'Microsoft.Security.MalwareScanningResult',
+  source: '/subscriptions/0000',
+  id: 'aaaa0000-bb11-2222-33cc-444444dddddd',
+  data: {
+    blobUri: 'https://velo.blob.core.windows.net/uploads/licences/u-7%20front.pdf?versionid=2026-11-26T10:00:00.0000000Z',
+    scanResultType: 'Malicious',
+    scanResultDetails: { malwareNamesFound: ['DOS/EICAR_Test_File'] },
+  },
+};
+// hide-end
+
+const verdict = await scanners.receive(event);
+out('verdict', verdict);
+await testKit.reset(); // hide`,
+      },
+      {
+        id: 'scanners-events-handshake',
+        title: 'The subscription handshake of Event Grid',
+        intro:
+          'The first request a new Event Grid subscription sends to the webhook (an array, as a JSON text or parsed); the route answers it before any verdict comes. Any other body, a scan result too, gives `undefined`.',
+        kind: 'run',
+        logs: false,
+        code: `import { ScannerAzure } from '@leyyo/scanner-azure';
+
+const body = JSON.stringify([
+  { id: '2d1781af', eventType: 'Microsoft.EventGrid.SubscriptionValidationEvent', data: { validationCode: '512d38b6-c7b8-40c8-89fe-f46f9e9622b6' } },
+]);
+const validation = ScannerAzure.validationOf(body);
+out('answer', validation);`,
       },
       {
         id: 'scanners-events-transports',
@@ -626,22 +755,27 @@ app.post('/events/malware', async (req, res) => {
     examples: [
       {
         id: 'scanners-fail-closed',
-        title: 'No scanner, a scanner that is not open',
-        intro: 'Neither gives an answer; both throw.',
+        title: 'A scanner that is down',
+        intro:
+          'An optional connection that is not open (here attached and never opened) fails at once; the upload waits, it is never let through.',
         kind: 'run',
         logs: false,
-        code: `import { testTool } from '@leyyo/core/testing';
-import { scanners } from '@leyyo/scanner';
-import { ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { ScannerUnavailableError, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const file = new TextEncoder().encode('Rental r-1001');
-out('no scanner attached', await testTool.rejectionCodeOf(scanners.scan(file)));
+ScannerMemory.create('uploads').configure({}).attach(); // hide
+const uploads = scanners.get('uploads');
 
-const scanner = ScannerMemory.create('uploads').configure({}).attach(); // attached, never opened
-const error = (await testTool.rejectionOf(scanner.scan(file))) as Error & { params: Record<string, unknown> };
-out('a connection that is not open', { error: error.name, status: error.params['$status'], message: error.message, connection: error.params['connection'], op: error.params['op'] });
-await testKit.reset();`,
+try {
+  await uploads.scan(new TextEncoder().encode('Rental r-1001'));
+} catch (e) {
+  if (e instanceof ScannerUnavailableError) {
+    out('message', e.message);
+    out('params', e.params);
+  }
+}
+await testKit.reset(); // hide`,
       },
     ],
     nest: 'The errors of each client as they come; a `catch` that logs and goes on lets the file through.',
@@ -685,38 +819,55 @@ await testKit.reset();`,
     examples: [
       {
         id: 'scanners-operations',
-        title: 'What the platform sees of the scanner',
+        title: 'An export whose own stream failed',
         intro:
-          'The recorder of the test kit stands for `@leyyo/app-infra`; a hook keeps the events.',
+          'The file is missing on the disk: the error of the stream comes back as it is, not as a scanner’s, and the connection stays up.',
         kind: 'run',
         logs: false,
         code: `import { createReadStream } from 'node:fs';
-import { testTool } from '@leyyo/core/testing';
 import { ScannerHost, scanners } from '@leyyo/scanner';
-import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
-import { testKit } from '@leyyo/test';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const infra = testTool.infra().plug(); // stands for @leyyo/app-infra
-const heard: unknown[] = [];
+const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
+
+try {
+  await scanners.scan(createReadStream('/velo/exports/missing.csv'));
+} catch (e) {
+  out('export', (e as NodeJS.ErrnoException).code);
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'scanners-operations-hooks',
+        title: 'What a hook hears',
+        intro:
+          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end.',
+        kind: 'run',
+        logs: false,
+        code: `import { ScannerHost, scanners } from '@leyyo/scanner';
+import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
 const app = await testKit.app({
   classes: [ScannerHost],
   setup: () => {
-    scanners.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
+// hide-end
+scanners.hook({
+  opened: (e) => {
+    out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given });
+  },
+  closed: (e) => {
+    out('closed', e.name);
+  },
+});
+// hide-start
     ScannerMemory.create().configure({}).attach();
   },
 });
-await scanners.scan(new TextEncoder().encode('Rental r-1001'));
-await scanners.scan(Buffer.from(EICAR, 'latin1'));
-const failed = await scanners.scan(createReadStream('/velo/exports/missing.csv')).catch((e: { code?: string }) => e.code); // the caller's stream fails
-out('a stream that failed, its own error', failed);
-const check = infra.checks.get('scanner-main');
-out('the health check', { name: check?.name, critical: check?.critical ?? true, result: await check?.check(new AbortController().signal).then(() => 'UP', () => 'DOWN') });
-out('the metrics', infra.metrics.get('scanner_scans_total')?.calls.map((c) => ({ labels: c.labels, value: c.value })));
 await app.stop();
-out('the hook heard', heard);`,
+// hide-end`,
       },
     ],
     nest: 'A health indicator of `@nestjs/terminus` written for clamd; metrics through a library of your choice.',

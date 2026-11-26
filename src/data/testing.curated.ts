@@ -23,7 +23,8 @@ export const TESTING_SECTIONS: readonly PiiSink[] = [
       {
         id: 'testing-app',
         title: 'A rental that does not exist, with the repository replaced',
-        intro: 'Each `out` is what an assertion of the test would read.',
+        intro:
+          'The repository is replaced by two stored rentals; the test calls the endpoint and asserts the failure by its class.',
         kind: 'run',
         logs: false,
         code: `import { Config, config, defineNamespace, Field, Inject, Injectable, Input, NotFoundError, Output } from '@leyyo/core';
@@ -39,10 +40,15 @@ class RentalsConfig {
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
 }
 
+interface Rental {
+  id: string;
+  hours: number;
+}
+
 @Injectable()
 class RentalRepo {
-  find(_id: string): { id: string; hours: number } | undefined {
-    throw new NotFoundError('the real database is not there in a test');
+  find(_id: string): Rental | undefined {
+    return undefined; // the database query of the service
   }
 }
 
@@ -81,14 +87,16 @@ const app = await testKit.app({
 });
 
 const found = await app.call(RentalsController, 'get', { id: 'r-1042' });
-out('call, found', { ok: found.ok, body: found.ok ? found.body : undefined });
+if (found.ok) out('rental', found.body);
+
 const missing = await app.call(RentalsController, 'get', { id: 'r-9' });
 testKit.assertFailure(missing, NotFoundError, { entity: 'rental' });
-out('call, missing', { status: testKit.errorOf(missing)?.params['$status'], params: testKit.errorOf(missing)?.params });
-const http = await app.inject({ method: 'GET', path: '/rentals/r-9' });
-testKit.assertFailure(http, NotFoundError);
-out('inject, missing', { status: http.status });
-await app.stop();`,
+out('params', testKit.errorOf(missing)?.params);
+
+const reply = await app.inject({ method: 'GET', path: '/rentals/r-9' });
+testKit.assertFailure(reply, NotFoundError);
+out('status', reply.status);
+await app.stop(); // hide`,
       },
     ],
     nest: '`Test.createTestingModule({ providers }).overrideProvider(...).compile()`, then `app.init()`; a handler is called as a method, without its guards and pipes, or through supertest and a real port.',
@@ -115,20 +123,45 @@ interface Rental {
   paidAt?: string;
 }
 
-const saved: Rental[] = [];
 const rentals = defineFactory<Rental, 'paid'>({
   build: ({ index, sequence }) => ({ id: \`r-\${sequence}\`, hours: 1 + index, status: 'open' }),
-  states: { paid: (r) => ({ ...r, status: 'paid', paidAt: '2026-11-21T10:00:00Z' }) },
+  states: { paid: (rental) => ({ ...rental, status: 'paid', paidAt: '2026-11-21T10:00:00Z' }) },
+});
+
+const open = rentals.make();
+out('open', open);
+
+const paid = rentals.count(2).state('paid').make();
+out('paid', paid);`,
+      },
+      {
+        id: 'testing-factories-create',
+        title: 'Rentals saved for a test',
+        intro:
+          '`create()` builds them and hands them to `persist` in one call; an override is an object, or a function of the built record.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineFactory } from '@leyyo/test';
+
+interface Rental {
+  id: string;
+  hours: number;
+  status: 'open' | 'paid';
+}
+
+const table: Rental[] = [];
+const rentals = defineFactory<Rental>({
+  build: ({ index, sequence }) => ({ id: \`r-\${sequence}\`, hours: 1 + index, status: 'open' }),
   persist: async (records) => {
-    saved.push(...records);
+    table.push(...records);
   },
 });
 
-out('make()', rentals.make());
-out('count(2).state(paid)', rentals.count(2).state('paid').make());
-out('an override', rentals.make((r, { index }) => ({ hours: r.hours * 10 + index })));
-await rentals.count(3).create({ status: 'paid' });
-out('saved through persist', saved.map((r) => \`\${r.id} \${r.status}\`));`,
+const long = rentals.make((rental) => ({ hours: rental.hours * 10 }));
+out('long', long);
+
+await rentals.count(2).create({ status: 'paid' });
+out('table', table);`,
       },
     ],
     nest: 'Nothing built in: fixtures written by hand, or a factory library of your own.',
@@ -142,7 +175,7 @@ out('saved through persist', saved.map((r) => \`\${r.id} \${r.status}\`));`,
     examples: [
       {
         id: 'testing-calls',
-        title: 'A shop whose late fee depends on its settings and its tenant',
+        title: 'A late fee that depends on settings and the tenant',
         intro:
           'The fee comes from settings, the tenant from the context; the service logs every fee it charges, with a card number that must never be written.',
         kind: 'run',
@@ -185,13 +218,13 @@ const app = await testKit.app({
   config: { LOG_PII_KEYS: 'card' }, // as the deploy sets it
   settings: { 'velo.shop.FeeSettings': { lateFeeEur: 7 } },
 });
+
 const result = await app.call(FeeController, 'charge', { minutes: 40 }, { values: [[shopCtx.tokens.tenantId, 'izmir']] });
-out('the call', { ok: result.ok, body: result.ok ? result.body : undefined });
-out(
-  'what it logged',
-  app.logs.filter((l) => l.logger === 'velo.shop.FeeService').map((l) => ({ message: l.message, fields: l.fields })),
-);
-await app.stop();`,
+if (result.ok) out('charged', result.body);
+
+const line = app.logs.find((l) => l.logger === 'velo.shop.FeeService');
+out('logged', line?.fields);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Settings and context are code of your own in each test; the logs go to the console unless the logger is replaced with a spy.',
@@ -207,33 +240,39 @@ await app.stop();`,
         id: 'testing-fake-server',
         title: 'The payment provider, played by a fake server',
         intro:
-          'The client under test sends a charge; the fake answers the first one and refuses the second.',
+          'The client under test sends two charges; the fake accepts the first and declines the second, as the provider would.',
         kind: 'run',
         logs: false,
-        code: `import { HttpClient } from '@leyyo/http';
+        code: `import { BaseError } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { testKit } from '@leyyo/test';
 
 FetchProvider.create().client({ timeoutMs: 2000 }).attach(); // the provider the service uses
 
 let charges = 0;
-const server = await testKit.httpServer((request) => {
+const provider = await testKit.httpServer((request) => {
   if (request.path !== '/v1/charges') return { status: 404 };
   charges++;
-  return charges === 1 ? { status: 201, body: { id: 'ch_1', status: 'paid' } } : { status: 402, body: { name: 'CardDeclinedError', message: 'Card declined', params: {} } };
+  if (charges === 1) return { status: 201, body: { id: 'ch_1', status: 'paid' } };
+  return { status: 402, body: { name: 'CardDeclinedError', message: 'Card declined', params: {} } };
 });
 
-const payments = new HttpClient({ baseUrl: server.url, shouldSendCorrelationId: false, basicAuth: { user: 'sk_test', password: '' } });
-const first = await payments.post('/v1/charges', { amount: 2700, currency: 'eur' });
-let refused = '';
+const payments = new HttpClient({ baseUrl: provider.url, shouldSendCorrelationId: false, basicAuth: { user: 'sk_test', password: '' } });
+
+const charge = await payments.post('/v1/charges', { amount: 2700, currency: 'eur' });
+out('charge', charge.body);
+
 try {
   await payments.post('/v1/charges', { amount: 2700, currency: 'eur' });
 } catch (e) {
-  refused = (e as Error).name;
+  out('declined', (e as BaseError).name);
 }
-out('the client saw', { first: first.body, second: refused });
-out('the server got', server.requests.map((r) => ({ method: r.method, path: r.path, body: r.body, hasAuthorization: r.headers['authorization']?.startsWith('Basic ') === true })));
-await server.close();`,
+
+const [first] = provider.requests;
+out('body', first?.body);
+out('authorization', first?.headers['authorization']);
+await provider.close(); // hide`,
       },
     ],
     nest: 'nock or msw intercept the requests inside the process; a real server on a port is a library of your own.',
@@ -260,10 +299,11 @@ testResets.register('velo.shop.priceCache', () => priceCache.clear());
 
 const app = await testKit.app({ classes: [] });
 priceCache.set('b-17', 9);
-out('during the test', { cached: priceCache.size });
+out('during the test', priceCache.size);
+
 await app.stop();
-out('after stop()', { cached: priceCache.size });
-out('some of the resets of this process', { count: testResets.names.length, first: testResets.names.slice(0, 5) });`,
+out('after stop()', priceCache.size);
+out('resets', testResets.names.length);`,
       },
     ],
     nest: '`afterEach` with the cleanups of each test written by hand; a state a library keeps is its own business.',
@@ -311,21 +351,34 @@ describe('orders', () => {
     level: 'expert',
     label: 'Velo: one made-up world for every sample',
     summary:
-      'Velo is a made-up bicycle shop chain: cities, branches, people, brands, models, colours, reviews, test cards, and seeded factories over them, so tests, samples and these pages draw the same data from one place. Every company, brand, person, street, phone number and IBAN is made up; only the cities are real, chosen for what they test (scripts, time zones, letters). The FQNs of its types are fixed, so a sample and a test name the same `velo.catalog.Bike`.',
+      'Velo is a made-up bicycle shop chain: cities, branches, people, brands, models, colours, reviews, test cards, and seeded factories over them, so tests, samples and these pages draw the same data from one place. Every company, brand, person, street, phone number and IBAN is made up; only the cities are real, chosen for what they test (scripts, time zones, letters). The FQNs of its types are fixed, so a sample and a test name the same `velo.catalog.Bike`. `veloText.ascii` turns a name into lowercase ASCII for a login or a slug (`Yıldırım` → `yildirim`, `Øvrebø` → `ovrebo`).',
     examples: [
       {
         id: 'testing-velo',
-        title: 'A paid order, a person and a name in ASCII',
+        title: 'A paid order and a branch manager',
         intro: 'The factories give the same records on every run.',
         kind: 'run',
         logs: false,
-        code: `import { veloCities, veloFactories, veloPeople, veloText } from '@leyyo/test-velo';
+        code: `import { veloFactories, veloPeople } from '@leyyo/test-velo';
 
-out('a paid order', veloFactories.orders.state('paid').make());
-const defne = veloPeople.find((p) => p.id === 'defne-yildirim');
-out('a person', defne);
-out('the cities', { count: veloCities.length, some: veloCities.slice(0, 4).map((c) => c.name) });
-out('ascii', ['Yıldırım', 'Weißenborn', 'Øvrebø'].map((n) => veloText.ascii(n)));`,
+const order = veloFactories.orders.state('paid').make();
+out('order', order);
+
+const manager = veloPeople.find((person) => person.id === 'defne-yildirim');
+out('manager', manager);`,
+      },
+      {
+        id: 'testing-velo-cities',
+        title: 'Cities and names in ASCII',
+        intro:
+          'The cities are real, chosen for their scripts; `veloText.ascii` gives a name for a login or a slug.',
+        kind: 'run',
+        logs: false,
+        code: `import { veloCities, veloText } from '@leyyo/test-velo';
+
+out('cities', veloCities.length);
+out('first', veloCities[0]?.name);
+out('login', veloText.ascii('Weißenborn'));`,
       },
     ],
     nest: 'Each test makes up its own names and values; the docs, the samples and the tests do not share them.',
@@ -383,16 +436,47 @@ guardSuite(2, '@leyyo/graphdb-neo4j', () => import('@leyyo/graphdb-neo4j'));`,
     examples: [
       {
         id: 'testing-package-state',
-        title: 'A greetings package, its texts overridden by the application',
-        intro: 'Folders of their own stand for the package and the application.',
+        title: 'A greetings package, registered once',
+        intro:
+          'The entry point of the package registers it; a second copy (two versions in `node_modules`) fails at its import. A folder of the test stands for the package.',
         kind: 'run',
         logs: false,
-        code: `import { CORE_VERSION, createTestStage, DeveloperError, packageAssets, packageGuard } from '@leyyo/core';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+        code: `import { DeveloperError, packageGuard } from '@leyyo/core';
+import { mkdtempSync } from 'node:fs'; // hide
+import { tmpdir } from 'node:os'; // hide
+import { join } from 'node:path'; // hide
 import { pathToFileURL } from 'node:url';
 
+const packageDir = join(mkdtempSync(join(tmpdir(), 'velo-')), 'greetings'); // hide
+
+// index.ts of the package
+const entry = pathToFileURL(join(packageDir, 'dist', 'index.js')).href;
+packageGuard.register('@velo/greetings', entry);
+
+try {
+  packageGuard.register('@velo/greetings', entry); // the second copy
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}
+
+out('has', packageGuard.has('@velo/greetings'));
+out('package', packageGuard.packageOf(join(packageDir, 'dist', 'texts.js')));
+packageGuard.$testReset('@velo/greetings'); // hide`,
+      },
+      {
+        id: 'testing-package-assets',
+        title: 'Its texts, overridden by the application',
+        intro:
+          'The package ships `assets/texts/en.json`; the application has a file of its own. Folders of the test stand for both.',
+        kind: 'run',
+        logs: false,
+        code: `import { packageAssets, packageGuard } from '@leyyo/core';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'; // hide
+import { tmpdir } from 'node:os'; // hide
+import { join } from 'node:path'; // hide
+import { pathToFileURL } from 'node:url'; // hide
+
+// hide-start
 const root = mkdtempSync(join(tmpdir(), 'velo-'));
 const write = (dir: string, value: object) => {
   mkdirSync(dir, { recursive: true });
@@ -400,51 +484,53 @@ const write = (dir: string, value: object) => {
 };
 write(join(root, 'greetings', 'dist', 'assets', 'texts'), { hello: 'Hello', bye: 'Goodbye' });
 write(join(root, 'app', 'assets', 'texts'), { hello: 'Welcome to Velo' });
-
-// index.ts of the package
-const guardUrl = pathToFileURL(join(root, 'greetings', 'dist', 'guard.js')).href;
-packageGuard.register('@velo/greetings', guardUrl);
-try {
-  packageGuard.register('@velo/greetings', guardUrl); // a second copy, imported from another folder
-} catch (e) {
-  out('a second copy', (e as DeveloperError).code);
-}
-out('known', {
-  has: packageGuard.has('@velo/greetings'),
-  ownerOfAFile: packageGuard.packageOf(join(root, 'greetings', 'dist', 'texts.js')),
-});
-
-// main.ts of the application
+const entry = pathToFileURL(join(root, 'greetings', 'dist', 'index.js')).href;
+const appAssets = join(root, 'app', 'assets');
 const appDir = packageAssets.appDir;
-packageAssets.useAppDir(join(root, 'app', 'assets'));
-out('the texts, in layers', packageAssets.read('texts').map((f) => ({ origin: f.origin, value: f.value })));
+// hide-end
+packageGuard.register('@velo/greetings', entry); // index.ts of the package
+packageAssets.useAppDir(appAssets); // main.ts of the application
+
+const texts = packageAssets.read('texts').map((file) => ({ origin: file.origin, value: file.value }));
+out('texts', texts);
+// hide-start
 packageAssets.useAppDir(appDir);
 packageGuard.$testReset('@velo/greetings');
 packageAssets.$testReset('@velo/greetings');
+// hide-end`,
+      },
+      {
+        id: 'testing-test-stage',
+        title: 'A rate put aside for one test',
+        intro: 'A registry of the package keeps its staged records in a store of its own.',
+        kind: 'run',
+        logs: false,
+        code: `import { createTestStage } from '@leyyo/core';
 
-// A registry of the package, with a record a test puts aside
 class RateBook {
   private readonly _rates = new Map<string, number>([['EUR', 1]]);
   private readonly _staged = createTestStage<string, number>();
-  get(code: string) {
+
+  find(code: string): number | undefined {
     return this._rates.get(code);
   }
-  $testStage(code: string) {
+  $testStage(code: string): void {
     const rate = this._rates.get(code);
     if (rate !== undefined) this._staged.stage(code, rate);
     this._rates.delete(code);
   }
-  $testUnstage(code: string) {
+  $testUnstage(code: string): void {
     const rate = this._staged.unstage(code);
     if (rate !== undefined) this._rates.set(code, rate);
   }
 }
+
 const rates = new RateBook();
 rates.$testStage('EUR');
-const during = rates.get('EUR') ?? null;
+out('during', rates.find('EUR') ?? 'none');
+
 rates.$testUnstage('EUR');
-out('a record put aside', { during, after: rates.get('EUR') });
-out('the core', { isSemver: /^\\d+\\.\\d+\\.\\d+/.test(CORE_VERSION) });`,
+out('after', rates.find('EUR'));`,
       },
     ],
     nest: 'Two copies of a library load side by side unnoticed; the assets of a package are read by its own code from its own folder, and a test that needs a fresh module uses `jest.resetModules()`.',

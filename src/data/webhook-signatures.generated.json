@@ -2,200 +2,104 @@
   "outputs": {
     "webhook-signatures-sign": [
       {
-        "label": "the example of the spec",
-        "code": "{\n  \"webhook-id\": \"msg_p5jXN8AQM9LWM0D4loKWxJek\",\n  \"webhook-timestamp\": \"1614265330\",\n  \"webhook-signature\": \"v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=\"\n}"
-      },
-      {
-        "label": "a new secret",
-        "code": "{\n  \"prefix\": \"whsec_\",\n  \"bytes\": 32\n}"
-      },
-      {
-        "label": "a rental that ended",
+        "label": "headers",
         "code": "{\n  \"webhook-id\": \"msg_r-1001-ended\",\n  \"webhook-timestamp\": \"1795000000\",\n  \"webhook-signature\": \"v1,1NoRaO/2Qal4VpTcBFUeMwqjmEKv7OXGLSNhb4nijOQ=\"\n}"
-      },
-      {
-        "label": "the same body as bytes signs the same",
-        "code": "true"
       }
     ],
     "webhook-signatures-verify": [
       {
-        "label": "the call as it arrived",
+        "label": "message",
         "code": "{\n  \"id\": \"msg_p5jXN8AQM9LWM0D4loKWxJek\",\n  \"timestampS\": 1614265330\n}"
-      },
+      }
+    ],
+    "webhook-signatures-verify-parsed": [
       {
-        "label": "the body parsed and written again",
-        "code": "{\n  \"error\": \"WebhookSignatureInvalidError\",\n  \"message\": \"Webhook signature does not match\",\n  \"params\": {\n    \"id\": \"msg_p5jXN8AQM9LWM0D4loKWxJek\",\n    \"$status\": 401\n  }\n}"
-      },
-      {
-        "label": "without its id",
-        "code": "{\n  \"error\": \"WebhookHeaderAbsentError\",\n  \"message\": \"Webhook header webhook-id is absent\",\n  \"params\": {\n    \"header\": \"webhook-id\",\n    \"$status\": 401\n  }\n}"
-      },
-      {
-        "label": "ten minutes late",
-        "code": "{\n  \"error\": \"WebhookTimestampStaleError\",\n  \"message\": \"Webhook timestamp 1614265330 is outside the tolerance of 300000 ms\",\n  \"params\": {\n    \"timestamp\": \"1614265330\",\n    \"toleranceMs\": 300000,\n    \"$status\": 401\n  }\n}"
-      },
-      {
-        "label": "another secret",
-        "code": "{\n  \"error\": \"WebhookSignatureInvalidError\",\n  \"message\": \"Webhook signature does not match\",\n  \"params\": {\n    \"id\": \"msg_p5jXN8AQM9LWM0D4loKWxJek\",\n    \"$status\": 401\n  }\n}"
+        "label": "error",
+        "code": "\"Webhook signature does not match\""
       }
     ],
     "webhook-signatures-repeats": [
       {
-        "label": "the default tolerance",
-        "code": "300000"
-      },
-      {
-        "label": "the first try",
+        "label": "first try",
         "code": "\"200, handled\""
       },
       {
-        "label": "the same message tried again",
+        "label": "second try",
         "code": "\"200, already handled\""
       },
       {
-        "label": "the first call sent again an hour later",
+        "label": "replayed an hour later",
         "code": "\"401, WebhookTimestampStaleError\""
-      },
-      {
-        "label": "handled",
-        "code": "[\n  \"msg_r-1001-ended\"\n]"
       }
     ],
     "webhook-signatures-rotation": [
       {
-        "label": "the header during the rotation",
-        "code": "[\n  \"v1,h8nbTB9nizZrGdv17FbPX9fMcd0oTYAOhOEZh7VD1gU=\",\n  \"v1,Q6rY4VePMTSJm5lyyLe5zxQYxo8xp7priqpgRq5J3RI=\"\n]"
-      },
+        "label": "signature",
+        "code": "\"v1,h8nbTB9nizZrGdv17FbPX9fMcd0oTYAOhOEZh7VD1gU= v1,Q6rY4VePMTSJm5lyyLe5zxQYxo8xp7priqpgRq5J3RI=\""
+      }
+    ],
+    "webhook-signatures-rotation-receiver": [
       {
-        "label": "a receiver with the old secret",
-        "code": "\"passes: msg_r-1001-ended\""
-      },
-      {
-        "label": "a receiver with the new secret",
-        "code": "\"passes: msg_r-1001-ended\""
-      },
-      {
-        "label": "a receiver that holds both",
-        "code": "\"passes: msg_r-1001-ended\""
-      },
-      {
-        "label": "only entries of other versions",
-        "code": "\"WebhookSignatureInvalidError\""
+        "label": "message",
+        "code": "{\n  \"id\": \"msg_r-1001-ended\",\n  \"timestampS\": 1795000000\n}"
       }
     ],
     "webhook-signatures-asymmetric": [
       {
-        "label": "the public key of the spec",
+        "label": "publicKey",
         "code": "\"whpk_uWKK13PfwqyOgrqT0OrWKcS2uVD7e89+oUKnkoPjx7w=\""
       },
       {
-        "label": "the headers",
+        "label": "headers",
         "code": "{\n  \"webhook-id\": \"msg_2KWPBgLlAfxdpx2AI54pPJ85f4W\",\n  \"webhook-timestamp\": \"1674087231\",\n  \"webhook-signature\": \"v2a,kG9XaxZjAEpKB8KeQQb5G1Xp73YH5Rf5gxoWe7cg1kYMiyspdtZXe9w+dAwKeOurAwxfqmlOG/QR4m9s37DzAg==\"\n}"
-      },
+      }
+    ],
+    "webhook-signatures-asymmetric-verify": [
       {
-        "label": "the public key and the endpoint id",
-        "code": "\"passes: msg_2KWPBgLlAfxdpx2AI54pPJ85f4W\""
-      },
-      {
-        "label": "another endpoint id",
-        "code": "\"WebhookSignatureInvalidError\""
-      },
-      {
-        "label": "no endpoint id",
-        "code": "\"leyyo.webhook.invalid-endpoint-id\""
-      },
-      {
-        "label": "a new key pair",
-        "code": "{\n  \"secretKey\": \"whsk_\",\n  \"publicKey\": \"whpk_\",\n  \"matches\": true\n}"
-      },
-      {
-        "label": "a secret and a key on one call",
-        "code": "[\n  \"v1\",\n  \"v2a\"\n]"
+        "label": "message",
+        "code": "{\n  \"id\": \"msg_2KWPBgLlAfxdpx2AI54pPJ85f4W\",\n  \"timestampS\": 1674087231\n}"
       }
     ],
     "webhook-signatures-sender-keys": [
       {
-        "label": "webhooks.publicKeys()",
+        "label": "publicKeys",
         "code": "[\n  \"whpk_uWKK13PfwqyOgrqT0OrWKcS2uVD7e89+oUKnkoPjx7w=\"\n]"
       }
     ],
     "webhook-signatures-schemes": [
       {
-        "label": "WebhookSchemeItems",
-        "code": "[\n  \"standard\",\n  \"stripe\",\n  \"github\",\n  \"slack\",\n  \"shopify\"\n]"
-      },
+        "label": "event",
+        "code": "{\n  \"timestampS\": 1795000000\n}"
+      }
+    ],
+    "webhook-signatures-schemes-qstash": [
       {
-        "label": "as sent",
-        "code": "{\n  \"standard\": {\n    \"id\": \"msg_1\",\n    \"timestampS\": 1795000000\n  },\n  \"stripe\": {\n    \"timestampS\": 1795000000\n  },\n  \"github\": {\n    \"id\": \"d-1\"\n  },\n  \"slack\": {\n    \"timestampS\": 1795000000\n  },\n  \"shopify\": {\n    \"id\": \"w-1\"\n  }\n}"
-      },
-      {
-        "label": "a changed body",
-        "code": "{\n  \"standard\": \"WebhookSignatureInvalidError\",\n  \"stripe\": \"WebhookSignatureInvalidError\",\n  \"github\": \"WebhookSignatureInvalidError\",\n  \"slack\": \"WebhookSignatureInvalidError\",\n  \"shopify\": \"WebhookSignatureInvalidError\"\n}"
-      },
-      {
-        "label": "ten minutes later",
-        "code": "{\n  \"standard\": \"WebhookTimestampStaleError\",\n  \"stripe\": \"WebhookTimestampStaleError\",\n  \"github\": {\n    \"id\": \"d-1\"\n  },\n  \"slack\": \"WebhookTimestampStaleError\",\n  \"shopify\": {\n    \"id\": \"w-1\"\n  }\n}"
-      },
-      {
-        "label": "an unknown scheme",
-        "code": "\"leyyo.webhook.unknown-scheme\""
-      },
-      {
-        "label": "no secret",
-        "code": "\"leyyo.webhook.no-secret\""
+        "label": "push",
+        "code": "{\n  \"id\": \"msg_26hZCxZCuWyyTWPmSVBrNB882AMR\",\n  \"timestampS\": 1795000000\n}"
       }
     ],
     "webhook-signatures-provider-schemes": [
       {
-        "label": "the call as it came",
+        "label": "as it came",
         "code": "\"valid\""
-      },
-      {
-        "label": "a changed signature",
-        "code": "\"invalid\""
-      },
-      {
-        "label": "no header",
-        "code": "\"invalid\""
       },
       {
         "label": "an hour later",
         "code": "\"stale\""
       },
       {
-        "label": "isFresh of odd timestamps",
-        "code": "[\n  true,\n  false,\n  false,\n  false\n]"
+        "label": "tampered",
+        "code": "\"invalid\""
       }
     ],
     "webhook-signatures-mistakes": [
       {
-        "label": "no secret",
-        "code": "\"leyyo.webhook.no-secret\""
-      },
-      {
-        "label": "a secret that is not base64",
-        "code": "{\n  \"code\": \"leyyo.webhook.invalid-secret\",\n  \"params\": {\n    \"index\": 1,\n    \"$code\": \"leyyo.webhook.invalid-secret\"\n  }\n}"
-      },
-      {
-        "label": "a key of 3 bytes",
+        "label": "code",
         "code": "\"leyyo.webhook.invalid-secret\""
       },
       {
-        "label": "an empty id",
-        "code": "\"leyyo.webhook.sign.empty-id\""
-      },
-      {
-        "label": "a timestamp with a fraction",
-        "code": "\"leyyo.webhook.sign.invalid-timestamp\""
-      },
-      {
-        "label": "a public key that signs",
-        "code": "\"leyyo.webhook.sign.public-key\""
-      },
-      {
-        "label": "an endpoint id with a dot",
-        "code": "\"leyyo.webhook.invalid-endpoint-id\""
+        "label": "index",
+        "code": "1"
       }
     ]
   }

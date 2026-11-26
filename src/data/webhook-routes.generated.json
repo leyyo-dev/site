@@ -2,130 +2,74 @@
   "outputs": {
     "webhook-routes-setup": [
       {
-        "label": "POST /endpoints",
-        "code": "{\n  \"status\": 201,\n  \"owner\": \"org-velo\",\n  \"endpointStatus\": \"active\",\n  \"secret\": \"whsec_…\"\n}"
+        "label": "status",
+        "code": "201"
       },
       {
-        "label": "GET /endpoints",
-        "code": "{\n  \"status\": 200,\n  \"count\": 1,\n  \"pagination\": {\n    \"limit\": 20,\n    \"offset\": 0,\n    \"total\": 1\n  },\n  \"hasSecret\": false\n}"
+        "label": "owner",
+        "code": "\"org-velo\""
       },
       {
-        "label": "no key",
-        "code": "\"401 leyyo.core.UnauthorizedError\""
-      },
-      {
-        "label": "a wrong key",
-        "code": "\"401 leyyo.security.CredentialsInvalidError\""
-      },
-      {
-        "label": "WebhookControllers without ownerOf",
-        "code": "\"leyyo.webhook.http.no-owner-of\""
+        "label": "endpoint status",
+        "code": "\"active\""
       }
     ],
     "webhook-routes-endpoints": [
       {
-        "label": "PATCH",
-        "code": "{\n  \"status\": 200,\n  \"endpoint\": \"active\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.*\"\n  ],\n  \"description\": null,\n  \"disabledReason\": null\n}"
+        "label": "status",
+        "code": "\"paused\""
       },
       {
-        "label": "POST /pause",
-        "code": "{\n  \"status\": 200,\n  \"endpoint\": \"paused\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.*\"\n  ],\n  \"description\": null,\n  \"disabledReason\": null\n}"
+        "label": "url",
+        "code": "\"https://hooks.new.acme.example/in\""
       },
       {
-        "label": "POST /resume",
-        "code": "{\n  \"status\": 200,\n  \"endpoint\": \"active\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.*\"\n  ],\n  \"description\": null,\n  \"disabledReason\": null\n}"
+        "label": "status",
+        "code": "\"active\""
+      }
+    ],
+    "webhook-routes-endpoints-refused": [
+      {
+        "label": "status",
+        "code": "400"
       },
       {
-        "label": "POST /disable",
-        "code": "{\n  \"status\": 200,\n  \"endpoint\": \"disabled\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.*\"\n  ],\n  \"description\": null,\n  \"disabledReason\": \"owner\"\n}"
-      },
-      {
-        "label": "POST /resume again",
-        "code": "{\n  \"status\": 200,\n  \"endpoint\": \"active\",\n  \"types\": [\n    \"invoices.*\",\n    \"rentals.*\"\n  ],\n  \"description\": null,\n  \"disabledReason\": null\n}"
-      },
-      {
-        "label": "POST /rotate-secret",
-        "code": "{\n  \"status\": 200,\n  \"keys\": [\n    \"secret\"\n  ]\n}"
-      },
-      {
-        "label": "POST /send-test",
-        "code": "{\n  \"status\": 202,\n  \"keys\": [\n    \"messageId\",\n    \"deliveryIds\"\n  ]\n}"
-      },
-      {
-        "label": "PATCH a local URL",
-        "code": "\"400 leyyo.webhook.WebhookUrlInvalidError\""
-      },
-      {
-        "label": "PATCH no types",
-        "code": "\"400 leyyo.webhook.WebhookTypeInvalidError\""
-      },
-      {
-        "label": "POST a private IP",
-        "code": "\"400 leyyo.webhook.WebhookUrlInvalidError\""
-      },
-      {
-        "label": "DELETE",
-        "code": "\"204\""
-      },
-      {
-        "label": "GET after it",
-        "code": "\"404 leyyo.webhook.WebhookRecordNotFoundError\""
+        "label": "error",
+        "code": "\"leyyo.webhook.WebhookUrlInvalidError\""
       }
     ],
     "webhook-routes-owners": [
       {
-        "label": "as the bikeshop",
-        "code": "{\n  \"GET /endpoints/ep_…\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"PATCH /endpoints/ep_…\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"DELETE /endpoints/ep_…\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"POST /endpoints/ep_…/rotate-secret\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"GET /endpoints/ep_…/deliveries\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"GET /messages/msg_…\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"POST /messages/msg_…/replay\": \"404 leyyo.webhook.WebhookRecordNotFoundError\",\n  \"GET /deliveries/dlv_…/attempts\": \"404 leyyo.webhook.WebhookRecordNotFoundError\"\n}"
+        "label": "bikeshop",
+        "code": "\"404 leyyo.webhook.WebhookRecordNotFoundError\""
       },
       {
-        "label": "the bikeshop’s list",
-        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 0\n}"
-      },
-      {
-        "label": "still there for Velo",
+        "label": "velo",
         "code": "200"
       }
     ],
     "webhook-routes-deliveries": [
       {
-        "label": "POST /send-test",
-        "code": "{\n  \"status\": 202,\n  \"deliveries\": 1\n}"
+        "label": "status",
+        "code": "202"
       },
       {
-        "label": "GET /messages/:messageId",
-        "code": "{\n  \"status\": 200,\n  \"type\": \"webhooks.test-sent\",\n  \"data\": {\n    \"endpointId\": \"…\",\n    \"sentAt\": \"…\"\n  }\n}"
+        "label": "delivery",
+        "code": "{\n  \"status\": \"succeeded\",\n  \"attempt\": 1,\n  \"lastStatus\": 200\n}"
       },
       {
-        "label": "GET /deliveries/:deliveryId",
-        "code": "{\n  \"status\": 200,\n  \"delivery\": \"succeeded\",\n  \"attempt\": 1,\n  \"lastStatus\": 200,\n  \"fields\": [\n    \"attempt\",\n    \"createdAt\",\n    \"doneAt\",\n    \"endpointId\",\n    \"id\",\n    \"lastStatus\",\n    \"messageId\",\n    \"owner\",\n    \"status\"\n  ]\n}"
+        "label": "attempts",
+        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 200\n  }\n]"
+      }
+    ],
+    "webhook-routes-replay": [
+      {
+        "label": "status",
+        "code": "202"
       },
       {
-        "label": "GET .../attempts",
-        "code": "{\n  \"items\": [\n    {\n      \"attempt\": 1,\n      \"status\": 200\n    }\n  ],\n  \"pagination\": {}\n}"
-      },
-      {
-        "label": "POST /replay",
-        "code": "{\n  \"status\": 202,\n  \"deliveries\": 1\n}"
-      },
-      {
-        "label": "the same webhook-id twice",
-        "code": "[\n  true,\n  true\n]"
-      },
-      {
-        "label": "GET .../deliveries?status=succeeded&limit=500",
-        "code": "{\n  \"status\": 200,\n  \"pagination\": {\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
-      },
-      {
-        "label": "GET .../deliveries?status=lost",
-        "code": "\"422 leyyo.core.ValidationError\""
-      },
-      {
-        "label": "GET /messages/:messageId/deliveries",
-        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 2\n}"
-      },
-      {
-        "label": "GET /public-keys",
-        "code": "{\n  \"publicKeys\": []\n}"
+        "label": "succeeded",
+        "code": "2"
       }
     ]
   }

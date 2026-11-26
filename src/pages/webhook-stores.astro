@@ -10,6 +10,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -56,13 +57,19 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   headings={partHeadings(WEBHOOK_STORES_SECTIONS)}
 >
   <p>
-    The examples run in memory, nothing to install: SQLite in memory for the SQL store and the
-    memory store of <code>@leyyo/document/testing</code> for the document store. Where a store is
-    shown on its own, its records have fixed ids and times. The outputs come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    The examples run as they are shown, in memory, nothing to install: SQLite in memory for the SQL
+    store and the memory store of <code>@leyyo/document</code> standing in for MongoDB; the test kit
+    that starts each application is left out of the page. Where a store is shown on its own, its
+    records are written with fixed ids and times, out of sight. A <code>// →</code> comment shows
+    what a line printed when the examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={WEBHOOK_STORES_SECTIONS} outputs={outputs} page="webhook-stores">
+  <PartedSections
+    sections={WEBHOOK_STORES_SECTIONS}
+    outputs={outputs}
+    page="webhook-stores"
+    natural
+  >
     <p>
       <Kind kind="package" name="@leyyo/webhook-sql" /> and
       <Kind kind="package" name="@leyyo/webhook-document" /> are the stores of
@@ -127,32 +134,16 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
     </div>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {DEVELOPER_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={DEVELOPER_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       <code>@leyyo/webhook-sql</code> 0.1.0 and <code>@leyyo/webhook-document</code> 0.1.3 take
       <code>@leyyo/webhook</code> and the base package of their kind (<code>@leyyo/sql</code>,

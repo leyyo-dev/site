@@ -5,8 +5,9 @@
  * remote services and the classification of node-redis errors. The examples run as they are
  * shown, one process each (`npm run examples:generate utilities`, `isolate`); their outputs go
  * into `utilities.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
- * `out('label', expr);` is shown as `console.log(expr);` with a short value in a `// →` comment, so
- * an example is written as an application's code, one scenario each, never printing a random value.
+ * `out('label', expr);` is shown as `console.log(expr);` with a short value in a `// →` comment.
+ * Each example starts from a moment of a Velo developer (a bug, a request) told in its intro, and
+ * shows the code where it lives in the app, with its file name, never printing a random value.
  * Edge cases and misuse errors are told in the summary, not printed.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
@@ -24,18 +25,38 @@ export const UTILITIES_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'utilities-uuid',
-        title: 'Keys of rentals',
-        intro: 'A v7 key for a new rental, and a key a caller sent checked before it is used.',
+        title: 'Rental keys that keep the index tidy, and URLs nobody can break',
+        intro:
+          'The rentals table had random v4 keys, and by the millionth row every insert landed somewhere in the middle of the index. v7 keys start with the time, so a new rental goes to the end. And since support kept pasting bike ids into rental URLs, an id that is no UUID stops before the database.',
         kind: 'run',
         logs: false,
-        code: `import { uuidTool } from '@leyyo/util-uuid';
+        code: `// src/rentals/rental.service.ts
+import { uuidTool } from '@leyyo/util-uuid';
 
-const rentalId = uuidTool.v7();
-out('version', uuidTool.versionOf(rentalId));
+interface Rental {
+  id: string;
+  bikeId: string;
+}
 
-out('valid', uuidTool.isValid('019A3B1E-7C2F-7D41-9E0A-5B6C7D8E9F10'));
-out('not a UUID', uuidTool.isValid('b-17'));
-out('nil', uuidTool.nil);`,
+const table = new Map<string, Rental>(); // the rentals table, in memory for this page
+
+function startRental(bikeId: string): Rental {
+  const rental = { id: uuidTool.v7(), bikeId }; // later rentals sort after earlier ones
+  table.set(rental.id, rental);
+  return rental;
+}
+
+function findRental(id: string): Rental | undefined {
+  if (!uuidTool.isValid(id)) return undefined; // no query for something that can't be a key
+  return table.get(id);
+}
+
+const rental = startRental('b-17');
+const found = findRental(rental.id);
+out('found?.bikeId', found?.bikeId);
+
+const pasted = findRental('b-17'); // a bike id, pasted into the rental URL
+out('pasted', pasted);`,
       },
     ],
     nest: 'The `uuid` package or `crypto.randomUUID()` (v4 only) in each service.',
@@ -49,36 +70,57 @@ out('nil', uuidTool.nil);`,
     examples: [
       {
         id: 'utilities-dates',
-        title: 'A monthly rental pass',
-        intro: 'A pass bought on the last day of January.',
+        title: 'A monthly pass bought on 31 January',
+        intro:
+          'Support forwarded a polite but confused mail: a rider bought a monthly pass on 31 January and the app said it ran until 3 March. The old code did `setMonth(getMonth() + 1)`, and February has no 31st. Now the day stays inside the month.',
         kind: 'run',
         logs: false,
-        code: `import { dateTool } from '@leyyo/util-date';
+        code: `// src/passes/pass.service.ts
+import { dateTool } from '@leyyo/util-date';
 
-const bought = '2026-01-31T10:00:00Z';
-out('expires', dateTool.add(bought, 1, 'month'));
-out('month starts', dateTool.startOf(bought, 'month'));
-out('month ends', dateTool.endOf(bought, 'month'));
-out('day of week', dateTool.part(bought, 'day-of-week'));
+function monthlyPass(riderId: string, boughtAt: string) {
+  // One calendar month, in UTC, whatever time zone the pod runs in
+  return { riderId, boughtAt, expiresAt: dateTool.add(boughtAt, 1, 'month') };
+}
 
-const pickup = '2026-01-31T10:00'; // no offset: read as UTC
-out('due back', dateTool.add(pickup, 2, 'hour'));`,
+const pass = monthlyPass('r-7', '2026-01-31T10:00:00Z');
+out('pass.expiresAt', pass.expiresAt);`,
       },
       {
         id: 'utilities-dates-relative',
-        title: 'Passes older than 30 days',
+        title: 'The nightly job that tidies up passes',
         intro:
-          'The same `RelativeTime` a date validator takes. The moment is fixed here; a service leaves `from` out and gets the current time.',
+          'Every night at two the job hides passes that ended more than 30 days ago and tells finance which range last month was. The scheduler hands the job the time it started, which also keeps this page the same on every run.',
         kind: 'run',
-        logs: false,
-        code: `import { dateTool, type RelativeTime } from '@leyyo/util-date';
+        code: `// src/passes/pass-housekeeping.job.ts
+import { logger } from '@leyyo/core';
+import { dateTool } from '@leyyo/util-date';
+import type { RelativeTime } from '@leyyo/util-date';
 
-const now = '2026-05-14T15:42:17Z';
+const log = logger.named('velo.passes');
 const thirtyDaysAgo: RelativeTime = { amount: -30, unit: 'day' };
-const startOfTomorrow: RelativeTime = { amount: 1, unit: 'day', edge: ['start', 'day'] };
 
-out('expired', dateTool.isBefore('2026-04-01T09:00:00Z', thirtyDaysAgo, now));
-out('next pickup slot', dateTool.resolve(startOfTomorrow, now));`,
+const passes = [
+  { id: 'p-311', expiresAt: '2025-12-20T10:00:00Z' },
+  { id: 'p-412', expiresAt: '2026-01-25T10:00:00Z' },
+];
+
+function runHousekeeping(startedAt: string): void {
+  // Ended more than 30 days before this run: gone from the rider's app
+  const archived = passes
+    .filter((pass) => dateTool.isBefore(pass.expiresAt, thirtyDaysAgo, startedAt))
+    .map((pass) => pass.id);
+
+  // Last month, from its first millisecond to its last, so finance never loses the 31st at 23:59
+  const lastMonth = dateTool.subtract(startedAt, 1, 'month');
+  log.info('passes tidied', {
+    archived,
+    reportFrom: dateTool.startOf(lastMonth, 'month').toISOString(),
+    reportTo: dateTool.endOf(lastMonth, 'month').toISOString(),
+  });
+}
+
+runHousekeeping('2026-02-01T02:00:00Z');`,
       },
     ],
     nest: 'date-fns, Day.js or Luxon used directly, in the time zone of the process unless each call says otherwise.',
@@ -88,58 +130,54 @@ out('next pickup slot', dateTool.resolve(startOfTomorrow, now));`,
     level: 'beginner',
     label: 'Collections',
     summary:
-      "`collection` of `@leyyo/util-collection` works on arrays and objects, on `es-toolkit`; answers are new arrays and objects, inputs are never changed. The set operations (`unique`, `isDuplicated`, `intersection`, `difference`, `union`, `includesAny`, `includesEvery`, `toMap`) take an optional `by`, the key that makes two items the same; without it an item is compared by itself (`SameValueZero`). `unique` keeps the first of each key, `toMap` the last. `orderByKeys(items, keys)` puts records loaded by ids back in the order of the ids, the others after them. `sort` orders naturally without a compare function: numbers and bigints first, then texts, dates, booleans and any other value, then `NaN` and invalid dates, `undefined` last; texts by code point (`B` before `a`) unless a collator is given. `get(value, path)` reads `'a.b[0].c'` or `['a', 'b', 0, 'c']`, `undefined` when it is not there; `sortKeys` sorts the keys of plain objects, deep by default (`isDeep: false` for the top only); `shuffle` gives a random order. For what JavaScript already does (`items.at(-1)`, `Object.groupBy`), it is used as it is.",
+      "`collection` of `@leyyo/util-collection` works on arrays and objects, on `es-toolkit`; answers are new arrays and objects, inputs are never changed. The set operations (`unique`, `isDuplicated`, `intersection`, `difference`, `union`, `includesAny`, `includesEvery`, `toMap`) take an optional `by`, the key that makes two items the same; without it an item is compared by itself (`SameValueZero`). `unique` keeps the first of each key, `toMap` the last. `orderByKeys(items, keys)` puts records loaded by ids back in the order of the ids, the others after them. `sort` orders naturally without a compare function: numbers and bigints first, then texts, dates, booleans and any other value, then `NaN` and invalid dates, `undefined` last; texts by code point (`B` before `a`, and `Ömer` after `Zeynep`) unless a collator is given: `collection.sort(riders, { collator: new Intl.Collator('tr') })` puts `Çağla` after `Can` and `Ömer` after `Oya`. `get(value, path)` reads `'a.b[0].c'` or `['a', 'b', 0, 'c']`, `undefined` when it is not there; `sortKeys` sorts the keys of plain objects, deep by default (`isDeep: false` for the top only); `shuffle` gives a random order. For what JavaScript already does (`items.at(-1)`, `Object.groupBy`), it is used as it is.",
     examples: [
       {
         id: 'utilities-collections',
-        title: 'Free bikes of a station',
-        intro: 'The docked bikes, without the double reading and without the reserved ones.',
+        title: 'A station screen that shows each free bike once',
+        intro:
+          'A rider walked to a station the app said had two free bikes and found one, already reserved. The dock reports a bike twice when it wobbles in its lock, and the screen never looked at reservations.',
         kind: 'run',
         logs: false,
-        code: `import { collection } from '@leyyo/util-collection';
+        code: `// src/stations/station.service.ts
+import { collection } from '@leyyo/util-collection';
 
-const byId = (bike: { id: string }): string => bike.id;
-const docked = [{ id: 'b-17' }, { id: 'b-03' }, { id: 'b-17' }, { id: 'b-42' }];
-const reserved = [{ id: 'b-42' }];
+interface DockedBike {
+  id: string;
+}
 
-const free = collection.difference(collection.unique(docked, byId), reserved, byId);
+const byId = (bike: DockedBike): string => bike.id;
+
+function freeBikes(docked: DockedBike[], reserved: DockedBike[]): DockedBike[] {
+  // A wobbly bike reports twice; a reserved one is not free, whatever the dock says
+  return collection.difference(collection.unique(docked, byId), reserved, byId);
+}
+
+const free = freeBikes([{ id: 'b-17' }, { id: 'b-03' }, { id: 'b-17' }, { id: 'b-42' }], [{ id: 'b-42' }]);
 out('free', free);`,
       },
       {
         id: 'utilities-collections-order',
-        title: 'Bikes loaded by their ids',
-        intro: 'The database answers in its own order; the page wants the order it asked for.',
+        title: 'Favourites that stay where the rider put them',
+        intro:
+          'Riders pin their favourite bikes, and on every refresh the list came back in a different order, because the database answers `WHERE id IN (...)` in whatever order suits it.',
         kind: 'run',
         logs: false,
-        code: `import { collection } from '@leyyo/util-collection';
+        code: `// src/favourites/favourite.service.ts
+import { collection } from '@leyyo/util-collection';
 
-const ids = ['b-17', 'b-03', 'b-42'];
-const rows = [{ id: 'b-42', km: 120 }, { id: 'b-03', km: 8 }, { id: 'b-17', km: 64 }];
+interface BikeRow {
+  id: string;
+  km: number;
+}
 
-const bikes = collection.orderByKeys(rows, ids, (row) => row.id);
-out('bikes', bikes);`,
-      },
-      {
-        id: 'utilities-collections-sort',
-        title: 'Riders in Turkish order',
-        intro: 'A collator for the language of the list; without one, texts sort by code point.',
-        kind: 'run',
-        logs: false,
-        code: `import { collection } from '@leyyo/util-collection';
+function favouritesOf(pinned: string[], rows: BikeRow[]): BikeRow[] {
+  return collection.orderByKeys(rows, pinned, (row) => row.id); // the order the rider chose
+}
 
-const riders = ['Zeynep', 'Çağla', 'Can', 'Ömer', 'Oya'];
-out('sorted', collection.sort(riders, { collator: new Intl.Collator('tr') }));`,
-      },
-      {
-        id: 'utilities-collections-get',
-        title: 'A value deep in a ride',
-        intro: 'A path, as a config or a filter names it.',
-        kind: 'run',
-        logs: false,
-        code: `import { collection } from '@leyyo/util-collection';
-
-const ride = { bike: { id: 'b-17', parts: [{ name: 'chain', km: 900 }] } };
-out('first part', collection.get(ride, 'bike.parts[0].name'));`,
+const rowsFromDb = [{ id: 'b-42', km: 120 }, { id: 'b-03', km: 8 }, { id: 'b-17', km: 64 }];
+const favourites = favouritesOf(['b-17', 'b-03', 'b-42'], rowsFromDb);
+out('favourites', favourites);`,
       },
     ],
     nest: 'lodash or es-toolkit called directly, the key and the order written at every call.',
@@ -153,59 +191,57 @@ out('first part', collection.get(ride, 'bike.parts[0].name'));`,
     examples: [
       {
         id: 'utilities-item-keys',
-        title: 'Bikes by their frame number',
+        title: 'Say once what makes two bikes the same',
         intro:
-          'No `by` anywhere: the class says what makes two bikes the same and how they are ordered.',
+          'The supplier’s fleet file lists a bike again every time it comes back from repair, with a fresh battery reading. Three places deduplicated bikes, two by frame number and one by object, and the fleet page counted one bike twice. Now the class says it, and every call follows.',
         kind: 'run',
         logs: false,
-        code: `import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
+        code: `// src/fleet/bike.ts
+import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
 
-@ItemKey('frameNo')
-@ItemOrder('model')
+@ItemKey('frameNo') // the frame number is the bike; the battery reading is just today
+@ItemOrder('model') // the fleet page lists bikes by model
 class Bike {
   constructor(readonly frameNo: string, readonly model: string, readonly battery: number) {}
 }
 
-const fleet = [new Bike('VX-1', 'Trail', 80), new Bike('VX-2', 'City', 60), new Bike('VX-1', 'Trail', 15)];
-
-out('frame numbers', collection.unique(fleet).map((bike) => bike.frameNo));
-out('models', collection.sort(fleet).map((bike) => bike.model));
-out('same bike', collection.isEqual(fleet[0], fleet[2]));`,
-      },
-      {
-        id: 'utilities-item-keys-subclass',
-        title: 'Rental bikes, fullest battery first',
-        intro: 'A subclass keeps the key of its parent and brings an order of its own.',
-        kind: 'run',
-        logs: false,
-        code: `import { collection, ItemKey, ItemOrder } from '@leyyo/util-collection';
-
-@ItemKey('frameNo')
-@ItemOrder('model')
-class Bike {
-  constructor(readonly frameNo: string, readonly model: string, readonly battery: number) {}
+// src/fleet/fleet-import.service.ts
+function importFleet(rows: Bike[]): Bike[] {
+  return collection.sort(collection.unique(rows)); // no key and no compare function at the call
 }
 
-@ItemOrder((a: Bike, b: Bike) => b.battery - a.battery)
-class RentalBike extends Bike {}
-
-const rentals = [new RentalBike('VX-4', 'Urban', 30), new RentalBike('VX-5', 'Urban', 95)];
-out('batteries', collection.sort(rentals).map((bike) => bike.battery));`,
+const fleet = importFleet([
+  new Bike('VX-1', 'Trail', 80),
+  new Bike('VX-2', 'City', 60),
+  new Bike('VX-1', 'Trail', 15), // back from repair
+]);
+out('fleet', fleet);`,
       },
       {
         id: 'utilities-item-keys-deep',
-        title: 'Search filters sent twice',
-        intro: 'The same filter with its keys in another order is the same filter.',
+        title: 'A saved search that is saved only once',
+        intro:
+          'A rider saved the same search twice, once from the map and once from the list. The two screens build the filter with its keys in a different order, so the plain comparison said they differed.',
         kind: 'run',
         logs: false,
-        code: `import { collection } from '@leyyo/util-collection';
+        code: `// src/searches/saved-search.service.ts
+import { collection } from '@leyyo/util-collection';
 
-const filters = [
-  { city: 'Istanbul', tags: ['e-bike'] },
-  { tags: ['e-bike'], city: 'Istanbul' },
+interface SearchFilter {
+  city?: string;
+  tags?: string[];
+}
+
+function savedSearchesOf(filters: SearchFilter[]): SearchFilter[] {
+  return collection.unique(filters, collection.deepKey()); // same content, same search
+}
+
+const saved = savedSearchesOf([
+  { city: 'Istanbul', tags: ['e-bike'] }, // from the map
+  { tags: ['e-bike'], city: 'Istanbul' }, // from the list
   { city: 'Izmir' },
-];
-out('distinct', collection.unique(filters, collection.deepKey()));`,
+]);
+out('saved', saved);`,
       },
     ],
     nest: 'A key function passed to every call (`uniqBy`, `sortBy` of lodash); nothing on the class says what makes two instances the same.',
@@ -215,65 +251,71 @@ out('distinct', collection.unique(filters, collection.deepKey()));`,
     level: 'beginner',
     label: 'Builders',
     summary:
-      '`builder` of `@leyyo/util-builder` builds a value of a class or an interface with a fluent chain: one setter per property, then `$finalize()`. `builder.build<T>()` starts from an empty plain object, `build<T>(defaults)` from defaults (an object, or `[key, value]` pairs), `build(Cls)` from `new Cls()`, `build(Cls, args)` from `new Cls(...args)` when `args` is an array, `build(Cls, instance)` from that instance as it is, `build(Cls, defaults)` from `new Cls()` with the defaults. The controls start with `$`, so they never clash with a property: `$finalize()` ends the chain and returns the value, `$callback(fn)` is called with the value when the chain is finalized, `$setItem(fn)` after every setter. `builder.retrieve(lambda, ...)` runs the lambda on a new chain and returns the value, finalizing a chain the lambda returns. A finalized chain takes no more calls (`leyyo.util.builder.finalized`). Symbols, `then`, `toJSON` and the members of `Object.prototype` are not setters, so a chain is never taken for a promise, `JSON.stringify` never calls a setter and no key replaces the prototype. The defaults are copied by assignment, so the setters of a class run for them; a `__proto__` key among them (as `JSON.parse` makes it from a request body), for a plain object, pairs or a class, stays a plain property and never replaces the prototype either.',
+      '`builder` of `@leyyo/util-builder` builds a value of a class or an interface with a fluent chain: one setter per property, then `$finalize()`. `builder.build<T>()` starts from an empty plain object, `build<T>(defaults)` from defaults (an object, or `[key, value]` pairs), `build(Cls)` from `new Cls()`, `build(Cls, args)` from `new Cls(...args)` when `args` is an array, `build(Cls, instance)` from that instance as it is, `build(Cls, defaults)` from `new Cls()` with the defaults. Why `$finalize()` at the end: until then you hold a Proxy, not your object. Every property you read on it is a setter (`chain.hours` is a function, not 3), so passing the chain on, saving it or comparing it gives the wrong thing. `$finalize()` hands back the object itself, the instance of the class you gave (or the plain object of the interface), typed as `T`, and closes the chain. Why the `$`: every other name on the chain is one of your fields, and your class may well have a field called `callback` or `status`. A `$` never starts a field name you would write, so `$finalize`, `$callback` and `$setItem` can never be mistaken for a setter, and no field is ever hidden behind a control. The controls: `$finalize()` ends the chain and returns the value, `$callback(fn)` is called with the value when the chain is finalized, `$setItem(fn)` after every setter. `builder.retrieve(lambda, ...)` runs the lambda on a new chain and returns the value, finalizing a chain the lambda returns. A finalized chain takes no more calls (`leyyo.util.builder.finalized`). Symbols, `then`, `toJSON` and the members of `Object.prototype` are not setters, so a chain is never taken for a promise, `JSON.stringify` never calls a setter and no key replaces the prototype. The defaults are copied by assignment, so the setters of a class run for them; a `__proto__` key among them (as `JSON.parse` makes it from a request body), for a plain object, pairs or a class, stays a plain property and never replaces the prototype either.',
     examples: [
       {
         id: 'utilities-builder',
-        title: 'A rental, set field by field',
-        intro: 'A class with its defaults; the chain sets the rest.',
+        title: 'A receipt you can read without counting arguments',
+        intro:
+          "The receipt used to be made with `new Receipt('rn-1042', 3, true, 18)`, and in review someone asked which of those was the price. Nobody answered at once. Now every value says what it is.",
         kind: 'run',
         logs: false,
-        code: `import { builder } from '@leyyo/util-builder';
+        code: `// src/receipts/receipt.service.ts
+import { builder } from '@leyyo/util-builder';
 
-class Rental {
-  bikeId = '';
+class Receipt {
+  rentalId = '';
   hours = 1;
-  status = 'open';
+  isElectric = false;
+  totalEur = 0;
 }
 
-const rental = builder.build(Rental, { status: 'paid' }).bikeId('b-17').hours(3).$finalize();
-out('rental', rental);`,
-      },
-      {
-        id: 'utilities-builder-interface',
-        title: 'A rider, for an interface',
-        intro: 'No class: the chain fills a plain object.',
-        kind: 'run',
-        logs: false,
-        code: `import { builder } from '@leyyo/util-builder';
-
-interface Rider {
-  name: string;
-  city: string;
+interface FinishedRental {
+  id: string;
+  hours: number;
+  isElectric: boolean;
 }
 
-const rider = builder.build<Rider>({ city: 'Istanbul' }).name('Emma').$finalize();
-out('rider', rider);
+function receiptOf(rental: FinishedRental): Receipt {
+  return builder
+    .build(Receipt)
+    .rentalId(rental.id)
+    .hours(rental.hours)
+    .isElectric(rental.isElectric)
+    .totalEur(rental.hours * (rental.isElectric ? 6 : 4)) // e-bikes cost 6 an hour, the rest 4
+    .$finalize();
+}
 
-const guest = builder.retrieve<Rider>((chain) => chain.name('Kerem').city('Izmir'));
-out('guest', guest);`,
+const receipt = receiptOf({ id: 'rn-1042', hours: 3, isElectric: true });
+out('receipt', receipt);`,
       },
       {
         id: 'utilities-builder-callback',
-        title: 'Saved when the chain ends',
-        intro: '`$callback` runs once, with the finished value.',
+        title: 'A seed script that saves a station once it is finished',
+        intro:
+          'After every fresh database the app had no stations, so someone wrote a seed script. The first version saved each station right after `new`, before its fields were set, and the local database filled up with stations called `undefined`. Now a station is saved when its chain ends, with what the chain set; a chain that never ends saves nothing.',
         kind: 'run',
-        logs: false,
-        code: `import { builder } from '@leyyo/util-builder';
+        code: `// commands/seed-stations.ts
+import { logger } from '@leyyo/core';
+import { builder } from '@leyyo/util-builder';
 
-class Rental {
-  bikeId = '';
-  hours = 1;
+interface Station {
+  name: string;
+  city: string;
+  docks: number;
 }
 
-const saved: Rental[] = [];
-builder
-  .build(Rental)
-  .$callback((rental) => saved.push(rental))
-  .bikeId('b-03')
-  .hours(2)
-  .$finalize();
-out('saved', saved);`,
+const log = logger.named('velo.seed');
+
+// Saved once, when the chain ends; until $finalize() nothing reaches the store.
+function newStation() {
+  return builder
+    .build<Station>({ city: 'Istanbul' })
+    .$callback((station) => log.info('station seeded', { ...station }));
+}
+
+newStation().name('Kadıköy Pier').docks(24).$finalize();
+newStation().name('Alsancak').city('Izmir').docks(16).$finalize();`,
       },
     ],
     nest: 'A builder class written by hand per DTO, or a library such as builder-pattern.',
@@ -287,28 +329,37 @@ out('saved', saved);`,
     examples: [
       {
         id: 'utilities-either',
-        title: 'A bike that is found, and one that is not',
-        intro: 'The second choice holds the error, as a value.',
+        title: 'A battery check that skips a missing bike and keeps going',
+        intro:
+          'The nightly battery check stopped at the first bike that had been taken out of the fleet, and the 200 bikes after it went unchecked until morning. A missing bike is not a reason to stop, so the finder now hands the caller either the bike or the reason, and the job decides.',
         kind: 'run',
-        logs: false,
-        code: `import { NotFoundError } from '@leyyo/core';
+        code: `// src/bikes/bike.finder.ts
+import { logger, NotFoundError } from '@leyyo/core';
 import { Either } from '@leyyo/util-either';
 
 interface Bike {
   id: string;
+  battery: number;
 }
+
+const fleet = new Map<string, Bike>([['b-17', { id: 'b-17', battery: 82 }]]);
 
 function findBike(id: string): Either<Bike, NotFoundError> {
-  return id === 'b-17' ? Either.first({ id }) : Either.second(new NotFoundError('no such bike', { id }));
+  const bike = fleet.get(id);
+  return bike ? Either.first(bike) : Either.second(new NotFoundError('bike left the fleet', { id }));
 }
 
-const found = findBike('b-17');
-out('found', found.first);
-out('fold', found.fold());
+// src/bikes/battery-check.job.ts
+const log = logger.named('velo.battery-check');
 
-const missing = findBike('b-99');
-out('status', missing.status);
-out('error', missing.second?.name);`,
+for (const id of ['b-99', 'b-17']) {
+  const found = findBike(id);
+  if (found.isSecond) {
+    log.warn('bike skipped', { id, reason: found.second?.message }); // and on to the next one
+    continue;
+  }
+  log.info('battery checked', { id, battery: found.first?.battery });
+}`,
       },
     ],
     nest: 'No such type in the framework; fp-ts, neverthrow or a union written by hand.',
@@ -322,28 +373,45 @@ out('error', missing.second?.name);`,
     examples: [
       {
         id: 'utilities-html',
-        title: 'A review of a ride',
-        intro: 'What a rider wrote, before it is stored.',
+        title: 'Ride reviews with bold, and nothing else',
+        intro:
+          'Somebody wrote a ride review with a `<script>` in it. The web page escaped it and nothing happened, but the new mobile widget renders reviews as HTML. So reviews are cleaned once, on the way in, and riders keep their bold.',
         kind: 'run',
         logs: false,
-        code: `import { htmlTool } from '@leyyo/util-html';
+        code: `// src/reviews/review.service.ts
+import { htmlTool } from '@leyyo/util-html';
 
-const review = '<p onclick="steal()">Great <b class="x">bike</b> &amp; route</p><script>alert(1)</script>';
+function reviewToStore(riderId: string, text: string) {
+  return {
+    riderId,
+    text: htmlTool.strip(text, { allowedTags: ['b'] }), // bold is how riders shout; everything else goes
+    needsModeration: htmlTool.hasTags(text), // someone tried markup: a person takes a look
+  };
+}
 
-out('has tags', htmlTool.hasTags(review));
-out('stored', htmlTool.strip(review));
-out('bold kept', htmlTool.strip(review, { allowedTags: ['b'] }));`,
+const review = reviewToStore(
+  'r-7',
+  '<p onclick="steal()">Great <b class="x">bike</b> &amp; route</p><script>alert(1)</script>',
+);
+out('review', review);`,
       },
       {
         id: 'utilities-html-link',
-        title: 'A link in a station note',
-        intro: 'A link stays, with its address only.',
+        title: 'Station notes that keep their links',
+        intro:
+          'The operations team writes notes for each station and links to the map, but their editor pastes tracking attributes too. A link stays, with its address only.',
         kind: 'run',
         logs: false,
-        code: `import { htmlTool } from '@leyyo/util-html';
+        code: `// src/stations/station-note.service.ts
+import { htmlTool } from '@leyyo/util-html';
 
-const note = '<a href="https://velo.example/map" target="_blank" onclick="track()">map</a>';
-out('stored', htmlTool.strip(note, { allowedTags: ['a'], allowedAttributes: { a: ['href'] } }));`,
+const NOTE_HTML = { allowedTags: ['a'], allowedAttributes: { a: ['href'] } };
+
+const note = htmlTool.strip(
+  '<a href="https://velo.example/map" target="_blank" onclick="track()">map</a>',
+  NOTE_HTML,
+);
+out('note', note);`,
       },
     ],
     nest: 'sanitize-html or DOMPurify called directly, with its options at each call.',
@@ -357,10 +425,12 @@ out('stored', htmlTool.strip(note, { allowedTags: ['a'], allowedAttributes: { a:
     examples: [
       {
         id: 'utilities-types',
-        title: 'The types of a rental lookup',
-        intro: 'Types only: the compiler refuses the wrong forms, nothing runs.',
+        title: 'A rental lookup that takes an id or a code, never both',
+        intro:
+          'The lookup took `{ id?, code? }`. One day a partner sent both, they pointed at different rentals, and the handler quietly picked the id. Nobody had a bug report for a week, just an unhappy partner. Now the compiler refuses the request before it is ever sent.',
         kind: 'code',
-        code: `import type { CamelToSnake, ExactlyOne, JsonValue, KeysOfType, Mutable, ValueOrCallback } from '@leyyo/util-types';
+        code: `// src/rentals/rental.types.ts
+import type { CamelToSnake, ExactlyOne, JsonValue, KeysOfType, Mutable, ValueOrCallback } from '@leyyo/util-types';
 
 interface Rental {
   readonly id: number;
@@ -369,22 +439,24 @@ interface Rental {
   readonly hours: number;
 }
 
+// One of them, and only one
 type RentalLookup = ExactlyOne<{ id: number; code: string }>;
 const byId: RentalLookup = { id: 42 };
-// const both: RentalLookup = { id: 42, code: 'R-42' };   // refused: two of them
-// const none: RentalLookup = {};                         // refused: none
+// const both: RentalLookup = { id: 42, code: 'R-42' }; // the partner's request: refused
+// const none: RentalLookup = {};                       // refused too
 
-type TextFields = KeysOfType<Rental, string>;            // 'bikeId' | 'riderName'
-type Row = CamelToSnake<Rental>;                          // { readonly id; bike_id; rider_name; hours }
-type Draft = Mutable<Rental>;                             // every field writable
-const payload: JsonValue = { id: 42, tags: ['city', null] };
-// const wrong: JsonValue = { at: new Date() };           // refused: a Date is no JSON
+// The rest of the file, where the same types save us from writing them again
+type SearchableFields = KeysOfType<Rental, string>;     // 'bikeId' | 'riderName'
+type RentalRow = CamelToSnake<Rental>;                  // the columns: id, bike_id, rider_name, hours
+type RentalDraft = Mutable<Rental>;                     // the edit form may change every field
+const auditPayload: JsonValue = { id: 42, tags: ['city', null] };
+// const wrong: JsonValue = { at: new Date() };         // a Date is not JSON; send its ISO text
 
 interface PricingOptions {
-  perHourEur: ValueOrCallback<number>;                    // 4, () => 4 or async () => 4
+  perHourEur: ValueOrCallback<number>;                  // 4, () => 4, or async () => readFromConfig()
 }`,
         result:
-          "The commented lines do not compile; `TextFields` is `'bikeId' | 'riderName'`, and `Row` has the keys `id`, `bike_id`, `rider_name`, `hours`.",
+          "The commented lines do not compile; `SearchableFields` is `'bikeId' | 'riderName'`, and `RentalRow` has the keys `id`, `bike_id`, `rider_name`, `hours`.",
       },
     ],
     nest: 'type-fest or ts-essentials, or the same types written again in each project.',
@@ -398,36 +470,35 @@ interface PricingOptions {
     examples: [
       {
         id: 'utilities-cloak',
-        title: 'Order numbers a rider cannot count',
+        title: 'Order numbers a competitor cannot count',
         intro:
-          'The pattern is written here to keep the output fixed; a service reads it from a `@Secret` field of its config.',
+          'A rider ordered a helmet in the morning and another in the evening, got order 567 and order 612, and posted that Velo sells about 45 helmets a day. He was right. The database still counts up; the outside world now sees something else.',
         kind: 'run',
         logs: false,
-        code: `import { NotFoundError } from '@leyyo/core';
+        code: `// src/orders/order-ids.ts
+import { NotFoundError } from '@leyyo/core';
 import { cloak } from '@leyyo/util-cloak';
 
+// In the app this pattern comes from a @Secret field of the config; made once, never at start.
 const orderIds = cloak.base62('FrEJBMHLo90QGuzv7RsCYf2qSWkOex4yw8Uita1PhgX3K6d5ZDIVcpAlmTnjNb', { minLength: 10 });
 
-out('in the response', orderIds.encode(567));
-out('logged', orderIds);
+// src/orders/orders.controller.ts
+function orderResponse(order: { id: number; item: string }) {
+  return { orderNo: orderIds.encode(order.id), item: order.item };
+}
 
-function orderIdOf(param: string): number {
-  const id = orderIds.decode(param);
+function orderIdFromPath(orderNo: string): number {
+  const id = orderIds.decode(orderNo);
+  // Not one of ours: answer as if the order did not exist, which it doesn't
   if (id === undefined) throw new NotFoundError('no such order', { entity: 'order' });
   return id;
 }
-out('from the path', orderIdOf('9CfSe8PdAr'));`,
-      },
-      {
-        id: 'utilities-cloak-uuid',
-        title: 'Receipt numbers as UUIDs',
-        intro: 'The `uuid` kind writes an id in the shape of a UUID.',
-        kind: 'run',
-        logs: false,
-        code: `import { cloak } from '@leyyo/util-cloak';
 
-const receiptIds = cloak.uuid('3f9a0c7e1b52d846');
-out('receipt', receiptIds.encode(99));`,
+const response = orderResponse({ id: 567, item: 'helmet' });
+out('response', response);
+
+const id = orderIdFromPath('9CfSe8PdAr');
+out('id', id);`,
       },
     ],
     nest: 'hashids or sqids called directly, with the salt or alphabet passed around by hand.',
@@ -441,62 +512,79 @@ out('receipt', receiptIds.encode(99));`,
     examples: [
       {
         id: 'utilities-enveloper',
-        title: 'A discount that may not load',
+        title: 'Let riders ride when the discount service is down',
         intro:
-          'The rental goes on without the discount; the error is logged once, where it was swallowed.',
+          'A Friday evening, the pricing service went down, and for forty minutes nobody could start a ride: the discount lookup threw and took the whole rental with it. A discount is nice to have. A ride is the business. Now the ride starts at full price, and the error is in the log, once.',
         kind: 'run',
-        code: `import { ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/rentals/rental.service.ts
+import { ServiceUnavailableError } from '@leyyo/core';
 import { enveloper } from '@leyyo/util-enveloper';
 
-function loadDiscount(riderId: string): number {
-  throw new ServiceUnavailableError('the pricing service is down', { riderId });
+// The pricing client, failing the way it did that Friday.
+const pricing = {
+  discountOf(riderId: string): number {
+    throw new ServiceUnavailableError('the pricing service is down', { riderId });
+  },
+};
+
+class RentalService {
+  start(riderId: string, bikeId: string) {
+    // No discount is better than no ride. The log line tells us it happened.
+    const discount = enveloper.swallow(() => pricing.discountOf(riderId), { fallback: 0 });
+    return { riderId, bikeId, pricePerHourEur: 4 - discount };
+  }
 }
 
-const discount = enveloper.swallow(() => loadDiscount('r-7'), { fallback: 0 });
-out('discount', discount);`,
+const rental = new RentalService().start('r-7', 'b-17');
+out('rental', rental);`,
       },
       {
         id: 'utilities-enveloper-propagate',
-        title: 'What a repository lets through',
+        title: 'Keep driver errors out of your controllers',
         intro:
-          'A forked enveloper for the rentals: a missing record is no error, a conflict goes up as it is, anything else becomes a `ServiceUnavailableError`.',
+          'A reviewer asked why the rentals controller caught `TypeError`. Fair question: the repository let whatever the database driver threw walk straight up to the HTTP layer. Now the repository decides at its own door what may leave it, once for all its methods.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, ConflictError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/rentals/rental.repository.ts
+import { ConflictError, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
 import { enveloper } from '@leyyo/util-enveloper';
 
-const rentals = enveloper.fork({
-  ignored: [NotFoundError],
-  known: [ConflictError],
-  onOther: (e) => ServiceUnavailableError.from(e),
+const door = enveloper.fork({
+  ignored: [NotFoundError], // "no ride yet" is an answer, not a failure
+  known: [ConflictError], // the caller knows what to do with a conflict
+  onOther: (e) => ServiceUnavailableError.from(e), // anything else: 503, try again later
 });
 
-function findLastRide(riderId: string): string {
-  throw new NotFoundError('no ride yet', { riderId });
-}
-function chargeRide(rideId: string): number {
-  throw new TypeError(\`no price for \${rideId}\`);
+// The database driver, behaving the way it did in production.
+const db = {
+  lastRideOf(riderId: string): string {
+    throw new NotFoundError('no ride yet', { riderId });
+  },
+  totalOf(rideId: string): number {
+    throw new TypeError(\`Cannot read properties of undefined (reading 'price') in \${rideId}\`);
+  },
+};
+
+class RentalRepository {
+  lastRide(riderId: string): string | undefined {
+    return door.propagate(() => db.lastRideOf(riderId));
+  }
+
+  total(rideId: string): number | undefined {
+    return door.propagate(() => db.totalOf(rideId));
+  }
 }
 
-out('last ride', rentals.propagate(() => findLastRide('r-7'), { fallback: 'none' }));
+const rentals = new RentalRepository();
+const lastRide = rentals.lastRide('r-7');
+out('lastRide', lastRide);
 
 try {
-  rentals.propagate(() => chargeRide('ride-42'));
+  rentals.total('ride-42');
 } catch (e) {
-  out('error', (e as BaseError).name);
+  // The controller answers a 503 now, and the driver's message stays in our logs
+  if (e instanceof ServiceUnavailableError) out('e.message', e.message);
 }`,
-      },
-      {
-        id: 'utilities-enveloper-either',
-        title: 'A body that may not parse',
-        intro: 'The answer or the error, as a value; the error is cast to a `BaseError`.',
-        kind: 'run',
-        logs: false,
-        code: `import { enveloper } from '@leyyo/util-enveloper';
-
-const body = enveloper.either(() => JSON.parse('{bikeId') as { bikeId: string });
-out('status', body.status);
-out('error', body.second?.name);`,
       },
     ],
     nest: 'try / catch at each call, or an exception filter for handlers only.',
@@ -511,11 +599,12 @@ out('error', body.second?.name);`,
     examples: [
       {
         id: 'utilities-remote',
-        title: 'The stock service of Velo',
-        intro: 'Defined once; every client of the stock service takes these values.',
+        title: 'One stock service, one timeout',
+        intro:
+          'Three modules called the stock service: one with a 2-second timeout, one with 5, and one with none at all. When stock got slow one afternoon, that third one held its requests for a full minute and the rental screen froze. Now the service is described once, and every client takes the same values.',
         kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/remotes/stock.service.ts
+import { defineNamespace, Fqn, logger } from '@leyyo/core';
 import { RemoteService, remoteServices } from '@leyyo/util-remote';
 
 const FQN = defineNamespace('velo.stock');
@@ -523,20 +612,23 @@ const config = { stockUrl: 'http://stock-service:8040/stock-service' }; // loade
 
 @Fqn(FQN)
 @RemoteService({
-  baseUrl: () => config.stockUrl,
+  baseUrl: () => config.stockUrl, // read when the first client is made, after the config
   remote: 'stock-service',
   token: async () => 'a-token-of-the-identity-provider',
-  timeoutMs: 3000,
+  timeoutMs: 3000, // for every client, including the one that had none
   retry: { times: 2, delayMs: 200 },
   circuit: { failureRate: 0.5, openMs: 10_000 },
 })
 class StockService {}
 
+// src/main.ts, once the app is up: what every client of stock will use
 const stock = remoteServices.get(StockService);
-out('fqn', stock.fqn);
-out('timeoutMs', stock.timeoutMs);
-out('retry', stock.retry);
-out('baseUrl', remoteServices.baseUrlOf(StockService));`,
+logger.named('velo.main').info('remote ready', {
+  service: stock.fqn,
+  baseUrl: remoteServices.baseUrlOf(StockService),
+  timeoutMs: stock.timeoutMs,
+  retry: stock.retry,
+});`,
       },
     ],
     nest: 'Each module registers its own HttpModule with the address, the timeout and the token; nothing ties the clients of one service together.',
@@ -550,32 +642,41 @@ out('baseUrl', remoteServices.baseUrlOf(StockService));`,
     examples: [
       {
         id: 'utilities-redis',
-        title: 'The errors of a Redis driver of Velo',
+        title: 'A wrong password that no longer looks like a bad query',
         intro:
-          'The driver maps each kind to its own class. `ErrorReply` and `TimeoutError` stand in for the classes of node-redis, which a driver gets as they are.',
+          'At two in the morning the bike-search driver started failing, and every failure was the same 500 with the same class. It took an hour to see that a rotated password was the cause. Now the driver tells the kinds apart. On this page `ErrorReply` and `TimeoutError` are small stand-ins for the classes of node-redis, which a real driver receives as they are.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/search/redis-search.errors.ts
+import { BaseError, ServiceUnavailableError } from '@leyyo/core';
 import { redisErrors } from '@leyyo/util-redis';
 
-class StoreAuthenticationError extends BaseError {}
-class StoreQueryError extends BaseError {}
-class StoreTimeoutError extends BaseError {}
-class StoreUnavailableError extends ServiceUnavailableError {}
+class StoreAuthenticationError extends BaseError {} // page someone: the credentials are wrong
+class StoreQueryError extends BaseError {} // our bug: the query or the key is wrong
+class StoreTimeoutError extends BaseError {} // slow, but the connection is fine
+class StoreUnavailableError extends ServiceUnavailableError {} // gone: retry later
+
 const classes = { authentication: StoreAuthenticationError, query: StoreQueryError, timeout: StoreTimeoutError, unavailable: StoreUnavailableError };
 
 class ErrorReply extends Error {} // hide
 class TimeoutError extends Error {} // hide
 
-const wrongPassword = new ErrorReply('WRONGPASS invalid username-password pair');
-const wrongType = new ErrorReply('WRONGTYPE Operation against a key');
-const slow = new TimeoutError('Command timeout');
-const refused = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:6379'), { code: 'ECONNREFUSED' });
+// In the driver's catch: our class for what node-redis threw; undefined means "use the default"
+function kindOf(e: unknown): string | undefined {
+  return redisErrors.classOf(e, classes)?.name;
+}
 
-out('wrong password', redisErrors.classOf(wrongPassword, classes)?.name);
-out('wrong type', redisErrors.classOf(wrongType, classes)?.name);
-out('timeout', redisErrors.classOf(slow, classes)?.name);
-out('refused', redisErrors.classOf(refused, classes)?.name);`,
+const rotatedPassword = kindOf(new ErrorReply('WRONGPASS invalid username-password pair'));
+out('rotatedPassword', rotatedPassword);
+
+const wrongKey = kindOf(new ErrorReply('WRONGTYPE Operation against a key'));
+out('wrongKey', wrongKey);
+
+const slowQuery = kindOf(new TimeoutError('Command timeout'));
+out('slowQuery', slowQuery);
+
+const redisDown = kindOf(Object.assign(new Error('connect ECONNREFUSED 10.0.4.12:6379'), { code: 'ECONNREFUSED' }));
+out('redisDown', redisDown);`,
       },
     ],
     nest: 'Each module reads the errors of its Redis client by hand, or leaves them as they are.',

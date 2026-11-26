@@ -3,7 +3,9 @@
  * A section of a page whose examples run (`commands/examples.cjs`): a heading, what the section
  * shows, one card per example with its code and its outputs side by side, and the NestJS 12.6 way
  * at the end. An example of `kind: 'code'` quotes a package's code instead and shows the result
- * written next to it.
+ * written next to it. An example with `compiled` gets its declarations under the card as they are
+ * at run time: the TypeScript and the JavaScript it compiles to side by side, and the records
+ * `leyyo gen` wrote for it (`commands/examples.cjs`).
  */
 import Kind from './Kind.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -13,6 +15,17 @@ import { exampleDisplay } from './natural';
 import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
 import numbers from '../data/example-numbers.json';
+
+/** The compiled parts of the examples (`compiled`), by page id and example id. */
+interface CompiledPart {
+  readonly file: string;
+  readonly ts: string;
+  readonly js: string;
+  readonly types?: string;
+}
+const generatedFiles = import.meta.glob<{
+  readonly compiled?: Readonly<Record<string, CompiledPart>>;
+}>('../data/*.generated.json', { eager: true, import: 'default' });
 
 interface Props {
   readonly section: PiiSink;
@@ -30,6 +43,15 @@ interface Props {
 }
 
 const { section, outputs, page, depth = 2, natural = false } = Astro.props;
+const compiledParts = generatedFiles[`../data/${page}.generated.json`]?.compiled;
+
+/** The compiled part of an example; the build stops when the generated file lacks it. */
+const compiledOf = (e: PiiExample): CompiledPart | undefined => {
+  if (e.compiled === undefined) return undefined;
+  const part = compiledParts?.[e.id];
+  if (part === undefined) throw new TypeError(`${e.id}: run npm run examples:generate ${page}`);
+  return part;
+};
 const Heading = depth === 3 ? 'h3' : 'h2';
 
 /** The output boxes of an example: the run's outputs, or the result written for a quote. */
@@ -68,7 +90,7 @@ const shownOf = (
   if (!natural) {
     // A recorded `Date` (`new Date("…")`) is shown as its JSON string, as before natural.ts.
     return {
-      code: e.code,
+      code: e.compiled === undefined ? e.code : exampleDisplay.visible(e.code),
       outputs: boxes.map((o) => ({ ...o, code: exampleDisplay.plain(o.code) })),
     };
   }
@@ -111,6 +133,33 @@ const shownOf = (
             </div>
           )}
         </div>
+        {compiledOf(e) !== undefined && (
+          <div class="ly-xcompiled">
+            <p class="ly-xbox-note">
+              At run time: the TypeScript above, compiled with the tsconfig of
+              <code>leyyo new</code> (standard decorators, ES2025). Types and interfaces leave no
+              trace in JavaScript, and standard decorators stay plain calls with no
+              <code>design:type</code> metadata, so a type the runtime needs is either spelled in a
+              decorator or kept by <code>leyyo gen</code> in <code>assets/leyyo/types.json</code>.
+            </p>
+            <div class="ly-xgrid">
+              <div class="ly-xbox">
+                <p class="ly-xbox-title ly-xfile">{compiledOf(e)?.file}.ts</p>
+                <Code code={compiledOf(e)?.ts ?? ''} lang="ts" />
+              </div>
+              <div class="ly-xbox">
+                <p class="ly-xbox-title ly-xfile">{compiledOf(e)?.file}.js</p>
+                <Code code={compiledOf(e)?.js ?? ''} lang="js" />
+              </div>
+            </div>
+            {compiledOf(e)?.types !== undefined && (
+              <div class="ly-xbox ly-xtypes">
+                <p class="ly-xbox-title ly-xfile">assets/leyyo/types.json (leyyo gen)</p>
+                <Code code={compiledOf(e)?.types ?? ''} lang="json" />
+              </div>
+            )}
+          </div>
+        )}
       </article>
     ))}
   <p class="ly-xnest">
@@ -180,6 +229,22 @@ const shownOf = (
   }
   .ly-xbox :global(.expressive-code) {
     margin: 0;
+  }
+  .ly-xcompiled {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+  }
+  .ly-xcompiled > .ly-xbox-note {
+    margin: 0 !important;
+  }
+  .ly-xfile {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--sl-font-mono);
+  }
+  .ly-xtypes {
+    margin-top: 0.75rem !important;
   }
   .ly-xnest {
     margin: 0.75rem 0 0;

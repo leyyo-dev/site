@@ -3,7 +3,7 @@
  * The WebSocket page (`/websocket/`): `@leyyo/websocket` and the workspaces of leyyo/websocket-mono,
  * in four parts: what it is (the packages, the setup, the options, the environment keys, the wire,
  * the close codes, the members, the errors), getting started (handlers, connections and rooms,
- * Socket.IO), in production (authentication, Live: calls up and record events down, the relay
+ * Socket.IO, the message contract shared with front ends), in production (authentication, Live: calls up and record events down, the relay
  * across pods, limits, contexts, shutdown, health and metrics) and extending (a provider of your own, tests). The examples are in
  * `src/data/websocket.curated.ts`; their outputs are in `src/data/websocket.generated.json`; the
  * keys and the errors come from `src/data/catalogs.generated.json`.
@@ -31,7 +31,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/websocket',
-    what: 'the `ws` area (`WsProvider`, `WsSetup`), `@WsController`, `@OnMessage`, `@OnConnect`, `@OnAuthenticate`, `@OnDisconnect`, `WS_CONNECTION`, `wsServer`, `WsServerHost`, `wsCall`, `wsMetrics`, `WsConfig`; the plugs of `.ws({ plugs })` (`WsPlug`, `WsPlugCatalog`, since 2.0.20)',
+    what: 'the `ws` area (`WsProvider`, `WsSetup`), `@WsController`, `@OnMessage`, `@OnConnect`, `@OnAuthenticate`, `@OnDisconnect`, `WS_CONNECTION`, `wsServer`, `WsServerHost`, `wsCall`, `wsMetrics`, `WsConfig`; the plugs of `.ws({ plugs })` (`WsPlug`, `WsPlugCatalog`, since 2.0.20); the message contract `@WsApi` and `messageContract` (`WsApiOptions`, `WsApiSpec`, since 2.0.21)',
   },
   {
     pkg: '@leyyo/websocket-live',
@@ -39,7 +39,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/websocket-types',
-    what: 'the shapes of Live for front ends, types and literal lists only, no runtime dependencies: `LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveEvent`, `LiveResync`, `LiveMessageTypeItems`, `LiveRecordEventItems`, ...',
+    what: 'types and literal lists for front ends, no runtime dependencies: the message contract of a service (`WsContract`, `WsMessages`, `WsContractSocket`, the frames, since 2.0.1) and the shapes of Live (`LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveEvent`, `LiveResync`, `LiveMessageTypeItems`, `LiveRecordEventItems`, ...)',
   },
   {
     pkg: '@leyyo/websocket/testing/suite',
@@ -73,8 +73,8 @@ const WIRE = [
   },
   {
     what: 'an error',
-    ws: '`{ "type": "error", "replyTo"?: "7", "data": { name, message, params } }`',
-    io: 'the acknowledgement `{ error: { name, message, params }, language? }`; an `error` event without one',
+    ws: '`{ "type": "error", "replyTo"?: "7", "data": { name, message, params, status, time, correlation } }`',
+    io: 'the acknowledgement `{ error: { name, message, params, status, ... }, language? }`; an `error` event without one',
   },
   {
     what: 'sent unasked',

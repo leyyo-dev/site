@@ -419,8 +419,119 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
     level: 'expert',
     label: 'Where the fields of an input come from',
     summary:
-      'A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field.',
+      "A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
+      {
+        id: 'http-api-input-class',
+        title: 'Two routes with DTO classes',
+        intro:
+          'Each field says where it is read from with a decorator, and its type and rules with others. `request` stands for a client calling the running service.',
+        kind: 'run',
+        logs: false,
+        compiled: 'bike',
+        code: `import { Field, Input, Output } from '@leyyo/core';
+import { Body, Get, Patch, Path, Query } from '@leyyo/common-http';
+import { MaxLength } from '@leyyo/rule-validator';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+export class BikeQueryDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Query() @Field('leyyo.core.PlainText | undefined') station?: string;
+}
+export class BikeChangeDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Body() @Field('leyyo.core.PlainText | undefined') station?: string;
+  @Body() @Field('leyyo.core.PlainText') @MaxLength(200) note!: string;
+}
+
+@Controller({ path: '/bikes' })
+@Public()
+export class BikeController {
+  @Get('/:bikeId') @Input(BikeQueryDto) @Output(BikeQueryDto)
+  get(input: BikeQueryDto): BikeQueryDto {
+    return input;
+  }
+  @Patch('/:bikeId') @Input(BikeChangeDto) @Output(BikeChangeDto)
+  change(input: BikeChangeDto): BikeChangeDto {
+    return input;
+  }
+}
+// compiled-end
+// hide-start
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const request = async (method: 'GET' | 'PATCH', path: string, body?: unknown) => {
+  const answer = await app.inject({ method, path, body });
+  return { status: answer.status, body: answer.body };
+};
+// hide-end
+const bike = await request('GET', '/bikes/b-17?station=kadikoy');
+out('bike', bike);
+
+const changed = await request('PATCH', '/bikes/b-17', { station: 'moda', note: 'chain oiled' });
+out('changed', changed);
+
+const tooLong = await request('PATCH', '/bikes/b-17', { note: 'x'.repeat(201) });
+out('tooLong', tooLong.status);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-input-interface',
+        title: 'The same routes with interfaces (suggested)',
+        intro:
+          'No decorator on a field: a field named like a `:param` comes from the path, the others from the query of a `GET` and the body of a `PATCH`; the rules are in the types. The answers are the same as with the classes. The OpenAPI document reads the same sources as the server: the path parameter, the query of the `GET`, the body of the `PATCH` with its 422 answer, as with a class.',
+        kind: 'run',
+        logs: false,
+        compiled: 'bike',
+        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+import { Get, Patch } from '@leyyo/common-http';
+import type { PlainText } from '@leyyo/rule-types';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.fleet');
+
+export interface BikeQuery {
+  bikeId: PlainText; // the path: /bikes/:bikeId
+  station?: PlainText; // GET: the query
+}
+export interface BikeChange extends BikeQuery {
+  note: PlainText<{ max: 200 }>; // PATCH: the body, with station
+}
+
+@Fqn(FQN)
+@Controller({ path: '/bikes' })
+@Public()
+export class BikeController {
+  @Get('/:bikeId')
+  get(input: BikeQuery): BikeQuery {
+    return input;
+  }
+  @Patch('/:bikeId')
+  change(input: BikeChange): BikeChange {
+    return input;
+  }
+}
+// compiled-end
+// hide-start
+const app = await testKit.app({ classes: [BikeController, HttpServerHost] });
+const request = async (method: 'GET' | 'PATCH', path: string, body?: unknown) => {
+  const answer = await app.inject({ method, path, body });
+  return { status: answer.status, body: answer.body };
+};
+// hide-end
+const bike = await request('GET', '/bikes/b-17?station=kadikoy');
+out('bike', bike);
+
+const changed = await request('PATCH', '/bikes/b-17', { station: 'moda', note: 'chain oiled' });
+out('changed', changed);
+
+const tooLong = await request('PATCH', '/bikes/b-17', { note: 'x'.repeat(201) });
+out('tooLong', tooLong.status);
+await app.stop(); // hide`,
+      },
       {
         id: 'http-api-input-shapes',
         title: 'An interface as the input of two routes',
@@ -428,7 +539,7 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
         result:
           "GET fields [ 'bikeId: path', 'station: query' ]\nPATCH fields [ 'bikeId: path', 'station: body', 'note: body' ]",
         intro:
-          'Code only: the records of the interfaces come from `leyyo gen`, which the examples of this page do not run. The comments say where each field is read from.',
+          'Code only: what a package reads to build or read requests itself, over the interfaces of the example above. The comments say where each field is read from.',
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { Get, Patch } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
@@ -570,7 +681,7 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'The error answer, and changing it',
     summary:
-      'Every error answers one body (`ErrorResponse`): `name` (the FQN of the error’s class), `message` in the caller’s language, `params`, `items` of a `MultipleError`, `time`, `correlation`, and `services` (who threw it first, who answered last). A 5xx answers `InternalError` with no details, so nothing of the inside leaks. The name is also the status text (`HTTP/1.1 409 velo.shop.BikeTakenError`), so a log of a proxy tells the error without the body. The answer also carries the headers its error asked for (`errorHeaders`): a 401 of `@Authenticate` its `WWW-Authenticate`. An application changes the answer with error filters: on a route, its controller or the whole application (`httpErrorFilters.add`), asked in that order, the standard answer last (a filter that changes only the status leaves the body as it is, its params keeping the error’s own `$status`); `problemJsonFilter` answers RFC 9457 `application/problem+json` for clients that want it.',
+      'Every error answers one body (`ErrorResponse`): `name` (the FQN of the error’s class), `message` in the caller’s language, `params` (without the error’s own `$` params, which stay on the server), `items` of a `MultipleError`, `status` (the HTTP status again, for a client that reads only the body), `time`, `correlation`, and `services` (who threw it first, who answered last). A 5xx answers `InternalError` with no details, so nothing of the inside leaks. The name is also the status text (`HTTP/1.1 409 velo.shop.BikeTakenError`), so a log of a proxy tells the error without the body. The answer also carries the headers its error asked for (`errorHeaders`): a 401 of `@Authenticate` its `WWW-Authenticate`. An application changes the answer with error filters: on a route, its controller or the whole application (`httpErrorFilters.add`), asked in that order, the standard answer last (a filter answers what it returns: one that changes the status sets `status` of the body with it, `{ ...standard, status: 423, body: { ...body, status: 423 } }`, else the body keeps the error’s 409); `problemJsonFilter` answers RFC 9457 `application/problem+json` for clients that want it.',
     examples: [
       {
         id: 'http-api-error-answers',
@@ -589,8 +700,8 @@ const FQN = defineNamespace('velo.shop');
 @ErrorDef(FQN, { message: 'Rental {{rentalId}} is locked' })
 class RentalLockedError extends ConflictError {}
 
-const lockedAs423: HttpErrorFilter = ({ error, standard }) =>
-  error instanceof RentalLockedError ? { ...standard, status: 423 } : undefined;
+const lockedAs423: HttpErrorFilter = ({ error, standard, body }) =>
+  error instanceof RentalLockedError ? { ...standard, status: 423, body: { ...body, status: 423 } } : undefined;
 
 @Controller({ path: '/rentals' })
 @Public()
@@ -745,7 +856,7 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Bodies, forms and odd requests',
     summary:
-      'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`/bikes//b-17`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`; the form’s prototype stays `Object.prototype`), and the input pipeline drops the keys the type does not declare. Next to the parsed `body`, the request (`HttpRequest`, `ctx.find(HTTP_REQUEST)`) keeps `rawBody` since 2.0.34: the bytes of a JSON, url-encoded, text or binary body exactly as the client sent them, as a `Uint8Array` (a view of the bytes already read, never a copy), on every provider of a Node.js server and of a function platform. It is what a signature over the body covers, which parsing and writing the body again would break: `@VerifyWebhook` of `@leyyo/webhook-receiver` checks webhooks over it (`/webhook-receivers/#verify`). Never parse it again for the input; `body` is that. A multipart form has none, its parts are streamed. The in-memory server of tests (`MemoryHttpProvider`, `app.inject` of `@leyyo/test`) has it since 2.0.36: `inject({ rawBody })` takes the bytes as a string (UTF-8) or a `Uint8Array`, and without a `body` it is the body too, parsed as JSON when the `content-type` names JSON, else kept as text; without `rawBody` the bytes are made from `body` as a client would send them (a string as it is, any other value as JSON). So a test of a signed route signs the bytes it injects.',
+      'Every provider reads a request the same way, because the server reads it, never the framework’s parsers. Before any route, the target is checked (`requestTarget`): a path with an empty segment (`/bikes//b-17`), a backslash or a dot segment (`.`, `..`, also as `%2e`) is 400 `InvalidPathError`, since `node:http` would resolve it and Express would not, and a rule of a gateway in front could be passed around. Bodies are read within `bodyLimitBytes` (413 `BodyTooLargeError` past it): JSON and `+json` parsed (400 `InvalidBodyError` when broken; since 2.0.37 a body that parses but is not an object, `null`, an array, a text, a number or a boolean, sent to a route whose input has fields (a DTO or an interface) is one 422 `ValidationError` at `$`, the body itself, never read as `{}` that an all-optional DTO would accept and never one error per required field, while no body at all is an empty object), text and XML as text, any other type (a file, gRPC) as bytes, and a url-encoded form like a query, a repeated field becoming a list (`parseForm`). A multipart form is read within `uploadLimitBytes`, files and fields together, the fields alone within `bodyLimitBytes` and at most 1000 parts (`MULTIPART_PARTS_LIMIT`, 413 `TooManyPartsError`); a route without an `@Upload` field takes a form within `bodyLimitBytes` only, so a large form is never buffered before its checks. Once a limit is passed nothing more is kept, but the rest of the body is read and dropped, at most 8 MiB more (`BODY_DRAIN_LIMIT_BYTES`): a body left unread makes Node reset the socket, and the client would see `ECONNRESET` instead of the 413; past that the socket is closed, so a client can not keep the server reading. Every key of a query, a form or a JSON body is an own property (`__proto__`, `toString`), never the prototype (`parseQuery`; the form’s prototype stays `Object.prototype`), and the input pipeline drops the keys the type does not declare. Next to the parsed `body`, the request (`HttpRequest`, `ctx.find(HTTP_REQUEST)`) keeps `rawBody` since 2.0.34: the bytes of a JSON, url-encoded, text or binary body exactly as the client sent them, as a `Uint8Array` (a view of the bytes already read, never a copy), on every provider of a Node.js server and of a function platform. It is what a signature over the body covers, which parsing and writing the body again would break: `@VerifyWebhook` of `@leyyo/webhook-receiver` checks webhooks over it (`/webhook-receivers/#verify`). Never parse it again for the input; `body` is that. A multipart form has none, its parts are streamed. The in-memory server of tests (`MemoryHttpProvider`, `app.inject` of `@leyyo/test`) has it since 2.0.36: `inject({ rawBody })` takes the bytes as a string (UTF-8) or a `Uint8Array`, and without a `body` it is the body too, parsed as JSON when the `content-type` names JSON, else kept as text; without `rawBody` the bytes are made from `body` as a client would send them (a string as it is, any other value as JSON). So a test of a signed route signs the bytes it injects.',
     examples: [
       {
         id: 'http-api-bodies',

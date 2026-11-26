@@ -20,50 +20,62 @@
     ],
     "log-known-added": [
       {
-        "label": "kept",
-        "code": "{\n  \"35220\": false,\n  \"Deniz Aydın\": true,\n  \"error\": false\n}"
-      },
-      {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"message\": \"Row imported\",\n  \"fields\": {\n    \"owner\": \"[Redacted]\",\n    \"zip\": \"35220\",\n    \"status\": \"error\"\n  }\n}"
       }
     ],
     "log-masks": [
       {
-        "label": "masks",
-        "code": "{\n  \"full()\": \"***\",\n  \"last(phone)\": \"*********0321\",\n  \"last(card number, 4)\": \"************1111\",\n  \"ends(iban, 2, 4)\": \"GB****************5432\",\n  \"email(address)\": \"E***@mail.example\",\n  \"last(1234)\": \"***\",\n  \"email(no @)\": \"***\"\n}"
+        "label": "phone",
+        "code": "\"*********0321\""
+      },
+      {
+        "label": "card",
+        "code": "\"************1111\""
+      },
+      {
+        "label": "iban",
+        "code": "\"GB****************5432\""
+      },
+      {
+        "label": "email",
+        "code": "\"E***@mail.example\""
       }
     ],
     "error-validation": [
       {
-        "label": "the answer",
-        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"ContactDto\",\n    \"$status\": 422\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.email\",\n        \"rule\": \"leyyo.core.Email\",\n        \"$status\": 422\n      }\n    }\n  ]\n}"
+        "label": "answer",
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"ContactDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.RuleViolationError\",\n      \"message\": \"Must be an email address\",\n      \"params\": {\n        \"path\": \"$.email\",\n        \"rule\": \"leyyo.core.Email\"\n      }\n    }\n  ]\n}"
       }
     ],
     "error-params": [
       {
-        "label": "the answer",
-        "code": "{\n  \"name\": \"SignUpRefusedError\",\n  \"message\": \"The sign-up was refused\",\n  \"params\": {\n    \"applicant\": {\n      \"email\": \"n***@mail.example\"\n    }\n  }\n}"
+        "label": "answer",
+        "code": "{\n  \"name\": \"velo.shop.SignUpRefusedError\",\n  \"message\": \"The sign-up was refused\",\n  \"params\": {\n    \"applicant\": {\n      \"email\": \"n***@mail.example\"\n    }\n  }\n}"
       },
       {
-        "label": "error.sensitive, for the code only",
-        "code": "{\n  \"token\": \"one-time-7d1c\"\n}"
+        "label": "token",
+        "code": "\"one-time-7d1c\""
       },
       {
         "label": "log line (error)",
-        "code": "{\n  \"level\": \"error\",\n  \"message\": \"Sign-up refused\",\n  \"error\": {\n    \"name\": \"SignUpRefusedError\",\n    \"message\": \"The sign-up was refused\",\n    \"params\": {\n      \"applicant\": {\n        \"email\": \"n***@mail.example\"\n      }\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"error\",\n  \"message\": \"Sign-up refused\",\n  \"error\": {\n    \"name\": \"velo.shop.SignUpRefusedError\",\n    \"message\": \"The sign-up was refused\",\n    \"params\": {\n      \"applicant\": {\n        \"email\": \"n***@mail.example\"\n      }\n    }\n  }\n}"
       }
     ],
     "response-dto": [
       {
-        "label": "the body answered",
+        "label": "body",
         "code": "{\n  \"email\": \"orders@kestrel-parts.example\"\n}"
       }
     ],
     "openapi-fields": [
       {
-        "label": "components.schemas.SupplierAccount.properties",
-        "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"x-pii\": true,\n    \"format\": \"email\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"apiKey\": {\n    \"type\": \"string\",\n    \"minLength\": 1,\n    \"format\": \"password\",\n    \"x-pii\": true,\n    \"writeOnly\": true\n  }\n}"
+        "label": "email",
+        "code": "{\n  \"type\": \"string\",\n  \"x-pii\": true,\n  \"format\": \"email\",\n  \"x-leyyo-pipes\": [\n    {\n      \"pipe\": \"leyyo.core.ToEmail\",\n      \"mode\": \"beforeValidate\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "apiKey",
+        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"format\": \"password\",\n  \"x-pii\": true,\n  \"writeOnly\": true\n}"
       }
     ],
     "context-log": [
@@ -74,16 +86,8 @@
     ],
     "context-rules": [
       {
-        "label": "propagate",
-        "code": "\"leyyo.core.asl.propagate-pii\""
-      },
-      {
-        "label": "attribute",
+        "label": "error",
         "code": "\"leyyo.core.asl.attribute-pii\""
-      },
-      {
-        "label": "render",
-        "code": "\"leyyo.core.asl.render-pii\""
       }
     ]
   }

@@ -35,11 +35,11 @@ const inline = (text: string) => partsOf(text);
   <p>
     The examples send through the memory connection of <code>@leyyo/payment/testing</code>, and the
     Stripe driver pointed at a fake Stripe in the process, so the request is the one Stripe gets
-    (nothing to install). The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    (nothing to install). The examples run as they are shown; a <code>// →</code> comment shows what
+    a line printed when they were run, and a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={PAYMENTS_SECTIONS} outputs={outputs} page="payments">
+  <PartedSections sections={PAYMENTS_SECTIONS} outputs={outputs} page="payments" natural>
     <p>
       <code>@leyyo/payment</code> is the base every payment driver shares: the setup, the lifecycle,
       the pool of named connections, the checks of every request, ISO 4217 amounts, idempotency

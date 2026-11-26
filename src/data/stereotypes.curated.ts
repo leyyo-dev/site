@@ -18,16 +18,16 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Namespaces and FQNs',
     summary:
-      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once.",
+      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once (`leyyo.core.fqn.duplicated`), and a name that is not dotted identifier segments, such as `Rental Service` or a namespace ending with a dot, is `leyyo.core.fqn.invalid`.",
     examples: [
       {
         id: 'stereotypes-fqn',
         title: 'The namespace of the shop',
         intro:
-          "In a package `FQN` comes from `src/namespace.ts`; here it is defined in the script. The decorators add the class names; `FQN.of('RentalService')` on another class makes a clash on purpose; `findByFqn` finds what has one by its string.",
+          'In a package `FQN` comes from `src/namespace.ts`; here it is defined in the script. The decorators add the class names.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, findByFqn, Fqn, getFqn } from '@leyyo/core';
+        code: `import { defineNamespace, findByFqn, Fqn, getFqn } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 const BILLING = FQN.sub('billing');
@@ -38,28 +38,32 @@ class RentalService {}
 @Fqn(BILLING)
 class InvoiceService {}
 
-out('the names', {
-  rental: getFqn(RentalService),
-  invoice: getFqn(InvoiceService),
-  found: (findByFqn('velo.shop.billing.InvoiceService') as { name: string } | undefined)?.name,
-});
-const codeOf = (make: () => unknown) => {
-  try {
-    make();
-    return 'fine';
-  } catch (e) {
-    return (e as DeveloperError).code;
-  }
-};
-out('mistakes', {
-  'the same FQN twice': codeOf(() => {
-    @Fqn(FQN.of('RentalService'))
-    class OtherRentalService {}
-    return OtherRentalService;
-  }),
-  'a name with a space': codeOf(() => FQN.of('Rental Service')),
-  'a namespace ending with a dot': codeOf(() => defineNamespace('velo.shop.')),
-});`,
+out('rental', getFqn(RentalService));
+out('invoice', getFqn(InvoiceService));
+
+const found = findByFqn('velo.shop.billing.InvoiceService') as typeof InvoiceService;
+out('found', found.name);`,
+      },
+      {
+        id: 'stereotypes-fqn-twice',
+        title: 'A class copied under another name',
+        intro:
+          'The copy keeps the FQN of the original: the second one fails when the class is defined, not when an error crosses a service.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
+@Fqn(FQN)
+class ReturnService {}
+
+try {
+  @Fqn(FQN.of('ReturnService'))
+  class LegacyReturnService {}
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}`,
       },
     ],
     nest: 'A class is known by its name and its import path; two classes of one name in two modules are told apart only by the module they are provided in.',
@@ -78,7 +82,7 @@ out('mistakes', {
         intro: '`stereotypes.of` answers the role of one target.',
         kind: 'run',
         logs: false,
-        code: `import { Config, ConflictError, defineNamespace, ErrorDef, Field, Injectable, isDto, PartialType, stereotypes } from '@leyyo/core';
+        code: `import { Config, ConflictError, defineNamespace, ErrorDef, Field, Injectable, stereotypes } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
 import { Public } from '@leyyo/security';
 
@@ -99,26 +103,27 @@ class RentalsConfig {
   @Field('leyyo.core.Integer') maxHours = 48;
 }
 
+out('RentalService', stereotypes.of(RentalService));
+out('RentalsController', stereotypes.of(RentalsController));
+out('DockFullError', stereotypes.of(DockFullError));
+out('RentalsConfig', stereotypes.of(RentalsConfig));`,
+      },
+      {
+        id: 'stereotypes-roles-dto',
+        title: 'A DTO and its patch',
+        intro: 'A plain class with fields becomes a `dto` when its fields are first read.',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, isDto, PartialType, stereotypes } from '@leyyo/core';
+
 class NewRentalDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
 }
 class RentalPatchDto extends PartialType(NewRentalDto) {}
 
-const roleOf = (target: object) => {
-  const entry = stereotypes.of(target);
-  return entry === undefined ? 'none' : [entry.kind, entry.sub].filter(Boolean).join(':');
-};
-out('roles', {
-  RentalService: roleOf(RentalService),
-  RentalsController: roleOf(RentalsController),
-  DockFullError: roleOf(DockFullError),
-  RentalsConfig: roleOf(RentalsConfig),
-  'NewRentalDto, not used yet': roleOf(NewRentalDto),
-});
-isDto(NewRentalDto); // the first read of their fields
-isDto(RentalPatchDto);
-out('the DTOs, once read', { NewRentalDto: roleOf(NewRentalDto), RentalPatchDto: roleOf(RentalPatchDto) });
-out('what a service is', stereotypes.info('service').description);`,
+isDto(RentalPatchDto); // the first read of its fields
+out('RentalPatchDto', stereotypes.of(RentalPatchDto));
+out('service', stereotypes.info('service').description);`,
       },
     ],
     nest: 'A class is a provider, a controller or a module by where it is listed; an exception, a DTO or a config has no role the framework knows.',
@@ -171,20 +176,33 @@ out('what a service is', stereotypes.info('service').description);`,
     examples: [
       {
         id: 'stereotypes-report',
-        title: 'The roles of the shop, counted',
-        intro: 'This process has loaded the packages of the page; a service counts its own.',
+        title: 'The roles of the process, counted',
+        intro:
+          'This process has loaded the packages of the page that add roles of their own (entity, http, scheduler, broker, graphql, grpc, websocket, cqrs); a service counts its own.',
         kind: 'run',
         logs: false,
-        code: `import { stereotypes } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, stereotypes } from '@leyyo/core';
+import '@leyyo/entity'; // hide
+import '@leyyo/http'; // hide
+import '@leyyo/scheduler'; // hide
+import '@leyyo/broker'; // hide
+import '@leyyo/graphql'; // hide
+import '@leyyo/grpc'; // hide
+import '@leyyo/websocket'; // hide
+import '@leyyo/cqrs'; // hide
 
-// The packages that add roles of their own: repositories, remotes, jobs, brokers, resolvers, ...
-for (const pkg of ['entity', 'http', 'scheduler', 'broker', 'graphql', 'grpc', 'websocket', 'cqrs']) {
-  await import(\`@leyyo/\${pkg}\`);
-}
+const FQN = defineNamespace('velo.fleet');
+
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
+class BikeTakenError extends ConflictError {}
 
 const report = stereotypes.report();
-out('a few counts', { service: report['service'], dto: report['dto'], error: report['error'], literal: report['literal'] });
-out('the services of the shop', stereotypes.list('service').map((e) => (e.target as { name?: string }).name).filter((n) => n?.startsWith('Rental')));
+out('services', report['service']);
+out('errors', report['error']);
+
+const fleetErrors = stereotypes.list('error').map((entry) => entry.name).filter((name) => name.startsWith('velo.fleet.'));
+out('fleetErrors', fleetErrors);
+// hide-start
 out(
   'every stereotype',
   Object.fromEntries(
@@ -193,7 +211,8 @@ out(
       return [kind, { description: info.description, suffix: info.suffix, folder: info.folder, hasTexts: info.hasTexts, subs: stereotypes.subsOf(kind) }];
     }),
   ),
-);`,
+);
+// hide-end`,
       },
     ],
     nest: 'Nothing counts them: the modules list their providers and controllers, the rest is not known to the framework.',
@@ -235,9 +254,9 @@ class StockReportJob {}
 @ShopJob('hourly')
 class PriceSyncJob {}
 
-out('their roles', [StockReportJob, PriceSyncJob].map((cls) => ({ name: cls.name, role: stereotypes.of(cls)?.kind })));
-out('the jobs of the process', stereotypes.list('shop-job').map((e) => (e.target as { name: string }).name));
-out('what the role is', stereotypes.info('shop-job'));`,
+out('StockReportJob', stereotypes.of(StockReportJob));
+out('jobs', stereotypes.list('shop-job').map((entry) => entry.name));
+out('shop-job', stereotypes.info('shop-job'));`,
       },
     ],
     nest: 'A custom decorator with `SetMetadata`; nothing knows it as a kind of class.',
@@ -247,46 +266,53 @@ out('what the role is', stereotypes.info('shop-job'));`,
     level: 'guru',
     label: 'FQNs without a decorator, and a namespace from the package name',
     summary:
-      "`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. Three lint rules of `@leyyo/cli-eslint` keep the names on the namespace: `leyyo/fqn-short-form` rewrites `FQN.of('OrderService')` on the class `OrderService` to `FQN`, `leyyo/error-def-fqn` moves the FQN of `@ErrorDef` first, and `leyyo/namespace-private` fails a module that re-exports `FQN` or `src/namespace.ts`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails, and so does an FQN given after someone read the target as nameless. `isValidFqn` checks a name before it is used; `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity.",
+      "`defineNamespace()` without a prefix derives it from the name of the package that calls it (`@velo/rental-api` → `velo.rentalapi`) and checks it against the lock the manifest keeps: a renamed package would change every FQN it gives (an error another service revives, a text key, a stored value), so a derived prefix that left its lock is the developer warning `leyyo.core.namespace.changed`, and the build fails until the old prefix is written or `leyyo build --rename-namespace` confirms the new one. `namespaceTool` is that rule for tools (`derive`, `packageOf`, `lockOf`, `check`); the CLI uses it too. `defineNamespace` returns a `Namespace`: `of`, `sub` and `prefix`. Three lint rules of `@leyyo/cli-eslint` keep the names on the namespace: `leyyo/fqn-short-form` rewrites `FQN.of('OrderService')` on the class `OrderService` to `FQN`, `leyyo/error-def-fqn` moves the FQN of `@ErrorDef` first, and `leyyo/namespace-private` fails a module that re-exports `FQN` or `src/namespace.ts`. A package that names what it makes at run time, not with a decorator (a rule object, a table of handlers, a lazy-loaded `Unit`), calls `setFqn(target, fqn)`: the same FQN again is ignored, another one fails (`leyyo.core.fqn.reassigned`), an FQN another target has fails (`leyyo.core.fqn.duplicated`), and so does an FQN given after someone read the target as nameless (`leyyo.core.fqn.read-before-set`). `isValidFqn` checks a name before it is used: dot-separated segments of letters, digits, `_`, `$` and `-`, none empty and none starting with a digit. `ensureName(fn, prefix)` gives an anonymous class or function a readable name for logs (`Plugin$1`), never an identity; a class with a name keeps it. `derive` joins the scope and the name without the `@` and the dashes (`@velo/rental-api` → `velo.rentalapi`, `rentals` → `rentals`); a package name that gives no valid prefix (`@velo/2-wheels`) is `leyyo.core.fqn.underivable`.",
     examples: [
       {
         id: 'stereotypes-fqn-in-code',
-        title: 'Rules made at run time, and the namespace of a package',
+        title: 'Rules made from a table',
         intro: 'The rules come from a table, so no decorator names them.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, ensureName, getFqn, isValidFqn, Namespace, namespaceTool, setFqn } from '@leyyo/core';
+        code: `import { defineNamespace, getFqn, setFqn } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
-const rules = Object.fromEntries(['Helmet', 'Lock'].map((name) => [name, { check: () => true }]));
-for (const [name, rule] of Object.entries(rules)) setFqn(rule, FQN.sub('rules').of(name));
-setFqn(rules['Helmet']!, 'velo.shop.rules.Helmet'); // the same again: ignored
+const RULES = FQN.sub('rules');
 
-const codeOf = (run: () => unknown) => {
-  try {
-    run();
-    return 'fine';
-  } catch (e) {
-    return (e as DeveloperError).code;
-  }
+const rules = {
+  Helmet: { check: (rider: { age: number }) => rider.age >= 16 },
+  Lock: { check: () => true },
 };
-const late = {};
-getFqn(late); // read while it has none
-out('setFqn', {
-  names: Object.values(rules).map((r) => getFqn(r)),
-  'another FQN': codeOf(() => setFqn(rules['Lock']!, 'velo.shop.rules.Chain')),
-  'one FQN, two targets': codeOf(() => setFqn({}, 'velo.shop.rules.Lock')),
-  'after a read': codeOf(() => setFqn(late, 'velo.shop.Late')),
-});
-out('isValidFqn', Object.fromEntries(['velo.shop.Bike', 'velo..shop', 'velo.shop.', '2wheels.Bike'].map((n) => [n, isValidFqn(n)])));
-out('a Namespace', { isNamespace: FQN instanceof Namespace, prefix: FQN.prefix, sub: String(FQN.sub('billing')) });
+for (const [name, rule] of Object.entries(rules)) setFqn(rule, RULES.of(name));
 
-const plugin = [class {}][0]!;
-out('ensureName', { before: plugin.name, given: ensureName(plugin, 'Plugin').startsWith('Plugin$'), kept: ensureName(class Dock {}) });
+out('helmet', getFqn(rules.Helmet));
+out('prefix', RULES.prefix);`,
+      },
+      {
+        id: 'stereotypes-fqn-valid',
+        title: 'A rule name from a settings file',
+        intro: 'Checked before it is used to find the rule.',
+        kind: 'run',
+        logs: false,
+        code: `import { isValidFqn } from '@leyyo/core';
 
-out('derived', ['@velo/rental-api', 'rentals'].map((name) => namespaceTool.derive(name)));
-out('a name with no namespace', codeOf(() => namespaceTool.derive('@velo/2-wheels')));
-out('renamed after the lock', namespaceTool.check('@velo/bike-rentals', 'velo.bikerentals', { prefix: 'velo.rentalapi', derivedFrom: '@velo/rental-api' })?.key);`,
+out('valid', isValidFqn('velo.shop.rules.Helmet'));
+out('typo', isValidFqn('velo..shop.rules.Helmet'));`,
+      },
+      {
+        id: 'stereotypes-namespace-derive',
+        title: 'The namespace of a package, and a rename',
+        intro:
+          'What `defineNamespace()` without a prefix derives, and the warning the build gives when the package was renamed after its lock was written.',
+        kind: 'run',
+        logs: false,
+        code: `import { namespaceTool } from '@leyyo/core';
+
+out('derived', namespaceTool.derive('@velo/rental-api'));
+
+const lock = { prefix: 'velo.rentalapi', derivedFrom: '@velo/rental-api' };
+const warning = namespaceTool.check('@velo/bike-rentals', 'velo.bikerentals', lock);
+out('warning', warning?.message);`,
       },
     ],
     nest: 'Providers are told apart by class reference or by a string token you choose; nothing checks that two tokens differ or that a name stays the same.',

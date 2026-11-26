@@ -42,6 +42,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/cloud/': 'Cloud credentials',
   '/test-kit/': 'Testing',
   '/common-mistakes/': 'Common mistakes',
+  '/measured-vs-nestjs/': 'Measured against NestJS',
   '/developer-error-keys/': 'Developer error keys',
   '/package-status/': 'Package status',
   '/state-machines/': 'State machines',
@@ -117,6 +118,59 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/measured-vs-nestjs/',
+    b: '/dtos/#basics',
+    about:
+      'a line DTO inside an order checked at its path, and `null` for an optional field, measured against class-validator',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/handlers/#route',
+    about:
+      '`@Output` as a whitelist: no password hash and no back reference, measured against NestJS',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/dependency-injection/#mistakes',
+    about: 'the start error of a missing provider next to NestJS 12’s',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/websocket/#authentication',
+    about: 'a socket without a token gets no broadcast, measured against a guarded NestJS gateway',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/brokers/#retries',
+    about: 'a failing handler and a payload its DTO refuses, measured against NestJS on Kafka',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/scheduler/#stores',
+    about: 'one run per tick on two replicas, measured against `@nestjs/schedule`',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/lifecycle/#shutdown',
+    about: 'SIGTERM during a request, measured against NestJS’s shutdown hooks',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/handlers/#middleware',
+    about:
+      'an interceptor with `wraps: "call"` sees the 401s and 403s a NestJS interceptor never sees',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/local-events/#failures',
+    about: 'a listener that throws, measured against `@nestjs/cqrs`',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/graphql/#batch',
+    about: 'N+1 and guards per field, being measured against NestJS',
+  },
+  {
     a: '/remote-client/#bulk',
     b: '/cookies-sessions-limits/#limit-bulk',
     about:
@@ -171,6 +225,12 @@ export const RELATIONS: readonly Relation[] = [
     a: '/queues/#qstash',
     b: '/webhook-signatures/#provider-schemes',
     about: 'every QStash delivery is checked with the qstash scheme before its job runs',
+  },
+  {
+    a: '/webhook-receivers/#schemes',
+    b: '/queues/#qstash',
+    about:
+      'a route of your own takes a QStash call with @VerifyWebhook; a job queue on QStash takes its pushes itself',
   },
   {
     a: '/entity/#isolation',

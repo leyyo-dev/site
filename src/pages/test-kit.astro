@@ -24,7 +24,7 @@ const inline = (text: string) => partsOf(text);
 const AS_A_TEST = `test('[rentals-t1] a stored rental is found, a missing one is a 404', async () => {
   const found = await app.call(RentalsController, 'get', { id: 'r-1042' });
   assert.ok(found.ok);
-  assert.deepEqual(found.body, { id: 'r-1042', hours: 3 });
+  assert.deepEqual(found.body, { id: 'r-1042', total: '27 TRY' });
   testKit.assertFailure(await app.call(RentalsController, 'get', { id: 'r-9' }), NotFoundError);
 });`;
 
@@ -81,20 +81,21 @@ const CONVENTIONS = [
   headings={partHeadings(TESTING_SECTIONS)}
 >
   <p>
-    The test kit starts the application as production does, with what the test gives it. The outputs
-    come from running each example against the packages with <code>npm run examples:generate</code>.
+    The test kit starts the application as production does, with what the test gives it. The
+    examples run as they are shown, against the published packages. A <code>// →</code> comment
+    shows what a line printed when the examples were run; a longer value is shown next to the code.
   </p>
   <aside class="ly-out-note">
     <p>
-      <code>out(label, value)</code> in the examples is not part of the kit: it prints a value for
-      this page, which shows it below the code. A test asserts instead, with
+      <code>console.log</code> in the examples shows a value for this page; a test asserts it
+      instead, with
       <code>node:assert</code> and the assertions of <code>testKit</code>; the first example below,
       as a test:
     </p>
     <Code code={AS_A_TEST} lang="ts" />
   </aside>
 
-  <PartedSections sections={TESTING_SECTIONS} outputs={outputs} page="testing">
+  <PartedSections sections={TESTING_SECTIONS} outputs={outputs} page="testing" natural>
     <p>
       A test of a service runs the service: the same container, the same pipeline of middleware,
       input and output, the same error answers, with the config the test gives and the providers it

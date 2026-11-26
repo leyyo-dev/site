@@ -246,7 +246,7 @@ await app.stop();`,
     level: 'expert',
     label: 'An error that crosses services',
     summary:
-      'When a service calls another, the answer’s error becomes the same class again on the caller’s side (`reviveError`, which the HTTP client and the broker run): a `BikeTakenError` of the rentals service is a `BikeTakenError` in the shop, with its params, and the services it passed through are kept. Only classes the process knows are revived as themselves; another with a client status (4xx) becomes the class of that status, keeping its name and params, so `instanceof PaymentRequiredError` still works; a 5xx of an unknown class stays a plain error, hidden from the caller. What comes from another service is not trusted: `$sensitive` and the reserved `$` params it sent are dropped, so the status and the group are those of the class revived here. The `services` of the answer (the last 100) stay with the revived error in `errorServices`, an `ErrorServices` (`errorServices.find(error)`, `undefined` for an error made here), so a service that passes the error on as it is adds its own name to them; an error thrown as another class starts the list again. `reviveError` takes a `PublicError` (what `toPublicJSON` gives and a broker reply, gRPC and GraphQL carry: an `ErrorItem`, one error without stack, causes or sensitive values, with its items) or the whole `ErrorResponse` of an answer.',
+      'When a service calls another, the answer’s error becomes the same class again on the caller’s side (`reviveError`, which the HTTP client and the broker run): a `BikeTakenError` of the rentals service is a `BikeTakenError` in the shop, with its params, and the services it passed through are kept. Only classes the process knows are revived as themselves; another with a client status (4xx) becomes the class of that status, keeping its name and params, so `instanceof PaymentRequiredError` still works; a 5xx of an unknown class stays a plain error, hidden from the caller. What comes from another service is not trusted: `$sensitive` and any reserved `$` param are dropped (since core 2.0.104 a service sends none: the status travels as the HTTP status, the gRPC code, and `status` at the top of the answer), so the status and the group are those of the class revived here. For a class it does not know, the client status comes from `reviveError(json, status)`, the status the transport received, else `status` of the answer, else a `$status` in the params of a peer on an older core. The `services` of the answer (the last 100) stay with the revived error in `errorServices`, an `ErrorServices` (`errorServices.find(error)`, `undefined` for an error made here), so a service that passes the error on as it is adds its own name to them; an error thrown as another class starts the list again. `reviveError` takes a `PublicError` (what `toPublicJSON` gives and a broker reply, gRPC and GraphQL carry: an `ErrorItem`, one error without stack, causes or sensitive values, with its items) or the whole `ErrorResponse` of an answer.',
     examples: [
       {
         id: 'errors-services',
@@ -264,7 +264,8 @@ class SeatTakenError extends ConflictError {}
 const error = reviveError({
   name: 'velo.shop.SeatTakenError',
   message: 'Seat 4 of tour t-9 is taken',
-  params: { seat: 4, tourId: 't-9', $status: 409 },
+  params: { seat: 4, tourId: 't-9' },
+  status: 409,
   time: 0,
   services: ['tours-service', 'rentals-service'],
 });
@@ -285,7 +286,9 @@ if (error instanceof SeatTakenError) {
 const error = reviveError({
   name: 'velo.billing.CardExpiredError',
   message: 'The card expired',
-  params: { $status: 402 },
+  params: {},
+  status: 402,
+  time: 0,
 });
 if (error instanceof PaymentRequiredError) {
   out('name', error.name);
@@ -407,7 +410,7 @@ if (!result.ok) {
     level: 'beginner',
     label: 'One error, the same on every transport',
     summary:
-      'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (`$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them. HTTP sends that body (and the name as its status text), with the headers the error asked for (`errorHeaders.set(error, { ... })`, read with `errorHeaders.of`, an `ErrorHeaders`, its causes’ merged in; never in the params, so never shown or logged: the `WWW-Authenticate` of a 401); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the name only (the FQN of the class, never the message or the params).',
+      'An error leaves a service in one shape, whatever carried the call. `toErrorResult` of `@leyyo/core` makes the answer of every transport: the status (the error’s `$status` when it is 400 to 599, else 500) and the body `ErrorResponse`, `{ name, message, params, items?, status, time, correlation?, services? }`, the name being the FQN of the class, the message in the caller’s language, the params masked as a log line masks them and without the error’s own `$` params (`$status`, `$group`: they tell the server what to answer and stay with it, on every transport), the status at the top of the body instead, so a transport without a status of its own still carries it. An error class of your own without an FQN goes out under its bare class name, with the developer warning `leyyo.core.fqn.missing` once per class (`@ErrorDef(FQN, ...)` names it). HTTP sends that body (and the name as its status text), with the headers the error asked for (`errorHeaders.set(error, { ... })`, read with `errorHeaders.of`, an `ErrorHeaders`, its causes’ merged in; never in the params, so never shown or logged: the `WWW-Authenticate` of a 401); server-sent events send it in an `event: error` frame; a WebSocket answers it as `{ error }` in the reserved `error` message; GraphQL puts `name`, `status`, `params`, `items` and `correlation` into the `extensions` of its error; gRPC maps the status to its code (409 → `ALREADY_EXISTS`, 404 → `NOT_FOUND`) and carries the name and params in a `google.rpc.ErrorInfo` with the domain `leyyo`, plus a `LocalizedMessage`. A client of any of them tells errors apart the same way: by name, never by a code or a message. What differs is what a transport can carry: gRPC keeps no `time` and no `services`, and a dead letter of a broker, a failed job of a queue and the error of a saga keep the name only (the FQN of the class, never the message or the params).',
     examples: [
       {
         id: 'errors-everywhere',
@@ -442,6 +445,7 @@ out('status', answer.status);
 out('statusText', answer.statusText);
 out('name', body.name);
 out('params', body.params);
+out('body.status', body.status);
 await app.stop();`,
       },
       {

@@ -3,7 +3,7 @@
  * The webhook signatures page: `@leyyo/webhook-signature` of leyyo/webhook-mono. What it is (the
  * package, the members, the errors, the developer errors), getting started (signing a call,
  * checking one, replays and repeats), in production (rotation, asymmetric `v2a` signatures, the
- * keys of the sender, the schemes of single providers with their table, the mistakes refused at
+ * keys of the sender, the schemes of single providers (QStash's JWT since 0.1.5) with their table, the mistakes refused at
  * once). The
  * examples are in `src/data/webhook-signatures.curated.ts`; their outputs are in
  * `src/data/webhook-signatures.generated.json`; the errors come from
@@ -13,6 +13,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -62,6 +63,14 @@ const SCHEMES: readonly { scheme: string; header: string; signed: string; id: st
     signed: 'the body',
     id: '`X-Shopify-Webhook-Id`',
   },
+  {
+    scheme: 'qstash',
+    header:
+      '`Upstash-Signature: <JWT>` (HS256 under the current or the next signing key, `sig_...`)',
+    signed:
+      'the JWT: `iss` `Upstash`, `sub` the address called (checked against `url`), `exp` and `nbf`, `body` the base64url SHA-256 of the body',
+    id: '`Upstash-Message-Id`',
+  },
 ];
 
 /** The versions of a signature, as the spec names them. */
@@ -90,21 +99,23 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
 <StarlightPage
   frontmatter={{
     title: 'Signing and verifying webhooks',
-    description: `How a ${line.label} service signs the webhooks it sends and checks the ones it receives by the Standard Webhooks spec: HMAC secrets with rotation, ed25519 key pairs bound to an endpoint, a time window against replays, repeats dropped by the message id, and the schemes of Stripe, GitHub, Slack and Shopify.`,
+    description: `How a ${line.label} service signs the webhooks it sends and checks the ones it receives by the Standard Webhooks spec: HMAC secrets with rotation, ed25519 key pairs bound to an endpoint, a time window against replays, repeats dropped by the message id, and the schemes of Stripe, GitHub, Slack, Shopify and Upstash QStash.`,
   }}
   headings={partHeadings(WEBHOOK_SIGNATURES_SECTIONS)}
 >
   <p>
-    The examples run offline: a signature depends only on its input, and the clock of a check is
-    given as <code>nowMs</code>. The examples of the spec are used where they fit, so their outputs
-    are the signatures the spec prints. The outputs come from running each example against the
-    package with <code>npm run examples:generate</code>.
+    The examples run offline, as they are shown, against the published package: a signature depends
+    only on its input, and the clock of a check is given as <code>nowMs</code>. The examples of the
+    spec are used where they fit, so their outputs are the signatures the spec prints. A{' '}
+    <code>// →</code> comment shows what a line printed when the examples were run; a longer value
+    is shown next to the code.
   </p>
 
   <PartedSections
     sections={WEBHOOK_SIGNATURES_SECTIONS}
     outputs={outputs}
     page="webhook-signatures"
+    natural
   >
     <p>
       A webhook carries three headers: <code>webhook-id</code>, <code>webhook-timestamp</code> and
@@ -201,32 +212,16 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
     </div>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {WEBHOOK_SIGNATURES_DEV_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={WEBHOOK_SIGNATURES_DEV_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       The package needs Node.js 24 or later and takes <code>@leyyo/core</code> as a peer; it uses
       only <code>node:crypto</code>. The error classes have the FQNs
@@ -264,14 +259,15 @@ const VERSIONS: readonly { version: string; signs: string; keys: string; here: s
       </div>
       <p class="ly-small">
         Each is an HMAC-SHA256 (<code>standard</code> may also carry ed25519 <code>v2a</code>
-        entries); a timestamp, where the scheme signs one, must lie within <code>toleranceMs</code>.
+        entries, <code>qstash</code> is a JWT signed with one); a timestamp, where the scheme signs
+        one, must lie within <code>toleranceMs</code>.
       </p>
     </Fragment>
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack and Shopify are projects
-    and trademarks of their own authors; leyyo is not affiliated with them.
+    NestJS, Standard Webhooks, Svix, Resend, Clerk, Stripe, GitHub, Slack, Shopify and Upstash are
+    projects and trademarks of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

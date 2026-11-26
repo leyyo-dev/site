@@ -21,7 +21,7 @@ export const WEBSOCKET_SECTIONS: readonly PiiSink[] = [
     principles: ['single-source'],
     label: 'Messages and their handlers',
     summary:
-      'A class marked `@WsController()` takes WebSocket messages; each `@OnMessage(type)` method is the handler of one message type, a dotted kebab-case name (`bikes.one`) that one handler of the process owns (`leyyo.websocket.duplicate-message` at mount otherwise). A handler is compiled once with `compileHandler` of `@leyyo/core`, as an HTTP route is: `@Input` casts and validates the data, `@Output` shapes the answer, the middleware of the `ws` context and the duration limits apply, and what it returns is the answer. The server runs on the port of the HTTP server, through the HTTP upgrade: attach an HTTP server provider of `@leyyo/server` and one provider of the `ws` area, `WsLibProvider` of `@leyyo/websocket-ws` (plain WebSocket frames) or `SocketIoProvider` of `@leyyo/websocket-socketio`; the socket is at `.ws({ path })` (`/ws`) below the context path, here `/rentals/ws`. With the ws provider a message is a JSON text frame `{ type, id, data }`; an answer carries `replyTo` (the `id`), an error is a frame of type `error` whose `data` is the public error, `{ name, message, params }`, named by the FQN of its class. A type no handler takes is answered with `MessageNotFoundError` (404), a frame that is not JSON of that shape with `InvalidMessageError` (400); neither closes the connection. A message without `id` asks for no answer, and its error comes as an `error` frame without `replyTo`. `error`, `ping`, `pong` and `auth` belong to the server: a client checks the connection itself with `ping`: with an `id` it is answered as asked (a `ping` frame with `replyTo` and the same data), without one with a `pong` message carrying the data, never through a handler or a metric.',
+      'A class marked `@WsController()` takes WebSocket messages; each `@OnMessage(type)` method is the handler of one message type, a dotted kebab-case name (`bikes.one`) that one handler of the process owns (`leyyo.websocket.duplicate-message` at mount otherwise). A handler is compiled once with `compileHandler` of `@leyyo/core`, as an HTTP route is: `@Input` casts and validates the data, `@Output` shapes the answer, the middleware of the `ws` context and the duration limits apply, and what it returns is the answer. The server runs on the port of the HTTP server, through the HTTP upgrade: attach an HTTP server provider of `@leyyo/server` and one provider of the `ws` area, `WsLibProvider` of `@leyyo/websocket-ws` (plain WebSocket frames) or `SocketIoProvider` of `@leyyo/websocket-socketio`; the socket is at `.ws({ path })` (`/ws`) below the context path, here `/rentals/ws`. With the ws provider a message is a JSON text frame `{ type, id, data }`; an answer carries `replyTo` (the `id`), an error is a frame of type `error` whose `data` is the error answer of every Leyyo transport, `{ name, message, params, status, time, correlation }`, named by the FQN of its class. A frame has no status of its own, so the status travels as `status` in the answer (since `@leyyo/core` 2.0.104); the error’s own `$` params, `$status` among them, never leave the service, and a client tells errors apart by `name`. A type no handler takes is answered with `MessageNotFoundError` (404), a frame that is not JSON of that shape with `InvalidMessageError` (400); neither closes the connection. A message without `id` asks for no answer, and its error comes as an `error` frame without `replyTo`. `error`, `ping`, `pong` and `auth` belong to the server: a client checks the connection itself with `ping`: with an `id` it is answered as asked (a `ping` frame with `replyTo` and the same data), without one with a `pong` message carrying the data, never through a handler or a metric.',
     examples: [
       {
         id: 'websocket-first-socket',
@@ -230,7 +230,7 @@ await httpServer.close(); // hide`,
     level: 'beginner',
     label: 'The same handlers on Socket.IO',
     summary:
-      "Switching the library is one line of setup: `SocketIoProvider.create().socketIo({ ... }).ws({ path: '/ws' }).attach()` serves the same controllers, rooms, sends and errors. On Socket.IO an event is a message: its name is the type, its first argument the data, its acknowledgement the answer, `{ data }` or `{ error: { name, message, params } }` (with `language` when the answer names one). Only the websocket transport is served (no long polling yet), and Socket.IO clients see no close codes, only that the connection closed. The library’s own options go to `.socketIo(...)` (`SocketIoOptions`, Socket.IO’s `ServerOptions`) and the ws library’s to `.wsLib(...)` (`WsLibOptions`, its `ServerOptions`), since `.ws(...)` is the area’s method with one type for both providers. Options Leyyo owns are overridden with a warning at start: Socket.IO’s `path`, `transports`, `maxHttpBufferSize`, `cors`, `pingInterval`, `allowRequest`, `serveClient`; ws’s `server`, `port`, `host`, `noServer`, `path`, `maxPayload`, `clientTracking`. Each package re-exports its library (`Server` and `Socket` of Socket.IO; `WebSocket` and `WebSocketServer` of ws), so an application never installs its own copy. Function platforms (AWS, Azure, GCP) and the memory HTTP provider cannot upgrade: a `ws` provider on them fails at mount (`leyyo.http.upgrade-unsupported`), and without an HTTP server at all with `leyyo.websocket.no-http-server`.",
+      "Switching the library is one line of setup: `SocketIoProvider.create().socketIo({ ... }).ws({ path: '/ws' }).attach()` serves the same controllers, rooms, sends and errors. On Socket.IO an event is a message: its name is the type, its first argument the data, its acknowledgement the answer, `{ data }` or `{ error: { name, message, params, status, ... } }`, the same error answer as on ws (with `language` when the answer names one). Only the websocket transport is served (no long polling yet), and Socket.IO clients see no close codes, only that the connection closed. The library’s own options go to `.socketIo(...)` (`SocketIoOptions`, Socket.IO’s `ServerOptions`) and the ws library’s to `.wsLib(...)` (`WsLibOptions`, its `ServerOptions`), since `.ws(...)` is the area’s method with one type for both providers. Options Leyyo owns are overridden with a warning at start: Socket.IO’s `path`, `transports`, `maxHttpBufferSize`, `cors`, `pingInterval`, `allowRequest`, `serveClient`; ws’s `server`, `port`, `host`, `noServer`, `path`, `maxPayload`, `clientTracking`. Each package re-exports its library (`Server` and `Socket` of Socket.IO; `WebSocket` and `WebSocketServer` of ws), so an application never installs its own copy. Function platforms (AWS, Azure, GCP) and the memory HTTP provider cannot upgrade: a `ws` provider on them fails at mount (`leyyo.http.upgrade-unsupported`), and without an HTTP server at all with `leyyo.websocket.no-http-server`.",
     examples: [
       {
         id: 'websocket-socket-io',
@@ -260,6 +260,241 @@ socket.on('prices.price-changed', (data) => render(data));`,
       },
     ],
     nest: 'The adapter is swappable (`WsAdapter`, `IoAdapter`), but the message shape is not: acknowledgements and rooms exist only on Socket.IO.',
+  },
+  {
+    id: 'contract',
+    level: 'beginner',
+    principles: ['single-source', 'fail-fast'],
+    label: 'One message contract for the server and the front ends',
+    summary:
+      'The mobile team ships a screen that sends `rentals.end` with `{ id }`, while the server has taken `{ rentalId }` since last week, and nobody finds out until a rider cannot stop the clock. `@WsApi` of `@leyyo/websocket` (since 2.0.21) shares the plain `@OnMessage` handlers of a service with its front ends the way `@HttpApi` of `@leyyo/common-http` shares its routes, in three places. The service’s types package, the one its front ends already load, declares the messages as types only, since a front end never runs Leyyo code: the literal of the message types (`RentalSocketTypeItems`), `WsMessages<RentalSocketType, { ... }>`, a map from each type to its `input` and `output` (it refuses a type of the literal without its spec and a spec the literal does not list), and the map of what the server sends unasked, joined as `WsContract<Messages, Sends>`; these generic types come from `@leyyo/websocket-types` (2.0.1 and later, types only). The backend’s contract is a class with `@WsApi<RentalSocketContract>({ types, sends })`: its methods are `@OnMessage` with `@Input` and `@Output` and the DTOs that implement the interfaces of the types package, and their body is `messageContract(input)`, which only throws `leyyo.websocket.not-implemented` if it ever runs (it takes the arguments so the linter counts them as used). The type parameter checks `types` and `sends` against the types package when the code compiles: `sends` must name every type the contract sends, with the DTO of its data, and no other; `types` is the runtime list of the literal, since a decorator cannot read a TypeScript type, and is what the start compares the methods with. The `@WsController` extends the contract and overrides every method; it inherits their `@OnMessage`, `@Input` and `@Output`, so it writes none of them again. Why the server checks it at start and not at the first message: a socket has no route table a client could read to find a missing message, so `wsServer.mount` refuses a controller that does not serve its contract as declared: a method not overridden (`leyyo.websocket.contract-method`), an override with its own `@OnMessage` of another type (`contract-type`) or another `@Input` or `@Output` (`contract-io`), contract methods that are not the types of the literal (`contract-types`, with `missing` and `extra`), and a type of `types` or `sends` that is not dotted kebab-case, is reserved or comes twice (`leyyo.websocket.invalid-type`, where the decorator is written). A controller without a contract is not checked, and a contract controller may take more types of its own. A front end loads only the types package and `@leyyo/websocket-types` and implements `WsContractSocket<RentalSocketContract>` once on its own client (`send(type, input)` settles with the answer’s type, `on(type, listener)` gets the data of a message sent unasked), with the frame types `WsRequestFrame`, `WsReplyFrame`, `WsErrorFrame` (its `WsErrorData`: `name`, `message`, `params`, told apart by `name`), `WsSentFrame`, `WsUpFrame` and `WsDownFrame`, and the helpers `WsMessageType`, `WsInput`, `WsOutput`, `WsInputArgs`, `WsSentType`, `WsSent`, `WsMessageSpec` and `WsMessageMap`. The same contract works on plain WebSocket and on Socket.IO, and the AsyncAPI document of `@leyyo/doc-asyncapi` writes its `sends` as `send` operations. `@WsApi` covers a service’s own handlers; the `http`, `subscribe` and `unsubscribe` messages of Live have their own types in `@leyyo/websocket-types` (`LiveHttpRequest`, ...).',
+    examples: [
+      {
+        id: 'websocket-contract',
+        title: 'Ending a rental from the app, with one contract for both sides',
+        intro:
+          'The rentals service declares its socket once; the app and the server read the same names and shapes. A small client of the ws library (hidden) sends a message with an id and waits for the frame that answers it (`ask`).',
+        kind: 'run',
+        logs: false,
+        code: `import { Field, Input, Output } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { messageContract, OnMessage, WsApi, WsController, wsServer } from '@leyyo/websocket';
+import type { WsContract, WsMessages } from '@leyyo/websocket-types';
+import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
+
+// @velo/rentals-types: the app loads this package too, so it holds types and the literal only.
+// leyyo-define:literal
+const ITEMS = ['rentals.one', 'rentals.end'] as const;
+type RentalSocketType = (typeof ITEMS)[number];
+const RentalSocketTypeItems: readonly [RentalSocketType, ...RentalSocketType[]] = ITEMS;
+
+interface RentalRef { rentalId: string }
+interface Rental { id: string; status: string; priceCents: number }
+interface RentalChanged { id: string; revision: number }
+
+type RentalSocketContract = WsContract<
+  WsMessages<RentalSocketType, {
+    'rentals.one': { input: RentalRef; output: Rental };
+    'rentals.end': { input: RentalRef; output: Rental };
+  }>,
+  { 'rentals.changed': RentalChanged } // what the server sends unasked
+>;
+
+// @velo/rentals-contracts: backends only; the DTOs implement the interfaces above.
+class RentalRefDto implements RentalRef {
+  @Field('leyyo.core.PlainText') rentalId!: string;
+}
+class RentalDto implements Rental {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') status!: string;
+  @Field('leyyo.core.Integer') priceCents!: number;
+}
+class RentalChangedDto implements RentalChanged {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.Integer') revision!: number;
+}
+
+@WsApi<RentalSocketContract>({ types: RentalSocketTypeItems, sends: { 'rentals.changed': RentalChangedDto } })
+class RentalSocketApi {
+  @OnMessage('rentals.one')
+  @Input(RentalRefDto)
+  @Output(RentalDto)
+  one(input: RentalRefDto): Promise<RentalDto> {
+    return messageContract(input); // the controller gives the body
+  }
+
+  @OnMessage('rentals.end')
+  @Input(RentalRefDto)
+  @Output(RentalDto)
+  end(input: RentalRefDto): Promise<RentalDto> {
+    return messageContract(input);
+  }
+}
+
+// src/rentals/rental.socket.ts: the types, inputs and outputs come from the contract
+@WsController()
+class RentalSocket extends RentalSocketApi {
+  override async one(input: RentalRefDto): Promise<RentalDto> {
+    return { id: input.rentalId, status: 'active', priceCents: 0 };
+  }
+
+  override async end(input: RentalRefDto): Promise<RentalDto> {
+    return { id: input.rentalId, status: 'ended', priceCents: 1250 }; // 25 minutes
+  }
+}
+
+const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals' }).attach();
+WsLibProvider.create().ws({ path: '/ws' }).attach();
+httpServer.mount({ controllers: [] });
+wsServer.mount({ controllers: [RentalSocket] }); // checks RentalSocket against its contract
+const { port } = await http.listen();
+
+// hide-start
+const connect = async (url: string) => {
+  const socket = new WebSocket(url);
+  const waiting = new Map<string, (frame: unknown) => void>();
+  let next = 0;
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as { replyTo?: string };
+    if (frame.replyTo !== undefined) waiting.get(frame.replyTo)?.(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<unknown> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  return { ask, close: () => socket.close() };
+};
+const app = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
+// hide-end
+// The rider taps "End ride" in the app.
+const answer = await app.ask('rentals.end', { rentalId: 'r-1001' });
+out('answer', answer);
+
+app.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
+      },
+      {
+        id: 'websocket-contract-start',
+        title: 'A new message in the contract, forgotten in the controller',
+        intro:
+          'A teammate adds `rentals.extend` to the types package and the contract for the next app release, but not to the controller. The service does not start, instead of answering the first rider who taps "Extend" with an error.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { messageContract, OnMessage, WsApi, WsController, wsServer } from '@leyyo/websocket';
+import { WsLibProvider } from '@leyyo/websocket-ws';
+
+// leyyo-define:literal
+const ITEMS = ['rentals.end', 'rentals.extend'] as const;
+type RentalSocketType = (typeof ITEMS)[number];
+const RentalSocketTypeItems: readonly [RentalSocketType, ...RentalSocketType[]] = ITEMS;
+
+class RentalRefDto {
+  @Field('leyyo.core.PlainText') rentalId!: string;
+}
+class RentalDto {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') status!: string;
+}
+
+@WsApi({ types: RentalSocketTypeItems })
+class RentalSocketApi {
+  @OnMessage('rentals.end')
+  @Input(RentalRefDto)
+  @Output(RentalDto)
+  end(input: RentalRefDto): Promise<RentalDto> {
+    return messageContract(input);
+  }
+
+  @OnMessage('rentals.extend') // new in this release
+  @Input(RentalRefDto)
+  @Output(RentalDto)
+  extend(input: RentalRefDto): Promise<RentalDto> {
+    return messageContract(input);
+  }
+}
+
+@WsController()
+class RentalSocket extends RentalSocketApi {
+  override async end(input: RentalRefDto): Promise<RentalDto> {
+    return { id: input.rentalId, status: 'ended' };
+  }
+  // extend() was never written
+}
+
+NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'rentals' }).attach(); // hide
+WsLibProvider.create().ws({ path: '/ws' }).attach(); // hide
+httpServer.mount({ controllers: [] }); // hide
+try {
+  wsServer.mount({ controllers: [RentalSocket] }); // WsServerHost does this as the service starts
+} catch (e) {
+  if (e instanceof DeveloperError) out('the start fails', e.message);
+}`,
+      },
+      {
+        id: 'websocket-contract-app',
+        title: 'The app’s side: a typed socket from the types package',
+        intro:
+          'The app loads `@velo/rentals-types` and `@leyyo/websocket-types`, nothing of the server, and types its own client once (here on the browser’s `WebSocket`).',
+        kind: 'code',
+        code: `// app/rental-socket.ts
+import type { RentalSocketContract } from '@velo/rentals-types';
+import type { WsContractSocket, WsDownFrame, WsErrorData, WsInputArgs, WsMessageType, WsOutput, WsSent, WsSentType } from '@leyyo/websocket-types';
+
+type Frame = WsDownFrame<RentalSocketContract>;
+
+export class RentalSocketClient implements WsContractSocket<RentalSocketContract> {
+  private _next = 0;
+  private readonly _waiting = new Map<string, (frame: Frame) => void>();
+  private readonly _listeners = new Map<string, Set<(data: unknown) => void>>();
+
+  constructor(private readonly _socket: WebSocket) {
+    _socket.addEventListener('message', (event) => {
+      const frame = JSON.parse(String(event.data)) as Frame;
+      if ('replyTo' in frame && frame.replyTo !== undefined) this._waiting.get(frame.replyTo)?.(frame);
+      else this._listeners.get(frame.type)?.forEach((listener) => listener(frame.data));
+    });
+  }
+
+  send<T extends WsMessageType<RentalSocketContract>>(type: T, ...input: WsInputArgs<RentalSocketContract, T>): Promise<WsOutput<RentalSocketContract, T>> {
+    const id = String(++this._next);
+    return new Promise((resolve, reject) => {
+      this._waiting.set(id, (frame) => {
+        this._waiting.delete(id);
+        // errors are told apart by their name, never by a code
+        if (frame.type === 'error') reject(frame.data as WsErrorData);
+        else resolve(frame.data as WsOutput<RentalSocketContract, T>);
+      });
+      this._socket.send(JSON.stringify({ type, id, data: input[0] }));
+    });
+  }
+
+  on<T extends WsSentType<RentalSocketContract>>(type: T, listener: (data: WsSent<RentalSocketContract, T>) => void): () => void {
+    const listeners = this._listeners.get(type) ?? new Set();
+    this._listeners.set(type, listeners);
+    const each = (data: unknown): void => listener(data as WsSent<RentalSocketContract, T>);
+    listeners.add(each);
+    return () => listeners.delete(each);
+  }
+}
+
+// the ride screen
+const socket = new RentalSocketClient(new WebSocket('wss://api.velo.example/rentals/ws'));
+const rental = await socket.send('rentals.end', { rentalId: 'r-1001' }); // Rental
+socket.on('rentals.changed', (data) => refresh(data.id)); // data: RentalChanged
+// socket.send('rentals.end', { id: 'r-1001' }) and socket.send('rentals.stop') do not compile`,
+        result:
+          '`rental` is typed `Rental` and `data` `RentalChanged`, both from the types package; a renamed type or a changed field on the server breaks the app’s build, not a ride. The types are checked by the tests of websocket-mono (websocket-t153 to websocket-t159).',
+      },
+    ],
+    nest: "`@SubscribeMessage('rentals.end')` names an event in the gateway only; nothing shares the events, their payloads or what the server emits with a client. Teams keep an interface file by hand, or use Socket.IO’s typed `Server<ClientToServerEvents, ServerToClientEvents>`, which types the emitter but not the acknowledgements and ties the types to Socket.IO.",
   },
   {
     id: 'authentication',
@@ -389,7 +624,7 @@ await httpServer.close(); // hide`,
     principles: ['single-source', 'secure-by-default'],
     label: 'Live: HTTP calls over the socket',
     summary:
-      "`@leyyo/websocket-live` (2.0.1) carries one way of working over one connection, in two directions: the client calls the service’s HTTP routes through the socket (up), and the service tells it which records changed (down), so a screen stays in step without polling. It is a plug of the server, not a provider: `.ws({ plugs: [wsLive({ calls, events })] })` (the base package takes `plugs` since 2.0.20; a server without them runs no plug code), each direction on its own (`leyyo.websocket.live.nothing-on` with neither), one server per plug (`leyyo.websocket.live.mounted`), and an `@OnAuthenticate` handler required (`leyyo.websocket.live.no-authenticate` at mount), since both directions run as the connection’s caller. Its types (`http`, `subscribe`, `unsubscribe`; `resync` goes down only) are reserved only where it is plugged in. With `calls: true` an `http` message, `{ type: 'http', id, data: { method, path, headers?, body? } }`, is answered `{ status, headers, body }` with `replyTo`; `id` is required (`InvalidLiveMessageError` otherwise) and `path` is the route as HTTP sees it, context path and query included. The call runs through `httpServer.dispatch` of `@leyyo/server`: the route’s input pipeline, middleware, security and rate limiters run as for a request (a limiter counts each call), and an error is the standard error body with its status. The caller is the connection, never the message: the call gets the connection’s request headers with the credentials of its `auth` message, and a message may set only the headers a bulk entry may set. Both share `virtualCallHeaders` of `@leyyo/common-http` (2.0.56): `WS_LIVE_CALL_HEADERS` (by default `accept`, `accept-language`, the conditional `if-*` headers, `idempotency-key`, `prefer`), never `authorization`, `cookie`, `dpop`, `host`, the forwarding or trace headers (400 `LiveHeaderNotAllowedError`; a list naming one fails the mount, `leyyo.websocket.live.header-not-allowable`), at most `WS_LIVE_CALL_MAX_HEADERS` (20) and `WS_LIVE_CALL_MAX_HEADER_BYTES` (8192; 431 `LiveHeadersTooLargeError`); the upgrade’s cookies reach a call only by `WS_LIVE_INHERITED_COOKIES`. The answer keeps the result headers bulk keeps, in lower case, never `set-cookie`. Refused before the route: a body on `GET`, `HEAD` or `OPTIONS` (400 `LiveBodyNotAllowedError`), a `content-type` that is not JSON (415 `LiveMediaTypeUnsupportedError`), an `accept` of a stream or a route that answers with one (406 `LiveStreamNotAcceptableError`: streams stay on HTTP), Leyyo’s own endpoints under `/leyyo/` (404). No token, no connection: a connection that sends `http` before its `auth` passed is closed unanswered with `WS_AUTH_CLOSE_CODE` (reason `unauthenticated call`), and the `@Public` routes are not reachable without a token either; open calls go over HTTP. At the token’s expiry no new message is taken and the running calls get `WS_LIVE_EXPIRY_GRACE_MS` (5000) before the close. Each call gets a correlation id of its own; the connection’s id stays in `connectionId` of `wsCall`. The gateway does not see these calls: its per-route rate limits, address lists and access logs do not apply, so a service that relies on them does the same in its own middleware.",
+      "`@leyyo/websocket-live` (2.0.3) carries one way of working over one connection, in two directions: the client calls the service’s HTTP routes through the socket (up), and the service tells it which records changed (down), so a screen stays in step without polling. It is a plug of the server, not a provider: `.ws({ plugs: [wsLive({ calls, events })] })` (the base package takes `plugs` since 2.0.20; a server without them runs no plug code), each direction on its own (`leyyo.websocket.live.nothing-on` with neither), one server per plug (`leyyo.websocket.live.mounted`), and an `@OnAuthenticate` handler required (`leyyo.websocket.live.no-authenticate` at mount), since both directions run as the connection’s caller. Its types (`http`, `subscribe`, `unsubscribe`; `resync` goes down only) are reserved only where it is plugged in. With `calls: true` an `http` message, `{ type: 'http', id, data: { method, path, headers?, body? } }`, is answered `{ status, headers, body }` with `replyTo`; `id` is required (`InvalidLiveMessageError` otherwise) and `path` is the route as HTTP sees it, context path and query included. The call runs through `httpServer.dispatch` of `@leyyo/server`: the route’s input pipeline, middleware, security and rate limiters run as for a request (a limiter counts each call), and an error is the standard error body with its status. The caller is the connection, never the message: the call gets the connection’s request headers with the credentials of its `auth` message, and a message may set only the headers a bulk entry may set. Both share `virtualCallHeaders` of `@leyyo/common-http` (2.0.56): `WS_LIVE_CALL_HEADERS` (by default `accept`, `accept-language`, the conditional `if-*` headers, `idempotency-key`, `prefer`), never `authorization`, `cookie`, `dpop`, `host`, the forwarding or trace headers (400 `LiveHeaderNotAllowedError`; a list naming one fails the mount, `leyyo.websocket.live.header-not-allowable`), at most `WS_LIVE_CALL_MAX_HEADERS` (20) and `WS_LIVE_CALL_MAX_HEADER_BYTES` (8192; 431 `LiveHeadersTooLargeError`); the upgrade’s cookies reach a call only by `WS_LIVE_INHERITED_COOKIES`. The answer keeps the result headers bulk keeps, in lower case, never `set-cookie`. Refused before the route: a body on `GET`, `HEAD` or `OPTIONS` (400 `LiveBodyNotAllowedError`), a `content-type` that is not JSON (415 `LiveMediaTypeUnsupportedError`), an `accept` of a stream or a route that answers with one (406 `LiveStreamNotAcceptableError`: streams stay on HTTP), Leyyo’s own endpoints under `/leyyo/` (404). No token, no connection: a connection that sends `http` before its `auth` passed is closed unanswered with `WS_AUTH_CLOSE_CODE` (reason `unauthenticated call`), and the `@Public` routes are not reachable without a token either; open calls go over HTTP. At the token’s expiry no new message is taken and the running calls get `WS_LIVE_EXPIRY_GRACE_MS` (5000) before the close. Each call gets a correlation id of its own; the connection’s id stays in `connectionId` of `wsCall`. Two mistakes every front end makes once: it fires its first `http` while the `auth` message is still on its way (the connection closes unanswered; wait for `auth` to answer `true`, then call), and it copies its `Authorization` header or a cookie onto a call out of habit (400 `LiveHeaderNotAllowedError`; the caller is the connection, so a refreshed token goes in a new `auth` message, not on the call). The gateway does not see these calls: its per-route rate limits, address lists and access logs do not apply, so a service that relies on them does the same in its own middleware.",
     examples: [
       {
         id: 'websocket-live-calls',
@@ -522,7 +757,7 @@ await httpServer.close(); // hide`,
     principles: ['least-privilege'],
     label: 'Live: record events down the socket',
     summary:
-      "With `events`, Live sends the lifecycle events of records to the connections that subscribed to them. An event is thin: `{ type: '<entity>.record-updated', data: { id, revision }, position }`, nothing of the record and no list of changed fields, so it leaks nothing a call would not show; the client fetches what it shows with a call, whose route applies the record and field rules, and skips an event whose revision is not newer than its own. The names are the entity’s lifecycle topics of leyyo/entity-mono (`record-created`, `record-updated`, `record-trashed`, `record-recovered`, `record-removed`, `LiveRecordEventItems` of `@leyyo/websocket-types`), so an event has one name on the broker and on the socket; a service may add topics of its own of the same form. Only the topics declared on the plug are taken from the hub (`hub.need('websocket', topic)`, every pod, as each pod has its own connections; the application gives the hub its broker’s topics) and may be subscribed; Live reads the data of an entity event (`id`, `revision`, `isolation`) without importing `@leyyo/entity`, and drops an event of another shape or without a value of the topic’s isolation. `{ type: 'subscribe', id, data: { topics, since? } }` and `unsubscribe` (`{ topics }`) both answer `{ topics }`; all topics of one `subscribe` are taken, or none. A subscription is a room per topic and isolation, so a connection gets only its own tenant’s events (`isolationOf` reads the caller’s values in the connection’s context; an isolated topic without it is `leyyo.websocket.live.no-isolation-reader`). Each topic declares the permission a subscriber needs, asked of `permissionCheck.has` of `@leyyo/core` in the connection’s context: a caller without it, or without a value of the topic’s isolation, is refused 403 (`LiveSubscriptionForbiddenError`), an undeclared topic 404 (`LiveTopicNotFoundError`), a connection that has not authenticated 401 (`UnauthenticatedConnectionError`). Without a security hook every caller may, as everywhere in Leyyo. No silent gaps: every event carries a `position` (opaque; send it back as `since`, one for every topic or one per topic). A client that connects again subscribes with `since` and gets the events after it from a short buffer per room, or `resync` (`{ topic }`) when the buffer no longer reaches back, and then loads its screen again. The buffer is memory per pod, bounded by `WS_LIVE_BUFFER_SIZE` (100 per room) and `WS_LIVE_BUFFER_MS` (2 minutes, `0` keeps none); every pod hears the same events, so a client may resume on any pod, and losing the buffer only costs a `resync`. An event heard twice (a broker delivering again) is sent once. `wsLive(...).catalog` lists what the plug takes and sends with the JSON Schemas of their data, each topic with its permission and isolation; the AsyncAPI document writes it on the `ws` channel, and the server reports the types and topics as call endpoints of its path. A front end takes the shapes from `@leyyo/websocket-types` (2.0.0, types and literal lists only, no runtime dependencies): `LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveUnsubscribe`, `LiveTopics`, `LiveEvent`, `LiveEventData`, `LiveResync`, and the literals `LiveHttpMethod` (`LiveHttpMethodItems`: `GET`, `HEAD`, `OPTIONS`, `POST`, `PUT`, `PATCH`, `DELETE`), `LiveMessageType` (`LiveMessageTypeItems`: `http`, `subscribe`, `unsubscribe`, `resync`) and `LiveRecordEvent` (`LiveRecordEventItems`), which `@leyyo/websocket-live` registers (`leyyo.websocket.LiveMessageType`, ...). On Socket.IO a live event’s `position` comes as the event’s second argument.",
+      "With `events`, Live sends the lifecycle events of records to the connections that subscribed to them. An event is thin: `{ type: '<entity>.record-updated', data: { id, revision }, position }`, nothing of the record and no list of changed fields, so it leaks nothing a call would not show; the client fetches what it shows with a call, whose route applies the record and field rules, and skips an event whose revision is not newer than its own. The names are the entity’s lifecycle topics of leyyo/entity-mono (`record-created`, `record-updated`, `record-trashed`, `record-recovered`, `record-removed`, `LiveRecordEventItems` of `@leyyo/websocket-types`), so an event has one name on the broker and on the socket; a service may add topics of its own of the same form. Only the topics declared on the plug are taken from the hub (`hub.need('websocket', topic)`, every pod, as each pod has its own connections; the application gives the hub its broker’s topics) and may be subscribed; Live reads the data of an entity event (`id`, `revision`, `isolation`) without importing `@leyyo/entity`, and drops an event of another shape or without a value of the topic’s isolation. `{ type: 'subscribe', id, data: { topics, since? } }` and `unsubscribe` (`{ topics }`) both answer `{ topics }`; all topics of one `subscribe` are taken, or none. A subscription is a room per topic and isolation, so a connection gets only its own tenant’s events (`isolationOf` reads the caller’s values in the connection’s context; an isolated topic without it is `leyyo.websocket.live.no-isolation-reader`). Each topic declares the permission a subscriber needs (`WsLivePermission`: `action`, and `resource`, the FQN of what it guards, left out for an action of the service), asked of `permissionCheck.has(action, resource)` of `@leyyo/core` in the connection’s context. An empty action, or a `resource` given but empty or blank (a config value left unset, say), is refused where the plug is made (`leyyo.websocket.live.invalid-permission`, since 2.0.2): a check against a resource named `''` would ask about nothing and answer by accident. A caller without the permission, or without a value of the topic’s isolation, is refused 403 (`LiveSubscriptionForbiddenError`), an undeclared topic 404 (`LiveTopicNotFoundError`), a connection that has not authenticated 401 (`UnauthenticatedConnectionError`). Without a security hook every caller may, as everywhere in Leyyo. No silent gaps: every event carries a `position` (opaque; send it back as `since`, one for every topic or one per topic). A client that connects again subscribes with `since` and gets the events after it from a short buffer per room. Without `since` it gets only what happens from then on: the events sent while it was away are lost without a word, so a front end keeps the last `position` it saw and sends it back on every reconnect. With `since` it gets them, or a `resync` (`{ topic }`) when the buffer no longer reaches back, and then loads its screen again. The buffer is memory per pod, bounded by `WS_LIVE_BUFFER_SIZE` (100 per room) and `WS_LIVE_BUFFER_MS` (2 minutes, `0` keeps none); every pod hears the same events, so a client may resume on any pod, and losing the buffer only costs a `resync`. An event heard twice (a broker delivering again) is sent once. `wsLive(...).catalog` lists what the plug takes and sends with the JSON Schemas of their data, each topic with its permission and isolation; the AsyncAPI document writes it on the `ws` channel, and the server reports the types and topics as call endpoints of its path. A front end takes the shapes from `@leyyo/websocket-types` (types and literal lists only, no runtime dependencies; the same package holds the message contract types of `@WsApi`): `LiveHttpRequest`, `LiveHttpResponse`, `LiveSubscribe`, `LiveUnsubscribe`, `LiveTopics`, `LiveEvent`, `LiveEventData`, `LiveResync`, and the literals `LiveHttpMethod` (`LiveHttpMethodItems`: `GET`, `HEAD`, `OPTIONS`, `POST`, `PUT`, `PATCH`, `DELETE`), `LiveMessageType` (`LiveMessageTypeItems`: `http`, `subscribe`, `unsubscribe`, `resync`) and `LiveRecordEvent` (`LiveRecordEventItems`), which `@leyyo/websocket-live` registers (`leyyo.websocket.LiveMessageType`, ...). On Socket.IO a live event’s `position` comes as the event’s second argument.",
     examples: [
       {
         id: 'websocket-live-events',
@@ -1480,7 +1715,27 @@ export const WS_DEV_ERRORS = [
   },
   {
     key: 'leyyo.websocket.invalid-type',
-    when: 'an `@OnMessage` type that is not dotted kebab-case or is reserved; with a relay, a type `broadcast` / `toRoom` would drop',
+    when: 'an `@OnMessage` type, or a type of `types` or `sends` of `@WsApi`, that is not dotted kebab-case or is reserved (or comes twice in `@WsApi`); with a relay, a type `broadcast` / `toRoom` would drop',
+  },
+  {
+    key: 'leyyo.websocket.contract-method',
+    when: 'a `@WsController` that does not override a method of its `@WsApi` contract, at mount',
+  },
+  {
+    key: 'leyyo.websocket.contract-type',
+    when: 'an override with its own `@OnMessage` of another type than its contract’s, at mount',
+  },
+  {
+    key: 'leyyo.websocket.contract-io',
+    when: 'an override with another `@Input` or `@Output` than its contract’s, at mount',
+  },
+  {
+    key: 'leyyo.websocket.contract-types',
+    when: 'the `@OnMessage` types of a contract that are not its `types` (the literal), at mount',
+  },
+  {
+    key: 'leyyo.websocket.not-implemented',
+    when: '`messageContract(...)`, the body of a contract method, ran: the controller did not override it',
   },
   {
     key: 'leyyo.websocket.no-server',
@@ -1526,7 +1781,7 @@ export const WS_DEV_ERRORS = [
   },
   {
     key: 'leyyo.websocket.live.invalid-permission',
-    when: 'a topic whose permission has an empty `action`',
+    when: 'a topic whose permission has an empty `action`, or a `resource` given empty or blank (since 2.0.2; leave it out for an action of the service)',
   },
   {
     key: 'leyyo.websocket.live.no-isolation-reader',

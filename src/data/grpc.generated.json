@@ -307,7 +307,7 @@
       },
       {
         "label": "read back",
-        "code": "{\n  \"error\": {\n    \"name\": \"velo.rental.BikeRentedError\",\n    \"message\": \"Bike b-17 is already rented\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"since\": [\n        9,\n        30\n      ],\n      \"$status\": 409\n    }\n  },\n  \"locale\": \"de\"\n}"
+        "code": "{\n  \"error\": {\n    \"name\": \"velo.rental.BikeRentedError\",\n    \"message\": \"Bike b-17 is already rented\",\n    \"params\": {\n      \"bikeId\": \"b-17\",\n      \"since\": [\n        9,\n        30\n      ]\n    }\n  },\n  \"locale\": \"de\"\n}"
       },
       {
         "label": "the constants",
@@ -315,7 +315,7 @@
       },
       {
         "label": "a MultipleError",
-        "code": "{\n  \"details\": 3,\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such bike\",\n      \"params\": {\n        \"bikeId\": \"b-2\",\n        \"$status\": 404\n      }\n    },\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such dock\",\n      \"params\": {\n        \"dockId\": \"d-9\",\n        \"$status\": 404\n      }\n    }\n  ]\n}"
+        "code": "{\n  \"details\": 3,\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such bike\",\n      \"params\": {\n        \"bikeId\": \"b-2\"\n      }\n    },\n    {\n      \"name\": \"leyyo.core.NotFoundError\",\n      \"message\": \"No such dock\",\n      \"params\": {\n        \"dockId\": \"d-9\"\n      }\n    }\n  ]\n}"
       },
       {
         "label": "broken bytes",

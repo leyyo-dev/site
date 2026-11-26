@@ -46,6 +46,12 @@
         "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
       }
     ],
+    "portions-join-rentals": [
+      {
+        "label": "screen",
+        "code": "[\n  {\n    \"id\": \"R-1\",\n    \"rider\": {\n      \"id\": \"r-emma\",\n      \"name\": \"Emma Lind\"\n    },\n    \"bike\": {\n      \"id\": \"VX-1042\",\n      \"model\": {\n        \"id\": \"rondine\",\n        \"name\": \"Corvelli Rondine\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"VX-1042\"\n    },\n    \"extras\": [\n      {\n        \"id\": \"helmet\",\n        \"name\": \"Helmet\"\n      },\n      {\n        \"id\": \"lock\",\n        \"name\": \"D-lock\"\n      }\n    ]\n  },\n  {\n    \"id\": \"R-2\",\n    \"rider\": {\n      \"id\": \"r-deniz\",\n      \"name\": \"Deniz Kaya\"\n    },\n    \"bike\": {\n      \"id\": \"VX-1043\",\n      \"model\": {\n        \"id\": \"rondine\",\n        \"name\": \"Corvelli Rondine\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"VX-1043\"\n    },\n    \"extras\": [\n      {\n        \"id\": \"helmet\",\n        \"name\": \"Helmet\"\n      },\n      {\n        \"id\": \"child-seat\",\n        \"name\": \"Child seat\"\n      },\n      {\n        \"id\": \"lock\",\n        \"name\": \"D-lock\"\n      }\n    ]\n  },\n  {\n    \"id\": \"R-3\",\n    \"rider\": {\n      \"id\": \"r-ali\",\n      \"name\": \"Ali Demir\"\n    },\n    \"bike\": {\n      \"id\": \"NV-7\",\n      \"model\": {\n        \"id\": \"fjord\",\n        \"name\": \"Nordvind Fjord\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"NV-7\"\n    },\n    \"extras\": []\n  }\n]"
+      }
+    ],
     "portions-current": [
       {
         "label": "bike.brand",

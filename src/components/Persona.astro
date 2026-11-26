@@ -9,7 +9,9 @@ import { PERSONAS } from '../data/personas';
 import CardView from './Card.astro';
 
 const line = Astro.locals.line ?? lineTool.current.id;
-const cards = CARDS.filter((c) => lineTool.holds(c, line) && c.isOnLanding);
+const cards = CARDS.filter(
+  (c) => c.withdrawn === undefined && lineTool.holds(c, line) && c.isOnLanding,
+);
 // Only personas that have cards here, so a choice never leads to an empty list.
 const personas = PERSONAS.filter((p) => cards.some((c) => c.tags.some((t) => p.tags.includes(t))));
 const tagsOf = Object.fromEntries(personas.map((p) => [p.id, p.tags]));

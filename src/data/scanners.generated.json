@@ -2,76 +2,42 @@
   "outputs": {
     "scanners-connect": [
       {
-        "label": "a clean document",
+        "label": "result",
         "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
+      }
+    ],
+    "scanners-connect-eicar": [
+      {
+        "label": "verdict",
+        "code": "\"infected\""
       },
       {
-        "label": "the EICAR test file",
-        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      },
-      {
-        "label": "the threat of the memory scanner",
-        "code": "true"
-      },
-      {
-        "label": "one connection",
-        "code": "{\n  \"name\": \"main\",\n  \"tech\": \"memory\",\n  \"isConnected\": true\n}"
+        "label": "threats",
+        "code": "[\n  \"Eicar-Test-Signature\"\n]"
       }
     ],
     "scanners-validator": [
       {
-        "label": "clean",
-        "code": "\"passes\""
-      },
+        "label": "uploaded",
+        "code": "{\n  \"key\": \"licences/u-7.pdf\",\n  \"scan\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  }\n}"
+      }
+    ],
+    "scanners-validator-pending": [
       {
-        "label": "infected",
-        "code": "[\n  \"$.scan: Contains a virus\"\n]"
-      },
-      {
-        "label": "still being scanned",
-        "code": "[\n  \"$.scan: Is still being scanned for viruses\"\n]"
-      },
-      {
-        "label": "never scanned",
-        "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
-      },
-      {
-        "label": "a result no engine gave",
-        "code": "[\n  \"$.scan: Must be scanned for viruses\"\n]"
+        "label": "problems",
+        "code": "[\n  \"Is still being scanned for viruses\"\n]"
       }
     ],
     "scanners-objects": [
       {
-        "label": "an object the service has not seen",
-        "code": "{\n  \"verdict\": \"pending\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      },
-      {
-        "label": "one look while it scans",
-        "code": "\"pending\""
-      },
-      {
-        "label": "a wait that runs out",
-        "code": "\"pending\""
-      },
-      {
-        "label": "a wait that gets the verdict",
+        "label": "result",
         "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      },
+      }
+    ],
+    "scanners-objects-pending": [
       {
-        "label": "an infected object",
-        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      },
-      {
-        "label": "another version of the licence",
+        "label": "verdict",
         "code": "\"pending\""
-      },
-      {
-        "label": "an object without a key",
-        "code": "\"leyyo.scanner.invalid-object\""
-      },
-      {
-        "label": "a wait below 0",
-        "code": "\"leyyo.scanner.invalid-wait\""
       }
     ],
     "scanners-inject": [
@@ -82,212 +48,122 @@
       {
         "label": "the EICAR file",
         "code": "\"refused: Eicar-Test-Signature\""
-      },
-      {
-        "label": "find and list",
-        "code": "{\n  \"found\": \"licences\",\n  \"missing\": null,\n  \"all\": [\n    \"licences\"\n  ]\n}"
-      },
-      {
-        "label": "get of a name nobody attached",
-        "code": "\"leyyo.scanner.not-found\""
       }
     ],
     "scanners-streams": [
       {
-        "label": "a stream, one scanner",
+        "label": "result",
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      },
+      }
+    ],
+    "scanners-streams-one": [
       {
-        "label": "a stream in text mode",
-        "code": "\"leyyo.scanner.invalid-chunk\""
-      },
-      {
-        "label": "a text instead of bytes",
-        "code": "\"leyyo.scanner.invalid-source\""
-      },
-      {
-        "label": "a stream, two scanners",
-        "code": "\"leyyo.scanner.stream-to-many\""
-      },
-      {
-        "label": "the same stream to one of them",
-        "code": "\"infected\""
+        "label": "result",
+        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
       }
     ],
     "scanners-engines": [
       {
-        "label": "clean",
+        "label": "contract",
         "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
       },
       {
-        "label": "infected",
+        "label": "attachment",
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
       }
     ],
     "scanners-content-and-objects": [
       {
-        "label": "what each one does",
-        "code": "[\n  {\n    \"name\": \"main\",\n    \"tech\": \"clamav\",\n    \"canScan\": true,\n    \"canScanObject\": false\n  },\n  {\n    \"name\": \"guardduty\",\n    \"tech\": \"aws\",\n    \"canScan\": false,\n    \"canScanObject\": true\n  }\n]"
+        "label": "clamd",
+        "code": "{\n  \"canScan\": true,\n  \"canScanObject\": false\n}"
       },
       {
-        "label": "scan of GuardDuty",
-        "code": "\"leyyo.scanner.unsupported\""
-      },
+        "label": "guardDuty",
+        "code": "{\n  \"canScan\": false,\n  \"canScanObject\": true\n}"
+      }
+    ],
+    "scanners-content-and-objects-merge": [
       {
-        "label": "scanObject of clamd",
-        "code": "\"leyyo.scanner.unsupported\""
-      },
-      {
-        "label": "scanners.scan with GuardDuty only",
-        "code": "\"leyyo.scanner.none-for-content\""
-      },
-      {
-        "label": "scanners.scanObject with clamd only",
-        "code": "\"leyyo.scanner.none-for-objects\""
-      },
-      {
-        "label": "Azure without an account",
-        "code": "\"leyyo.scanner.azure.missing-account\""
-      },
-      {
-        "label": "Azure with two ways in",
-        "code": "\"leyyo.scanner.azure.repeated-credential\""
-      },
-      {
-        "label": "clean and pending",
+        "label": "result",
         "code": "{\n  \"verdict\": \"pending\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
-      },
-      {
-        "label": "clean and clean",
-        "code": "\"clean\""
-      },
-      {
-        "label": "infected and pending",
-        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
       }
     ],
     "scanners-events": [
       {
-        "label": "a clean licence",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-7.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
+        "label": "release",
+        "code": "\"licences/u-7.pdf\""
       },
       {
-        "label": "an infected one, the JSON of an SQS body",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"Eicar-Test-Signature\"\n    ],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
+        "label": "quarantine",
+        "code": "{\n  \"key\": \"licences/u-8.pdf\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ]\n}"
       },
       {
-        "label": "a scan without a verdict",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-9.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"op\": \"event\",\n    \"reason\": \"UNSUPPORTED\"\n  }\n}"
-      },
+        "label": "quarantine",
+        "code": "{\n  \"key\": \"licences/u-9.pdf\",\n  \"reason\": \"UNSUPPORTED\"\n}"
+      }
+    ],
+    "scanners-events-redelivery": [
       {
-        "label": "an event of another kind",
-        "code": "null"
-      },
-      {
-        "label": "one connection reads it, nobody is told",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-10.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
-      },
-      {
-        "label": "what the listener did",
-        "code": "{\n  \"released\": [\n    \"licences/u-7.pdf\"\n  ],\n  \"quarantined\": [\n    {\n      \"key\": \"licences/u-8.pdf\",\n      \"threats\": [\n        \"Eicar-Test-Signature\"\n      ],\n      \"reason\": null\n    },\n    {\n      \"key\": \"licences/u-9.pdf\",\n      \"threats\": [],\n      \"reason\": \"UNSUPPORTED\"\n    }\n  ]\n}"
-      },
-      {
-        "label": "a listener that fails",
+        "label": "left on the queue",
         "code": "\"The uploads table is down\""
       },
       {
-        "label": "delivered again",
-        "code": "\"clean\""
-      },
-      {
-        "label": "the first listener ran twice",
-        "code": "[\n  \"licences/u-7.pdf\",\n  \"licences/u-11.pdf\",\n  \"licences/u-11.pdf\"\n]"
-      },
-      {
-        "label": "an array of events",
-        "code": "\"leyyo.scanner.event-array\""
-      },
-      {
-        "label": "a verdict event without its key",
-        "code": "\"leyyo.scanner.invalid-event\""
-      },
-      {
-        "label": "ClamAV reads no events",
-        "code": "{\n  \"canReadEvents\": false,\n  \"verdictOf\": \"leyyo.scanner.unsupported\"\n}"
-      },
-      {
-        "label": "receive with ClamAV only",
-        "code": "\"leyyo.scanner.none-for-events\""
+        "label": "released",
+        "code": "\"licences/u-11.pdf\""
       }
     ],
     "scanners-events-cloud": [
       {
-        "label": "GuardDuty found a threat",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"EICAR-Test-File (not a virus)\"\n    ],\n    \"engines\": [\n      \"guardduty\"\n    ]\n  },\n  \"error\": null\n}"
+        "label": "verdict",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"EICAR-Test-File (not a virus)\"\n    ],\n    \"engines\": [\n      \"guardduty\"\n    ]\n  }\n}"
+      }
+    ],
+    "scanners-events-cloud-skipped": [
+      {
+        "label": "error",
+        "code": "\"ScannerSystemError\""
       },
       {
-        "label": "GuardDuty skipped it",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"params\": {\n      \"connection\": \"guardduty\",\n      \"op\": \"event\",\n      \"reason\": \"UNSUPPORTED\",\n      \"detail\": \"PASSWORD_PROTECTED\"\n    }\n  }\n}"
-      },
+        "label": "params",
+        "code": "{\n  \"connection\": \"guardduty\",\n  \"op\": \"event\",\n  \"reason\": \"UNSUPPORTED\",\n  \"detail\": \"PASSWORD_PROTECTED\"\n}"
+      }
+    ],
+    "scanners-events-defender": [
       {
-        "label": "Defender found it clean",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"defender\"\n    ]\n  },\n  \"error\": null\n}"
-      },
+        "label": "verdict",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"DOS/EICAR_Test_File\"\n    ],\n    \"engines\": [\n      \"defender\"\n    ]\n  }\n}"
+      }
+    ],
+    "scanners-events-handshake": [
       {
-        "label": "the same in the CloudEvents schema",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"DOS/EICAR_Test_File\"\n    ],\n    \"engines\": [\n      \"defender\"\n    ]\n  },\n  \"error\": null\n}"
-      },
-      {
-        "label": "Defender did not scan it",
-        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"params\": {\n      \"connection\": \"defender\",\n      \"op\": \"event\",\n      \"reason\": \"Not Scanned\",\n      \"detail\": \"SAM259206: Not scanned - blob exceeded the maximum allowed size of 50 GB.\"\n    }\n  }\n}"
-      },
-      {
-        "label": "Event Grid created a blob",
-        "code": "null"
-      },
-      {
-        "label": "the subscription handshake",
+        "label": "answer",
         "code": "{\n  \"validationResponse\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\"\n}"
-      },
-      {
-        "label": "a scan result is no handshake",
-        "code": "null"
-      },
-      {
-        "label": "an Event Grid array to receive",
-        "code": "\"leyyo.scanner.event-array\""
-      },
-      {
-        "label": "a result without its blob",
-        "code": "\"leyyo.scanner.invalid-event\""
       }
     ],
     "scanners-fail-closed": [
       {
-        "label": "no scanner attached",
-        "code": "\"leyyo.scanner.none-attached\""
+        "label": "message",
+        "code": "\"Scanner uploads is unavailable (scan)\""
       },
       {
-        "label": "a connection that is not open",
-        "code": "{\n  \"error\": \"ScannerUnavailableError\",\n  \"status\": 503,\n  \"message\": \"Scanner uploads is unavailable (scan)\",\n  \"connection\": \"uploads\",\n  \"op\": \"scan\"\n}"
+        "label": "params",
+        "code": "{\n  \"connection\": \"uploads\",\n  \"op\": \"scan\",\n  \"$status\": 503\n}"
       }
     ],
     "scanners-operations": [
       {
-        "label": "a stream that failed, its own error",
+        "label": "export",
         "code": "\"ENOENT\""
+      }
+    ],
+    "scanners-operations-hooks": [
+      {
+        "label": "opened",
+        "code": "{\n  \"area\": \"scanner\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"given\": \"options\"\n}"
       },
       {
-        "label": "the health check",
-        "code": "{\n  \"name\": \"scanner-main\",\n  \"critical\": false,\n  \"result\": \"UP\"\n}"
-      },
-      {
-        "label": "the metrics",
-        "code": "[\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"clean\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"infected\"\n    },\n    \"value\": 1\n  },\n  {\n    \"labels\": {\n      \"connection\": \"main\",\n      \"result\": \"error\"\n    },\n    \"value\": 1\n  }\n]"
-      },
-      {
-        "label": "the hook heard",
-        "code": "[\n  {\n    \"event\": \"opened\",\n    \"area\": \"scanner\",\n    \"tech\": \"memory\",\n    \"name\": \"main\",\n    \"given\": \"options\"\n  },\n  {\n    \"event\": \"closed\",\n    \"name\": \"main\"\n  }\n]"
+        "label": "closed",
+        "code": "\"main\""
       }
     ]
   }

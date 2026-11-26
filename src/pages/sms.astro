@@ -30,11 +30,11 @@ const inline = (text: string) => partsOf(text);
   <p>
     The examples send through the memory connection of <code>@leyyo/sms/testing</code>, and through
     real drivers pointed at a fake provider in the process, so the requests are the ones a provider
-    gets (nothing to install). The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>.
+    gets (nothing to install). The examples run as they are shown; a <code>// →</code> comment shows
+    what a line printed when they were run, and a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={SMS_SECTIONS} outputs={outputs} page="sms">
+  <PartedSections sections={SMS_SECTIONS} outputs={outputs} page="sms" natural>
     <p>
       <code>@leyyo/sms</code> is the base every SMS driver shares: the setup, the lifecycle, the
       pool of named connections, the checks of a message, the counting of its parts, the health

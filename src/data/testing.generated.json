@@ -2,108 +2,132 @@
   "outputs": {
     "testing-app": [
       {
-        "label": "call, found",
-        "code": "{\n  \"ok\": true,\n  \"body\": {\n    \"id\": \"r-1042\",\n    \"total\": \"27 TRY\"\n  }\n}"
+        "label": "rental",
+        "code": "{\n  \"id\": \"r-1042\",\n  \"total\": \"27 TRY\"\n}"
       },
       {
-        "label": "call, missing",
-        "code": "{\n  \"status\": 404,\n  \"params\": {\n    \"entity\": \"rental\",\n    \"id\": \"r-9\",\n    \"$status\": 404\n  }\n}"
+        "label": "params",
+        "code": "{\n  \"entity\": \"rental\",\n  \"id\": \"r-9\",\n  \"$status\": 404\n}"
       },
       {
-        "label": "inject, missing",
-        "code": "{\n  \"status\": 404\n}"
+        "label": "status",
+        "code": "404"
       }
     ],
     "testing-factories": [
       {
-        "label": "make()",
+        "label": "open",
         "code": "{\n  \"id\": \"r-1\",\n  \"hours\": 1,\n  \"status\": \"open\"\n}"
       },
       {
-        "label": "count(2).state(paid)",
+        "label": "paid",
         "code": "[\n  {\n    \"id\": \"r-2\",\n    \"hours\": 1,\n    \"status\": \"paid\",\n    \"paidAt\": \"2026-11-21T10:00:00Z\"\n  },\n  {\n    \"id\": \"r-3\",\n    \"hours\": 2,\n    \"status\": \"paid\",\n    \"paidAt\": \"2026-11-21T10:00:00Z\"\n  }\n]"
+      }
+    ],
+    "testing-factories-create": [
+      {
+        "label": "long",
+        "code": "{\n  \"id\": \"r-1\",\n  \"hours\": 10,\n  \"status\": \"open\"\n}"
       },
       {
-        "label": "an override",
-        "code": "{\n  \"id\": \"r-4\",\n  \"hours\": 10,\n  \"status\": \"open\"\n}"
-      },
-      {
-        "label": "saved through persist",
-        "code": "[\n  \"r-5 paid\",\n  \"r-6 paid\",\n  \"r-7 paid\"\n]"
+        "label": "table",
+        "code": "[\n  {\n    \"id\": \"r-2\",\n    \"hours\": 1,\n    \"status\": \"paid\"\n  },\n  {\n    \"id\": \"r-3\",\n    \"hours\": 2,\n    \"status\": \"paid\"\n  }\n]"
       }
     ],
     "testing-calls": [
       {
-        "label": "the call",
-        "code": "{\n  \"ok\": true,\n  \"body\": {\n    \"fee\": 7\n  }\n}"
+        "label": "charged",
+        "code": "{\n  \"fee\": 7\n}"
       },
       {
-        "label": "what it logged",
-        "code": "[\n  {\n    \"message\": \"late fee\",\n    \"fields\": {\n      \"tenant\": \"izmir\",\n      \"fee\": 7,\n      \"card\": \"[Redacted]\"\n    }\n  }\n]"
+        "label": "logged",
+        "code": "{\n  \"tenant\": \"izmir\",\n  \"fee\": 7,\n  \"card\": \"[Redacted]\"\n}"
       }
     ],
     "testing-fake-server": [
       {
-        "label": "the client saw",
-        "code": "{\n  \"first\": {\n    \"id\": \"ch_1\",\n    \"status\": \"paid\"\n  },\n  \"second\": \"PaymentRequiredError\"\n}"
+        "label": "charge",
+        "code": "{\n  \"id\": \"ch_1\",\n  \"status\": \"paid\"\n}"
       },
       {
-        "label": "the server got",
-        "code": "[\n  {\n    \"method\": \"POST\",\n    \"path\": \"/v1/charges\",\n    \"body\": {\n      \"amount\": 2700,\n      \"currency\": \"eur\"\n    },\n    \"hasAuthorization\": true\n  },\n  {\n    \"method\": \"POST\",\n    \"path\": \"/v1/charges\",\n    \"body\": {\n      \"amount\": 2700,\n      \"currency\": \"eur\"\n    },\n    \"hasAuthorization\": true\n  }\n]"
+        "label": "declined",
+        "code": "\"PaymentRequiredError\""
+      },
+      {
+        "label": "body",
+        "code": "{\n  \"amount\": 2700,\n  \"currency\": \"eur\"\n}"
+      },
+      {
+        "label": "authorization",
+        "code": "\"Basic c2tfdGVzdDo=\""
       }
     ],
     "testing-resets": [
       {
         "label": "during the test",
-        "code": "{\n  \"cached\": 1\n}"
+        "code": "1"
       },
       {
         "label": "after stop()",
-        "code": "{\n  \"cached\": 0\n}"
+        "code": "0"
       },
       {
-        "label": "some of the resets of this process",
-        "code": "{\n  \"count\": 47,\n  \"first\": [\n    \"leyyo.core.messaging-hook-tool\",\n    \"leyyo.core.hub\",\n    \"leyyo.core.messaging-command-tool\",\n    \"leyyo.core.call-endpoint-tool\",\n    \"leyyo.core.setup\"\n  ]\n}"
+        "label": "resets",
+        "code": "48"
       }
     ],
     "testing-velo": [
       {
-        "label": "a paid order",
+        "label": "order",
         "code": "{\n  \"id\": \"order-1\",\n  \"customer\": \"joaquin-etxeberria\",\n  \"branch\": \"velo-montreal\",\n  \"lines\": [\n    {\n      \"model\": \"tsubaro-botan\",\n      \"quantity\": 2,\n      \"unitPrice\": {\n        \"currency\": \"CAD\",\n        \"amount\": 284850\n      }\n    }\n  ],\n  \"total\": {\n    \"currency\": \"CAD\",\n    \"amount\": 569700\n  },\n  \"status\": \"paid\",\n  \"createdAt\": \"2026-06-01T09:00:00.000Z\"\n}"
       },
       {
-        "label": "a person",
+        "label": "manager",
         "code": "{\n  \"givenName\": \"Defne\",\n  \"familyName\": \"Yıldırım\",\n  \"isFamilyNameFirst\": false,\n  \"language\": \"tr\",\n  \"city\": \"istanbul\",\n  \"isStaff\": true,\n  \"role\": \"branch-manager\",\n  \"id\": \"defne-yildirim\",\n  \"email\": \"defne.yildirim@velo.example\"\n}"
+      }
+    ],
+    "testing-velo-cities": [
+      {
+        "label": "cities",
+        "code": "17"
       },
       {
-        "label": "the cities",
-        "code": "{\n  \"count\": 17,\n  \"some\": [\n    \"İstanbul\",\n    \"Amsterdam\",\n    \"København\",\n    \"Kraków\"\n  ]\n}"
+        "label": "first",
+        "code": "\"İstanbul\""
       },
       {
-        "label": "ascii",
-        "code": "[\n  \"yildirim\",\n  \"weissenborn\",\n  \"ovrebo\"\n]"
+        "label": "login",
+        "code": "\"weissenborn\""
       }
     ],
     "testing-package-state": [
       {
-        "label": "a second copy",
+        "label": "error",
         "code": "\"leyyo.core.package.duplicate\""
       },
       {
-        "label": "known",
-        "code": "{\n  \"has\": true,\n  \"ownerOfAFile\": \"@velo/greetings\"\n}"
+        "label": "has",
+        "code": "true"
       },
       {
-        "label": "the texts, in layers",
+        "label": "package",
+        "code": "\"@velo/greetings\""
+      }
+    ],
+    "testing-package-assets": [
+      {
+        "label": "texts",
         "code": "[\n  {\n    \"origin\": \"@velo/greetings\",\n    \"value\": {\n      \"hello\": \"Hello\",\n      \"bye\": \"Goodbye\"\n    }\n  },\n  {\n    \"origin\": \"app\",\n    \"value\": {\n      \"hello\": \"Welcome to Velo\"\n    }\n  }\n]"
+      }
+    ],
+    "testing-test-stage": [
+      {
+        "label": "during",
+        "code": "\"none\""
       },
       {
-        "label": "a record put aside",
-        "code": "{\n  \"during\": null,\n  \"after\": 1\n}"
-      },
-      {
-        "label": "the core",
-        "code": "{\n  \"isSemver\": true\n}"
+        "label": "after",
+        "code": "1"
       }
     ]
   }

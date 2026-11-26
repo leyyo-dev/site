@@ -67,6 +67,7 @@ export default defineConfig({
           items: [
             { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
+            { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
             { label: 'Principles', link: '/principles/' },
           ],
         },

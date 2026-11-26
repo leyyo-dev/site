@@ -35,14 +35,21 @@ const NO_OWNER_OF = 'leyyo.webhook.http.no-owner-of';
   headings={partHeadings(WEBHOOK_ROUTES_SECTIONS)}
 >
   <p>
-    The examples call the routes in memory with <code>app.inject</code> of
-    <code>@leyyo/test</code>, behind a security scheme that reads an org key from a header (a real
-    service uses JWTs); the webhooks are kept in the memory store and sent to the memory receiver.
-    The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    The examples run as they are shown, in memory, against the published packages. They show the
+    controllers as the service declares them and the requests of two orgs:
+    <code>velo(method, path, body)</code> and <code>bikeshop(...)</code> stand for the signed-in
+    front end of each, behind a security scheme that reads an org key from a header (a real service
+    uses JWTs). The test application, the memory store and the receiver that answers the calls are
+    left out of the page. A <code>// →</code> comment shows what a line printed when the examples
+    were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={WEBHOOK_ROUTES_SECTIONS} outputs={outputs} page="webhook-routes">
+  <PartedSections
+    sections={WEBHOOK_ROUTES_SECTIONS}
+    outputs={outputs}
+    page="webhook-routes"
+    natural
+  >
     <p>
       <Kind kind="package" name="@leyyo/webhook-http" /> puts
       <a href="/webhooks/">the webhooks of a service</a> behind routes of

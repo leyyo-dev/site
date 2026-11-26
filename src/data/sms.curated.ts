@@ -23,35 +23,40 @@ export const SMS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'sms-send',
-        title: 'A rental is ready',
+        title: 'Text the rider when the bike is ready',
         intro:
-          'Numbers written as people write them, one of them twice; the memory connection shows what every driver gets.',
+          'A rental can have two phones on it, written the way people write them; one of them came in twice. The notifier never names the provider: `main.ts` attached Twilio, and a test attaches the memory connection instead.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { InjectSms, SmsHost, type SmsBase } from '@leyyo/sms';
-import { SmsMemory } from '@leyyo/sms/testing';
-import { testKit } from '@leyyo/test';
+import { SmsMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// rental-notifier.service.ts
 @Injectable()
 class RentalNotifier {
-  @InjectSms() accessor sms!: SmsBase;
+  @InjectSms() accessor sms!: SmsBase; // the main connection, whatever main.ts attached
 
   ready(rental: { id: string; phones: string[] }) {
-    return this.sms.send({ to: rental.phones, text: \`Rental \${rental.id} waits at the branch.\`, reference: rental.id, tags: ['rental'] });
+    return this.sms.send({
+      to: rental.phones,
+      text: \`Rental \${rental.id} waits at the branch.\`,
+      reference: rental.id, // comes back in the delivery reports
+      tags: ['rental'],
+    });
   }
 }
 
-let memory!: SmsMemory;
-const app = await testKit.app({
-  classes: [SmsHost, RentalNotifier],
-  setup: () => void (memory = SmsMemory.create().configure({ from: 'Velo' }).attach()), // main.ts: SmsTwilio.configure(SMS_TWILIO_CONFIG)
-});
-const sent = await app.get(RentalNotifier).ready({ id: 'R-1001', phones: ['+90 532 123 45 67', '+1 (202) 555-0142', '+905321234567'] });
-out('send answered', sent);
-const wire = memory.last!;
-out('what a driver gets', { from: wire.from, to: wire.to, text: wire.text, counted: wire.counted, reference: wire.reference });
-await app.stop();`,
+// main.ts: SmsTwilio.configure(SMS_TWILIO_CONFIG).attach();
+const memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // hide
+const app = await testKit.app({ classes: [SmsHost, RentalNotifier] }); // hide
+const notifier = app.get(RentalNotifier); // hide
+
+const sent = await notifier.ready({ id: 'R-1001', phones: ['+90 532 123 45 67', '+1 (202) 555-0142', '+905321234567'] });
+out('sent', sent);
+out('what the provider gets', { from: memory.last!.from, to: memory.last!.to, counted: memory.last!.counted }); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'No SMS module: each provider’s SDK in a service of its own (`twilio`, `@vonage/server-sdk`), with its own number format and errors.',
@@ -66,30 +71,27 @@ await app.stop();`,
     examples: [
       {
         id: 'sms-checks',
-        title: 'Five messages that never leave',
-        intro: 'Each refused with the field it is about.',
+        title: 'A phone number from the old CRM',
+        intro:
+          'The numbers imported from the old CRM have no country code. An SMS costs money the moment it leaves, so the message is refused before any call.',
         kind: 'run',
         logs: false,
-        code: `import { SmsHost } from '@leyyo/sms';
-import { SmsMemory } from '@leyyo/sms/testing';
-import { testKit } from '@leyyo/test';
+        code: `import type { BaseError } from '@leyyo/core';
+import { SmsHost, smses } from '@leyyo/sms';
+import { SmsMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-let memory!: SmsMemory;
-const app = await testKit.app({ classes: [SmsHost], setup: () => void (memory = SmsMemory.create().configure({ from: 'Velo' }).attach()) });
-const tries: Record<string, Parameters<SmsMemory['send']>[0]> = {
-  'a national number': { to: '05321234567', text: 'Hi' },
-  'a sender of no kind': { to: '+905321234567', from: 'Velo Bikes Ltd', text: 'Hi' },
-  'a text and a template': { to: '+905321234567', text: 'Hi', template: { id: 'SMS_1' } },
-  'a time in the past': { to: '+905321234567', text: 'Hi', sendAt: new Date('2020-01-01T00:00:00Z') },
-  'no text at all': { to: '+905321234567' },
-};
-const refused: Record<string, unknown> = {};
-for (const [what, message] of Object.entries(tries)) {
-  refused[what] = await memory.send(message).then(() => 'sent', (e: Error & { params: Record<string, unknown> }) => ({ error: e.name, field: e.params['field'] }));
+SmsMemory.create().configure({ from: 'Velo' }).attach(); // hide
+const app = await testKit.app({ classes: [SmsHost] }); // hide
+
+const customer = { name: 'Elif Aydın', phone: '05321234567' }; // as the CRM kept it
+try {
+  await smses.get().send({ to: customer.phone, text: 'Your bike is serviced and ready.' });
+} catch (e) {
+  out('error', (e as BaseError).name);
+  out('field', (e as BaseError).params['field']);
 }
-out('refused', refused);
-out('messages the connection got', memory.sent.length);
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'The provider refuses after the call, in its own words.',
@@ -103,20 +105,18 @@ await app.stop();`,
     examples: [
       {
         id: 'sms-segments',
-        title: 'Five texts, five bills',
-        intro: 'The encoding, the units and the parts of each.',
+        title: 'One part or three: check before the campaign goes out',
+        intro:
+          'Marketing wants to tell every rider their deposit is back, in English and in Turkish. Counting the parts first shows what each text will cost.',
         kind: 'run',
         logs: false,
         code: `import { smsSegmentTool } from '@leyyo/sms';
 
-const texts = {
-  'plain': 'Rental R-1001 waits at the branch.',
-  'with a euro sign': 'Your deposit of 20€ is back.',
-  '200 plain letters': 'x'.repeat(200),
-  'Turkish': 'Kiralamanız şubede sizi bekliyor.',
-  'an emoji': 'Ride safe 🚲',
-};
-out('counted', Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, smsSegmentTool.of(t)])));`,
+const english = smsSegmentTool.of('Your deposit of 20€ is back.');
+out('english', english);
+
+const turkish = smsSegmentTool.of('Depozitonuz iade edildi, iyi sürüşler dileriz! Kiralamanız için teşekkür ederiz, şubemizde görüşmek üzere.');
+out('turkish', turkish);`,
       },
     ],
     nest: 'No counter; the provider’s bill says it afterwards.',
@@ -126,57 +126,46 @@ out('counted', Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, smsS
     level: 'expert',
     label: 'Senders and their kinds',
     summary:
-      'The sender (`from`) is one of three kinds, and a driver gets it with its kind: an alphanumeric sender id (`Velo`: 1 to 11 letters, digits and spaces, with a letter), a phone number in E.164, or a short code (3 to 8 digits). It falls back to the connection’s own `from` (`SMS_{DRIVER}_FROM`) and then to the provider’s default sender where it has one; a `from` of the options of no kind stops the connect (`leyyo.sms.wrong-from`). A driver lists the extra characters its provider is known to take in a sender id, `senderChars`, with the source in its README: Verimor `*`, `-` and `.`, Mobildev `.` (a header registered as `VELO A.S`). The base checks the union, so a sender the provider would refuse fails before the call, and an application cannot widen the list. A sender kept at the provider (a Twilio Messaging Service, Huawei’s channel number) is an option of the connection, not `from`: one named connection per sender reference.',
+      'The sender (`from`) is one of three kinds, and a driver gets it with its kind: an alphanumeric sender id (`Velo`: 1 to 11 letters, digits and spaces, with a letter), a phone number in E.164, or a short code (3 to 8 digits): `Velo` reaches a driver with the kind `alphanumeric`, `+15550100` with `phone`, `78901` with `short-code`. It falls back to the connection’s own `from` (`SMS_{DRIVER}_FROM`) and then to the provider’s default sender where it has one; a `from` of the options of no kind stops the connect (`leyyo.sms.wrong-from`). A driver lists the extra characters its provider is known to take in a sender id, `senderChars`, with the source in its README: Verimor `*`, `-` and `.`, Mobildev `.` (a header registered as `VELO A.S`). The base checks the union, so a sender the provider would refuse fails before the call (`VELO A.S` through the memory connection, which adds no characters, is `SmsInvalidError` with field `from`), and an application cannot widen the list. A sender kept at the provider (a Twilio Messaging Service, Huawei’s channel number) is an option of the connection, not `from`: one named connection per sender reference.',
     examples: [
       {
         id: 'sms-senders',
-        title: 'Three kinds, and a dot only Verimor takes',
+        title: 'A registered header with a dot, on Verimor',
         intro:
-          'The memory connection takes the base’s characters; Verimor takes its own extra ones, before any call.',
+          'The company’s SMS header is registered as `VELO A.S`. The base alone refuses the dot; Verimor is known to take it, so a connection of Verimor sends it. A fake Verimor in the process stands at `baseUrl`.',
         kind: 'run',
         logs: false,
-        code: `import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { SmsHost } from '@leyyo/sms';
-import { SmsMemory } from '@leyyo/sms/testing';
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
+import { SmsHost, smses } from '@leyyo/sms';
 import { SmsVerimor } from '@leyyo/sms-verimor';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const got: unknown[] = [];
+// hide-start
+const requests: Record<string, unknown>[] = [];
 const fake = createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
-    got.push(JSON.parse(raw));
+    requests.push(JSON.parse(raw));
     res.writeHead(200, { 'content-type': 'text/plain' });
     res.end('4470521'); // Verimor answers the campaign id as plain text
   });
 });
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
 const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end
+// main.ts
+FetchProvider.create().attach();
+SmsVerimor.named('tr').configure({ username: '908501234567', password: 'secret', baseUrl }).attach();
+const app = await testKit.app({ classes: [SmsHost] }); // hide
 
-let memory!: SmsMemory;
-let verimor!: SmsVerimor;
-const app = await testKit.app({
-  classes: [SmsHost],
-  setup: () => {
-    FetchProvider.create().attach();
-    memory = SmsMemory.create().configure({}).attach();
-    verimor = SmsVerimor.named('tr').configure({ username: '908501234567', password: 'secret', baseUrl }).attach();
-  },
-});
-for (const from of ['Velo', '+15550100', '78901']) {
-  await memory.send({ to: '+905321234567', from, text: 'Hi' });
-  out(from, memory.last!.from);
-}
-const refusal = (p: Promise<unknown>) => p.then((s) => s, (e: Error & { params: Record<string, unknown> }) => ({ error: e.name, field: e.params['field'] }));
-out('VELO A.S through the base alone', await refusal(memory.send({ to: '+905321234567', from: 'VELO A.S', text: 'Hi' })));
-out('VELO A.S through Verimor', await refusal(verimor.send({ to: '+905321234567', from: 'VELO A.S', text: 'Merhaba' })));
-const body = got[0] as { messages: unknown[]; source_addr: string; username?: string; password?: string };
-out('what Verimor got', { ...body, password: '<secret>' });
-await app.stop();
-fake.close();`,
+const sent = await smses.get('tr').send({ to: '+905321234567', from: 'VELO A.S', text: 'Merhaba' });
+out('sent', sent);
+out('what Verimor got', { ...requests[0], password: '<secret>' }); // hide
+await app.stop(); // hide
+fake.close(); // hide`,
       },
     ],
     nest: 'The sender is a string passed to the SDK; whether the provider takes it shows after the call.',
@@ -191,48 +180,46 @@ fake.close();`,
     examples: [
       {
         id: 'sms-results',
-        title: 'Twilio refuses one of three numbers',
+        title: 'One of three numbers is a landline',
         intro:
-          'A fake Twilio, one call per number, answering its error 21614 (not a mobile number) for one of them.',
+          'A group rental lists three phones, and one of them is the office landline. Twilio takes one number per call and refuses that one (its error 21614); the other two still get the text. A fake Twilio in the process stands at `baseUrl`.',
         kind: 'run',
         logs: false,
-        code: `import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
 import { SmsHost, smses } from '@leyyo/sms';
 import { SmsTwilio } from '@leyyo/sms-twilio';
 import { FetchProvider } from '@leyyo/http-fetch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const calls: string[] = [];
-let n = 0;
+// hide-start
+const answered = new Map<string, string>();
 const fake = createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
-    const form = new URLSearchParams(raw);
-    calls.push(\`\${req.method} \${req.url} To=\${form.get('To')} From=\${form.get('From')}\`);
-    res.writeHead(form.get('To') === '+12025550199' ? 400 : 201, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(form.get('To') === '+12025550199'
+    const to = new URLSearchParams(raw).get('To') ?? '';
+    const isLandline = to === '+12025550199';
+    res.writeHead(isLandline ? 400 : 201, { 'content-type': 'application/json' });
+    if (!isLandline) answered.set(to, \`SM\${to.slice(-4)}\`);
+    res.end(JSON.stringify(isLandline
       ? { code: 21614, message: "'To' number is not a valid mobile number", status: 400 }
-      : { sid: \`SM\${String(++n).padStart(4, '0')}\`, num_segments: '1', status: 'queued' }));
+      : { sid: answered.get(to), num_segments: '1', status: 'queued' }));
   });
 });
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
 const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end
+// main.ts
+FetchProvider.create().attach();
+SmsTwilio.configure({ accountSid: 'AC00000000000000000000000000000000', authToken: 'secret', from: '+15550100', baseUrl }).attach();
+const app = await testKit.app({ classes: [SmsHost] }); // hide
 
-const app = await testKit.app({
-  classes: [SmsHost],
-  setup: () => {
-    FetchProvider.create().attach();
-    SmsTwilio.configure({ accountSid: 'AC00000000000000000000000000000000', authToken: 'secret', baseUrl, from: '+15550100' }).attach();
-  },
-});
-const sent = await smses.get().send({ to: ['+12025550142', '+12025550199', '+12025550143'], text: 'Your bike is unlocked.' });
-out('calls', calls.sort());
+const sent = await smses.get().send({ to: ['+12025550142', '+12025550199', '+12025550143'], text: 'Your bikes are unlocked.' });
 out('results', sent.results);
-out('accepted and refused', { accepted: sent.accepted, refused: sent.refused });
-await app.stop();
-fake.close();`,
+out('refused', sent.refused);
+await app.stop(); // hide
+fake.close(); // hide`,
       },
     ],
     nest: 'One SDK call per number in a loop of your own; a refused number throws, and the loop decides what the others do.',
@@ -243,36 +230,59 @@ fake.close();`,
     level: 'expert',
     label: 'Errors, optional connections, health and metrics',
     summary:
-      'Whatever the provider answers, the error is one of eight classes: `SmsInvalidError` (400, found before sending), `SmsRejectedError` (422, the provider refused the message), `SmsInvalidNumberError` (422, a number that cannot get an SMS), `SmsAuthenticationError` (refused credentials or sender: a problem of the setup), `SmsQuotaError` (429: a rate, a quota or the balance of the account), `SmsTimeoutError` (504, `callTimeoutMs`, `SMS_CALL_TIMEOUT_MS` 1 minute), `SmsUnavailableError` (503) and `SmsProviderError` (502), the provider’s error as the cause; a driver maps its provider’s codes first and the status after. A connection is required unless `.optional()`: one that cannot open is logged as down and tried again, its sends failing at once with `SmsUnavailableError`. `SmsHost` gives every connection a health check (`sms-<name>`), and `smsMetrics` counts `sms_sent_total{connection, outcome}`, `sms_send_duration_seconds` and `sms_segments_total` (the parts of the accepted recipients), the outcome being `ok`, `partial`, `invalid`, `rejected`, `invalid-number`, `quota`, `timeout`, `unavailable`, `authentication` or `error`; never a number, a text or a tag. `smses.hook(...)` hears connections open and close.',
+      'Whatever the provider answers, the error is one of eight classes: `SmsInvalidError` (400, found before sending), `SmsRejectedError` (422, the provider refused the message), `SmsInvalidNumberError` (422, a number that cannot get an SMS), `SmsAuthenticationError` (refused credentials or sender: a problem of the setup), `SmsQuotaError` (429: a rate, a quota or the balance of the account), `SmsTimeoutError` (504, `callTimeoutMs`, `SMS_CALL_TIMEOUT_MS` 1 minute), `SmsUnavailableError` (503) and `SmsProviderError` (502), the provider’s error as the cause; a driver maps its provider’s codes first and the status after. A connection is required unless `.optional()`: one that cannot open is logged as down and tried again, its sends failing at once with `SmsUnavailableError`. `SmsHost` gives every connection a health check (`sms-<name>`), and `smsMetrics` counts `sms_sent_total{connection, outcome}`, `sms_send_duration_seconds` and `sms_segments_total` (the parts of the accepted recipients), the outcome being `ok`, `partial`, `invalid`, `rejected`, `invalid-number`, `quota`, `timeout`, `unavailable`, `authentication` or `error`; never a number, a text or a tag. `smses.hook(...)` hears connections open and close. In a test, `SmsMemory` refuses chosen numbers (`refuseNumbers`), fails the next send (`failNext`) or its open (`failOpen`).',
     examples: [
       {
         id: 'sms-errors',
-        title: 'Refused numbers, an empty balance, and a connection that is down',
+        title: 'The SMS balance ran out',
         intro:
-          'The memory connection refusing numbers and failing on demand, and an optional connection that cannot open.',
+          'Nobody topped up the account over the weekend. The provider’s “no credit” is a quota, like a rate limit, so the code service tells the rider to try again later instead of failing with a 500.',
         kind: 'run',
         logs: false,
-        code: `import { SmsHost, SmsQuotaError, SmsUnavailableError, smses } from '@leyyo/sms';
-import { SmsMemory } from '@leyyo/sms/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { SmsHost, SmsQuotaError, smses } from '@leyyo/sms';
+import { SmsMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-let memory!: SmsMemory;
-const app = await testKit.app({
-  classes: [SmsHost],
-  setup: () => {
-    memory = SmsMemory.create().configure({ from: 'Velo' }).attach();
-    SmsMemory.create('otp').configure({}).optional().attach().failOpen(new SmsUnavailableError({ connection: 'otp', op: 'connect' }));
-  },
-});
-const outcome = (p: Promise<unknown>) => p.then((s) => s, (e: Error) => e.name);
-memory.refuseNumbers(['+905321234568']);
-const partly = (await memory.send({ to: ['+905321234567', '+905321234568'], text: 'Hi' })) as { accepted: string[]; refused: string[] };
-out('one of two refused', { accepted: partly.accepted, refused: partly.refused });
-out('every number refused', await outcome(memory.send({ to: '+905321234568', text: 'Hi' })));
-memory.failNext(new SmsQuotaError({ connection: 'main', op: 'send' }));
-out('the balance ran out', await outcome(memory.send({ to: '+905321234567', text: 'Hi' })));
-out('the otp connection', await outcome(smses.get('otp').send({ to: '+905321234567', text: '481 203' })));
-await app.stop();`,
+const memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // hide
+const app = await testKit.app({ classes: [SmsHost] }); // hide
+memory.failNext(new SmsQuotaError({ connection: 'main', op: 'send' })); // hide
+
+// login-code.service.ts
+try {
+  await smses.get().send({ to: '+905321234567', text: 'Your Velo code is 481 203' });
+} catch (e) {
+  if (!(e instanceof SmsQuotaError)) throw e;
+  out('error', e.name); // retry later, or offer the code by e-mail
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sms-errors-optional',
+        title: 'The login codes provider is down, the shop is not',
+        intro:
+          'Login codes go through a second provider. When it cannot be reached at start the shop starts anyway; its sends fail at once until it is back.',
+        kind: 'run',
+        logs: false,
+        code: `import type { BaseError } from '@leyyo/core';
+import { SmsHost, SmsUnavailableError, smses } from '@leyyo/sms';
+import { SmsMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+// main.ts
+// SmsTwilio.configure(SMS_TWILIO_CONFIG).attach();
+// SmsVonage.named('otp').configure(SMS_VONAGE_CONFIG).optional().attach(); // the shop runs without it
+// hide-start
+SmsMemory.create().configure({ from: 'Velo' }).attach();
+SmsMemory.create('otp').configure({}).optional().attach().failOpen(new SmsUnavailableError({ connection: 'otp', op: 'connect' }));
+const app = await testKit.app({ classes: [SmsHost] });
+// hide-end
+
+try {
+  await smses.get('otp').send({ to: '+905321234567', text: 'Your Velo code is 481 203' });
+} catch (e) {
+  out('otp', (e as BaseError).name);
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each SDK throws its own errors; a 21614 of Twilio and an error code of Netgsm are two things to know.',
@@ -287,56 +297,138 @@ await app.stop();`,
     examples: [
       {
         id: 'sms-at-a-time',
-        title: 'A rental reminder in three hours',
+        title: 'Remind the rider an hour before the rental ends',
         intro:
-          'The memory connection and the memory store of delayed jobs; a round runs at a time moved by hand. A national number is accepted when scheduled and refused when sent.',
+          'Riders forget the time and pay late fees. When a rental starts, the service schedules a reminder for an hour before its end; Twilio could schedule it too, but Netgsm could not, and the application’s schedule works with any driver.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
+        code: `import { delayedJobs } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 import { SmsHost } from '@leyyo/sms';
 import { smsSchedule } from '@leyyo/sms/delayed';
-import { SmsMemory } from '@leyyo/sms/testing';
-import { testKit } from '@leyyo/test';
+import { SmsMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const HOUR = 60 * 60 * 1000;
-const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at
+// main.ts: SmsTwilio.configure(SMS_TWILIO_CONFIG).attach(); delayedJobs.use(sqlDelayedStore('main'));
+const memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // hide
+delayedJobs.use(memoryDelayedStore()); // hide
+const app = await testKit.app({ classes: [SmsHost] }); // hide
 
-let memory!: SmsMemory;
-const app = await testKit.app({
-  classes: [SmsHost],
-  setup: () => {
-    memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // main.ts: SmsTwilio.configure(SMS_TWILIO_CONFIG)
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
-  },
-});
+// rental.service.ts, when a three-hour rental starts
 const reminder = await smsSchedule.send(
   'main',
   { to: '+90 532 123 45 67', text: 'Your rental R-1001 ends in an hour.', reference: 'R-1001' },
-  { delayMs: 3 * HOUR, key: 'rental-end:R-1001' },
+  { delayMs: 2 * HOUR, key: 'rental-end:R-1001' }, // one reminder per rental
 );
-out('scheduled', reminder.outcome);
-const wrong = await smsSchedule.send('main', { to: '0532 123 45 67', text: 'Your rental R-1002 ends in an hour.' }, { delayMs: 3 * HOUR });
-out('in one hour', await delayedJobs.runDue(later(HOUR)));
-out('in four hours', await delayedJobs.runDue(later(4 * HOUR)));
-out('sent', memory.sent.map((m) => ({ to: m.to, text: m.text, reference: m.reference })));
-const parked = await delayedJobs.find(wrong.id);
-out('the wrong number', { attempt: parked?.attempt, isParked: parked?.parkedAt !== undefined, lastError: parked?.lastError });
+out('outcome', reminder.outcome);
 
-const codeOf = async (f: () => Promise<unknown>) => {
-  try {
-    return await f();
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : String(e);
-  }
-};
-out('with its own sendAt', await codeOf(() => smsSchedule.send('main', { to: '+905321234567', text: 'x', sendAt: later(HOUR) }, { delayMs: HOUR })));
-out('an unknown connection', await codeOf(() => smsSchedule.send('otp', { to: '+905321234567', text: 'x' }, { delayMs: HOUR })));
-await app.stop();`,
+await delayedJobs.runDue(new Date(Date.now() + 2 * HOUR + 1000)); // hide
+out('two hours later, the provider got', { to: memory.last!.to, text: memory.last!.text }); // hide
+await app.stop(); // hide`,
       },
     ],
     nest: 'A BullMQ delayed job and a processor that calls the provider’s SDK; a provider’s own schedule (Twilio’s `SendAt`) knows nothing of the records and is cancelled by hand.',
+  },
+  {
+    id: 'reports',
+    principles: ['secure-by-default'],
+    level: 'expert',
+    label: 'Delivery reports, verified',
+    summary:
+      'A sent SMS is not a delivered one: the provider calls back later to say what happened. `report({ url, headers, body })` of a connection (`@leyyo/sms` since 0.1.12) takes that call exactly as it came, the full address with its query, the headers and the raw body before any parsing, checks it, and answers one `SmsReport` per message and recipient, the same for every provider: `messageId` (the `messageId` of the result of `send`), `to` in E.164 when the provider says it, `status`, the provider’s own `providerStatus`, the `reason` of a failure and `at` (ISO 8601) when the provider gives them. `status` is a `SmsReportStatus` (`SmsReportStatusItems`): `queued` (at the provider), `sent` (handed to the operator), `delivered` (on the handset), `failed`, `expired` (its validity ended first), `rejected` (refused by the provider or the operator) and `unknown` (no receipt that tells). A call that cannot be verified, a body that cannot be read included, is `SmsReportSignatureError` (401); a driver without delivery reports is the developer error `leyyo.sms.report.unsupported`. Reports may come twice and out of order: act on the latest `at` of a `messageId`. Twilio (0.1.7), Plivo (0.1.6) and Telnyx (0.1.7) sign their calls, and the driver checks the signature: Twilio’s `X-Twilio-Signature`, a base64 HMAC-SHA1 keyed with the Auth Token over the address it called (`statusCallback` of the options, else the address of the call) and every field sorted by name (`leyyo.sms.twilio.report-setup` without the token or an address); Plivo’s `X-Plivo-Signature-V2`, an HMAC-SHA256 over the address without its query and the nonce; Telnyx’s `telnyx-signature-ed25519` over the timestamp and the body, under the account’s `publicKey`, the timestamp within 5 minutes. The others sign nothing, so the callback address given to the provider carries a secret, `?secret=<reportSecret>`, checked in constant time: Vonage (0.1.7), Infobip (0.1.6) and Sinch (0.1.6), and since then Alibaba (0.1.10), Huawei (0.1.8), İleti Merkezi (0.1.9) and Verimor (0.1.9), each with `SMS_<DRIVER>_REPORT_SECRET`; without one the report is the developer error `leyyo.sms.report.no-secret`. Each README has a “Delivery reports” section with its statuses. On a route of `@leyyo/server`, `@SmsReports(connection?)` of `@leyyo/sms-http` (0.1.0) does it (the connection by its name in `smses`, `main` without one): it hands the address of the call (built from `X-Forwarded-Proto`, `X-Forwarded-Host` or `Host`, the path and the query), its headers and its raw body (`HttpRequest.rawBody`) to `report` before the other checks and the input pipeline, so a forged report never reaches the handler, which reads the reports with `ctx.get(SMS_REPORTS)`. Behind a gateway that rewrites the address, set the callback address in the driver’s options (`statusCallback` of Twilio, `statusUrl` of Plivo): the signature is checked over that one. The decorator is the route’s security (tags `security` and `secures-itself`, FQN `leyyo.sms.http.SmsReports`); on an application that secures every route, put `@Public()` next to it. A driver writes `reportsOf(wire)` (a `WireReport`: the address, the headers in lower case, the body as text and as bytes) with the helpers `refuseReport`, `reportFormOf`, `reportJsonOf` and `checkReportSecret` of `SmsBase`; `SmsNotification` is what `report` takes.',
+    examples: [
+      {
+        id: 'sms-reports',
+        title: 'Know which texts never arrived',
+        intro:
+          'Support keeps hearing “I never got the code”. Twilio calls back with the fate of every message; the route takes only calls Twilio signed, and logs each report. A forged call with the same body never reaches the handler. The calls are sent to the application in the process, with the bytes of the body as they came.',
+        kind: 'run',
+        logs: false,
+        code: `import { createHmac } from 'node:crypto'; // hide
+import { defineNamespace, Fqn, Input, logger, Output, type HandlerContext } from '@leyyo/core';
+import { HttpApi, Post, Status } from '@leyyo/common-http';
+import { SmsHost } from '@leyyo/sms';
+import { SMS_REPORTS, SmsReports } from '@leyyo/sms-http';
+import { SmsTwilio } from '@leyyo/sms-twilio';
+import { FetchProvider } from '@leyyo/http-fetch';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.notify');
+const log = logger.named('velo.notify.SmsReports');
+
+// sms-report.api.ts
+@HttpApi('/sms')
+class SmsReportApi {
+  @Post('/twilio/status')
+  @SmsReports('twilio') // verified before anything reads the call
+  @Input('unknown')
+  @Output('undefined')
+  @Status(204)
+  twilio(_input: unknown, ctx?: HandlerContext): Promise<void> {
+    for (const report of ctx?.get(SMS_REPORTS) ?? []) {
+      log.info('delivery report', { messageId: report.messageId, status: report.status, reason: report.reason });
+    }
+    return Promise.resolve();
+  }
+}
+
+@Fqn(FQN)
+@Controller()
+class SmsReportController extends SmsReportApi {}
+
+// main.ts
+FetchProvider.create().attach();
+SmsTwilio.named('twilio').configure({
+  accountSid: 'AC00000000000000000000000000000000',
+  authToken: 'velo-auth-token',
+  statusCallback: 'https://api.velo.example/sms/twilio/status', // the address Twilio signs
+}).attach();
+// hide-start
+const app = await testKit.app({ classes: [SmsHost, SmsReportController, HttpServerHost] });
+const fields = { AccountSid: 'AC00000000000000000000000000000000', ErrorCode: '30003', MessageSid: 'SM5f0c2a', MessageStatus: 'undelivered', To: '+905321234567' };
+const body = new URLSearchParams(fields).toString();
+const signed = 'https://api.velo.example/sms/twilio/status' + Object.entries(fields).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + v).join('');
+const signature = createHmac('sha1', 'velo-auth-token').update(signed).digest('base64');
+const form = { 'content-type': 'application/x-www-form-urlencoded' };
+const signedCall = await app.inject({ method: 'POST', path: '/sms/twilio/status', headers: { ...form, 'x-twilio-signature': signature }, rawBody: body });
+out('POST /sms/twilio/status, signed by Twilio', signedCall.status);
+const forged = await app.inject({ method: 'POST', path: '/sms/twilio/status', headers: { ...form, 'x-twilio-signature': 'bm90LXR3aWxpbw==' }, rawBody: body });
+out('the same call, forged', { status: forged.status, error: (forged.body as { name: string }).name });
+out('logged', app.logs.filter((l) => l.logger === 'velo.notify.SmsReports').map((l) => \`\${l.level} \${l.message} \${JSON.stringify(l.fields)}\`));
+await app.stop();
+// hide-end`,
+      },
+      {
+        id: 'sms-reports-secret',
+        title: 'Vonage receipts that came through a queue',
+        intro:
+          'The API gateway puts every callback on a queue as it came, and a consumer reads them later. Vonage signs nothing, so the address given to Vonage carries a secret, and `report` checks it wherever the call is read.',
+        kind: 'run',
+        logs: false,
+        code: `import { SmsHost, smses } from '@leyyo/sms';
+import { SmsVonage } from '@leyyo/sms-vonage';
+import { FetchProvider } from '@leyyo/http-fetch';
+import { testKit } from '@leyyo/test'; // hide
+
+// main.ts
+FetchProvider.create().attach();
+SmsVonage.named('vonage').configure({ apiKey: 'velo-key', apiSecret: 'velo-secret', reportSecret: 'r3p0rt-s3cret' }).attach();
+const app = await testKit.app({ classes: [SmsHost] }); // hide
+
+// receipts.consumer.ts: a callback as the gateway kept it
+const call = {
+  url: 'https://api.velo.example/sms/vonage/receipts?secret=r3p0rt-s3cret',
+  headers: { 'content-type': 'application/json' },
+  body: '{"msisdn":"905321234567","to":"Velo","messageId":"0A0000000123ABCD1","status":"delivered","err-code":"0","message-timestamp":"2026-11-26 09:14:03"}',
+};
+const reports = await smses.get('vonage').report(call);
+out('reports', reports);
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A controller per provider that checks its signature by hand (`twilio.validateRequest`), with the raw body kept by a middleware written for it; providers that sign nothing are often left unchecked.',
   },
   {
     id: 'providers',
@@ -344,37 +436,21 @@ await app.stop();`,
     level: 'guru',
     label: 'The clouds, the Turkish providers, and what is not verified',
     summary:
-      'The clouds take their credentials from the cloud packages: AWS End User Messaging SMS from `@leyyo/cloud-aws`, Azure Communication Services with an Entra ID token from `@leyyo/cloud-azure`; ACS with its access key, Alibaba Cloud, Tencent Cloud and Huawei Cloud sign their requests with `@leyyo/http-signers` (HMAC, ACS3, TC3, X-WSSE), without the clouds’ SDKs. Alibaba (in mainland China), Tencent and Huawei send only templates the provider approved, and Huawei’s channel number is an option of the connection. The Turkish providers (Netgsm with its token login, İleti Merkezi, Verimor, Mutlucell’s XML gateway, Mobildev’s XML API) take İYS options for commercial messages and answer their own part counts. Every driver has run against a fake of its provider; the runs on real accounts, and what the fakes could only guess (the reason AWS answers for a bad number, ACS’s other codes, the answers of Mutlucell and Verimor, Huawei’s digest form), are still to do. Delivery reports and verification codes (OTP) are planned as their own features, not on the base.',
+      'The clouds take their credentials from the cloud packages: AWS End User Messaging SMS from `@leyyo/cloud-aws`, Azure Communication Services with an Entra ID token from `@leyyo/cloud-azure`; ACS with its access key, Alibaba Cloud, Tencent Cloud and Huawei Cloud sign their requests with `@leyyo/http-signers` (HMAC, ACS3, TC3, X-WSSE), without the clouds’ SDKs. Alibaba (in mainland China), Tencent and Huawei send only templates the provider approved, and Huawei’s channel number is an option of the connection. The Turkish providers (Netgsm with its token login, İleti Merkezi, Verimor, Mutlucell’s XML gateway, Mobildev’s XML API) take İYS options for commercial messages and answer their own part counts. Every driver has run against a fake of its provider; the runs on real accounts, and what the fakes could only guess (the reason AWS answers for a bad number, ACS’s other codes, the answers of Mutlucell and Verimor, Huawei’s digest form), are still to do. Verification codes (OTP) are planned as a feature of their own; delivery reports have their section above. The packages export what they know: the base `SMS_DEFAULT_NAME` (`main`), `SMS_RECIPIENT_CONCURRENCY` (4 calls at once for the drivers that take one number per call), `SmsEncodingItems` (`gsm-7`, `ucs-2`) and `SmsSenderKindItems` (`alphanumeric`, `phone`, `short-code`); the regions `SMS_ALIBABA_SINGAPORE_BASE_URL`, `SMS_ALIBABA_JAKARTA_BASE_URL` and `SMS_ALIBABA_FRANKFURT_BASE_URL` (`https://dysmsapi.eu-central-1.aliyuncs.com/`), `SMS_HUAWEI_BEIJING_BASE_URL` and `SMS_HUAWEI_SINGAPORE_BASE_URL`, `SMS_TENCENT_INTL_ENDPOINT` (`https://sms.intl.tencentcloudapi.com`), `SMS_SINCH_BASE_URLS` (`us`, `eu`, `au`, `br`, `ca`) and `SMS_SINCH_OAUTH_BASE_URLS` (`us`, `eu`); the test addresses `SMS_NETGSM_SANDBOX_URL` (`https://ext-sandbox.netgsm.com.tr`) and `SMS_MOBILDEV_TEST_URL` (`https://test-xmlapi.mobildev.com`); `SMS_ACS_SCOPE` (`https://communication.azure.com/.default`); and the limits checked before the call: `SMS_ACS_MAX_RECIPIENTS` (100) and `SMS_ACS_MAX_TEXT` (2,048 characters), `SMS_HUAWEI_MAX_RECIPIENTS` (500), `SMS_NETGSM_MAX_RECIPIENTS` (100), `SMS_ILETIMERKEZI_MAX_RECIPIENTS` and `SMS_VERIMOR_MAX_RECIPIENTS` (50,000).',
     examples: [
       {
         id: 'sms-limits',
-        title: 'The addresses, regions and limits the drivers know',
+        title: 'A campaign split for Netgsm',
         intro:
-          'Exported by the packages: the base’s literals and its concurrency of one-number-per-call drivers, then each driver’s regions, sandboxes and the limits a message is checked against before the call.',
+          'Netgsm takes at most 100 numbers a call, and the drivers export their limits, so the campaign job splits the list by them instead of finding out from a refusal.',
         kind: 'run',
         logs: false,
-        code: `import { SMS_DEFAULT_NAME, SMS_RECIPIENT_CONCURRENCY, SmsEncodingItems, SmsSenderKindItems } from '@leyyo/sms';
-import { SMS_ACS_MAX_RECIPIENTS, SMS_ACS_MAX_TEXT, SMS_ACS_SCOPE } from '@leyyo/sms-acs';
-import { SMS_ALIBABA_FRANKFURT_BASE_URL, SMS_ALIBABA_JAKARTA_BASE_URL, SMS_ALIBABA_SINGAPORE_BASE_URL } from '@leyyo/sms-alibaba';
-import { SMS_HUAWEI_BEIJING_BASE_URL, SMS_HUAWEI_MAX_RECIPIENTS, SMS_HUAWEI_SINGAPORE_BASE_URL } from '@leyyo/sms-huawei';
-import { SMS_TENCENT_INTL_ENDPOINT } from '@leyyo/sms-tencent';
-import { SMS_SINCH_BASE_URLS, SMS_SINCH_OAUTH_BASE_URLS } from '@leyyo/sms-sinch';
-import { SMS_NETGSM_MAX_RECIPIENTS, SMS_NETGSM_SANDBOX_URL } from '@leyyo/sms-netgsm';
-import { SMS_ILETIMERKEZI_MAX_RECIPIENTS } from '@leyyo/sms-iletimerkezi';
-import { SMS_VERIMOR_MAX_RECIPIENTS } from '@leyyo/sms-verimor';
-import { SMS_MOBILDEV_TEST_URL } from '@leyyo/sms-mobildev';
+        code: `import { SMS_NETGSM_MAX_RECIPIENTS } from '@leyyo/sms-netgsm';
 
-out('the base', { defaultConnection: SMS_DEFAULT_NAME, oneNumberPerCallAtOnce: SMS_RECIPIENT_CONCURRENCY, encodings: SmsEncodingItems, senderKinds: SmsSenderKindItems });
-out('regions and sandboxes', {
-  alibaba: [SMS_ALIBABA_SINGAPORE_BASE_URL, SMS_ALIBABA_JAKARTA_BASE_URL, SMS_ALIBABA_FRANKFURT_BASE_URL],
-  huawei: [SMS_HUAWEI_BEIJING_BASE_URL, SMS_HUAWEI_SINGAPORE_BASE_URL], tencent: SMS_TENCENT_INTL_ENDPOINT,
-  sinch: { api: SMS_SINCH_BASE_URLS, oauth: SMS_SINCH_OAUTH_BASE_URLS }, netgsmSandbox: SMS_NETGSM_SANDBOX_URL, mobildevTest: SMS_MOBILDEV_TEST_URL,
-  acsScope: SMS_ACS_SCOPE,
-});
-out('limits checked before the call', {
-  acs: { recipients: SMS_ACS_MAX_RECIPIENTS, textLength: SMS_ACS_MAX_TEXT }, huawei: { recipients: SMS_HUAWEI_MAX_RECIPIENTS },
-  netgsm: { recipients: SMS_NETGSM_MAX_RECIPIENTS }, iletimerkezi: { recipients: SMS_ILETIMERKEZI_MAX_RECIPIENTS }, verimor: { recipients: SMS_VERIMOR_MAX_RECIPIENTS },
-});`,
+// campaign.job.ts
+const riders = Array.from({ length: 250 }, (_, index) => \`+90532\${String(index).padStart(7, '0')}\`);
+const calls = Math.ceil(riders.length / SMS_NETGSM_MAX_RECIPIENTS);
+out('calls', calls);`,
       },
     ],
     nest: 'Each cloud’s SDK and credential chain; Turkish providers through hand-written HTTP clients.',

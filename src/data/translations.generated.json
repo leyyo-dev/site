@@ -2,108 +2,82 @@
   "outputs": {
     "translations-model": [
       {
-        "label": "a catalog",
-        "code": "{\n  \"name\": \"velo.rentals.BikeKind\",\n  \"type\": \"enum\",\n  \"values\": {\n    \"city\": {\n      \"en\": \"City bike\",\n      \"tr\": \"Şehir bisikleti\"\n    },\n    \"cargo\": {\n      \"en\": \"Cargo bike\"\n    }\n  }\n}"
+        "label": "catalogs",
+        "code": "[\n  \"velo.rentals.BikeKind\",\n  \"velo.rentals#errors\"\n]"
+      }
+    ],
+    "translations-model-refused": [
+      {
+        "label": "path",
+        "code": "\"values.city\""
       },
       {
-        "label": "a bundle, each catalog once",
-        "code": "{\n  \"name\": \"velo.rentals.web-ui\",\n  \"catalogs\": [\n    \"velo.rentals.BikeKind\",\n    \"velo.rentals#errors\"\n  ]\n}"
-      },
-      {
-        "label": "a resource",
-        "code": "{\n  \"entity\": \"velo.catalog.Bike\",\n  \"key\": \"3425678|03\",\n  \"values\": {\n    \"name\": {\n      \"en\": \"Velo Cargo 2\",\n      \"tr\": \"Velo Yük 2\"\n    }\n  }\n}"
-      },
-      {
-        "label": "a type it does not know",
-        "code": "{\n  \"error\": \"InvalidTextError\",\n  \"status\": 422,\n  \"path\": \"type\",\n  \"reason\": \"one of enum, errors, entity, properties, actions, catalog\"\n}"
-      },
-      {
-        "label": "made from another catalog",
-        "code": "{\n  \"error\": \"InvalidTextError\",\n  \"status\": 422,\n  \"path\": \"inherits\",\n  \"reason\": \"texts come as the text server produced them, without inherits\"\n}"
-      },
-      {
-        "label": "a reference",
-        "code": "{\n  \"error\": \"InvalidTextError\",\n  \"status\": 422,\n  \"path\": \"values.city\",\n  \"reason\": \"texts come as the text server produced them, without $ref\"\n}"
-      },
-      {
-        "label": "a language that is no tag",
-        "code": "{\n  \"error\": \"InvalidTextError\",\n  \"status\": 422,\n  \"path\": \"values.city.English\",\n  \"reason\": \"a language code such as tr or tr-TR\"\n}"
+        "label": "reason",
+        "code": "\"texts come as the text server produced them, without $ref\""
       }
     ],
     "translations-client": [
       {
-        "label": "the bundle in Turkish",
+        "label": "turkish",
         "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": \"Şehir bisikleti\",\n    \"cargo\": \"Yük bisikleti\",\n    \"e-bike\": \"E-bike\"\n  },\n  \"velo.rentals#errors\": {\n    \"BikeLockedError\": \"{{bikeId}} kilitli\"\n  },\n  \"velo.rentals.Bike#properties\": {\n    \"station\": \"İstasyon\",\n    \"frame\": \"Kadro boyu\"\n  }\n}"
       },
       {
-        "label": "one catalog, every language",
-        "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": {\n      \"en\": \"City bike\",\n      \"tr\": \"Şehir bisikleti\"\n    },\n    \"cargo\": {\n      \"en\": \"Cargo bike\",\n      \"tr\": \"Yük bisikleti\"\n    },\n    \"e-bike\": {\n      \"en\": \"E-bike\"\n    }\n  }\n}"
-      },
-      {
-        "label": "tr-TR, and a name the server lacks",
-        "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": \"Şehir bisikleti\",\n    \"cargo\": \"Yük bisikleti\",\n    \"e-bike\": \"E-bike\"\n  }\n}"
-      },
-      {
-        "label": "de, not published: the default",
+        "label": "german",
         "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": \"City bike\",\n    \"cargo\": \"Cargo bike\",\n    \"e-bike\": \"E-bike\"\n  }\n}"
       },
       {
         "label": "the reads that reached the server",
-        "code": "[\n  \"bundles velo.rentals.web-ui\",\n  \"catalogs velo.rentals.BikeKind, velo.rentals#errors, velo.rentals.Bike#properties in tr\",\n  \"catalogs velo.rentals.Dock in tr\",\n  \"catalogs velo.rentals.BikeKind in en\"\n]"
+        "code": "[\n  \"bundles velo.rentals.web-ui\",\n  \"catalogs velo.rentals.BikeKind, velo.rentals#errors, velo.rentals.Bike#properties in tr\",\n  \"catalogs velo.rentals.BikeKind in en\"\n]"
       }
     ],
     "translations-source": [
       {
-        "label": "the error",
-        "code": "{\n  \"tr\": \"b-17 kilitli\",\n  \"en\": \"Bike b-17 is locked\"\n}"
+        "label": "tr",
+        "code": "\"b-17 kilitli\""
       },
       {
-        "label": "a field of an entity",
+        "label": "en",
+        "code": "\"Bike b-17 is locked\""
+      },
+      {
+        "label": "label",
         "code": "\"Kadro boyu\""
-      },
-      {
-        "label": "a value of an enum",
-        "code": "\"Yük bisikleti\""
       }
     ],
     "translations-cache": [
       {
-        "label": "two reads at once",
-        "code": "{\n  \"same\": true,\n  \"reads\": [\n    \"catalogs velo.rentals.BikeKind\"\n  ]\n}"
+        "label": "kinds",
+        "code": "[\n  \"city\",\n  \"cargo\",\n  \"e-bike\"\n]"
       },
       {
-        "label": "a missing name, twice",
-        "code": "[\n  \"catalogs velo.rentals.Dock\"\n]"
-      },
+        "label": "the reads that reached the server",
+        "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals.Dock\"\n]"
+      }
+    ],
+    "translations-cache-down": [
       {
-        "label": "the server is down",
+        "label": "during the deploy",
         "code": "\"ServiceUnavailableError\""
       },
       {
-        "label": "back: read again, nothing was cached",
-        "code": "{\n  \"found\": [\n    \"velo.rentals#errors\"\n  ],\n  \"reads\": [\n    \"catalogs velo.rentals#errors\"\n  ]\n}"
+        "label": "after",
+        "code": "[\n  \"velo.rentals#errors\"\n]"
       }
     ],
     "translations-shared-cache": [
       {
-        "label": "two pods, one read of the server",
+        "label": "the reads that reached the server",
         "code": "[\n  \"catalogs velo.rentals.BikeKind\"\n]"
-      },
+      }
+    ],
+    "translations-shared-cache-down": [
       {
-        "label": "Redis down: the server answers",
-        "code": "[\n  \"velo.rentals.BikeKind\"\n]"
-      },
-      {
-        "label": "the change, on this pod",
+        "label": "this pod",
         "code": "{\n  \"en\": \"Urban bike\",\n  \"tr\": \"Şehir bisikleti\"\n}"
       },
       {
         "label": "another pod, until the old key expires",
         "code": "{\n  \"en\": \"City bike\",\n  \"tr\": \"Şehir bisikleti\"\n}"
-      },
-      {
-        "label": "two entries at most: the first one was evicted",
-        "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals#errors\",\n  \"catalogs velo.rentals.Bike#properties\",\n  \"catalogs velo.rentals.BikeKind\"\n]"
       },
       {
         "label": "log line (warn)",
@@ -120,6 +94,12 @@
       {
         "label": "log line (warn)",
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.i18n.TextCache\",\n  \"message\": \"the shared text cache could not be written; the texts stay local\",\n  \"fields\": {\n    \"keys\": 1\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"connect ECONNREFUSED\"\n  }\n}"
+      }
+    ],
+    "translations-local-limit": [
+      {
+        "label": "the reads that reached the server",
+        "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals#errors\",\n  \"catalogs velo.rentals.Bike#properties\",\n  \"catalogs velo.rentals.BikeKind\"\n]"
       },
       {
         "label": "log line (warn)",
@@ -130,141 +110,89 @@
       {
         "label": "the queries the server got",
         "code": "[\n  {\n    \"tenant\": [\n      \"velo\"\n    ]\n  },\n  {\n    \"device\": [\n      \"mobile\",\n      \"tablet\"\n    ]\n  },\n  {\n    \"tenant\": [\n      \"velo-kids\"\n    ]\n  }\n]"
-      },
-      {
-        "label": "a reserved dimension",
-        "code": "\"leyyo.i18n.client.reserved-variation\""
-      },
-      {
-        "label": "textCheck.variations",
-        "code": "{\n  \"device\": [\n    \"mobile\",\n    \"tablet\"\n  ]\n}"
       }
     ],
     "translations-languages": [
       {
-        "label": "resolve",
-        "code": "{\n  \"tr-TR\": \"tr\",\n  \"az\": \"tr\",\n  \"de\": \"en\",\n  \"tlh\": \"en\",\n  \"(none)\": \"en\"\n}"
+        "label": "tr-TR",
+        "code": "\"tr\""
       },
       {
-        "label": "a write without the default",
+        "label": "az",
+        "code": "\"tr\""
+      },
+      {
+        "label": "de",
+        "code": "\"en\""
+      },
+      {
+        "label": "what a client gets",
+        "code": "{\n  \"publishable\": [\n    \"en\",\n    \"tr\"\n  ],\n  \"default\": \"en\",\n  \"aliases\": {\n    \"az\": \"tr\"\n  }\n}"
+      }
+    ],
+    "translations-languages-write": [
+      {
+        "label": "written",
         "code": "{\n  \"tr\": \"Kadro boyu\",\n  \"de\": \"Rahmengröße\",\n  \"en\": \"Kadro boyu\"\n}"
       },
       {
         "label": "published",
         "code": "{\n  \"frame\": {\n    \"en\": \"Frame size\",\n    \"tr\": \"Kadro boyu\"\n  }\n}"
-      },
-      {
-        "label": "what a client gets",
-        "code": "{\n  \"publishable\": [\n    \"en\",\n    \"tr\"\n  ],\n  \"default\": \"en\",\n  \"aliases\": {\n    \"az\": \"tr\"\n  }\n}"
-      },
-      {
-        "label": "an unknown language",
-        "code": "{\n  \"error\": \"UnknownLanguageError\",\n  \"status\": 422,\n  \"path\": \"values.frame.xx\",\n  \"language\": \"xx\"\n}"
-      },
-      {
-        "label": "a language not editable",
-        "code": "{\n  \"error\": \"LanguageNotEditableError\",\n  \"status\": 422,\n  \"path\": \"values.frame.fr\",\n  \"language\": \"fr\"\n}"
-      },
-      {
-        "label": "refused at start",
-        "code": "\"leyyo.i18n.languages.not-editable\""
-      },
-      {
-        "label": "refused at start",
-        "code": "\"leyyo.i18n.languages.default-not-published\""
-      },
-      {
-        "label": "refused at start",
-        "code": "\"leyyo.i18n.languages.alias-published\""
-      },
-      {
-        "label": "refused at start",
-        "code": "\"leyyo.i18n.languages.unknown\""
       }
     ],
     "translations-modes": [
       {
-        "label": "before configure",
-        "code": "\"leyyo.i18n.client.not-configured\""
-      },
-      {
-        "label": "server mode: a read",
-        "code": "{\n  \"3425678|03\": {\n    \"name\": \"Velo Yük 2\"\n  }\n}"
-      },
-      {
-        "label": "server mode: a send",
-        "code": "\"leyyo.i18n.client.wrong-mode\""
-      },
-      {
-        "label": "app mode without a sender",
-        "code": "\"leyyo.i18n.client.no-sender\""
-      },
-      {
-        "label": "app mode: sent",
+        "label": "sent",
         "code": "[\n  {\n    \"entity\": \"velo.shop.Helmet\",\n    \"key\": \"h-7\",\n    \"values\": {\n      \"name\": {\n        \"en\": \"Kids helmet\",\n        \"tr\": \"Çocuk kaskı\"\n      }\n    }\n  }\n]"
-      },
+      }
+    ],
+    "translations-modes-server": [
       {
-        "label": "app mode: a read",
-        "code": "\"leyyo.i18n.client.wrong-mode\""
+        "label": "names",
+        "code": "{\n  \"3425678|03\": {\n    \"name\": \"Velo Yük 2\"\n  }\n}"
       }
     ],
     "translations-changes": [
       {
-        "label": "every language: kept from the change",
-        "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": {\n      \"en\": \"City bike\",\n      \"tr\": \"Kent bisikleti\"\n    },\n    \"cargo\": {\n      \"en\": \"Cargo bike\",\n      \"tr\": \"Yük bisikleti\"\n    }\n  }\n}"
+        "label": "before",
+        "code": "\"Şehir bisikleti\""
       },
       {
-        "label": "in Turkish: read again",
-        "code": "{\n  \"velo.rentals.BikeKind\": {\n    \"city\": \"Kent bisikleti\",\n    \"cargo\": \"Yük bisikleti\"\n  }\n}"
+        "label": "after",
+        "code": "\"Kent bisikleti\""
       },
       {
-        "label": "a removed catalog",
-        "code": "{}"
-      },
-      {
-        "label": "a broken change",
-        "code": "{\n  \"error\": \"InvalidTextError\",\n  \"status\": 422,\n  \"path\": \"catalogs.velo.rentals.BikeKind.__proto__\",\n  \"reason\": \"a key, not empty and not __proto__, constructor or prototype\"\n}"
-      },
-      {
-        "label": "what reached the server, and the changes heard",
-        "code": "[\n  \"catalogs velo.rentals.BikeKind in tr\",\n  \"changed: velo.rentals.BikeKind\",\n  \"catalogs velo.rentals.BikeKind in tr\",\n  \"changed: velo.rentals#errors\"\n]"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.rentals.Texts\",\n  \"message\": \"texts changed\",\n  \"fields\": {\n    \"names\": [\n      \"velo.rentals.BikeKind\"\n    ]\n  }\n}"
       }
     ],
     "translations-broker": [
-      {
-        "label": "topics",
-        "code": "[\n  \"velo.rentals.bike.properties.i18n-catalog-changed\",\n  \"velo.catalog.bike.i18n-resources-changed\",\n  \"velo.rentals.web-ui.i18n-bundle-changed\",\n  \"i18n.put-resource\"\n]"
-      },
       {
         "label": "before",
         "code": "\"b-17 kilitli\""
       },
       {
-        "label": "after the change",
+        "label": "after",
         "code": "\"b-17 başka bir kiralamada\""
-      },
-      {
-        "label": "the listener heard",
-        "code": "[\n  \"velo.rentals.web-ui: velo.rentals#errors\"\n]"
       }
     ],
     "translations-puts": [
       {
-        "label": "the store got",
+        "label": "the text server stored",
         "code": "[\n  {\n    \"entity\": \"velo.shop.Helmet\",\n    \"key\": \"h-7\",\n    \"values\": {\n      \"name\": {\n        \"en\": \"Kids helmet\",\n        \"tr\": \"Çocuk kaskı\"\n      }\n    }\n  }\n]"
       }
     ],
     "translations-webhook": [
       {
-        "label": "without a signature",
+        "label": "POST /leyyo/i18n/changes, unsigned",
         "code": "\"401 leyyo.webhook.signature.WebhookHeaderAbsentError\""
       },
       {
-        "label": "broken data",
+        "label": "signed, broken data",
         "code": "\"422 leyyo.i18n.InvalidTextError\""
       },
       {
-        "label": "the notice",
+        "label": "signed, the notice",
         "code": "\"204\""
       },
       {
@@ -276,48 +204,32 @@
         "code": "\"204\""
       },
       {
-        "label": "onChange heard",
-        "code": "[\n  {\n    \"kind\": \"catalogs\",\n    \"catalogs\": [\n      \"velo.rentals.BikeKind\"\n    ]\n  }\n]"
+        "label": "logged",
+        "code": "[\n  \"texts changed {\\\"kind\\\":\\\"catalogs\\\",\\\"catalogs\\\":[\\\"velo.rentals.BikeKind\\\"]}\"\n]"
       },
       {
-        "label": "the server was read again",
+        "label": "the reads that reached the server",
         "code": "[\n  \"catalogs velo.rentals.BikeKind\",\n  \"catalogs velo.rentals.BikeKind\"\n]"
       }
     ],
     "translations-http-auth": [
       {
-        "label": "a request",
+        "label": "may",
         "code": "{\n  \"Api-Key\": \"k-2026-05\"\n}"
       },
       {
-        "label": "after the rotation",
+        "label": "november",
         "code": "{\n  \"Api-Key\": \"k-2026-11\"\n}"
-      },
-      {
-        "label": "another header",
-        "code": "{\n  \"Text-Key\": \"k-1\"\n}"
-      },
-      {
-        "label": "a header the channel writes",
-        "code": "\"leyyo.i18n.http.reserved-header\""
       }
     ],
     "translations-files": [
       {
-        "label": "read: empty texts left out",
-        "code": "{\n  \"BikeLockedError\": {\n    \"en\": \"Bike {{bikeId}} cannot be rented\"\n  },\n  \"DockFullError\": {\n    \"en\": \"Dock {{dockId}} is full\"\n  }\n}"
+        "label": "added",
+        "code": "[\n  \"DockFullError.en\"\n]"
       },
       {
-        "label": "merged",
-        "code": "{\n  \"catalog\": {\n    \"name\": \"velo.rentals#errors\",\n    \"type\": \"errors\",\n    \"values\": {\n      \"BikeLockedError\": {\n        \"en\": \"Bike {{bikeId}} is locked\",\n        \"tr\": \"{{bikeId}} kilitli\"\n      },\n      \"DockFullError\": {\n        \"en\": \"Dock {{dockId}} is full\"\n      }\n    }\n  },\n  \"added\": [\n    \"DockFullError.en\"\n  ]\n}"
-      },
-      {
-        "label": "written back as a file",
+        "label": "file",
         "code": "{\n  \"version\": \"2.0\",\n  \"name\": \"velo.rentals#errors\",\n  \"type\": \"errors\",\n  \"data\": {\n    \"BikeLockedError\": {\n      \"en\": \"Bike {{bikeId}} is locked\",\n      \"tr\": \"{{bikeId}} kilitli\"\n    },\n    \"DockFullError\": {\n      \"en\": \"Dock {{dockId}} is full\"\n    }\n  }\n}"
-      },
-      {
-        "label": "a file of another version",
-        "code": "{\n  \"error\": \"TextFileVersionError\",\n  \"status\": 422,\n  \"version\": \"1.4\",\n  \"expected\": \"2.0\"\n}"
       }
     ],
     "translations-testing": [

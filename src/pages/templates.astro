@@ -42,11 +42,11 @@ if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not
 >
   <p>
     The examples write their templates and texts into a folder and make it the application’s assets,
-    as <code>dist/assets</code> is in a service. The outputs come from running each example against
-    the packages with <code>npm run examples:generate</code>.
+    as <code>dist/assets</code> is in a service. A <code>// →</code> comment shows what a line
+    printed when the examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={TEMPLATES_SECTIONS} outputs={outputs} page="templates">
+  <PartedSections sections={TEMPLATES_SECTIONS} outputs={outputs} page="templates" natural>
     <p>
       <code>@leyyo/template</code> is the template area: a thin core with the engines as{' '}
       <a href="/providers/">providers</a>. Every engine finds its templates the same way, escapes

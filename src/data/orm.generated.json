@@ -69,7 +69,7 @@
     "orm-errors": [
       {
         "label": "error",
-        "code": "\"SqlDuplicateError\""
+        "code": "\"SQL database main rejected the statement: the key is taken (execute)\""
       }
     ],
     "orm-own-adapter": [

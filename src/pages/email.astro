@@ -30,11 +30,12 @@ const inline = (text: string) => partsOf(text);
   <p>
     The examples send through the memory connection of <code>@leyyo/email/testing</code>, and
     through real drivers pointed at a fake provider in the process, so the requests are the ones a
-    provider gets (nothing to install). The outputs come from running each example against the
-    packages with <code>npm run examples:generate</code>.
+    provider gets (nothing to install). The examples run as they are shown; a <code>// →</code>
+    comment shows what a line printed when they were run, and a longer value is shown next to the
+    code.
   </p>
 
-  <PartedSections sections={EMAIL_SECTIONS} outputs={outputs} page="email">
+  <PartedSections sections={EMAIL_SECTIONS} outputs={outputs} page="email" natural>
     <p>
       <code>@leyyo/email</code> is the base every e-mail driver shares: the setup, the lifecycle,
       the pool of named connections, the checks of a message, the call limit, the health check, the

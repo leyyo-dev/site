@@ -6,37 +6,41 @@
  * messages, deliveries, attempts, replay and the public keys (`WebhookDeliveryApi`); lists and
  * wrong input; front ends and other services.
  *
- * The examples call the routes in memory with `app.inject` of `@leyyo/test`, behind the plain
- * security provider of `@leyyo/security` with a scheme that reads an `org-key` header (a real
- * service uses JWTs). The webhooks themselves are kept in the memory store and sent to the memory
- * receiver. Each example runs in a process of its own (`isolate`): the security provider is one per
- * process, as in an application.
+ * The examples call the routes in memory, behind the plain security provider of `@leyyo/security`
+ * with a scheme that reads an `org-key` header (a real service uses JWTs). The webhooks themselves
+ * are kept in the memory store and sent to the memory receiver. The page draws them `natural`
+ * (`src/components/natural.ts`): it shows the controllers as the service declares them and the
+ * requests of each org (`velo(...)`, `bikeshop(...)`); the security provider, the test application
+ * and the request helpers are hidden. Each example runs in a process of its own (`isolate`): the
+ * security provider is one per process, as in an application.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
 import type { PiiSink } from './pii.curated.ts';
 
-const IMPORTS = `import { AUTH_CLAIMS, CALL_REQUEST, asl, defineNamespace, Fqn } from '@leyyo/core';
-import { MemoryHttpClientProvider } from '@leyyo/http/testing';
-import { dataProtection, keyRing } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
-import { Authenticate, CredentialsInvalidError, PlainSecurityProvider } from '@leyyo/security';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
-import { webhooks } from '@leyyo/webhook';
-import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing';
+const IMPORTS = `// src/webhooks.controller.ts
+import { AUTH_CLAIMS, asl, defineNamespace, Fqn } from '@leyyo/core';
+import { CALL_REQUEST } from '@leyyo/core'; // hide
+import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
+import { dataProtection, keyRing } from '@leyyo/protect'; // hide
+import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
+import { Authenticate } from '@leyyo/security';
+import { CredentialsInvalidError, PlainSecurityProvider } from '@leyyo/security'; // hide
+import { Controller } from '@leyyo/server';
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { webhooks } from '@leyyo/webhook'; // hide
+import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
 import { WebhookControllers } from '@leyyo/webhook-http';`;
 
 /**
- * The service of the examples: a scheme that maps an `org-key` header to the claims of an org, the
- * two controllers, and a test application with the memory store and receiver; `call` sends a
- * request as an org.
+ * The service of the examples: a scheme that maps an `org-key` header to the claims of an org
+ * (hidden), the two controllers (shown), and a test application with the memory store and receiver
+ * with `velo(...)` and `bikeshop(...)`, which send a request as each org (hidden).
  */
-const SERVICE = `const FQN = defineNamespace('velo.billing');
-const KEYS: Record<string, string> = { 'key-velo': 'org-velo', 'key-bikeshop': 'org-bikeshop' }; // a real service: JWTs
-
-// Once at startup: the security provider, here a scheme that reads an org key.
+const SERVICE = `// hide-start
+const KEYS: Record<string, string> = { 'key-velo': 'org-velo', 'key-bikeshop': 'org-bikeshop' };
 PlainSecurityProvider.create()
   .security({
     defaultSchemes: ['org-key'],
@@ -52,8 +56,10 @@ PlainSecurityProvider.create()
     },
   })
   .attach();
+// hide-end
+const FQN = defineNamespace('velo.billing');
 
-// The routes, declared by the service with its own security and FQNs.
+// Every route acts for the org of the caller's token, never for one named in the body.
 const hooks = WebhookControllers({ ownerOf: () => asl.find(AUTH_CLAIMS)?.['org'] as string | undefined });
 
 @Fqn(FQN)
@@ -65,7 +71,7 @@ class HookEndpointsController extends hooks.endpoints {}
 @Controller()
 @Authenticate()
 class HookDeliveriesController extends hooks.deliveries {}
-
+// hide-start
 const receiver = memoryWebhookReceiver();
 const app = await testKit.app({
   classes: [HookEndpointsController, HookDeliveriesController, HttpServerHost],
@@ -79,11 +85,22 @@ const app = await testKit.app({
   },
 });
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-const call = async (method: Method, path: string, key: string | null = 'key-velo', body?: unknown) => {
-  const answer = await app.inject({ method, path: \`/webhooks\${path}\`, headers: key === null ? {} : { 'org-key': key }, ...(body === undefined ? {} : { body }) });
+const callAs = (key: string) => async (method: Method, path: string, body?: unknown) => {
+  const answer = await app.inject({ method, path, headers: { 'org-key': key }, ...(body === undefined ? {} : { body }) });
   return { status: answer.status, body: answer.body as Record<string, any> };
 };
-const nameOf = (answer: { status: number; body: Record<string, any> }) => \`\${answer.status} \${answer.body?.['name'] ?? ''}\`.trim();`;
+const velo = callAs('key-velo');
+const bikeshop = callAs('key-bikeshop');
+// hide-end`;
+
+/** The imports and the service, all hidden: the examples after the first show only the requests. */
+const HIDDEN_SERVICE = `// hide-start
+${IMPORTS}
+${SERVICE.replace(/\/\/ hide-(start|end)\n?/g, '')}
+// hide-end`;
+
+/** The end of every example: the application stops (hidden). */
+const STOP = `await app.stop(); // hide`;
 
 export const WEBHOOK_ROUTES_SECTIONS: readonly PiiSink[] = [
   {
@@ -92,36 +109,26 @@ export const WEBHOOK_ROUTES_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default', 'least-privilege'],
     label: 'The two controllers',
     summary:
-      "`@leyyo/webhook-http` gives the owners of a service their webhooks as routes: register and manage endpoints, read messages, deliveries and attempts, replay. The application declares the controllers, so the routes are its own and say who may call them: `WebhookControllers({ ownerOf, testType })` (`WebhookControllerOptions`) returns two classes, `endpoints` (serving `WebhookEndpointApi`) and `deliveries` (serving `WebhookDeliveryApi`), and the application extends each with its own `@Controller()`, `@Authenticate()` (and permissions, if it wants) and FQN, like `EntityController`. A class of Leyyo's own FQN scope would be left out of the start's check of unsecured routes, which these must never be. `ownerOf` (`WebhookOwnerOf`) is required: it finds the owner of the call (a tenant, an app, a user) in the call itself, its claims or its caller, given the `HandlerContext`; every route acts for that owner, never for one named in the body, and `undefined` answers 401 (`UnauthorizedError`). Without it `WebhookControllers` throws `leyyo.webhook.http.no-owner-of`. `testType` names the event type of `send-test` (`webhooks.test-sent` by default). The routes are split into two contracts, so neither has more than ten routes; all of them live under `/webhooks`, below the service's context path. Until 0.1.1 one `WebhookController(options)` served one `WebhookApi`.",
+      "`@leyyo/webhook-http` gives the owners of a service their webhooks as routes: register and manage endpoints, read messages, deliveries and attempts, replay. The application declares the controllers, so the routes are its own and say who may call them: `WebhookControllers({ ownerOf, testType })` (`WebhookControllerOptions`) returns two classes, `endpoints` (serving `WebhookEndpointApi`) and `deliveries` (serving `WebhookDeliveryApi`), and the application extends each with its own `@Controller()`, `@Authenticate()` (and permissions, if it wants) and FQN, like `EntityController`. A class of Leyyo's own FQN scope would be left out of the start's check of unsecured routes, which these must never be. `ownerOf` (`WebhookOwnerOf`) is required: it finds the owner of the call (a tenant, an app, a user) in the call itself, its claims or its caller, given the `HandlerContext`; every route acts for that owner, never for one named in the body, and `undefined` answers 401 (`UnauthorizedError`). A call without credentials is 401 `UnauthorizedError` before that, one with a wrong key the error of the security scheme (`CredentialsInvalidError`, 401). Without `ownerOf`, `WebhookControllers` throws `leyyo.webhook.http.no-owner-of`. `testType` names the event type of `send-test` (`webhooks.test-sent` by default). The secret of a new endpoint is in the answer of `POST /endpoints` only; `GET /endpoints` (`{ items, pagination }`, 20 by default) and every other read leave it out. The routes are split into two contracts, so neither has more than ten routes; all of them live under `/webhooks`, below the service's context path. Until 0.1.1 one `WebhookController(options)` served one `WebhookApi`.",
     examples: [
       {
         id: 'webhook-routes-setup',
-        title: 'Register an endpoint over HTTP',
+        title: 'Let each partner register its own webhook',
         intro:
-          'The owner comes from the claims the scheme set; the body names none. The secret is in the answer of `POST /endpoints` only.',
+          'Velo’s accounting team wants to hear about paid invoices. The service declares the two controllers; `velo(...)` stands for a request of Velo’s signed-in front end (an `org-key` header here, a JWT in a real service).',
         kind: 'run',
         logs: false,
         code: `${IMPORTS}
-import { DeveloperError } from '@leyyo/core';
 
 ${SERVICE}
-const created = await call('POST', '/endpoints', 'key-velo', { url: 'https://hooks.acme.example/in', types: ['invoices.*'], description: 'Accounting' });
-out('POST /endpoints', {
-  status: created.status,
-  owner: created.body['endpoint']['owner'],
-  endpointStatus: created.body['endpoint']['status'],
-  secret: \`\${String(created.body['secret']).slice(0, 6)}…\`,
-});
-const list = await call('GET', '/endpoints');
-out('GET /endpoints', { status: list.status, count: list.body['items'].length, pagination: list.body['pagination'], hasSecret: JSON.stringify(list.body).includes('secret') });
-out('no key', nameOf(await call('GET', '/endpoints', null)));
-out('a wrong key', nameOf(await call('GET', '/endpoints', 'key-guess')));
-try {
-  WebhookControllers({} as Parameters<typeof WebhookControllers>[0]);
-} catch (e) {
-  out('WebhookControllers without ownerOf', e instanceof DeveloperError ? e.code : String(e));
-}
-await app.stop();`,
+
+// POST /webhooks/endpoints, as Velo
+const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'], description: 'Accounting' });
+out('status', created.status);
+const endpoint = created.body['endpoint'];
+out('owner', endpoint['owner']);
+out('endpoint status', endpoint['status']);
+${STOP}`,
       },
     ],
     nest: 'A controller written per project, with the owner taken from `req.user` by hand; nothing keeps a route from reading another tenant’s rows.',
@@ -132,39 +139,42 @@ await app.stop();`,
     principles: ['least-privilege'],
     label: 'The routes of the endpoints',
     summary:
-      "`WebhookEndpointApi`: `GET /endpoints?limit&offset` (the owner's endpoints, the oldest first), `POST /endpoints` (201, `CreatedEndpoint` with the secret shown only here; body `CreateEndpointRequest`: `url`, `types`, `description`), `GET /endpoints/:endpointId` (never the secret), `PATCH /endpoints/:endpointId` (`UpdateEndpointRequest`: `url`, `types`, or `description`, `null` clears it), `DELETE /endpoints/:endpointId` (204; its waiting deliveries die), `POST .../pause` (`PauseEndpointRequest`: `{ ms }`, or until resumed), `POST .../resume` (active again, failures forgotten), `POST .../disable` (by its owner), `POST .../rotate-secret` (`RotatedSecret`; the old secret signs for a day) and `POST .../send-test` (202; a message of `testType` to this endpoint alone, whatever its types, through `endpointIds` of `webhooks.emit`; `QueuedDeliveries`: `messageId`, `deliveryIds`). The input classes are `EndpointListQuery`, `CreateEndpointBody`, `EndpointPath`, `UpdateEndpointBody` and `PauseEndpointBody`. A URL the rules refuse, an event type that is not valid or no type at all answers 400 with the error of `@leyyo/webhook` (`WebhookUrlInvalidError`, `WebhookTypeInvalidError`); an input that does not fit its field (a `limit` that is no number, a `?status=` that is no delivery status) is 422 `ValidationError`, as on every route of a contract.",
+      "`WebhookEndpointApi`: `GET /endpoints?limit&offset` (the owner's endpoints, the oldest first), `POST /endpoints` (201, `CreatedEndpoint` with the secret shown only here; body `CreateEndpointRequest`: `url`, `types`, `description`), `GET /endpoints/:endpointId` (never the secret), `PATCH /endpoints/:endpointId` (`UpdateEndpointRequest`: `url`, `types`, or `description`, `null` clears it), `DELETE /endpoints/:endpointId` (204; its waiting deliveries die, and a read after it is 404 `WebhookRecordNotFoundError`), `POST .../pause` (`PauseEndpointRequest`: `{ ms }`, or until resumed), `POST .../resume` (active again, failures forgotten; also after a `disable`), `POST .../disable` (by its owner: `disabledReason` `owner`), `POST .../rotate-secret` (`RotatedSecret`, `{ secret }`; the old secret signs for a day) and `POST .../send-test` (202; a message of `testType` to this endpoint alone, whatever its types, through `endpointIds` of `webhooks.emit`; `QueuedDeliveries`: `messageId`, `deliveryIds`). Every route answers the endpoint as it is now. The input classes are `EndpointListQuery`, `CreateEndpointBody`, `EndpointPath`, `UpdateEndpointBody` and `PauseEndpointBody`. A URL the rules refuse (a local or private address, as the address guard sees it), an event type that is not valid or no type at all answers 400 with the error of `@leyyo/webhook` (`WebhookUrlInvalidError`, `WebhookTypeInvalidError`), on `POST` and `PATCH` alike; an input that does not fit its field (a `limit` that is no number, a `?status=` that is no delivery status) is 422 `ValidationError`, as on every route of a contract.",
     examples: [
       {
         id: 'webhook-routes-endpoints',
-        title: 'Managing an endpoint',
+        title: 'Hold the calls while a partner moves its server',
         intro:
-          'Each route answers the endpoint as it is now; a URL or a type the rules refuse is 400 with the error’s name.',
+          'Velo’s receiver moves to a new host tonight: it pauses its endpoint for an hour, points it at the new address and resumes it, so nothing fails in between. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
         kind: 'run',
         logs: false,
-        code: `${IMPORTS}
+        code: `${HIDDEN_SERVICE}
+const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const id = created.body['endpoint']['id'] as string; // hide
 
-${SERVICE}
-const { body } = await call('POST', '/endpoints', 'key-velo', { url: 'https://hooks.acme.example/in', types: ['invoices.*'], description: 'Accounting' });
-const id = body['endpoint']['id'] as string;
-const show = async (method: Method, path: string, sent?: unknown) => {
-  const answer = await call(method, \`/endpoints/\${id}\${path}\`, 'key-velo', sent);
-  if (answer.status >= 400 || answer.body === undefined) return nameOf(answer);
-  const e = answer.body;
-  return { status: answer.status, ...(e['status'] === undefined ? { keys: Object.keys(e) } : { endpoint: e['status'], types: e['types'], description: e['description'] ?? null, disabledReason: e['disabledReason'] ?? null }) };
-};
-out('PATCH', await show('PATCH', '', { types: ['invoices.*', 'rentals.*'], description: null }));
-out('POST /pause', await show('POST', '/pause', { ms: 3_600_000 }));
-out('POST /resume', await show('POST', '/resume', {}));
-out('POST /disable', await show('POST', '/disable', {}));
-out('POST /resume again', await show('POST', '/resume', {}));
-out('POST /rotate-secret', await show('POST', '/rotate-secret', {}));
-out('POST /send-test', await show('POST', '/send-test', {}));
-out('PATCH a local URL', await show('PATCH', '', { url: 'http://localhost/in' }));
-out('PATCH no types', await show('PATCH', '', { types: [] }));
-out('POST a private IP', nameOf(await call('POST', '/endpoints', 'key-velo', { url: 'https://10.0.0.1/in', types: ['*'] })));
-out('DELETE', await show('DELETE', ''));
-out('GET after it', await show('GET', ''));
-await app.stop();`,
+const paused = await velo('POST', \`/webhooks/endpoints/\${id}/pause\`, { ms: 3_600_000 });
+out('status', paused.body['status']);
+
+const moved = await velo('PATCH', \`/webhooks/endpoints/\${id}\`, { url: 'https://hooks.new.acme.example/in' });
+out('url', moved.body['url']);
+
+const resumed = await velo('POST', \`/webhooks/endpoints/\${id}/resume\`, {});
+out('status', resumed.body['status']);
+${STOP}`,
+      },
+      {
+        id: 'webhook-routes-endpoints-refused',
+        title: 'An address inside the network is refused',
+        intro:
+          'Someone registers an endpoint on a private address, hoping the service will call into its own network for them. The service is the one of the first example.',
+        kind: 'run',
+        logs: false,
+        code: `${HIDDEN_SERVICE}
+
+const answer = await velo('POST', '/webhooks/endpoints', { url: 'https://10.0.0.1/in', types: ['*'] });
+out('status', answer.status);
+out('error', answer.body['name']);
+${STOP}`,
       },
     ],
     nest: 'A REST controller per project with `class-validator` DTOs; the secret often comes back in every read.',
@@ -175,39 +185,25 @@ await app.stop();`,
     principles: ['least-privilege', 'privacy-by-design'],
     label: 'The owner of a call',
     summary:
-      "Every route reads its records through the owner of the call: an endpoint, a message or a delivery of another owner answers 404 (`WebhookRecordNotFoundError`), exactly as one that never was, so a caller learns nothing of another owner's ids. A replay to an endpoint of another owner is 404 too, and the lists show only the owner's records. Who may call the routes at all is the application's security on its classes (`@Authenticate()`, a permission such as `webhooks:manage`); which records a call reaches is `ownerOf`. Map the owner to what the service isolates by: the org of a token's claims for a multi-tenant service, the client id for an API of apps, one constant for a service without owners. `GET /public-keys` is the exception: the keys are the service's, not an owner's, so only the class's security decides who reads them.",
+      "Every route reads its records through the owner of the call: an endpoint, a message or a delivery of another owner answers 404 (`WebhookRecordNotFoundError`), exactly as one that never was, so a caller learns nothing of another owner's ids. That holds for every route that takes an id (read, change, delete, rotate the secret, its deliveries, a message, its replay, the attempts of a delivery); a replay to an endpoint of another owner is 404 too, and the lists show only the owner's records (another owner's list is empty, `total: 0`). Who may call the routes at all is the application's security on its classes (`@Authenticate()`, a permission such as `webhooks:manage`); which records a call reaches is `ownerOf`. Map the owner to what the service isolates by: the org of a token's claims for a multi-tenant service, the client id for an API of apps, one constant for a service without owners. `GET /public-keys` is the exception: the keys are the service's, not an owner's, so only the class's security decides who reads them.",
     examples: [
       {
         id: 'webhook-routes-owners',
-        title: 'Another owner’s endpoint',
+        title: 'Another org guesses an endpoint id',
         intro:
-          'The bikeshop knows the id of Velo’s endpoint; every route answers as if there were none.',
+          'The bikeshop got hold of the id of Velo’s endpoint and tries to read it; `bikeshop(...)` sends its requests as the bikeshop. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
         kind: 'run',
         logs: false,
-        code: `${IMPORTS}
+        code: `${HIDDEN_SERVICE}
+const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+const id = created.body['endpoint']['id'] as string; // hide
 
-${SERVICE}
-const { body } = await call('POST', '/endpoints', 'key-velo', { url: 'https://hooks.acme.example/in', types: ['*'] });
-const id = body['endpoint']['id'] as string;
-await call('POST', \`/endpoints/\${id}/send-test\`, 'key-velo', {});
-const [delivery] = (await call('GET', \`/endpoints/\${id}/deliveries\`)).body['items'];
-const result: Record<string, string> = {};
-for (const [method, path] of [
-  ['GET', \`/endpoints/\${id}\`],
-  ['PATCH', \`/endpoints/\${id}\`],
-  ['DELETE', \`/endpoints/\${id}\`],
-  ['POST', \`/endpoints/\${id}/rotate-secret\`],
-  ['GET', \`/endpoints/\${id}/deliveries\`],
-  ['GET', \`/messages/\${delivery['messageId']}\`],
-  ['POST', \`/messages/\${delivery['messageId']}/replay\`],
-  ['GET', \`/deliveries/\${delivery['id']}/attempts\`],
-] as const) {
-  result[\`\${method} \${path.replace(/(ep|msg|dlv)_[0-9a-f-]+/g, '$1_…')}\`] = nameOf(await call(method, path, 'key-bikeshop', method === 'GET' || method === 'DELETE' ? undefined : {}));
-}
-out('as the bikeshop', result);
-out('the bikeshop’s list', (await call('GET', '/endpoints', 'key-bikeshop')).body['pagination']);
-out('still there for Velo', (await call('GET', \`/endpoints/\${id}\`)).status);
-await app.stop();`,
+const asBikeshop = await bikeshop('GET', \`/webhooks/endpoints/\${id}\`);
+out('bikeshop', \`\${asBikeshop.status} \${asBikeshop.body['name']}\`);
+
+const asVelo = await velo('GET', \`/webhooks/endpoints/\${id}\`);
+out('velo', asVelo.status);
+${STOP}`,
       },
     ],
     nest: 'A `where: { tenantId }` added by hand to each query, or a guard per route; one forgotten route leaks.',
@@ -218,44 +214,52 @@ await app.stop();`,
     principles: ['single-source'],
     label: 'Messages, deliveries and replay',
     summary:
-      '`WebhookDeliveryApi`: `GET /endpoints/:endpointId/deliveries?status&limit&offset` (the latest first; `status` one of `DeliveryStatus`, else 422 `ValidationError` as any input that does not fit its field), `GET /messages/:messageId` (`WebhookMessage`, with its body exactly as it was sent), `GET /messages/:messageId/deliveries`, `POST /messages/:messageId/replay` (202, `ReplayRequest`: `{ endpointId }` for one endpoint, else every endpoint that takes it; the same `webhook-id`), `GET /deliveries/:deliveryId` (`WebhookDelivery`, without the claim of the pod that sends it), `GET /deliveries/:deliveryId/attempts` (`WebhookAttempt`: its tries still kept, with the status, the duration and the start of the answer) and `GET /public-keys` (`PublicKeys`: the `whpk_` keys of `WEBHOOK_SIGNING_KEYS`, empty without them). The input classes are `EndpointDeliveriesQuery`, `MessagePath`, `MessageDeliveriesQuery`, `ReplayBody` and `DeliveryPath`. Lists answer `{ items, pagination }` and take `limit` (1 to 100, 20 by default) and `offset`, corrected rather than refused; the attempts answer `{ items, pagination: {} }`, since they are not paged.',
+      '`WebhookDeliveryApi`: `GET /endpoints/:endpointId/deliveries?status&limit&offset` (the latest first; `status` one of `DeliveryStatus`, else 422 `ValidationError` as any input that does not fit its field), `GET /messages/:messageId` (`WebhookMessage`, with its body exactly as it was sent; a test message carries `endpointId` and `sentAt` in its data), `GET /messages/:messageId/deliveries`, `POST /messages/:messageId/replay` (202, `ReplayRequest`: `{ endpointId }` for one endpoint, else every endpoint that takes it; the same `webhook-id` as the first call), `GET /deliveries/:deliveryId` (`WebhookDelivery`: `id`, `messageId`, `endpointId`, `owner`, `status`, `attempt`, `lastStatus`, `createdAt`, `doneAt`, ..., without the claim of the pod that sends it), `GET /deliveries/:deliveryId/attempts` (`WebhookAttempt`: its tries still kept, with the status, the duration and the start of the answer) and `GET /public-keys` (`PublicKeys`: the `whpk_` keys of `WEBHOOK_SIGNING_KEYS`, `{ publicKeys: [] }` without them). The input classes are `EndpointDeliveriesQuery`, `MessagePath`, `MessageDeliveriesQuery`, `ReplayBody` and `DeliveryPath`. Lists answer `{ items, pagination }` and take `limit` (1 to 100, 20 by default) and `offset`, corrected rather than refused (`limit=500` lists 100); the attempts answer `{ items, pagination: {} }`, since they are not paged.',
     examples: [
       {
         id: 'webhook-routes-deliveries',
-        title: 'A test call, its delivery, its replay',
+        title: 'The partner says the test call never came',
         intro:
-          'The sender runs a round by hand between the calls; in a service `WebhookHost` does it every second.',
+          'Velo sends a test call, then looks at what happened to it. In a service `WebhookHost` sends the due deliveries every second; here a round runs by hand, out of sight, and Velo’s receiver answers 200. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
         kind: 'run',
         logs: false,
-        code: `${IMPORTS}
+        code: `${HIDDEN_SERVICE}
+const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const id = created.body['endpoint']['id'] as string; // hide
 
-${SERVICE}
-const { body } = await call('POST', '/endpoints', 'key-velo', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] });
-const id = body['endpoint']['id'] as string;
-const test = await call('POST', \`/endpoints/\${id}/send-test\`, 'key-velo', {});
-out('POST /send-test', { status: test.status, deliveries: test.body['deliveryIds'].length });
-await webhooks.runDue(new Date());
+const test = await velo('POST', \`/webhooks/endpoints/\${id}/send-test\`, {});
+out('status', test.status);
+await webhooks.runDue(new Date()); // hide
 
-const messageId = test.body['messageId'] as string;
-const message = await call('GET', \`/messages/\${messageId}\`);
-out('GET /messages/:messageId', { status: message.status, type: message.body['type'], data: { ...JSON.parse(message.body['body'])['data'], endpointId: '…', sentAt: '…' } });
-const deliveryId = test.body['deliveryIds'][0] as string;
-const delivery = await call('GET', \`/deliveries/\${deliveryId}\`);
-out('GET /deliveries/:deliveryId', { status: delivery.status, delivery: delivery.body['status'], attempt: delivery.body['attempt'], lastStatus: delivery.body['lastStatus'], fields: Object.keys(delivery.body).sort() });
-const attempts = await call('GET', \`/deliveries/\${deliveryId}/attempts\`);
-out('GET .../attempts', { items: attempts.body['items'].map((a: Record<string, unknown>) => ({ attempt: a['attempt'], status: a['status'] })), pagination: attempts.body['pagination'] });
+const [deliveryId] = test.body['deliveryIds'] as string[];
+const delivery = await velo('GET', \`/webhooks/deliveries/\${deliveryId}\`);
+out('delivery', { status: delivery.body['status'], attempt: delivery.body['attempt'], lastStatus: delivery.body['lastStatus'] });
 
-const replay = await call('POST', \`/messages/\${messageId}/replay\`, 'key-velo', { endpointId: id });
-out('POST /replay', { status: replay.status, deliveries: replay.body['deliveryIds'].length });
-await webhooks.runDue(new Date());
-out('the same webhook-id twice', receiver.calls.map((c) => c.headers['webhook-id'] === messageId));
+const attempts = await velo('GET', \`/webhooks/deliveries/\${deliveryId}/attempts\`);
+out('attempts', attempts.body['items'].map((a: { attempt: number; status: number }) => ({ attempt: a.attempt, status: a.status })));
+${STOP}`,
+      },
+      {
+        id: 'webhook-routes-replay',
+        title: 'Send a message again after the partner lost it',
+        intro:
+          'Velo’s receiver answered 200 but lost the invoice in a crash; Velo asks for the message once more. It comes with the same `webhook-id`, so a receiver that did keep it drops the repeat. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
+        kind: 'run',
+        logs: false,
+        code: `${HIDDEN_SERVICE}
+const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const id = created.body['endpoint']['id'] as string; // hide
+const test = await velo('POST', \`/webhooks/endpoints/\${id}/send-test\`, {}); // hide
+const messageId = test.body['messageId'] as string; // hide
+await webhooks.runDue(new Date()); // hide
 
-const list = await call('GET', \`/endpoints/\${id}/deliveries?status=succeeded&limit=500\`);
-out('GET .../deliveries?status=succeeded&limit=500', { status: list.status, pagination: list.body['pagination'] });
-out('GET .../deliveries?status=lost', nameOf(await call('GET', \`/endpoints/\${id}/deliveries?status=lost\`)));
-out('GET /messages/:messageId/deliveries', (await call('GET', \`/messages/\${messageId}/deliveries\`)).body['pagination']);
-out('GET /public-keys', (await call('GET', '/public-keys')).body);
-await app.stop();`,
+const replay = await velo('POST', \`/webhooks/messages/\${messageId}/replay\`, { endpointId: id });
+out('status', replay.status);
+await webhooks.runDue(new Date()); // hide
+
+const sent = await velo('GET', \`/webhooks/endpoints/\${id}/deliveries?status=succeeded\`);
+out('succeeded', sent.body['pagination']['total']);
+${STOP}`,
       },
     ],
     nest: 'Delivery logs, if any, are a table and a controller of the project’s own.',

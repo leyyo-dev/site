@@ -38,11 +38,12 @@ const inline = (text: string) => partsOf(text);
 >
   <p>
     The examples run on the memory doubles of the drivers (<code>@leyyo/legacy-sftp/testing</code>,
-    ...), which open no socket; what only a real server shows is quoted. The outputs come from
-    running each example against the packages with <code>npm run examples:generate</code>.
+    ...), which open no socket; what only a real server shows is quoted. The examples run as they
+    are shown; a <code>// →</code> comment shows what a line printed when they were run, and a
+    longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={LEGACY_SECTIONS} outputs={outputs} page="legacy-systems">
+  <PartedSections sections={LEGACY_SECTIONS} outputs={outputs} page="legacy-systems" natural>
     <p>
       <code>@leyyo/legacy</code> gives every legacy system one shape: a named connection set up with{' '}
       <code>.configure(...)</code>, its keys read from the environment, opened at bootstrap and

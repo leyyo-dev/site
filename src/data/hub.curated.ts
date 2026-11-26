@@ -279,7 +279,7 @@ await hub.stop(); // hide`,
         id: 'hub-replies',
         title: 'Replies of a request, over a transport without statuses',
         intro:
-          'What the broker transport sends back on its reply topic: a 4xx error as it is, anything else as a bare 500.',
+          'What the broker transport sends back on its reply topic: a 4xx error as it is, anything else as a bare 500, each with its `status` beside the error, since the error’s own `$` params never travel and a caller that does not know the class still keeps a client status.',
         kind: 'run',
         logs: false,
         code: `import { hookReplyTool, NotFoundError } from '@leyyo/core';

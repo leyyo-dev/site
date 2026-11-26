@@ -14,17 +14,23 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-/** The setup of every example: a master key, the memory store, the ring loaded. */
-const SETUP = `// main.ts reads PROTECT_MASTER_KEYS from the secrets; here a key made for the run
+/**
+ * The setup of every example: a master key made for the run, the memory store, the ring loaded.
+ * Hidden in the natural display; the comment line says what an application does instead.
+ */
+const SETUP = `// main.ts: dataProtection.configure({ store: new EntityKeyStore() }); PROTECT_MASTER_KEYS from the secrets
+// hide-start
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
-dataProtection.configure({ store: new MemoryKeyStore() }); // main.ts: new EntityKeyStore()
-await keyRing.refresh(); // what ProtectionHost does at bootstrap`;
+dataProtection.configure({ store: new MemoryKeyStore() });
+await keyRing.refresh(); // what ProtectionHost does at bootstrap
+// hide-end`;
 
-/** The imports of the setup. */
-const SETUP_IMPORTS = `import { randomBytes } from 'node:crypto';
-import { config } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { MemoryKeyStore } from '@leyyo/protect/testing';`;
+/** The imports of the setup, hidden too. */
+const SETUP_IMPORTS = `import { randomBytes } from 'node:crypto'; // hide
+import { config } from '@leyyo/core'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+import { keyRing } from '@leyyo/protect'; // hide
+import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide`;
 
 export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
   {
@@ -33,33 +39,32 @@ export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default'],
     label: 'Protect and unprotect by purpose',
     summary:
-      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError`: the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (a header of 33, a flags byte and a tag of 16), 58 with an end (8 more); in base64url a payload of an empty text is 67 characters, 78 with an end. Its length follows the length of the text, so protecting does not hide how long a value is.",
+      "`dataProtection.forPurpose(purpose)` gives a `Protector`; `protect(text)` encrypts and authenticates the text and answers a base64url payload (no padding), safe in a cookie, a URL or a header; `unprotect(payload)` gives the text back. The application never handles a key: the payload carries the id of the key of the ring that made it, and the key of the message is derived from that key, a random 128-bit key modifier and the purposes (HKDF-SHA256), then the text is sealed with AES-256-GCM. Only a protector of the same purposes reads a payload. A payload that was changed, cut, made by another application or for another purpose fails the same way, with `ProtectedPayloadInvalidError` (`A protected payload of the purpose velo.account.reset-link cannot be read`): the GCM tag fails alike for all of them, and telling them apart would help an attacker. The errors have no HTTP status: a payload comes from a client (a cookie, a link) or from the service's own database, so the caller decides what a failure means (a cookie that fails is absent, a field that fails is a 500). A payload is 50 bytes longer than its text (a header of 33, a flags byte and a tag of 16), 58 with an end (8 more); in base64url a payload of an empty text is 67 characters, 78 with an end (a reset token of `u-emma` with an end is 86 characters, and never shows the value). Its length follows the length of the text, so protecting does not hide how long a value is.",
     examples: [
       {
         id: 'protect-roundtrip',
-        title: 'A password reset link of Velo',
+        title: 'A password reset link nobody can forge',
         intro:
-          'The token goes into the link; a protector of another purpose, or a changed token, reads nothing.',
+          'Emma forgot her password. The link in the mail carries her user id, encrypted for this one purpose; someone who edits the link, or replays a token made for something else, gets “this link is not valid” and nothing more.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
-import { dataProtection, keyRing, ProtectedPayloadInvalidError } from '@leyyo/protect';
+import { dataProtection, ProtectedPayloadInvalidError } from '@leyyo/protect';
 
 ${SETUP}
 
-const links = dataProtection.forPurpose('velo.account.reset-link');
-const token = links.protect('u-emma', { ttlMs: 900_000 });
-out('the token', { length: token.length, isUrlSafe: /^[A-Za-z0-9_-]+$/.test(token), showsTheValue: token.includes('u-emma') });
-out('read back', links.unprotect(token));
+// password-reset.service.ts
+const resetLinks = dataProtection.forPurpose('velo.account.reset-link');
+const token = resetLinks.protect('u-emma', { ttlMs: 15 * 60_000 }); // goes into ?token=... of the mail
 
-const changed = token.slice(0, 40) + (token[40] === 'A' ? 'B' : 'A') + token.slice(41);
-const tries = { 'another purpose': () => dataProtection.forPurpose('velo.account.invite').unprotect(token), 'a changed token': () => links.unprotect(changed), 'not a token': () => links.unprotect('hello world') };
-for (const [label, read] of Object.entries(tries)) {
-  try {
-    read();
-  } catch (e) {
-    out(label, { name: (e as Error).name, isInvalid: e instanceof ProtectedPayloadInvalidError, message: (e as Error).message });
-  }
+// when the link is opened
+out('userId', resetLinks.unprotect(token));
+
+const edited = token.slice(0, 40) + (token[40] === 'A' ? 'B' : 'A') + token.slice(41); // someone changed a character
+try {
+  resetLinks.unprotect(edited);
+} catch (e) {
+  if (e instanceof ProtectedPayloadInvalidError) out('error', e.message); // show “this link is not valid”
 }`,
       },
     ],
@@ -75,41 +80,27 @@ for (const [label, read] of Object.entries(tries)) {
     examples: [
       {
         id: 'protect-purposes',
-        title: 'An export file per branch',
-        intro: 'The export of the Istanbul branch is read only through its own chain.',
+        title: 'Keep one branch’s export away from another',
+        intro:
+          'Each branch downloads its fleet export as an encrypted file. A nested purpose per branch means the Istanbul file cannot be opened through Copenhagen’s protector, even by the same service.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
-import { DeveloperError } from '@leyyo/core';
-import { dataProtection, keyRing } from '@leyyo/protect';
+import { dataProtection } from '@leyyo/protect';
 
 ${SETUP}
 
+// fleet-export.service.ts
 const exports = dataProtection.forPurpose('velo.export');
 const istanbul = exports.forPurpose('tenant=velo-istanbul');
-const csv = Buffer.from('frameNo;batteryPercent\\nVX-1042;80\\n');
-const file = istanbul.protectBytes(csv);
-out('the export', { purposes: istanbul.purposes, bytes: file.length, overhead: file.length - csv.length, overheadWithEnd: istanbul.protectBytes(csv, { ttlMs: 86_400_000 }).length - csv.length });
-out('read through the same chain', istanbul.unprotectBytes(file).toString());
 
-const others = { 'velo.export alone': exports, 'another branch': exports.forPurpose('tenant=velo-kobenhavn'), 'the branch alone': dataProtection.forPurpose('tenant=velo-istanbul') };
-for (const [label, protector] of Object.entries(others)) {
-  try {
-    protector.unprotectBytes(file);
-  } catch (e) {
-    out(label, (e as Error).name);
-  }
-}
-const ab = dataProtection.forPurpose('ab').forPurpose('c').protect('x');
+const file = istanbul.protectBytes(Buffer.from('VX-1042;80;kadikoy'));
+out('csv', istanbul.unprotectBytes(file).toString());
+
 try {
-  dataProtection.forPurpose('a').forPurpose('bc').unprotect(ab);
+  exports.forPurpose('tenant=velo-kobenhavn').unprotectBytes(file);
 } catch (e) {
-  out("'ab' > 'c' read as 'a' > 'bc'", (e as Error).name);
-}
-try {
-  dataProtection.forPurpose(' ');
-} catch (e) {
-  out('an empty purpose', (e as DeveloperError).code);
+  out('copenhagen', (e as Error).name);
 }`,
       },
     ],
@@ -120,33 +111,28 @@ try {
     level: 'beginner',
     label: 'Payloads with an end',
     summary:
-      '`protect(value, { ttlMs })` or `protect(value, { expiresAt })` writes an end into the payload, inside the ciphertext: hidden and authenticated, so a client cannot move it. A payload read after its end fails with `ProtectedPayloadExpiredError` (`purpose`, `expiredAt`); its content was authentic, only its time is over, so a page can say that the link is too old instead of that it is wrong. Give one of the two: both, a `ttlMs` that is not a positive integer or an `expiresAt` that is not a date is the developer error `leyyo.protect.invalid-expiry`. An end does not make a payload single-use: a reset link stays valid until its end, so a one-time token needs a record of its own use.',
+      '`protect(value, { ttlMs })` or `protect(value, { expiresAt })` writes an end into the payload, inside the ciphertext: hidden and authenticated, so a client cannot move it. A payload read after its end fails with `ProtectedPayloadExpiredError` (`purpose`, `expiredAt`); its content was authentic, only its time is over, so a page can say that the link is too old instead of that it is wrong. Give one of the two: both, a `ttlMs` that is not a positive integer or an `expiresAt` that is not a date is the developer error `leyyo.protect.invalid-expiry` (its `field` is `both` when both are given). An end makes the base64url payload 10 characters longer. An end does not make a payload single-use: a reset link stays valid until its end, so a one-time token needs a record of its own use.',
     examples: [
       {
         id: 'protect-expiry',
-        title: 'An invitation that ended',
-        intro: 'Its end is a fixed day in the past, so the output is the same at every run.',
+        title: 'An invitation that came too late',
+        intro:
+          'A new mechanic opens the staff invitation two months after it was sent. The link is authentic, only its time is over, so the page can say “ask for a new invitation” instead of “this link is wrong”. Its end is a fixed day in the past, so the output is the same at every run.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
-import { DeveloperError } from '@leyyo/core';
-import { dataProtection, keyRing, ProtectedPayloadExpiredError } from '@leyyo/protect';
+import { dataProtection, ProtectedPayloadExpiredError } from '@leyyo/protect';
 
 ${SETUP}
 
+// staff-invite.service.ts
 const invites = dataProtection.forPurpose('velo.staff.invite');
-const old = invites.protect('defne-yildirim', { expiresAt: '2026-01-31T23:59:59Z' });
+const invite = invites.protect('defne-yildirim', { expiresAt: '2026-01-31T23:59:59Z' });
+
 try {
-  invites.unprotect(old);
+  invites.unprotect(invite);
 } catch (e) {
-  out('read after its end', { name: (e as Error).name, isExpired: e instanceof ProtectedPayloadExpiredError, params: (e as ProtectedPayloadExpiredError).params });
-}
-const fresh = invites.protect('defne-yildirim', { ttlMs: 7 * 86_400_000 });
-out('a week to go', { value: invites.unprotect(fresh), extraLength: fresh.length - invites.protect('defne-yildirim').length });
-try {
-  invites.protect('defne-yildirim', { ttlMs: 60_000, expiresAt: '2026-12-01T00:00:00Z' });
-} catch (e) {
-  out('both ends', { code: (e as DeveloperError).code, field: (e as DeveloperError).params['field'] });
+  if (e instanceof ProtectedPayloadExpiredError) out('expired', e.params); // ask for a new invitation
 }`,
       },
     ],
@@ -162,33 +148,28 @@ try {
     examples: [
       {
         id: 'protect-sign',
-        title: 'An unsubscribe link of the newsletter',
-        intro: 'The address stays in the link; the signature makes it unchangeable.',
+        title: 'An unsubscribe link that only works for its own address',
+        intro:
+          'The newsletter’s unsubscribe link must show the address, but nobody should unsubscribe someone else by editing it. The link carries a signature of its path; a changed address fails the check.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
-import { dataProtection, keyRing } from '@leyyo/protect';
+import { dataProtection, ProtectedPayloadInvalidError } from '@leyyo/protect';
 
 ${SETUP}
 
+// newsletter.service.ts
 const unsubscribe = dataProtection.forPurpose('velo.newsletter.unsubscribe-link');
 const path = '/newsletters/unsubscribe?email=emma%40velo.example';
-const signature = unsubscribe.sign(path);
-out('the signature', { length: signature.length, withAnEnd: unsubscribe.sign(path, { ttlMs: 86_400_000 }).length, isTheSameAgain: unsubscribe.sign(path) === signature });
-unsubscribe.verify(path, signature);
-out('verified', path);
+const signature = unsubscribe.sign(path); // &sig=... next to the path
 
-const tries = {
-  'another address': () => unsubscribe.verify(path.replace('emma', 'mert'), signature),
-  'another purpose': () => dataProtection.forPurpose('velo.account.reset-link').verify(path, signature),
-  'read as a payload': () => unsubscribe.unprotect(signature),
-};
-for (const [label, run] of Object.entries(tries)) {
-  try {
-    run();
-  } catch (e) {
-    out(label, (e as Error).name);
-  }
+unsubscribe.verify(path, signature); // throws when it does not hold
+out('unsubscribed', path);
+
+try {
+  unsubscribe.verify(path.replace('emma', 'mert'), signature);
+} catch (e) {
+  if (e instanceof ProtectedPayloadInvalidError) out('error', e.name);
 }`,
       },
     ],
@@ -200,43 +181,40 @@ for (const [label, run] of Object.entries(tries)) {
     principles: ['12f-3', 'fail-fast'],
     label: 'Setting it up',
     summary:
-      'Three things: the package, a key store and the master keys. `PROTECT_MASTER_KEYS` (`ProtectConfig`, a secret, read on first use) lists master keys, 32 random bytes each in base64 (`openssl rand -base64 32`), newest first, separated by `;`. `dataProtection.configure({ store })` sets where the keys of the ring are kept, shared by every pod: `new EntityKeyStore()` of `@leyyo/protect-entity` in an application, `MemoryKeyStore` of `@leyyo/protect/testing` in tests. `ProtectionHost` joins the lifecycle when the package is imported: it loads the ring at bootstrap (the first key is made at once, active at once), refreshes it every `refreshMs` from the ready stage and stops at the drain. Before the load nothing can be protected (`leyyo.protect.not-ready`); protect in handlers and later stages, or `await keyRing.refresh()` in a script. `dataProtection.isConfigured` tells whether a store is set (the packages that use protection check it at start), `isReady` whether the ring is loaded. A setup mistake fails the bootstrap with a developer error that names the key and the fix, never with the value of a master key.',
+      'Three things: the package, a key store and the master keys. `PROTECT_MASTER_KEYS` (`ProtectConfig`, a secret, read on first use) lists master keys, 32 random bytes each in base64 (`openssl rand -base64 32`), newest first, separated by `;`. `dataProtection.configure({ store })` sets where the keys of the ring are kept, shared by every pod: `new EntityKeyStore()` of `@leyyo/protect-entity` in an application, `MemoryKeyStore` of `@leyyo/protect/testing` in tests. `ProtectionHost` joins the lifecycle when the package is imported: it loads the ring at bootstrap (the first key is made at once, active at once), refreshes it every `refreshMs` from the ready stage and stops at the drain. Without a store the load fails with `leyyo.protect.no-store`, and a master key that is not 32 bytes with `leyyo.protect.invalid-master-key`. Before the load nothing can be protected (`leyyo.protect.not-ready`); protect in handlers and later stages, or `await keyRing.refresh()` in a script. `dataProtection.isConfigured` tells whether a store is set (the packages that use protection check it at start), `isReady` whether the ring is loaded. A setup mistake fails the bootstrap with a developer error that names the key and the fix, never with the value of a master key.',
     examples: [
       {
         id: 'protect-setup',
-        title: 'The bootstrap of a service, and what fails before it',
+        title: 'A one-off script that protects too early',
         intro:
-          'The lifecycle of the core’s test tool runs `ProtectionHost` as an application starts it.',
+          'A migration script encrypts old IBANs before anything loaded the key ring, and fails at the first call. A service never sees this, since `ProtectionHost` loads the ring at bootstrap; a script awaits the load itself. The memory entity store stands for the database.',
         kind: 'run',
         logs: false,
-        code: `import { randomBytes } from 'node:crypto';
+        code: `import { randomBytes } from 'node:crypto'; // hide
 import { config, DeveloperError } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { dataProtection, keyRing, ProtectionHost } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
+import { testTool } from '@leyyo/core/testing'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { dataProtection, keyRing } from '@leyyo/protect';
+import { EntityKeyStore } from '@leyyo/protect-entity';
 
-const codeOf = async (run: () => unknown): Promise<string> => {
-  try {
-    await run();
-    return 'no error';
-  } catch (e) {
-    return (e as DeveloperError).code ?? (e as Error).name;
-  }
-};
+// hide-start
+const memory = MemoryEntityStore.create().attach();
+await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
-out('no store', await codeOf(() => keyRing.refresh()));
+// hide-end
+// encrypt-ibans.script.ts
+dataProtection.configure({ store: new EntityKeyStore() });
+const ibans = dataProtection.forPurpose('velo.billing.iban');
 
-dataProtection.configure({ store: new MemoryKeyStore() });
-out('before the bootstrap', { isConfigured: dataProtection.isConfigured, isReady: dataProtection.isReady, protect: await codeOf(() => dataProtection.forPurpose('caller.cookie').protect('x')) });
+try {
+  ibans.protect('TR33 0006 1005 1978 6457 8413 26');
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}
 
-const lifecycle = testTool.lifecycle([ProtectionHost]);
-await lifecycle.start();
-out('after the bootstrap', { isReady: dataProtection.isReady, keys: keyRing.keys.length, defaultKey: keyRing.defaultKey?.id });
-await lifecycle.stop();
-
-config.$testReset();
-config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(16).toString('base64') })] });
-out('a master key of 16 bytes', await codeOf(() => keyRing.load()));`,
+await keyRing.refresh(); // load the ring (its first key is made when the store is empty)
+out('isReady', dataProtection.isReady);
+out('defaultKey', keyRing.defaultKey?.id);`,
       },
       {
         id: 'protect-main',
@@ -266,8 +244,9 @@ dataProtection.configure({ store: new EntityKeyStore() }); // store 'main', coll
     examples: [
       {
         id: 'protect-rotation',
-        title: 'A session cookie across three keys',
-        intro: 'The cookie made with key 1 still reads when key 3 protects.',
+        title: 'Rotate keys without logging anyone out',
+        intro:
+          'Keys rotate every 90 days, and a rider who logged in before must stay logged in. The next key waits two days before it protects; one made with `activatesAt: new Date()` protects at once. Either way the cookie made with key 1 still reads.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
@@ -275,22 +254,16 @@ import { dataProtection, keyRing } from '@leyyo/protect';
 
 ${SETUP}
 
-const DAY = 86_400_000;
-const cookie = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
-const old = cookie.protect('session-7');
-out('the first key', { keys: keyRing.keys.length, defaultKey: keyRing.defaultKey?.id });
+const sessions = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
+const cookie = sessions.protect('session-7'); // made with key 1
 
 const next = await keyRing.create(); // what the rotation makes 2 days before the default expires
-out('the next key', {
-  id: next.id,
-  activatesAfterDays: Math.round((Date.parse(next.activatesAt) - Date.parse(next.createdAt)) / DAY),
-  protectsForDays: Math.round((Date.parse(next.expiresAt) - Date.parse(next.activatesAt)) / DAY),
-  defaultKey: keyRing.defaultKey?.id,
-});
-const now = await keyRing.create({ activatesAt: new Date() });
-out('a key active at once', { id: now.id, defaultKey: keyRing.defaultKey?.id });
-out('the old cookie', cookie.unprotect(old));
-out('the ring', keyRing.keys.map((k) => ({ id: k.id, isDefault: k.id === keyRing.defaultKey?.id, isRevoked: k.revokedAt !== undefined })));`,
+out('next', next.id);
+out('protects with', keyRing.defaultKey?.id);
+
+await keyRing.create({ activatesAt: new Date() }); // a key active at once
+out('now protects with', keyRing.defaultKey?.id);
+out('old cookie', sessions.unprotect(cookie));`,
       },
     ],
     nest: 'A key that never changes, or a new key that logs every user out and makes old records unreadable; ASP.NET Core’s Data Protection API has this ring, Node.js and NestJS have none.',
@@ -301,40 +274,32 @@ out('the ring', keyRing.keys.map((k) => ({ id: k.id, isDefault: k.id === keyRing
     principles: ['defense-in-depth'],
     label: 'Revoking a leaked key',
     summary:
-      'A key that leaked (in a log, a dump, a screen share) is revoked: `keyRing.revoke(id, reason)` writes `revokedAt` and the reason to the store, and its payloads fail with `ProtectionKeyRevokedError` (`keyId`, `purpose`) at once on this pod and on every other pod after its next reload. When it was the default, a key active at once is made, so protecting goes on. An id the ring does not have is `leyyo.protect.unknown-key`. `keyRing.onChange(listener)` is called after a load that changed the keys (a new key, a revocation, another default) with every key; it returns a function that stops it. Use it to tell the other pods through a broker, so they `keyRing.refresh()` before their hour is up, or to count keys and alert on a revocation; a listener that throws is logged and the others still hear. Revoking cannot be undone through the package; a revoked key whose payloads are known to be gone (cookies expired, fields rewritten) may be deleted from the store by hand, and its payloads then fail as an unknown key.',
+      'A key that leaked (in a log, a dump, a screen share) is revoked: `keyRing.revoke(id, reason)` writes `revokedAt` and the reason to the store, and its payloads fail with `ProtectionKeyRevokedError` (`keyId`, `purpose`) at once on this pod and on every other pod after its next reload. When it was the default, a key active at once is made, so protecting goes on. An id the ring does not have is `leyyo.protect.unknown-key`. `keyRing.onChange(listener)` is called after a load that changed the keys (a new key, a revocation, another default) with every key; it returns a function that stops it. Use it to tell the other pods through a broker, so they `keyRing.refresh()` before their hour is up, or to count keys and alert on a revocation; a listener that throws is logged and the others still hear. A revocation of the default key calls it twice: once with key 1 revoked, once more with the new key 2. Revoking cannot be undone through the package; a revoked key whose payloads are known to be gone (cookies expired, fields rewritten) may be deleted from the store by hand, and its payloads then fail as an unknown key.',
     examples: [
       {
         id: 'protect-revoke',
         title: 'Key 1 was printed in a log',
-        intro: 'The cookies of key 1 stop reading; new ones are made with key 2.',
+        intro:
+          'A debug log printed key 1 and the log went to a vendor. Revoking it makes every cookie of key 1 fail at once (riders sign in again) and the next cookies are made with a new key.',
         kind: 'run',
         logs: false,
         code: `${SETUP_IMPORTS}
-import { DeveloperError } from '@leyyo/core';
 import { dataProtection, keyRing, ProtectionKeyRevokedError } from '@leyyo/protect';
 
 ${SETUP}
 
-const heard: string[][] = [];
-const stop = keyRing.onChange((keys) => heard.push(keys.map((k) => \`\${k.id}\${k.revokedAt === undefined ? '' : ' revoked'}\`)));
-const cookie = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
-const old = cookie.protect('session-7');
+const sessions = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
+const cookie = sessions.protect('session-7');
 
+// the security team, from an admin endpoint
 await keyRing.revoke(1, 'printed in a log');
+
 try {
-  cookie.unprotect(old);
+  sessions.unprotect(cookie);
 } catch (e) {
-  out('the old cookie', { name: (e as Error).name, isRevoked: e instanceof ProtectionKeyRevokedError, params: (e as ProtectionKeyRevokedError).params });
+  if (e instanceof ProtectionKeyRevokedError) out('revoked', e.params); // treat the cookie as absent
 }
-out('the ring', { defaultKey: keyRing.defaultKey?.id, keys: keyRing.keys.map((k) => ({ id: k.id, revokeReason: k.revokeReason })) });
-out('a new cookie', cookie.unprotect(cookie.protect('session-8')));
-out('the listener heard', heard);
-stop();
-try {
-  await keyRing.revoke(9);
-} catch (e) {
-  out('an unknown key', (e as DeveloperError).code);
-}`,
+out('protects with', keyRing.defaultKey?.id);`,
       },
       {
         id: 'protect-tell-pods',
@@ -363,47 +328,46 @@ await brokers.get().subscribe({
     principles: ['12f-3', 'defense-in-depth'],
     label: 'Master keys: wrapping, rotation, losing one',
     summary:
-      "The store never holds a key in clear: every data key is wrapped (AES-256-GCM) by a master key of `PROTECT_MASTER_KEYS` and bound to its id and its times as additional data, so a wrapped key cannot be moved to another record of the store or given other dates. A copy of the store, a backup or a cache reads nothing without the master key, which lives only in the secrets of the deployment. The first master key wraps the keys made from now on, every listed one unwraps; each key keeps the id of its master key (`masterId`, 8 bytes of HKDF-SHA256 of the master key, never the key). To rotate a master key: put the new one in front (`<new>;<old>`), deploy, call `keyRing.rewrap()` once (it wraps every key again with the first master key and answers how many it changed), then remove the old one and deploy again. A key wrapped by a master key that is not listed any more is left out of the ring with an error log (with the fix: put the old master key back at the end and rewrap), and its payloads fail with `ProtectionKeyNotFoundError`. A lost master key is lost data: every cookie, token and `@Encrypted` field made with the keys it wrapped is unreadable, so keep the master keys in the secret store with its backups, never only in a pod's environment.",
+      "The store never holds a key in clear: every data key is wrapped (AES-256-GCM) by a master key of `PROTECT_MASTER_KEYS` and bound to its id and its times as additional data, so a wrapped key cannot be moved to another record of the store or given other dates. A stored key is `id`, `createdAt`, `activatesAt`, `expiresAt`, `masterId` and `wrapped`, never the key in clear. A copy of the store, a backup or a cache reads nothing without the master key, which lives only in the secrets of the deployment. The first master key wraps the keys made from now on, every listed one unwraps; each key keeps the id of its master key (`masterId`, 8 bytes of HKDF-SHA256 of the master key, never the key). To rotate a master key: put the new one in front (`<new>;<old>`), deploy, call `keyRing.rewrap()` once (it wraps every key again with the first master key and answers how many it changed), then remove the old one and deploy again. A key wrapped by a master key that is not listed any more is left out of the ring (a ring of 0 keys when none is left) with an error log (with the fix: put the old master key back at the end and rewrap), and its payloads fail with `ProtectionKeyNotFoundError`. A lost master key is lost data: every cookie, token and `@Encrypted` field made with the keys it wrapped is unreadable, so keep the master keys in the secret store with its backups, never only in a pod's environment.",
     examples: [
       {
         id: 'protect-master-keys',
-        title: 'A new master key, and an old one removed too early',
+        title: 'Replace the master key, and what happens when it is removed too early',
         intro:
-          'The IBAN field is made under master key A; after the rewrap master key B alone reads it.',
+          'The master key in the secrets is due for replacement. The new one goes in front, a rewrap moves every data key to it, and the old one can go; the encrypted IBANs never notice. Then a second replacement in which the key was removed before the rewrap. Each `deploy` stands for a deploy with that `PROTECT_MASTER_KEYS`.',
         kind: 'run',
         logs: false,
-        code: `import { randomBytes } from 'node:crypto';
-import { config } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+        code: `import { randomBytes } from 'node:crypto'; // hide
+import { config } from '@leyyo/core'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
+import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 
-const useMasters = (...keys: string[]): void => {
+// hide-start
+const deploy = async (...keys: string[]): Promise<void> => {
   config.$testReset();
   config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: keys.join(';') })] });
+  await keyRing.load();
 };
 const [a, b, c] = [1, 2, 3].map(() => randomBytes(32).toString('base64')) as [string, string, string];
-const store = new MemoryKeyStore();
-useMasters(a);
-dataProtection.configure({ store });
+config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: a })] });
+dataProtection.configure({ store: new MemoryKeyStore() });
 await keyRing.refresh();
-const field = dataProtection.forPurpose('entity.velo.billing.Customer.iban').forPurpose('tenant=velo-istanbul');
-const iban = field.protect('TR33 0006 1005 1978 6457 8413 26');
-const wrappedByA = store.records[0]?.masterId;
-out('the stored key', { fields: Object.keys(store.records[0] ?? {}).sort(), showsTheKey: JSON.stringify(store.records).includes(a) });
+// hide-end
+const ibans = dataProtection.forPurpose('entity.velo.billing.Customer.iban').forPurpose('tenant=velo-istanbul');
+const iban = ibans.protect('TR33 0006 1005 1978 6457 8413 26'); // under master key a
 
-useMasters(b, a); // the new one in front, deployed
-out('keys wrapped again', await keyRing.rewrap());
-useMasters(b); // the old one removed
-await keyRing.load();
-out('after the rotation', { isWrappedByA: store.records[0]?.masterId === wrappedByA, iban: field.unprotect(iban) });
+await deploy(b, a); // PROTECT_MASTER_KEYS=<b>;<a>
+out('rewrapped', await keyRing.rewrap()); // once, from one pod
 
-useMasters(c); // b removed before a rewrap: its keys cannot be unwrapped
-await keyRing.load();
+await deploy(b); // PROTECT_MASTER_KEYS=<b>
+out('iban', ibans.unprotect(iban));
+
+await deploy(c); // b removed before a rewrap
 try {
-  field.unprotect(iban);
+  ibans.unprotect(iban);
 } catch (e) {
-  out('without its master key', { keys: keyRing.keys.length, name: (e as Error).name });
+  out('lost', (e as Error).name);
 }`,
       },
     ],
@@ -414,36 +378,36 @@ try {
     level: 'expert',
     label: 'The keys in the entity store',
     summary:
-      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any entity store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `new EntityKeyStore({ store, collection })` takes the entity store by name (`main`) and the collection (`protection_keys`); `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the entity stores open (`EntityStoreHost`) before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
+      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any entity store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `new EntityKeyStore({ store, collection })` takes the entity store by name (`main`) and the collection (`protection_keys`); `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the entity stores open (`EntityStoreHost`) before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
     examples: [
       {
         id: 'protect-entity-store',
-        title: 'The ring as records, and two pods making key 2',
-        intro: 'The memory entity store stands for the database of the service.',
+        title: 'Two pods make the next key at the same moment',
+        intro:
+          'Both pods see that the next key is due and both try to store key 2. The record id is the key id, so the database lets one in and the other loads that key. The memory entity store stands for the database of the service.',
         kind: 'run',
         logs: false,
-        code: `import { randomBytes } from 'node:crypto';
-import { config } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+        code: `import { randomBytes } from 'node:crypto'; // hide
+import { config } from '@leyyo/core'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 
+// hide-start
 const memory = MemoryEntityStore.create().attach();
 await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
+// hide-end
+// main.ts
 const store = new EntityKeyStore(); // { store: 'main', collection: 'protection_keys' }
 dataProtection.configure({ store });
-await keyRing.refresh();
-
-const records = [...memory.docs('protection_keys').values()].map((d) => d.value).filter((r) => typeof r['wrapped'] === 'string');
-out('a key as a record', Object.keys(records[0] ?? {}).filter((k) => !k.startsWith('_')).sort());
+await keyRing.refresh(); // hide
 
 const [first] = await store.list();
-const second = { ...(first ?? { id: 0, createdAt: '', activatesAt: '', expiresAt: '', masterId: '', wrapped: '' }), id: 2 };
-out('pod A inserts key 2', await store.insert(second));
-out('pod B inserts key 2', await store.insert({ ...second, wrapped: 'another key' }));
-out('the stored ids', (await store.list()).map((k) => k.id));`,
+const key2 = { ...first!, id: 2 };
+out('pod A', await store.insert(key2));
+out('pod B', await store.insert({ ...key2, wrapped: 'another key' }));`,
       },
     ],
     nest: 'ASP.NET Core persists its ring to files, Redis or Entity Framework; a Node.js service has to write such a table and its race handling itself.',
@@ -458,20 +422,22 @@ out('the stored ids', (await store.list()).map((k) => k.id));`,
     examples: [
       {
         id: 'protect-encrypted-field',
-        title: 'A customer whose IBAN is encrypted',
-        intro: 'The repository reads it in clear; the stored record holds only the payload.',
+        title: 'Keep the IBANs of customers unreadable in the database',
+        intro:
+          'An auditor asks who can read the customers’ IBANs. With `@Encrypted()`, the repository reads them in clear and the database, its backups and the cache hold only the payload. The memory entity store stands for the database; the tenant comes from the call, as the middleware sets it.',
         kind: 'run',
         logs: false,
-        code: `import { randomBytes } from 'node:crypto';
+        code: `import { randomBytes } from 'node:crypto'; // hide
 import { config, defineNamespace, Field } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+import { testTool } from '@leyyo/core/testing'; // hide
 import { Encrypted, Entity, entityContext, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 
 const FQN = defineNamespace('velo.billing');
 
+// customer.entity.ts
 @Entity(FQN, { isolation: ['tenant'] })
 class Customer {
   @Field('leyyo.core.PlainText') id!: string;
@@ -479,18 +445,26 @@ class Customer {
   @Field('leyyo.core.PlainText') @Encrypted() iban!: string;
 }
 
+// hide-start
 const memory = MemoryEntityStore.create().attach();
 await memory.connect();
 entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 dataProtection.configure({ store: new EntityKeyStore() });
 await keyRing.refresh();
+// hide-end
+// customer.repo.ts
+class CustomerRepo extends Repo<Customer> {
+  constructor() {
+    super(Customer, { collection: 'customers' });
+  }
+}
 
-const customers = new (class extends Repo<Customer> { constructor() { super(Customer, { collection: 'customers' }); } })();
+const customers = new CustomerRepo();
 const emma = await customers.insert({ name: 'Emma Lind', iban: 'TR33 0006 1005 1978 6457 8413 26' });
-const stored = [...memory.docs('customers').values()].map((d) => d.value).find((r) => r['name'] === 'Emma Lind') ?? {};
-out('stored', { name: stored['name'], iban: { type: typeof stored['iban'], showsTheIban: String(stored['iban']).includes('TR33') } });
-out('read', (await customers.get(emma.id)).iban);`,
+out('iban', (await customers.get(emma.id)).iban);
+const stored = [...memory.docs('customers').values()].map((d) => d.value).find((r) => r['name'] === 'Emma Lind') ?? {}; // hide
+out('in the database, a payload of', \`\${String(stored['iban']).length} characters, without TR33: \${!String(stored['iban']).includes('TR33')}\`); // hide`,
       },
       {
         id: 'protect-cookies',
@@ -546,15 +520,17 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
     examples: [
       {
         id: 'protect-own-store',
-        title: 'A store that tells what the ring asks of it',
-        intro: 'It wraps a map; a real one is a table with a unique id.',
+        title: 'Keep the key ring in the company’s vault',
+        intro:
+          'The security team wants the ring in their vault, not in the service’s database. A store is three methods; this one wraps a map and notes what the ring asks of it, where a real one calls the vault.',
         kind: 'run',
         logs: false,
-        code: `import { randomBytes } from 'node:crypto';
-import { config } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+        code: `import { randomBytes } from 'node:crypto'; // hide
+import { config } from '@leyyo/core'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
 import { dataProtection, keyRing, type ProtectionKeyChanges, type ProtectionKeyStore, type StoredProtectionKey } from '@leyyo/protect';
 
+// vault-key.store.ts
 class VaultKeyStore implements ProtectionKeyStore {
   readonly calls: string[] = [];
   private readonly _keys = new Map<number, StoredProtectionKey>();
@@ -564,7 +540,7 @@ class VaultKeyStore implements ProtectionKeyStore {
     return Promise.resolve([...this._keys.values()]);
   }
   insert(key: StoredProtectionKey): Promise<boolean> {
-    const isNew = !this._keys.has(key.id);
+    const isNew = !this._keys.has(key.id); // atomic in a real store: two pods may insert the same id
     if (isNew) this._keys.set(key.id, key);
     this.calls.push(\`insert \${key.id}: \${isNew}\`);
     return Promise.resolve(isNew);
@@ -577,14 +553,15 @@ class VaultKeyStore implements ProtectionKeyStore {
   }
 }
 
-config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
+config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] }); // hide
+// main.ts
 const vault = new VaultKeyStore();
 dataProtection.configure({ store: vault });
-await keyRing.refresh();
-out('the first load', vault.calls.splice(0));
+await keyRing.refresh(); // what ProtectionHost does at bootstrap
+out('first load', vault.calls.splice(0));
+
 await keyRing.revoke(1, 'rotated by the security team');
-out('a revocation', vault.calls.splice(0));
-out('the ring', keyRing.keys.map((k) => ({ id: k.id, isRevoked: k.revokedAt !== undefined })));`,
+out('revocation', vault.calls.splice(0));`,
       },
     ],
     nest: 'ASP.NET Core takes an `IXmlRepository`; in NestJS there is nothing to implement.',

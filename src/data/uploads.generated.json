@@ -2,170 +2,126 @@
   "outputs": {
     "uploads-declared": [
       {
-        "label": "a photo from the phone",
-        "code": "\"passes\""
-      },
+        "label": "start",
+        "code": "{\n  \"name\": \"scratch-left.jpg\",\n  \"mediaType\": \"image/jpeg\",\n  \"sizeBytes\": 2400000\n}"
+      }
+    ],
+    "uploads-declared-refused": [
       {
-        "label": "a path, an SVG, too large",
-        "code": "[\n  \"$.name: Must be a file name of 1 to 255 characters, without / or \\\\\",\n  \"$.mediaType: Must not be of the media type image/svg+xml\",\n  \"$.sizeBytes: Must be at most 10000000\"\n]"
-      },
-      {
-        "label": "no media type at all",
-        "code": "[\n  \"$.mediaType: Must be a media type\"\n]"
+        "label": "problems",
+        "code": "[\n  \"Must be a file name of 1 to 255 characters, without / or \\\\\",\n  \"Must not be of the media type image/svg+xml\",\n  \"Must be at most 10000000\"\n]"
       }
     ],
     "uploads-probe": [
       {
-        "label": "scratch-left.png",
+        "label": "photo",
         "code": "{\n  \"mediaType\": \"image/png\",\n  \"sizeBytes\": 480000,\n  \"width\": 1280,\n  \"height\": 960\n}"
-      },
+      }
+    ],
+    "uploads-probe-html": [
       {
-        "label": "invoice.png, an HTML page",
-        "code": "{\n  \"mediaType\": \"application/octet-stream\",\n  \"sizeBytes\": 40\n}"
-      },
-      {
-        "label": "logo.svg, with an XML declaration",
-        "code": "\"image/svg+xml\""
-      },
-      {
-        "label": "contract.pdf",
-        "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"sizeBytes\": 9\n}"
-      },
-      {
-        "label": "the size of no image",
-        "code": "{}"
-      },
-      {
-        "label": "headBytes",
-        "code": "524288"
+        "label": "invoice",
+        "code": "{\n  \"mediaType\": \"application/octet-stream\",\n  \"sizeBytes\": 39\n}"
       }
     ],
     "uploads-same-rules": [
       {
-        "label": "declared image/png, sent a PNG",
+        "label": "photo",
         "code": "{\n  \"mediaType\": \"image/png\",\n  \"sizeBytes\": 480000,\n  \"width\": 1280,\n  \"height\": 960\n}"
+      }
+    ],
+    "uploads-same-rules-gif": [
+      {
+        "label": "problems",
+        "code": "[\n  \"Must be one of the media types image/png, image/jpeg, image/webp\"\n]"
+      }
+    ],
+    "uploads-same-rules-small": [
+      {
+        "label": "message",
+        "code": "\"Width must be at least 640 pixels\""
       },
       {
-        "label": "declared image/png, sent a GIF",
-        "code": "[\n  {\n    \"message\": \"Must be one of the media types image/png, image/jpeg, image/webp\"\n  }\n]"
+        "label": "limit",
+        "code": "640"
       },
       {
-        "label": "a PNG of 64 x 64",
-        "code": "[\n  {\n    \"message\": \"Width must be at least 640 pixels\",\n    \"limit\": 640,\n    \"actual\": 64\n  }\n]"
+        "label": "actual",
+        "code": "64"
       }
     ],
     "uploads-images": [
       {
-        "label": "512 x 510, within 1%",
-        "code": "\"passes\""
+        "label": "avatar",
+        "code": "{\n  \"size\": {\n    \"width\": 512,\n    \"height\": 510\n  }\n}"
+      }
+    ],
+    "uploads-images-ratio": [
+      {
+        "label": "message",
+        "code": "\"Width divided by height must be 1\""
       },
       {
-        "label": "512 x 480",
-        "code": "{\n  \"message\": \"Width divided by height must be 1\",\n  \"limit\": 1,\n  \"actual\": 1.0666666666666667\n}"
+        "label": "limit",
+        "code": "1"
       },
       {
-        "label": "96 x 96",
-        "code": "{\n  \"message\": \"Width must be at least 128 pixels\",\n  \"limit\": 128,\n  \"actual\": 96\n}"
-      },
-      {
-        "label": "3000 x 3000",
-        "code": "{\n  \"message\": \"Must have at most 4000000 pixels\",\n  \"limit\": 4000000,\n  \"actual\": 9000000\n}"
-      },
-      {
-        "label": "a size that could not be read",
-        "code": "{\n  \"message\": \"Width must be at least 128 pixels\",\n  \"limit\": 128\n}"
-      },
-      {
-        "label": "a tolerance without a ratio",
-        "code": "\"leyyo.rule.invalid-option\""
+        "label": "actual",
+        "code": "1.0666666666666667"
       }
     ],
     "uploads-media-types": [
       {
-        "label": "normalize",
-        "code": "\"text/html\""
+        "label": "receipt.pdf",
+        "code": "true"
       },
       {
-        "label": "isMediaType",
-        "code": "{\n  \"image/png\": true,\n  \"image/*\": false\n}"
+        "label": "page.html",
+        "code": "false"
       },
       {
-        "label": "isPattern",
-        "code": "{\n  \"image/*\": true,\n  \"*/png\": false\n}"
+        "label": "logo.svg",
+        "code": "false"
+      }
+    ],
+    "uploads-media-types-normalize": [
+      {
+        "label": "normalized",
+        "code": "\"image/png\""
       },
       {
-        "label": "matches image/*",
-        "code": "[\n  true,\n  true,\n  false\n]"
-      },
-      {
-        "label": "isAllowed with a ban only",
-        "code": "[\n  true,\n  false,\n  false\n]"
-      },
-      {
-        "label": "isAllowed with an empty allow",
-        "code": "[\n  true,\n  false\n]"
-      },
-      {
-        "label": "a pattern that is none",
-        "code": "\"leyyo.rule.invalid-option\""
+        "label": "is an image",
+        "code": "true"
       }
     ],
     "uploads-check": [
       {
-        "label": "a clean PDF",
+        "label": "contract",
         "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"sizeBytes\": 38,\n  \"scan\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  }\n}"
-      },
+      }
+    ],
+    "uploads-check-virus": [
       {
-        "label": "a PDF with the EICAR string",
-        "code": "[\n  \"$.scan: Contains a virus\"\n]"
-      },
-      {
-        "label": "no content for the scan",
-        "code": "\"leyyo.bucket.probe-content-missing\""
-      },
-      {
-        "label": "check skipped",
-        "code": "[\n  \"Must be scanned for viruses\"\n]"
+        "label": "problems",
+        "code": "[\n  \"Contains a virus\"\n]"
       }
     ],
     "uploads-video": [
       {
-        "label": "the type",
-        "code": "\"video/mp4\""
-      },
-      {
-        "label": "no location",
-        "code": "\"leyyo.bucket.probe-location-missing\""
-      },
-      {
-        "label": "no ffprobe",
-        "code": "\"leyyo.bucket.ffprobe-missing\""
+        "label": "ride",
+        "code": "{\n  \"mediaType\": \"video/mp4\",\n  \"sizeBytes\": 9000000\n}"
       }
     ],
     "uploads-object-scan": [
       {
-        "label": "GuardDuty still scanning",
-        "code": "[\n  \"$.scan: Is still being scanned for viruses\"\n]"
-      },
+        "label": "problems",
+        "code": "[\n  \"Is still being scanned for viruses\"\n]"
+      }
+    ],
+    "uploads-object-scan-clean": [
       {
-        "label": "GuardDuty found it clean",
-        "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"verdict\": \"clean\"\n}"
-      },
-      {
-        "label": "GuardDuty found a threat",
-        "code": "[\n  \"$.scan: Contains a virus\"\n]"
-      },
-      {
-        "label": "a scanner given without scanObject",
-        "code": "\"leyyo.bucket.scanner-objects-unsupported\""
-      },
-      {
-        "label": "the content to GuardDuty only",
-        "code": "\"leyyo.scanner.none-for-content\""
-      },
-      {
-        "label": "an object to ClamAV only",
-        "code": "\"leyyo.scanner.none-for-objects\""
+        "label": "verdict",
+        "code": "\"clean\""
       }
     ]
   }

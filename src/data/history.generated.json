@@ -107,7 +107,7 @@
       },
       {
         "label": "error.params",
-        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"byClient\",\n  \"$status\": 400\n}"
+        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"byClient\"\n}"
       }
     ],
     "history-delivery": [

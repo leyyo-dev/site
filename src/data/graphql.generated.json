@@ -47,7 +47,7 @@
       },
       {
         "label": "errors",
-        "code": "[\n  {\n    \"message\": \"A mutation is sent with POST\",\n    \"extensions\": {\n      \"name\": \"leyyo.graphql.MutationOverGetError\",\n      \"status\": 405,\n      \"params\": {\n        \"$status\": 405\n      }\n    }\n  }\n]"
+        "code": "[\n  {\n    \"message\": \"A mutation is sent with POST\",\n    \"extensions\": {\n      \"name\": \"leyyo.graphql.MutationOverGetError\",\n      \"status\": 405,\n      \"params\": {}\n    }\n  }\n]"
       },
       {
         "label": "Content-Type",
@@ -61,7 +61,7 @@
       },
       {
         "label": "errors",
-        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\",\n      \"$status\": 404\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"InternalError\",\n    \"params\": {}\n  }\n]"
+        "code": "[\n  {\n    \"message\": \"Not Found\",\n    \"path\": [\n      \"rental\"\n    ],\n    \"name\": \"leyyo.core.NotFoundError\",\n    \"params\": {\n      \"entity\": \"rental\",\n      \"id\": \"r-404\"\n    }\n  },\n  {\n    \"message\": \"Internal error\",\n    \"path\": [\n      \"fleetSize\"\n    ],\n    \"name\": \"InternalError\",\n    \"params\": {}\n  }\n]"
       },
       {
         "label": "in Turkish",

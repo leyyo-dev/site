@@ -46,7 +46,7 @@
       }
     },
     "brokers": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -65,11 +65,12 @@
         "brokers-own-driver": { "n": 15 },
         "brokers-listeners-refused": { "n": 16 },
         "brokers-retries-dlq": { "n": 17 },
-        "brokers-versions-topic": { "n": 18 }
+        "brokers-versions-topic": { "n": 18 },
+        "brokers-listeners-interface": { "n": 19 }
       }
     },
     "bucket": {
-      "next": 14,
+      "next": 19,
       "examples": {
         "bucket-connect": { "n": 1 },
         "bucket-list": { "n": 2 },
@@ -83,7 +84,12 @@
         "bucket-prefix": { "n": 10 },
         "bucket-vendors": { "n": 11 },
         "bucket-operations": { "n": 12 },
-        "bucket-own-driver": { "n": 13 }
+        "bucket-own-driver": { "n": 13 },
+        "bucket-connect-archive": { "n": 14 },
+        "bucket-list-folders": { "n": 15 },
+        "bucket-streams-range": { "n": 16 },
+        "bucket-streams-limit": { "n": 17 },
+        "bucket-fs-check": { "n": 18 }
       }
     },
     "cache": {
@@ -134,17 +140,20 @@
       }
     },
     "cloud": {
-      "next": 6,
+      "next": 9,
       "examples": {
         "cloud-fields": { "n": 1 },
         "cloud-aws": { "n": 2 },
         "cloud-azure": { "n": 3 },
         "cloud-gcp": { "n": 4 },
-        "cloud-mistakes": { "n": 5 }
+        "cloud-mistakes": { "n": 5 },
+        "cloud-aws-signer": { "n": 6 },
+        "cloud-azure-bearer": { "n": 7 },
+        "cloud-gcp-source": { "n": 8 }
       }
     },
     "columnar": {
-      "next": 13,
+      "next": 15,
       "examples": {
         "columnar-connect": { "n": 1 },
         "columnar-files": { "n": 2 },
@@ -157,7 +166,9 @@
         "columnar-optional": { "n": 9 },
         "columnar-drivers": { "n": 10 },
         "columnar-operations": { "n": 11 },
-        "columnar-own-driver": { "n": 12 }
+        "columnar-own-driver": { "n": 12 },
+        "columnar-params-wide": { "n": 13 },
+        "columnar-errors-lost": { "n": 14 }
       }
     },
     "config": {
@@ -181,7 +192,7 @@
       }
     },
     "cqrs": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "cqrs-commands": { "n": 1 },
         "cqrs-queries": { "n": 2 },
@@ -200,7 +211,8 @@
         "cqrs-commands-invalid": { "n": 15 },
         "cqrs-transactions-rollback": { "n": 16 },
         "cqrs-http-protection-permission": { "n": 17 },
-        "cqrs-through-a-queue-authorize": { "n": 18 }
+        "cqrs-through-a-queue-authorize": { "n": 18 },
+        "cqrs-commands-infer": { "n": 19 }
       }
     },
     "data-protection": {
@@ -348,7 +360,7 @@
       }
     },
     "dtos": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "dtos-basics": { "n": 1 },
         "dtos-basics-refused": { "n": 2 },
@@ -362,7 +374,8 @@
         "dtos-extra-allow": { "n": 10 },
         "dtos-reflection": { "n": 11 },
         "dtos-reflection-fields": { "n": 12 },
-        "dtos-reflection-generics": { "n": 13 }
+        "dtos-reflection-generics": { "n": 13 },
+        "dtos-basics-interface": { "n": 14 }
       }
     },
     "editor": {
@@ -378,7 +391,7 @@
       }
     },
     "email": {
-      "next": 9,
+      "next": 12,
       "examples": {
         "email-send": { "n": 1 },
         "email-checks": { "n": 2 },
@@ -387,11 +400,14 @@
         "email-limits": { "n": 5 },
         "email-errors": { "n": 6 },
         "email-operations": { "n": 7 },
-        "email-at-a-time": { "n": 8 }
+        "email-at-a-time": { "n": 8 },
+        "email-templates-brevo": { "n": 9 },
+        "email-errors-timeout": { "n": 10 },
+        "email-at-a-time-wrong": { "n": 11 }
       }
     },
     "entity": {
-      "next": 43,
+      "next": 44,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -434,7 +450,8 @@
         "entity-internal-fields-without": { "n": 39 },
         "entity-actions-denied": { "n": 40 },
         "entity-raw-support": { "n": 41 },
-        "entity-raw-trash": { "n": 42 }
+        "entity-raw-trash": { "n": 42 },
+        "entity-define-infer": { "n": 43 }
       }
     },
     "errors": {
@@ -584,7 +601,7 @@
         "graphdb-queries": { "n": 3 },
         "graphdb-constraints": { "n": 4 },
         "graphdb-transactions": { "n": 5 },
-        "graphdb-no-transactions": { "n": 6 },
+        "graphdb-no-transactions": { "n": 6, "gone": true },
         "graphdb-records": { "n": 7 },
         "graphdb-inject": { "n": 8 },
         "graphdb-timeouts": { "n": 9 },
@@ -720,7 +737,7 @@
       }
     },
     "http-api": {
-      "next": 20,
+      "next": 22,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -740,7 +757,9 @@
         "http-api-observing": { "n": 16 },
         "http-api-pages": { "n": 17 },
         "http-api-add-route": { "n": 18 },
-        "http-api-provider-authors": { "n": 19 }
+        "http-api-provider-authors": { "n": 19 },
+        "http-api-input-class": { "n": 20 },
+        "http-api-input-interface": { "n": 21 }
       }
     },
     "hub": {
@@ -770,7 +789,7 @@
       }
     },
     "legacy-systems": {
-      "next": 18,
+      "next": 20,
       "examples": {
         "legacy-connect": { "n": 1 },
         "legacy-connect-main": { "n": 2 },
@@ -788,7 +807,9 @@
         "legacy-secure": { "n": 14 },
         "legacy-testing": { "n": 15 },
         "legacy-native": { "n": 16 },
-        "legacy-own-driver": { "n": 17 }
+        "legacy-own-driver": { "n": 17 },
+        "legacy-ldap-search": { "n": 18 },
+        "legacy-soap-fault": { "n": 19 }
       }
     },
     "lifecycle": {
@@ -827,7 +848,7 @@
       }
     },
     "llm": {
-      "next": 22,
+      "next": 26,
       "examples": {
         "llm-connect": { "n": 1 },
         "llm-stream": { "n": 2 },
@@ -849,7 +870,11 @@
         "llm-ai-sdk": { "n": 18 },
         "llm-openai-setup": { "n": 19 },
         "llm-openai-computer": { "n": 20 },
-        "llm-own-driver": { "n": 21 }
+        "llm-own-driver": { "n": 21 },
+        "llm-stream-leave": { "n": 22 },
+        "llm-output-misfit": { "n": 23 },
+        "llm-parts-refused": { "n": 24 },
+        "llm-errors-tool": { "n": 25 }
       }
     },
     "local-events": {
@@ -1040,7 +1065,7 @@
       }
     },
     "payments": {
-      "next": 10,
+      "next": 11,
       "examples": {
         "payments-checkout": { "n": 1 },
         "payments-checks": { "n": 2 },
@@ -1050,7 +1075,8 @@
         "payments-notifications": { "n": 6 },
         "payments-webhook-route": { "n": 7 },
         "payments-drivers": { "n": 8 },
-        "payments-constants": { "n": 9 }
+        "payments-constants": { "n": 9 },
+        "payments-mercadopago": { "n": 10 }
       }
     },
     "pii": {
@@ -1073,7 +1099,7 @@
       }
     },
     "portions": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "portions-stored": { "n": 1 },
         "portions-filter": { "n": 2 },
@@ -1086,7 +1112,8 @@
         "portions-pairs-picker": { "n": 9 },
         "portions-pairs-fields": { "n": 10 },
         "portions-pairs-path": { "n": 11 },
-        "portions-gone-write": { "n": 12 }
+        "portions-gone-write": { "n": 12 },
+        "portions-join-rentals": { "n": 13 }
       }
     },
     "providers": {
@@ -1122,7 +1149,7 @@
       }
     },
     "queues": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1142,7 +1169,8 @@
         "queues-workers-refused": { "n": 16 },
         "queues-scheduling-key": { "n": 17 },
         "queues-retries-failed": { "n": 18 },
-        "queues-qstash": { "n": 19 }
+        "queues-qstash": { "n": 19 },
+        "queues-workers-interface": { "n": 20 }
       }
     },
     "remote": {
@@ -1190,7 +1218,7 @@
       }
     },
     "rules": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "rules-validator": { "n": 1 },
         "rules-outside": { "n": 2 },
@@ -1202,7 +1230,8 @@
         "rules-when": { "n": 8 },
         "rules-when-company": { "n": 9 },
         "rules-class": { "n": 10 },
-        "rules-dynamic": { "n": 11 }
+        "rules-dynamic": { "n": 11 },
+        "rules-class-interface": { "n": 12 }
       }
     },
     "rules-driven": {
@@ -1216,7 +1245,7 @@
       }
     },
     "scanners": {
-      "next": 19,
+      "next": 29,
       "examples": {
         "scanners-connect": { "n": 1 },
         "scanners-validator": { "n": 2 },
@@ -1235,7 +1264,17 @@
         "scanners-fail-closed": { "n": 15 },
         "scanners-limits": { "n": 16 },
         "scanners-operations": { "n": 17 },
-        "scanners-own-driver": { "n": 18 }
+        "scanners-own-driver": { "n": 18 },
+        "scanners-connect-eicar": { "n": 19 },
+        "scanners-validator-pending": { "n": 20 },
+        "scanners-objects-pending": { "n": 21 },
+        "scanners-streams-one": { "n": 22 },
+        "scanners-content-and-objects-merge": { "n": 23 },
+        "scanners-events-redelivery": { "n": 24 },
+        "scanners-events-cloud-skipped": { "n": 25 },
+        "scanners-events-defender": { "n": 26 },
+        "scanners-events-handshake": { "n": 27 },
+        "scanners-operations-hooks": { "n": 28 }
       }
     },
     "scheduler": {
@@ -1269,7 +1308,7 @@
       }
     },
     "search": {
-      "next": 17,
+      "next": 19,
       "examples": {
         "search-connect": { "n": 1 },
         "search-filters": { "n": 2 },
@@ -1286,7 +1325,9 @@
         "search-drivers": { "n": 13 },
         "search-prefix": { "n": 14 },
         "search-operations": { "n": 15 },
-        "search-own-driver": { "n": 16 }
+        "search-own-driver": { "n": 16 },
+        "search-connect-get": { "n": 17 },
+        "search-user-request-limit": { "n": 18 }
       }
     },
     "security": {
@@ -1346,7 +1387,7 @@
       }
     },
     "sms": {
-      "next": 9,
+      "next": 12,
       "examples": {
         "sms-send": { "n": 1 },
         "sms-checks": { "n": 2 },
@@ -1355,7 +1396,10 @@
         "sms-results": { "n": 5 },
         "sms-errors": { "n": 6 },
         "sms-at-a-time": { "n": 7 },
-        "sms-limits": { "n": 8 }
+        "sms-limits": { "n": 8 },
+        "sms-errors-optional": { "n": 9 },
+        "sms-reports": { "n": 10 },
+        "sms-reports-secret": { "n": 11 }
       }
     },
     "sql": {
@@ -1406,18 +1450,22 @@
       }
     },
     "stereotypes": {
-      "next": 7,
+      "next": 11,
       "examples": {
         "stereotypes-fqn": { "n": 1 },
         "stereotypes-roles": { "n": 2 },
         "stereotypes-manifest": { "n": 3 },
         "stereotypes-report": { "n": 4 },
         "stereotypes-own": { "n": 5 },
-        "stereotypes-fqn-in-code": { "n": 6 }
+        "stereotypes-fqn-in-code": { "n": 6 },
+        "stereotypes-fqn-twice": { "n": 7 },
+        "stereotypes-roles-dto": { "n": 8 },
+        "stereotypes-fqn-valid": { "n": 9 },
+        "stereotypes-namespace-derive": { "n": 10 }
       }
     },
     "templates": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "templates-engine": { "n": 1 },
         "templates-helpers": { "n": 2 },
@@ -1429,11 +1477,12 @@
         "templates-testing": { "n": 8 },
         "templates-preview": { "n": 9 },
         "templates-extend": { "n": 10 },
-        "templates-own-engine": { "n": 11 }
+        "templates-own-engine": { "n": 11 },
+        "templates-engine-text": { "n": 12 }
       }
     },
     "testing": {
-      "next": 10,
+      "next": 14,
       "examples": {
         "testing-app": { "n": 1 },
         "testing-factories": { "n": 2 },
@@ -1443,7 +1492,11 @@
         "testing-vitest": { "n": 6 },
         "testing-velo": { "n": 7 },
         "testing-shared-suites": { "n": 8 },
-        "testing-package-state": { "n": 9 }
+        "testing-package-state": { "n": 9 },
+        "testing-factories-create": { "n": 10 },
+        "testing-velo-cities": { "n": 11 },
+        "testing-package-assets": { "n": 12 },
+        "testing-test-stage": { "n": 13 }
       }
     },
     "text-tools": {
@@ -1475,7 +1528,7 @@
       }
     },
     "timeseries": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "timeseries-connect": { "n": 1 },
         "timeseries-buckets": { "n": 2 },
@@ -1490,7 +1543,8 @@
         "timeseries-optional": { "n": 11 },
         "timeseries-drivers": { "n": 12 },
         "timeseries-operations": { "n": 13 },
-        "timeseries-own-driver": { "n": 14 }
+        "timeseries-own-driver": { "n": 14 },
+        "timeseries-large-windows": { "n": 15 }
       }
     },
     "together": {
@@ -1504,7 +1558,7 @@
       }
     },
     "translations": {
-      "next": 19,
+      "next": 25,
       "examples": {
         "translations-model": { "n": 1 },
         "translations-client": { "n": 2 },
@@ -1523,11 +1577,17 @@
         "translations-http": { "n": 15 },
         "translations-files": { "n": 16 },
         "translations-contract": { "n": 17 },
-        "translations-testing": { "n": 18 }
+        "translations-testing": { "n": 18 },
+        "translations-model-refused": { "n": 19 },
+        "translations-cache-down": { "n": 20 },
+        "translations-shared-cache-down": { "n": 21 },
+        "translations-local-limit": { "n": 22 },
+        "translations-languages-write": { "n": 23 },
+        "translations-modes-server": { "n": 24 }
       }
     },
     "types": {
-      "next": 21,
+      "next": 24,
       "examples": {
         "types-expressions": { "n": 1 },
         "types-expressions-refused": { "n": 2 },
@@ -1548,11 +1608,14 @@
         "types-trees": { "n": 17 },
         "types-trees-class": { "n": 18 },
         "types-trees-tags": { "n": 19 },
-        "types-trees-messages": { "n": 20 }
+        "types-trees-messages": { "n": 20 },
+        "types-expressions-interface": { "n": 21 },
+        "types-generics-interface": { "n": 22 },
+        "types-unions-interface": { "n": 23 }
       }
     },
     "uploads": {
-      "next": 11,
+      "next": 19,
       "examples": {
         "uploads-declared": { "n": 1 },
         "uploads-probe": { "n": 2 },
@@ -1563,7 +1626,15 @@
         "uploads-video": { "n": 7 },
         "uploads-video-server": { "n": 8 },
         "uploads-flow": { "n": 9 },
-        "uploads-object-scan": { "n": 10 }
+        "uploads-object-scan": { "n": 10 },
+        "uploads-declared-refused": { "n": 11 },
+        "uploads-probe-html": { "n": 12 },
+        "uploads-same-rules-gif": { "n": 13 },
+        "uploads-same-rules-small": { "n": 14 },
+        "uploads-images-ratio": { "n": 15 },
+        "uploads-media-types-normalize": { "n": 16 },
+        "uploads-check-virus": { "n": 17 },
+        "uploads-object-scan-clean": { "n": 18 }
       }
     },
     "utilities": {
@@ -1574,29 +1645,29 @@
         "utilities-dates-relative": { "n": 3 },
         "utilities-collections": { "n": 4 },
         "utilities-collections-order": { "n": 5 },
-        "utilities-collections-sort": { "n": 6 },
-        "utilities-collections-get": { "n": 7 },
+        "utilities-collections-sort": { "n": 6, "gone": true },
+        "utilities-collections-get": { "n": 7, "gone": true },
         "utilities-item-keys": { "n": 8 },
-        "utilities-item-keys-subclass": { "n": 9 },
+        "utilities-item-keys-subclass": { "n": 9, "gone": true },
         "utilities-item-keys-deep": { "n": 10 },
         "utilities-builder": { "n": 11 },
-        "utilities-builder-interface": { "n": 12 },
+        "utilities-builder-interface": { "n": 12, "gone": true },
         "utilities-builder-callback": { "n": 13 },
         "utilities-either": { "n": 14 },
         "utilities-html": { "n": 15 },
         "utilities-html-link": { "n": 16 },
         "utilities-types": { "n": 17 },
         "utilities-cloak": { "n": 18 },
-        "utilities-cloak-uuid": { "n": 19 },
+        "utilities-cloak-uuid": { "n": 19, "gone": true },
         "utilities-enveloper": { "n": 20 },
         "utilities-enveloper-propagate": { "n": 21 },
-        "utilities-enveloper-either": { "n": 22 },
+        "utilities-enveloper-either": { "n": 22, "gone": true },
         "utilities-remote": { "n": 23 },
         "utilities-redis": { "n": 24 }
       }
     },
     "vector": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "vector-connect": { "n": 1 },
         "vector-metrics": { "n": 2 },
@@ -1610,33 +1681,41 @@
         "vector-optional": { "n": 10 },
         "vector-drivers": { "n": 11 },
         "vector-operations": { "n": 12 },
-        "vector-own-driver": { "n": 13 }
+        "vector-own-driver": { "n": 13 },
+        "vector-connect-get": { "n": 14 }
       }
     },
     "webhook-receivers": {
-      "next": 7,
+      "next": 12,
       "examples": {
         "webhook-receivers-verify": { "n": 1 },
         "webhook-receivers-secrets": { "n": 2 },
         "webhook-receivers-once": { "n": 3 },
         "webhook-receivers-stores": { "n": 4 },
         "webhook-receivers-schemes": { "n": 5 },
-        "webhook-receivers-mistakes": { "n": 6 }
+        "webhook-receivers-mistakes": { "n": 6 },
+        "webhook-receivers-verify-changed": { "n": 7 },
+        "webhook-receivers-once-running": { "n": 8 },
+        "webhook-receivers-once-failed": { "n": 9 },
+        "webhook-receivers-schemes-stripe": { "n": 10 },
+        "webhook-receivers-schemes-qstash": { "n": 11 }
       }
     },
     "webhook-routes": {
-      "next": 7,
+      "next": 9,
       "examples": {
         "webhook-routes-setup": { "n": 1 },
         "webhook-routes-endpoints": { "n": 2 },
         "webhook-routes-owners": { "n": 3 },
         "webhook-routes-deliveries": { "n": 4 },
         "webhook-routes-angular": { "n": 5 },
-        "webhook-routes-remote": { "n": 6 }
+        "webhook-routes-remote": { "n": 6 },
+        "webhook-routes-endpoints-refused": { "n": 7 },
+        "webhook-routes-replay": { "n": 8 }
       }
     },
     "webhook-signatures": {
-      "next": 10,
+      "next": 14,
       "examples": {
         "webhook-signatures-sign": { "n": 1 },
         "webhook-signatures-verify": { "n": 2 },
@@ -1646,11 +1725,15 @@
         "webhook-signatures-sender-keys": { "n": 6 },
         "webhook-signatures-schemes": { "n": 7 },
         "webhook-signatures-provider-schemes": { "n": 8 },
-        "webhook-signatures-mistakes": { "n": 9 }
+        "webhook-signatures-mistakes": { "n": 9 },
+        "webhook-signatures-verify-parsed": { "n": 10 },
+        "webhook-signatures-rotation-receiver": { "n": 11 },
+        "webhook-signatures-asymmetric-verify": { "n": 12 },
+        "webhook-signatures-schemes-qstash": { "n": 13 }
       }
     },
     "webhook-stores": {
-      "next": 8,
+      "next": 10,
       "examples": {
         "webhook-stores-sqlite": { "n": 1 },
         "webhook-stores-errors": { "n": 2 },
@@ -1658,11 +1741,13 @@
         "webhook-stores-schema": { "n": 4 },
         "webhook-stores-claims": { "n": 5 },
         "webhook-stores-document": { "n": 6 },
-        "webhook-stores-suite": { "n": 7 }
+        "webhook-stores-suite": { "n": 7 },
+        "webhook-stores-schema-step": { "n": 8 },
+        "webhook-stores-claims-finish": { "n": 9 }
       }
     },
     "webhooks": {
-      "next": 17,
+      "next": 18,
       "examples": {
         "webhooks-first": { "n": 1 },
         "webhooks-main": { "n": 2 },
@@ -1679,11 +1764,12 @@
         "webhooks-function": { "n": 13 },
         "webhooks-outbox": { "n": 14 },
         "webhooks-metrics": { "n": 15 },
-        "webhooks-test": { "n": 16 }
+        "webhooks-test": { "n": 16 },
+        "webhooks-endpoints-refused": { "n": 17 }
       }
     },
     "websocket": {
-      "next": 16,
+      "next": 19,
       "examples": {
         "websocket-first-socket": { "n": 1 },
         "websocket-connections": { "n": 2 },
@@ -1699,11 +1785,14 @@
         "websocket-shutdown": { "n": 12 },
         "websocket-operations": { "n": 13 },
         "websocket-own-provider": { "n": 14 },
-        "websocket-testing": { "n": 15 }
+        "websocket-testing": { "n": 15 },
+        "websocket-contract": { "n": 16 },
+        "websocket-contract-start": { "n": 17 },
+        "websocket-contract-app": { "n": 18 }
       }
     },
     "widecolumn": {
-      "next": 13,
+      "next": 15,
       "examples": {
         "widecolumn-connect": { "n": 1 },
         "widecolumn-row-keys": { "n": 2 },
@@ -1716,7 +1805,9 @@
         "widecolumn-cassandra": { "n": 9 },
         "widecolumn-drivers": { "n": 10 },
         "widecolumn-operations": { "n": 11 },
-        "widecolumn-own-driver": { "n": 12 }
+        "widecolumn-own-driver": { "n": 12 },
+        "widecolumn-connect-delete": { "n": 13 },
+        "widecolumn-conditional-release": { "n": 14 }
       }
     }
   }

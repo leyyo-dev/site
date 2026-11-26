@@ -67,19 +67,21 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Workers and dispatchers',
     summary:
-      'The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued. A job whose data fails `@Input` in a worker fails at once, without retries. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts.',
+      "The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued. A job whose data fails `@Input` in a worker fails at once, without retries. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'queues-workers',
         title: 'A dispatcher of reports and its worker',
-        intro: 'Both are classes of the application; the test kit starts them with the queue.',
+        intro:
+          'Both are classes of the application; `app` stands for the running service, with the queue in memory.',
         kind: 'run',
         logs: false,
+        compiled: 'reports',
         code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import { Max, Min } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BuildReportDto {
   @Field('string') shop!: string;
@@ -104,10 +106,62 @@ class ReportDispatcher {
     return enqueued(report, options); // replaced by @Dispatcher
   }
 }
+// compiled-end
 
-const app = await testKit.app({ classes: [QueueHost, ReportWorker, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [QueueHost, ReportWorker, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
 
 await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 11 });
+await (queues.get() as QueueMemory).drain(); // hide
+await app.stop(); // hide`,
+      },
+      {
+        id: 'queues-workers-interface',
+        title: 'The same job as an interface (suggested)',
+        intro:
+          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the dispatcher checks a job before it is queued and the worker when it runs it, against the interface.',
+        kind: 'run',
+        logs: false,
+        compiled: 'reports',
+        code: `import { defineNamespace, Fqn, ValidationError, type HandlerContext } from '@leyyo/core';
+import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import type { Integer, PlainText } from '@leyyo/rule-types';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.reports');
+
+export interface BuildReport {
+  shop: PlainText;
+  month: Integer<{ min: 1; max: 12 }>;
+}
+
+@Fqn(FQN)
+@Worker()
+export class ReportWorker {
+  @OnJob('reports.build-monthly', { concurrency: 2 })
+  async build(report: BuildReport, ctx: HandlerContext): Promise<void> {
+    out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });
+  }
+}
+
+@Fqn(FQN)
+@Dispatcher()
+export class ReportDispatcher {
+  @Enqueue('reports.build-monthly')
+  monthly(report: BuildReport, options?: DispatchOptions): Promise<string> {
+    return enqueued(report, options); // replaced by @Dispatcher
+  }
+}
+// compiled-end
+
+const app = await testKit.app({ classes: [QueueHost, ReportWorker, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+
+await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 11 });
+try {
+  await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 13 });
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+}
 await (queues.get() as QueueMemory).drain(); // hide
 await app.stop(); // hide`,
       },

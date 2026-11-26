@@ -2,60 +2,74 @@
   "outputs": {
     "cloud-fields": [
       {
-        "label": "read",
-        "code": "{\n  \"region\": \"eu-central-1\",\n  \"profile\": \"velo-dev\",\n  \"roleArn\": \"arn:aws:iam::123456789012:role/jobs\"\n}"
+        "label": "region",
+        "code": "\"eu-central-1\""
       },
       {
-        "label": "has a source of its own",
+        "label": "profile",
+        "code": "\"velo-dev\""
+      },
+      {
+        "label": "roleArn",
+        "code": "\"arn:aws:iam::123456789012:role/jobs\""
+      },
+      {
+        "label": "hasSource",
         "code": "true"
       }
     ],
     "cloud-aws": [
       {
-        "label": "the keys answered",
-        "code": "{\n  \"accessKeyId\": \"AKIAEXAMPLEVELO00001\",\n  \"hasSecret\": true\n}"
-      },
+        "label": "accessKeyId",
+        "code": "\"AKIAEXAMPLEVELO00001\""
+      }
+    ],
+    "cloud-aws-signer": [
       {
-        "label": "for an SDK client without a source",
-        "code": "undefined"
-      },
-      {
-        "label": "signed",
-        "code": "{\n  \"authorization\": \"AWS4-HMAC-SHA256 Credential=AKIAEXAMPLEVELO00001/<date>/eu-central-1/neptune-db/aws4_request, SignedHeaders=host;x-amz-date, Signature=…\",\n  \"headers\": [\n    \"Authorization\",\n    \"X-Amz-Date\"\n  ]\n}"
+        "label": "added",
+        "code": "[\n  \"X-Amz-Date\",\n  \"Authorization\"\n]"
       }
     ],
     "cloud-azure": [
       {
-        "label": "a TokenCredential, its library loaded on the first token",
-        "code": "\"function\""
-      },
-      {
-        "label": "the sources",
-        "code": "{\n  \"secret\": true,\n  \"none\": false\n}"
-      },
+        "label": "hasSource",
+        "code": "true"
+      }
+    ],
+    "cloud-azure-bearer": [
       {
         "label": "tokens",
-        "code": "{\n  \"distinct\": [\n    \"eyJ.token-1\"\n  ],\n  \"askedEntraId\": 1\n}"
+        "code": "[\n  \"eyJ.token-1\",\n  \"eyJ.token-1\",\n  \"eyJ.token-1\",\n  \"eyJ.token-1\",\n  \"eyJ.token-1\"\n]"
+      },
+      {
+        "label": "later",
+        "code": "\"eyJ.token-1\""
       }
     ],
     "cloud-gcp": [
       {
-        "label": "two calls",
-        "code": "[\n  \"ya29.token-1\",\n  \"ya29.token-2\"\n]"
+        "label": "first",
+        "code": "\"ya29.token-1\""
       },
       {
-        "label": "no token",
-        "code": "\"leyyo.cloud.gcp.no-token\""
+        "label": "second",
+        "code": "\"ya29.token-2\""
+      }
+    ],
+    "cloud-gcp-source": [
+      {
+        "label": "with a key",
+        "code": "true"
       },
       {
-        "label": "a JSON of its own counts as a source",
-        "code": "{\n  \"withJson\": true,\n  \"adc\": false\n}"
+        "label": "on GKE",
+        "code": "false"
       }
     ],
     "cloud-mistakes": [
       {
-        "label": "refused",
-        "code": "{\n  \"AWS: half a key pair\": \"leyyo.cloud.aws.partial-credentials\",\n  \"AWS: keys and a profile\": \"leyyo.cloud.aws.conflicting-credentials\",\n  \"AWS: an external id without a role\": \"leyyo.cloud.aws.missing-role\",\n  \"Azure: a secret and a managed identity\": \"leyyo.cloud.azure.conflicting-credentials\",\n  \"Azure: a secret without a tenant\": \"leyyo.cloud.azure.partial-credentials\",\n  \"Google: a JSON that is no object\": \"leyyo.cloud.gcp.invalid-credentials\",\n  \"Google: a subject with impersonation\": \"leyyo.cloud.gcp.subject-with-impersonation\"\n}"
+        "label": "error",
+        "code": "\"leyyo.cloud.aws.partial-credentials\""
       }
     ]
   }

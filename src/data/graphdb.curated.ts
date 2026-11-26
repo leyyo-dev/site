@@ -9,6 +9,11 @@
  * `npm run examples:generate graphdb` (`commands/examples.cjs`); its outputs go into
  * `graphdb.generated.json`.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
+ * misuse errors are told in the summaries.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -21,40 +26,35 @@ export const GRAPHDB_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A connection, nodes and edges',
     summary:
-      'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk.',
+      'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`).',
     examples: [
       {
         id: 'graphdb-connect',
         title: 'Stations and the routes between them',
         intro:
-          'The memory graph here; the same nodes and edges are a `CREATE` on Neo4j or an insert on ArangoDB.',
+          'The memory graph (`MemoryGraph`, the `native` of `GraphdbMemory`) runs in the process; the same nodes and edges are a `CREATE` on Neo4j or an insert on ArangoDB.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [GraphHost],
-  setup: () => {
-    GraphdbMemory.configure({}).attach(); // main.ts: GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()
-  },
-});
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
 const graph = graphs.get(GraphdbMemory).native;
 const kadikoy = graph.addNode('Station', { name: 'Kadikoy', docks: 20 });
 const moda = graph.addNode('Station', { name: 'Moda', docks: 12 });
 const fener = graph.addNode(['Station', 'Coastal'], { name: 'Fenerbahce', docks: 16 });
 graph.addEdge('ROUTE', kadikoy.id, moda.id, { km: 1.4 });
 graph.addEdge('ROUTE', moda.id, fener.id, { km: 2.1 });
-out('a node', graph.getNode(fener.id));
-out('coastal stations', graph.findNodes({ label: 'Coastal' }).map((n) => n.properties.name));
-out('routes out of Kadikoy', graph.findEdges({ from: kadikoy.id }).map((e) => ({ type: e.type, to: graph.getNode(e.to).properties.name, km: e.properties.km })));
-try {
-  await graphs.get().execute('MATCH (s:Station) RETURN s');
-} catch (e) {
-  out('a query on the memory graph', { error: (e as Error).name, message: (e as Error).message });
-}
-await app.stop();`,
+
+out('fenerbahce', graph.getNode(fener.id));
+
+const coastal = graph.findNodes({ label: 'Coastal' });
+out('coastal', coastal.map((n) => n.properties.name));
+
+const routes = graph.findEdges({ from: kadikoy.id });
+out('from kadikoy', routes.map((e) => \`\${graph.getNode(e.to).properties.name} \${e.properties.km} km\`));
+await app.stop(); // hide`,
       },
     ],
     nest: 'No module for graph databases: `neo4j-driver` or `arangojs` as a provider, each with its own session, its own result type and its own errors.',
@@ -64,7 +64,7 @@ await app.stop();`,
     level: 'beginner',
     label: 'Neighbours, walks and the shortest path',
     summary:
-      'What a graph is for: the neighbours of a node over edges of a type and a direction (`out`, `in`, `both`), the nodes within a depth (friends of friends, the stations two rides away), and the shortest path between two nodes. In a database each is one query (`MATCH p = shortestPath(...)` in Cypher, `FOR v IN 1..2 OUTBOUND` in AQL, `repeat(out()).times(2)` in Gremlin); the memory graph walks its own nodes the same way, so a test builds the graph a service expects and checks what the walk finds.',
+      "What a graph is for: the neighbours of a node over edges of a type and a direction (`out`, `in`, `both`), the nodes within a depth (friends of friends, the stations two rides away), and the shortest path between two nodes. In a database each is one query (`MATCH p = shortestPath(...)` in Cypher, `FOR v IN 1..2 OUTBOUND` in AQL, `repeat(out()).times(2)` in Gremlin); the memory graph walks its own nodes the same way (Ada’s neighbours over `RODE_WITH` with `direction: 'out'` are only Bora, with `both` Bora and Deniz), so a test builds the graph a service expects and checks what the walk finds.",
     examples: [
       {
         id: 'graphdb-walks',
@@ -74,22 +74,26 @@ await app.stop();`,
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => void GraphdbMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
 const graph = graphs.get(GraphdbMemory).native;
-const person = (name: string) => graph.addNode('Rider', { name });
-const [ada, bora, cem, deniz, ece] = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece'].map(person);
+const [ada, bora, cem, deniz, ece] = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece'].map((name) => graph.addNode('Rider', { name }));
 graph.addEdge('RODE_WITH', ada.id, bora.id, { on: '2026-11-20' });
 graph.addEdge('RODE_WITH', bora.id, cem.id, { on: '2026-11-21' });
 graph.addEdge('RODE_WITH', cem.id, ece.id, { on: '2026-11-21' });
 graph.addEdge('RODE_WITH', deniz.id, ada.id, { on: '2026-11-22' });
-const names = (nodes: { properties: Record<string, unknown> }[]) => nodes.map((n) => n.properties.name);
-out('Ada rode with (out)', names(graph.neighbors(ada.id, { type: 'RODE_WITH', direction: 'out' })));
-out('Ada rode with (both ways)', names(graph.neighbors(ada.id, { type: 'RODE_WITH', direction: 'both' })));
-out('within two rides of Ada', names(graph.traverse(ada.id, { type: 'RODE_WITH', direction: 'both', maxDepth: 2 })));
-out('from Ada to Ece', names(graph.shortestPath(ada.id, ece.id, { type: 'RODE_WITH', direction: 'both' }) ?? []));
-await app.stop();`,
+const rodeWith = { type: 'RODE_WITH', direction: 'both' } as const;
+
+const friends = graph.neighbors(ada.id, rodeWith);
+out('friends', friends.map((n) => n.properties.name));
+
+const nearby = graph.traverse(ada.id, { ...rodeWith, maxDepth: 2 });
+out('within two rides', nearby.map((n) => n.properties.name));
+
+const path = graph.shortestPath(ada.id, ece.id, rodeWith) ?? [];
+out('ada to ece', path.map((n) => n.properties.name));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A walk written in the language of the database the module wraps; a test needs that database, or mocks its driver.',
@@ -144,25 +148,28 @@ await graphs.get('stations').execute(
       {
         id: 'graphdb-constraints',
         title: 'One rider per email',
-        intro: 'The second node with the same email is refused; the first stays.',
+        intro:
+          'The second node with the same email is refused; the first stays. On Neo4j a migration makes the constraint; the memory graph takes it with `addUnique`.',
         kind: 'run',
         logs: false,
-        code: `import { GraphHost, graphs } from '@leyyo/graphdb';
+        code: `import { GraphConstraintError, GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => void GraphdbMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
 const graph = graphs.get(GraphdbMemory).native;
-graph.addUnique('Rider', 'email'); // a migration: CREATE CONSTRAINT FOR (r:Rider) REQUIRE r.email IS UNIQUE
+graph.addUnique('Rider', 'email'); // CREATE CONSTRAINT FOR (r:Rider) REQUIRE r.email IS UNIQUE
 graph.addNode('Rider', { name: 'Ada', email: 'ada@velo.example' });
+
 try {
   graph.addNode('Rider', { name: 'Ada Two', email: 'ada@velo.example' });
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('a second rider with the email', { error: error.name, status: error.params['$status'], message: error.message });
+  if (e instanceof GraphConstraintError) out('409', e.message);
 }
-out('riders', graph.findNodes({ label: 'Rider' }).map((n) => n.properties.name));
-await app.stop();`,
+
+const riders = graph.findNodes({ label: 'Rider' });
+out('riders', riders.map((n) => n.properties.name));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A `Neo4jError` with the code `Neo.ClientError.Schema.ConstraintValidationFailed`, an `ArangoError` 1210, each matched by hand.',
@@ -178,7 +185,8 @@ await app.stop();`,
       {
         id: 'graphdb-transactions',
         title: 'A bike moved between stations, all or nothing',
-        intro: 'In a service on Neo4j; the memory graph below refuses a transaction, as it says.',
+        intro:
+          'In a service on Neo4j; on the memory graph the same call fails at once with `memory (main) runs no transactions`.',
         kind: 'code',
         code: `await graphs.get('stations').transaction(async (tx) => {
   await tx.execute('MATCH (b:Bike { id: $bike })-[d:DOCKED_AT]->() DELETE d', { bike: 'b-17' });
@@ -187,25 +195,6 @@ await app.stop();`,
 
 // ArangoDB names the collections it writes
 await graphs.get('stations').transaction(async (tx) => { /* ... */ }, { write: ['docked_at'] });`,
-      },
-      {
-        id: 'graphdb-no-transactions',
-        title: 'A database without transactions says so',
-        intro:
-          'The memory graph, like Dgraph and Neptune, refuses rather than run the work without one.',
-        kind: 'run',
-        logs: false,
-        code: `import { GraphHost, graphs } from '@leyyo/graphdb';
-import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({ classes: [GraphHost], setup: () => void GraphdbMemory.configure({}).attach() });
-try {
-  await graphs.get().transaction(async (tx) => tx.execute('RETURN 1'));
-} catch (e) {
-  out('a transaction', { error: (e as Error).name, message: (e as Error).message });
-}
-await app.stop();`,
       },
     ],
     nest: 'A session and a transaction of neo4j-driver, `db.beginTransaction` of arangojs: each written for its database, and a database without them runs the work in pieces.',
@@ -221,22 +210,30 @@ await app.stop();`,
       {
         id: 'graphdb-records',
         title: 'Two pods want to recompute the recommendations',
-        intro: 'One takes the lease; the other is told it lost.',
+        intro:
+          'Both start the nightly job at once; one takes the lease, the other is told it lost.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
-import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => void GraphdbMemory.configure({}).attach() });
+// main.ts: GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach();
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
 const db = graphs.get();
-const [a, b] = await Promise.all([
-  db.setRecordIf('lease:recommendations', undefined, 'pod-a|2026-11-22T04:00:00Z'),
-  db.setRecordIf('lease:recommendations', undefined, 'pod-b|2026-11-22T04:00:00Z'),
+const lease = 'lease:recommendations';
+
+const [podA, podB] = await Promise.all([
+  db.setRecordIf(lease, undefined, 'pod-a|2026-11-22T04:00:00Z'),
+  db.setRecordIf(lease, undefined, 'pod-b|2026-11-22T04:00:00Z'),
 ]);
-out('both try', { 'pod-a': a, 'pod-b': b, holder: await db.getRecord('lease:recommendations') });
-out('pod-a is done', await db.setRecordIf('lease:recommendations', 'pod-a|2026-11-22T04:00:00Z', undefined));
-await app.stop();`,
+out('pod-a', podA);
+out('pod-b', podB);
+out('holder', await db.getRecord(lease));
+
+const released = await db.setRecordIf(lease, 'pod-a|2026-11-22T04:00:00Z', undefined); // pod-a is done
+out('released', released);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A lock in another store, or a lock node written by hand without a constraint, which two pods can both create.',
@@ -316,28 +313,24 @@ GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG).attach(); // GRA
     examples: [
       {
         id: 'graphdb-errors',
-        title: 'A node that is not there, and a connection that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        title: 'A database that went away',
+        intro: 'A hidden line closes the connection to stand for a lost one.',
         kind: 'run',
         logs: false,
-        code: `import { GraphHost, graphs } from '@leyyo/graphdb';
-import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { GraphHost, GraphUnavailableError, graphs } from '@leyyo/graphdb';
+import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => void GraphdbMemory.configure({}).attach() });
-const db = graphs.get(GraphdbMemory);
-const failure = async (what: string, call: () => unknown) => {
-  try {
-    await call();
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    out(what, { error: error.name, status: error.params['$status'] ?? null, message: error.message });
-  }
-};
-await failure('a node that is not there', () => db.native.getNode('n404'));
-await db.close();
-await failure('a record on a lost connection', () => db.getRecord('lease:recommendations'));
-await app.stop();`,
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
+const db = graphs.get();
+await db.close(); // hide
+
+try {
+  await db.getRecord('lease:recommendations');
+} catch (e) {
+  if (e instanceof GraphUnavailableError) out('503', e.message);
+}
+await app.stop(); // hide`,
       },
       {
         id: 'graphdb-optional',
@@ -358,7 +351,7 @@ GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()
     level: 'expert',
     label: 'The drivers, and constraints made by migrations',
     summary:
-      'Neo4j and Memgraph over Bolt, Dgraph over gRPC, ArangoDB on arangojs, ArcadeDB and AWS Neptune over HTTP, and any Gremlin Server (JanusGraph, TinkerGraph, Azure Cosmos DB for Gremlin). Every driver takes the same server options (`url`, `database`, `user`, `password`, `pool`, `connectTimeoutMs`, `queryTimeoutMs`) under its prefix. Constraints, indexes and the graph’s shape are made once by a migration of `@leyyo/graphdb-migrate`, as files in the database’s language or steps in code, run under a lease record, never by every pod at its start.',
+      'Neo4j and Memgraph over Bolt, Dgraph over gRPC, ArangoDB on arangojs, ArcadeDB and AWS Neptune over HTTP, and any Gremlin Server (JanusGraph, TinkerGraph, Azure Cosmos DB for Gremlin). Every driver takes the same server options (`url`, `database`, `user`, `password`, `pool`, `connectTimeoutMs`, `queryTimeoutMs`) under its prefix. Constraints, indexes and the graph’s shape are made once by a migration of `@leyyo/graphdb-migrate`, as files in the database’s language or steps in code, run under a lease record, never by every pod at its start. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/graphdb-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
     examples: [
       {
         id: 'graphdb-drivers',
@@ -398,26 +391,33 @@ graphdbMigrations.define({
       {
         id: 'graphdb-operations',
         title: 'What a hook hears',
-        intro: 'A hook on the area, attached before the start.',
+        intro:
+          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory graph stands for the database.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
-import { GraphdbMemory } from '@leyyo/graphdb/testing';
-import { testKit } from '@leyyo/test';
+import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const heard: unknown[] = [];
+// hide-start
 const app = await testKit.app({
   classes: [GraphHost],
   setup: () => {
-    graphs.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, driver: e.driver }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
+// hide-end
+graphs.hook({
+  opened: (e) => {
+    out('opened', { area: e.area, tech: e.tech, name: e.name, driver: e.driver });
+  },
+  closed: (e) => {
+    out('closed', e.name);
+  },
+});
+// hide-start
     GraphdbMemory.named('social').configure({}).attach();
   },
 });
 await app.stop();
-out('the hook heard', heard);`,
+// hide-end`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and an indicator written for each database; metrics through a library of your choice.',

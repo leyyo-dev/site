@@ -9,7 +9,7 @@
  * nothing. The page draws them `natural` (`src/components/natural.ts`): each `out('label', expr);`
  * is shown as `console.log(expr);`, one scenario each. The memory store and the caller (`SETUP`)
  * are hidden lines (`// hide-start` … `// hide-end`), told in the page's intro; an entity declares
- * the system fields it reads (`declare readonly _revision: number`), which only types them.
+ * nothing of the system fields: the reads and writes give `Stored<T>`, which types them.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -34,7 +34,7 @@ export const ENTITY_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'An entity and its repository',
     summary:
-      "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too.",
+      "An entity is a class with `@Entity(FQN)` and `@Field`s, like a DTO; `FQN` is the namespace of the package (`defineNamespace('velo.fleet')`) and the decorator adds the class name (`velo.fleet.Bike`), or `@Entity(FQN.of('Other'))` for another name; its repository is a class extending `Repo`, with the collection and the cache it uses. A write takes the fields a caller may set and fills the rest: the id (a UUID, or `ids: 'given'`), `createdAt` / `updatedAt`, `createdBy` / `updatedBy` from `entityContext`, and `_revision`, which moves on with every write. The class declares only its own fields: what a read or a write gives is a `Stored<Bike>` (`Stored<T>` of `@leyyo/entity-types`; `StoredRecord` of the repository, which gives the system fields as optional for a `Repo` without a class), the class with these system fields typed (`StoredFields`), so `bike._revision` is a `number` without a line for it. An update that names the revision it read fails with `RevisionConflictError` (409) when someone wrote in between, so two edits of one record never overwrite each other silently. Every read goes through the cache, with \"not found\" kept too. `@Infer` is the suggested form where a class is needed: each type is written once, in TypeScript, so a `@Field` can never drift from it, and the rules sit in the types. Under the example the TypeScript and the JavaScript it becomes stand side by side, with the record `leyyo gen` keeps.",
     examples: [
       {
         id: 'entity-define',
@@ -42,9 +42,9 @@ export const ENTITY_SECTIONS: readonly PiiSink[] = [
         intro: 'The caller sends the frame number and the battery; the repository fills the rest.',
         kind: 'run',
         logs: false,
+        compiled: 'bike',
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, Repo, RevisionConflictError } from '@leyyo/entity';
-import type { SysUser } from '@leyyo/entity-types';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
@@ -54,8 +54,6 @@ class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
   @Field('leyyo.core.Integer') batteryPercent!: number;
-  declare readonly createdBy: SysUser; // written by the repository
-  declare readonly _revision: number;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -63,6 +61,7 @@ class BikeRepo extends Repo<Bike> {
     super(Bike, { collection: 'bikes' });
   }
 }
+// compiled-end
 
 ${SETUP}
 const bikes = new BikeRepo();
@@ -72,6 +71,48 @@ out('bike.createdBy', bike.createdBy);
 out('bike._revision', bike._revision);`,
       },
       {
+        id: 'entity-define-infer',
+        title: 'The same bike with its types from TypeScript (suggested)',
+        intro:
+          'An entity stays a class (the repository builds on it), but `@Infer` takes the types of its fields from TypeScript: no `@Field`, the rules in the types (`Integer<{ min: 0; max: 100 }>`), recorded by `leyyo gen`. Decorators that say more than a type (`@Filterable`) stay.',
+        kind: 'run',
+        logs: false,
+        compiled: 'bike',
+        code: `import { defineNamespace, Infer, ValidationError } from '@leyyo/core';
+import { Entity, Filterable, Repo } from '@leyyo/entity';
+import type { Integer, PlainText } from '@leyyo/rule-types';
+${HARNESS}
+
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
+@Infer()
+export class Bike {
+  id!: PlainText;
+  @Filterable() frameNo!: PlainText;
+  batteryPercent!: Integer<{ min: 0; max: 100 }>;
+}
+
+export class BikeRepo extends Repo<Bike> {
+  constructor() {
+    super(Bike, { collection: 'bikes' });
+  }
+}
+// compiled-end
+
+${SETUP}
+const bikes = new BikeRepo();
+
+const bike = await bikes.insert({ frameNo: 'VX-1042', batteryPercent: 80 });
+out('bike._revision', bike._revision);
+
+try {
+  await bikes.insert({ frameNo: 'VX-1043', batteryPercent: 120 });
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}`,
+      },
+      {
         id: 'entity-define-revision',
         title: 'Two people edit the same bike',
         intro: 'Both read revision 1; the second update is refused.',
@@ -79,7 +120,6 @@ out('bike._revision', bike._revision);`,
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, Repo, RevisionConflictError } from '@leyyo/entity';
-import type { SysUser } from '@leyyo/entity-types';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
@@ -89,8 +129,6 @@ class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
   @Field('leyyo.core.Integer') batteryPercent!: number;
-  declare readonly createdBy: SysUser; // written by the repository
-  declare readonly _revision: number;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -445,7 +483,7 @@ try {
     level: 'beginner',
     label: 'System fields: who wrote, when, which revision',
     summary:
-      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them (a sort on `createdBy.user` is `FilterFieldError` with `use: 'sort'`).",
+      "Every record carries `id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and `_revision`, written by the repository and never by a caller (another value is `FieldNotWritableError`). On the server the reads and writes of a repository type them (`Stored<T>`, its `StoredFields` with `createdBy` and `updatedBy` as stored), so an entity class declares none of them; a repository without a class gives them as optional. Answers send them, and a front end types them with `SystemFields` of `@leyyo/entity-types` (`interface Bike extends SystemFields { frameNo: string }`), which also has `_actions`, sent only when asked. `_trashId`, `_schema` and `_auth` (the record ACL) stay in the backend: never sent, never selectable. `createdBy` / `updatedBy` are stored as ids (`SysUser`): `{ user, client, actor, kind, source }`, the user (`jwt.sub`), the client the token was issued to (`jwt.azp`), who acts for the user (`jwt.act`, left out when it is the user), the kind of the call (`asl.kind`: `http`, `event`, `cron`, ...) and what names it within its kind (a route such as `PUT /bikes`, a topic, a job, a command, a stage; `callHandler.source` of `@leyyo/core` is that one text). The repository reads them through `entityContext`: `source` is `callHandler.source`, which every transport writes (an HTTP route, a GraphQL field, a WebSocket message, a gRPC method, a job, a topic or queue), unless `entityContext.use({ source })` gives one; when neither has it, the topic of an `event` or `mqtt` call. Empty parts are left out: `{}` means nothing was known, and a job never writes the service’s own name as a client. Answers send `user`, `client` and `actor` as pairs (`SysUserView`): `users.hook(...)` names users and actors (the users service), `clients.hook(...)` clients (the OIDC service) (both `SysUserHooks`), each hook a `SysUserHook` (`pairs(ids)`) or a hook transport, one ask per hook for all the records of an answer, a pair kept 10 minutes in the process; one object may serve both, a second hook is `leyyo.entity.sys-user-hooked-twice`. Without a hook a part is `{ id, name: id }`; an id the hook does not know, or a hook that fails, is `{ id, name: '?id' }` with a warning, so an answer never fails because of it. Events and history keep the ids, since a name there would go stale. Lists filter on `createdBy.user`, `updatedBy.client` and the other parts, as texts; they never sort on them (a sort on `createdBy.user` is `FilterFieldError` with `use: 'sort'`).",
     examples: [
       {
         id: 'entity-system-fields',
@@ -456,7 +494,6 @@ try {
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, Repo, users } from '@leyyo/entity';
-import type { SysUser } from '@leyyo/entity-types';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
@@ -465,8 +502,6 @@ const FQN = defineNamespace('velo.fleet');
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
-  declare readonly createdBy: SysUser;
-  declare readonly updatedBy: SysUser;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -502,7 +537,6 @@ out('stored.updatedBy', stored.updatedBy);`,
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, Repo, users } from '@leyyo/entity';
-import type { SysUser } from '@leyyo/entity-types';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
@@ -511,8 +545,6 @@ const FQN = defineNamespace('velo.fleet');
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
-  declare readonly createdBy: SysUser;
-  declare readonly updatedBy: SysUser;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -553,7 +585,6 @@ out('view.updatedBy', view['updatedBy']);`,
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, Repo, users } from '@leyyo/entity';
-import type { SysUser } from '@leyyo/entity-types';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
@@ -562,8 +593,6 @@ const FQN = defineNamespace('velo.fleet');
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
-  declare readonly createdBy: SysUser;
-  declare readonly updatedBy: SysUser;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -1443,7 +1472,6 @@ class Folder {
   @Field('leyyo.core.PlainText') @Filterable() name!: string;
   @Field('leyyo.core.PlainText') owner!: string;
   declare readonly _auth: { lineage: string[]; denyTokens: string[] }; // kept by the ACL
-  declare readonly _revision: number;
 }
 
 class FolderRepo extends Repo<Folder> {
@@ -1486,7 +1514,6 @@ class Folder {
   @Field('leyyo.core.PlainText') @Filterable() name!: string;
   @Field('leyyo.core.PlainText') owner!: string;
   declare readonly _auth: { lineage: string[]; denyTokens: string[] }; // kept by the ACL
-  declare readonly _revision: number;
 }
 
 class FolderRepo extends Repo<Folder> {

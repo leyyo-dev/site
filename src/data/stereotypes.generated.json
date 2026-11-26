@@ -2,36 +2,64 @@
   "outputs": {
     "stereotypes-fqn": [
       {
-        "label": "the names",
-        "code": "{\n  \"rental\": \"velo.shop.RentalService\",\n  \"invoice\": \"velo.shop.billing.InvoiceService\",\n  \"found\": \"InvoiceService\"\n}"
+        "label": "rental",
+        "code": "\"velo.shop.RentalService\""
       },
       {
-        "label": "mistakes",
-        "code": "{\n  \"the same FQN twice\": \"leyyo.core.fqn.duplicated\",\n  \"a name with a space\": \"leyyo.core.fqn.invalid\",\n  \"a namespace ending with a dot\": \"leyyo.core.fqn.invalid\"\n}"
+        "label": "invoice",
+        "code": "\"velo.shop.billing.InvoiceService\""
+      },
+      {
+        "label": "found",
+        "code": "\"InvoiceService\""
+      }
+    ],
+    "stereotypes-fqn-twice": [
+      {
+        "label": "error",
+        "code": "\"leyyo.core.fqn.duplicated\""
       }
     ],
     "stereotypes-roles": [
       {
-        "label": "roles",
-        "code": "{\n  \"RentalService\": \"service\",\n  \"RentalsController\": \"controller\",\n  \"DockFullError\": \"error\",\n  \"RentalsConfig\": \"config\",\n  \"NewRentalDto, not used yet\": \"none\"\n}"
+        "label": "RentalService",
+        "code": "{\n  \"kind\": \"service\",\n  \"name\": \"RentalService\"\n}"
       },
       {
-        "label": "the DTOs, once read",
-        "code": "{\n  \"NewRentalDto\": \"dto\",\n  \"RentalPatchDto\": \"dto:partial\"\n}"
+        "label": "RentalsController",
+        "code": "{\n  \"kind\": \"controller\",\n  \"name\": \"RentalsController\"\n}"
       },
       {
-        "label": "what a service is",
+        "label": "DockFullError",
+        "code": "{\n  \"kind\": \"error\",\n  \"name\": \"velo.shop.DockFullError\"\n}"
+      },
+      {
+        "label": "RentalsConfig",
+        "code": "{\n  \"kind\": \"config\",\n  \"name\": \"velo.shop.RentalsConfig\"\n}"
+      }
+    ],
+    "stereotypes-roles-dto": [
+      {
+        "label": "RentalPatchDto",
+        "code": "{\n  \"kind\": \"dto\",\n  \"sub\": \"partial\",\n  \"name\": \"RentalPatchDto\"\n}"
+      },
+      {
+        "label": "service",
         "code": "\"A class the container creates\""
       }
     ],
     "stereotypes-report": [
       {
-        "label": "a few counts",
-        "code": "{\n  \"service\": 13,\n  \"dto\": 3,\n  \"error\": 177,\n  \"literal\": 33\n}"
+        "label": "services",
+        "code": "13"
       },
       {
-        "label": "the services of the shop",
-        "code": "[\n  \"RentalService\"\n]"
+        "label": "errors",
+        "code": "178"
+      },
+      {
+        "label": "fleetErrors",
+        "code": "[\n  \"velo.fleet.BikeTakenError\"\n]"
       },
       {
         "label": "every stereotype",
@@ -40,46 +68,46 @@
     ],
     "stereotypes-own": [
       {
-        "label": "their roles",
-        "code": "[\n  {\n    \"name\": \"StockReportJob\",\n    \"role\": \"shop-job\"\n  },\n  {\n    \"name\": \"PriceSyncJob\",\n    \"role\": \"shop-job\"\n  }\n]"
+        "label": "StockReportJob",
+        "code": "{\n  \"kind\": \"shop-job\",\n  \"name\": \"StockReportJob\"\n}"
       },
       {
-        "label": "the jobs of the process",
+        "label": "jobs",
         "code": "[\n  \"StockReportJob\",\n  \"PriceSyncJob\"\n]"
       },
       {
-        "label": "what the role is",
+        "label": "shop-job",
         "code": "{\n  \"description\": \"A job that runs on a schedule\",\n  \"suffix\": \"job\",\n  \"folder\": \"jobs\",\n  \"subs\": [\n    \"nightly\",\n    \"hourly\"\n  ]\n}"
       }
     ],
     "stereotypes-fqn-in-code": [
       {
-        "label": "setFqn",
-        "code": "{\n  \"names\": [\n    \"velo.shop.rules.Helmet\",\n    \"velo.shop.rules.Lock\"\n  ],\n  \"another FQN\": \"leyyo.core.fqn.reassigned\",\n  \"one FQN, two targets\": \"leyyo.core.fqn.duplicated\",\n  \"after a read\": \"leyyo.core.fqn.read-before-set\"\n}"
+        "label": "helmet",
+        "code": "\"velo.shop.rules.Helmet\""
       },
       {
-        "label": "isValidFqn",
-        "code": "{\n  \"velo.shop.Bike\": true,\n  \"velo..shop\": false,\n  \"velo.shop.\": false,\n  \"2wheels.Bike\": false\n}"
+        "label": "prefix",
+        "code": "\"velo.shop.rules\""
+      }
+    ],
+    "stereotypes-fqn-valid": [
+      {
+        "label": "valid",
+        "code": "true"
       },
       {
-        "label": "a Namespace",
-        "code": "{\n  \"isNamespace\": true,\n  \"prefix\": \"velo.shop\",\n  \"sub\": \"velo.shop.billing\"\n}"
-      },
-      {
-        "label": "ensureName",
-        "code": "{\n  \"before\": \"\",\n  \"given\": true,\n  \"kept\": \"Dock\"\n}"
-      },
+        "label": "typo",
+        "code": "false"
+      }
+    ],
+    "stereotypes-namespace-derive": [
       {
         "label": "derived",
-        "code": "[\n  \"velo.rentalapi\",\n  \"rentals\"\n]"
+        "code": "\"velo.rentalapi\""
       },
       {
-        "label": "a name with no namespace",
-        "code": "\"leyyo.core.fqn.underivable\""
-      },
-      {
-        "label": "renamed after the lock",
-        "code": "\"leyyo.core.namespace.changed\""
+        "label": "warning",
+        "code": "\"The namespace of @velo/bike-rentals is now derived as velo.bikerentals, but its manifest keeps velo.rentalapi\""
       }
     ]
   }

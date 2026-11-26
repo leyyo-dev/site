@@ -16,6 +16,20 @@
  * and every line it writes to the logger is recorded too (`logger.$testCapture()` of `@leyyo/core`,
  * which keeps the lines as the writers get them: masked). Times and the ids of a run are left out,
  * so a file only changes when the code does.
+ *
+ * Imports are one line each: named (`import { a, b } from 'x';`), type-only (left out of the run)
+ * or bare (`import 'x';`), each with an optional comment after it (`// hide`). Every module an
+ * example imports is loaded, also when the example never uses the names it imports from it.
+ *
+ * An example with `compiled: '<file>'` shows its declarations as an application has them: the part
+ * of its code above a line `// compiled-end` (all of it without one), its hidden lines left out,
+ * goes through `leyyo gen` (`generateTypes` of `@leyyo/cli-manifest`, in a package of its own with
+ * the namespace of the example) and through TypeScript with the compiler options of `leyyo new`
+ * (`templates/app/tsconfig.json.tpl` of leyyo/cli-mono: standard decorators, ES2025, ES modules).
+ * The records `leyyo gen` wrote are the application's `assets/leyyo/types.json` while the example
+ * runs, so an interface is checked as it is in an application; the file keeps the TypeScript, the
+ * JavaScript (the two helpers TypeScript writes into every file with decorators left out) and the
+ * records under `compiled`, and the page shows them side by side.
  */
 
 const childProcess = require('node:child_process');
@@ -24,6 +38,37 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { SITE, workspaces, linkPackages, runTs, fail, writeOrCheck } = require('./catalog.cjs');
+
+/**
+ * The compiler options of an application made by `leyyo new` (`templates/app/tsconfig.json.tpl`
+ * of leyyo/cli-mono), for the JavaScript of a `compiled` example; the file is compiled as an ES
+ * module, as in the application's package (`"type": "module"`).
+ */
+const LEYYO_NEW_OPTIONS = {
+  module: 'nodenext',
+  target: 'ES2025',
+  lib: ['ES2025', 'esnext.decorators'],
+  strict: true,
+  noUncheckedIndexedAccess: true,
+  exactOptionalPropertyTypes: true,
+  noImplicitOverride: true,
+  verbatimModuleSyntax: true,
+  isolatedModules: true,
+  allowImportingTsExtensions: true,
+  rewriteRelativeImportExtensions: true,
+  resolveJsonModule: true,
+  skipLibCheck: true,
+};
+/** The line that ends the compiled part of an example. */
+const COMPILED_END = /^\s*\/\/ compiled-end\s*$/m;
+/** The helpers TypeScript writes at the top of every file with decorators (`var __esDecorate = ...`). */
+const TS_HELPER = /^var (__\w+) = \(this && this\.\1\) \|\| function [\s\S]*?\n\};\n/gm;
+/** The folder of the linked packages (`linkPackages`), where `leyyo gen` runs. */
+let linkedDir;
+/** The workspaces of the leyyo repositories, by package name. */
+let workspaceMap;
+/** What `compiledOf` found, by example id. */
+const compiledCache = new Map();
 
 /** The pages whose examples run: their curated file, the export of its sections, their output. */
 const PAGES = {
@@ -127,20 +172,29 @@ const PAGES = {
  */
 const UNDEFINED_TAG = '\\u0000undefined';
 const DATE_TAG = '\\u0000date:';
-const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*$/;
+/** A one-line named import (`import { a, b } from 'x';`), with an optional comment after it. */
+const IMPORT = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';\s*(?:\/\/.*)?$/;
+/** A one-line import of a module for its side effect (`import 'x';`). */
+const BARE_IMPORT = /^import\s+'([^']+)';\s*(?:\/\/.*)?$/;
 
 /** The imports of an example and its body without them. */
 function split(code, id) {
   const imports = [];
   const body = [];
   for (const line of code.split('\n')) {
+    const bare = BARE_IMPORT.exec(line);
+    if (bare !== null) {
+      imports.push({ from: bare[1] });
+      continue;
+    }
     const m = IMPORT.exec(line);
     if (m === null) {
-      if (/^import\s/.test(line)) throw new Error(`${id}: only one-line named imports: ${line}`);
+      if (/^import\s/.test(line)) throw new Error(`${id}: only one-line named or bare imports: ${line}`);
       body.push(line);
       continue;
     }
     if (m[1] !== undefined) continue;
+    imports.push({ from: m[3] });
     for (const name of m[2].split(',').map((n) => n.trim()).filter((n) => n !== '')) {
       imports.push({ name, from: m[3] });
     }
@@ -156,6 +210,7 @@ function runModule(examples) {
     for (const { name, from } of imports) {
       const seen = byPackage.get(from) ?? new Map();
       byPackage.set(from, seen);
+      if (name === undefined) continue;
       if (seen.has(name) && seen.get(name) !== from) throw new Error(`${e.id}: ${name} twice`);
       seen.set(name, from);
     }
@@ -163,8 +218,21 @@ function runModule(examples) {
   if (!byPackage.get('@leyyo/core')?.has('logger')) {
     byPackage.set('@leyyo/core', (byPackage.get('@leyyo/core') ?? new Map()).set('logger', '@leyyo/core'));
   }
+  // An example with records of `leyyo gen` reads them as the application's types.json.
+  const hasRecords = examples.some((e) => recordsDirOf(e) !== undefined);
+  if (hasRecords) {
+    const core = byPackage.get('@leyyo/core') ?? new Map();
+    for (const name of ['packageAssets', 'typeRecords']) if (!core.has(name)) core.set(name, '@leyyo/core');
+    byPackage.set('@leyyo/core', core);
+  }
+  // TypeScript drops a named import that the code never uses; the bare import after it keeps the
+  // module loaded, so an import an example writes only for its side effect (a package attaching
+  // itself on load) runs as it does in an application.
   const lines = [
-    ...[...byPackage].map(([from, names]) => `import { ${[...names.keys()].join(', ')} } from '${from}';`),
+    ...[...byPackage].flatMap(([from, names]) => [
+      ...(names.size > 0 ? [`import { ${[...names.keys()].join(', ')} } from '${from}';`] : []),
+      `import '${from}';`,
+    ]),
     '',
     'const results: Record<string, unknown> = {};',
     '(globalThis as Record<string, unknown>).__exampleResults = results;',
@@ -203,11 +271,118 @@ function runModule(examples) {
     '',
   ];
   for (const { e, body } of parts) {
+    const records = recordsDirOf(e);
+    if (records !== undefined) {
+      lines.push(`const appDirOf_${e.id.replace(/\W/g, '_')} = packageAssets.appDir;`);
+      lines.push(`packageAssets.useAppDir(${JSON.stringify(records)});`);
+      lines.push('typeRecords.$testReset();');
+    }
     lines.push(`await record('${e.id}', async (out) => {`);
-    lines.push(body.split('\n').map((l) => (l === '' ? l : `  ${l}`)).join('\n'));
+    // A declaration is exported as in the application's module (`leyyo gen` records exported
+    // shapes); in the function an example runs in it is a local one.
+    const local = e.compiled === undefined ? body : body.replace(/^export (?=(class|interface|type|const|function) )/gm, '');
+    lines.push(local.split('\n').map((l) => (l === '' ? l : `  ${l}`)).join('\n'));
     lines.push('});');
+    if (records !== undefined) {
+      lines.push(`packageAssets.useAppDir(appDirOf_${e.id.replace(/\W/g, '_')});`);
+      lines.push('typeRecords.$testReset();');
+    }
   }
   return lines.join('\n');
+}
+
+/** The folder of the `assets` whose `leyyo/types.json` the example reads, or `undefined`. */
+function recordsDirOf(e) {
+  if (e.compiled === undefined) return undefined;
+  return compiledOf(e).assets;
+}
+
+/**
+ * The compiled part of an example (`compiled`): its TypeScript, the JavaScript of the options of
+ * `leyyo new`, and what `leyyo gen` recorded for it (`assets` is the folder of its types.json).
+ */
+function compiledOf(e) {
+  const known = compiledCache.get(e.id);
+  if (known !== undefined) return known;
+  const { exampleDisplay } = requireNatural();
+  const end = COMPILED_END.exec(e.code);
+  const ts = exampleDisplay.visible(end === null ? e.code : e.code.slice(0, end.index)).trim();
+  const typescript = require(path.join(SITE, 'node_modules', 'typescript'));
+  const options = typescript.convertCompilerOptionsFromJson(LEYYO_NEW_OPTIONS, SITE).options;
+  const emitted = typescript.transpileModule(ts, { fileName: `${e.compiled}.mts`, compilerOptions: options });
+  const helpers = [];
+  const js = emitted.outputText
+    .replace(TS_HELPER, (_text, name) => {
+      helpers.push(name);
+      return '';
+    })
+    .trim();
+  const shownJs =
+    helpers.length === 0
+      ? js
+      : `// ${helpers.join(', ')}: the helpers TypeScript writes into every file with decorators\n${js}`;
+  const generated = genOf(e, ts);
+  const result = { file: e.compiled, ts, js: shownJs, ...generated };
+  compiledCache.set(e.id, result);
+  return result;
+}
+
+/** natural.ts of the site, read by Node.js as it is (type stripping). */
+let naturalModule;
+function requireNatural() {
+  if (naturalModule === undefined) {
+    naturalModule = require(path.join(SITE, 'src', 'components', 'natural.ts'));
+  }
+  return naturalModule;
+}
+
+/**
+ * Runs `leyyo gen` over the compiled part of an example, in a package of its own next to the linked
+ * packages, in a process of its own (ts-morph is large): its namespace (`defineNamespace('velo.x')`
+ * of the example) in `src/namespace.ts`, as `leyyo new` writes it. Nothing without a namespace.
+ */
+function genOf(e, ts) {
+  const namespace = /^const FQN = defineNamespace\('([^']+)'\);$/m.exec(ts);
+  if (namespace === null) return {};
+  const dir = path.join(linkedDir, 'gen', e.id);
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  const deps = Object.fromEntries(
+    [...new Set([...e.code.matchAll(/from '(@leyyo\/[^']+)'/g)].map((m) => m[1].split('/').slice(0, 2).join('/')))]
+      .sort()
+      .map((name) => [name, '*']),
+  );
+  fs.writeFileSync(
+    path.join(dir, 'package.json'),
+    JSON.stringify({ name: '@velo/rentals', version: '1.0.0', type: 'module', dependencies: deps }),
+  );
+  fs.writeFileSync(
+    path.join(dir, 'src', 'namespace.ts'),
+    `import { defineNamespace } from '@leyyo/core';\n\nexport const FQN = defineNamespace('${namespace[1]}');\n`,
+  );
+  fs.writeFileSync(
+    path.join(dir, 'src', `${e.compiled}.ts`),
+    ts.replace(namespace[0], "import { FQN } from './namespace.ts';"),
+  );
+  const manifest = pathToFileURL(path.join(workspaceMap.get('@leyyo/cli-manifest'), 'dist', 'index.js')).href;
+  const script = [
+    `import { dependencyManifests, generateTypes } from ${JSON.stringify(manifest)};`,
+    `const r = generateTypes(${JSON.stringify(dir)}, dependencyManifests(${JSON.stringify(dir)}), { isWrite: true });`,
+    'console.log(JSON.stringify({ problems: [...r.problems, ...r.foreign], warnings: r.warnings }));',
+  ].join('\n');
+  const run = childProcess.spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(`${e.id}: leyyo gen failed:\n${run.stderr}`);
+  const { problems, warnings } = JSON.parse(run.stdout.trim().split('\n').pop());
+  if (problems.length > 0 || warnings.length > 0) {
+    throw new Error(`${e.id}: leyyo gen found problems:\n${JSON.stringify([...problems, ...warnings], null, 2)}`);
+  }
+  const file = JSON.parse(fs.readFileSync(path.join(dir, 'src', 'assets', 'leyyo', 'types.json'), 'utf8'));
+  const isEmpty = Object.keys(file.types).length === 0 && Object.keys(file.handlers).length === 0;
+  if (isEmpty) return {};
+  const shown = {
+    ...(Object.keys(file.types).length > 0 ? { types: file.types } : {}),
+    ...(Object.keys(file.handlers).length > 0 ? { handlers: file.handlers } : {}),
+  };
+  return { assets: path.join(dir, 'src', 'assets'), types: JSON.stringify(shown, null, 2) };
 }
 
 /** A line as the page shows it: the parts a reader looks at, in a fixed order. */
@@ -297,7 +472,13 @@ async function runPage(id, isCheck, raw = {}) {
   }
   if (problems.length > 0) return fail(problems);
 
-  const text = `${JSON.stringify({ outputs: out }, null, 2)}\n`;
+  const compiled = {};
+  for (const e of examples) {
+    if (e.compiled === undefined) continue;
+    const { file, ts, js, types } = compiledOf(e);
+    compiled[e.id] = { file, ts, js, ...(types === undefined ? {} : { types }) };
+  }
+  const text = `${JSON.stringify({ outputs: out, ...(Object.keys(compiled).length > 0 ? { compiled } : {}) }, null, 2)}\n`;
   if (!writeOrCheck(generated, text, isCheck, `examples:generate ${id}`)) return;
   console.log(
     isCheck
@@ -323,7 +504,8 @@ async function main(args) {
     }
     return;
   }
-  linkPackages(workspaces(), 'leyyo-examples');
+  workspaceMap = workspaces();
+  linkedDir = linkPackages(workspaceMap, 'leyyo-examples');
   // The examples run as a service of Velo: `systemInfo` of @leyyo/core reads the service's name
   // from the package.json of the script it was started with (`rentals` in an error's `services`).
   const service = fs.mkdtempSync(path.join(os.tmpdir(), 'leyyo-examples-service-'));

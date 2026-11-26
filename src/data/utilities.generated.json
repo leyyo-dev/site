@@ -2,52 +2,24 @@
   "outputs": {
     "utilities-uuid": [
       {
-        "label": "version",
-        "code": "7"
+        "label": "found?.bikeId",
+        "code": "\"b-17\""
       },
       {
-        "label": "valid",
-        "code": "true"
-      },
-      {
-        "label": "not a UUID",
-        "code": "false"
-      },
-      {
-        "label": "nil",
-        "code": "\"00000000-0000-0000-0000-000000000000\""
+        "label": "pasted",
+        "code": "undefined"
       }
     ],
     "utilities-dates": [
       {
-        "label": "expires",
+        "label": "pass.expiresAt",
         "code": "new Date(\"2026-02-28T10:00:00.000Z\")"
-      },
-      {
-        "label": "month starts",
-        "code": "new Date(\"2026-01-01T00:00:00.000Z\")"
-      },
-      {
-        "label": "month ends",
-        "code": "new Date(\"2026-01-31T23:59:59.999Z\")"
-      },
-      {
-        "label": "day of week",
-        "code": "6"
-      },
-      {
-        "label": "due back",
-        "code": "new Date(\"2026-01-31T12:00:00.000Z\")"
       }
     ],
     "utilities-dates-relative": [
       {
-        "label": "expired",
-        "code": "true"
-      },
-      {
-        "label": "next pickup slot",
-        "code": "new Date(\"2026-05-15T00:00:00.000Z\")"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.passes\",\n  \"message\": \"passes tidied\",\n  \"fields\": {\n    \"archived\": [\n      \"p-311\"\n    ],\n    \"reportFrom\": \"2026-01-01T00:00:00.000Z\",\n    \"reportTo\": \"2026-01-31T23:59:59.999Z\"\n  }\n}"
       }
     ],
     "utilities-collections": [
@@ -58,132 +30,74 @@
     ],
     "utilities-collections-order": [
       {
-        "label": "bikes",
+        "label": "favourites",
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"km\": 64\n  },\n  {\n    \"id\": \"b-03\",\n    \"km\": 8\n  },\n  {\n    \"id\": \"b-42\",\n    \"km\": 120\n  }\n]"
-      }
-    ],
-    "utilities-collections-sort": [
-      {
-        "label": "sorted",
-        "code": "[\n  \"Can\",\n  \"Çağla\",\n  \"Oya\",\n  \"Ömer\",\n  \"Zeynep\"\n]"
-      }
-    ],
-    "utilities-collections-get": [
-      {
-        "label": "first part",
-        "code": "\"chain\""
       }
     ],
     "utilities-item-keys": [
       {
-        "label": "frame numbers",
-        "code": "[\n  \"VX-1\",\n  \"VX-2\"\n]"
-      },
-      {
-        "label": "models",
-        "code": "[\n  \"City\",\n  \"Trail\",\n  \"Trail\"\n]"
-      },
-      {
-        "label": "same bike",
-        "code": "true"
-      }
-    ],
-    "utilities-item-keys-subclass": [
-      {
-        "label": "batteries",
-        "code": "[\n  95,\n  30\n]"
+        "label": "fleet",
+        "code": "[\n  {\n    \"frameNo\": \"VX-2\",\n    \"model\": \"City\",\n    \"battery\": 60\n  },\n  {\n    \"frameNo\": \"VX-1\",\n    \"model\": \"Trail\",\n    \"battery\": 80\n  }\n]"
       }
     ],
     "utilities-item-keys-deep": [
       {
-        "label": "distinct",
+        "label": "saved",
         "code": "[\n  {\n    \"city\": \"Istanbul\",\n    \"tags\": [\n      \"e-bike\"\n    ]\n  },\n  {\n    \"city\": \"Izmir\"\n  }\n]"
       }
     ],
     "utilities-builder": [
       {
-        "label": "rental",
-        "code": "{\n  \"bikeId\": \"b-17\",\n  \"hours\": 3,\n  \"status\": \"paid\"\n}"
-      }
-    ],
-    "utilities-builder-interface": [
-      {
-        "label": "rider",
-        "code": "{\n  \"city\": \"Istanbul\",\n  \"name\": \"Emma\"\n}"
-      },
-      {
-        "label": "guest",
-        "code": "{\n  \"name\": \"Kerem\",\n  \"city\": \"Izmir\"\n}"
+        "label": "receipt",
+        "code": "{\n  \"rentalId\": \"rn-1042\",\n  \"hours\": 3,\n  \"isElectric\": true,\n  \"totalEur\": 18\n}"
       }
     ],
     "utilities-builder-callback": [
       {
-        "label": "saved",
-        "code": "[\n  {\n    \"bikeId\": \"b-03\",\n    \"hours\": 2\n  }\n]"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.seed\",\n  \"message\": \"station seeded\",\n  \"fields\": {\n    \"city\": \"Istanbul\",\n    \"name\": \"Kadıköy Pier\",\n    \"docks\": 24\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.seed\",\n  \"message\": \"station seeded\",\n  \"fields\": {\n    \"city\": \"Izmir\",\n    \"name\": \"Alsancak\",\n    \"docks\": 16\n  }\n}"
       }
     ],
     "utilities-either": [
       {
-        "label": "found",
-        "code": "{\n  \"id\": \"b-17\"\n}"
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.battery-check\",\n  \"message\": \"bike skipped\",\n  \"fields\": {\n    \"id\": \"b-99\",\n    \"reason\": \"bike left the fleet\"\n  }\n}"
       },
       {
-        "label": "fold",
-        "code": "{\n  \"status\": \"first\",\n  \"first\": {\n    \"id\": \"b-17\"\n  }\n}"
-      },
-      {
-        "label": "status",
-        "code": "\"second\""
-      },
-      {
-        "label": "error",
-        "code": "\"NotFoundError\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.battery-check\",\n  \"message\": \"battery checked\",\n  \"fields\": {\n    \"id\": \"b-17\",\n    \"battery\": 82\n  }\n}"
       }
     ],
     "utilities-html": [
       {
-        "label": "has tags",
-        "code": "true"
-      },
-      {
-        "label": "stored",
-        "code": "\"Great bike &amp; route\""
-      },
-      {
-        "label": "bold kept",
-        "code": "\"Great <b>bike</b> &amp; route\""
+        "label": "review",
+        "code": "{\n  \"riderId\": \"r-7\",\n  \"text\": \"Great <b>bike</b> &amp; route\",\n  \"needsModeration\": true\n}"
       }
     ],
     "utilities-html-link": [
       {
-        "label": "stored",
+        "label": "note",
         "code": "\"<a href=\\\"https://velo.example/map\\\">map</a>\""
       }
     ],
     "utilities-cloak": [
       {
-        "label": "in the response",
-        "code": "\"9CfSe8PdAr\""
+        "label": "response",
+        "code": "{\n  \"orderNo\": \"9CfSe8PdAr\",\n  \"item\": \"helmet\"\n}"
       },
       {
-        "label": "logged",
-        "code": "{\n  \"kind\": \"base62\",\n  \"base\": 62,\n  \"minLength\": 10\n}"
-      },
-      {
-        "label": "from the path",
+        "label": "id",
         "code": "567"
-      }
-    ],
-    "utilities-cloak-uuid": [
-      {
-        "label": "receipt",
-        "code": "\"a5d6a14c-8732-e09f-f90e-2378c41a6d5b\""
       }
     ],
     "utilities-enveloper": [
       {
-        "label": "discount",
-        "code": "0"
+        "label": "rental",
+        "code": "{\n  \"riderId\": \"r-7\",\n  \"bikeId\": \"b-17\",\n  \"pricePerHourEur\": 4\n}"
       },
       {
         "label": "log line (error)",
@@ -192,57 +106,35 @@
     ],
     "utilities-enveloper-propagate": [
       {
-        "label": "last ride",
-        "code": "\"none\""
+        "label": "lastRide",
+        "code": "undefined"
       },
       {
-        "label": "error",
-        "code": "\"ServiceUnavailableError\""
-      }
-    ],
-    "utilities-enveloper-either": [
-      {
-        "label": "status",
-        "code": "\"second\""
-      },
-      {
-        "label": "error",
-        "code": "\"BaseError\""
+        "label": "e.message",
+        "code": "\"Service Unavailable\""
       }
     ],
     "utilities-remote": [
       {
-        "label": "fqn",
-        "code": "\"velo.stock.StockService\""
-      },
-      {
-        "label": "timeoutMs",
-        "code": "3000"
-      },
-      {
-        "label": "retry",
-        "code": "{\n  \"times\": 2,\n  \"delayMs\": 200\n}"
-      },
-      {
-        "label": "baseUrl",
-        "code": "\"http://stock-service:8040/stock-service\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.main\",\n  \"message\": \"remote ready\",\n  \"fields\": {\n    \"service\": \"velo.stock.StockService\",\n    \"baseUrl\": \"http://stock-service:8040/stock-service\",\n    \"timeoutMs\": 3000,\n    \"retry\": {\n      \"times\": 2,\n      \"delayMs\": 200\n    }\n  }\n}"
       }
     ],
     "utilities-redis": [
       {
-        "label": "wrong password",
+        "label": "rotatedPassword",
         "code": "\"StoreAuthenticationError\""
       },
       {
-        "label": "wrong type",
+        "label": "wrongKey",
         "code": "\"StoreQueryError\""
       },
       {
-        "label": "timeout",
+        "label": "slowQuery",
         "code": "\"StoreTimeoutError\""
       },
       {
-        "label": "refused",
+        "label": "redisDown",
         "code": "\"StoreUnavailableError\""
       }
     ]

@@ -20,10 +20,11 @@ import type { PiiSink } from './pii.curated.ts';
 
 /**
  * A text server in memory: its catalogs and bundles, read through `textReaderOf`, every read noted
- * in `reads`. The language of a plain read is resolved as the server would (`textResolver.plain`,
+ * in `reads`. Hidden in the natural display; the intro of an example that uses it says so. The language of a plain read is resolved as the server would (`textResolver.plain`,
  * English the default).
  */
-const SERVER = `const catalogs: Record<string, TextDoc> = {
+const SERVER = `// hide-start
+const catalogs: Record<string, TextDoc> = {
   'velo.rentals.BikeKind': { city: { en: 'City bike', tr: 'Şehir bisikleti' }, cargo: { en: 'Cargo bike', tr: 'Yük bisikleti' }, 'e-bike': { en: 'E-bike' } },
   'velo.rentals#errors': { BikeLockedError: { en: 'Bike {{bikeId}} is locked', tr: '{{bikeId}} kilitli' } },
   'velo.rentals.Bike#properties': { station: { en: 'Station', tr: 'İstasyon' }, frame: { en: 'Frame size', tr: 'Kadro boyu' } },
@@ -46,15 +47,25 @@ const reader = textReaderOf({
     reads.push(\`catalogs \${names.join(', ')} in \${language}\`);
     return Object.fromEntries(only(names).map((n) => [n, textResolver.plain(catalogs[n], language, 'en')]));
   },
-});`;
+});
+// hide-end`;
 
-/** An error as an output: its class, status and the params that name what was wrong. */
-const ERR = `const errorOf = (e: unknown) => {
-  const error = e as Error & { code?: string; params: Record<string, unknown> };
-  return error.name === 'DeveloperError'
-    ? { key: error.code }
-    : { error: error.name, status: error.params['$status'], path: error.params['path'], reason: error.params['reason'] };
-};`;
+/** A `Map` standing for Redis as the shared cache; `isRedisDown` makes it unreachable. Hidden. */
+const REDIS = `// hide-start
+const store = new Map<string, string>();
+const sets = new Map<string, Set<string>>();
+let isRedisDown = false;
+const up = () => {
+  if (isRedisDown) throw new Error('connect ECONNREFUSED');
+};
+const redis: TextSharedCache = {
+  getMany: async (keys) => (up(), keys.map((k) => store.get(k))),
+  setMany: async (entries) => (up(), void entries.forEach(([k, v]) => store.set(k, v))),
+  delete: async (keys) => (up(), keys.filter((k) => store.delete(k) || sets.delete(k)).length),
+  addToSet: async (key, members) => (up(), void members.forEach((m) => (sets.get(key) ?? sets.set(key, new Set()).get(key))?.add(m))),
+  members: async (key) => (up(), [...(sets.get(key) ?? [])]),
+};
+// hide-end`;
 
 export const TRANSLATIONS_SECTIONS: readonly PiiSink[] = [
   {
@@ -63,39 +74,39 @@ export const TRANSLATIONS_SECTIONS: readonly PiiSink[] = [
     principles: ['single-source', 'fail-fast'],
     label: 'Catalogs, bundles and resources',
     summary:
-      'leyyo has no text server, not even a reference one: the text server is a separate service, and leyyo knows the texts only as it produced them; how the server made them (shared parts, references, variations) and where it keeps them is its own business. A catalog holds the texts of a model or a project, loaded whole: `{ name, type, values }`, named by an FQN with an optional part (`velo.rentals.Bike#properties`), each value a text in its languages. A resource holds the text fields of one record, read record by record, never whole: `{ entity, key, values }`, the key in the company’s own format (`3425678|03`), never parsed. A bundle names the catalogs an application reads together: `{ name, catalogs }`. `textCheck` of `@leyyo/i18n` checks each (`catalog`, `bundle`, `resource`) and fails with `InvalidTextError` (422) naming the path and the reason: a wrong name or type, a language that is no tag, a key that is `__proto__`, `constructor` or `prototype`, and what only a text server works with (`inherits`, `$ref`, `variations`).',
+      'leyyo has no text server, not even a reference one: the text server is a separate service, and leyyo knows the texts only as it produced them; how the server made them (shared parts, references, variations) and where it keeps them is its own business. A catalog holds the texts of a model or a project, loaded whole: `{ name, type, values }`, named by an FQN with an optional part (`velo.rentals.Bike#properties`), each value a text in its languages. A resource holds the text fields of one record, read record by record, never whole: `{ entity, key, values }`, the key in the company’s own format (`3425678|03`), never parsed. A bundle names the catalogs an application reads together: `{ name, catalogs }`. `textCheck` of `@leyyo/i18n` checks each (`catalog`, `bundle`, `resource`) and fails with `InvalidTextError` (422) naming the path and the reason: a wrong name or type (path `type`, one of `enum`, `errors`, `entity`, `properties`, `actions`, `catalog`), a language that is no tag (path `values.city.English`: a language code such as `tr` or `tr-TR`), a key that is `__proto__`, `constructor` or `prototype`, and what only a text server works with (`inherits`, `$ref`, `variations`: “texts come as the text server produced them”). A bundle keeps each catalog once, in its first place.',
     examples: [
       {
         id: 'translations-model',
-        title: 'A catalog, a bundle and a resource of Velo',
-        intro: 'Four bodies a text server should never send are refused, each with its path.',
+        title: 'A bundle that lists a catalog twice',
+        intro:
+          'The web UI’s bundle was edited by two translators, and the bike kinds ended up in it twice. The check keeps each catalog once, in its first place, so the UI reads it once.',
         kind: 'run',
         logs: false,
         code: `import { textCheck } from '@leyyo/i18n';
 
-${ERR}
-
-const catalog = textCheck.catalog({
-  name: 'velo.rentals.BikeKind',
-  type: 'enum',
-  values: { city: { en: 'City bike', tr: 'Şehir bisikleti' }, cargo: { en: 'Cargo bike' } },
+const bundle = textCheck.bundle({
+  name: 'velo.rentals.web-ui',
+  catalogs: ['velo.rentals.BikeKind', 'velo.rentals#errors', 'velo.rentals.BikeKind'],
 });
-out('a catalog', catalog);
-out('a bundle, each catalog once', textCheck.bundle({ name: 'velo.rentals.web-ui', catalogs: ['velo.rentals.BikeKind', 'velo.rentals#errors', 'velo.rentals.BikeKind'] }));
-out('a resource', textCheck.resource({ entity: 'velo.catalog.Bike', key: '3425678|03', values: { name: { en: 'Velo Cargo 2', tr: 'Velo Yük 2' } } }));
+out('catalogs', bundle.catalogs);`,
+      },
+      {
+        id: 'translations-model-refused',
+        title: 'A catalog that still points at another one',
+        intro:
+          'A text server in the middle of a migration sent a catalog whose `city` is a reference to a shared catalog, not a text. A service never resolves references itself: the catalog is refused, with the path and the reason.',
+        kind: 'run',
+        logs: false,
+        code: `import type { BaseError } from '@leyyo/core';
+import { textCheck } from '@leyyo/i18n';
 
-const broken = {
-  'a type it does not know': { name: 'velo.rentals.BikeKind', type: 'list', values: {} },
-  'made from another catalog': { name: 'velo.rentals.BikeKind', type: 'enum', inherits: 'velo.base.Kind', values: {} },
-  'a reference': { name: 'velo.rentals.BikeKind', type: 'enum', values: { city: { $ref: 'velo.base.Kind#city' } } },
-  'a language that is no tag': { name: 'velo.rentals.BikeKind', type: 'enum', values: { city: { English: 'City bike' } } },
-};
-for (const [label, body] of Object.entries(broken)) {
-  try {
-    textCheck.catalog(body);
-  } catch (e) {
-    out(label, errorOf(e));
-  }
+const body = { name: 'velo.rentals.BikeKind', type: 'enum', values: { city: { $ref: 'velo.base.Kind#city' } } }; // from the server
+try {
+  textCheck.catalog(body);
+} catch (e) {
+  out('path', (e as BaseError).params['path']);
+  out('reason', (e as BaseError).params['reason']);
 }`,
       },
     ],
@@ -111,23 +122,27 @@ for (const [label, body] of Object.entries(broken)) {
     examples: [
       {
         id: 'translations-client',
-        title: 'The web UI of Velo reads its texts',
+        title: 'The web UI loads its texts in the rider’s language',
         intro:
-          '`reads` lists every call that reached the in-memory text server; `textReaderOf` publishes Turkish and English, English the default.',
+          'The web UI reads every text it shows through one bundle, in the language of the rider. In production the reader is `httpTextReader` of the text server; here an in-memory server stands for it, publishing Turkish and English, English the default.',
         kind: 'run',
         logs: false,
-        code: `import { textResolver, type TextDoc } from '@leyyo/i18n';
+        code: `import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
 ${SERVER}
 
-textClient.configure({ mode: 'server', reader });
-out('the bundle in Turkish', await textClient.bundlePlain(['velo.rentals.web-ui'], 'tr'));
-out('one catalog, every language', await textClient.catalogValues(['velo.rentals.BikeKind']));
-out('tr-TR, and a name the server lacks', await textClient.catalogPlain(['velo.rentals.BikeKind', 'velo.rentals.Dock'], 'tr-TR'));
-out('de, not published: the default', await textClient.catalogPlain(['velo.rentals.BikeKind'], 'de'));
-out('the reads that reached the server', reads);`,
+// main.ts: textClient.configure({ mode: 'server', reader: httpTextReader('texts') });
+textClient.configure({ mode: 'server', reader }); // hide
+
+// web-ui.controller.ts
+const turkish = await textClient.bundlePlain(['velo.rentals.web-ui'], 'tr-TR');
+out('turkish', turkish);
+
+const german = await textClient.catalogPlain(['velo.rentals.BikeKind'], 'de'); // not published: the default
+out('german', german);
+out('the reads that reached the server', reads); // hide`,
       },
     ],
     nest: 'Translations are files of the application, loaded at start; texts that change after a deploy need a loader of your own and a restart.',
@@ -142,31 +157,34 @@ out('the reads that reached the server', reads);`,
     examples: [
       {
         id: 'translations-source',
-        title: 'An error and a label in the words of the text server',
-        intro: 'The application has no text files; every text below comes from the server.',
+        title: 'Error messages in the translators’ words',
+        intro:
+          'The translators reword the “bike is locked” error on the text server, and the service shows their words without a release; the application has no text files of its own. An in-memory server stands for the text server.',
         kind: 'run',
         logs: false,
         code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts } from '@leyyo/core';
 import { texts } from '@leyyo/common-i18n';
-import { textResolver, type TextDoc } from '@leyyo/i18n';
+import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
 const FQN = defineNamespace('velo.rentals');
 
 ${SERVER}
 
+// bike-locked.error.ts
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} cannot be rented' })
 class BikeLockedError extends ConflictError {}
 
-textClient.configure({ mode: 'server', reader });
+// main.ts
+textClient.configure({ mode: 'server', reader }); // reader: httpTextReader('texts')
 texts.useRemote(textClient.source(['velo.rentals.web-ui']));
 await texts.loadRemote();
 
 const error = new BikeLockedError({ bikeId: 'b-17' });
-out('the error', { tr: errorTexts.localize(error, 'tr'), en: errorTexts.localize(error, 'en') });
-out('a field of an entity', texts.find('velo.rentals.Bike', 'property.frame', { language: 'tr' }));
-out('a value of an enum', texts.find('velo.rentals.BikeKind', 'cargo', { language: 'tr' }));`,
+out('tr', errorTexts.localize(error, 'tr'));
+out('en', errorTexts.localize(error, 'en'));
+out('label', texts.find('velo.rentals.Bike', 'property.frame', { language: 'tr' }));`,
       },
     ],
     nest: 'An exception filter of your own looks the message up in the files of nestjs-i18n; texts of a server are a custom loader.',
@@ -181,41 +199,59 @@ out('a value of an enum', texts.find('velo.rentals.BikeKind', 'cargo', { languag
     examples: [
       {
         id: 'translations-cache',
-        title: 'Five reads, three of them answered by the cache',
-        intro: 'The server is down for one read, then back.',
+        title: 'A page that asks for the same texts twice at once',
+        intro:
+          'The rental page renders two components that each read the bike kinds, and a third asks for a catalog the server does not have. The server is asked once for each, and the missing one is remembered as missing. An in-memory server stands for the text server; the box lists the reads that reached it.',
         kind: 'run',
         logs: false,
-        code: `import { ServiceUnavailableError } from '@leyyo/core';
-import { textResolver, type TextDoc } from '@leyyo/i18n';
+        code: `import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
 ${SERVER}
+textClient.configure({ mode: 'server', reader }); // hide
 
-let isDown = false;
+const [header, filter] = await Promise.all([
+  textClient.catalogValues(['velo.rentals.BikeKind']), // the header component
+  textClient.catalogValues(['velo.rentals.BikeKind']), // the filter component
+]);
+out('kinds', Object.keys(filter['velo.rentals.BikeKind'] ?? {}));
+
+await textClient.catalogValues(['velo.rentals.Dock']); // not on the server
+await textClient.catalogValues(['velo.rentals.Dock']);
+out('the reads that reached the server', reads); // hide
+void header; // hide`,
+      },
+      {
+        id: 'translations-cache-down',
+        title: 'The text server restarts during a deploy',
+        intro:
+          'For a few seconds the text server is down. The read fails and caches nothing, so the next read, once it is back, gets the texts instead of a remembered failure. An in-memory server stands for the text server.',
+        kind: 'run',
+        logs: false,
+        code: `import { ServiceUnavailableError, type BaseError } from '@leyyo/core';
+import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
+import { textClient } from '@leyyo/i18n-client';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+
+${SERVER}
+// hide-start
+let isDown = true;
 textClient.configure({
   mode: 'server',
   reader: { ...reader, catalogs: (names, query) => (isDown ? Promise.reject(new ServiceUnavailableError('texts are restarting')) : reader.catalogs(names, query)) },
 });
+// hide-end
 
-const [a, b] = await Promise.all([
-  textClient.catalogValues(['velo.rentals.BikeKind']),
-  textClient.catalogValues(['velo.rentals.BikeKind']),
-]);
-out('two reads at once', { same: JSON.stringify(a) === JSON.stringify(b), reads: reads.splice(0) });
-
-await textClient.catalogValues(['velo.rentals.Dock']);
-await textClient.catalogValues(['velo.rentals.Dock']);
-out('a missing name, twice', reads.splice(0));
-
-isDown = true;
 try {
   await textClient.catalogValues(['velo.rentals#errors']);
 } catch (e) {
-  out('the server is down', (e as Error).name);
+  out('during the deploy', (e as BaseError).name);
 }
-isDown = false;
-out('back: read again, nothing was cached', { found: Object.keys(await textClient.catalogValues(['velo.rentals#errors'])), reads: reads.splice(0) });`,
+isDown = false; // hide
+
+const errors = await textClient.catalogValues(['velo.rentals#errors']);
+out('after', Object.keys(errors));`,
       },
     ],
     nest: '`@nestjs/cache-manager` around each read by hand; missing keys, concurrent misses and failures are left to the code that calls it.',
@@ -230,53 +266,78 @@ out('back: read again, nothing was cached', { found: Object.keys(await textClien
     examples: [
       {
         id: 'translations-shared-cache',
-        title: 'A second pod, a Redis outage during a change, and a full local cache',
+        title: 'Ten pods, one read of the text server',
         intro:
-          'A `Map` stands for Redis (`TextSharedCache` is five methods); configuring the client again starts with an empty local cache, as a new pod does.',
+          'The rentals service runs on many pods. With Redis as the shared cache, the first pod reads a catalog from the server and the others find it there. A `Map` stands for Redis (`TextSharedCache` is five methods) and an in-memory server for the text server; configuring the client again stands for a new pod.',
         kind: 'run',
-        code: `import { textResolver, type TextDoc } from '@leyyo/i18n';
+        logs: false,
+        code: `import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient, type TextSharedCache } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+
+${SERVER}
+${REDIS}
+
+// main.ts: textClient.configure({ mode: 'server', reader: httpTextReader('texts'), cache: textCacheOf('main') });
+textClient.configure({ mode: 'server', reader, cache: redis }); // hide
+await textClient.catalogValues(['velo.rentals.BikeKind']); // pod 1
+textClient.configure({ mode: 'server', reader, cache: redis }); // hide
+await textClient.catalogValues(['velo.rentals.BikeKind']); // pod 2
+out('the reads that reached the server', reads); // hide`,
+      },
+      {
+        id: 'translations-shared-cache-down',
+        title: 'Redis goes down while a translator fixes a text',
+        intro:
+          'Redis is unreachable for a minute, and a change comes in just then. Nothing fails: the server answers the reads, the change is applied on this pod, and each step is a warning. A pod that reads after Redis is back may still find the old text until it expires. A `Map` stands for Redis, an in-memory server for the text server.',
+        kind: 'run',
+        code: `import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
+import { textClient, type TextSharedCache } from '@leyyo/i18n-client';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+
+${SERVER}
+${REDIS}
+// hide-start
+textClient.configure({ mode: 'server', reader, cache: redis });
+await textClient.catalogValues(['velo.rentals.BikeKind']);
+isRedisDown = true;
+textClient.configure({ mode: 'server', reader, cache: redis });
+// hide-end
+
+// Redis down: the server answers
+const kinds = await textClient.catalogValues(['velo.rentals.BikeKind']);
+
+// the change, heard by the broker listener of this pod
+const fixed = { city: { en: 'Urban bike', tr: 'Şehir bisikleti' }, cargo: { en: 'Cargo bike', tr: 'Yük bisikleti' }, 'e-bike': { en: 'E-bike' } };
+catalogs['velo.rentals.BikeKind'] = fixed; // hide
+await textClient.applyCatalogs({ catalogs: { 'velo.rentals.BikeKind': fixed } });
+const now = await textClient.catalogValues(['velo.rentals.BikeKind']);
+out('this pod', now['velo.rentals.BikeKind']?.['city']);
+// hide-start
+isRedisDown = false;
+textClient.configure({ mode: 'server', reader, cache: redis });
+out('another pod, until the old key expires', (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.['city']);
+void kinds;
+// hide-end`,
+      },
+      {
+        id: 'translations-local-limit',
+        title: 'A pod whose local cache is too small',
+        intro:
+          'Keys multiply by language and variation, so the local cache of a pod has a limit. Here it is two entries: the third catalog evicts the first, which is read again, and the first eviction is a warning to raise the limit.',
+        kind: 'run',
+        code: `import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
+import { textClient } from '@leyyo/i18n-client';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
 ${SERVER}
 
-const store = new Map<string, string>();
-const sets = new Map<string, Set<string>>();
-let isRedisDown = false;
-const up = () => {
-  if (isRedisDown) throw new Error('connect ECONNREFUSED');
-};
-const redis: TextSharedCache = {
-  getMany: async (keys) => (up(), keys.map((k) => store.get(k))),
-  setMany: async (entries) => (up(), void entries.forEach(([k, v]) => store.set(k, v))),
-  delete: async (keys) => (up(), keys.filter((k) => store.delete(k) || sets.delete(k)).length),
-  addToSet: async (key, members) => (up(), void members.forEach((m) => (sets.get(key) ?? sets.set(key, new Set()).get(key))?.add(m))),
-  members: async (key) => (up(), [...(sets.get(key) ?? [])]),
-};
-
-textClient.configure({ mode: 'server', reader, cache: redis });
-await textClient.catalogValues(['velo.rentals.BikeKind']);
-textClient.configure({ mode: 'server', reader, cache: redis }); // the second pod
-await textClient.catalogValues(['velo.rentals.BikeKind']);
-out('two pods, one read of the server', reads.splice(0));
-
-isRedisDown = true;
-textClient.configure({ mode: 'server', reader, cache: redis }); // a third pod, Redis down
-out('Redis down: the server answers', Object.keys(await textClient.catalogValues(['velo.rentals.BikeKind'])));
-// A change heard while Redis is down: the local cache is cleared and the change kept, nothing fails.
-catalogs['velo.rentals.BikeKind'] = { ...catalogs['velo.rentals.BikeKind'], city: { en: 'Urban bike', tr: 'Şehir bisikleti' } };
-await textClient.applyCatalogs({ catalogs: { 'velo.rentals.BikeKind': catalogs['velo.rentals.BikeKind'] } });
-out('the change, on this pod', (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.['city']);
-isRedisDown = false;
-textClient.configure({ mode: 'server', reader, cache: redis }); // a fourth pod, Redis back
-out('another pod, until the old key expires', (await textClient.catalogValues(['velo.rentals.BikeKind']))['velo.rentals.BikeKind']?.['city']);
-
-textClient.configure({ mode: 'server', reader, maxLocalEntries: 2 });
-reads.splice(0);
+// main.ts: TEXT_CACHE_MAX_LOCAL_ENTRIES=2 (50 000 by default)
+textClient.configure({ mode: 'server', reader, maxLocalEntries: 2 }); // reader: httpTextReader('texts')
 for (const name of ['velo.rentals.BikeKind', 'velo.rentals#errors', 'velo.rentals.Bike#properties', 'velo.rentals.BikeKind']) {
   await textClient.catalogValues([name]);
 }
-out('two entries at most: the first one was evicted', reads);`,
+out('the reads that reached the server', reads); // hide`,
       },
     ],
     nest: 'A Redis store of `cache-manager`; a Redis outage fails the read unless each caller catches it.',
@@ -286,20 +347,19 @@ out('two entries at most: the first one was evicted', reads);`,
     level: 'expert',
     label: 'Variations of a read',
     summary:
-      'The variations of a read (a tenant, a device, a brand) belong to the application: no package knows a dimension or has a default. A service gives them as a function at setup (`variations: () => ({ tenant: [ctx.tenant] })`, from the fields of the running call) or with one read; the client sends them in the query (`?tenant=velo&device=mobile&device=tablet`, sorted) and keeps the answers apart per variations in its cache; the text server applies them. `language`, `lang`, `names`, `limit` and `offset` are the server’s own query keys, so a dimension of that name is `leyyo.i18n.client.reserved-variation`. On the server side `textCheck.variations(query)` reads them back from a query, the reserved keys and empty values left out.',
+      'The variations of a read (a tenant, a device, a brand) belong to the application: no package knows a dimension or has a default. A service gives them as a function at setup (`variations: () => ({ tenant: [ctx.tenant] })`, from the fields of the running call) or with one read; the client sends them in the query (`?tenant=velo&device=mobile&device=tablet`, sorted) and keeps the answers apart per variations in its cache; the text server applies them. `language`, `lang`, `names`, `limit` and `offset` are the server’s own query keys, so a dimension of that name is `leyyo.i18n.client.reserved-variation`. On the server side `textCheck.variations(query)` reads them back from a query, the reserved keys and empty values left out, each value once and sorted: `?names=velo.rentals&language=tr&device=mobile&device=tablet&device=mobile&brand=` gives the device values `mobile` and `tablet`.',
     examples: [
       {
         id: 'translations-variations',
-        title: 'A tenant from the call, a device per read',
+        title: 'The kids’ brand says it differently',
         intro:
-          'The in-memory server notes the query of each read; the fourth read is answered by the cache.',
+          'Velo Kids shares the rental service with Velo, but its texts are friendlier. The tenant of the running call becomes a variation of every read; a page may add a device. An in-memory server notes the query of each read; the last read is answered by the cache.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { textCheck } from '@leyyo/i18n';
-import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+        code: `import { textClient } from '@leyyo/i18n-client';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
+// hide-start
 const queries: unknown[] = [];
 const reader = textReaderOf({
   catalogs: async (names, query) => {
@@ -307,22 +367,18 @@ const reader = textReaderOf({
     return Object.fromEntries(names.map((n) => [n, { title: { en: 'Rent a bike' } }]));
   },
 });
-let tenant = 'velo';
+// hide-end
+let tenant = 'velo'; // the tenant field of the running call, in a service
+
+// main.ts
 textClient.configure({ mode: 'server', reader, variations: () => ({ tenant: [tenant] }) });
 
 await textClient.catalogValues(['velo.rentals']);
 await textClient.catalogValues(['velo.rentals'], { device: ['tablet', 'mobile', 'mobile'] });
-tenant = 'velo-kids';
+tenant = 'velo-kids'; // a call of the kids’ brand
 await textClient.catalogValues(['velo.rentals']);
 await textClient.catalogValues(['velo.rentals']);
-out('the queries the server got', queries);
-
-try {
-  await textClient.catalogValues(['velo.rentals'], { lang: ['tr'] });
-} catch (e) {
-  out('a reserved dimension', (e as DeveloperError).code);
-}
-out('textCheck.variations', textCheck.variations({ names: ['velo.rentals'], language: 'tr', device: ['mobile', 'tablet', 'mobile'], brand: '' }));`,
+out('the queries the server got', queries); // hide`,
       },
     ],
     nest: 'Variations are separate files or key prefixes chosen per project (`tenant1.title`), with a resolver of your own.',
@@ -333,44 +389,41 @@ out('textCheck.variations', textCheck.variations({ names: ['velo.rentals'], lang
     principles: ['graceful-degradation'],
     label: 'The languages of a text server',
     summary:
-      "A text server sets its languages at start (decided 2026-11-09); `textLanguages` of `@leyyo/i18n` checks and applies them. `editable` are the codes of ISO 639-1 a text may be written in, `publishable` (a part of them) the ones reads give, `default` (one of those) what a read gets when its language is not published, and `aliases` read a language as another (`{ az: 'tr' }`, the key not published, the value published). Settings that break these rules stop the start (`leyyo.i18n.languages.*`); without settings every code is taken and English is the default (`textLanguages.open`). A read never fails on its language: `resolve` gives the published one (`tr-TR` is `tr`), its alias, else the default. A write refuses an unknown language (`UnknownLanguageError`) and one that is not editable (`LanguageNotEditableError`), both 422, and fills the default from the first filled language, so every text has the default. `publish` keeps only the published languages. `GET /leyyo/i18n/texts/languages` gives `map(settings)`, which the client reads to resolve a language as the server does. Locales (`pt-BR`) are the business of `@leyyo/i18n-locale` (Languages and locales).",
+      "A text server sets its languages at start (decided 2026-11-09); `textLanguages` of `@leyyo/i18n` checks and applies them. `editable` are the codes of ISO 639-1 a text may be written in, `publishable` (a part of them) the ones reads give, `default` (one of those) what a read gets when its language is not published, and `aliases` read a language as another (`{ az: 'tr' }`, the key not published, the value published). Settings that break these rules stop the start (`leyyo.i18n.languages.*`: a publishable language that is not editable `not-editable`, a default that is not publishable `default-not-published`, an alias that is itself published `alias-published`, an alias to an unpublished language `alias-unpublished`, a code that is not of ISO 639-1 such as `tr-TR` `unknown`); without settings every code is taken and English is the default (`textLanguages.open`). A read never fails on its language: `resolve` gives the published one (`tr-TR` is `tr`), its alias, else the default. A language of no tag (`tlh`) or none at all resolves to the default too. A write refuses an unknown language (`UnknownLanguageError`) and one that is not editable (`LanguageNotEditableError`), both 422 with the path of the text (`values.frame.xx`) and the `language`, and fills the default from the first filled language, so every text has the default. `publish` keeps only the published languages. `GET /leyyo/i18n/texts/languages` gives `map(settings)`, which the client reads to resolve a language as the server does. Locales (`pt-BR`) are the business of `@leyyo/i18n-locale` (Languages and locales).",
     examples: [
       {
         id: 'translations-languages',
-        title: 'Turkish, English and Azerbaijani read as Turkish',
-        intro: 'German is written but not published yet.',
+        title: 'Azerbaijani riders read Turkish',
+        intro:
+          'The text server publishes Turkish and English, and German is being written but not published yet. Riders from Azerbaijan read the Turkish texts. A read never fails on its language.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { textLanguages, type TextLanguages } from '@leyyo/i18n';
+        code: `import { textLanguages, type TextLanguages } from '@leyyo/i18n';
 
-${ERR}
+// the text server's start
+const settings: TextLanguages = textLanguages.check({ editable: ['en', 'tr', 'de'], publishable: ['en', 'tr'], default: 'en', aliases: { az: 'tr' } });
+
+out('tr-TR', textLanguages.resolve('tr-TR', settings));
+out('az', textLanguages.resolve('az', settings));
+out('de', textLanguages.resolve('de', settings));
+out('what a client gets', textLanguages.map(settings));`,
+      },
+      {
+        id: 'translations-languages-write',
+        title: 'A translator writes Turkish and German, no English',
+        intro:
+          'Every text must have the default language, so the write fills it from the first filled language; a read publishes only the published ones.',
+        kind: 'run',
+        logs: false,
+        code: `import { textLanguages, type TextLanguages } from '@leyyo/i18n';
 
 const settings: TextLanguages = textLanguages.check({ editable: ['en', 'tr', 'de'], publishable: ['en', 'tr'], default: 'en', aliases: { az: 'tr' } });
-out('resolve', Object.fromEntries(['tr-TR', 'az', 'de', 'tlh', ''].map((l) => [l || '(none)', textLanguages.resolve(l, settings)])));
-out('a write without the default', textLanguages.write({ tr: 'Kadro boyu', de: 'Rahmengröße' }, settings, { kind: 'catalog', name: 'velo.rentals.Bike#properties' }, 'values.frame'));
-out('published', textLanguages.publish({ frame: { en: 'Frame size', tr: 'Kadro boyu', de: 'Rahmengröße' } }, settings));
-out('what a client gets', textLanguages.map(settings));
 
-for (const [label, value] of Object.entries({ 'an unknown language': { xx: 'Frame' }, 'a language not editable': { fr: 'Cadre' } })) {
-  try {
-    textLanguages.write(value, settings, { kind: 'catalog', name: 'velo.rentals.Bike#properties' }, 'values.frame');
-  } catch (e) {
-    out(label, { ...errorOf(e), language: (e as { params: Record<string, unknown> }).params['language'] });
-  }
-}
-for (const bad of [
-  { editable: ['en'], publishable: ['en', 'tr'], default: 'en' },
-  { editable: ['en', 'tr'], publishable: ['tr'], default: 'en' },
-  { editable: ['en', 'tr'], publishable: ['en', 'tr'], default: 'en', aliases: { tr: 'en' } },
-  { editable: ['en', 'tr-TR'], publishable: ['en'], default: 'en' },
-]) {
-  try {
-    textLanguages.check(bad as TextLanguages);
-  } catch (e) {
-    out('refused at start', (e as DeveloperError).code);
-  }
-}`,
+const written = textLanguages.write({ tr: 'Kadro boyu', de: 'Rahmengröße' }, settings, { kind: 'catalog', name: 'velo.rentals.Bike#properties' }, 'values.frame');
+out('written', written);
+
+const published = textLanguages.publish({ frame: { en: 'Frame size', tr: 'Kadro boyu', de: 'Rahmengröße' } }, settings);
+out('published', published);`,
       },
     ],
     nest: '`fallbackLanguage` of the module; which languages a translator may write is a rule of your own.',
@@ -385,34 +438,47 @@ for (const bad of [
     examples: [
       {
         id: 'translations-modes',
-        title: 'The catalog service reads product names; the shop sends its own',
-        intro: 'A sender that only notes what it sends stands for HTTP or a broker.',
+        title: 'The shop owns the names of its helmets',
+        intro:
+          'The shop adds a helmet, and its name in two languages belongs to the shop, not to the text server. In the `app` mode the shop sends it; the sender (HTTP or a broker in production) is stood in for here and the box shows what it sent.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import type { TextResourcePut } from '@leyyo/i18n';
+        code: `import type { TextResourcePut } from '@leyyo/i18n';
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { httpTextReader } from '@leyyo/i18n-http';
 
-const codeOf = async (run: () => Promise<unknown>) => run().then(() => 'done', (e) => (e as DeveloperError).code);
+// hide-start
+const sent: TextResourcePut[] = [];
+const sender = { send: async (resource: TextResourcePut) => void sent.push(resource) };
+// hide-end
+// main.ts: sender: httpTextSender('texts') or brokerTextSender('main')
+textClient.configure({ mode: 'app', reader: httpTextReader('texts'), sender });
+
+// helmets.service.ts, after a helmet is saved
+await textClient.sendResource('velo.shop.Helmet', 'h-7', { name: { en: 'Kids helmet', tr: 'Çocuk kaskı' } });
+out('sent', sent); // hide`,
+      },
+      {
+        id: 'translations-modes-server',
+        title: 'The catalog service reads product names',
+        intro:
+          'In the catalog service the text server owns the product names; the service reads them by key, in the rider’s language. A key the server does not have is left out. An in-memory server stands for the text server.',
+        kind: 'run',
+        logs: false,
+        code: `import { textClient } from '@leyyo/i18n-client';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+
+// hide-start
 const reader = textReaderOf({
   resourceTexts: async (entity, keys, language) =>
     Object.fromEntries(keys.filter((k) => k === '3425678|03').map((k) => [k, { name: language === 'tr' ? 'Velo Yük 2' : 'Velo Cargo 2' }])),
 });
+// hide-end
+textClient.configure({ mode: 'server', reader }); // reader: httpTextReader('texts')
 
-out('before configure', await codeOf(() => textClient.catalogValues(['velo.rentals'])));
-
-textClient.configure({ mode: 'server', reader });
-out('server mode: a read', await textClient.resourcePlain('velo.catalog.Bike', ['3425678|03', '9999999|01'], 'tr'));
-out('server mode: a send', await codeOf(() => textClient.sendResource('velo.catalog.Bike', '1|01', { name: { en: 'X' } })));
-
-const sent: TextResourcePut[] = [];
-textClient.configure({ mode: 'app', reader });
-out('app mode without a sender', await codeOf(() => textClient.sendResource('velo.shop.Helmet', 'h-7', { name: { en: 'Kids helmet' } })));
-textClient.configure({ mode: 'app', reader, sender: { send: async (resource) => void sent.push(resource) } });
-await textClient.sendResource('velo.shop.Helmet', 'h-7', { name: { en: 'Kids helmet', tr: 'Çocuk kaskı' } });
-out('app mode: sent', sent);
-out('app mode: a read', await codeOf(() => textClient.resourcePlain('velo.shop.Helmet', ['h-7'], 'tr')));`,
+// product.controller.ts
+const names = await textClient.resourcePlain('velo.catalog.Bike', ['3425678|03', '9999999|01'], 'tr');
+out('names', names);`,
       },
     ],
     nest: 'Each service keeps its own translation columns or files; nothing says which one owns a text.',
@@ -423,42 +489,34 @@ out('app mode: a read', await codeOf(() => textClient.resourcePlain('velo.shop.H
     principles: ['fail-fast'],
     label: 'Changes applied',
     summary:
-      'The text server tells of every change; a service hears it by broker, which calls `textClient.applyCatalogs`, `applyResources` and `applyBundle`, or by webhook, which names only what changed and calls `textClient.forget` (below). What is sent is produced without variations (the server does not know the reader’s criteria): the client keeps it as the read without variations and clears the other variations and languages of that catalog, which are read again on their next use. A removed catalog or resource comes as `{}` and is kept as missing. A server whose catalogs take from each other tells of every catalog a change reaches. Every change is checked first (`textCheck.catalogsChange`, `resourcesChange`, `bundleChange`): a malformed one fails with `InvalidTextError` and nothing of it is applied. `textClient.onChange(listener)` hears the names of the catalogs and bundles applied; a listener that fails is logged. `clientTextNotifier()` of `@leyyo/i18n-client/testing` applies a server’s changes to the client of the same process, with no broker or webhook between them.',
+      'The text server tells of every change; a service hears it by broker, which calls `textClient.applyCatalogs`, `applyResources` and `applyBundle`, or by webhook, which names only what changed and calls `textClient.forget` (below). What is sent is produced without variations (the server does not know the reader’s criteria): the client keeps it as the read without variations and clears the other variations and languages of that catalog, which are read again on their next use. A removed catalog or resource comes as `{}` and is kept as missing. A server whose catalogs take from each other tells of every catalog a change reaches. Every change is checked first (`textCheck.catalogsChange`, `resourcesChange`, `bundleChange`): a malformed one fails with `InvalidTextError` and nothing of it is applied (a key `__proto__` in a catalog: path `catalogs.velo.rentals.BikeKind.__proto__`). `textClient.onChange(listener)` hears the names of the catalogs and bundles applied; a listener that fails is logged. `clientTextNotifier()` of `@leyyo/i18n-client/testing` applies a server’s changes to the client of the same process, with no broker or webhook between them.',
     examples: [
       {
         id: 'translations-changes',
-        title: 'A translator fixes a text, removes a catalog, and sends a broken change',
+        title: 'A translator fixes a word, and the page follows',
         intro:
-          'The notifier stands for the broker or webhook between the text server and the service.',
+          '“Şehir bisikleti” becomes “Kent bisikleti” on the text server. The change reaches the service (by broker or webhook; a notifier stands for them here), the Turkish read shows the new word, and the service’s listener hears the name of the catalog. An in-memory server stands for the text server.',
         kind: 'run',
-        logs: false,
-        code: `import { textResolver, type TextDoc } from '@leyyo/i18n';
+        logs: true,
+        code: `import { logger } from '@leyyo/core';
+import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { clientTextNotifier, textReaderOf } from '@leyyo/i18n-client/testing';
+import { clientTextNotifier, textReaderOf } from '@leyyo/i18n-client/testing'; // hide
 
 ${SERVER}
-${ERR}
+textClient.configure({ mode: 'server', reader }); // hide
 
-textClient.configure({ mode: 'server', reader });
-textClient.onChange((names) => void reads.push(\`changed: \${names.join(', ')}\`));
-await textClient.catalogPlain(['velo.rentals.BikeKind'], 'tr');
+// texts.listener.ts
+textClient.onChange((names) => logger.named('velo.rentals.Texts').info('texts changed', { names }));
+const before = await textClient.catalogPlain(['velo.rentals.BikeKind'], 'tr');
+out('before', before['velo.rentals.BikeKind']?.['city']);
 
-// the translator writes a new text on the server, which tells the service
+// hide-start
 catalogs['velo.rentals.BikeKind'] = { city: { en: 'City bike', tr: 'Kent bisikleti' }, cargo: { en: 'Cargo bike', tr: 'Yük bisikleti' } };
-const notifier = clientTextNotifier();
-await notifier.catalogsChanged({ catalogs: { 'velo.rentals.BikeKind': catalogs['velo.rentals.BikeKind'] } });
-out('every language: kept from the change', await textClient.catalogValues(['velo.rentals.BikeKind']));
-out('in Turkish: read again', await textClient.catalogPlain(['velo.rentals.BikeKind'], 'tr'));
-
-await notifier.catalogsChanged({ catalogs: { 'velo.rentals#errors': {} } });
-out('a removed catalog', await textClient.catalogValues(['velo.rentals#errors']));
-
-try {
-  await notifier.catalogsChanged({ catalogs: { 'velo.rentals.BikeKind': JSON.parse('{"__proto__": { "en": "x" }}') } });
-} catch (e) {
-  out('a broken change', errorOf(e));
-}
-out('what reached the server, and the changes heard', reads);`,
+await clientTextNotifier().catalogsChanged({ catalogs: { 'velo.rentals.BikeKind': catalogs['velo.rentals.BikeKind'] } });
+// hide-end
+const after = await textClient.catalogPlain(['velo.rentals.BikeKind'], 'tr');
+out('after', after['velo.rentals.BikeKind']?.['city']);`,
       },
     ],
     nest: 'A restart, or a cache eviction written by hand behind an endpoint of your own.',
@@ -469,23 +527,23 @@ out('what reached the server, and the changes heard', reads);`,
     principles: ['12f-4'],
     label: 'Changes over a broker, heard by every pod',
     summary:
-      "One topic per catalog, per entity and per bundle (`textTopics` of `@leyyo/i18n`), so a service hears only what it listens to: `{catalog}.i18n-catalog-changed` (`{ catalogs }`), `{entity}.i18n-resources-changed` (`{ entity, values }`, 100 resources at most per message), `{bundle}.i18n-bundle-changed` (`{ bundle, catalogs }`), the key the full name. A name becomes segments: `#` a dot, PascalCase kebab-case; two names may meet on one topic, and the key tells them apart. A service hears them through the hub of `@leyyo/core`: the application gives the hub its broker once (`hub.useTopics(brokerHubTopics('main'))`) and `textHub` of `@leyyo/i18n-client` needs each topic once, in every pod (`listenBundles`, `listenCatalogs`, `listenResources`); a catalog heard alone and through a bundle is one need, its change applied to `textClient` once and given to each listener. A bundle that gets new catalogs is listened to for them too. A malformed message is logged and dropped: delivering it again never makes it valid. `brokerTextNotifier('main')` of `@leyyo/i18n-broker/server` is the publisher of a text server.",
+      "One topic per catalog, per entity and per bundle (`textTopics` of `@leyyo/i18n`), so a service hears only what it listens to: `{catalog}.i18n-catalog-changed` (`{ catalogs }`), `{entity}.i18n-resources-changed` (`{ entity, values }`, 100 resources at most per message), `{bundle}.i18n-bundle-changed` (`{ bundle, catalogs }`), the key the full name. A name becomes segments: `#` a dot, PascalCase kebab-case (`textTopics.catalog('velo.rentals.Bike#properties')` is `velo.rentals.bike.properties.i18n-catalog-changed`, `textTopics.resource('velo.catalog.Bike')` `velo.catalog.bike.i18n-resources-changed`, `textTopics.bundle('velo.rentals.web-ui')` `velo.rentals.web-ui.i18n-bundle-changed`, `textTopics.putResource` `i18n.put-resource`); two names may meet on one topic, and the key tells them apart. A service hears them through the hub of `@leyyo/core`: the application gives the hub its broker once (`hub.useTopics(brokerHubTopics('main'))`) and `textHub` of `@leyyo/i18n-client` needs each topic once, in every pod (`listenBundles`, `listenCatalogs`, `listenResources`); a catalog heard alone and through a bundle is one need, its change applied to `textClient` once and given to each listener. A bundle that gets new catalogs is listened to for them too. A malformed message is logged and dropped: delivering it again never makes it valid. `brokerTextNotifier('main')` of `@leyyo/i18n-broker/server` is the publisher of a text server.",
     examples: [
       {
         id: 'translations-broker',
-        title: 'A bundle and a catalog heard over a broker',
+        title: 'A new error text without a restart, on every pod',
         intro:
-          '`BrokerMemory` stands for Kafka or RabbitMQ; the notifier is what a text server calls on a change. The live source reloads the error texts by itself.',
+          'The text server publishes every change on a broker, and every pod of the rentals service listens. With a live source the error texts reload themselves. `BrokerMemory` stands for Kafka or RabbitMQ and an in-memory server for the text server; the change is published as the text server publishes it.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts, hub } from '@leyyo/core';
+        code: `import { ConflictError, defineNamespace, ErrorDef, errorTexts, hub, logger } from '@leyyo/core';
 import { brokerHubTopics } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import { texts } from '@leyyo/common-i18n';
-import { textResolver, textTopics, type TextDoc } from '@leyyo/i18n';
+import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient, textHub } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
-import { brokerTextNotifier } from '@leyyo/i18n-broker/server';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+import { brokerTextNotifier } from '@leyyo/i18n-broker/server'; // hide
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -494,38 +552,37 @@ ${SERVER}
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} cannot be rented' })
 class BikeLockedError extends ConflictError {}
 
-out('topics', [textTopics.catalog('velo.rentals.Bike#properties'), textTopics.resource('velo.catalog.Bike'), textTopics.bundle('velo.rentals.web-ui'), textTopics.putResource]);
-
+// hide-start
 const broker = BrokerMemory.create('main').configure({}).attach();
 await broker.connect();
-textClient.configure({ mode: 'server', reader });
-hub.useTopics(brokerHubTopics(broker));
-await hub.start();
-
-const heard: string[] = [];
 let next: () => void = () => undefined;
-const arrived = () => new Promise<void>((resolve) => (next = resolve));
-await textHub.listenBundles(['velo.rentals.web-ui'], (bundle, changed) => {
-  heard.push(\`\${bundle}: \${Object.keys(changed).join(', ')}\`);
-  next();
-});
+// hide-end
+// main.ts
+textClient.configure({ mode: 'server', reader }); // reader: httpTextReader('texts')
+hub.useTopics(brokerHubTopics('main'));
+await hub.start();
 texts.useRemote(textClient.source(['velo.rentals.web-ui'], { isLive: true }));
 await texts.loadRemote();
+await textHub.listenBundles(['velo.rentals.web-ui'], (bundle, changed) => {
+  logger.named('velo.rentals.Texts').info('bundle changed', { bundle, catalogs: Object.keys(changed) });
+  next(); // hide
+});
 await textHub.whenSynced();
+
 const error = new BikeLockedError({ bikeId: 'b-17' });
 out('before', errorTexts.localize(error, 'tr'));
-
-const server = brokerTextNotifier(broker);
-let done = arrived();
-await server.catalogsChanged({ catalogs: { 'velo.rentals#errors': { BikeLockedError: { en: 'Bike {{bikeId}} is held', tr: '{{bikeId}} başka bir kiralamada' } } } });
-await done;
+// hide-start
+const arrived = new Promise<void>((resolve) => (next = resolve));
+await brokerTextNotifier(broker).catalogsChanged({ catalogs: { 'velo.rentals#errors': { BikeLockedError: { en: 'Bike {{bikeId}} is held', tr: '{{bikeId}} başka bir kiralamada' } } } });
+await arrived;
 await texts.loadRemote();
-out('after the change', errorTexts.localize(error, 'tr'));
-out('the listener heard', heard);
-
+// hide-end
+out('after', errorTexts.localize(error, 'tr'));
+// hide-start
 await textHub.stop();
 await hub.stop();
-await broker.close();`,
+await broker.close();
+// hide-end`,
       },
     ],
     nest: 'A consumer of your own per topic in `@nestjs/microservices`, and a cache eviction per pod written by hand.',
@@ -539,32 +596,36 @@ await broker.close();`,
     examples: [
       {
         id: 'translations-puts',
-        title: 'The shop sends the name of a helmet',
-        intro: 'The store of the text server only notes what it is given.',
+        title: 'The shop sends the name of a helmet over the broker',
+        intro:
+          'The shop, in the `app` mode, sends its helmet names on the broker instead of over HTTP, so a text server that is restarting loses none. `BrokerMemory` stands for the broker; the text server’s store, on the other end, notes what it is given.',
         kind: 'run',
         logs: false,
-        code: `import { BrokerMemory } from '@leyyo/broker/testing';
+        code: `import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
+import { httpTextReader } from '@leyyo/i18n-http';
 import { brokerTextSender } from '@leyyo/i18n-broker';
-import { serveTextPuts } from '@leyyo/i18n-broker/server';
+import { serveTextPuts } from '@leyyo/i18n-broker/server'; // hide
 
+// hide-start
 const broker = BrokerMemory.create('main').configure({}).attach();
 await broker.connect();
-
-// the text server
 const written: unknown[] = [];
 let next: () => void = () => undefined;
 const arrived = new Promise<void>((resolve) => (next = resolve));
-const puts = await serveTextPuts(broker, { putResource: async (value) => (written.push(value), next(), value) });
+const puts = await serveTextPuts(broker, { putResource: async (value) => (written.push(value), next(), value) }); // the text server
+// hide-end
+// main.ts of the shop
+textClient.configure({ mode: 'app', reader: httpTextReader('texts'), sender: brokerTextSender('main') });
 
-// the shop, in the app mode
-textClient.configure({ mode: 'app', reader: textReaderOf(), sender: brokerTextSender(broker) });
+// helmets.service.ts
 await textClient.sendResource('velo.shop.Helmet', 'h-7', { name: { en: 'Kids helmet', tr: 'Çocuk kaskı' } });
+// hide-start
 await arrived;
-out('the store got', written);
+out('the text server stored', written);
 await puts.stop();
-await broker.close();`,
+await broker.close();
+// hide-end`,
       },
     ],
     nest: 'A message pattern and a handler of your own on both sides.',
@@ -575,37 +636,38 @@ await broker.close();`,
     principles: ['secure-by-default', 'defense-in-depth'],
     label: 'Changes over a webhook',
     summary:
-      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the one route a text server calls (`TextChangeApi`): `POST /leyyo/i18n/changes` under the service’s context path. It sits under `/leyyo/i18n/` on purpose: every route of an operation leyyo runs is `/leyyo/{area}/...` (`/leyyo/hooks`, `/leyyo/scheduler`, `/leyyo/cqrs`, `/leyyo/i18n`), the platform’s routes, not the application’s, so they never clash with its own. The text server sends through `@leyyo/webhook` (`/webhooks/#emit`): `webhookTextNotifier({ owner, endpointIds?, catalogs?, bundles?, entities? })` of `@leyyo/i18n-webhook/notifier` is a `TextNotifier` that emits a message to the endpoints the service (`owner`) has there, every one that takes the type or only `endpointIds`, for the catalogs, bundles and resource entities it wants, and `@leyyo/webhook` keeps, signs (Standard Webhooks) and tries each message again until the service answers. A notice names what changed and carries no texts: `i18n.catalogs-changed` (`{ catalogs }`), `i18n.resources-changed` (`{ entity, keys }`, the `server` mode, at most 1,000 keys a message) and `i18n.bundle-changed` (`{ bundle }`), the types in `TEXT_CHANGE_TYPES`; a catalog wanted alone and through a bundle is named once. Names only, because `@leyyo/webhook` keeps no order and tries again, so a notice may come late or twice: the service clears what it names with `textClient.forget({ catalogs, bundles, resources })` (the local cache of the pod and the shared one; for a bundle, its list of catalogs) and reads the texts again from the server when they are next used, so a late notice never brings back older texts. It fails closed: it does not open without `secrets` (`leyyo.i18n.webhook.no-secrets`), the `whsec_` secret of the service’s endpoint at the text server (or public keys `whpk_` with `endpointId`), a list or a function read on every call. `@VerifyWebhook` of `@leyyo/webhook-receiver` (`/webhook-receivers/#verify`) checks the signature before the body is read, so a caller without it gets 401 and never a 422 that shows the shape of a notice. Then the data is checked by its type (`InvalidTextError`, 422, when it breaks the model); a type it does not know is taken (204) and ignored, so a newer server never fails it; a notice repeated with its `webhook-id` runs once (`ids`: a store of handled ids shared by the pods, the memory of the pod by default). After the clearing, `onChange` gets the `TextChangeNotice` (`kind` `catalogs`, `resources` or `bundle`, with the names). The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
+      '`textWebhookApi(options)` of `@leyyo/i18n-webhook` opens the one route a text server calls (`TextChangeApi`): `POST /leyyo/i18n/changes` under the service’s context path. It sits under `/leyyo/i18n/` on purpose: every route of an operation leyyo runs is `/leyyo/{area}/...` (`/leyyo/hooks`, `/leyyo/scheduler`, `/leyyo/cqrs`, `/leyyo/i18n`), the platform’s routes, not the application’s, so they never clash with its own. The text server sends through `@leyyo/webhook` (`/webhooks/#emit`): `webhookTextNotifier({ owner, endpointIds?, catalogs?, bundles?, entities? })` of `@leyyo/i18n-webhook/notifier` is a `TextNotifier` that emits a message to the endpoints the service (`owner`) has there, every one that takes the type or only `endpointIds`, for the catalogs, bundles and resource entities it wants, and `@leyyo/webhook` keeps, signs (Standard Webhooks) and tries each message again until the service answers. A notice names what changed and carries no texts: `i18n.catalogs-changed` (`{ catalogs }`), `i18n.resources-changed` (`{ entity, keys }`, the `server` mode, at most 1,000 keys a message) and `i18n.bundle-changed` (`{ bundle }`), the types in `TEXT_CHANGE_TYPES`; a catalog wanted alone and through a bundle is named once. Names only, because `@leyyo/webhook` keeps no order and tries again, so a notice may come late or twice: the service clears what it names with `textClient.forget({ catalogs, bundles, resources })` (the local cache of the pod and the shared one; for a bundle, its list of catalogs) and reads the texts again from the server when they are next used, so a late notice never brings back older texts. It fails closed: it does not open without `secrets` (`leyyo.i18n.webhook.no-secrets`), the `whsec_` secret of the service’s endpoint at the text server (or public keys `whpk_` with `endpointId`), a list or a function read on every call. `@VerifyWebhook` of `@leyyo/webhook-receiver` (`/webhook-receivers/#verify`) checks the signature before the body is read, so a caller without it gets 401 (`WebhookHeaderAbsentError` when the headers are missing) and never a 422 that shows the shape of a notice. Then the data is checked by its type (`InvalidTextError`, 422, when it breaks the model); a type it does not know is taken (204) and ignored, so a newer server never fails it; a notice repeated with its `webhook-id` runs once (`ids`: a store of handled ids shared by the pods, the memory of the pod by default). After the clearing, `onChange` gets the `TextChangeNotice` (`kind` `catalogs`, `resources` or `bundle`, with the names). The webhook opens once per process (`leyyo.i18n.webhook.opened-twice`).',
     examples: [
       {
         id: 'translations-webhook',
-        title: 'The text server calls the webhook of the rentals service',
+        title: 'The text server calls the rentals service when a text changes',
         intro:
-          'The calls are signed as `@leyyo/webhook` signs them and sent with `app.inject` with the bytes of the body as they came (`rawBody`), as a provider sends them. Five calls: without a signature, with broken data, the notice, the same notice again, and a type of a newer server.',
+          'The rentals service has no broker, so the text server calls its webhook. The route checks the signature first, takes a notice once even when it comes twice, and lets a newer server’s types through. The box shows five calls sent to the application in the process, with the bytes of the body as they came: unsigned, with broken data, the notice, the same notice again and a type of a newer server.',
         kind: 'run',
         logs: false,
-        code: `import { textResolver, type TextDoc } from '@leyyo/i18n';
+        code: `import { logger } from '@leyyo/core';
+import { textResolver, type TextDoc } from '@leyyo/i18n'; // hide
 import { textClient } from '@leyyo/i18n-client';
-import { textReaderOf } from '@leyyo/i18n-client/testing';
-import { TEXT_CHANGE_TYPES, textWebhookApi, type TextChangeNotice } from '@leyyo/i18n-webhook';
+import { textReaderOf } from '@leyyo/i18n-client/testing'; // hide
+import { TEXT_CHANGE_TYPES, textWebhookApi } from '@leyyo/i18n-webhook';
 import { HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
-import { webhookSignature } from '@leyyo/webhook-signature';
+import { testKit } from '@leyyo/test'; // hide
+import { webhookSignature } from '@leyyo/webhook-signature'; // hide
 
 ${SERVER}
 
-// The secret of the service's endpoint at the text server; in production from config.
-const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-textClient.configure({ mode: 'server', reader });
-await textClient.catalogValues(['velo.rentals.BikeKind']);
-const heard: TextChangeNotice[] = [];
+// text-webhook.ts
+const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'; // from config: the secret of this service’s endpoint at the text server
 const TextWebhook = textWebhookApi({
   secrets: () => [SECRET],
-  onChange: (notice) => void heard.push(notice),
+  onChange: (notice) => logger.named('velo.rentals.Texts').info('texts changed', { ...notice }),
 });
-const app = await testKit.app({ classes: [TextWebhook, HttpServerHost] });
 
-// A call as a provider sends it: the bytes of the body as they came, parsed as JSON by the server.
+// main.ts
+textClient.configure({ mode: 'server', reader }); // reader: httpTextReader('texts')
+// hide-start
+await textClient.catalogValues(['velo.rentals.BikeKind']);
+const app = await testKit.app({ classes: [TextWebhook, HttpServerHost] });
 const post = async (body: string, headers: Record<string, string>): Promise<string> => {
   const answer = await app.inject({
     method: 'POST', path: '/leyyo/i18n/changes',
@@ -615,19 +677,19 @@ const post = async (body: string, headers: Record<string, string>): Promise<stri
 };
 const notice = (type: string, data: unknown) => JSON.stringify({ type, timestamp: '2026-11-26T09:00:00.000Z', data });
 const signed = (id: string, body: string) => webhookSignature.sign({ id, body, secrets: [SECRET] });
-
 const changed = notice(TEXT_CHANGE_TYPES.catalogs, { catalogs: ['velo.rentals.BikeKind'] });
 const broken = notice(TEXT_CHANGE_TYPES.catalogs, { catalogs: 'velo.rentals.BikeKind' });
 const newer = notice('i18n.glossary-changed', { glossary: 'velo' });
-out('without a signature', await post(changed, {}));
-out('broken data', await post(broken, signed('msg_1', broken)));
-out('the notice', await post(changed, signed('msg_2', changed)));
+out('POST /leyyo/i18n/changes, unsigned', await post(changed, {}));
+out('signed, broken data', await post(broken, signed('msg_1', broken)));
+out('signed, the notice', await post(changed, signed('msg_2', changed)));
 out('the same notice again', await post(changed, signed('msg_2', changed)));
 out('a type it does not know', await post(newer, signed('msg_3', newer)));
-out('onChange heard', heard);
+out('logged', app.logs.filter((l) => l.logger === 'velo.rentals.Texts').map((l) => \`\${l.message} \${JSON.stringify(l.fields)}\`));
 await textClient.catalogValues(['velo.rentals.BikeKind']);
-out('the server was read again', reads);
-await app.stop();`,
+out('the reads that reached the server', reads);
+await app.stop();
+// hide-end`,
       },
     ],
     nest: 'A controller of your own with a guard for the signature over the raw body (`rawBody: true`), one for each sender; nothing stops it from parsing the body before the signature is checked, and the retries of the sender are yours to deduplicate.',
@@ -675,25 +737,19 @@ export const TextWebhook = textWebhookApi({
     examples: [
       {
         id: 'translations-http-auth',
-        title: 'The headers of a request',
+        title: 'Rotate the API key of the text server without a restart',
         intro:
-          'The key is read for every request, so a rotated secret takes effect without a restart.',
+          'Security rotates the key every six months. The channel reads it for every request, so the new key is used from the next request on.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { textHttpAuth } from '@leyyo/i18n';
+        code: `import { textHttpAuth } from '@leyyo/i18n';
 
-let secret = 'k-2026-05';
+let secret = 'k-2026-05'; // read from the secret store
 const headers = textHttpAuth.apiKey(() => secret);
-out('a request', await textHttpAuth.resolve(headers));
-secret = 'k-2026-11';
-out('after the rotation', await textHttpAuth.resolve(headers));
-out('another header', await textHttpAuth.resolve(textHttpAuth.apiKey('k-1', 'Text-Key')));
-try {
-  await textHttpAuth.resolve(() => ({ 'Content-Type': 'text/plain', 'Api-Key': secret }));
-} catch (e) {
-  out('a header the channel writes', (e as DeveloperError).code);
-}`,
+out('may', await textHttpAuth.resolve(headers));
+
+secret = 'k-2026-11'; // rotated
+out('november', await textHttpAuth.resolve(headers));`,
       },
       {
         id: 'translations-http',
@@ -727,20 +783,19 @@ textClient.configure({
     principles: ['single-source'],
     label: 'Catalog files: export, send, merge',
     summary:
-      'Every export and import of a catalog is one file of one shape (`TextCatalogFile`, decided 2026-11-12): `{ version, name, type, data }`. `version` is the major and minor of `@leyyo/i18n` that wrote it (`textCatalogFiles.version`, `"2.0"` for every 2.0.x): the contract package stands for the server, and a file of another version is refused with `TextFileVersionError` (422). `data` is the catalog’s values; an empty text is one still to write, left for a translator. `textCatalogFiles.of(catalog)` writes one, `.read(json)` reads and checks it (empty texts left out), `.merge(current, incoming)` adds only the texts the current catalog lacks and never overwrites one, answering what it added. `leyyo texts export` of the CLI writes the files of a project from its sources (error classes, literals and enums, entity fields) and its `assets/i18n`; `leyyo texts send` merges them into the text server. A developer or a pipeline runs them once per release, never a service at start.',
+      'Every export and import of a catalog is one file of one shape (`TextCatalogFile`, decided 2026-11-12): `{ version, name, type, data }`. `version` is the major and minor of `@leyyo/i18n` that wrote it (`textCatalogFiles.version`, `"2.0"` for every 2.0.x): the contract package stands for the server, and a file of another version is refused with `TextFileVersionError` (422). `data` is the catalog’s values; an empty text is one still to write, left for a translator. `textCatalogFiles.of(catalog)` writes one, `.read(json)` reads and checks it (empty texts left out: an exported text still to write never reaches the server), `.merge(current, incoming)` adds only the texts the current catalog lacks and never overwrites one, answering what it added. `leyyo texts export` of the CLI writes the files of a project from its sources (error classes, literals and enums, entity fields) and its `assets/i18n`; `leyyo texts send` merges them into the text server. A developer or a pipeline runs them once per release, never a service at start.',
     examples: [
       {
         id: 'translations-files',
         title: 'A release adds an error; a translator already wrote one',
-        intro: 'The merge keeps the translator’s text and adds only what is new.',
+        intro:
+          'The release pipeline exports the error texts of the code and merges them into the text server. The translator’s wording on the server wins; only the new error is added, and the empty Turkish texts are left for the translator.',
         kind: 'run',
         logs: false,
         code: `import { textCatalogFiles, type TextCatalog } from '@leyyo/i18n';
 
-${ERR}
-
 const onServer: TextCatalog = { name: 'velo.rentals#errors', type: 'errors', values: { BikeLockedError: { en: 'Bike {{bikeId}} is locked', tr: '{{bikeId}} kilitli' } } };
-const file = {
+const exported = {
   version: textCatalogFiles.version,
   name: 'velo.rentals#errors',
   type: 'errors',
@@ -749,16 +804,10 @@ const file = {
     DockFullError: { en: 'Dock {{dockId}} is full', tr: '' },
   },
 };
-const incoming = textCatalogFiles.read(file);
-out('read: empty texts left out', incoming.values);
-const merged = textCatalogFiles.merge(onServer, incoming);
-out('merged', merged);
-out('written back as a file', textCatalogFiles.of(merged.catalog));
-try {
-  textCatalogFiles.read({ ...file, version: '1.4' });
-} catch (e) {
-  out('a file of another version', { ...errorOf(e), version: (e as { params: Record<string, unknown> }).params['version'], expected: textCatalogFiles.version });
-}`,
+
+const merged = textCatalogFiles.merge(onServer, textCatalogFiles.read(exported));
+out('added', merged.added);
+out('file', textCatalogFiles.of(merged.catalog));`,
       },
     ],
     nest: 'i18n extraction tools per framework; merging into the files of translators is done by hand or by a translation platform.',

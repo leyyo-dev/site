@@ -28,12 +28,12 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(CLOUD_SECTIONS)}
 >
   <p>
-    The examples run the three packages offline: static keys, stub credentials, no call to a cloud
-    (nothing to install). The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    The examples run as they are shown, offline: static keys and stand-in credentials, no call to a
+    cloud. A <code>// →</code> comment shows what a line printed when the examples were run; a
+    longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={CLOUD_SECTIONS} outputs={outputs} page="cloud">
+  <PartedSections sections={CLOUD_SECTIONS} outputs={outputs} page="cloud" natural>
     <p>
       <code>@leyyo/cloud-aws</code>, <code>@leyyo/cloud-azure</code> and{' '}
       <code>@leyyo/cloud-gcp</code>

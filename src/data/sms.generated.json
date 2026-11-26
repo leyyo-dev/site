@@ -2,49 +2,37 @@
   "outputs": {
     "sms-send": [
       {
-        "label": "send answered",
+        "label": "sent",
         "code": "{\n  \"messageId\": \"memory-1\",\n  \"results\": [\n    {\n      \"to\": \"+905321234567\",\n      \"isAccepted\": true,\n      \"messageId\": \"memory-1.0\",\n      \"segments\": 1\n    },\n    {\n      \"to\": \"+12025550142\",\n      \"isAccepted\": true,\n      \"messageId\": \"memory-1.1\",\n      \"segments\": 1\n    }\n  ],\n  \"accepted\": [\n    \"+905321234567\",\n    \"+12025550142\"\n  ],\n  \"refused\": []\n}"
       },
       {
-        "label": "what a driver gets",
-        "code": "{\n  \"from\": {\n    \"value\": \"Velo\",\n    \"kind\": \"alphanumeric\"\n  },\n  \"to\": [\n    \"+905321234567\",\n    \"+12025550142\"\n  ],\n  \"text\": \"Rental R-1001 waits at the branch.\",\n  \"counted\": {\n    \"encoding\": \"gsm-7\",\n    \"units\": 34,\n    \"segments\": 1\n  },\n  \"reference\": \"R-1001\"\n}"
+        "label": "what the provider gets",
+        "code": "{\n  \"from\": {\n    \"value\": \"Velo\",\n    \"kind\": \"alphanumeric\"\n  },\n  \"to\": [\n    \"+905321234567\",\n    \"+12025550142\"\n  ],\n  \"counted\": {\n    \"encoding\": \"gsm-7\",\n    \"units\": 34,\n    \"segments\": 1\n  }\n}"
       }
     ],
     "sms-checks": [
       {
-        "label": "refused",
-        "code": "{\n  \"a national number\": {\n    \"error\": \"SmsInvalidError\",\n    \"field\": \"to\"\n  },\n  \"a sender of no kind\": {\n    \"error\": \"SmsInvalidError\",\n    \"field\": \"from\"\n  },\n  \"a text and a template\": {\n    \"error\": \"SmsInvalidError\",\n    \"field\": \"template\"\n  },\n  \"a time in the past\": {\n    \"error\": \"SmsInvalidError\",\n    \"field\": \"send-at\"\n  },\n  \"no text at all\": {\n    \"error\": \"SmsInvalidError\",\n    \"field\": \"text\"\n  }\n}"
+        "label": "error",
+        "code": "\"SmsInvalidError\""
       },
       {
-        "label": "messages the connection got",
-        "code": "0"
+        "label": "field",
+        "code": "\"to\""
       }
     ],
     "sms-segments": [
       {
-        "label": "counted",
-        "code": "{\n  \"plain\": {\n    \"encoding\": \"gsm-7\",\n    \"units\": 34,\n    \"segments\": 1\n  },\n  \"with a euro sign\": {\n    \"encoding\": \"gsm-7\",\n    \"units\": 29,\n    \"segments\": 1\n  },\n  \"200 plain letters\": {\n    \"encoding\": \"gsm-7\",\n    \"units\": 200,\n    \"segments\": 2\n  },\n  \"Turkish\": {\n    \"encoding\": \"ucs-2\",\n    \"units\": 33,\n    \"segments\": 1\n  },\n  \"an emoji\": {\n    \"encoding\": \"ucs-2\",\n    \"units\": 12,\n    \"segments\": 1\n  }\n}"
+        "label": "english",
+        "code": "{\n  \"encoding\": \"gsm-7\",\n  \"units\": 29,\n  \"segments\": 1\n}"
+      },
+      {
+        "label": "turkish",
+        "code": "{\n  \"encoding\": \"ucs-2\",\n  \"units\": 106,\n  \"segments\": 2\n}"
       }
     ],
     "sms-senders": [
       {
-        "label": "Velo",
-        "code": "{\n  \"value\": \"Velo\",\n  \"kind\": \"alphanumeric\"\n}"
-      },
-      {
-        "label": "+15550100",
-        "code": "{\n  \"value\": \"+15550100\",\n  \"kind\": \"phone\"\n}"
-      },
-      {
-        "label": "78901",
-        "code": "{\n  \"value\": \"78901\",\n  \"kind\": \"short-code\"\n}"
-      },
-      {
-        "label": "VELO A.S through the base alone",
-        "code": "{\n  \"error\": \"SmsInvalidError\",\n  \"field\": \"from\"\n}"
-      },
-      {
-        "label": "VELO A.S through Verimor",
+        "label": "sent",
         "code": "{\n  \"messageId\": \"4470521\",\n  \"results\": [\n    {\n      \"to\": \"+905321234567\",\n      \"isAccepted\": true,\n      \"segments\": 1\n    }\n  ],\n  \"accepted\": [\n    \"+905321234567\"\n  ],\n  \"refused\": []\n}"
       },
       {
@@ -54,78 +42,60 @@
     ],
     "sms-results": [
       {
-        "label": "calls",
-        "code": "[\n  \"POST /2010-04-01/Accounts/AC00000000000000000000000000000000/Messages.json To=+12025550142 From=+15550100\",\n  \"POST /2010-04-01/Accounts/AC00000000000000000000000000000000/Messages.json To=+12025550143 From=+15550100\",\n  \"POST /2010-04-01/Accounts/AC00000000000000000000000000000000/Messages.json To=+12025550199 From=+15550100\"\n]"
-      },
-      {
         "label": "results",
-        "code": "[\n  {\n    \"to\": \"+12025550142\",\n    \"isAccepted\": true,\n    \"messageId\": \"SM0001\",\n    \"segments\": 1\n  },\n  {\n    \"to\": \"+12025550199\",\n    \"isAccepted\": false,\n    \"reason\": \"21614\"\n  },\n  {\n    \"to\": \"+12025550143\",\n    \"isAccepted\": true,\n    \"messageId\": \"SM0002\",\n    \"segments\": 1\n  }\n]"
+        "code": "[\n  {\n    \"to\": \"+12025550142\",\n    \"isAccepted\": true,\n    \"messageId\": \"SM0142\",\n    \"segments\": 1\n  },\n  {\n    \"to\": \"+12025550199\",\n    \"isAccepted\": false,\n    \"reason\": \"21614\"\n  },\n  {\n    \"to\": \"+12025550143\",\n    \"isAccepted\": true,\n    \"messageId\": \"SM0143\",\n    \"segments\": 1\n  }\n]"
       },
       {
-        "label": "accepted and refused",
-        "code": "{\n  \"accepted\": [\n    \"+12025550142\",\n    \"+12025550143\"\n  ],\n  \"refused\": [\n    \"+12025550199\"\n  ]\n}"
+        "label": "refused",
+        "code": "[\n  \"+12025550199\"\n]"
       }
     ],
     "sms-errors": [
       {
-        "label": "one of two refused",
-        "code": "{\n  \"accepted\": [\n    \"+905321234567\"\n  ],\n  \"refused\": [\n    \"+905321234568\"\n  ]\n}"
-      },
-      {
-        "label": "every number refused",
-        "code": "\"SmsRejectedError\""
-      },
-      {
-        "label": "the balance ran out",
+        "label": "error",
         "code": "\"SmsQuotaError\""
-      },
+      }
+    ],
+    "sms-errors-optional": [
       {
-        "label": "the otp connection",
+        "label": "otp",
         "code": "\"SmsUnavailableError\""
       }
     ],
     "sms-at-a-time": [
       {
-        "label": "scheduled",
+        "label": "outcome",
         "code": "\"added\""
       },
       {
-        "label": "in one hour",
-        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+        "label": "two hours later, the provider got",
+        "code": "{\n  \"to\": [\n    \"+905321234567\"\n  ],\n  \"text\": \"Your rental R-1001 ends in an hour.\"\n}"
+      }
+    ],
+    "sms-reports": [
+      {
+        "label": "POST /sms/twilio/status, signed by Twilio",
+        "code": "204"
       },
       {
-        "label": "in four hours",
-        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+        "label": "the same call, forged",
+        "code": "{\n  \"status\": 401,\n  \"error\": \"leyyo.sms.SmsReportSignatureError\"\n}"
       },
       {
-        "label": "sent",
-        "code": "[\n  {\n    \"to\": [\n      \"+905321234567\"\n    ],\n    \"text\": \"Your rental R-1001 ends in an hour.\",\n    \"reference\": \"R-1001\"\n  }\n]"
-      },
+        "label": "logged",
+        "code": "[\n  \"info delivery report {\\\"messageId\\\":\\\"SM5f0c2a\\\",\\\"status\\\":\\\"failed\\\",\\\"reason\\\":\\\"30003\\\"}\"\n]"
+      }
+    ],
+    "sms-reports-secret": [
       {
-        "label": "the wrong number",
-        "code": "{\n  \"attempt\": 1,\n  \"isParked\": true,\n  \"lastError\": {\n    \"name\": \"SmsInvalidError\",\n    \"message\": \"SMS message for main is invalid (to)\"\n  }\n}"
-      },
-      {
-        "label": "with its own sendAt",
-        "code": "\"leyyo.sms.delayed.send-at\""
-      },
-      {
-        "label": "an unknown connection",
-        "code": "\"leyyo.sms.not-found\""
+        "label": "reports",
+        "code": "[\n  {\n    \"messageId\": \"0A0000000123ABCD1\",\n    \"to\": \"+905321234567\",\n    \"status\": \"delivered\",\n    \"providerStatus\": \"delivered\",\n    \"at\": \"2026-11-26T09:14:03.000Z\"\n  }\n]"
       }
     ],
     "sms-limits": [
       {
-        "label": "the base",
-        "code": "{\n  \"defaultConnection\": \"main\",\n  \"oneNumberPerCallAtOnce\": 4,\n  \"encodings\": [\n    \"gsm-7\",\n    \"ucs-2\"\n  ],\n  \"senderKinds\": [\n    \"alphanumeric\",\n    \"phone\",\n    \"short-code\"\n  ]\n}"
-      },
-      {
-        "label": "regions and sandboxes",
-        "code": "{\n  \"alibaba\": [\n    \"https://dysmsapi.ap-southeast-1.aliyuncs.com/\",\n    \"https://dysmsapi.ap-southeast-5.aliyuncs.com/\",\n    \"https://dysmsapi.eu-central-1.aliyuncs.com/\"\n  ],\n  \"huawei\": [\n    \"https://smsapi.cn-north-4.myhuaweicloud.com:443\",\n    \"https://smsapi.ap-southeast-1.myhuaweicloud.com:443\"\n  ],\n  \"tencent\": \"https://sms.intl.tencentcloudapi.com\",\n  \"sinch\": {\n    \"api\": {\n      \"us\": \"https://us.sms.api.sinch.com\",\n      \"eu\": \"https://eu.sms.api.sinch.com\",\n      \"au\": \"https://au.sms.api.sinch.com\",\n      \"br\": \"https://br.sms.api.sinch.com\",\n      \"ca\": \"https://ca.sms.api.sinch.com\"\n    },\n    \"oauth\": {\n      \"us\": \"https://zt.us.sms.api.sinch.com\",\n      \"eu\": \"https://zt.eu.sms.api.sinch.com\"\n    }\n  },\n  \"netgsmSandbox\": \"https://ext-sandbox.netgsm.com.tr\",\n  \"mobildevTest\": \"https://test-xmlapi.mobildev.com\",\n  \"acsScope\": \"https://communication.azure.com/.default\"\n}"
-      },
-      {
-        "label": "limits checked before the call",
-        "code": "{\n  \"acs\": {\n    \"recipients\": 100,\n    \"textLength\": 2048\n  },\n  \"huawei\": {\n    \"recipients\": 500\n  },\n  \"netgsm\": {\n    \"recipients\": 100\n  },\n  \"iletimerkezi\": {\n    \"recipients\": 50000\n  },\n  \"verimor\": {\n    \"recipients\": 50000\n  }\n}"
+        "label": "calls",
+        "code": "3"
       }
     ]
   }

@@ -292,7 +292,7 @@ try {
     id: 'class',
     label: 'Rules of a whole object',
     summary:
-      'A validator with `targets: ["class"]` is written on the DTO and checks the input object after its fields: one of two fields, both or neither, a sum of parts. `@RequiresAny` and `@RequiresEvery` of `@leyyo/rule-validator` are such rules. `classRulesOf(Dto)` lists them, with those an interface brings from its record (`leyyo.RequiresAny<[...]>`), for a tool that writes the schema of the DTO.',
+      'A validator with `targets: ["class"]` is written on the DTO and checks the input object after its fields: one of two fields, both or neither, a sum of parts. `@RequiresAny` and `@RequiresEvery` of `@leyyo/rule-validator` are such rules. `classRulesOf(Dto)` lists them, with those an interface brings from its record (`leyyo.RequiresAny<[...]>`), for a tool that writes the schema of the DTO. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service\'s types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.',
     examples: [
       {
         id: 'rules-class',
@@ -300,6 +300,7 @@ try {
         intro: 'Both rules are broken; their violations have the path of the object itself, `$`.',
         kind: 'run',
         logs: false,
+        compiled: 'booking',
         code: `import { classRulesOf, defineNamespace, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
 import { RequiresAny } from '@leyyo/rule-validator';
 
@@ -323,6 +324,7 @@ class BookingDto {
   @Field('date') pickUpAt!: Date;
   @Field('date') returnAt!: Date;
 }
+// compiled-end
 
 try {
   parseInput({ pickUpAt: '2026-11-21T10:00:00Z', returnAt: '2026-11-21T09:00:00Z' }, BookingDto);
@@ -330,6 +332,33 @@ try {
   out('refused', (e as ValidationError).items.map((item) => item.message));
 }
 out('class rules', classRulesOf(BookingDto).map((rule) => rule.spec.fqn));`,
+      },
+      {
+        id: 'rules-class-interface',
+        title: 'An email or a phone, on an interface (suggested)',
+        intro:
+          'The interface extends the rule: `leyyo.RequiresAny<[...]>` of `@leyyo/rule-types` is a marker type that `leyyo gen` records as a rule of the whole object. The four key rules (`RequiresAny`, `RequiresEvery`, `BanKeysAny`, `BanKeysEvery`) work this way; a whole-object rule of your own, like the return after the pick-up above, still needs a class today.',
+        kind: 'run',
+        logs: false,
+        compiled: 'booking',
+        code: `import { defineNamespace, parseInput, ValidationError } from '@leyyo/core';
+import type { Email, leyyo, PlainText } from '@leyyo/rule-types';
+
+const FQN = defineNamespace('velo.shop');
+
+export interface Booking extends leyyo.RequiresAny<['email', 'phone']> {
+  email?: Email;
+  phone?: PlainText;
+  pickUpAt: Date;
+  returnAt: Date;
+}
+// compiled-end
+
+try {
+  parseInput({ pickUpAt: '2026-11-21T10:00:00Z', returnAt: '2026-11-21T12:00:00Z' }, FQN.of('Booking'));
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}`,
       },
     ],
     nest: 'class-validator has no rule on a class: a decorator on one field reads the others through `args.object`, so the error lands on that field.',

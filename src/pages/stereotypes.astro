@@ -47,11 +47,12 @@ const outputs = {
   headings={partHeadings(STEREOTYPES_SECTIONS)}
 >
   <p>
-    leyyo knows what a project defines without running it. The outputs come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    leyyo knows what a project defines without running it. The examples run as they are shown,
+    against the published packages. A <code>// →</code> comment shows what a line printed when the
+    examples were run; a longer value is shown next to the code.
   </p>
 
-  <PartedSections sections={STEREOTYPES_SECTIONS} outputs={outputs} page="stereotypes">
+  <PartedSections sections={STEREOTYPES_SECTIONS} outputs={outputs} page="stereotypes" natural>
     <p>
       Every definition has a name that lasts (its FQN, <code>velo.shop.RentalService</code>) and a
       role (its stereotype: a service, a DTO, an error, a config...). The name is how errors cross

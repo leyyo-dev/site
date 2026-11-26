@@ -403,6 +403,7 @@ out('bike', bike);`,
         logs: false,
         code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
+import type { Stored } from '@leyyo/entity-types';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test';
@@ -440,7 +441,7 @@ const bikes = new BikeRepo();
 const { id } = await bikes.insert({ state: bikeMachine.initial, batteryPercent: 80 });
 
 /** One request: read the bike, ask the machine, save the answer on the revision that was read. */
-async function rent(bike: Bike & { _revision?: number }): Promise<void> {
+async function rent(bike: Stored<Bike>): Promise<void> {
   const { to } = await bikeMachine.transition({ from: bike.state, to: 'rented', doc: bike });
   await bikes.update(id, { state: to }, { revision: bike._revision });
 }
@@ -813,6 +814,7 @@ await app.stop();`,
 import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
 import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
+import type { Stored } from '@leyyo/entity-types';
 import { MemoryEntityStore } from '@leyyo/entity/testing';
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
@@ -851,7 +853,7 @@ const settle = async (jobs: number): Promise<void> => {
 // hide-end
 
 await bikes.create({ id: 'b-30', batteryPercent: 80 });
-const shown = (await bikes.move('b-30', { to: 'reserved', payload: { customer: 'Mateo Rossi' } })) as RentalBike & { _revision: number };
+const shown = (await bikes.move('b-30', { to: 'reserved', payload: { customer: 'Mateo Rossi' } })) as Stored<RentalBike>; // move gives the record without its system fields typed
 await repo.update('b-30', { batteryPercent: 75 }); // another write in between
 
 try {

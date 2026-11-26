@@ -13,6 +13,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import Kind from '../components/Kind.astro';
+import PillGroups from '../components/PillGroups.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -103,7 +104,7 @@ const KEY_TABLES: readonly {
     come from running each example against the packages with <code>npm run examples:generate</code>.
   </p>
 
-  <PartedSections sections={SCANNERS_SECTIONS} outputs={outputs} page="scanners">
+  <PartedSections sections={SCANNERS_SECTIONS} outputs={outputs} page="scanners" natural>
     <p>
       A virus scanner is one more <a href="/data-sources/#names">data source</a>: a named
       connection, set up the same way for every driver, opened at the start and closed at the end,
@@ -216,32 +217,16 @@ const KEY_TABLES: readonly {
     </div>
 
     <h3 id="developer-errors">Developer errors</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Package</th>
-            <th>Keys</th>
-          </tr>
-        </thead>
-        <tbody>
-          {SCANNERS_DEV_ERRORS.map((g) => (
-            <tr>
-              <td>
-                <Kind kind="package" name={g.pkg} />
-              </td>
-              <td>
-                {g.keys.map((key) => (
-                  <>
-                    <Kind kind="error" name={key} href={errorKeyTool.hrefOf(key)} />{' '}
-                  </>
-                ))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <PillGroups
+      groups={SCANNERS_DEV_ERRORS.map((g) => ({
+        parent: { kind: 'package' as const, name: g.pkg },
+        children: g.keys.map((key) => ({
+          kind: 'error' as const,
+          name: key,
+          href: errorKeyTool.hrefOf(key),
+        })),
+      }))}
+    />
     <p class="ly-small">
       The packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer; the drivers
       take <code>@leyyo/scanner</code> too (2.0.2 or later for the cloud drivers 2.0.2, which read

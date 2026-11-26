@@ -6,78 +6,82 @@
         "code": "{\n  \"id\": \"memory-1-checkout\",\n  \"url\": \"https://payment.memory.invalid/checkout/memory-1\",\n  \"paymentId\": \"memory-1\"\n}"
       },
       {
-        "label": "the notification",
-        "code": "[\n  {\n    \"id\": \"memory-event-2\",\n    \"type\": \"payment.succeeded\",\n    \"paymentId\": \"memory-1\",\n    \"status\": \"succeeded\",\n    \"amount\": {\n      \"value\": 1050,\n      \"currency\": \"EUR\"\n    },\n    \"reference\": \"R-1001\"\n  }\n]"
-      },
-      {
-        "label": "the payment",
-        "code": "{\n  \"status\": \"succeeded\",\n  \"amount\": {\n    \"value\": 1050,\n    \"currency\": \"EUR\"\n  },\n  \"reference\": \"R-1001\"\n}"
+        "label": "status",
+        "code": "\"succeeded\""
       }
     ],
     "payments-checks": [
       {
-        "label": "refused",
-        "code": "{\n  \"a fraction of a cent\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"amount\"\n  },\n  \"a currency in lower case\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"currency\"\n  },\n  \"a return over http\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"return-url\"\n  },\n  \"items that do not add up\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"items\"\n  },\n  \"a key with a space\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"idempotency-key\"\n  },\n  \"a customer with no e-mail\": {\n    \"error\": \"PaymentInvalidError\",\n    \"field\": \"customer\"\n  }\n}"
+        "label": "error",
+        "code": "\"PaymentInvalidError\""
+      },
+      {
+        "label": "field",
+        "code": "\"amount\""
       }
     ],
     "payments-money": [
       {
-        "label": "exponents",
-        "code": "{\n  \"EUR\": 2,\n  \"JPY\": 0,\n  \"KWD\": 3,\n  \"TRY\": 2,\n  \"XYZ\": \"not a currency\"\n}"
+        "label": "eur",
+        "code": "\"10.50\""
       },
       {
-        "label": "to decimal",
-        "code": "{\n  \"eur\": \"10.50\",\n  \"jpy\": \"1050\",\n  \"kwd\": \"1.050\"\n}"
+        "label": "jpy",
+        "code": "\"1050\""
       },
       {
-        "label": "to minor",
-        "code": "{\n  \"eur\": 1050,\n  \"kwd\": 1250\n}"
+        "label": "kwd",
+        "code": "\"1.050\""
       },
       {
-        "label": "ISK 5 as Stripe takes it",
-        "code": "500"
+        "label": "minor",
+        "code": "1250"
       }
     ],
     "payments-life": [
       {
-        "label": "features",
-        "code": "[\n  \"create\",\n  \"checkout\",\n  \"get\",\n  \"capture\",\n  \"partial-capture\",\n  \"cancel\",\n  \"refund\",\n  \"partial-refund\",\n  \"verify\"\n]"
+        "label": "held",
+        "code": "\"authorized\""
       },
       {
-        "label": "created",
-        "code": "{\n  \"status\": \"authorized\",\n  \"amount\": {\n    \"value\": 3000,\n    \"currency\": \"EUR\"\n  }\n}"
+        "label": "charged",
+        "code": "{\n  \"value\": 2500,\n  \"currency\": \"EUR\"\n}"
       },
       {
-        "label": "captured 25.00",
-        "code": "{\n  \"status\": \"succeeded\",\n  \"captured\": {\n    \"value\": 2500,\n    \"currency\": \"EUR\"\n  }\n}"
+        "label": "after goodwill",
+        "code": "\"partially-refunded\""
       },
       {
-        "label": "refunded 10.00",
-        "code": "{\n  \"refund\": \"succeeded\",\n  \"payment\": \"partially-refunded\"\n}"
-      },
-      {
-        "label": "refunded the rest",
+        "label": "after insurance",
         "code": "\"refunded\""
-      },
-      {
-        "label": "refund more than is left",
-        "code": "\"PaymentRejectedError\""
       }
     ],
     "payments-idempotency": [
       {
-        "label": "the same payment",
-        "code": "{\n  \"first\": \"memory-1\",\n  \"again\": \"memory-1\",\n  \"same\": true\n}"
+        "label": "first",
+        "code": "\"memory-1\""
       },
       {
-        "label": "the key with another amount",
-        "code": "{\n  \"error\": \"PaymentConflictError\",\n  \"idempotencyKey\": \"order-R-3001\"\n}"
+        "label": "again",
+        "code": "\"memory-1\""
+      },
+      {
+        "label": "error",
+        "code": "\"PaymentConflictError\""
       }
     ],
     "payments-notifications": [
       {
-        "label": "verified",
-        "code": "[\n  {\n    \"id\": \"evt_1Q\",\n    \"type\": \"payment_intent.succeeded\",\n    \"paymentId\": \"pi_3Q\",\n    \"status\": \"succeeded\",\n    \"amount\": {\n      \"value\": 1050,\n      \"currency\": \"EUR\"\n    },\n    \"reference\": \"R-1001\"\n  }\n]"
+        "label": "type",
+        "code": "\"payment_intent.succeeded\""
+      },
+      {
+        "label": "reference",
+        "code": "\"R-1001\""
+      },
+      {
+        "label": "amount",
+        "code": "{\n  \"value\": 1050,\n  \"currency\": \"EUR\"\n}"
       },
       {
         "label": "tampered",
@@ -86,15 +90,15 @@
     ],
     "payments-webhook-route": [
       {
-        "label": "a signed notification",
+        "label": "POST /payments/notifications",
         "code": "\"204\""
       },
       {
-        "label": "a byte of it changed",
+        "label": "the same, a byte changed",
         "code": "\"401 leyyo.payment.PaymentSignatureError\""
       },
       {
-        "label": "PayTR",
+        "label": "POST /payments/paytr/notifications",
         "code": "{\n  \"answer\": \"200 OK\",\n  \"contentType\": \"text/plain; charset=utf-8\"\n}"
       },
       {
@@ -102,8 +106,8 @@
         "code": "\"401 leyyo.payment.PaymentSignatureError\""
       },
       {
-        "label": "the handlers saw",
-        "code": "[\n  \"payment.succeeded memory-1 succeeded\",\n  \"paytr.success R1002 succeeded\"\n]"
+        "label": "logged",
+        "code": "[\n  \"paid {\\\"type\\\":\\\"payment.succeeded\\\",\\\"paymentId\\\":\\\"memory-1\\\",\\\"status\\\":\\\"succeeded\\\"}\",\n  \"paid {\\\"type\\\":\\\"paytr.success\\\",\\\"paymentId\\\":\\\"R1002\\\",\\\"status\\\":\\\"succeeded\\\"}\"\n]"
       }
     ],
     "payments-drivers": [
@@ -116,22 +120,12 @@
         "code": "{\n  \"path\": \"POST /v1/checkout/sessions\",\n  \"key\": \"order-R-4001\",\n  \"form\": {\n    \"mode\": \"payment\",\n    \"success_url\": \"https://shop.example/r\",\n    \"client_reference_id\": \"R-4001\",\n    \"metadata[reference]\": \"R-4001\",\n    \"line_items[0][quantity]\": \"2\",\n    \"line_items[0][price_data][currency]\": \"eur\",\n    \"line_items[0][price_data][unit_amount]\": \"1000\",\n    \"line_items[0][price_data][product_data][name]\": \"City bike, 1 day\",\n    \"line_items[1][quantity]\": \"1\",\n    \"line_items[1][price_data][currency]\": \"eur\",\n    \"line_items[1][price_data][unit_amount]\": \"1500\",\n    \"line_items[1][price_data][product_data][name]\": \"Helmet\",\n    \"payment_intent_data[metadata][reference]\": \"R-4001\"\n  }\n}"
       },
       {
-        "label": "a declined card, as a caller of the service gets it",
-        "code": "{\n  \"status\": 402,\n  \"body\": {\n    \"name\": \"leyyo.payment.PaymentDeclinedError\",\n    \"message\": \"Payment of main was declined (create)\",\n    \"params\": {\n      \"connection\": \"main\",\n      \"op\": \"create\",\n      \"reason\": \"insufficient_funds\",\n      \"idempotencyKey\": \"order-R-4002\",\n      \"$status\": 402,\n      \"url\": \"undefined\",\n      \"durationMs\": \"<ms>\"\n    },\n    \"services\": [\n      \"rentals\"\n    ]\n  }\n}"
-      }
-    ],
-    "payments-constants": [
-      {
-        "label": "the base",
-        "code": "{\n  \"defaultConnection\": \"main\",\n  \"callTimeoutMs\": 60000,\n  \"webhookToleranceMs\": 300000,\n  \"statuses\": [\n    \"requires-action\",\n    \"pending\",\n    \"authorized\",\n    \"succeeded\",\n    \"canceled\",\n    \"expired\",\n    \"failed\",\n    \"refunded\",\n    \"partially-refunded\"\n  ],\n  \"refundStatuses\": [\n    \"pending\",\n    \"succeeded\",\n    \"failed\",\n    \"canceled\"\n  ],\n  \"actions\": [\n    \"redirect\",\n    \"client\"\n  ],\n  \"captureModes\": [\n    \"automatic\",\n    \"manual\"\n  ],\n  \"features\": [\n    \"create\",\n    \"checkout\",\n    \"get\",\n    \"capture\",\n    \"partial-capture\",\n    \"cancel\",\n    \"refund\",\n    \"partial-refund\",\n    \"verify\"\n  ]\n}"
+        "label": "reason",
+        "code": "\"insufficient_funds\""
       },
       {
-        "label": "addresses: production and sandbox",
-        "code": "{\n  \"stripe\": \"https://api.stripe.com\",\n  \"adyenTest\": \"https://checkout-test.adyen.com\",\n  \"paypal\": [\n    \"https://api-m.paypal.com\",\n    \"https://api-m.sandbox.paypal.com\"\n  ],\n  \"mollie\": \"https://api.mollie.com\",\n  \"square\": [\n    \"https://connect.squareup.com\",\n    \"https://connect.squareupsandbox.com\"\n  ],\n  \"braintree\": [\n    \"https://payments.braintree-api.com\",\n    \"https://payments.sandbox.braintree-api.com\"\n  ],\n  \"razorpay\": \"https://api.razorpay.com\",\n  \"mercadopago\": \"https://api.mercadopago.com\",\n  \"paytr\": \"https://www.paytr.com\",\n  \"craftgate\": [\n    \"https://api.craftgate.io\",\n    \"https://sandbox-api.craftgate.io\"\n  ],\n  \"paddle\": [\n    \"https://api.paddle.com\",\n    \"https://sandbox-api.paddle.com\"\n  ],\n  \"iyzico\": [\n    \"https://api.iyzipay.com\",\n    \"https://sandbox-api.iyzipay.com\"\n  ],\n  \"amazonpay\": {\n    \"na\": \"pay-api.amazon.com\",\n    \"eu\": \"pay-api.amazon.eu\",\n    \"jp\": \"pay-api.amazon.jp\"\n  },\n  \"wechatpay\": \"https://api.mch.weixin.qq.com\"\n}"
-      },
-      {
-        "label": "versions and signatures",
-        "code": "{\n  \"adyen\": \"v72\",\n  \"square\": \"2026-11-18\",\n  \"braintree\": \"2019-01-01\",\n  \"amazonpay\": \"AMZN-PAY-RSASSA-PSS-V2\",\n  \"wechatpay\": \"WECHATPAY2-SHA256-RSA2048\"\n}"
+        "label": "reply",
+        "code": "{\n  \"status\": 402,\n  \"name\": \"leyyo.payment.PaymentDeclinedError\"\n}"
       }
     ]
   }

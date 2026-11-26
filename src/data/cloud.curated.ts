@@ -23,14 +23,14 @@ export const CLOUD_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'cloud-fields',
-        title: 'The config of an AWS driver, read from its keys',
+        title: 'The AWS config of a queue driver',
         intro:
-          'A queue driver’s config extends the AWS fields; the keys of the environment fill them under its prefix.',
+          'The jobs service gets an SQS queue in another account, reached through a role. Its config extends the AWS fields and reads them under its own prefix, so ops set three keys and no code changes.',
         kind: 'run',
         logs: false,
         code: `import { Config, defineNamespace, Field, config } from '@leyyo/core';
 import { awsCredentials } from '@leyyo/cloud-aws';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.jobs');
 
@@ -39,14 +39,27 @@ class QueueAwsConfig extends awsCredentials.fieldsOf(Object) {
   @Field('leyyo.core.PlainText | undefined') endpoint: string | undefined;
 }
 
+// the pod's environment:
+// QUEUE_AWS_REGION=eu-central-1
+// QUEUE_AWS_PROFILE=velo-dev
+// QUEUE_AWS_ROLE_ARN=arn:aws:iam::123456789012:role/jobs
+// hide-start
 const app = await testKit.app({
   classes: [],
-  config: { QUEUE_AWS_REGION: 'eu-central-1', QUEUE_AWS_PROFILE: 'velo-dev', QUEUE_AWS_ROLE_ARN: 'arn:aws:iam::123456789012:role/jobs' },
+  config: {
+    QUEUE_AWS_REGION: 'eu-central-1',
+    QUEUE_AWS_PROFILE: 'velo-dev',
+    QUEUE_AWS_ROLE_ARN: 'arn:aws:iam::123456789012:role/jobs',
+  },
 });
-const read = config.get(QueueAwsConfig);
-out('read', { region: read.region, profile: read.profile, roleArn: read.roleArn, accessKeyId: read.accessKeyId });
-out('has a source of its own', awsCredentials.hasSource(read));
-await app.stop();`,
+// hide-end
+
+const queueAws = config.get(QueueAwsConfig);
+out('region', queueAws.region);
+out('profile', queueAws.profile);
+out('roleArn', queueAws.roleArn);
+out('hasSource', awsCredentials.hasSource(queueAws));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each SDK client is given its credentials by the application, each a little differently; a profile or a role is set up per client.',
@@ -56,27 +69,48 @@ await app.stop();`,
     level: 'beginner',
     label: 'AWS: providers and signatures',
     summary:
-      '`awsCredentials.providerOf(options)` gives a credential provider of the AWS SDK built from the fields: the keys, a profile or a web identity token file as the base (at most one), a role assumed with it (`roleArn`), else the SDK’s default chain. `sdkProviderOf(options)` gives `undefined` when no source is set, so an SDK client keeps its own chain. The provider keeps the credentials until five minutes before they expire, and the calls that wait for a read share it. `signerOf({ credentials, region, service })` gives a `signer` of `HttpClient` that signs plain HTTP calls with SigV4 (Neptune, OpenSearch, IoT Core), reading the credentials once per request; `@aws-sdk/credential-providers` and the signers are loaded only on first use.',
+      '`awsCredentials.providerOf(options)` gives a credential provider of the AWS SDK built from the fields: the keys, a profile or a web identity token file as the base (at most one), a role assumed with it (`roleArn`), else the SDK’s default chain. `sdkProviderOf(options)` gives `undefined` when no source is set, so an SDK client keeps its own chain. The provider keeps the credentials until five minutes before they expire, and the calls that wait for a read share it. `signerOf({ credentials, region, service })` gives a `signer` of `HttpClient` that signs plain HTTP calls with SigV4 (Neptune, OpenSearch, IoT Core), reading the credentials once per request; it adds the `Authorization` and `X-Amz-Date` headers (and `X-Amz-Security-Token` with a session token), the credential scope of the date, the region and the service in the first. A signer without `region` or `service` is `leyyo.cloud.aws.invalid-signer`. `@aws-sdk/credential-providers` and the signers are loaded only on first use.',
     examples: [
       {
         id: 'cloud-aws',
-        title: 'Static keys, the default chain, and a signed request',
-        intro:
-          'Keys given: a provider that answers them; none: `undefined` for the SDK. Then a Neptune request signed with SigV4 (the signature left out).',
+        title: 'Static keys for a local run',
+        intro: 'The provider answers the keys it was given, as the AWS SDK asks for them.',
         kind: 'run',
         logs: false,
         code: `import { awsCredentials } from '@leyyo/cloud-aws';
 
-const options = { accessKeyId: 'AKIAEXAMPLEVELO00001', secretAccessKey: 'velo/secret/key/example/0000000000000000', region: 'eu-central-1' };
-const provider = awsCredentials.providerOf(options);
-const identity = await provider();
-out('the keys answered', { accessKeyId: identity.accessKeyId, hasSecret: identity.secretAccessKey.length > 0 });
-out('for an SDK client without a source', awsCredentials.sdkProviderOf({}));
+const credentials = awsCredentials.providerOf({
+  accessKeyId: 'AKIAEXAMPLEVELO00001',
+  secretAccessKey: 'velo/secret/key/example/0000000000000000',
+  region: 'eu-central-1',
+});
 
-const signer = awsCredentials.signerOf({ credentials: provider, region: 'eu-central-1', service: 'neptune-db' });
-const headers = await signer({ method: 'POST', url: 'https://db.cluster-x.eu-central-1.neptune.amazonaws.com:8182/gremlin', headers: {}, body: '{"gremlin":"g.V().count()"}', isStreamBody: false });
-const auth = String(headers['authorization'] ?? headers['Authorization']);
-out('signed', { authorization: auth.replace(/Signature=[0-9a-f]+/, 'Signature=…').replace(/\\/\\d{8}\\//, '/<date>/'), headers: Object.keys(headers).sort() });`,
+const identity = await credentials();
+out('accessKeyId', identity.accessKeyId);`,
+      },
+      {
+        id: 'cloud-aws-signer',
+        title: 'A Neptune query signed with SigV4',
+        intro:
+          'A plain HTTP call to Neptune: the signer adds the headers of the signature to the request.',
+        kind: 'run',
+        logs: false,
+        code: `import { awsCredentials } from '@leyyo/cloud-aws';
+
+const credentials = awsCredentials.providerOf({
+  accessKeyId: 'AKIAEXAMPLEVELO00001',
+  secretAccessKey: 'velo/secret/key/example/0000000000000000',
+});
+const signer = awsCredentials.signerOf({ credentials, region: 'eu-central-1', service: 'neptune-db' });
+
+const headers = await signer({
+  method: 'POST',
+  url: 'https://db.cluster-x.eu-central-1.neptune.amazonaws.com:8182/gremlin',
+  headers: {},
+  body: '{"gremlin":"g.V().count()"}',
+  isStreamBody: false,
+});
+out('added', Object.keys(headers));`,
       },
     ],
     nest: 'The SDK’s credential chain per client; plain HTTP calls are signed with `@aws-sdk/signature-v4` written by hand.',
@@ -86,33 +120,50 @@ out('signed', { authorization: auth.replace(/Signature=[0-9a-f]+/, 'Signature=�
     level: 'beginner',
     label: 'Azure: Entra ID credentials and tokens',
     summary:
-      '`azureCredentials.credentialOf(options)` gives a `TokenCredential` of `@azure/identity` for an SDK client: a client secret or a client certificate of an app registration, a federated token file (AKS workload identity of another app) or a user-assigned managed identity, at most one; without one, `DefaultAzureCredential` (environment, workload identity, managed identity, then the developer tools; in production `AZURE_TOKEN_CREDENTIALS=prod` keeps those out). `bearerOf(credential, scopes)` gives the `tokenProvider` of an `HttpClient` for REST calls (Microsoft Graph). The keys of a service (a storage account key, a Cosmos DB key, a Service Bus SAS, an ACS access key) stay the driver’s own options: a driver uses its key when one is set, else the credential.',
+      '`azureCredentials.credentialOf(options)` gives a `TokenCredential` of `@azure/identity` for an SDK client: a client secret or a client certificate of an app registration, a federated token file (AKS workload identity of another app) or a user-assigned managed identity, at most one; without one, `DefaultAzureCredential` (environment, workload identity, managed identity, then the developer tools; in production `AZURE_TOKEN_CREDENTIALS=prod` keeps those out). `bearerOf(credential, scopes)` gives the `tokenProvider` of an `HttpClient` for REST calls (Microsoft Graph): it keeps the token until five minutes before it expires (or its refresh time), and calls made while a token is asked for share that one request, so Entra ID is asked once; a credential that answers no token is `leyyo.cloud.azure.no-token`. The keys of a service (a storage account key, a Cosmos DB key, a Service Bus SAS, an ACS access key) stay the driver’s own options: a driver uses its key when one is set, else the credential.',
     examples: [
       {
         id: 'cloud-azure',
-        title: 'An app registration, and a token kept and shared',
+        title: 'The app registration of a Graph mailer',
         intro:
-          'The credential a secret makes (`@azure/identity` is loaded only when a token is asked for); then a bearer over a stub credential: five calls at once and one more later ask Entra ID once.',
+          'A client secret is a source of its own; the credential goes to an SDK client, or to `bearerOf` for REST calls.',
         kind: 'run',
         logs: false,
         code: `import { azureCredentials } from '@leyyo/cloud-azure';
 
-const credential = azureCredentials.credentialOf({ tenantId: '00000000-0000-0000-0000-00000000aaaa', clientId: '00000000-0000-0000-0000-00000000bbbb', clientSecret: 'velo-secret' });
-out('a TokenCredential, its library loaded on the first token', typeof credential.getToken);
-out('the sources', { secret: azureCredentials.hasSource({ tenantId: 't', clientId: 'c', clientSecret: 's' }), none: azureCredentials.hasSource({}) });
+const mailer = {
+  tenantId: '00000000-0000-0000-0000-00000000aaaa',
+  clientId: '00000000-0000-0000-0000-00000000bbbb',
+  clientSecret: 'velo-secret',
+};
+out('hasSource', azureCredentials.hasSource(mailer));
 
-let asked = 0;
-const stub = {
+const credential = azureCredentials.credentialOf(mailer); // @azure/identity loads on the first token
+const graphToken = azureCredentials.bearerOf(credential, 'https://graph.microsoft.com/.default');`,
+      },
+      {
+        id: 'cloud-azure-bearer',
+        title: 'One token for many Graph calls',
+        intro:
+          'Five calls at once and one more later. The credential here stands for Entra ID and numbers the tokens it issues.',
+        kind: 'run',
+        logs: false,
+        code: `import { azureCredentials } from '@leyyo/cloud-azure';
+
+let issued = 0;
+const entraId = {
   getToken: async () => {
-    asked += 1;
-    await new Promise((r) => setTimeout(r, 10));
-    return { token: \`eyJ.token-\${asked}\`, expiresOnTimestamp: Date.now() + 3600_000 };
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    return { token: \`eyJ.token-\${++issued}\`, expiresOnTimestamp: Date.now() + 3600_000 };
   },
 };
-const bearer = azureCredentials.bearerOf(stub, 'https://graph.microsoft.com/.default');
-const tokens = await Promise.all([bearer(), bearer(), bearer(), bearer(), bearer()]);
-const later = await bearer();
-out('tokens', { distinct: [...new Set([...tokens, later])], askedEntraId: asked });`,
+
+const graphToken = azureCredentials.bearerOf(entraId, 'https://graph.microsoft.com/.default');
+const tokens = await Promise.all([graphToken(), graphToken(), graphToken(), graphToken(), graphToken()]);
+out('tokens', tokens);
+
+const later = await graphToken();
+out('later', later);`,
       },
     ],
     nest: 'An `@azure/identity` credential per client, chosen and configured by the application.',
@@ -122,25 +173,35 @@ out('tokens', { distinct: [...new Set([...tokens, later])], askedEntraId: asked 
     level: 'beginner',
     label: 'Google Cloud: Application Default Credentials and tokens',
     summary:
-      '`gcpCredentials.authOf(options)` gives a `GoogleAuth` of `google-auth-library` for an SDK client (`authClient`): `credentialsJson` (a service account key or a Workload Identity Federation configuration), else Application Default Credentials (the file of `GOOGLE_APPLICATION_CREDENTIALS`, the gcloud user, GKE workload identity, the metadata server); with `impersonateServiceAccount` it acts as another account (the base needs `roles/iam.serviceAccountTokenCreator` on it). There is no key file option: ADC reads the file itself, and a driver that needs a key of its own takes its content. `subject` (in code) is the Workspace user a service account acts for through domain-wide delegation, as Gmail sends as a mailbox. `bearerOf(auth)` gives the `tokenProvider` of an `HttpClient`, asking the auth on every call; the library’s client keeps and refreshes the token. The scopes are `cloud-platform` unless the options give others.',
+      '`gcpCredentials.authOf(options)` gives a `GoogleAuth` of `google-auth-library` for an SDK client (`authClient`): `credentialsJson` (a service account key or a Workload Identity Federation configuration), else Application Default Credentials (the file of `GOOGLE_APPLICATION_CREDENTIALS`, the gcloud user, GKE workload identity, the metadata server); with `impersonateServiceAccount` it acts as another account (the base needs `roles/iam.serviceAccountTokenCreator` on it). There is no key file option: ADC reads the file itself, and a driver that needs a key of its own takes its content. `subject` (in code) is the Workspace user a service account acts for through domain-wide delegation, as Gmail sends as a mailbox. `bearerOf(auth)` gives the `tokenProvider` of an `HttpClient`, asking the auth on every call; the library’s client keeps and refreshes the token. An auth that answers no token is `leyyo.cloud.gcp.no-token`. The scopes are `cloud-platform` unless the options give others.',
     examples: [
       {
         id: 'cloud-gcp',
-        title: 'Tokens through the auth, and an auth that gives none',
+        title: 'Tokens of a BigQuery REST call',
         intro:
-          'The bearer asks the `GoogleAuth` on every call (its client keeps and refreshes the token); an auth that answers no token is a developer error.',
+          'The bearer asks the `GoogleAuth` on every call; its client keeps and refreshes the token. The auth here stands for one that numbers its tokens.',
         kind: 'run',
         logs: false,
         code: `import type { GoogleAuth } from 'google-auth-library';
 import { gcpCredentials } from '@leyyo/cloud-gcp';
 
-let asked = 0;
-const auth = { getAccessToken: async () => \`ya29.token-\${++asked}\` } as unknown as GoogleAuth;
-const bearer = gcpCredentials.bearerOf(auth);
-out('two calls', [await bearer(), await bearer()]);
-const empty = gcpCredentials.bearerOf({ getAccessToken: async () => null } as unknown as GoogleAuth);
-out('no token', await empty().then(() => 'a token', (e: { code?: string }) => e.code));
-out('a JSON of its own counts as a source', { withJson: gcpCredentials.hasSource({ credentialsJson: '{"type":"service_account"}' }), adc: gcpCredentials.hasSource({}) });`,
+let issued = 0;
+const auth = { getAccessToken: async () => \`ya29.token-\${++issued}\` } as unknown as GoogleAuth;
+
+const bigQueryToken = gcpCredentials.bearerOf(auth);
+out('first', await bigQueryToken());
+out('second', await bigQueryToken());`,
+      },
+      {
+        id: 'cloud-gcp-source',
+        title: 'A key of its own, or Application Default Credentials',
+        intro: 'A driver given `credentialsJson` uses it; without one, ADC finds the credentials.',
+        kind: 'run',
+        logs: false,
+        code: `import { gcpCredentials } from '@leyyo/cloud-gcp';
+
+out('with a key', gcpCredentials.hasSource({ credentialsJson: '{"type":"service_account"}' }));
+out('on GKE', gcpCredentials.hasSource({}));`,
       },
     ],
     nest: 'Each Google client resolves ADC itself; a key file path per client, impersonation configured by hand.',
@@ -155,31 +216,18 @@ out('a JSON of its own counts as a source', { withJson: gcpCredentials.hasSource
     examples: [
       {
         id: 'cloud-mistakes',
-        title: 'Seven setups that never reach a cloud',
-        intro: 'Each refused with its key.',
+        title: 'A secret key forgotten',
+        intro: 'The access key is set, the secret is not: the driver refuses to open.',
         kind: 'run',
         logs: false,
-        code: `import { awsCredentials } from '@leyyo/cloud-aws';
-import { azureCredentials } from '@leyyo/cloud-azure';
-import { gcpCredentials } from '@leyyo/cloud-gcp';
+        code: `import { DeveloperError } from '@leyyo/core';
+import { awsCredentials } from '@leyyo/cloud-aws';
 
-async function refusal(work: () => unknown): Promise<string> {
-  try {
-    await work();
-    return 'accepted';
-  } catch (e) {
-    return String((e as { code?: string }).code ?? (e as Error).name);
-  }
-}
-out('refused', {
-  'AWS: half a key pair': await refusal(() => awsCredentials.providerOf({ accessKeyId: 'AKIAEXAMPLE' })),
-  'AWS: keys and a profile': await refusal(() => awsCredentials.providerOf({ accessKeyId: 'AKIAEXAMPLE', secretAccessKey: 'x', profile: 'velo' })),
-  'AWS: an external id without a role': await refusal(() => awsCredentials.providerOf({ profile: 'velo', externalId: 'ext-1' })),
-  'Azure: a secret and a managed identity': await refusal(() => azureCredentials.credentialOf({ tenantId: 't', clientId: 'c', clientSecret: 's', managedIdentityClientId: 'm' })),
-  'Azure: a secret without a tenant': await refusal(() => azureCredentials.credentialOf({ clientSecret: 's' })),
-  'Google: a JSON that is no object': await refusal(() => gcpCredentials.authOf({ credentialsJson: '"secret-text"' })),
-  'Google: a subject with impersonation': await refusal(() => gcpCredentials.authOf({ subject: 'orders@velo.example', impersonateServiceAccount: 'mailer@velo.iam.gserviceaccount.com' })),
-});`,
+try {
+  awsCredentials.providerOf({ accessKeyId: 'AKIAEXAMPLEVELO00001', region: 'eu-central-1' });
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}`,
       },
     ],
     nest: 'The SDK finds out when it calls; a wrong combination is a runtime error of the cloud.',

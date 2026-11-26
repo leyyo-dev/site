@@ -16,7 +16,7 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A type written as TypeScript writes it',
     summary:
-      "A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and a wrong value names its path. A union also says when a text may be empty: `PlainText` refuses `''` on purpose (`leyyo.rule.NotEmpty`), since an empty name or title is nearly always a mistake, so a field that may be empty is `PlainText | ''` (the expression `\"leyyo.core.PlainText | ''\"`), or `PlainText | undefined` to leave the field out.",
+      "A field says its type in the syntax of TypeScript: a union (`or`), a literal, a list, a map, a tuple, `null`. The input pipeline checks a value against it and casts what JSON can not carry (a number sent as text, a map sent as an object), and a wrong value names its path. A union also says when a text may be empty: `PlainText` refuses `''` on purpose (`leyyo.rule.NotEmpty`), since an empty name or title is nearly always a mistake, so a field that may be empty is `PlainText | ''` (the expression `\"leyyo.core.PlainText | ''\"`), or `PlainText | undefined` to leave the field out. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'types-expressions',
@@ -25,6 +25,7 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
           '`parseInput` is the input pipeline every transport runs on a body. Numbers sent as text are cast, the object of `stock` becomes a `Map`, and the empty note is taken.',
         kind: 'run',
         logs: false,
+        compiled: 'rental-plan',
         code: `import { Field, parseInput } from '@leyyo/core';
 
 class RentalPlan {
@@ -35,6 +36,7 @@ class RentalPlan {
   @Field('[leyyo.core.Integer, leyyo.core.Integer]') openHours!: [number, number];
   @Field("leyyo.core.PlainText | ''") note!: string;
 }
+// compiled-end
 
 const plan = parseInput<RentalPlan>(
   {
@@ -46,6 +48,45 @@ const plan = parseInput<RentalPlan>(
     note: '',
   },
   RentalPlan,
+);
+out('maxHours', plan.maxHours);
+out('izmir', plan.stock.get('izmir'));
+out('openHours', plan.openHours);
+out('note', plan.note);`,
+      },
+      {
+        id: 'types-expressions-interface',
+        title: 'The same plan as an interface (suggested)',
+        intro:
+          'The TypeScript type is the type expression: `leyyo gen` writes `Integer | null` as `leyyo.core.Integer | null` and the tuple as a tuple, so the cast is the same with nothing written twice.',
+        kind: 'run',
+        logs: false,
+        compiled: 'rental-plan',
+        code: `import { defineNamespace, parseInput } from '@leyyo/core';
+import type { Integer, PlainText } from '@leyyo/rule-types';
+
+const FQN = defineNamespace('velo.plans');
+
+export interface RentalPlan {
+  kind: 'hourly' | 'daily';
+  maxHours: Integer | null;
+  extras: PlainText[];
+  stock: Map<PlainText, Integer>;
+  openHours: [Integer, Integer];
+  note: PlainText | '';
+}
+// compiled-end
+
+const plan = parseInput<RentalPlan>(
+  {
+    kind: 'hourly',
+    maxHours: '12',
+    extras: ['helmet', 'lock'],
+    stock: { izmir: '7', berlin: 3 },
+    openHours: ['9', '18'],
+    note: '',
+  },
+  FQN.of('RentalPlan'),
 );
 out('maxHours', plan.maxHours);
 out('izmir', plan.stock.get('izmir'));
@@ -91,6 +132,7 @@ try {
         intro: 'The items become `BikeDto`s and the total a number.',
         kind: 'run',
         logs: false,
+        compiled: 'page',
         code: `import { Dto, Field, generic, parseInput } from '@leyyo/core';
 
 class BikeDto {
@@ -102,10 +144,40 @@ class PageDto<T> {
   @Field('T[]') items!: T[];
   @Field('leyyo.core.Integer') total = 0;
 }
+// compiled-end
 
 const page = parseInput<PageDto<BikeDto>>(
   { items: [{ model: 'Trail Blazer' }], total: '1' },
   generic(PageDto, BikeDto),
+);
+out('items', page.items);
+out('total', page.total);`,
+      },
+      {
+        id: 'types-generics-interface',
+        title: 'The same page as a generic interface (suggested)',
+        intro:
+          'The type parameter is TypeScript’s own; a use names the arguments in the type expression, by FQN. The items stay plain objects. An interface has no default, so `total` is sent.',
+        kind: 'run',
+        logs: false,
+        compiled: 'page',
+        code: `import { defineNamespace, parseInput } from '@leyyo/core';
+import type { Integer, PlainText } from '@leyyo/rule-types';
+
+const FQN = defineNamespace('velo.lists');
+
+export interface Bike {
+  model: PlainText;
+}
+export interface Page<T> {
+  items: T[];
+  total: Integer;
+}
+// compiled-end
+
+const page = parseInput<Page<Bike>>(
+  { items: [{ model: 'Trail Blazer' }], total: '1' },
+  'velo.lists.Page<velo.lists.Bike>',
 );
 out('items', page.items);
 out('total', page.total);`,
@@ -155,6 +227,7 @@ try {
           'The value of `type` picks the class, so the bike is a `CargoBike` with its load cast. A cargo bike without its load fails at `$.bike.loadKg`, and a type of neither at `$.bike.type`.',
         kind: 'run',
         logs: false,
+        compiled: 'bikes',
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -174,6 +247,7 @@ class CargoBike {
 class RentalRequest {
   @Field('velo.shop.CityBike | velo.shop.CargoBike') bike!: CityBike | CargoBike;
 }
+// compiled-end
 
 const request = parseInput<RentalRequest>({ bike: { type: 'cargo', loadKg: '80' } }, RentalRequest);
 if (request.bike instanceof CargoBike) {
@@ -182,6 +256,41 @@ if (request.bike instanceof CargoBike) {
 
 try {
   parseInput({ bike: { type: 'tandem' } }, RentalRequest);
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => item.message));
+}`,
+      },
+      {
+        id: 'types-unions-interface',
+        title: 'The same union of interfaces (suggested)',
+        intro:
+          'The literal `type` of each interface tells them apart, as the classes’ did; the bike stays a plain object, so the code asks its `type` instead of `instanceof`.',
+        kind: 'run',
+        logs: false,
+        compiled: 'bikes',
+        code: `import { defineNamespace, parseInput, ValidationError } from '@leyyo/core';
+import type { Integer } from '@leyyo/rule-types';
+
+const FQN = defineNamespace('velo.catalog');
+
+export interface CityBike {
+  type: 'city';
+  gears: Integer;
+}
+export interface CargoBike {
+  type: 'cargo';
+  loadKg: Integer;
+}
+export interface RentalRequest {
+  bike: CityBike | CargoBike;
+}
+// compiled-end
+
+const request = parseInput<RentalRequest>({ bike: { type: 'cargo', loadKg: '80' } }, FQN.of('RentalRequest'));
+if (request.bike.type === 'cargo') out('loadKg', request.bike.loadKg);
+
+try {
+  parseInput({ bike: { type: 'tandem' } }, FQN.of('RentalRequest'));
 } catch (e) {
   out('refused', (e as ValidationError).items.map((item) => item.message));
 }`,

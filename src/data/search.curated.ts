@@ -8,6 +8,11 @@
  * `npm run examples:generate search` (`commands/examples.cjs`); its outputs go into
  * `search.generated.json`.
  *
+ * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
+ * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
+ * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
+ * misuse errors are told in the summaries.
+ *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
@@ -20,23 +25,21 @@ export const SEARCH_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'An engine, an index and its documents',
     summary:
-      'An engine is set up once in `main.ts` with its driver: `SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()` reads `SEARCH_ELASTIC_*` at the start; `SearchHost` opens it when the application starts and closes it when it stops. An index has typed fields, `text` (searched by the query), `keyword`, `number`, `boolean` and `date`, arrays of them too; `ensureIndex` declares it and makes it, or adds new fields to it. Documents are written with `upsert` (an `id` and the fields), read back by id with `get`, removed with `delete`, counted with `count`, and found with `search`: a document matches when it has every word of the query, the last one also as a prefix, so `trail bl` finds what a user is still typing. Writes are visible to searches when `upsert` returns.',
+      'An engine is set up once in `main.ts` with its driver: `SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()` reads `SEARCH_ELASTIC_*` at the start; `SearchHost` opens it when the application starts and closes it when it stops. An index has typed fields, `text` (searched by the query), `keyword`, `number`, `boolean` and `date`, arrays of them too; `ensureIndex` declares it and makes it, or adds new fields to it. Documents are written with `upsert` (an `id` and the fields), read back by id with `get` (an id that is not there is left out of the answer), removed with `delete`, counted with `count`, and found with `search`: a document matches when it has every word of the query, the last one also as a prefix, so `trail bl` finds what a user is still typing. Writes are visible to searches when `upsert` returns.',
     examples: [
       {
         id: 'search-connect',
         title: 'Bikes in a search index',
-        intro: 'The memory engine here; the same code runs on every driver.',
+        intro:
+          'The search box of the rental app, while the rider types. The memory engine of `@leyyo/search` stands for Elasticsearch here; the same code runs on every driver.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SearchHost],
-  setup: () => {
-    SearchMemory.configure({}).attach(); // main.ts: SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()
-  },
-});
+// main.ts: SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach();
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
 await catalog.ensureIndex('bikes', {
   fields: { model: 'text', shop: 'keyword', hourlyEur: 'number', isElectric: 'boolean', tags: { type: 'keyword', isArray: true } },
@@ -46,13 +49,38 @@ await catalog.upsert('bikes', [
   { id: 'b-21', model: 'City Glide', shop: 'moda', hourlyEur: 6, isElectric: false, tags: ['city'] },
   { id: 'b-30', model: 'Volt Trail', shop: 'moda', hourlyEur: 14, isElectric: true, tags: ['mtb', 'e-bike'] },
 ]);
-const ids = (r: { items: { id: string }[] }) => r.items.map((i) => i.id);
-out('"trail"', ids(await catalog.search('bikes', { query: 'trail' })));
-out('"trail bl", still typing', ids(await catalog.search('bikes', { query: 'trail bl' })));
-out('get', await catalog.get('bikes', ['b-21', 'b-99']));
+
+const trail = await catalog.search('bikes', { query: 'trail' });
+out('trail', trail.items.map((i) => i.id));
+
+const typing = await catalog.search('bikes', { query: 'trail bl' });
+out('trail bl', typing.items.map((i) => i.id));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'search-connect-get',
+        title: 'A bike leaves the fleet',
+        intro: 'Read by its id, then removed from the index.',
+        kind: 'run',
+        logs: false,
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
+const catalog = searches.get();
+await catalog.ensureIndex('bikes', { fields: { model: 'text', shop: 'keyword' } });
+await catalog.upsert('bikes', [
+  { id: 'b-17', model: 'Trail Blazer 29', shop: 'kadikoy' },
+  { id: 'b-21', model: 'City Glide', shop: 'moda' },
+]);
+
+const bikes = await catalog.get('bikes', ['b-21', 'b-99']);
+out('bikes', bikes);
+
 await catalog.delete('bikes', ['b-21']);
-out('count after delete', await catalog.count('bikes'));
-await app.stop();`,
+out('count', await catalog.count('bikes'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'No search module: `@elastic/elasticsearch` or another client as a provider, its own query language and its own index mapping; moving from Elasticsearch to Meilisearch rewrites every query.',
@@ -62,40 +90,44 @@ await app.stop();`,
     level: 'beginner',
     label: 'Filters, sorts and pages, as the list endpoints send them',
     summary:
-      'Beside the query a search takes the filters, sorts and pages of the list endpoints of the platform (`pag`): `where` with conditions joined by AND and groups joined by OR (`{ or: [...] }`), five levels deep; the operators of the field’s type (`eq`, `in`, `between`, `gt`, `includes`, `intersects`, `null`, and on a keyword `starts`, `contains`, `matches` with `*` and `?`); `orderBy`; `limit` and `offset`. The result is `{ items, limit, offset, total }`, the shape a list page reads. Without a sort a search with a query gives the best matches first, one without a query is sorted by `id`.',
+      "Beside the query a search takes the filters, sorts and pages of the list endpoints of the platform (`pag`): `where` with conditions joined by AND and groups joined by OR (`{ or: [...] }`), five levels deep; the operators of the field’s type (`eq`, `in`, `between`, `gt`, `includes`, `intersects`, `null`, and on a keyword `starts`, `contains`, `matches` with `*` and `?`); `orderBy`; `limit` and `offset`. The result is `{ items, limit, offset, total }`, the shape a list page reads. A group may hold any conditions: shops whose name `starts` with `b` or with `k` is `{ or: [{ name: 'shop', op: 'starts', values: ['b'] }, { name: 'shop', op: 'starts', values: ['k'] }] }`. Without a sort a search with a query gives the best matches first, one without a query is sorted by `id`.",
     examples: [
       {
         id: 'search-filters',
         title: 'Electric or cheap mountain bikes, page by page',
-        intro: 'A group of OR inside the AND, a sort and a window.',
+        intro: 'A group of OR inside the AND, a sort and a window of two.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches, type SearchRequest } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
-await catalog.ensureIndex('bikes', { fields: { model: 'text', shop: 'keyword', hourlyEur: 'number', isElectric: 'boolean', tags: { type: 'keyword', isArray: true } } });
+await catalog.ensureIndex('bikes', { fields: { model: 'text', hourlyEur: 'number', isElectric: 'boolean', tags: { type: 'keyword', isArray: true } } });
 await catalog.upsert('bikes', [
-  { id: 'b-1', model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9, isElectric: false, tags: ['mtb'] },
-  { id: 'b-2', model: 'Rock Hopper', shop: 'moda', hourlyEur: 12, isElectric: false, tags: ['mtb'] },
-  { id: 'b-3', model: 'Volt Trail', shop: 'moda', hourlyEur: 14, isElectric: true, tags: ['mtb', 'e-bike'] },
-  { id: 'b-4', model: 'Volt Ridge', shop: 'besiktas', hourlyEur: 16, isElectric: true, tags: ['mtb', 'e-bike'] },
-  { id: 'b-5', model: 'City Glide', shop: 'moda', hourlyEur: 6, isElectric: false, tags: ['city'] },
+  { id: 'b-1', model: 'Trail Blazer', hourlyEur: 9, isElectric: false, tags: ['mtb'] },
+  { id: 'b-2', model: 'Rock Hopper', hourlyEur: 12, isElectric: false, tags: ['mtb'] },
+  { id: 'b-3', model: 'Volt Trail', hourlyEur: 14, isElectric: true, tags: ['mtb', 'e-bike'] },
+  { id: 'b-4', model: 'Volt Ridge', hourlyEur: 16, isElectric: true, tags: ['mtb', 'e-bike'] },
+  { id: 'b-5', model: 'City Glide', hourlyEur: 6, isElectric: false, tags: ['city'] },
 ]);
-const request = {
+
+const request: SearchRequest = {
   where: [
     { name: 'tags', op: 'includes', values: ['mtb'] },
     { or: [{ name: 'isElectric', op: 'eq', values: [true] }, { name: 'hourlyEur', op: 'lt', values: [10] }] },
   ],
   orderBy: [{ name: 'hourlyEur', direction: 'asc' }],
   limit: 2,
-} as const;
-const page = (r: { items: Record<string, unknown>[]; limit: number; offset: number; total: number }) => ({ items: r.items.map((i) => \`\${i.id} \${i.hourlyEur} EUR\`), limit: r.limit, offset: r.offset, total: r.total });
-out('first page', page(await catalog.search('bikes', request)));
-out('second page', page(await catalog.search('bikes', { ...request, offset: 2 })));
-out('shops that start with "b" or "k"', (await catalog.search('bikes', { where: [{ or: [{ name: 'shop', op: 'starts', values: ['b'] }, { name: 'shop', op: 'starts', values: ['k'] }] }] })).items.map((i) => i.shop));
-await app.stop();`,
+};
+const first = await catalog.search('bikes', request);
+out('first page', first.items.map((i) => i.id));
+out('total', first.total);
+
+const second = await catalog.search('bikes', { ...request, offset: 2 });
+out('second page', second.items.map((i) => i.id));
+await app.stop(); // hide`,
       },
     ],
     nest: 'The filters of a list page are mapped by hand to the bool queries of Elasticsearch, the filter strings of Meilisearch or the `tsquery` of PostgreSQL, one engine at a time.',
@@ -106,38 +138,48 @@ await app.stop();`,
     level: 'beginner',
     label: 'A request that comes from a user',
     summary:
-      'The filters of a list page are chosen by a user, so the base checks every condition, sort and facet against the fields of the index before the engine sees it: an undeclared field, an operator of another type or wrong values is `SearchRequestError` (422) with the `reason`, never a developer error and never a query the engine runs blindly. A `matches` pattern is never a regular expression (`SearchRegexRefusedError`) and has at most 100 characters (`SearchPatternLengthError`); a value is escaped for the engine. A `limit` or `offset` out of range (`limit` 1 to 250, `offset + limit` at most 1000) is corrected to the nearest allowed value, and the result says which it used. A query with no letter or digit finds nothing without asking the engine.',
+      'The filters of a list page are chosen by a user, so the base checks every condition, sort and facet against the fields of the index before the engine sees it: an undeclared field, an operator of another type or wrong values is `SearchRequestError` (422) with the `reason`, never a developer error and never a query the engine runs blindly: `starts` on the number `hourlyEur` answers `starts does not fit the number field hourlyEur`, a sort on the text `model` `model is not a declared keyword, number or date field to sort by`. A `matches` pattern is never a regular expression (`/^(a+)+$/` is `SearchRegexRefusedError`, 422) and has at most 100 characters (`SearchPatternLengthError`); a value is escaped for the engine. A `limit` or `offset` out of range (`limit` 1 to 250, `offset + limit` at most 1000) is corrected to the nearest allowed value, and the result says which it used: `limit: 5000, offset: -3` runs as 250 and 0. A query with no letter or digit finds nothing without asking the engine.',
     examples: [
       {
         id: 'search-user-request',
-        title: 'What a user may send',
-        intro:
-          'Each refused request answers its class, its status and its reason; a limit of 5000 is corrected.',
+        title: 'A filter on a field the index lacks',
+        intro: 'The list endpoint passes the filter a user sent; the answer is a 422, not a query.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, SearchRequestError, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
 await catalog.ensureIndex('bikes', { fields: { model: 'text', shop: 'keyword', hourlyEur: 'number' } });
-await catalog.upsert('bikes', [{ id: 'b-1', model: 'Trail Blazer', shop: 'kadikoy', hourlyEur: 9 }]);
-const failure = async (what: string, request: Record<string, unknown>) => {
-  try {
-    await catalog.search('bikes', request);
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    out(what, { error: error.name, status: error.params['$status'], message: error.message });
-  }
-};
-await failure('a field the index lacks', { where: [{ name: 'ownerEmail', op: 'eq', values: ['a@b.c'] }] });
-await failure('starts on a number', { where: [{ name: 'hourlyEur', op: 'starts', values: ['9'] }] });
-await failure('a regular expression', { where: [{ name: 'shop', op: 'matches', values: ['/^(a+)+$/'] }] });
-await failure('a sort on a text field', { orderBy: [{ name: 'model', direction: 'asc' }] });
-const big = await catalog.search('bikes', { limit: 5000, offset: -3 });
-out('limit 5000, offset -3', { limit: big.limit, offset: big.offset });
-out('a query of "!!!"', (await catalog.search('bikes', { query: '!!!' })).total);
-await app.stop();`,
+
+try {
+  await catalog.search('bikes', { where: [{ name: 'ownerEmail', op: 'eq', values: ['a@b.c'] }] });
+} catch (e) {
+  if (e instanceof SearchRequestError) out('422', e.message);
+}
+await app.stop(); // hide`,
+      },
+      {
+        id: 'search-user-request-limit',
+        title: 'A page larger than allowed',
+        intro: 'The values are corrected and the result says which it used.',
+        kind: 'run',
+        logs: false,
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
+const catalog = searches.get();
+await catalog.ensureIndex('bikes', { fields: { model: 'text' } });
+await catalog.upsert('bikes', [{ id: 'b-1', model: 'Trail Blazer' }]);
+
+const page = await catalog.search('bikes', { limit: 5000, offset: -3 });
+out('limit', page.limit);
+out('offset', page.offset);
+await app.stop(); // hide`,
       },
     ],
     nest: 'Each list endpoint checks the fields and operators a user sends by hand, or passes them to the engine and hopes; a regular expression of a user reaches Elasticsearch as it is.',
@@ -155,10 +197,11 @@ await app.stop();`,
         intro: 'The counts over every match, the marks over the page.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
 await catalog.ensureIndex('bikes', { fields: { model: 'text', note: 'text', shop: 'keyword', tags: { type: 'keyword', isArray: true } } });
 await catalog.upsert('bikes', [
@@ -167,11 +210,11 @@ await catalog.upsert('bikes', [
   { id: 'b-3', model: 'Trail Kid', note: 'Small wheels', shop: 'moda', tags: ['kids', 'mtb'] },
   { id: 'b-4', model: 'City Glide', note: 'Flat streets', shop: 'moda', tags: ['city'] },
 ]);
+
 const result = await catalog.search('bikes', { query: 'trail', facets: ['shop', 'tags'], highlight: { snippetWords: 8 } });
-out('found', result.items.map((i) => i.id));
 out('facets', result.facets);
 out('highlights', result.highlights);
-await app.stop();`,
+await app.stop(); // hide`,
       },
     ],
     nest: 'Aggregations and highlights in the language of each engine; the marked text comes back as the engine made it, escaped or not.',
@@ -181,61 +224,59 @@ await app.stop();`,
     level: 'expert',
     label: 'How an engine reads text: typos, synonyms, weights, languages',
     summary:
-      "An index spec may say how its text is read, on the engines that can: `language` (`en`, `tr`, `de`, ...) for stems and stop words, for the index or per field; `weight` of a text field, 1 to 10, so a match in the model counts more than one in the note; `synonyms` (`[['bike', 'bicycle']]`); `typos`, whether a word also finds words a letter or two away. An engine that cannot do one refuses the spec with `leyyo.search.unsupported-setting` instead of ignoring it, so a setting never silently does nothing. The memory engine matches words as they are, folded; MiniSearch, in the process too, takes typos, synonyms and weights. Folding a word (`searchMatcher.fold`, used by the memory engine, its highlights and the synonym groups) composes it, lowercases it and turns the Turkish `İ` into `i`, so `İzmir`, `IZMIR` and `izmir` are one word; `searchMatcher.words` splits a text into runs of letters and digits that keep their combining marks (`café`). The dotless `ı` stays a letter of its own (`ısparta` is not `isparta`), and `I` lowercases to `i` whatever the language, since a Turkish-only rule would need the language of every field. The engines that analyze text themselves keep their own analyzers.",
+      "An index spec may say how its text is read, on the engines that can: `language` (`en`, `tr`, `de`, ...) for stems and stop words, for the index or per field; `weight` of a text field, 1 to 10, so a match in the model counts more than one in the note; `synonyms` (`[['bike', 'bicycle']]`); `typos`, whether a word also finds words a letter or two away. An engine that cannot do one refuses the spec with `leyyo.search.unsupported-setting` instead of ignoring it, so a setting never silently does nothing. The memory engine matches words as they are, folded, and refuses such a spec (`The memory engine plain has no weights of text fields (model)`), so on it `blazr` and `bike` find nothing; MiniSearch, in the process too, takes typos, synonyms and weights. A prefix is folded the same way: `İzm` finds İzmir. Folding a word (`searchMatcher.fold`, used by the memory engine, its highlights and the synonym groups) composes it, lowercases it and turns the Turkish `İ` into `i`, so `İzmir`, `IZMIR` and `izmir` are one word; `searchMatcher.words` splits a text into runs of letters and digits that keep their combining marks (`café`). The dotless `ı` stays a letter of its own (`ısparta` is not `isparta`), and `I` lowercases to `i` whatever the language, since a Turkish-only rule would need the language of every field. The engines that analyze text themselves keep their own analyzers.",
     examples: [
       {
         id: 'search-text',
-        title: 'The same index on the memory engine and on MiniSearch',
+        title: 'A typo and a synonym on MiniSearch',
         intro:
-          'A letter missing and a synonym: the memory engine finds neither and refuses the settings; MiniSearch finds both.',
+          'MiniSearch runs in the process; the spec weighs the model, names a synonym and allows typos.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
+        code: `import { SearchHost, searches } from '@leyyo/search';
 import { SearchMinisearch } from '@leyyo/search-minisearch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [SearchHost],
   setup: () => {
-    SearchMemory.named('plain').configure({}).attach();
-    SearchMinisearch.named('smart').configure({}).attach();
+// hide-end
+SearchMinisearch.configure({}).attach();
+// hide-start
   },
 });
-const docs = [
+// hide-end
+const help = searches.get();
+await help.ensureIndex('bikes', {
+  fields: { model: { type: 'text', weight: 5 }, note: 'text' },
+  synonyms: [['bike', 'bicycle']],
+  typos: true,
+});
+await help.upsert('bikes', [
   { id: 'b-1', model: 'Trail Blazer', note: 'a mountain bicycle' },
   { id: 'b-2', model: 'City Glide', note: 'trail of the old tram' },
-];
-const spec = { fields: { model: { type: 'text', weight: 5 }, note: 'text' }, synonyms: [['bike', 'bicycle']], typos: true } as const;
-const plain = searches.get('plain');
-try {
-  await plain.ensureIndex('bikes', spec);
-} catch (e) {
-  out('memory, with the settings', { error: (e as Error).name, message: (e as Error).message });
-}
-await plain.ensureIndex('bikes', { fields: { model: 'text', note: 'text' } });
-await plain.upsert('bikes', docs);
-const smart = searches.get('smart');
-await smart.ensureIndex('bikes', spec);
-await smart.upsert('bikes', docs);
-for (const query of ['blazr', 'bike', 'trail']) {
-  out(\`"\${query}"\`, {
-    memory: (await plain.search('bikes', { query })).items.map((i) => i.id),
-    minisearch: (await smart.search('bikes', { query })).items.map((i) => i.id),
-  });
-}
-await app.stop();`,
+]);
+
+const typo = await help.search('bikes', { query: 'blazr' });
+out('blazr', typo.items.map((i) => i.id));
+
+const synonym = await help.search('bikes', { query: 'bike' });
+out('bike', synonym.items.map((i) => i.id));
+await app.stop(); // hide`,
       },
       {
         id: 'search-fold',
         title: 'Cities in Turkish, typed any way',
         intro:
-          'Isparta written with the dotless `ı` by mistake is another word; İzmir in capitals is the same one.',
+          'İzmir in capitals is the same word; Isparta written with the dotless `ı` by mistake is another one.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searchMatcher, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searchMatcher, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const shops = searches.get();
 await shops.ensureIndex('shops', { fields: { city: 'text' } });
 await shops.upsert('shops', [
@@ -243,12 +284,16 @@ await shops.upsert('shops', [
   { id: 's-2', city: 'Isparta' },
   { id: 's-3', city: 'ısparta' },
 ]);
-out('the words', searchMatcher.words('İZMİR, Isparta ısparta café'));
-for (const query of ['izmir', 'IZMIR', 'İzm', 'ISPARTA', 'ısparta']) {
-  out(\`"\${query}"\`, (await shops.search('shops', { query })).items.map((i) => i.id));
-}
-out('highlighted', (await shops.search('shops', { query: 'izmir', highlight: {} })).highlights);
-await app.stop();`,
+
+out('words', searchMatcher.words('İZMİR, Isparta ısparta café'));
+
+const capitals = await shops.search('shops', { query: 'IZMIR', highlight: {} });
+out('IZMIR', capitals.items.map((i) => i.id));
+out('highlights', capitals.highlights);
+
+const dotless = await shops.search('shops', { query: 'ısparta' });
+out('ısparta', dotless.items.map((i) => i.id));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Analyzers, synonyms and boosts in the settings of each engine, each with its own names; a setting an engine lacks is ignored without a word.',
@@ -266,10 +311,11 @@ await app.stop();`,
         intro: 'The documents hold the object; the search names its fields with dots.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
 await catalog.ensureIndex('shops', {
   fields: { name: 'text', 'address.city': 'keyword', 'address.district': 'keyword', rents: { type: 'keyword', isArray: true } },
@@ -279,13 +325,19 @@ await catalog.upsert('shops', [
   { id: 's-2', name: 'Velo Alsancak', address: { city: 'izmir', district: 'alsancak' }, rents: ['city', 'e-bike'] },
   { id: 's-3', name: 'Velo Moda', address: { city: 'istanbul', district: 'moda' }, rents: ['e-bike'] },
 ]);
-out('in istanbul, by district', (await catalog.search('shops', {
+
+const istanbul = await catalog.search('shops', {
   where: [{ name: 'address.city', op: 'eq', values: ['istanbul'] }],
   orderBy: [{ name: 'address.district', direction: 'asc' }],
-})).items.map((i) => i.address));
-out('renting mtb or e-bike', (await catalog.search('shops', { where: [{ name: 'rents', op: 'intersects', values: ['mtb', 'e-bike'] }] })).items.map((i) => i.id));
-out('renting both city and e-bike', (await catalog.search('shops', { where: [{ name: 'rents', op: 'includes', values: ['city', 'e-bike'] }] })).items.map((i) => i.id));
-await app.stop();`,
+});
+out('istanbul', istanbul.items.map((i) => i.name));
+
+const either = await catalog.search('shops', { where: [{ name: 'rents', op: 'intersects', values: ['mtb', 'e-bike'] }] });
+out('mtb or e-bike', either.items.map((i) => i.id));
+
+const both = await catalog.search('shops', { where: [{ name: 'rents', op: 'includes', values: ['city', 'e-bike'] }] });
+out('city and e-bike', both.items.map((i) => i.id));
+await app.stop(); // hide`,
       },
     ],
     nest: 'Nested mappings of Elasticsearch, flattened fields by hand for the engines that have none.',
@@ -295,37 +347,26 @@ await app.stop();`,
     level: 'expert',
     label: 'Writes in bulk, and documents checked',
     summary:
-      'A large write goes in requests of `batchSize` documents (500 by default, up to 10 000), one after another. A bulk load that need not read its writes at once passes `{ isWaiting: false }`: Elasticsearch and OpenSearch skip the refresh, Meilisearch and Algolia their task, Solr commits within a second. Every document is checked against the fields before anything is sent: an id is 1 to 200 letters, digits, `-` or `_`, given once per call; a value of the wrong type is refused. These are developer errors, not 4xx answers: documents come from the code, while a search request may come from a user. An index used without `ensureIndex` or `define` in the process is a developer error, since its fields are unknown.',
+      'A large write goes in requests of `batchSize` documents (500 by default, up to 10 000), one after another. A bulk load that need not read its writes at once passes `{ isWaiting: false }`: Elasticsearch and OpenSearch skip the refresh, Meilisearch and Algolia their task, Solr commits within a second. Every document is checked against the fields before anything is sent: an id is 1 to 200 letters, digits, `-` or `_`, given once per call; a value of the wrong type is refused (`Invalid document: hourlyEur is a number value`). These are developer errors, not 4xx answers: documents come from the code, while a search request may come from a user. An index used without `ensureIndex` or `define` in the process is a developer error, since its fields are unknown.',
     examples: [
       {
         id: 'search-writes',
-        title: 'Two thousand bikes in batches, and the documents refused',
-        intro: '`count` after the load; then the mistakes, caught before the engine.',
+        title: 'Two thousand bikes in batches',
+        intro: 'A nightly load: no wait for each write to become searchable.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
 await catalog.ensureIndex('bikes', { fields: { model: 'text', hourlyEur: 'number' } });
-const many = Array.from({ length: 2000 }, (_, index) => ({ id: \`b-\${index}\`, model: \`Model \${index % 40}\`, hourlyEur: 5 + (index % 12) }));
-await catalog.upsert('bikes', many, { batchSize: 1000, isWaiting: false });
-out('count', await catalog.count('bikes'));
 
-const failure = async (what: string, call: () => Promise<unknown>) => {
-  try {
-    await call();
-  } catch (e) {
-    const error = e as Error & { params: Record<string, unknown> };
-    out(what, { error: error.name, message: error.message });
-  }
-};
-await failure('an id twice', () => catalog.upsert('bikes', [{ id: 'b-1', model: 'A' }, { id: 'b-1', model: 'B' }]));
-await failure('an id with a slash', () => catalog.upsert('bikes', [{ id: 'shops/b-1', model: 'A' }]));
-await failure('a price as text', () => catalog.upsert('bikes', [{ id: 'b-9000', model: 'A', hourlyEur: 'nine' }]));
-await failure('an index never declared', () => catalog.search('rentals', { query: 'x' }));
-await app.stop();`,
+const fleet = Array.from({ length: 2000 }, (_, index) => ({ id: \`b-\${index}\`, model: \`Model \${index % 40}\`, hourlyEur: 5 + (index % 12) }));
+await catalog.upsert('bikes', fleet, { batchSize: 1000, isWaiting: false });
+out('count', await catalog.count('bikes'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'The bulk API of each engine, its batches and its refresh written by hand; a wrong document is found when the engine refuses it, halfway through a load.',
@@ -341,23 +382,30 @@ await app.stop();`,
       {
         id: 'search-records',
         title: 'Two pods want to reindex',
-        intro: 'The first takes the lease; the second loses until it is given back.',
+        intro:
+          'Both start at once; the first takes the lease, the second waits until it is given back.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
-out('has records', catalog.hasRecords);
-const [first, second] = await Promise.all([
-  catalog.setRecordIf('lease:reindex-bikes', undefined, 'pod-a|2026-11-22T10:05:00Z'),
-  catalog.setRecordIf('lease:reindex-bikes', undefined, 'pod-b|2026-11-22T10:05:00Z'),
+const lease = 'lease:reindex-bikes';
+
+const [podA, podB] = await Promise.all([
+  catalog.setRecordIf(lease, undefined, 'pod-a|2026-11-22T10:05:00Z'),
+  catalog.setRecordIf(lease, undefined, 'pod-b|2026-11-22T10:05:00Z'),
 ]);
-out('both try to take it', { 'pod-a': first, 'pod-b': second, holder: await catalog.getRecord('lease:reindex-bikes') });
-out('pod-a gives it back', await catalog.setRecordIf('lease:reindex-bikes', 'pod-a|2026-11-22T10:05:00Z', undefined));
-out('pod-b takes it', await catalog.setRecordIf('lease:reindex-bikes', undefined, 'pod-b|2026-11-22T10:10:00Z'));
-await app.stop();`,
+out('pod-a', podA);
+out('pod-b', podB);
+out('holder', await catalog.getRecord(lease));
+
+const released = await catalog.setRecordIf(lease, 'pod-a|2026-11-22T10:05:00Z', undefined); // pod-a is done
+out('released', released);
+out('pod-b again', await catalog.setRecordIf(lease, undefined, 'pod-b|2026-11-22T10:10:00Z'));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A lock in another store (Redis, the database) or none: two pods that reindex at once each drop and fill the index.',
@@ -368,29 +416,29 @@ await app.stop();`,
     level: 'expert',
     label: 'The errors of an engine, and an engine it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: an engine that cannot be reached is `SearchUnavailableError` (503) and marks the connection down; a call that ran out of its time `SearchTimeoutError` (504); a rate limit `SearchQuotaError` (429); refused credentials `SearchAuthenticationError`; a call the engine could not run `SearchQueryError`; anything else `SearchEngineError`. A group or an operator an engine cannot run (text operators on Typesense, groups on Algolia) is refused with `leyyo.search.unsupported-filter`, and `filterOps` and `hasFilterGroups` say ahead what it runs. `.optional()` lets the service start without the engine: a list page then answers 503 for its search while the rest of the service works.',
+      'Every driver maps its library’s errors to the same classes: an engine that cannot be reached is `SearchUnavailableError` (503) and marks the connection down; a call that ran out of its time `SearchTimeoutError` (504); a rate limit `SearchQuotaError` (429); refused credentials `SearchAuthenticationError`; a call the engine could not run `SearchQueryError`; anything else `SearchEngineError`. A group or an operator an engine cannot run (text operators on Typesense, groups on Algolia) is refused with `leyyo.search.unsupported-filter`, and `filterOps` and `hasFilterGroups` say ahead what it runs. `filterOps` (17 operators on the memory engine), `hasFilterGroups` and `hasFacets` tell a list page what it may offer. `.optional()` lets the service start without the engine: a list page then answers 503 for its search while the rest of the service works.',
     examples: [
       {
         id: 'search-errors',
-        title: 'What an engine runs, and an engine that went away',
-        intro: 'The connection is closed by hand to stand for a lost one.',
+        title: 'An engine that went away',
+        intro: 'A hidden line closes the connection to stand for a lost one.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+        code: `import { SearchHost, SearchUnavailableError, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [SearchHost], setup: () => void SearchMemory.configure({}).attach() });
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}).attach(); } }); // hide
 const catalog = searches.get();
-out('what the engine runs', { groups: catalog.hasFilterGroups, facets: catalog.hasFacets, operators: catalog.filterOps.length });
 await catalog.ensureIndex('bikes', { fields: { model: 'text' } });
-await catalog.close();
+await catalog.close(); // hide
+
 try {
   await catalog.search('bikes', { query: 'trail' });
 } catch (e) {
-  const error = e as Error & { params: Record<string, unknown> };
-  out('a search on a lost connection', { error: error.name, status: error.params['$status'], message: error.message });
+  if (e instanceof SearchUnavailableError) out('503', e.message);
 }
-await app.stop();`,
+await app.stop(); // hide`,
       },
       {
         id: 'search-optional',
@@ -421,8 +469,9 @@ SearchMeili.named('products').configure(SEARCH_MEILI_CONFIG).optional().attach()
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
-import { InjectSearch, SearchHost, SearchMemory, type SearchBase } from '@leyyo/search';
-import { testKit } from '@leyyo/test';
+import { InjectSearch, SearchHost, type SearchBase } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class BikeSearch {
@@ -438,14 +487,19 @@ class BikeSearch {
   }
 }
 
+// main.ts: SearchElastic.named('catalog').configure(SEARCH_ELASTIC_CONFIG).attach();
+// hide-start
 const app = await testKit.app({
   classes: [SearchHost, BikeSearch],
-  setup: () => void SearchMemory.create('catalog').configure({}).attach(), // SearchElastic.named('catalog').configure(SEARCH_ELASTIC_CONFIG)
+  setup: () => { SearchMemory.create('catalog').configure({}).attach(); },
 });
-const service = app.get(BikeSearch);
-await service.load();
-out('trail, 10 EUR at most', (await service.find('trail', 10)).items);
-await app.stop();`,
+// hide-end
+const bikeSearch = app.get(BikeSearch);
+await bikeSearch.load();
+
+const cheap = await bikeSearch.find('trail', 10);
+out('bikes', cheap.items);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A provider with a token of your own holding the client; nothing tells which classes use it.',
@@ -455,7 +509,7 @@ await app.stop();`,
     level: 'expert',
     label: 'The drivers, and indexes changed by migrations',
     summary:
-      'The engines that run as servers (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, Manticore), the full-text search of a database the service already has (PostgreSQL, MongoDB Atlas Search, Couchbase Search, the Redis Query Engine), the cloud services (Algolia, Azure AI Search) and the libraries in the process (FlexSearch, Fuse.js, MiniSearch, Orama). A driver on a database shares a connection the service attached already when its parameters match (`sharedWith` in its hook), so one PostgreSQL pool serves the SQL and the search. `ensureIndex` at the start keeps making what a process declares; what must happen once (a reindex into a new index and the switch of an alias) is a step of `@leyyo/search-migrate`, run under a lease record, or from a task on an engine without records. The drivers on a database the application may use for its own data (MongoDB, Couchbase, PostgreSQL) name every collection or table they make after the index behind a sealed prefix, `search_` by default (`prefix` of the options, `SEARCH_MONGO_PREFIX`, `SEARCH_COUCHBASE_PREFIX`, `SEARCH_POSTGRES_PREFIX`; an empty prefix for none), so the index `products` is `search_products` and never takes the name of a collection of the application; a driver of your own does the same with `prefixedName` of `SearchBase`. They never take a collection or a table they did not make for an index, nor drop it: PostgreSQL looks for the comment of its table, MongoDB for its search index `search` (and makes an index only of an empty collection), Couchbase for its `leyyo_words` analyzer and the type mapping of the collection. Their records store is prefixed too (`search_leyyo_search_records`). A prefix that is not lowercase snake_case of up to 30 characters is `leyyo.search.invalid-prefix`, and a name the prefix makes longer than PostgreSQL’s 63 characters `leyyo.search.long-index-name`. Coming from a version before the prefix (`@leyyo/search` 2.0.20), the indexes and the records are found under their new names, empty: reindex, or set an empty `prefix` to keep the old names.',
+      'The engines that run as servers (Elasticsearch, OpenSearch, Solr, Meilisearch, Typesense, Manticore), the full-text search of a database the service already has (PostgreSQL, MongoDB Atlas Search, Couchbase Search, the Redis Query Engine), the cloud services (Algolia, Azure AI Search) and the libraries in the process (FlexSearch, Fuse.js, MiniSearch, Orama). A driver on a database shares a connection the service attached already when its parameters match (`sharedWith` in its hook), so one PostgreSQL pool serves the SQL and the search. `ensureIndex` at the start keeps making what a process declares; what must happen once (a reindex into a new index and the switch of an alias) is a step of `@leyyo/search-migrate`, run under a lease record, or from a task on an engine without records. A run whose history write loses its compare-and-set (another runner wrote the history since it was read, so the lease no longer guards it) stops with `MigrateLeaseLostError` since `@leyyo/search-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again. The drivers on a database the application may use for its own data (MongoDB, Couchbase, PostgreSQL) name every collection or table they make after the index behind a sealed prefix, `search_` by default (`prefix` of the options, `SEARCH_MONGO_PREFIX`, `SEARCH_COUCHBASE_PREFIX`, `SEARCH_POSTGRES_PREFIX`; an empty prefix for none), so the index `products` is `search_products` and never takes the name of a collection of the application; a driver of your own does the same with `prefixedName` of `SearchBase`. They never take a collection or a table they did not make for an index, nor drop it: PostgreSQL looks for the comment of its table, MongoDB for its search index `search` (and makes an index only of an empty collection), Couchbase for its `leyyo_words` analyzer and the type mapping of the collection. Their records store is prefixed too (`search_leyyo_search_records`). A prefix that is not lowercase snake_case of up to 30 characters is `leyyo.search.invalid-prefix`, and a name the prefix makes longer than PostgreSQL’s 63 characters `leyyo.search.long-index-name`. Coming from a version before the prefix (`@leyyo/search` 2.0.20), the indexes and the records are found under their new names, empty: reindex, or set an empty `prefix` to keep the old names.',
     examples: [
       {
         id: 'search-drivers',
@@ -514,27 +568,35 @@ await searches.get('orders').ensureIndex('products', { fields: { name: 'text' } 
       {
         id: 'search-operations',
         title: 'What a hook hears',
-        intro: 'A hook on the area, attached before the start.',
+        intro:
+          'A hook on the area, added in `main.ts` before the start; it hears both connections open at the start and close at the end. The memory engine stands for the main one.',
         kind: 'run',
         logs: false,
-        code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
+        code: `import { SearchHost, searches } from '@leyyo/search';
+import { SearchMemory } from '@leyyo/search'; // hide
 import { SearchMinisearch } from '@leyyo/search-minisearch';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const heard: unknown[] = [];
+// hide-start
 const app = await testKit.app({
   classes: [SearchHost],
   setup: () => {
-    searches.hook({
-      opened: (e) => void heard.push({ event: 'opened', area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields }),
-      closed: (e) => void heard.push({ event: 'closed', name: e.name }),
-    });
+// hide-end
+searches.hook({
+  opened: (e) => {
+    out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
+  },
+  closed: (e) => {
+    out('closed', e.name);
+  },
+});
+SearchMinisearch.named('help').configure({ fuzzy: 0.2 }).attach();
+// hide-start
     SearchMemory.configure({}).attach();
-    SearchMinisearch.named('help').configure({ fuzzy: 0.2 }).attach();
   },
 });
 await app.stop();
-out('the hook heard', heard);`,
+// hide-end`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and an indicator written for each engine; metrics through a library of your choice.',

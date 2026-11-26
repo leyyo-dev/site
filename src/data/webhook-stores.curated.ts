@@ -7,16 +7,21 @@
  *
  * The examples run in memory: SQLite in memory for the SQL store, `DocumentMemory` of
  * `@leyyo/document/testing` for the document store. Where a store is shown on its own its records
- * are written with fixed ids and times, so the outputs are the same on every run. Each example runs
- * in a process of its own (`isolate`).
+ * are written with fixed ids and times (hidden on the page), so the outputs are the same on every
+ * run. The page draws them `natural` (`src/components/natural.ts`), one scenario each. Each example
+ * runs in a process of its own (`isolate`).
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
 import type { PiiSink } from './pii.curated.ts';
 
-/** Fixed records of one endpoint, one message and three deliveries, written straight to a store. */
-const RECORDS = `const T0 = '2026-11-26T09:00:00.000Z';
+/**
+ * Fixed records of one endpoint, one message and three deliveries, written straight to a store;
+ * hidden on the page, where the intro says what they are.
+ */
+const RECORDS = `// hide-start
+const T0 = '2026-11-26T09:00:00.000Z';
 const at = (seconds: number): Date => new Date(Date.parse(T0) + seconds * 1000);
 const endpoint = {
   id: 'ep_1', owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['invoices.*'],
@@ -29,7 +34,20 @@ const message = {
 const delivery = (id: string, nextAtSeconds: number) => ({
   id, messageId: 'msg_1', endpointId: 'ep_1', owner: 'org-velo', status: 'pending' as const,
   attempt: 0, nextAt: at(nextAtSeconds).toISOString(), createdAt: T0,
-});`;
+});
+// hide-end`;
+
+/** An application with SQLite in memory as its connection `main`. */
+const SQLITE_APP = `// hide-start
+const app = await testKit.app({
+  classes: [SqlHost],
+  setup: () => {
+// hide-end
+SqlSqlite.create().configure({ file: ':memory:' }).attach(); // the connection 'main'
+// hide-start
+  },
+});
+// hide-end`;
 
 export const WEBHOOK_STORES_SECTIONS: readonly PiiSink[] = [
   {
@@ -38,24 +56,26 @@ export const WEBHOOK_STORES_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-d'],
     label: 'Which store',
     summary:
-      "`@leyyo/webhook` keeps everything in one store the application attaches once, `webhooks.use(store)`, so nothing is lost on a restart and every delivery is sent by one pod at a time. The stores build on the base package of their kind, never on a driver, and take the connection the application already has, by its name, a DI token or the object itself: `sqlWebhookStore('main')` of `@leyyo/webhook-sql` on a connection of `@leyyo/sql` (`SqlRef`), `documentWebhookStore('main')` of `@leyyo/webhook-document` on a store of `@leyyo/document` (`DocumentRef`). Pick the database the service already runs. There is no store on a cache: Redis keeps nothing for sure, and a lost delivery is an event the receiver never hears of. The memory store of `@leyyo/webhook/testing` is for tests only.",
+      "`@leyyo/webhook` keeps everything in one store the application attaches once, `webhooks.use(store)`, so nothing is lost on a restart and every delivery is sent by one pod at a time. The stores build on the base package of their kind, never on a driver, and take the connection the application already has, by its name, a DI token or the object itself: `sqlWebhookStore('main')` of `@leyyo/webhook-sql` on a connection of `@leyyo/sql` (`SqlRef`), `documentWebhookStore('main')` of `@leyyo/webhook-document` on a store of `@leyyo/document` (`DocumentRef`). Pick the database the service already runs. There is no store on a cache: Redis keeps nothing for sure, and a lost delivery is an event the receiver never hears of. The memory store of `@leyyo/webhook/testing` is for tests only. The secret in `webhook_endpoints` is never the one the owner was shown: it is protected by `@leyyo/protect`.",
     examples: [
       {
         id: 'webhook-stores-sqlite',
-        title: 'Webhooks in SQLite',
+        title: 'Keep the webhooks in the database the service already has',
         intro:
-          'An endpoint, an event and a round, then the rows of the four tables. The secret in the table is not the one the owner was shown: it is protected by `@leyyo/protect`.',
+          'An endpoint, an event and a round of the sender, then the rows they left. The keys of `@leyyo/protect` and an HTTP client whose receiver answers 204 are set up out of sight, and the application runs in a test kit.',
         kind: 'run',
         logs: false,
-        code: `import { MemoryHttpClientProvider } from '@leyyo/http/testing';
-import { dataProtection, keyRing } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
-import { SqlHost, sqls } from '@leyyo/sql';
+        code: `import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
+import { dataProtection, keyRing } from '@leyyo/protect'; // hide
+import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
+import { SqlHost } from '@leyyo/sql'; // hide
+import { sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
@@ -63,21 +83,24 @@ const app = await testKit.app({
     dataProtection.configure({ store: new MemoryKeyStore() });
     await keyRing.refresh();
     MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(() => ({ status: 204, headers: {}, body: new Uint8Array() })).attach();
-    SqlSqlite.create().configure({ file: ':memory:' }).attach(); // the connection 'main'
-    webhooks.use(sqlWebhookStore('main', { shouldCreateTables: true }));
+// hide-end
+SqlSqlite.create().configure({ file: ':memory:' }).attach(); // the connection 'main'
+webhooks.use(sqlWebhookStore('main', { shouldCreateTables: true }));
+// hide-start
   },
 });
-const { secret } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['invoices.*'] });
+// hide-end
+
+await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['invoices.*'] });
 await webhooks.emit({ owner: 'org-velo', type: 'invoices.invoice-paid', data: { invoiceId: 'inv-1042' }, key: 'invoice-paid:inv-1042' });
 await webhooks.runDue(new Date());
 
-const rows = async (sql: string) => (await sqls.get().execute(sql)).rows;
-const [ep] = await rows('SELECT owner, url, types, status, failure_streak, secret FROM webhook_endpoints');
-out('webhook_endpoints', { ...ep, secret: ep['secret'] === secret ? 'the plain secret' : 'protected' });
-out('webhook_messages', await rows('SELECT owner, event_type, msg_key FROM webhook_messages'));
-out('webhook_deliveries', await rows('SELECT status, attempt, last_status, next_at, claimed_by FROM webhook_deliveries'));
-out('webhook_attempts', await rows('SELECT attempt, status, error FROM webhook_attempts'));
-await app.stop();`,
+const db = sqls.get();
+const deliveries = (await db.execute('SELECT status, attempt, last_status, claimed_by FROM webhook_deliveries')).rows;
+out('deliveries', deliveries);
+const attempts = (await db.execute('SELECT attempt, status, error FROM webhook_attempts')).rows;
+out('attempts', attempts);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A table of subscriptions in the service’s own ORM, the calls in BullMQ’s Redis: two stores, and a lost Redis loses the calls.',
@@ -88,33 +111,29 @@ await app.stop();`,
     principles: ['solid-o'],
     label: 'The SQL store on nine databases',
     summary:
-      "`sqlWebhookStore(ref, { shouldCreateTables })` (`SqlWebhookStoreOptions`) writes its own SQL for each database a connection of `@leyyo/sql` can be, by the connection's `tech`; another one stops the start (`leyyo.webhook.sql.unsupported-database`), a name that is not in `sqls` is `leyyo.webhook.sql.not-found`, a token that gives no SQL connection `leyyo.webhook.sql.wrong-kind`, and a store used before it opened `leyyo.webhook.sql.not-open`. The table below gives each database's times and claim. Times as epoch milliseconds on MySQL, TiDB, SQL Server and Oracle are the same moment whatever the zone of the server or the session; SQLite keeps ISO 8601 text, which compares as text. PostgreSQL and its kin claim in one statement with `FOR UPDATE SKIP LOCKED`, so pods that claim at once take different deliveries instead of waiting, and SQLite in one statement since it has one writer; the others claim in three steps: the due ids, a conditional mark of them, and the rows this pod marked, so each row still goes to one pod and the others get fewer. A message and its deliveries are one transaction; a message id used again (a key) is the database's duplicate key, and the store answers `kept` and writes nothing; Spanner uses `INSERT OR IGNORE` instead, since it answers a failing statement slowly and its client tries it again. Spanner also keeps the nullable HTTP statuses (`last_status`, `status`) as text: its client sends a null as a STRING, which an INT64 column refuses. Oracle keeps the body and the head of an answer in a CLOB (read whole), the other texts in `VARCHAR2(4000)`; MySQL keeps them in `MEDIUMTEXT`, SQL Server in `NVARCHAR(MAX)`, and ids are `VARCHAR(191)` on MySQL so they fit an index. The write of a try (the delivery's new state and its attempt) is one transaction too, and only the pod that holds the claim writes it. The shared suite of the stores runs on SQLite in memory always and on the eight others when their containers are set.",
+      "`sqlWebhookStore(ref, { shouldCreateTables })` (`SqlWebhookStoreOptions`) writes its own SQL for each database a connection of `@leyyo/sql` can be, by the connection's `tech`; another one stops the start (`leyyo.webhook.sql.unsupported-database`), a name that is not in `sqls` is `leyyo.webhook.sql.not-found`, a token that gives no SQL connection `leyyo.webhook.sql.wrong-kind`, and a store used before it opened `leyyo.webhook.sql.not-open`. A connection without the tables stops the open (`leyyo.webhook.sql.missing-table`); with `shouldCreateTables` the open makes them. The table below gives each database's times and claim. Times as epoch milliseconds on MySQL, TiDB, SQL Server and Oracle are the same moment whatever the zone of the server or the session; SQLite keeps ISO 8601 text, which compares as text. PostgreSQL and its kin claim in one statement with `FOR UPDATE SKIP LOCKED`, so pods that claim at once take different deliveries instead of waiting, and SQLite in one statement since it has one writer; the others claim in three steps: the due ids, a conditional mark of them, and the rows this pod marked, so each row still goes to one pod and the others get fewer. A message and its deliveries are one transaction; a message id used again (a key) is the database's duplicate key, and the store answers `kept` and writes nothing; Spanner uses `INSERT OR IGNORE` instead, since it answers a failing statement slowly and its client tries it again. Spanner also keeps the nullable HTTP statuses (`last_status`, `status`) as text: its client sends a null as a STRING, which an INT64 column refuses. Oracle keeps the body and the head of an answer in a CLOB (read whole), the other texts in `VARCHAR2(4000)`; MySQL keeps them in `MEDIUMTEXT`, SQL Server in `NVARCHAR(MAX)`, and ids are `VARCHAR(191)` on MySQL so they fit an index. The write of a try (the delivery's new state and its attempt) is one transaction too, and only the pod that holds the claim writes it. The shared suite of the stores runs on SQLite in memory always and on the eight others when their containers are set.",
     examples: [
       {
         id: 'webhook-stores-errors',
-        title: 'Before the store opens',
+        title: 'The first deploy to a fresh database stops at the start',
         intro:
-          'A connection without the tables and a name that is not there both stop the open; a store used before it opened says so.',
+          'A new production database before the schema step ran: the store refuses to open, and the start stops.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { SqlHost } from '@leyyo/sql';
+        code: `import type { DeveloperError } from '@leyyo/core';
+import { SqlHost } from '@leyyo/sql'; // hide
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => void SqlSqlite.create().configure({ file: ':memory:' }).attach(),
-});
-const codeOf = (e: unknown) => (e instanceof DeveloperError ? e.code : String(e));
-out('no tables', await sqlWebhookStore('main').open().catch(codeOf));
-out('a name that is not there', await sqlWebhookStore('billing').open().catch(codeOf));
-out('used before open', await sqlWebhookStore('main').findMessage('msg_1').catch(codeOf));
-const store = sqlWebhookStore('main', { shouldCreateTables: true });
-await store.open();
-out('opened with shouldCreateTables', { name: store.name, message: (await store.findMessage('msg_1')) ?? null });
-await app.stop();`,
+${SQLITE_APP}
+
+try {
+  await sqlWebhookStore('main').open();
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'TypeORM entities for the subscriptions; the claim of a row by one worker is written by hand, often without `SKIP LOCKED`.',
@@ -129,21 +148,21 @@ await app.stop();`,
     examples: [
       {
         id: 'webhook-stores-plan',
-        title: 'The plan on SQLite',
-        intro: 'What the schema step would run on this connection.',
+        title: 'See what the schema step will run',
+        intro:
+          'The DBA wants to read the statements before the first deploy; the plan is what the step would run on this connection.',
         kind: 'run',
         logs: false,
-        code: `import { SqlHost } from '@leyyo/sql';
+        code: `import { SqlHost } from '@leyyo/sql'; // hide
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => void SqlSqlite.create().configure({ file: ':memory:' }).attach(),
-});
-out('the plan', await sqlWebhookStore('main').planSchema());
-await app.stop();`,
+${SQLITE_APP}
+
+const plan = await sqlWebhookStore('main').planSchema();
+out('plan', plan);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A migration written by hand for each database the service may run on.',
@@ -154,60 +173,79 @@ await app.stop();`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      "The tables or collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step webhook` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. A store that opens without its tables stops the start (`leyyo.webhook.sql.missing-table`); making them again changes nothing. `shouldCreateTables` / `shouldCreateCollections` make them whenever the store opens, in any environment: for tests and small services. The memory store has no schema, so nothing is made and no config is read.",
+      "The tables or collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. So `DEPLOY_ENV=production` alone starts without making them (and stops at `leyyo.webhook.sql.missing-table` when they are not there), `WEBHOOK_SCHEMA_ON_START=true` makes them in production too, and `SCHEMA_ON_START=false` keeps them from being made in development. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step webhook` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. Making them again changes nothing. `shouldCreateTables` / `shouldCreateCollections` make them whenever the store opens, in any environment: for tests and small services. The memory store has no schema, so nothing is made and no config is read.",
     examples: [
       {
         id: 'webhook-stores-schema',
-        title: 'Who makes the tables, by environment',
+        title: 'Tables on a developer’s laptop, without a migration',
         intro:
-          'The SQL store on SQLite in memory without `shouldCreateTables`; `WebhookHost` starts with the application, its timer off.',
+          'The SQL store on SQLite in memory, without `shouldCreateTables`; `WebhookHost` starts with the application (its timer off here), and an HTTP client for the sender is set up out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, schemaSteps } from '@leyyo/core';
-import { MemoryHttpClientProvider } from '@leyyo/http/testing';
-import { SqlHost, sqls } from '@leyyo/sql';
+        code: `import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
+import { SqlHost } from '@leyyo/sql'; // hide
+import { sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
-import { WebhookHost, webhooks } from '@leyyo/webhook';
+import { testKit } from '@leyyo/test'; // hide
+import { WebhookHost } from '@leyyo/webhook'; // hide
+import { webhooks } from '@leyyo/webhook';
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
-const tables = async () =>
-  (await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).rows.map((r) => r['name']);
-const appWith = (config: Record<string, string>, classes = [SqlHost, WebhookHost]) =>
-  testKit.app({
-    classes,
-    config,
-    settings: { 'leyyo.webhook.WebhookSettings': { isTimed: false } },
-    setup: () => {
-      MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(() => ({ status: 200, headers: {}, body: new Uint8Array() })).attach();
-      SqlSqlite.create().configure({ file: ':memory:' }).attach();
-      webhooks.use(sqlWebhookStore('main')); // no shouldCreateTables
-    },
-  });
-const startWith = async (config: Record<string, string>) => {
-  try {
-    const app = await appWith(config);
-    const made = await tables();
-    await app.stop();
-    return made;
-  } catch (e) {
-    return e instanceof DeveloperError ? e.code : String(e);
-  }
-};
+// hide-start
+const app = await testKit.app({
+  classes: [SqlHost, WebhookHost],
+  config: { DEPLOY_ENV: 'development' },
+  settings: { 'leyyo.webhook.WebhookSettings': { isTimed: false } },
+  setup: () => {
+    MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(() => ({ status: 200, headers: {}, body: new Uint8Array() })).attach();
+// hide-end
+// DEPLOY_ENV=development
+SqlSqlite.create().configure({ file: ':memory:' }).attach();
+webhooks.use(sqlWebhookStore('main')); // no shouldCreateTables
+// hide-start
+  },
+});
+// hide-end
 
-out('development', await startWith({ DEPLOY_ENV: 'development' }));
-out('production', await startWith({ DEPLOY_ENV: 'production' }));
-out('production, WEBHOOK_SCHEMA_ON_START=true', await startWith({ DEPLOY_ENV: 'production', WEBHOOK_SCHEMA_ON_START: 'true' }));
-out('development, SCHEMA_ON_START=false', await startWith({ DEPLOY_ENV: 'development', SCHEMA_ON_START: 'false' }));
+const tables = (await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).rows.map((r) => r['name']);
+out('tables', tables);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'webhook-stores-schema-step',
+        title: 'In production the deploy Job makes the tables, not the app',
+        intro:
+          'What `leyyo run core.schema --step webhook` does in the Job before the new version starts: the step `webhook` of `schemaSteps`, on the store the application attached.',
+        kind: 'run',
+        logs: false,
+        code: `import { schemaSteps } from '@leyyo/core';
+import { SqlHost } from '@leyyo/sql'; // hide
+import { sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+import { webhooks } from '@leyyo/webhook';
+import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
-// the deploy step: leyyo run core.schema --step webhook
-const job = await appWith({ DEPLOY_ENV: 'production' }, [SqlHost]);
+// hide-start
+const job = await testKit.app({
+  classes: [SqlHost],
+  config: { DEPLOY_ENV: 'production' },
+  setup: () => {
+// hide-end
+// DEPLOY_ENV=production
+SqlSqlite.create().configure({ file: ':memory:' }).attach();
+webhooks.use(sqlWebhookStore('main'));
+// hide-start
+  },
+});
+// hide-end
+
 const step = schemaSteps.list().find((s) => s.name === 'webhook');
 await step?.apply();
-out('made by the step', await tables());
-await step?.apply();
-out('made again: nothing changes', await tables());
-await job.stop();`,
+
+const tables = (await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).rows.map((r) => r['name']);
+out('tables', tables);
+await job.stop(); // hide`,
       },
     ],
     nest: 'TypeORM’s `synchronize` or its migrations, run by hand or at start.',
@@ -218,47 +256,62 @@ await job.stop();`,
     principles: ['fail-fast'],
     label: 'Claims and tries, store by store',
     summary:
-      "What every store does, the same way, so the sender can run on many pods. `addMessage(message, deliveries)` writes a message with its deliveries and answers `kept`, writing nothing, when the id is taken. `claimDue({ now, limit, owner, until })` (`ClaimDueOptions`) takes the due deliveries (`pending` or `failed`, `nextAt` at or before `now`, no claim that holds) for one pod, the oldest `nextAt` first, and gives them claimed until `until`; a delivery another pod holds is not due. `postpone(id, owner, nextAt)` puts a claimed delivery back untried. `finishTry(id, owner, update, attempt)` writes the try (`DeliveryUpdate`: `status`, `attempt`, `nextAt`, `lastStatus`, `lastError`, `doneAt`) and its attempt, and frees the claim, only while `owner` holds it: a pod whose claim ran out and was taken by another writes nothing and gets `false` (the sender logs it). A claim that ran out is due again, so a pod that died holds its deliveries only until `leaseMs` passes. Both stores work on the pods' clocks: keep them in sync (NTP).",
+      "What every store does, the same way, so the sender can run on many pods. `addMessage(message, deliveries)` writes a message with its deliveries and answers `kept`, writing nothing, when the id is taken. `claimDue({ now, limit, owner, until })` (`ClaimDueOptions`) takes the due deliveries (`pending` or `failed`, `nextAt` at or before `now`, no claim that holds) for one pod, the oldest `nextAt` first, and gives them claimed until `until`; a delivery another pod holds is not due, so a second pod that claims at once gets none of them. `postpone(id, owner, nextAt)` puts a claimed delivery back untried; it is due again at `nextAt`. `finishTry(id, owner, update, attempt)` writes the try (`DeliveryUpdate`: `status`, `attempt`, `nextAt`, `lastStatus`, `lastError`, `doneAt`) and its attempt, and frees the claim, only while `owner` holds it: a pod whose claim ran out and was taken by another writes nothing and gets `false` (the sender logs it). A claim that ran out is due again, so a pod that died holds its deliveries only until `leaseMs` passes. Both stores work on the pods' clocks: keep them in sync (NTP).",
     examples: [
       {
         id: 'webhook-stores-claims',
-        title: 'Two pods, one SQL store',
+        title: 'Two pods, and no delivery sent twice',
         intro:
-          'Records with fixed ids and times, written straight to the store as the sender would; `pod-a` and `pod-b` stand for two pods.',
+          'One message with three deliveries, two of them due, written straight to the store with fixed ids and times; `pod-a` and `pod-b` stand for two pods of the sender.',
         kind: 'run',
         logs: false,
-        code: `import { SqlHost } from '@leyyo/sql';
+        code: `import { SqlHost } from '@leyyo/sql'; // hide
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
 ${RECORDS}
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => void SqlSqlite.create().configure({ file: ':memory:' }).attach(),
-});
+${SQLITE_APP}
 const store = sqlWebhookStore('main', { shouldCreateTables: true });
 await store.open();
-await store.addEndpoint(endpoint);
-out('the message', await store.addMessage(message, [delivery('dlv_1', 0), delivery('dlv_2', 0), delivery('dlv_3', 60)]));
-out('the same id again', await store.addMessage(message, [delivery('dlv_4', 0)]));
+await store.addEndpoint(endpoint); // hide
+await store.addMessage(message, [delivery('dlv_1', 0), delivery('dlv_2', 0), delivery('dlv_3', 60)]); // hide
 
-const ids = (list: readonly { id: string }[]) => list.map((d) => d.id);
 const lease = { now: at(5), limit: 10, until: at(65) };
-out('pod-a claims', ids(await store.claimDue({ ...lease, owner: 'pod-a' })));
-out('pod-b claims at once', ids(await store.claimDue({ ...lease, owner: 'pod-b' })));
+const claimedByA = await store.claimDue({ ...lease, owner: 'pod-a' });
+const claimedByB = await store.claimDue({ ...lease, owner: 'pod-b' });
+out('pod-a', claimedByA.map((d) => d.id));
+out('pod-b', claimedByB.map((d) => d.id));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'webhook-stores-claims-finish',
+        title: 'A pod that lost its claim cannot overwrite the try',
+        intro:
+          'The same records; `pod-a` holds `dlv_1` and sent it, `pod-b` tries to write a try of it too.',
+        kind: 'run',
+        logs: false,
+        code: `import { SqlHost } from '@leyyo/sql'; // hide
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+import { sqlWebhookStore } from '@leyyo/webhook-sql';
+
+${RECORDS}
+${SQLITE_APP}
+const store = sqlWebhookStore('main', { shouldCreateTables: true });
+await store.open();
+await store.addEndpoint(endpoint); // hide
+await store.addMessage(message, [delivery('dlv_1', 0)]); // hide
+await store.claimDue({ now: at(5), limit: 10, owner: 'pod-a', until: at(65) });
 
 const sent = { status: 'succeeded' as const, attempt: 1, lastStatus: 200, doneAt: at(6).toISOString() };
 const attempt = { deliveryId: 'dlv_1', endpointId: 'ep_1', attempt: 1, at: at(6).toISOString(), durationMs: 120, status: 200 };
-out('pod-b writes the try of pod-a', await store.finishTry('dlv_1', 'pod-b', sent, attempt));
-out('pod-a writes it', await store.finishTry('dlv_1', 'pod-a', sent, attempt));
-await store.postpone('dlv_2', 'pod-a', at(30));
+out('written by pod-b', await store.finishTry('dlv_1', 'pod-b', sent, attempt));
+out('written by pod-a', await store.finishTry('dlv_1', 'pod-a', sent, attempt));
 
-out('at 70 s: dlv_2 put back, dlv_3 due', ids(await store.claimDue({ now: at(70), limit: 10, owner: 'pod-b', until: at(130) })));
-const d1 = await store.findDelivery('dlv_1');
-out('dlv_1', { status: d1?.status, attempt: d1?.attempt, lastStatus: d1?.lastStatus, claimedBy: d1?.claimedBy ?? null });
-out('its attempts', (await store.listAttempts('dlv_1')).map((a) => ({ attempt: a.attempt, status: a.status, durationMs: a.durationMs })));
-await app.stop();`,
+const dlv1 = await store.findDelivery('dlv_1');
+out('status', dlv1?.status);
+await app.stop(); // hide`,
       },
     ],
     nest: 'A `SELECT ... FOR UPDATE` in a transaction per worker, or a lock in Redis.',
@@ -269,49 +322,47 @@ await app.stop();`,
     principles: ['solid-o'],
     label: 'The document store',
     summary:
-      "`documentWebhookStore(ref, { prefix, shouldCreateCollections })` (`DocumentWebhookStoreOptions`) keeps one document per endpoint, message, delivery and attempt in four collections of any store of `@leyyo/document` (Couchbase, MongoDB, Cosmos DB, DynamoDB, Firestore): `{prefix}_endpoints`, `{prefix}_messages`, `{prefix}_deliveries` and `{prefix}_attempts`, the prefix `webhook` by default; an attempt's key is `{deliveryId}:{attempt}:{at}`. The indexes: owner and createdAt of the endpoints; `availableAt`, owner and createdAt, endpointId and createdAt, and messageId of the deliveries; deliveryId and at of the attempts. A delivery carries `availableAt`: its `nextAt` while it waits, the end of its claim while it is claimed, nothing once it succeeded or died, so one condition (`availableAt <= now`) and one index find the due ones, with no OR. Every change of a delivery or an endpoint reads the document and replaces it guarded by its CAS; a write that lost a race reads again, up to 5 times (then the `DocumentChangedError` is thrown). `claimDue` claims each due delivery the same way, so two pods never take the same delivery, but a delivery whose CAS was lost to another pod is skipped, not read again: it is that pod's. The claim then reads again from the top, leaving out the ids it already tried, to fill its batch, at most 3 reads, so a round under contention still gets up to `batchSize` deliveries (0.1.3; in 0.1.2 a lost delivery whose lease moved it out of the query also skipped the next due one, and before 0.1.2 every lost delivery left the batch one short). A message is written after its deliveries: its insert decides. When another emit with the key won, the deliveries written here are removed again; when the process stops in between, they find no message and die (`message-removed`) instead of being sent twice. The write of a try changes the delivery first and adds its attempt after; an attempt lost in between is only missing from the log. The errors of a reference are `leyyo.webhook.document.not-found`, `leyyo.webhook.document.wrong-kind` and `leyyo.webhook.document.not-open`. The shared suite runs on the memory store of `@leyyo/document` always, and on MongoDB, Couchbase, Firestore, DynamoDB and the Cosmos DB emulator when their variables are set. On Cosmos DB every collection lives in the store's one container, and a real account (not the emulator) serves a sort on two keys (the lists by owner or endpoint and `createdAt`) only from a composite index of the container: add it there before the first list.",
+      "`documentWebhookStore(ref, { prefix, shouldCreateCollections })` (`DocumentWebhookStoreOptions`) keeps one document per endpoint, message, delivery and attempt in four collections of any store of `@leyyo/document` (Couchbase, MongoDB, Cosmos DB, DynamoDB, Firestore): `{prefix}_endpoints`, `{prefix}_messages`, `{prefix}_deliveries` and `{prefix}_attempts`, the prefix `webhook` by default; an attempt's key is `{deliveryId}:{attempt}:{at}` (`dlv_1:1:2026-11-26T09:00:06.000Z`). The indexes: owner and createdAt of the endpoints; `availableAt`, owner and createdAt, endpointId and createdAt, and messageId of the deliveries; deliveryId and at of the attempts (`planSchema()` lists them). A delivery carries `availableAt`: its `nextAt` while it waits, the end of its claim while it is claimed, nothing once it succeeded or died, so one condition (`availableAt <= now`) and one index find the due ones, with no OR. Every change of a delivery or an endpoint reads the document and replaces it guarded by its CAS; a write that lost a race reads again, up to 5 times (then the `DocumentChangedError` is thrown). `claimDue` claims each due delivery the same way, so two pods never take the same delivery, but a delivery whose CAS was lost to another pod is skipped, not read again: it is that pod's. The claim then reads again from the top, leaving out the ids it already tried, to fill its batch, at most 3 reads, so a round under contention still gets up to `batchSize` deliveries (0.1.3; in 0.1.2 a lost delivery whose lease moved it out of the query also skipped the next due one, and before 0.1.2 every lost delivery left the batch one short). A message is written after its deliveries: its insert decides, and a message id used again answers `kept`. When another emit with the key won, the deliveries written here are removed again; when the process stops in between, they find no message and die (`message-removed`) instead of being sent twice. The write of a try changes the delivery first and adds its attempt after; an attempt lost in between is only missing from the log. The errors of a reference are `leyyo.webhook.document.not-found`, `leyyo.webhook.document.wrong-kind` and `leyyo.webhook.document.not-open`. The shared suite runs on the memory store of `@leyyo/document` always, and on MongoDB, Couchbase, Firestore, DynamoDB and the Cosmos DB emulator when their variables are set. On Cosmos DB every collection lives in the store's one container, and a real account (not the emulator) serves a sort on two keys (the lists by owner or endpoint and `createdAt`) only from a composite index of the container: add it there before the first list.",
     examples: [
       {
         id: 'webhook-stores-document',
-        title: 'A delivery as a document',
+        title: 'Follow one delivery through MongoDB',
         intro:
-          '`DocumentMemory` stands in for MongoDB; the records are written straight to the store, as the sender would. `availableAt` follows the delivery from waiting to claimed to done.',
+          '`DocumentMemory` stands in for MongoDB; one delivery is written straight to the store with fixed times, claimed by `pod-a` and sent. `availableAt` follows it from waiting to claimed to done.',
         kind: 'run',
         logs: false,
-        code: `import { DocumentHost, documents } from '@leyyo/document';
-import { DocumentMemory } from '@leyyo/document/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { DocumentHost } from '@leyyo/document'; // hide
+import { documents } from '@leyyo/document';
+import { DocumentMemory } from '@leyyo/document/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 import { documentWebhookStore } from '@leyyo/webhook-document';
 
 ${RECORDS}
+// hide-start
 const app = await testKit.app({
   classes: [DocumentHost],
-  setup: () => void DocumentMemory.configure({}).attach(), // main.ts: DocumentMongodb.configure(...).attach()
+  setup: () => void DocumentMemory.configure({}).attach(), // stands for DocumentMongodb.configure(...).attach()
 });
+// hide-end
 const store = documentWebhookStore('main', { prefix: 'hooks', shouldCreateCollections: true });
 await store.open();
-out('the plan', await store.planSchema());
-await store.addEndpoint(endpoint);
-out('the message', await store.addMessage(message, [delivery('dlv_1', 0)]));
-out('again', await store.addMessage(message, [delivery('dlv_2', 0)]));
+await store.addEndpoint(endpoint); // hide
+await store.addMessage(message, [delivery('dlv_1', 0)]); // hide
 
-const doc = async () => {
-  const found = await documents.get().collection('hooks_deliveries').get('dlv_1');
-  const value = (found?.value ?? {}) as Record<string, unknown>;
-  return { status: value['status'], availableAt: value['availableAt'] ?? null, claimedBy: value['claimedBy'] ?? null };
-};
-out('waiting', await doc());
+const deliveries = documents.get().collection('hooks_deliveries');
+const availableAt = async () => ((await deliveries.get('dlv_1'))?.value as { availableAt?: string }).availableAt;
+
+out('availableAt', await availableAt());
 await store.claimDue({ now: at(5), limit: 10, owner: 'pod-a', until: at(65) });
-out('claimed', await doc());
+out('availableAt', await availableAt());
 await store.finishTry(
   'dlv_1',
   'pod-a',
   { status: 'succeeded', attempt: 1, lastStatus: 200, doneAt: at(6).toISOString() },
   { deliveryId: 'dlv_1', endpointId: 'ep_1', attempt: 1, at: at(6).toISOString(), durationMs: 120, status: 200 },
 );
-out('done', await doc());
-out('the attempt keys', (await documents.get().collection('hooks_attempts').find({})).map((r) => r.key));
-await app.stop();`,
+out('availableAt', await availableAt());
+await app.stop(); // hide`,
       },
     ],
     nest: 'A Mongoose model per record and a `findOneAndUpdate` claim, written per project.',

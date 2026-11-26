@@ -60,7 +60,8 @@ const STAGES = [
     id: 'running',
     what: 'The service serves; the startup probe of `@leyyo/app-infra` says `UP`. A unit loaded now joins: its classes run their bootstrap and ready hooks.',
     hooks: '',
-    fails: 'Nothing ends it but `stop()`; `SIGTERM` calls it through `@leyyo/app-infra`.',
+    fails:
+      'Nothing ends it but `stop()`; `SIGTERM` calls it: the core’s own signal handler, or the one of `@leyyo/app-infra` when it is installed.',
   },
   {
     id: 'draining',
