@@ -35,7 +35,7 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
     stage: 'the end',
     from: 'what the bytes say: the magic bytes, the image header, ffprobe, a virus scan; in a bucket a cloud service watches, its verdict',
     checks:
-      '`fileProber.check(Class, source)`, with the same validators; `scanners.scanObject` for the verdict of the cloud',
+      '`fileProber.check(Class, source)`, with the same validators; with `source.object`, the verdict of the cloud',
   },
 ];
 ---
@@ -147,7 +147,8 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
       Both packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer;
       <code>@leyyo/bucket-upload</code> takes <code>@leyyo/rule</code> too, and
       <code>@leyyo/bucket-probe</code> takes <code>@leyyo/bucket-upload</code> and, optionally,
-      <code>@leyyo/scanner</code>. The probe installs <code>file-type</code> and
+      <code>@leyyo/scanner</code> (2.0.1 or later, with <code>scanObject</code>). The probe installs{' '}
+      <code>file-type</code> and
       <code>image-size</code>; ffprobe comes from the image of the application. The texts of the
       violations are under <code>leyyo.bucket.error</code> (<code>IsFileName</code>,
       <code>MediaTypeIn#banned</code>, <code>ImageDimensions#max-width</code>, ...).

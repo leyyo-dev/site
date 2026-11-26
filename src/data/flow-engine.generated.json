@@ -54,6 +54,10 @@
         "code": "\"failed\""
       },
       {
+        "label": "version 1 with other contents",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.changed-version\",\n  \"message\": \"The flow velo.orders.ConfirmOrder@1 is kept with other contents; a change is a new version\"\n}"
+      },
+      {
         "label": "the statuses",
         "code": "[\n  \"running\",\n  \"waiting\",\n  \"completed\",\n  \"failed\",\n  \"cancelled\"\n]"
       },
@@ -297,11 +301,15 @@
       },
       {
         "label": "Foreach without a list",
-        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.ValidationError\",\n    \"message\": \"Input is not valid\",\n    \"node\": \"parts\"\n  }\n}"
+        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"leyyo.flow.engine.Foreach@1 got an input its schema refuses: Input is not valid\",\n    \"node\": \"parts\"\n  }\n}"
       },
       {
         "label": "Foreach with a text instead of a list",
         "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"message\": \"The node parts has no list in items\",\n    \"node\": \"parts\"\n  }\n}"
+      },
+      {
+        "label": "an error edge is not taken",
+        "code": "{\n  \"status\": \"failed\",\n  \"visited\": [\n    \"start\"\n  ],\n  \"error\": \"leyyo.core.DeveloperError\"\n}"
       }
     ],
     "engine-waits": [
@@ -452,6 +460,14 @@
         "code": "{\n  \"listening\": 1,\n  \"noted\": [\n    \"confirm R-1042\",\n    \"confirm and thank R-1043\"\n  ]\n}"
       },
       {
+        "label": "version 1 started by hand",
+        "code": "{\n  \"status\": \"archived\",\n  \"run\": \"completed\",\n  \"noted\": \"confirm R-1044\"\n}"
+      },
+      {
+        "label": "version 1 with other contents",
+        "code": "\"leyyo.flow.engine.changed-version\""
+      },
+      {
         "label": "archiving a draft",
         "code": "{\n  \"status\": 409,\n  \"name\": \"leyyo.flow.fsm.TransitionNotAllowedError\",\n  \"message\": \"The machine leyyo.flow.entity.BlueprintLife cannot go from draft to archived\"\n}"
       },
@@ -544,12 +560,20 @@
         "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 1\n}"
       },
       {
+        "label": "the inboxes",
+        "code": "{\n  \"mert\": 1,\n  \"selin\": 1,\n  \"aiko\": 0\n}"
+      },
+      {
         "label": "aiko answers her own claim",
         "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskRequesterError\",\n  \"message\": \"aiko asked for the task {task} and may not answer it\"\n}"
       },
       {
         "label": "someone in sales",
         "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\",\n  \"message\": \"The task {task} is not assigned to ola\"\n}"
+      },
+      {
+        "label": "the inboxes while mert holds it",
+        "code": "{\n  \"mert\": 1,\n  \"selin\": 0,\n  \"aiko\": 0\n}"
       },
       {
         "label": "selin while mert holds it",
@@ -566,6 +590,18 @@
       {
         "label": "a comment too long for the form",
         "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"items\": [\n    {\n      \"path\": \"$.comment\",\n      \"reason\": \"must NOT have more than 200 characters\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "handed to selin",
+        "code": "{\n  \"users\": [\n    \"deniz\",\n    \"selin\"\n  ],\n  \"handedOff\": [\n    \"mert\"\n  ],\n  \"mertMayAnswer\": false,\n  \"selinMayAnswer\": true\n}"
+      },
+      {
+        "label": "the inboxes after the delegation",
+        "code": "{\n  \"mert\": 0,\n  \"selin\": 1,\n  \"aiko\": 0\n}"
+      },
+      {
+        "label": "mert, in finance still, answers",
+        "code": "{\n  \"status\": 403,\n  \"name\": \"leyyo.flow.engine.TaskNotAssignedError\",\n  \"message\": \"The task {task} is not assigned to mert\"\n}"
       },
       {
         "label": "selin rejects",
@@ -676,6 +712,10 @@
         "code": "\"The flow velo.shop.Invoice@2 is not valid: the node total has an expression that does not compile at 20: Expected \\\")\\\" before end of expression\""
       },
       {
+        "label": "a reference inside the expression",
+        "code": "\"The flow velo.shop.Invoice@3 is not valid: the node rate has a reference in expression, which is never filled\""
+      },
+      {
         "label": "failing on its values",
         "code": "{\n  \"message\": \"The expression failed at 7: The left side of the \\\"+\\\" operator must evaluate to a number\",\n  \"jsonata\": \"T2001\"\n}"
       }
@@ -712,20 +752,36 @@
       {
         "label": "empty code",
         "code": "\"The flow velo.shop.MapPartnerOrder@2 is not valid: the node map has no code\""
+      },
+      {
+        "label": "nothing returned",
+        "code": "null"
+      },
+      {
+        "label": "a name that looks like code",
+        "code": "{\n  \"value\": \"Hi \\\" + (1+1) + \\\"\"\n}"
+      },
+      {
+        "label": "a reference inside the code",
+        "code": "\"The flow velo.shop.GreetPartner@2 is not valid: the node greet has a reference in code, which is never filled\""
       }
     ],
     "engine-simulate": [
       {
         "label": "delivered",
-        "code": "{\n  \"status\": \"waiting\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled default\",\n    \"paid ran default\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\"\n  ],\n  \"problems\": [\n    \"the node paid waits for a signal that no sample answers\"\n  ]\n}"
+        "code": "{\n  \"status\": \"waiting\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled default\",\n    \"paid ran waiting\"\n  ],\n  \"unreached\": [\n    \"later\",\n    \"sms\"\n  ],\n  \"problems\": [\n    \"the node paid waits for a signal that no sample answers\"\n  ]\n}"
       },
       {
         "label": "bounced",
-        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled bounced\",\n    \"later ran default\",\n    \"sms ran default\"\n  ],\n  \"unreached\": [\n    \"paid\"\n  ],\n  \"problems\": []\n}"
+        "code": "{\n  \"status\": \"completed\",\n  \"steps\": [\n    \"text ran default\",\n    \"mail sampled bounced\",\n    \"later ran waiting\",\n    \"sms ran default\"\n  ],\n  \"unreached\": [\n    \"paid\"\n  ],\n  \"problems\": []\n}"
       },
       {
         "label": "the step of the text",
         "code": "{\n  \"node\": \"text\",\n  \"visit\": 1,\n  \"isSampled\": false,\n  \"input\": {\n    \"text\": \"Your order R-1042\"\n  },\n  \"port\": \"default\",\n  \"output\": {\n    \"text\": \"Your order R-1042\",\n    \"signedWith\": \"<secret:SIGNING_KEY>\"\n  }\n}"
+      },
+      {
+        "label": "the step of the delay",
+        "code": "{\n  \"node\": \"later\",\n  \"visit\": 1,\n  \"isSampled\": false,\n  \"input\": {\n    \"delayMs\": 86400000\n  },\n  \"isWaiting\": true\n}"
       },
       {
         "label": "the mail service down",
@@ -746,6 +802,10 @@
       {
         "label": "a scenario naming a sample nobody gave",
         "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-sample\",\n  \"message\": \"The node mail has no sample opened\"\n}"
+      },
+      {
+        "label": "a scenario for a node without samples",
+        "code": "{\n  \"code\": \"leyyo.flow.engine.unknown-sample\",\n  \"message\": \"The node sms has no sample delivered\"\n}"
       },
       {
         "label": "what really went out",

@@ -64,11 +64,15 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.invalid-blueprint',
-    when: '`check` or `start` of a blueprint with a node id twice, a connector not attached, node inputs its connector’s `check` refuses (a logic node’s missing list, unknown operator or mode), wrong node ports, an edge from an unknown port or to an unknown node, an edge into a trigger, or no start',
+    when: '`check` or `start` of a blueprint with a node id twice, a connector not attached, node inputs its connector’s `check` refuses (a logic node’s missing list, unknown operator or mode), wrong node ports, an edge from an unknown port or to an unknown node, an edge into a trigger, no start, or a reference (`{{`) in an input its connector takes as written (`literalInputs`: the code of `Code`, the expression of `Expression`)',
   },
   {
     key: 'leyyo.flow.engine.invalid-logic',
-    when: 'a logic node ran with a value it cannot use, mostly one a reference gave: `items` of a `Foreach` that is no list, a `maxIterations` that is no whole number from 1, a `delayMs` below 0, a `Wait` whose signal or key came out empty; it fails the run',
+    when: 'a logic node ran with a value it cannot use, mostly one a reference gave: `items` of a `Foreach` that is no list, a `maxIterations` that is no whole number from 1, a `delayMs` below 0, a `Wait` whose signal or key came out empty, or a required input missing altogether (refused by the node’s schema when `ajv` is installed, by its own check without it); it fails the run and never takes the `error` edge',
+  },
+  {
+    key: 'leyyo.flow.engine.changed-version',
+    when: '`start` or `activate` of a blueprint with other contents under an `fqn@version` the blueprint store keeps (`flow`); a change is a new version',
   },
   {
     key: 'leyyo.flow.engine.unknown-flow',
@@ -100,7 +104,7 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.flow.engine.unknown-sample',
-    when: '`simulate` with a scenario that names a sample the node does not have',
+    when: '`simulate` with a scenario that names a sample the node does not have, or a node without samples; checked before the run, for nodes it reaches or not',
   },
   {
     key: 'leyyo.flow.duplicate-recovery',
@@ -305,8 +309,13 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       version’s life); the state machines page shows its machines.
       <code>@leyyo/flow-expression</code> takes <code>jsonata</code> and
       <code>@leyyo/flow-code</code> <code>quickjs-emscripten</code> as peers, each with
-      <code>@leyyo/core</code> and <code>@leyyo/flow-engine</code>.<code>@leyyo/flow-types</code>{' '}
-      holds types only: no dependencies and no code that runs, so a front end imports it as it is.
+      <code>@leyyo/core</code> and <code>@leyyo/flow-engine</code>. The rules of this page are those
+      of <code>@leyyo/flow-engine</code> 0.1.6 (the literal inputs, the kept versions, who may
+      answer a task): <code>@leyyo/flow-expression</code> 0.1.1 and <code>@leyyo/flow-code</code>{' '}
+      0.1.2 still accept <code>@leyyo/flow-engine</code> 0.1.4 and <code>@leyyo/flow-entity</code>{' '}
+      0.1.5 accepts 0.1.5, so install 0.1.6 with them; with an older engine a reference in code or
+      an expression is filled. <code>@leyyo/flow-types</code> holds types only: no dependencies and
+      no code that runs, so a front end imports it as it is.
     </p>
   </PartedSections>
 

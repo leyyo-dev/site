@@ -4,7 +4,7 @@
  * `@leyyo/scanner-azure` of leyyo/scanner-mono. What it is (the packages, the members, the keys of
  * each driver, the errors, the developer errors), getting started (a scanner and a scan, the
  * validator, ClamAV, stored objects, GuardDuty, Defender), in production (injection, streams, two
- * engines, content and object drivers together, the cloud drivers, failing closed, the limits of
+ * engines, content and object drivers together, the cloud drivers, verdicts as events, failing closed, the limits of
  * clamd, health, metrics and hooks) and extending (a driver of your own). The examples are in `src/data/scanners.curated.ts`; their
  * outputs are in `src/data/scanners.generated.json`; the errors come from
  * `src/data/catalogs.generated.json`.
@@ -37,11 +37,11 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/scanner');
 const PACKAGES: readonly { pkg: string; what: string }[] = [
   {
     pkg: '@leyyo/scanner',
-    what: 'the base: `ScannerBase` with `scan` and `scanObject`, `ScannerSetup`, the pool (`scanners`), `@InjectScanner`, `ScannerHost`, `ScanResult`, the errors, `IsVirusFree`, `scannerMetrics`',
+    what: 'the base: `ScannerBase` with `scan`, `scanObject` and `verdictOf`, `ScannerSetup`, the pool (`scanners`, with `receive` and `onVerdict` for the services’ events), `@InjectScanner`, `ScannerHost`, `ScanResult`, the errors, `IsVirusFree`, `scannerMetrics`',
   },
   {
     pkg: '@leyyo/scanner/testing',
-    what: '`ScannerMemory`, a scanner in memory that knows the EICAR test string and plays a scanning service (`putObject`), and `scannerSuite`, the shared suite of every driver (Vitest)',
+    what: '`ScannerMemory`, a scanner in memory that knows the EICAR test string and plays a scanning service (`putObject`, and events of its own shape, `SCANNER_MEMORY_EVENT`), and `scannerSuite`, the shared suite of every driver (Vitest)',
   },
   {
     pkg: '@leyyo/scanner-clamav',
@@ -49,11 +49,11 @@ const PACKAGES: readonly { pkg: string; what: string }[] = [
   },
   {
     pkg: '@leyyo/scanner-aws',
-    what: '`ScannerAws`: the verdicts of GuardDuty Malware Protection for S3, read from the S3 object tag; stored objects only',
+    what: '`ScannerAws`: the verdicts of GuardDuty Malware Protection for S3, read from the S3 object tag or from its EventBridge event; stored objects only',
   },
   {
     pkg: '@leyyo/scanner-azure',
-    what: '`ScannerAzure`: the verdicts of Microsoft Defender for Storage, read from the blob index tag; stored objects only',
+    what: '`ScannerAzure`: the verdicts of Microsoft Defender for Storage, read from the blob index tag or from its Event Grid event; stored objects only',
   },
 ];
 
@@ -106,9 +106,10 @@ const KEY_TABLES: readonly {
       injected into services, with a health check, metrics and hooks. It has two operations:
       <code>scan</code>, on bytes or a stream that a scanner like ClamAV reads, and
       <code>scanObject</code>, the verdict a scanning service of a cloud (GuardDuty, Defender) has
-      for an object in its own storage, which may still be <code>pending</code>. It fails closed:
-      every failure throws, and nothing is taken as clean without a scanner’s verdict. Four packages
-      of leyyo/scanner-mono make it, <Kind kind="package" name="@leyyo/scanner" />,
+      for an object in its own storage, which may still be <code>pending</code>; the same services
+      also send each verdict as an event, which <code>scanners.receive</code> reads. It fails
+      closed: every failure throws, and nothing is taken as clean without a scanner’s verdict. Four
+      packages of leyyo/scanner-mono make it, <Kind kind="package" name="@leyyo/scanner" />,
       <Kind kind="package" name="@leyyo/scanner-clamav" />,
       <Kind kind="package" name="@leyyo/scanner-aws" /> and
       <Kind kind="package" name="@leyyo/scanner-azure" />. Checking an upload against its rules,
@@ -239,17 +240,19 @@ const KEY_TABLES: readonly {
     </div>
     <p class="ly-small">
       The packages need Node.js 24 or later and take <code>@leyyo/core</code> as a peer; the drivers
-      take <code>@leyyo/scanner</code> too (2.0.1 or later for the cloud drivers),
+      take <code>@leyyo/scanner</code> too (2.0.2 or later for the cloud drivers 2.0.2, which read
+      events),
       <code>@leyyo/scanner-aws</code> also <code>@leyyo/cloud-aws</code> and installs
       <code>@aws-sdk/client-s3</code>, <code>@leyyo/scanner-azure</code> also
       <code>@leyyo/cloud-azure</code> and installs <code>@azure/storage-blob</code> and
       <code>@azure/identity</code>. With connections attached but none that fits the call,
       <code>scanners.scan</code> stops with <code>leyyo.scanner.none-for-content</code> and
-      <code>scanners.scanObject</code> with <code>leyyo.scanner.none-for-objects</code>. Credential
+      <code>scanners.scanObject</code> with <code>leyyo.scanner.none-for-objects</code> and
+      <code>scanners.receive</code> with <code>leyyo.scanner.none-for-events</code>. Credential
       fields that do not fit together are refused by <code>@leyyo/cloud-aws</code> and
       <code>@leyyo/cloud-azure</code> (<code>leyyo.cloud.aws.*</code>,
       <code>leyyo.cloud.azure.*</code>). The setup refuses what every data source refuses (
-      <code>leyyo.core.setup.repeated-option</code>,<code>leyyo.core.setup.attached</code>,{' '}
+      <code>leyyo.core.setup.repeated-option</code>, <code>leyyo.core.setup.attached</code>,{' '}
       <code>leyyo.core.pool.attach-from-package</code>). The texts of the errors, of{' '}
       <code>IsVirusFree</code> and of <code>ScanVerdict</code> are under
       <code>leyyo.scanner</code>.

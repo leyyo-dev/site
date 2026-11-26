@@ -197,7 +197,7 @@ broken expression is refused when the flow is checked, a failing one is `Express
 
 **What it brings.** The computations of a flow as data an editor shows, with no code to deploy.
 
-**flow-u169** flow-t166, flow-t167, flow-t168
+**flow-u169** flow-t166, flow-t167, flow-t168, flow-t181
 
 ### A few lines of a partner's code, isolated: the Code node (2026-11-26)
 
@@ -212,7 +212,7 @@ names who may write such code.
 
 **What it brings.** The rare case that needs code, without remote code execution.
 
-**flow-u173** flow-t170, flow-t171, flow-t172
+**flow-u173** flow-t170, flow-t171, flow-t172, flow-t180
 
 ### A saga that waits for days, on Temporal (2026-11-26)
 

@@ -111,6 +111,11 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/scanners/#events',
+    b: '/uploads/#flow',
+    about: 'a verdict that comes after the request, from the service’s event',
+  },
+  {
     a: '/outbox-sagas/#temporal-differences',
     b: '/flow-engine/#recovery',
     about:
@@ -175,7 +180,8 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/scanners/#content-and-objects',
     b: '/uploads/#check',
-    about: 'fileProber.check scans content only (none-for-content)',
+    about:
+      'fileProber.check scans the content, or reads the verdict of the stored object (source.object)',
   },
   {
     a: '/scanners/#aws',
@@ -205,7 +211,8 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/uploads/#check',
     b: '/scanners/#validator',
-    about: 'fileProber.check scans the content and fills the field of @IsVirusFree',
+    about:
+      'fileProber.check scans the content or reads the object’s verdict and fills the field of @IsVirusFree',
   },
   {
     a: '/validators/',

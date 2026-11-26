@@ -149,11 +149,23 @@
       },
       {
         "label": "GuardDuty found it clean",
-        "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"sizeBytes\": 38,\n  \"verdict\": \"clean\"\n}"
+        "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"verdict\": \"clean\"\n}"
       },
       {
-        "label": "check of a class that asks for a scan",
+        "label": "GuardDuty found a threat",
+        "code": "[\n  \"$.scan: Contains a virus\"\n]"
+      },
+      {
+        "label": "a scanner given without scanObject",
+        "code": "\"leyyo.bucket.scanner-objects-unsupported\""
+      },
+      {
+        "label": "the content to GuardDuty only",
         "code": "\"leyyo.scanner.none-for-content\""
+      },
+      {
+        "label": "an object to ClamAV only",
+        "code": "\"leyyo.scanner.none-for-objects\""
       }
     ]
   }

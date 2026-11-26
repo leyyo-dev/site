@@ -7,7 +7,8 @@
  * the scanner is `ScannerMemory` of `@leyyo/scanner/testing`; no network, no clamd, no ffprobe.
  * `npm run examples:generate uploads` (`commands/examples.cjs`) runs them; their outputs go into
  * `uploads.generated.json`. A bucket that a scanning service of a cloud watches is scanned by
- * `scanners.scanObject`; `ScannerMemory` stands for the service there too.
+ * `fileProber.check` with `source.object` (`scanObject`); `ScannerMemory` stands for the service
+ * there too.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -232,7 +233,7 @@ out('a pattern that is none', await testTool.rejectionCodeOf(() => MediaTypeIn({
     level: 'expert',
     label: 'fileProber.check: only what the rules ask for',
     summary:
-      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since `@leyyo/bucket-probe` 2.0.2), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan without `content`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`, and with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`: `check` scans content, it never reads the verdict of an object, so for a bucket a cloud service watches the class given to `check` leaves `@IsVirusFree` out, and the scan comes from `scanners.scanObject` (see the flow). Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
+      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since `@leyyo/bucket-probe` 2.0.2), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since `@leyyo/bucket-probe` 2.0.3): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
     examples: [
       {
         id: 'uploads-check',
@@ -352,7 +353,7 @@ const video = await fileProber.check<RideVideoContent>(RideVideoContent, { head,
     level: 'expert',
     label: 'The flow of an upload, large files and cloud scans',
     summary:
-      'The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload asks for its verdict, `scanners.scanObject({ bucket, key }, { waitMs: 5000 })` with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure`, after `fileProber.check` of a class without `@IsVirusFree` (`check` scans content only; with only such scanners attached a class that asks for a scan stops with `leyyo.scanner.none-for-content`). The result goes into an `@IsVirusFree` field and is checked: `pending` fails with "Is still being scanned for viruses", never passes as clean. A verdict that takes longer than a request can wait is no reason to refuse the file: the record stays pending, a job of the application asks again later, and the file is shown once its verdict is `clean`.',
+      'The packages hold rules and the probe, not an upload flow: sessions, chunks, retries and records of uploads belong to the application. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean. Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',
     examples: [
       {
         id: 'uploads-flow',
@@ -391,16 +392,17 @@ async run(key: string): Promise<void> {
         id: 'uploads-object-scan',
         title: 'The end of an upload into a bucket GuardDuty watches',
         intro:
-          'The memory scanner stands for GuardDuty (`ScannerAws` in `main.ts`); then a class that asks `check` for a scan, with only GuardDuty attached.',
+          'The memory scanner stands for GuardDuty (`ScannerAws` in `main.ts`); `check` gets the object, not the content. Then the real drivers, attached and never opened.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, parseInput, type ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, type ValidationError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { MediaTypeIn } from '@leyyo/bucket-upload';
-import { fileProber } from '@leyyo/bucket-probe';
-import { IsVirusFree, ScannerHost, scanners, type ScanResult } from '@leyyo/scanner';
+import { fileProber, type ProbeObject } from '@leyyo/bucket-probe';
+import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
 import { ScannerAws } from '@leyyo/scanner-aws';
-import { ScannerMemory } from '@leyyo/scanner/testing';
+import { ScannerClamav } from '@leyyo/scanner-clamav';
+import { EICAR, ScannerMemory } from '@leyyo/scanner/testing';
 import { testKit } from '@leyyo/test';
 
 const FQN = defineNamespace('velo.riders');
@@ -409,18 +411,7 @@ const FQN = defineNamespace('velo.riders');
 class LicenceContent {
   @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
   @Field('number') sizeBytes!: number;
-}
-
-@Fqn(FQN)
-class LicenceScanned {
-  @Field('string') key!: string;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult;
-}
-
-@Fqn(FQN)
-class LicenceContentScanned {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult; // asks check for a scan of the content
+  @Field('unknown') @IsVirusFree() scan!: ScanResult; // the verdict of GuardDuty
 }
 
 let guardDuty!: ScannerMemory;
@@ -430,27 +421,33 @@ const app = await testKit.app({
     guardDuty = ScannerMemory.create().configure({}).attach(); // main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG)
   },
 });
-const object = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
 const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
-guardDuty.putObject(object, pdf, { isPending: true }); // the browser put it with a signed link; GuardDuty scans it
-
-const end = async (): Promise<unknown> => {
-  const content = await fileProber.check<LicenceContent>(LicenceContent, { head: pdf, sizeBytes: pdf.length });
-  const scan = await scanners.scanObject(object, { waitMs: 20, pollMs: 10 }); // seconds in a service
+const end = async (object: ProbeObject): Promise<unknown> => {
   try {
-    parseInput({ key: object.key, scan }, LicenceScanned);
-    return { ...content, verdict: scan.verdict };
+    const checked = await fileProber.check<LicenceContent>(LicenceContent, { head: pdf, sizeBytes: pdf.length, object }, { scanWait: { waitMs: 20, pollMs: 10 } }); // seconds in a service
+    return { mediaType: checked.mediaType, verdict: checked.scan.verdict };
   } catch (e) {
     return (e as ValidationError).items.map((i) => String(i.params['path']) + ': ' + i.message);
   }
 };
-out('GuardDuty still scanning', await end());
-guardDuty.finishObject(object);
-out('GuardDuty found it clean', await end());
+const licence = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+guardDuty.putObject(licence, pdf, { isPending: true }); // the browser put it with a signed link; GuardDuty scans it
+out('GuardDuty still scanning', await end(licence));
+guardDuty.finishObject(licence);
+out('GuardDuty found it clean', await end(licence));
+const evil = { bucket: 'velo-uploads', key: 'licences/u-8.pdf' };
+guardDuty.putObject(evil, Buffer.concat([pdf, Buffer.from(EICAR, 'latin1')]));
+out('GuardDuty found a threat', await end(evil));
+
+const contentOnly = { scan: async () => ({ verdict: 'clean', threats: [], engines: ['own'] }) }; // no scanObject
+out('a scanner given without scanObject', await testTool.rejectionCodeOf(fileProber.check(LicenceContent, { head: pdf, sizeBytes: pdf.length, object: licence }, { scanner: contentOnly })));
 await app.stop();
 
 ScannerAws.create().configure({ bucket: 'velo-uploads', region: 'eu-central-1' }).attach(); // attached, never opened
-out('check of a class that asks for a scan', await testTool.rejectionCodeOf(fileProber.check(LicenceContentScanned, { head: pdf, sizeBytes: pdf.length, content: pdf })));
+out('the content to GuardDuty only', await testTool.rejectionCodeOf(fileProber.check(LicenceContent, { head: pdf, sizeBytes: pdf.length, content: pdf })));
+await testKit.reset();
+ScannerClamav.create().configure({ host: 'clamd' }).attach(); // attached, never opened
+out('an object to ClamAV only', await testTool.rejectionCodeOf(fileProber.check(LicenceContent, { head: pdf, sizeBytes: pdf.length, object: licence })));
 await testKit.reset();`,
       },
     ],
@@ -508,12 +505,17 @@ export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string
   {
     pkg: '@leyyo/bucket-probe',
     name: 'fileProber.check(Class, source, options?)',
-    does: 'reads what the rules of the class need and runs them; `ProbeSource` (`head`, `sizeBytes`, `name`, `content` as bytes or a function giving bytes, a promise of them or a stream, `location`), `ProbeCheckOptions` (`scanner` and those of `video`)',
+    does: 'reads what the rules of the class need and runs them; `ProbeSource` (`head`, `sizeBytes`, `name`, `content` as bytes or a function giving bytes, a promise of them or a stream, `object` when there is no content, `location`), `ProbeCheckOptions` (`scanner`, `scanWait` for an `object`, and those of `video`)',
   },
   {
     pkg: '@leyyo/bucket-probe',
     name: 'ContentScanner, ScanContent',
-    does: 'what `options.scanner` is: anything with `scan(content)`, the content as bytes or an async iterable of them; `scanners` of `@leyyo/scanner` by default',
+    does: 'what `options.scanner` is: anything with `scan(content)`, the content as bytes or an async iterable of them, and `scanObject(object, { waitMs, pollMs })` for a source with `object`; `scanners` of `@leyyo/scanner` by default',
+  },
+  {
+    pkg: '@leyyo/bucket-probe',
+    name: 'ProbeObject',
+    does: 'a stored object a scanning service watches: `bucket` (the storage’s own bucket or container), `key`, `version`; the `ScanObject` of `@leyyo/scanner`, declared here so the package needs the scanner only when it scans',
   },
 ];
 
@@ -526,6 +528,7 @@ export const UPLOADS_DEV_ERRORS: readonly { pkg: string; keys: readonly string[]
       'leyyo.bucket.ffprobe-missing',
       'leyyo.bucket.probe-content-missing',
       'leyyo.bucket.probe-location-missing',
+      'leyyo.bucket.scanner-objects-unsupported',
       'leyyo.bucket.scanner-missing',
     ],
   },

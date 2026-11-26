@@ -166,6 +166,102 @@
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
       }
     ],
+    "scanners-events": [
+      {
+        "label": "a clean licence",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-7.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "an infected one, the JSON of an SQS body",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"Eicar-Test-Signature\"\n    ],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "a scan without a verdict",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-9.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"op\": \"event\",\n    \"reason\": \"UNSUPPORTED\"\n  }\n}"
+      },
+      {
+        "label": "an event of another kind",
+        "code": "null"
+      },
+      {
+        "label": "one connection reads it, nobody is told",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-10.pdf\"\n  },\n  \"engine\": \"main\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "what the listener did",
+        "code": "{\n  \"released\": [\n    \"licences/u-7.pdf\"\n  ],\n  \"quarantined\": [\n    {\n      \"key\": \"licences/u-8.pdf\",\n      \"threats\": [\n        \"Eicar-Test-Signature\"\n      ],\n      \"reason\": null\n    },\n    {\n      \"key\": \"licences/u-9.pdf\",\n      \"threats\": [],\n      \"reason\": \"UNSUPPORTED\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "a listener that fails",
+        "code": "\"The uploads table is down\""
+      },
+      {
+        "label": "delivered again",
+        "code": "\"clean\""
+      },
+      {
+        "label": "the first listener ran twice",
+        "code": "[\n  \"licences/u-7.pdf\",\n  \"licences/u-11.pdf\",\n  \"licences/u-11.pdf\"\n]"
+      },
+      {
+        "label": "an array of events",
+        "code": "\"leyyo.scanner.event-array\""
+      },
+      {
+        "label": "a verdict event without its key",
+        "code": "\"leyyo.scanner.invalid-event\""
+      },
+      {
+        "label": "ClamAV reads no events",
+        "code": "{\n  \"canReadEvents\": false,\n  \"verdictOf\": \"leyyo.scanner.unsupported\"\n}"
+      },
+      {
+        "label": "receive with ClamAV only",
+        "code": "\"leyyo.scanner.none-for-events\""
+      }
+    ],
+    "scanners-events-cloud": [
+      {
+        "label": "GuardDuty found a threat",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"EICAR-Test-File (not a virus)\"\n    ],\n    \"engines\": [\n      \"guardduty\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "GuardDuty skipped it",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"params\": {\n      \"connection\": \"guardduty\",\n      \"op\": \"event\",\n      \"reason\": \"UNSUPPORTED\",\n      \"detail\": \"PASSWORD_PROTECTED\"\n    }\n  }\n}"
+      },
+      {
+        "label": "Defender found it clean",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"defender\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "the same in the CloudEvents schema",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"DOS/EICAR_Test_File\"\n    ],\n    \"engines\": [\n      \"defender\"\n    ]\n  },\n  \"error\": null\n}"
+      },
+      {
+        "label": "Defender did not scan it",
+        "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": null,\n  \"error\": {\n    \"name\": \"ScannerSystemError\",\n    \"params\": {\n      \"connection\": \"defender\",\n      \"op\": \"event\",\n      \"reason\": \"Not Scanned\",\n      \"detail\": \"SAM259206: Not scanned - blob exceeded the maximum allowed size of 50 GB.\"\n    }\n  }\n}"
+      },
+      {
+        "label": "Event Grid created a blob",
+        "code": "null"
+      },
+      {
+        "label": "the subscription handshake",
+        "code": "{\n  \"validationResponse\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\"\n}"
+      },
+      {
+        "label": "a scan result is no handshake",
+        "code": "null"
+      },
+      {
+        "label": "an Event Grid array to receive",
+        "code": "\"leyyo.scanner.event-array\""
+      },
+      {
+        "label": "a result without its blob",
+        "code": "\"leyyo.scanner.invalid-event\""
+      }
+    ],
     "scanners-fail-closed": [
       {
         "label": "no scanner attached",
