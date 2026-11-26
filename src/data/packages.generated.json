@@ -1497,6 +1497,16 @@
           ]
         },
         {
+          "name": "@leyyo/flow-saga-temporal",
+          "description": "Sagas of @leyyo/flow-saga on Temporal: the same step definitions, with the state, the retries, the waits and the deadlines kept by a Temporal cluster instead of the entity store",
+          "type": "x-be-component",
+          "tags": [
+            "flow",
+            "saga",
+            "temporal"
+          ]
+        },
+        {
           "name": "@leyyo/flow-types",
           "description": "Types of the flows of the Leyyo platform for Node.js and front ends alike: blueprints (nodes, ports, edges) and connector descriptors as plain JSON",
           "type": "x-js-component",
@@ -3946,6 +3956,23 @@
             "vector",
             "database",
             "weaviate"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "webhook-mono",
+      "description": "Webhooks of the Leyyo platform: sending events to URLs that users register, and checking the signatures of received ones",
+      "packages": [
+        {
+          "name": "@leyyo/webhook-signature",
+          "description": "Signing and verifying webhooks by the Standard Webhooks spec, and the HMAC helpers of provider schemes",
+          "type": "x-be-component",
+          "tags": [
+            "webhook",
+            "signature",
+            "hmac",
+            "standard-webhooks"
           ]
         }
       ]

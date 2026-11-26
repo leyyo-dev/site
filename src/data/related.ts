@@ -111,6 +111,23 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/outbox-sagas/#temporal-differences',
+    b: '/flow-engine/#recovery',
+    about:
+      'Temporal resumes saga runs itself; FlowHost recovers only the runs kept in the entity store',
+  },
+  {
+    a: '/outbox-sagas/#temporal',
+    b: '/brokers/#connect',
+    about: 'onEnd publishes the end of a run on Temporal through the broker',
+  },
+  {
+    a: '/outbox-sagas/#temporal',
+    b: '/cqrs/#over-http',
+    about:
+      'the steps of a saga on Temporal send commands that must answer, in the process or over HTTP',
+  },
+  {
     a: '/flow-engine/#ids-metrics',
     b: '/health-metrics-traces/#metrics',
     about: 'flow_steps_total and flow_runs_total made through metricFactory',

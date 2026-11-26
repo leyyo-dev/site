@@ -75,7 +75,9 @@ be read only once, so with more than one connection it is a `DeveloperError`
 | `scanners.scan(source)`                                 | every connection at once, merged                |
 | `scanObject(object, options?)`                          | the verdict of a stored object (below)          |
 | `scanners.scanObject(object, options?)`                 | every connection that scans objects, merged     |
-| `canScan`, `canScanObject`                              | what the driver supports                        |
+| `verdictOf(event)`                                      | the verdict in an event of the service (below)  |
+| `scanners.receive(event)`, `scanners.onVerdict(fn)`     | reads an event, hands its verdict to listeners  |
+| `canScan`, `canScanObject`, `canReadEvents`             | what the driver supports                        |
 | `@InjectScanner(name?)`, `@InjectScanner(Class, name?)` | injects a connection, read on every access      |
 
 #### Stored objects
@@ -102,6 +104,35 @@ const result = await scanners.scanObject(
   `waitMs` / `pollMs` is `leyyo.scanner.invalid-wait`.
 - ClamAV scans content only. The memory scanner does both: `putObject(object, content, { isPending })`
   and `finishObject(object)` play the storage and the service in tests.
+
+#### Verdicts as events
+
+The scanning services also push each verdict as an event, with the threat names (GuardDuty to
+EventBridge, Defender to Event Grid). Leyyo parses and dispatches them; the transport (an SQS
+consumer, an HTTP route) and where the verdicts are kept are the application's.
+
+```ts
+const off = scanners.onVerdict(async (v) => {
+  // v: { object: { bucket, key, version? }, engine, result?: ScanResult, error?: BaseError }
+});
+const verdict = await scanners.receive(event); // an object, or its JSON (an SQS body)
+```
+
+- `verdictOf(event)` of a connection reads one event: an `ObjectVerdict` with `result` (`clean`, or
+  `infected` with the threat names), or with `error`, a `ScannerSystemError` (`op: 'event'`, the
+  service's `reason` and `detail`) for a scan that ended without a verdict. It does not throw for
+  that, so a queue does not deliver it again and again; it is never clean. `undefined` for any
+  other event.
+- An event of the service's verdict type without its object or result is
+  `leyyo.scanner.invalid-event`; an array (an Event Grid delivery) is `leyyo.scanner.event-array`:
+  pass its events one by one. A driver without events: `leyyo.scanner.unsupported` (`canReadEvents`).
+- `scanners.receive(event)` asks the connections that read events, in the order they were
+  attached; the first that knows the event gives the verdict. Then it awaits every listener of
+  `onVerdict`, one after the other; when one fails, `receive` rejects with its error, so the
+  transport retries (write listeners that may run twice). `undefined` when no connection knows the
+  event, and then no listener runs. No connection that reads events: `leyyo.scanner.none-for-events`.
+- `ScannerMemory` reads events of its own shape (`ScannerMemoryEvent`, `type:
+SCANNER_MEMORY_EVENT`), for tests of code that receives verdicts.
 
 The option every driver shares is `timeoutMs`: how long the scanner may stay silent. Each driver
 gives it a default (its README says which): a generous ceiling that only stops waiting forever,
@@ -169,10 +200,10 @@ attached with `{ override: true }`. A failing hook never fails `connect` or `clo
 of `@leyyo/core`. They reach the infra endpoints when the application has imported
 `@leyyo/app-infra`, which plugs itself into the core (`@leyyo/scanner` never depends on it):
 
-| Metric                          | Type      | Labels                                                  |
-| ------------------------------- | --------- | ------------------------------------------------------- |
-| `scanner_scans_total`           | counter   | `connection`, `result` (`clean`, `infected` or `error`) |
-| `scanner_scan_duration_seconds` | histogram | `connection`                                            |
+| Metric                          | Type      | Labels                                                             |
+| ------------------------------- | --------- | ------------------------------------------------------------------ |
+| `scanner_scans_total`           | counter   | `connection`, `result` (`clean`, `infected`, `pending` or `error`) |
+| `scanner_scan_duration_seconds` | histogram | `connection`                                                       |
 
 Labels never hold a threat name, a file name or the content.
 
@@ -205,7 +236,9 @@ that the scanner answers), `shut`, `check` (the ping), `errorClassOf(e)` (its li
 the classes above; `isNetworkCode(code)` tells Node's codes of a server that cannot be reached), and
 one or both of
 `inspect(native, source)` (scan content, give a `ScanFinding`; throw when there is no verdict) and
-`inspectObject(native, object)` (the verdict of a stored object; `pending` while it has none). Its
+`inspectObject(native, object)` (the verdict of a stored object; `pending` while it has none), and,
+for a service that pushes its verdicts, `readEvent(event)` (an `EventFinding`: the object with the
+finding, with `failure`, or `invalid` with the missing field; `undefined` for other events). Its
 tests run `scannerSuite({ attach, content?, objects? })`: `content: false` for a driver of objects
 only, `objects: { bucket, put, waitMs }` to store the suite's objects where the service watches
 them.
@@ -299,6 +332,6 @@ if (result.verdict !== 'clean') {
 - Throttling of S3 and of the storage account is `ScannerQuotaError` (429), never a connection
   that is down. Tests: scanner-t62, scanner-t75.
 - The same shared suite as every driver, against MinIO and Azurite with the tag set by the test.
-- The verdict as an event (EventBridge, Event Grid) is not part of it yet (todo scanner-85).
+- The verdict as an event, with the threat names: see the next section.
 
 **scanner-u84** scanner-t59, scanner-t60, scanner-t61, scanner-t68, scanner-t72, scanner-t73, scanner-t74, scanner-t81

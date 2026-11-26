@@ -4448,6 +4448,41 @@
       ]
     },
     {
+      "name": "WebhookHeaderAbsentError",
+      "fqn": "leyyo.webhook.WebhookHeaderAbsentError",
+      "package": "@leyyo/webhook-signature",
+      "parent": "UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Webhook header {{header}} is absent",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "name": "WebhookSignatureInvalidError",
+      "fqn": "leyyo.webhook.WebhookSignatureInvalidError",
+      "package": "@leyyo/webhook-signature",
+      "parent": "UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Webhook signature does not match",
+      "params": []
+    },
+    {
+      "name": "WebhookTimestampStaleError",
+      "fqn": "leyyo.webhook.WebhookTimestampStaleError",
+      "package": "@leyyo/webhook-signature",
+      "parent": "UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Webhook timestamp {{timestamp}} is outside the tolerance of {{toleranceMs}} ms",
+      "params": [
+        "timestamp",
+        "toleranceMs"
+      ]
+    },
+    {
       "name": "InvalidCredentialsMessageError",
       "fqn": "leyyo.websocket.InvalidCredentialsMessageError",
       "package": "@leyyo/websocket",
@@ -34846,7 +34881,7 @@
       "package": "@leyyo/scanner-azure",
       "repo": "scanner-mono",
       "source": "workspaces/azure/src/config/azure.config.ts",
-      "line": 57,
+      "line": 58,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "SCANNER_AZURE"
     },
@@ -37948,6 +37983,53 @@
       "source": "workspaces/weaviate/src/config/weaviate.config.ts",
       "line": 36,
       "prefix": "VECTOR_WEAVIATE"
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookHeaderAbsentError",
+      "kind": "error",
+      "name": "WebhookHeaderAbsentError",
+      "package": "@leyyo/webhook-signature",
+      "repo": "webhook-mono",
+      "source": "workspaces/signature/src/errors/webhook-header-absent.error.ts",
+      "line": 9,
+      "status": 401,
+      "isInherited": true,
+      "parent": "UnauthorizedError",
+      "message": "Webhook header {{header}} is absent",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookSignatureInvalidError",
+      "kind": "error",
+      "name": "WebhookSignatureInvalidError",
+      "package": "@leyyo/webhook-signature",
+      "repo": "webhook-mono",
+      "source": "workspaces/signature/src/errors/webhook-signature-invalid.error.ts",
+      "line": 9,
+      "status": 401,
+      "isInherited": true,
+      "parent": "UnauthorizedError",
+      "message": "Webhook signature does not match",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.webhook.WebhookTimestampStaleError",
+      "kind": "error",
+      "name": "WebhookTimestampStaleError",
+      "package": "@leyyo/webhook-signature",
+      "repo": "webhook-mono",
+      "source": "workspaces/signature/src/errors/webhook-timestamp-stale.error.ts",
+      "line": 9,
+      "status": 401,
+      "isInherited": true,
+      "parent": "UnauthorizedError",
+      "message": "Webhook timestamp {{timestamp}} is outside the tolerance of {{toleranceMs}} ms",
+      "params": [
+        "timestamp",
+        "toleranceMs"
+      ]
     },
     {
       "fqn": "leyyo.websocket.InvalidCredentialsMessageError",

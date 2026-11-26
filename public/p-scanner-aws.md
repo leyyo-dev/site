@@ -73,8 +73,41 @@ asks for (`HeadBucket`); every `scanObject` call names its own bucket in the obj
 The values are those of the
 [GuardDuty documentation](https://docs.aws.amazon.com/guardduty/latest/ug/monitoring-malware-protection-s3-scans-gdu.html).
 A skipped or failed scan is never clean. GuardDuty's names of the threats are in its finding and in
-its EventBridge event (`GuardDuty Malware Protection Object Scan Result`); reading the verdict from
-that event is a later step, not part of this driver yet.
+its EventBridge event, which the driver reads too (next section).
+
+### The EventBridge event
+
+GuardDuty sends every scan result to the default event bus: `source` `aws.guardduty`,
+`detail-type` `GuardDuty Malware Protection Object Scan Result`
+([GuardDuty documentation](https://docs.aws.amazon.com/guardduty/latest/ug/monitor-with-eventbridge-s3-malware-protection.html)).
+`verdictOf(event)` and `scanners.receive(event)` read it, as an object or as its JSON:
+
+| `detail.scanResultDetails.scanResultStatus`         | Verdict                                                                            |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `NO_THREATS_FOUND`                                  | `result`: `clean`                                                                  |
+| `THREATS_FOUND`                                     | `result`: `infected`, the names of `threats` (GuardDuty reports the first)         |
+| `UNSUPPORTED`, `ACCESS_DENIED`, `FAILED`, any other | `error`: `ScannerSystemError`, the status as `reason`, `statusReasons` as `detail` |
+
+The object is `detail.s3ObjectDetails` (`bucketName`, `objectKey`, `versionId`). Other events of
+GuardDuty (resource status, post-scan action failed) and of other sources are `undefined`; a scan
+result without its object or status is `leyyo.scanner.invalid-event`. Leyyo has no consumer: route
+the event to SQS with a rule of the pattern
+`{ "source": ["aws.guardduty"], "detail-type": ["GuardDuty Malware Protection Object Scan Result"] }`
+and pass each message body (no input transformer: the event as it is):
+
+```ts
+import { ReceiveMessageCommand, DeleteMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
+
+const { Messages = [] } = await sqs.send(
+  new ReceiveMessageCommand({ QueueUrl, WaitTimeSeconds: 20 }),
+);
+for (const m of Messages) {
+  await scanners.receive(m.Body); // rejects when a listener fails: the message comes back
+  await sqs.send(new DeleteMessageCommand({ QueueUrl, ReceiptHandle: m.ReceiptHandle }));
+}
+```
+
+A Lambda target gets the event itself: `export const handler = (event) => scanners.receive(event);`.
 
 ### Errors
 
@@ -139,6 +172,6 @@ if (result.verdict !== 'clean') {
 - Throttling of S3 and of the storage account is `ScannerQuotaError` (429), never a connection
   that is down. Tests: scanner-t62, scanner-t75.
 - The same shared suite as every driver, against MinIO and Azurite with the tag set by the test.
-- The verdict as an event (EventBridge, Event Grid) is not part of it yet (todo scanner-85).
+- The verdict as an event, with the threat names: see the next section.
 
 **scanner-u84** scanner-t59, scanner-t60, scanner-t61, scanner-t68, scanner-t72, scanner-t73, scanner-t74, scanner-t81

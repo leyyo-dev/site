@@ -40,12 +40,13 @@ tag is written and every blob stays `pending`. The identity of the connection ne
 
 ### Options
 
-`.configure(...)` takes `container` (required), one way to the account (`connectionString`; or
+`.configure(...)` takes `container` (required), exactly one way to the account (`connectionString` alone; or
 `url` with a SAS, with `credential` of the code, or with the Entra ID fields of
 `@leyyo/cloud-azure`: `tenantId`, `clientId`, `clientSecret`, `clientCertificatePath`,
 `clientCertificatePassword`, `federatedTokenFile`, `managedIdentityClientId`, `authorityHost`;
-`DefaultAzureCredential` without any) and `timeoutMs`. More than one way, or none, is a
-`DeveloperError` at open (`leyyo.scanner.azure.repeated-credential`, `.missing-account`).
+`DefaultAzureCredential` without any) and `timeoutMs`. More than one way (a connection string
+with a `url`, a SAS with a credential, ...), or none, is a `DeveloperError` at open
+(`leyyo.scanner.azure.repeated-credential`, `.missing-account`).
 `.native(...)` takes the pipeline options of the client (retries, proxy, user agent).
 
 | Key                                          | Field               | Default                  | Changes while running              |
@@ -75,9 +76,42 @@ its own, so there are no aliases. `container` is the container the health check 
 The values are compared without case; they are those of the
 [Defender documentation](https://learn.microsoft.com/en-us/azure/defender-for-cloud/introduction-malware-scanning).
 Index tags are not tamper-proof: whoever may write tags on the account may write a clean verdict.
-Defender's names of the threats are in its alert and its Event Grid event
-(`Microsoft.Security.MalwareScanningResult`); reading the verdict from that event is a later step,
-not part of this driver yet.
+Defender's names of the threats are in its alert and its Event Grid event, which the driver reads
+too (next section).
+
+### The Event Grid event
+
+With an Event Grid topic set in the Defender settings of the account, every scan result is sent as
+`Microsoft.Security.MalwareScanningResult`
+([Defender documentation](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-configure-malware-scan)),
+in the Event Grid schema (`eventType`, `data`) or, by the subscription's delivery schema, in the
+CloudEvents schema (`type`, `data`). `verdictOf(event)` and `scanners.receive(event)` read one
+event, as an object or as its JSON:
+
+| `data.scanResultType`             | Verdict                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `No threats found`                | `result`: `clean`                                                                     |
+| `Malicious`                       | `result`: `infected`, the names of `data.scanResultDetails.malwareNamesFound`         |
+| `Not Scanned`, `Error`, any other | `error`: `ScannerSystemError`, the result as `reason`, `notScannedReason` as `detail` |
+
+The object comes from `data.blobUri`: the container, the key (decoded) and `versionid`; on Azurite
+and other hosts given by address the first path segment is the account and is skipped. Other events
+are `undefined`; a result without a blob URL or a result type is `leyyo.scanner.invalid-event`.
+
+Event Grid delivers an array of events: loop over it, `receive` takes one (an array is
+`leyyo.scanner.event-array`). Leyyo has no route; the application's webhook answers the
+subscription handshake with `ScannerAzure.validationOf(body)` first (Event Grid schema; the
+CloudEvents schema validates with an `OPTIONS` request the route answers with
+`WebHook-Allowed-Origin`), and should be protected with Entra ID as Microsoft advises:
+
+```ts
+app.post('/events/malware', async (req, res) => {
+  const validation = ScannerAzure.validationOf(req.body);
+  if (validation !== undefined) return res.status(200).json(validation);
+  for (const event of [req.body].flat()) await scanners.receive(event); // a failure: 500, redelivered
+  res.sendStatus(200);
+});
+```
 
 ### Errors
 
@@ -143,6 +177,6 @@ if (result.verdict !== 'clean') {
 - Throttling of S3 and of the storage account is `ScannerQuotaError` (429), never a connection
   that is down. Tests: scanner-t62, scanner-t75.
 - The same shared suite as every driver, against MinIO and Azurite with the tag set by the test.
-- The verdict as an event (EventBridge, Event Grid) is not part of it yet (todo scanner-85).
+- The verdict as an event, with the threat names: see the next section.
 
 **scanner-u84** scanner-t59, scanner-t60, scanner-t61, scanner-t68, scanner-t72, scanner-t73, scanner-t74, scanner-t81
