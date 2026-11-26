@@ -24,40 +24,35 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A connection, channels and patterns',
     summary:
-      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` opens it at the start and closes it at the end. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own.',
+      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` opens it at the start and closes it at the end. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
     examples: [
       {
         id: 'pubsub-connect',
-        title: 'Two pods hear a price change',
+        title: 'Every pod shows the new price at once',
         intro:
-          'The memory pub/sub of `@leyyo/pubsub/testing` stands for Redis, NATS or PostgreSQL, and the two subscriptions for two pods: one listens to the channel, one to a pattern.',
+          'Operations raised the city bike to 7 € at noon. The pod that saved it showed 7 €; the other two kept showing 6 € until their caches expired, and riders sent screenshots. Now every pod hears the change. The memory pub/sub stands for Redis here; the code is the same on NATS or PostgreSQL.',
         kind: 'run',
-        logs: false,
-        code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { PubsubHost, pubsubs } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach();
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
-const bus = pubsubs.get();
+// src/main.ts: PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach();
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } }); // hide
+const log = logger.named('velo.pricing');
 
-// pod a
-await bus.subscribe({
+// src/pricing/price-cache.ts: every pod runs this at its start
+await pubsubs.get().subscribe({
   channels: 'prices.price-changed',
   handler: async (message) => {
-    out('price', message.data);
-  },
-});
-// pod b
-await bus.subscribe({
-  channels: 'prices.*',
-  handler: async (message) => {
-    out('channel', message.channel);
+    log.info('price cache refreshed', message.data as Record<string, unknown>);
   },
 });
 
-await bus.publish('prices.price-changed', { data: { kind: 'city', eur: 7 } });
-await bus.drain(); // hide
+// src/pricing/price.service.ts: in the pod that saved the price
+await pubsubs.get().publish('prices.price-changed', { data: { kind: 'city', eur: 7 } });
+await pubsubs.get().drain(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide
 await app.stop(); // hide`,
       },
     ],
@@ -69,55 +64,60 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Subscribers and publishers',
     summary:
-      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. Both are injectable. The typical use is a cache every pod keeps in memory: one pod changes the record, every pod drops its copy.',
+      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of an `@Emit` method is only `return emitted(entry, options)`: `@Publisher` replaces it with the code that checks and sends, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Publisher`). Both are injectable. Why classes and decorators here and not a `subscribe` call in `main.ts`: the start and the stop are the lifecycle’s, the checks are the same as a route’s, and the class tells a reader at a glance what the service hears and says.',
     examples: [
       {
         id: 'pubsub-subscribers',
-        title: 'A local cache, dropped in every pod',
-        intro: 'The publisher of the pod that saved the bike; the subscriber of every pod.',
+        title: 'A renamed bike, forgotten by every pod',
+        intro:
+          'Each pod keeps the bike details in memory, because the map asks for them a hundred times a second. Support renamed a model, and two of three pods kept the old name for ten minutes. Now the pod that saves a bike tells every pod to drop its copy; the next read takes the new one from the database. `bikeCache` stands for the cache publisher the running application holds.',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
 import { Emit, OnChannel, Publisher, PubsubHost, Subscriber, emitted, pubsubs, type EmitOptions } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 class EntryChangedDto {
   @Field('string') key!: string;
 }
 
+// src/fleet/bike-cache.ts: the copy every pod keeps
 const localCache = new Map<string, unknown>([
   ['bike:b-17', { model: 'Trail Blazer' }],
   ['bike:b-21', { model: 'City Glide' }],
 ]);
 
 @Subscriber()
-class LocalCacheSubscriber {
+class BikeCacheSubscriber {
   @OnChannel('caches.entry-changed')
   @Input(EntryChangedDto)
   @Output('undefined')
   async changed(entry: EntryChangedDto): Promise<void> {
-    localCache.delete(entry.key);
+    localCache.delete(entry.key); // the next read goes to the database
   }
 }
 
 @Publisher()
-class LocalCachePublisher {
+class BikeCachePublisher {
   @Emit('caches.entry-changed')
   @Input(EntryChangedDto)
   changed(entry: EntryChangedDto, options?: EmitOptions): Promise<void> {
-    return emitted(entry, options); // replaced by @Publisher
+    return emitted(entry, options); // the body is replaced by @Publisher
   }
 }
 
+// hide-start
 const app = await testKit.app({
-  classes: [PubsubHost, LocalCacheSubscriber, LocalCachePublisher],
+  classes: [PubsubHost, BikeCacheSubscriber, BikeCachePublisher],
   setup: () => { PubsubMemory.configure({}).attach(); },
 });
-
-await app.get(LocalCachePublisher).changed({ key: 'bike:b-17' });
+const bikeCache = app.get(BikeCachePublisher);
+// hide-end
+// src/fleet/bike.service.ts, after the rename is saved
+await bikeCache.changed({ key: 'bike:b-17' });
 await pubsubs.get().drain(); // hide
-out('cached', [...localCache.keys()]);
+out('localCache.keys()', [...localCache.keys()]);
 await app.stop(); // hide`,
       },
     ],
@@ -128,14 +128,16 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Pub/sub or a broker',
     summary:
-      'Pub/sub and a broker look alike and are not. Pub/sub reaches every subscriber at once, keeps nothing, tries nothing again: it is for news that is useless later or harmless to miss (drop a cached entry, reload a setting, a live counter), and it is fast and light, often on a server the service already has (Redis, PostgreSQL). A broker keeps every message until a group has handled it, tries it again, moves it to the dead letters at last, and shares the work among the pods of a group: it is for work that must not be lost (an invoice, an e-mail, a payment). A message that matters goes through a broker; one that only tells goes through pub/sub.',
+      'Pub/sub and a broker look alike and are not. Pub/sub reaches every subscriber at once, keeps nothing, tries nothing again: it is for news that is useless later or harmless to miss (drop a cached entry, reload a setting, a live counter), and it is fast and light, often on a server the service already has (Redis, PostgreSQL). A broker keeps every message until a group has handled it, tries it again, moves it to the dead letters at last, and shares the work among the pods of a group: it is for work that must not be lost (an invoice, an e-mail, a payment). Why two tools and not one broker for everything: a cache clear that waits in a queue, is tried again and ends in the dead letters is worse than one that is simply missed, since a missed one is fixed by the cache’s time to live, and a clear that arrives late can drop a newer value. A message that matters goes through a broker; one that only tells goes through pub/sub.',
     examples: [
       {
         id: 'pubsub-when',
         title: 'The same rental, two kinds of message',
-        intro: 'In the service that saves a rental.',
+        intro:
+          'A rider starts a rental. Billing must invoice it even if billing is down for an hour; the map of every pod must stop showing the bike as free, and nobody cares about that news a minute later.',
         kind: 'code',
-        code: `await rentals.save(rental);
+        code: `// src/rentals/rental.service.ts
+await rentals.save(rental);
 
 // work that must not be lost: one billing pod handles it, tried again, dead letters at last
 await brokers.get().publish('rentals.rental-created', { key: rental.id, data: rental });
@@ -152,38 +154,45 @@ await pubsubs.get().publish('caches.entry-changed', { data: { key: \`availabilit
     level: 'expert',
     label: 'At most once: a failure is dropped',
     summary:
-      'A handler that fails is logged and its message dropped; nothing is tried again and nothing is kept, and the next message is handled as usual. The messages of one subscription are handled one after the other, in the order they came. That is the promise of pub/sub, and why a handler is written for it: it does something that a later message, or the time-to-live of a cache, makes right anyway. A message that is not JSON, or whose `data-version` is not a positive integer, is dropped with a warning and never handed to the handler.',
+      'A handler that fails is logged and its message dropped; nothing is tried again and nothing is kept, and the next message is handled as usual. The messages of one subscription are handled one after the other, in the order they came. That is the promise of pub/sub, and why a handler is written for it: it does something that a later message, or the time to live of a cache, makes right anyway. A message that is not JSON, or whose `data-version` is not a positive integer, is dropped with a warning and never handed to the handler; the warning names the channel, the error and the size, never the parse error’s own text, which would quote the payload.',
     examples: [
       {
         id: 'pubsub-at-most-once',
-        title: 'A cache being rebuilt',
+        title: 'One clear fails, the next ones still work',
         intro:
-          'Three bikes changed; dropping the second fails. It stays cached until its time to live, and the third is dropped as usual.',
+          'Three bikes were edited in a row, and the cache store of one pod hiccuped on the second. That bike stays cached until its time to live; the third is dropped as usual, and the failure is in the log. `cacheStore` stands for the pod’s cache, which fails once here.',
         kind: 'run',
-        logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
-const bus = pubsubs.get();
-
-const localCache = new Map([['bike:b-17', 'Trail'], ['bike:b-21', 'City'], ['bike:b-30', 'Cargo'], ['bike:b-44', 'Kids']]);
-await bus.subscribe({
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } }); // hide
+// hide-start
+const entries = new Map([['bike:b-17', 'Trail'], ['bike:b-21', 'City'], ['bike:b-30', 'Cargo'], ['bike:b-44', 'Kids']]);
+const cacheStore = {
+  keys: (): string[] => [...entries.keys()],
+  delete: (key: string): void => {
+    if (key === 'bike:b-21') throw new Error('the cache is being rebuilt');
+    entries.delete(key);
+  },
+};
+// hide-end
+// src/fleet/bike-cache.ts
+await pubsubs.get().subscribe({
   channels: 'caches.entry-changed',
   handler: async (message) => {
-    const { key } = message.data as { key: string };
-    if (key === 'bike:b-21') throw new Error('the cache is being rebuilt');
-    localCache.delete(key);
+    cacheStore.delete((message.data as { key: string }).key); // if this fails, the time to live cleans up
   },
 });
 
+// src/fleet/bike.service.ts: three edits in a row
 for (const key of ['bike:b-17', 'bike:b-21', 'bike:b-30']) {
-  await bus.publish('caches.entry-changed', { data: { key } });
+  await pubsubs.get().publish('caches.entry-changed', { data: { key } });
 }
-await bus.drain(); // hide
+await pubsubs.get().drain(); // hide
 
-out('cached', [...localCache.keys()]);
+out('cacheStore.keys()', cacheStore.keys());
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide
 await app.stop(); // hide`,
       },
     ],
@@ -195,35 +204,36 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'A slow subscriber never fills the memory',
     summary:
-      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow (ten messages at once to a subscriber that holds three and takes 20 ms each: three are handled, seven dropped), so a slow handler never fills the memory of the pod while a publisher keeps sending. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause aborts nothing. For pub/sub that is the right trade: the news is lost, the pod stays up.',
+      'A subscriber handles its messages one after the other and holds at most `maxPending` of them (1000 by default); one more is dropped and counted as `dropped`, with one warning per overflow. Why drop and not queue: a slow handler with an endless queue fills the memory of the pod while a publisher keeps sending, and the pod dies with every message in it. For pub/sub that is the right trade: the news is lost, the pod stays up. `drain()` waits for the messages received so far; a stop, of a subscriber or at close, aborts the signals of the running handler and the held messages with `PubsubUnavailableError`, waits for them at most `stopTimeoutMs` (10 s), and drops the rest; what fails because of the stop counts as `dropped`. A pause of the hub aborts nothing.',
     examples: [
       {
         id: 'pubsub-slow',
         title: 'Positions faster than the map can draw',
         intro:
-          '`maxPending` is 3 here (`PUBSUB_REDIS_MAX_PENDING`) and drawing a position takes 20 ms; ten positions come at once.',
+          'During the city marathon every bike on the route sent its position at once, and the live map of operations could not keep up. Drawing one position takes 20 ms here, and the subscriber holds at most three (`PUBSUB_REDIS_MAX_PENDING=3`); ten positions arrive together. The map shows the first ones and skips the rest; the next positions, a second later, bring it up to date.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 3 }).attach(); } });
-const bus = pubsubs.get();
-
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 3 }).attach(); } }); // hide
+const drawPosition = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20)); // hide
+// src/operations/live-map.ts
 const drawn: number[] = [];
-await bus.subscribe({
+await pubsubs.get().subscribe({
   channels: 'bikes.position-changed',
   handler: async (message) => {
-    await new Promise((resolve) => setTimeout(resolve, 20)); // drawing it
+    await drawPosition();
     drawn.push((message.data as { seq: number }).seq);
   },
 });
 
+// src/fleet/telemetry.ts: ten positions at once
 for (let seq = 1; seq <= 10; seq++) {
-  await bus.publish('bikes.position-changed', { data: { seq, bikeId: 'b-17' } });
+  await pubsubs.get().publish('bikes.position-changed', { data: { seq, bikeId: 'b-17' } });
 }
-await bus.drain();
+await pubsubs.get().drain();
 
 out('drawn', drawn);
 await app.stop(); // hide`,
@@ -237,41 +247,41 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'A handler that takes too long',
     summary:
-      'A handler takes at most `handlerTimeoutMs` with one message (60 s). When it passes, the message’s `signal` is aborted with `HandlerTimeoutError`, and the subscriber waits up to `handlerGraceMs` for it to end before it takes the next message; the message counts as failed. A handler still running then is logged and left behind, so one hung handler never blocks its subscriber, nor makes it drop every new message once `maxPending` is full. A handler honours its signal. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
+      'A handler takes at most `handlerTimeoutMs` with one message (60 s). When it passes, the message’s `signal` is aborted with `HandlerTimeoutError`, and the subscriber waits up to `handlerGraceMs` for it to end before it takes the next message; the message counts as failed. A handler still running then is logged and left behind, so one hung handler never blocks its subscriber, nor makes it drop every new message once `maxPending` is full. Why a signal and not a kill: a running promise cannot be cancelled in JavaScript, so the handler is asked to stop and must listen, by passing the signal to `fetch` and the drivers it calls. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
     examples: [
       {
         id: 'pubsub-timeouts',
-        title: 'A stuck reload, and the next message',
+        title: 'A stuck reload does not hold up the next setting',
         intro:
-          '`handlerTimeoutMs` is 50 here. `reload` stands for a call given the signal: the fee table hangs until the signal aborts it.',
+          'Two settings changed one after the other: the fee table and the opening hours. Reloading the fees hung on a slow database, and for an hour no other setting reached that pod. Now the fee reload is stopped after its time (50 ms here), and the opening hours go through. `loadSetting` stands for a call that takes the signal.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0 }).attach(); } });
-const bus = pubsubs.get();
-
+// src/main.ts: PUBSUB_REDIS_HANDLER_TIMEOUT_MS=50 for this page
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0 }).attach(); } }); // hide
 // hide-start
-const reload = (name: string, signal: AbortSignal): Promise<void> =>
+const loadSetting = (name: string, signal: AbortSignal): Promise<void> =>
   name !== 'fees'
     ? Promise.resolve()
     : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 // hide-end
+// src/settings/settings-cache.ts
 const reloaded: string[] = [];
-await bus.subscribe({
+await pubsubs.get().subscribe({
   channels: 'settings.setting-changed',
   handler: async (message) => {
     const { name } = message.data as { name: string };
-    await reload(name, message.signal);
+    await loadSetting(name, message.signal); // the signal stops the query when the time is up
     reloaded.push(name);
   },
 });
 
-await bus.publish('settings.setting-changed', { data: { name: 'fees' } });
-await bus.publish('settings.setting-changed', { data: { name: 'opening-hours' } });
-await bus.drain(); // hide
+await pubsubs.get().publish('settings.setting-changed', { data: { name: 'fees' } });
+await pubsubs.get().publish('settings.setting-changed', { data: { name: 'opening-hours' } });
+await pubsubs.get().drain(); // hide
 
 out('reloaded', reloaded);
 await app.stop(); // hide`,
@@ -285,59 +295,39 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Channel names, versions and policies',
     summary:
-      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. The mistakes are developer errors before anything is sent: a channel of another form (`A channel is <domain>.<event-name> in kebab-case, without *`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
+      'Channels are `<domain>.<event-name>` in kebab-case; a pattern may put `*` for one segment. A channel never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header, and a subscriber reads both while publishers move. Why not `prices.price-changed.v2`: the subscribers of the old channel would hear nothing once publishers moved, and every subscriber would have to move on the same day; on one channel the old and the new live side by side as long as needed. A message without the header is version 1. The mistakes are developer errors before anything is sent: a channel of another form (`A channel is <domain>.<event-name> in kebab-case, without *`, for example `prices.priceChanged`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`). A channel or a pattern may be given by its policy (`MessagingPolicy` of `@leyyo/core`), so a subscriber outside its readers fails at the start.',
     examples: [
       {
         id: 'pubsub-checks',
-        title: 'Two versions on one channel',
+        title: 'Prices in cents, while old pods still send euros',
         intro:
-          'Version 2 sends the price in cents; the subscriber reads both while publishers move.',
+          'Euros as a decimal number rounded a 6.50 € price to 6.499999. The new pricing service sends cents, as version 2, while the old pods still send euros during the rollout. The subscriber reads both.',
         kind: 'run',
         logs: false,
         code: `import { PubsubHost, pubsubs, type PubsubMessage } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
-const bus = pubsubs.get();
-
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } }); // hide
+// src/pricing/price-cache.ts
 function centsOf(message: PubsubMessage): number {
   const price = message.data as { eur?: number; cents?: number };
-  return message.dataVersion >= 2 ? price.cents! : price.eur! * 100;
+  return message.dataVersion >= 2 ? price.cents! : Math.round(price.eur! * 100); // version 1 sent euros
 }
 
 const prices: number[] = [];
-await bus.subscribe({
+await pubsubs.get().subscribe({
   channels: 'prices.price-changed',
   handler: async (message) => {
     prices.push(centsOf(message));
   },
 });
 
-await bus.publish('prices.price-changed', { data: { eur: 7 } }); // version 1
-await bus.publish('prices.price-changed', { data: { cents: 650 }, dataVersion: 2 });
-await bus.drain(); // hide
+await pubsubs.get().publish('prices.price-changed', { data: { eur: 7 } }); // an old pod: version 1
+await pubsubs.get().publish('prices.price-changed', { data: { cents: 650 }, dataVersion: 2 }); // a new pod
+await pubsubs.get().drain(); // hide
 
 out('prices', prices);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'pubsub-checks-channel',
-        title: 'A channel in camel case',
-        intro: 'Refused before anything is sent.',
-        kind: 'run',
-        logs: false,
-        code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
-
-try {
-  await pubsubs.get().publish('prices.priceChanged', { data: { eur: 7 } });
-} catch (e) {
-  out('error', (e as Error).message);
-}
 await app.stop(); // hide`,
       },
     ],
@@ -349,36 +339,48 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a server that cannot be reached, a broken connection or a failed ping is `PubsubUnavailableError` (503) and marks the connection down; a throttled call or a limit `PubsubQuotaError` (429); a call past `callTimeoutMs` `PubsubTimeoutError` (504); a message over the limit of the system `PubsubMessageTooLargeError` (413); refused credentials `PubsubAuthenticationError`. `.optional()` lets the service start without the connection: its publishes fail at once until it is back, its subscribers subscribe once it is, and what was published meanwhile is not received, since pub/sub keeps nothing.',
+      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which server is behind: a server that cannot be reached, a broken connection or a failed ping is `PubsubUnavailableError` (503) and marks the connection down; a throttled call or a limit `PubsubQuotaError` (429); a call past `callTimeoutMs` `PubsubTimeoutError` (504); a message over the limit of the system `PubsubMessageTooLargeError` (413); refused credentials `PubsubAuthenticationError`. `.optional()` lets the service start without the connection: its publishes fail at once until it is back, its subscribers subscribe once it is, and what was published meanwhile is not received, since pub/sub keeps nothing.',
     examples: [
       {
         id: 'pubsub-errors',
-        title: 'A connection that went away',
-        intro: 'The connection is closed by hand (hidden) to stand for a lost one.',
+        title: 'Save the bike even when Redis is restarting',
+        intro:
+          'Redis restarted during a deploy, and for twenty seconds every bike edit answered 500: the save had worked, only the cache notice failed. A missed notice costs a few minutes of a stale cache, so the service now saves, warns and answers. Redis is closed by hand here (hidden) to stand for the restart.',
         kind: 'run',
-        logs: false,
-        code: `import { PubsubHost, PubsubUnavailableError, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { PubsubHost, PubsubUnavailableError, pubsubs } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } }); // hide
 await pubsubs.get().close(); // hide
+const log = logger.named('velo.fleet');
 
-try {
-  await pubsubs.get().publish('caches.entry-changed', { data: { key: 'bike:b-17' } });
-} catch (e) {
-  if (e instanceof PubsubUnavailableError) {
-    out('unavailable', e.message);
+// src/fleet/bike.service.ts
+async function renameBike(bikeId: string, model: string): Promise<{ bikeId: string; model: string }> {
+  // ... the bike is saved here
+  try {
+    await pubsubs.get().publish('caches.entry-changed', { data: { key: \`bike:\${bikeId}\` } });
+  } catch (e) {
+    if (!(e instanceof PubsubUnavailableError)) throw e;
+    log.warn('cache notice not sent; the copies expire on their own', { bikeId }); // the save stands
   }
+  return { bikeId, model };
 }
+
+const answer = await renameBike('b-17', 'Trail Blazer 2');
+out('answer', answer);
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide
 await app.stop(); // hide`,
       },
       {
         id: 'pubsub-optional',
         title: 'A connection the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
+        intro:
+          'The live map runs on its own NATS server. When that server is down, renting a bike must still work; only the map stands still.',
         kind: 'code',
-        code: `import { PUBSUB_NATS_CONFIG, PubsubNats } from '@leyyo/pubsub-nats';
+        code: `// src/main.ts
+import { PUBSUB_NATS_CONFIG, PubsubNats } from '@leyyo/pubsub-nats';
 
 PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its publishes fail at once with
@@ -393,14 +395,16 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
     level: 'expert',
     label: 'The drivers, and environments on one server',
     summary:
-      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
+      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis and nobody configures it twice. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`, `{ h, v }`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
     examples: [
       {
         id: 'pubsub-drivers',
         title: 'The setup line, per server',
-        intro: 'In `main.ts`; the subscribers and publishers do not change.',
+        intro:
+          'The subscribers and publishers never change; only `main.ts` says which server carries them. Staging and the sales demo share one Redis to save money.',
         kind: 'code',
-        code: `import { PUBSUB_REDIS_CONFIG, PubsubRedis } from '@leyyo/pubsub-redis';
+        code: `// src/main.ts
+import { PUBSUB_REDIS_CONFIG, PubsubRedis } from '@leyyo/pubsub-redis';
 import { PUBSUB_POSTGRES_CONFIG, PubsubPostgres } from '@leyyo/pubsub-postgres';
 import { PUBSUB_NATS_CONFIG, PubsubNats } from '@leyyo/pubsub-nats';
 
@@ -419,33 +423,29 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
     level: 'expert',
     label: 'Health, metrics, hooks and endpoints',
     summary:
-      '`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.',
+      '`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer; non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.',
     examples: [
       {
         id: 'pubsub-operations',
-        title: 'A hook that logs the connections',
-        intro: 'A hook on the area, attached before the start, as `main.ts` does.',
+        title: 'A log line when a connection opens and closes',
+        intro:
+          'After a night of “was the live map connected at all?”, operations asked for one line in the log when each connection opens and when it closes, with the options it runs with. A hook on the area, attached in `main.ts` before the start.',
         kind: 'run',
-        logs: false,
-        code: `import { PubsubHost, pubsubs } from '@leyyo/pubsub';
-import { PubsubMemory } from '@leyyo/pubsub/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { PubsubHost, pubsubs } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [PubsubHost],
-  setup: () => {
-    pubsubs.hook({
-      opened: (e) => {
-        out('opened', { area: e.area, tech: e.tech, name: e.name, fields: e.fields });
-      },
-      closed: (e) => {
-        out('closed', e.name);
-      },
-    });
-    PubsubMemory.configure({ maxPending: 500 }).attach();
-  },
+const log = logger.named('velo.ops');
+
+// src/main.ts
+pubsubs.hook({
+  opened: (e) => log.info('pub/sub opened', { name: e.name, tech: e.tech, options: e.fields }),
+  closed: (e) => log.info('pub/sub closed', { name: e.name }),
 });
-await app.stop();`,
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 500 }).attach(); } }); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'Health indicators and metrics written per client.',
@@ -456,14 +456,16 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A server the platform has no driver for gets one by extending `PubsubBase`, with a setup of `PubsubSetup`: the driver opens and closes its client, sends a message on the wire (`WireMessage`: channel, payload, headers; `pubsubEnvelope.pack` when the server has no headers), starts a listener (`WireListener`) for channels and patterns, asks the server for an answer (`ping`) and maps its library’s errors (`errorClassOf`). The base gives it the rest: the channel and header checks, the correlation id, data versions and baggage, `maxPending`, handler timeouts and their grace, `callTimeoutMs`, subscribers and publishers, metrics, health, hooks and endpoints. `pubsubSuite` of `@leyyo/pubsub/testing/suite` is the shared suite every driver passes.',
+      'A server the platform has no driver for gets one by extending `PubsubBase`, with a setup of `PubsubSetup`: the driver opens and closes its client, sends a message on the wire (`WireMessage`: channel, payload, headers; `pubsubEnvelope.pack` when the server has no headers), starts a listener (`WireListener`) for channels and patterns, asks the server for an answer (`ping`) and maps its library’s errors (`errorClassOf`). The base gives it the rest: the channel and header checks, the correlation id, data versions and baggage, `maxPending`, handler timeouts and their grace, `callTimeoutMs`, subscribers and publishers, metrics, health, hooks and endpoints. So a new driver is a few hundred lines that know one library, and every rule on this page holds for it the day it ships. `pubsubSuite` of `@leyyo/pubsub/testing/suite` is the shared suite every driver passes.',
     examples: [
       {
         id: 'pubsub-own-driver',
         title: 'The shape of a driver',
-        intro: 'What a driver writes; `PubsubMemory` is a complete one to read.',
+        intro:
+          'A partner runs its own messaging server, Acme, and Velo must hear its station alerts. What the driver writes; `PubsubMemory` is a complete one to read.',
         kind: 'code',
-        code: `import { PubsubBase, PubsubSetup, PubsubUnavailableError, pubsubEnvelope, type PubsubErrorClass, type WireListenOptions, type WireListener, type WireMessage } from '@leyyo/pubsub';
+        code: `// src/pubsub-acme.ts
+import { PubsubBase, PubsubSetup, PubsubUnavailableError, pubsubEnvelope, type PubsubErrorClass, type WireListenOptions, type WireListener, type WireMessage } from '@leyyo/pubsub';
 
 export class PubsubAcme extends PubsubBase<AcmeClient, PubsubAcmeOptions> {
   static create(name?: string): PubsubSetup<PubsubAcme, PubsubAcmeOptions> { /* the setup */ }
@@ -480,7 +482,7 @@ export class PubsubAcme extends PubsubBase<AcmeClient, PubsubAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the tests every driver passes
 pubsubSuite(3, () => PubsubAcme.create().configure({ url: process.env.PUBSUB_ACME_URL! }));`,
       },
     ],

@@ -60,14 +60,16 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
     </li>
     <li>
       Each application started from its build in a process of its own, as <code>npm start</code>
-      starts it. The messaging scenarios ran on a real Kafka 4.1 broker, the cron scenario on a real
-      PostgreSQL 16, each run on topics and rows of its own.
+      starts it. The GraphQL scenarios ran on <code>@nestjs/graphql</code> 14.2.2 with Apollo Server
+      5, the GraphQL package of NestJS 12. The messaging scenarios ran on a real Kafka 4.1 broker,
+      the cron scenario on a real PostgreSQL 16, each run on topics and rows of its own.
     </li>
     <li>
       The answers below are what came back: status lines and bodies as they were sent, cut at
       <code>…</code> where they are long, and log lines as they were written. Each scenario names
-      its test (<code>samples-t2</code> to <code>samples-t21</code>; <code>samples-t1</code> checks
-      that a valid request answers the same on both). Measured on 2026-11-26.
+      its test (<code>samples-t2</code> to <code>samples-t21</code>, and <code>nvl-t1</code> to
+      <code>nvl-t5</code> for GraphQL; <code>samples-t1</code> checks that a valid request answers
+      the same on both). Measured on 2026-11-26.
     </li>
     <li>
       The code is excerpted from the two applications. The repository with both and the suite will
@@ -87,8 +89,7 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
   <p>
     {scenarios.length} scenarios: {countOf('leyyo')} where the reported pitfall held and leyyo
     answered better, {countOf('equal')} where both handled it alike, {countOf('nest')} where NestJS
-    is ahead, and {countOf('weaker')} where NestJS did better than the complaint says. GraphQL is
-    still being measured.
+    is ahead, and {countOf('weaker')} where NestJS did better than the complaint says.
   </p>
   {MEASURED_TOPICS.filter((t) => t.scenarios.length > 0).map((t) => (
     <div class="ly-mv-glance">

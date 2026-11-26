@@ -182,6 +182,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a manifest carries the latest published version a call names',
   },
   {
+    a: '/brokers/#errors',
+    b: '/outbox-sagas/#outbox',
+    about: 'a publish that must not be lost while the broker is down',
+  },
+  {
     a: '/outbox-sagas/#saga-replies',
     b: '/cqrs/#queue-replies',
     about: 'a saga step waits for the reply of a queued command',

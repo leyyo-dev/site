@@ -4,7 +4,9 @@
  * example's code is shown as it is written here and run as it is by
  * `npm run examples:generate handlers` (`commands/examples.cjs`); its outputs go into
  * `handlers.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
- * `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
+ * `out('label', expr);` is shown as `console.log(expr);`. Each example starts from a moment of a
+ * Velo developer told in its intro and shows the code where it lives in the app, with its file
+ * name; the in-memory application that stands for the running service is hidden (`// hide`).
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -17,31 +19,32 @@ export const HANDLERS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A route, its input and its output',
     summary:
-      'A handler is a method of a controller. `@Input` names the DTO of its input: the body is cast, checked and refused with every problem at its path before the handler runs, so the handler gets a typed, valid object. `@Output` names the DTO of its answer: the output pipes run, and fields that never leave (`@Exclude`, `@Secret`) are left out, whatever the handler returned. The same handler serves HTTP, GraphQL, WebSocket or a message, by its decorators.',
+      'A handler is a method of a controller. `@Input` names the DTO of its input: the body is cast, checked and refused with every problem at its path before the handler runs (422), so the handler gets a typed, valid object. `@Output` names the DTO of its answer: the output pipes run, and fields that never leave (`@Exclude`, `@Secret`) are left out, whatever the handler returned. The same handler serves HTTP, GraphQL, WebSocket or a message, by its decorators. A handler never runs with an input or an output nothing checks: one that takes a parameter of unknown type is refused at the start (`leyyo.core.handler.untyped-input`), since nothing would validate it and a body could set any field; one with a parameter and no output type is refused too (`leyyo.core.handler.untyped-output`), since nothing would keep a `passwordHash` out of the answer. The types come from `@Input` and `@Output`, or from the signature that `leyyo gen` records; a handler that takes no input at all says `@NoInput()`.',
     examples: [
       {
         id: 'handlers-route',
-        title: 'Booking a rental',
+        title: 'Booking a rental, and a booking the form got wrong',
         intro:
-          'The handler sees `input.hours` as a number, though the body sent a text; the answer leaves out the internal note.',
+          'The rental form sends the hours as text, and once sent “three”. The handler sees a number or never runs; the desk’s note for the staff (“give the blue helmet”) never reaches the rider’s app. `request` is a rider’s call to the running service.',
         kind: 'run',
         logs: false,
-        code: `import { Exclude, Field, Input, Output } from '@leyyo/core';
+        code: `// src/rentals/rentals.controller.ts
+import { Exclude, Field, Input, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { MinLength } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class NewRentalDto {
   @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
+  @Field('leyyo.core.Integer') hours!: number; // "3" arrives, 3 is read
 }
 
 class RentalView {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.Integer') totalEur!: number;
-  @Field('leyyo.core.PlainText') @Exclude() deskNote!: string;
+  @Field('leyyo.core.PlainText') @Exclude() deskNote!: string; // for the staff only
 }
 
 @Controller({ path: '/rentals' })
@@ -59,58 +62,15 @@ class RentalsController {
   }
 }
 
-const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
+const app = await testKit.app({ classes: [RentalsController, HttpServerHost] }); // hide
+const request = async (line: string, body?: unknown, headers?: Record<string, string>) => { const [method, path] = line.split(' '); const res = await app.inject({ method, path, body, headers } as never); return { status: res.status, body: res.body, contentType: res.contentType }; }; // hide
+const booked = await request('POST /rentals', { bikeId: 'b-17', hours: '3' });
+out('booked.status', booked.status);
+out('booked.body', booked.body);
 
-const res = await app.inject({ method: 'POST', path: '/rentals', body: { bikeId: 'b-17', hours: '3' } });
-out('status', res.status);
-out('body', res.body);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'handlers-route-invalid',
-        title: 'A body that fails its checks',
-        intro: 'The handler never runs; the answer lists every problem at its path.',
-        kind: 'run',
-        logs: false,
-        code: `import { Exclude, Field, Input, Output } from '@leyyo/core';
-import { Post } from '@leyyo/common-http';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { MinLength } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
-import { Public } from '@leyyo/security';
-
-class NewRentalDto {
-  @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
-}
-
-class RentalView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') totalEur!: number;
-  @Field('leyyo.core.PlainText') @Exclude() deskNote!: string;
-}
-
-@Controller({ path: '/desk-rentals' })
-@Public()
-class RentalDeskController {
-  @Post()
-  @Input(NewRentalDto)
-  @Output(RentalView)
-  book(input: NewRentalDto): RentalView {
-    return Object.assign(new RentalView(), {
-      id: 'r-1042',
-      totalEur: input.hours * 9,
-      deskNote: 'regular, give the blue helmet',
-    });
-  }
-}
-
-const app = await testKit.app({ classes: [RentalDeskController, HttpServerHost] });
-
-const res = await app.inject({ method: 'POST', path: '/desk-rentals', body: { bikeId: 'b', hours: 'three' } });
-out('status', res.status);
-
-const { items } = res.body as { items: { message: string }[] };
+const wrong = await request('POST /rentals', { bikeId: 'b', hours: 'three' });
+out('wrong.status', wrong.status); // the handler never ran
+const { items } = wrong.body as { items: { message: string }[] };
 out('problems', items.map((i) => i.message));
 await app.stop(); // hide`,
       },
@@ -122,20 +82,21 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Middleware of your own, in a fixed order',
     summary:
-      'Three kinds, each defined once and written as a decorator on a controller or a method (or `pipeline.use` for the whole application): an enricher writes into the call’s context, a check answers yes or no and its `false` is the error it names, an interceptor wraps the handler. They run in that order: enrichers, the checks of the request, the input pipeline, the checks of the input, interceptors, the handler; `after` orders two of one kind. A middleware lists the transports it joins (`http`, `ws`, `event`, ...).',
+      "Three kinds, each defined once and written as a decorator on a controller or a method (or `pipeline.use` for the whole application): an enricher writes into the call’s context, a check answers yes or no and its `false` is the error it names, an interceptor wraps the handler. They run in that order: enrichers, the checks of the request, the input pipeline, the checks of the input, interceptors, the handler; `after` orders two of one kind. The order follows what each step needs: a check of the request (is the shop open?) needs only what the enrichers wrote, so it runs before the body is even read; a check of the input (`stage: 'input'`) needs the checked input, so it runs after it; an interceptor wraps only work that is allowed to run. A middleware lists the transports it joins (`http`, `ws`, `event`, ...). Every middleware and every handler gets the call as `ctx` (a `HandlerContext`) instead of a request object of HTTP: the caller’s request is `CALL_REQUEST` on every transport (its headers, query and address), so the same check runs unchanged on HTTP, on each WebSocket message, on gRPC metadata and on the headers of a broker message.",
     examples: [
       {
         id: 'handlers-middleware',
-        title: 'The shop of the call, its opening hours and a trace',
+        title: 'The Berlin shop is closed, and Izmir rents for 8 hours at most',
         intro:
-          'Every piece writes into `trace`, so the order shows. Berlin is closed, and an Izmir rental is at most 8 hours; a refused call stops at its check, so nothing after it runs.',
+          'Two rules from the shops: Berlin is closed for the winter, and Izmir rents a bike for at most 8 hours. Each rule is a check, the shop comes from an enricher, and a trace interceptor wraps the handler. Every piece writes into `trace`, so the order shows; a refused call stops at its check, and nothing after it runs. `request` is a kiosk’s call to the running service, with the shop in a header.',
         kind: 'run',
         logs: false,
-        code: `import type { HandlerContext } from '@leyyo/core';
+        code: `// src/shop/shop.middleware.ts
+import type { HandlerContext } from '@leyyo/core';
 import { defineCheck, defineEnricher, defineInterceptor, defineNamespace, Field, ForbiddenError, Input, Output, token } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HTTP_REQUEST, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.shop');
@@ -143,6 +104,7 @@ const FQN = defineNamespace('velo.shop');
 const SHOP = token<string>(FQN.of('Shop'));
 const trace: string[] = [];
 
+// an enricher: which shop this call is for
 const shopDef = defineEnricher({ fqn: FQN.of('CurrentShop'), contexts: ['http'] });
 const CurrentShop = shopDef.factory(() => shopDef.decorate());
 shopDef.setCallback((ctx) => {
@@ -150,14 +112,15 @@ shopDef.setCallback((ctx) => {
   ctx.set(SHOP, ctx.get(HTTP_REQUEST).headers['shop'] ?? 'izmir');
 });
 
+// a check of the request: before the body is read
 class ShopClosedError extends ForbiddenError {
   static override readonly defMessage: string = 'The shop is closed';
 }
 const openDef = defineCheck({
   fqn: FQN.of('ShopOpen'),
   contexts: ['http'],
-  after: [CurrentShop],
-  failure: ShopClosedError,
+  after: [CurrentShop], // needs the shop
+  failure: ShopClosedError, // what its false means
 });
 const ShopOpen = openDef.factory(() => openDef.decorate());
 openDef.setCallback((ctx) => {
@@ -165,6 +128,7 @@ openDef.setCallback((ctx) => {
   return ctx.get(SHOP) !== 'berlin';
 });
 
+// a check of the input: after the body is checked
 class TooLongError extends ForbiddenError {
   static override readonly defMessage: string = 'Rentals of this shop are at most 8 hours';
 }
@@ -175,6 +139,7 @@ lengthDef.setCallback((ctx) => {
   return (ctx.input as { hours: number }).hours <= 8;
 });
 
+// an interceptor: around the handler
 const traceDef = defineInterceptor({ fqn: FQN.of('Trace'), contexts: ['http'] });
 const Trace = traceDef.factory(() => traceDef.decorate());
 traceDef.setCallback(async (_ctx, _options, call) => {
@@ -188,6 +153,7 @@ class BookDto {
   @Field('leyyo.core.Integer') hours!: number;
 }
 
+// src/shop/book.controller.ts
 @Controller({ path: '/book' })
 @Public()
 @CurrentShop()
@@ -199,22 +165,22 @@ class BookController {
   @Trace()
   @Output('undefined')
   book(_input: BookDto, ctx: HandlerContext): void {
-    trace.push(\`handler: \${ctx.get(SHOP)}\`);
+    trace.push(\`handler: \${ctx.get(SHOP)}\`); // the call, not an HTTP request object
   }
 }
 
-const app = await testKit.app({ classes: [BookController, HttpServerHost] });
-
-const booked = await app.inject({ method: 'POST', path: '/book', headers: { shop: 'izmir' }, body: { hours: 3 } });
-out('status', booked.status);
+const app = await testKit.app({ classes: [BookController, HttpServerHost] }); // hide
+const request = async (line: string, body?: unknown, headers?: Record<string, string>) => { const [method, path] = line.split(' '); const res = await app.inject({ method, path, body, headers } as never); return { status: res.status, body: res.body, contentType: res.contentType }; }; // hide
+const booked = await request('POST /book', { hours: 3 }, { shop: 'izmir' });
+out('booked.status', booked.status);
 out('trace', trace);
 
-const closed = await app.inject({ method: 'POST', path: '/book', headers: { shop: 'berlin' }, body: { hours: 3 } });
-out('status', closed.status);
-out('message', (closed.body as { message: string }).message);
+const berlin = await request('POST /book', { hours: 3 }, { shop: 'berlin' });
+out('berlin.status', berlin.status);
+out('berlin.body.message', (berlin.body as { message: string }).message);
 
-const tooLong = await app.inject({ method: 'POST', path: '/book', headers: { shop: 'izmir' }, body: { hours: 12 } });
-out('message', (tooLong.body as { message: string }).message);
+const tooLong = await request('POST /book', { hours: 12 }, { shop: 'izmir' });
+out('tooLong.body.message', (tooLong.body as { message: string }).message);
 await app.stop(); // hide`,
       },
     ],
@@ -225,52 +191,31 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Time limits',
     summary:
-      '`@Timeout(ms)` ends a call that takes longer with 504 (`HandlerTimeoutError` in the log; the caller gets the plain answer of a 5xx); the work itself goes on, as JavaScript can not cancel a promise, so the handler should stop what it can. Every call is measured from end to end, errors included, and its duration is logged at the level its limits give (`@Duration({ warnMs, errorMs })` per class or method, the application’s limits otherwise): a slow handler shows up in the logs without code of its own.',
+      '`@Timeout(ms)` ends a call that takes longer with 504 (`HandlerTimeoutError` in the log; the caller gets the plain answer of a 5xx, `InternalError`); the work itself goes on, as JavaScript can not cancel a promise, so the handler should stop what it can. Every call is measured from end to end, errors included, and its duration is logged at the level its limits give (`@Duration({ expectedMs, warnMs, errorMs })` per class or method, the application’s limits otherwise): a slow handler shows up in the logs without code of its own.',
     examples: [
       {
         id: 'handlers-time',
-        title: 'A live price list that takes too long',
-        intro: 'The route gives up after 30 ms; the caller gets a 504.',
+        title: 'A live price list that hangs, and a report that is getting slow',
+        intro:
+          'The live prices call a partner who sometimes never answers, and riders stared at a spinner. Now the route gives up after 30 ms with a 504. The monthly report is allowed its time, but when it passes 20 ms the line that ends the call is a warning, so the slowdown is seen before anyone complains. `request` is a rider’s call to the running service.',
         kind: 'run',
         logs: false,
-        code: `import { Timeout } from '@leyyo/core';
+        code: `// src/prices/prices.controller.ts
+import { Duration, logger, Timeout } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 @Controller({ path: '/prices' })
 @Public()
-class LivePricesController {
+class PricesController {
   @Get('/live')
-  @Timeout(30)
+  @Timeout(30) // the rider waits no longer
   async live(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 200)); // the partner, not answering
   }
-}
 
-const app = await testKit.app({ classes: [LivePricesController, HttpServerHost] });
-
-const res = await app.inject({ method: 'GET', path: '/prices/live' });
-out('status', res.status);
-out('error', (res.body as { name: string }).name);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'handlers-time-duration',
-        title: 'A report slower than expected',
-        intro: 'It passes its `warnMs`, so the line that ends the call is a warning.',
-        kind: 'run',
-        logs: false,
-        code: `import { Duration, logger } from '@leyyo/core';
-import { Get } from '@leyyo/common-http';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
-import { Public } from '@leyyo/security';
-
-@Controller({ path: '/prices' })
-@Public()
-class PriceReportController {
   @Get('/report')
   @Duration({ expectedMs: 5, warnMs: 20, errorMs: 1000 })
   async report(): Promise<void> {
@@ -278,10 +223,14 @@ class PriceReportController {
   }
 }
 
-const app = await testKit.app({ classes: [PriceReportController, HttpServerHost] });
+const app = await testKit.app({ classes: [PricesController, HttpServerHost] }); // hide
+const request = async (line: string, body?: unknown, headers?: Record<string, string>) => { const [method, path] = line.split(' '); const res = await app.inject({ method, path, body, headers } as never); return { status: res.status, body: res.body, contentType: res.contentType }; }; // hide
 const lines = logger.$testCapture(); // hide
+const live = await request('GET /prices/live');
+out('live.status', live.status);
+out('live.body.name', (live.body as { name: string }).name); // a plain 5xx for the caller
 
-await app.inject({ method: 'GET', path: '/prices/report' });
+await request('GET /prices/report');
 // hide-start
 const line = lines.find((l) => l.message === 'handler finished');
 out('logged', { level: line?.level, message: line?.message, target: line?.fields?.['target'] });
@@ -296,19 +245,20 @@ await app.stop();
     level: 'expert',
     label: 'An answer item by item',
     summary:
-      'A handler that returns an async iterable streams its items, each through the output pipeline: NDJSON by default, server-sent events when the client asks for them (`Accept: text/event-stream`) or the route is an `@EventStream`. A failure ends an event stream with an `error` event; a client that goes away stops the handler’s iterator; a reader too slow to keep up is cut after a time limit, so a stuck socket never holds memory. Function platforms read the stream to its end and send it at once.',
+      'A handler that returns an async iterable streams its items, each through the output pipeline: NDJSON by default, server-sent events when the client asks for them (`Accept: text/event-stream`) or the route is an `@EventStream`. A failure ends an event stream with an `error` event; a client that goes away stops the handler’s iterator; a reader too slow to keep up is cut after a time limit, so a stuck socket never holds memory. Function platforms read the stream to its end and send it at once, as the in-memory server below does.',
     examples: [
       {
         id: 'handlers-streams',
-        title: 'Bikes coming back, as NDJSON and as events',
+        title: 'The station screen watches bikes coming back',
         intro:
-          'The in-memory server of the test kit reads the stream whole, as a function platform does.',
+          'The screen at the station shows bikes as they are returned. The same handler answers NDJSON to the fleet tool and events to the browser, which asks for `text/event-stream`; each item still goes through `@Output`. `request` is a call to the running service.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Output } from '@leyyo/core';
+        code: `// src/returns/returns.controller.ts
+import { Field, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class ReturnView {
@@ -320,7 +270,7 @@ class ReturnView {
 @Public()
 class ReturnsController {
   @Get()
-  @Output(ReturnView)
+  @Output(ReturnView) // each item is cast and filtered
   async *watch(): AsyncGenerator<ReturnView> {
     for (const [bikeId, dock] of [['b-17', 'Alsancak-3'], ['b-21', 'Konak-1']]) {
       yield Object.assign(new ReturnView(), { bikeId, dock });
@@ -328,15 +278,15 @@ class ReturnsController {
   }
 }
 
-const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] });
+const app = await testKit.app({ classes: [ReturnsController, HttpServerHost] }); // hide
+const request = async (line: string, body?: unknown, headers?: Record<string, string>) => { const [method, path] = line.split(' '); const res = await app.inject({ method, path, body, headers } as never); return { status: res.status, body: res.body, contentType: res.contentType }; }; // hide
+const fleetTool = await request('GET /returns');
+out('fleetTool.contentType', fleetTool.contentType);
+out('fleetTool.body', fleetTool.body);
 
-const ndjson = await app.inject({ method: 'GET', path: '/returns' });
-out('contentType', ndjson.contentType);
-out('body', ndjson.body);
-
-const events = await app.inject({ method: 'GET', path: '/returns', headers: { accept: 'text/event-stream' } });
-out('contentType', events.contentType);
-out('body', events.body);
+const browser = await request('GET /returns', undefined, { accept: 'text/event-stream' });
+out('browser.contentType', browser.contentType);
+out('browser.body', browser.body);
 await app.stop(); // hide`,
       },
     ],
@@ -351,11 +301,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'handlers-transport',
-        title: 'Text messages as a transport',
-        intro: 'A customer texts a keyword; the handler answers what the SMS gateway sends back.',
+        title: 'Rent a bike by text message',
+        intro:
+          'In a village with weak data, riders asked to rent by SMS. The SMS gateway posts each text to us; a small transport of our own turns it into a call through the same pipeline, so the input is checked like any request. No server here: the transport is the code that calls `invoke`.',
         kind: 'run',
         logs: false,
-        code: `import { compileHandler, Container, defineEndpoint, defineHost, defineNamespace, Field, Input, Output, registry } from '@leyyo/core';
+        code: `// src/sms/sms.transport.ts
+import { compileHandler, Container, defineEndpoint, defineHost, defineNamespace, Field, Input, Output, registry } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.sms');
@@ -374,6 +326,7 @@ class ReplyDto {
   @Field('leyyo.core.PlainText') text!: string;
 }
 
+// src/sms/rental.texts.ts
 @SmsHandler()
 class RentalTexts {
   @OnKeyword('RENT')
@@ -385,15 +338,11 @@ class RentalTexts {
 }
 
 // The transport, once at startup: one plan per handler.
-const container = new Container({ classes: [RentalTexts] });
+const container = new Container({ classes: [RentalTexts] }); // hide
 const plan = compileHandler(RentalTexts, 'rent', { container });
-out('context', plan.context);
-
-// Every text that comes in:
+// every text the gateway posts
 const reply = await plan.invoke({ from: '+90 555 010 2030', body: 'RENT b-17' });
-if (reply.ok) {
-  out('reply', reply.body);
-}`,
+if (reply.ok) out('reply.body', reply.body); // what the gateway texts back`,
       },
     ],
     nest: 'A custom transport strategy of `@nestjs/microservices` (`CustomTransportStrategy`) with `@MessagePattern`; the pipes, guards and interceptors run, configured per transport.',
@@ -403,16 +352,17 @@ if (reply.ok) {
     level: 'guru',
     label: 'For transport authors: hosts, middleware definitions and time',
     summary:
-      'A transport finds its classes with `hostOf(cls)`: the entry of the host decorator a class carries (category `host`), or `undefined`. A middleware definition is a `MiddlewareDef`, the `DecoratorDef` that `defineEnricher`, `defineCheck` and `defineInterceptor` answer (`registry.get(decorator)` gives it back): it adds `middlewareKind` (`enricher`, `check`, `interceptor`), the `stage` (`request` unless it is `input`) and `failure` of a check, what an interceptor `wraps`, its `after` order, and `setCallback` (once, before the lock; `hasCallback` tells whether it was set, and a middleware without one fails `compileHandler`). Durations go through `durationLimits`: `validate` refuses limits that are not positive and ascending (`leyyo.core.duration.invalid-limits`, what `@Duration` runs as the class is defined), `merge` takes them key by key with the later winning (application, class, method), `classify` names the highest limit a duration passed (`expected`, `info`, `warn`, `error`, the log level of the line). The messaging areas (brokers, MQTT, pub/sub, queues) share `timeLimits`: `graceOf(timeoutMs)` is the time a handler that ran out of its time still gets before it is given up (5 % of the timeout, at least a second, unless `handlerGraceMs` is set), `outlasts(work, ms)` answers whether the work is still running after `ms` (`false` for work that ends in time) and clears its timer either way.',
+      'A transport finds its classes with `hostOf(cls)`: the entry of the host decorator a class carries (category `host`), or `undefined`. A middleware definition is a `MiddlewareDef`, the `DecoratorDef` that `defineEnricher`, `defineCheck` and `defineInterceptor` answer (`registry.get(decorator)` gives it back): it adds `middlewareKind` (`enricher`, `check`, `interceptor`), the `stage` (`request` unless it is `input`) and `failure` of a check, what an interceptor `wraps`, its `after` order, and `setCallback` (once, before the lock; `hasCallback` tells whether it was set, and a middleware without one fails `compileHandler`). Durations go through `durationLimits`: `validate` refuses limits that are not positive and ascending (`leyyo.core.duration.invalid-limits`, what `@Duration` runs as the class is defined), `merge` takes them key by key with the later winning (application, class, method), `classify` names the highest limit a duration passed (`expected`, `info`, `warn`, `error`, the log level of the line). The messaging areas (brokers, MQTT, pub/sub, queues) share `timeLimits`: `graceOf(timeoutMs)` is the time a handler that ran out of its time still gets before it is given up (5 % of the timeout, at least a second, unless `handlerGraceMs` is set: `graceOf(10_000)` is 1000, `graceOf(60_000)` is 3000), `outlasts(work, ms)` answers whether the work is still running after `ms` (`false` for work that ends in time) and clears its timer either way.',
     examples: [
       {
         id: 'handlers-transport-tools',
-        title: 'Finding the classes of a transport',
+        title: 'The SMS transport picks its classes',
         intro:
-          'Of the classes of an application, the SMS transport takes those of its host decorator.',
+          'An application has hundreds of classes; the SMS transport wants only those that carry its host decorator, and asks the registry instead of a list kept by hand.',
         kind: 'run',
         logs: false,
-        code: `import { defineHost, defineNamespace, hostOf } from '@leyyo/core';
+        code: `// src/sms/sms.transport.ts
+import { defineHost, defineNamespace, hostOf } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.sms');
 
@@ -425,37 +375,23 @@ class PriceFormatter {}
 
 const hosts = [RentalTexts, PriceFormatter].filter((cls) => hostOf(cls) !== undefined).map((cls) => cls.name);
 out('hosts', hosts);
-out('decorator', hostOf(RentalTexts)?.def.fqn);`,
+out('hostOf(RentalTexts)?.def.fqn', hostOf(RentalTexts)?.def.fqn);`,
       },
       {
         id: 'handlers-transport-tools-durations',
-        title: 'The level of a duration',
-        intro: 'The application’s limits, with the method’s `warnMs` over them.',
+        title: 'The level of a slow text',
+        intro:
+          'The application expects a call in 100 ms and warns at a second; the SMS handlers are stricter and warn at 400 ms. The transport merges the two and asks which level a duration reached.',
         kind: 'run',
         logs: false,
-        code: `import { durationLimits } from '@leyyo/core';
+        code: `// src/sms/sms.transport.ts
+import { durationLimits } from '@leyyo/core';
 
-const limits = durationLimits.merge({ expectedMs: 100, warnMs: 1000 }, { warnMs: 400 });
+const limits = durationLimits.merge({ expectedMs: 100, warnMs: 1000 }, { warnMs: 400 }); // application, then method
 out('limits', limits);
 
-out('250 ms', durationLimits.classify(250, limits));
-out('900 ms', durationLimits.classify(900, limits));`,
-      },
-      {
-        id: 'handlers-transport-tools-time',
-        title: 'A message handler past its time',
-        intro:
-          'The grace a consumer gives a handler with a 10-second timeout, and a job that is still running.',
-        kind: 'run',
-        logs: false,
-        code: `import { timeLimits } from '@leyyo/core';
-
-out('grace', timeLimits.graceOf(10_000));
-out('grace', timeLimits.graceOf(60_000));
-
-const job = new Promise((resolve) => setTimeout(resolve, 50));
-const isStillRunning = await timeLimits.outlasts(job, 5);
-out('isStillRunning', isStillRunning);`,
+out('durationLimits.classify(250, limits)', durationLimits.classify(250, limits));
+out('durationLimits.classify(900, limits)', durationLimits.classify(900, limits));`,
       },
     ],
     nest: 'Nest has no shared helpers for a transport: a custom strategy decides its own time limits and finds its handlers by the patterns it was given.',
@@ -471,10 +407,11 @@ out('isStillRunning', isStillRunning);`,
         id: 'handlers-author-options',
         title: 'Odometer readings uploaded as a stream',
         intro:
-          'No server: the transport is the code that calls `invoke`. The second reading of the second upload is refused as the handler reads it.',
+          'The e-bikes upload their odometer readings in one long stream at night. Each reading is checked as the handler reads it, so a bad one stops that upload without waiting for the end. No server: the transport is the code that calls `invoke`.',
         kind: 'run',
         logs: false,
-        code: `import { compileHandler, Container, defineEndpoint, defineHost, defineNamespace, Field, Input, RawOutput, registry } from '@leyyo/core';
+        code: `// an RPC package and src/fleet/odometer.service.ts
+import { compileHandler, Container, defineEndpoint, defineHost, defineNamespace, Field, Input, RawOutput, registry } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.rpc');
@@ -506,28 +443,24 @@ async function* stream(items: unknown[]) {
   for (const item of items) yield item;
 }
 
-const container = new Container({ classes: [Odometer] });
+const container = new Container({ classes: [Odometer] }); // hide
 const upload = compileHandler(Odometer, 'upload', { container, streamInput: true });
 
 const total = await upload.invoke(stream([{ bikeId: 'b-17', km: '12' }, { bikeId: 'b-17', km: 30 }]));
-if (total.ok) {
-  out('total', total.body);
-}
+if (total.ok) out('total.body', total.body);
 
 const refused = await upload.invoke(stream([{ bikeId: 'b-17', km: 5 }, { bikeId: 'b', km: 1 }]));
-if (!refused.ok) {
-  out('status', refused.status);
-  out('error', refused.error.name);
-}`,
+if (!refused.ok) out('refused.error.name', refused.error.name); // a 422, the second reading had no bike id`,
       },
       {
         id: 'handlers-author-options-tags',
-        title: 'Handlers without @Output',
+        title: 'Handlers without @Output, and why they may be',
         intro:
-          'A method typed by its `.proto`, and one whose answer a middleware makes from the result, as `@Download` does.',
+          'The mileage service is proto-first: its `.proto` already types every method, and writing DTOs again would be two truths. The export is written as a file by a middleware, so its result is never sent as it is. Both say so, and neither is refused.',
         kind: 'run',
         logs: false,
-        code: `import { ANSWERS_RESULT_TAG, compileHandler, Container, defineEndpoint, defineHost, defineInterceptor, defineNamespace, registry } from '@leyyo/core';
+        code: `// a gRPC-like package and src/fleet/mileage.service.ts
+import { ANSWERS_RESULT_TAG, compileHandler, Container, defineEndpoint, defineHost, defineInterceptor, defineNamespace, registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.proto');
 
@@ -556,17 +489,13 @@ class Mileage {
   }
 }
 
-const container = new Container({ classes: [Mileage] });
+const container = new Container({ classes: [Mileage] }); // hide
 
 const total = await compileHandler(Mileage, 'total', { container }).invoke({ bikeId: 'b-17' });
-if (total.ok) {
-  out('total', total.body);
-}
+if (total.ok) out('total.body', total.body);
 
 const exported = await compileHandler(Mileage, 'exportAll', { container }).invoke(undefined);
-if (exported.ok) {
-  out('export', exported.body);
-}`,
+if (exported.ok) out('exported.body', exported.body);`,
       },
     ],
     nest: 'A client stream of `@nestjs/microservices` gRPC is an rxjs `Observable` of raw messages; a `ValidationPipe` does not see its items, and an untyped answer is never refused.',

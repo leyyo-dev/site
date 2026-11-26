@@ -2,22 +2,12 @@
   "outputs": {
     "engine-attach": [
       {
-        "label": "kind",
-        "code": "\"action\""
+        "label": "versions",
+        "code": "[\n  1,\n  2\n]"
       },
-      {
-        "label": "palette",
-        "code": "[\n  \"leyyo.flow.engine.Foreach@1\",\n  \"leyyo.flow.engine.While@1\",\n  \"leyyo.flow.engine.Delay@1\",\n  \"leyyo.flow.engine.Wait@1\",\n  \"leyyo.flow.engine.If@1\",\n  \"leyyo.flow.engine.Switch@1\",\n  \"leyyo.flow.engine.Merge@1\",\n  \"leyyo.flow.engine.FlowCall@1\",\n  \"leyyo.flow.engine.Task@1\",\n  \"leyyo.flow.engine.Lookup@1\",\n  \"leyyo.flow.engine.DecisionTable@1\",\n  \"velo.notify.SendEmail@1\"\n]"
-      }
-    ],
-    "engine-attach-version": [
       {
         "label": "problem",
         "code": "\"velo.notify.SendEmail@1 is attached already; give the changed connector a new version\""
-      },
-      {
-        "label": "versions",
-        "code": "[\n  1,\n  2\n]"
       }
     ],
     "engine-describe": [
@@ -26,64 +16,44 @@
         "code": "{\n  \"fqn\": \"velo.notify.SendEmail\",\n  \"version\": 1,\n  \"kind\": \"action\",\n  \"ports\": [\n    {\n      \"name\": \"default\",\n      \"kind\": \"neutral\"\n    },\n    {\n      \"name\": \"error\",\n      \"kind\": \"error\"\n    },\n    {\n      \"name\": \"bounced\",\n      \"kind\": \"negative\",\n      \"label\": {\n        \"en\": \"Bounced\"\n      }\n    }\n  ],\n  \"dynamicPorts\": false,\n  \"input\": {\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$ref\": \"#/$defs/velo.notify.SendEmailInput\",\n    \"$defs\": {\n      \"velo.notify.SendEmailInput\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"to\": {\n            \"type\": \"string\",\n            \"format\": \"email\",\n            \"x-leyyo-pipes\": [\n              {\n                \"pipe\": \"leyyo.core.ToEmail\",\n                \"mode\": \"beforeValidate\"\n              }\n            ]\n          },\n          \"subject\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n          }\n        },\n        \"required\": [\n          \"to\",\n          \"subject\"\n        ]\n      }\n    }\n  },\n  \"output\": {\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"$ref\": \"#/$defs/velo.notify.SendEmailOutput\",\n    \"$defs\": {\n      \"velo.notify.SendEmailOutput\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"messageId\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n          }\n        },\n        \"required\": [\n          \"messageId\"\n        ]\n      }\n    }\n  },\n  \"secrets\": [\n    \"MAIL_API_KEY\"\n  ],\n  \"sideEffects\": true,\n  \"defaults\": {\n    \"timeoutMs\": 10000,\n    \"retry\": {\n      \"times\": 3,\n      \"delayMs\": 1000,\n      \"maxDelayMs\": 8000\n    }\n  },\n  \"look\": {\n    \"icon\": \"mail\",\n    \"label\": {\n      \"en\": \"Send an email\",\n      \"tr\": \"E-posta gönder\"\n    }\n  }\n}"
       }
     ],
-    "engine-describe-trigger": [
-      {
-        "label": "orderPlaced",
-        "code": "{\n  \"fqn\": \"velo.orders.OrderPlaced\",\n  \"version\": 1,\n  \"kind\": \"trigger\",\n  \"ports\": [\n    {\n      \"name\": \"default\",\n      \"kind\": \"neutral\"\n    }\n  ],\n  \"dynamicPorts\": false,\n  \"output\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"orderId\": {\n        \"type\": \"string\"\n      },\n      \"email\": {\n        \"type\": \"string\",\n        \"format\": \"email\"\n      }\n    },\n    \"required\": [\n      \"orderId\"\n    ]\n  },\n  \"secrets\": [],\n  \"sideEffects\": false,\n  \"defaults\": {},\n  \"look\": {\n    \"icon\": \"shopping-cart\",\n    \"label\": {\n      \"en\": \"Order placed\"\n    }\n  }\n}"
-      }
-    ],
     "engine-run": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"completed\""
       },
       {
-        "label": "outputs",
+        "label": "run.outputs",
         "code": "{\n  \"node-1\": {\n    \"orderId\": \"R-1042\",\n    \"email\": \"aiko@mail.example\",\n    \"phone\": \"+31 6 1234 5678\"\n  },\n  \"node-2\": {\n    \"messageId\": \"m-1\"\n  }\n}"
-      }
-    ],
-    "engine-run-bounced": [
+      },
       {
-        "label": "visits",
+        "label": "bounced.visits",
         "code": "{\n  \"node-1\": 1,\n  \"node-2\": 1,\n  \"node-3\": 1\n}"
       },
       {
         "label": "calls",
-        "code": "[\n  \"email to old@gone.example: Your order R-1043\",\n  \"sms {\\\"phone\\\":\\\"+31 6 8765 4321\\\",\\\"text\\\":\\\"We could not mail old@gone.example\\\"}\"\n]"
+        "code": "[\n  \"email to aiko@mail.example: Your order R-1042\",\n  \"email to old@gone.example: Your order R-1043\",\n  \"sms {\\\"phone\\\":\\\"+31 6 8765 4321\\\",\\\"text\\\":\\\"We could not mail old@gone.example\\\"}\"\n]"
       }
     ],
     "engine-run-error-edge": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"completed\""
       },
       {
-        "label": "error",
+        "label": "mail",
         "code": "{\n  \"error\": {\n    \"name\": \"leyyo.core.ServiceUnavailableError\",\n    \"message\": \"The mail service is down\",\n    \"node\": \"node-2\"\n  }\n}"
       },
       {
         "label": "calls",
         "code": "[\n  \"email to lior@down.example: Your order R-1044\",\n  \"incident {\\\"error\\\":\\\"leyyo.core.ServiceUnavailableError\\\",\\\"order\\\":\\\"R-1044\\\"}\"\n]"
-      }
-    ],
-    "engine-run-failed": [
-      {
-        "label": "flow",
-        "code": "\"velo.orders.ConfirmOrder@2\""
       },
       {
-        "label": "status",
+        "label": "failed.status",
         "code": "\"failed\""
       },
       {
-        "label": "error",
+        "label": "failed.error",
         "code": "{\n  \"name\": \"leyyo.core.ServiceUnavailableError\",\n  \"message\": \"The mail service is down\",\n  \"node\": \"node-2\"\n}"
-      }
-    ],
-    "engine-run-changed": [
-      {
-        "label": "message",
-        "code": "\"The flow velo.orders.ConfirmOrder@1 is kept with other contents; a change is a new version\""
       }
     ],
     "engine-references": [
@@ -94,46 +64,16 @@
     ],
     "engine-execute": [
       {
-        "label": "port",
-        "code": "\"default\""
+        "label": "first.output",
+        "code": "{\n  \"messageId\": \"m-1\"\n}"
       },
       {
-        "label": "output",
+        "label": "again.output",
         "code": "{\n  \"messageId\": \"m-1\"\n}"
       },
       {
         "label": "sent",
         "code": "[\n  {\n    \"to\": \"aiko@mail.example\",\n    \"secrets\": [\n      \"MAIL_API_KEY\"\n    ]\n  }\n]"
-      }
-    ],
-    "engine-execute-again": [
-      {
-        "label": "output",
-        "code": "{\n  \"messageId\": \"m-1\"\n}"
-      },
-      {
-        "label": "mails",
-        "code": "1"
-      }
-    ],
-    "engine-execute-invalid": [
-      {
-        "label": "message",
-        "code": "\"Input is not valid\""
-      },
-      {
-        "label": "mails",
-        "code": "0"
-      }
-    ],
-    "engine-invalid": [
-      {
-        "label": "connectorKinds",
-        "code": "[\n  \"trigger\",\n  \"action\",\n  \"transform\",\n  \"logic\"\n]"
-      },
-      {
-        "label": "portKinds",
-        "code": "[\n  \"positive\",\n  \"negative\",\n  \"neutral\",\n  \"warning\",\n  \"error\"\n]"
       }
     ],
     "engine-invalid-port": [
@@ -162,35 +102,17 @@
     ],
     "engine-logic": [
       {
-        "label": "visits",
+        "label": "fromIstanbul.visits",
         "code": "{\n  \"route\": 1,\n  \"to-manager\": 1\n}"
-      }
-    ],
-    "engine-logic-large": [
-      {
-        "label": "visits",
-        "code": "{\n  \"route\": 1,\n  \"to-warehouse\": 1\n}"
-      }
-    ],
-    "engine-logic-switch": [
-      {
-        "label": "visits",
-        "code": "{\n  \"size\": 1,\n  \"big-box\": 1\n}"
-      }
-    ],
-    "engine-logic-merge": [
-      {
-        "label": "join",
-        "code": "{\n  \"arrived\": [\n    \"check-stock\",\n    \"check-payment\"\n  ]\n}"
       },
       {
-        "label": "visits",
-        "code": "{\n  \"start\": 1,\n  \"check-stock\": 1,\n  \"check-payment\": 1,\n  \"join\": 2,\n  \"pack\": 1\n}"
+        "label": "fromBerlin.visits",
+        "code": "{\n  \"route\": 1,\n  \"to-warehouse\": 1\n}"
       }
     ],
     "engine-logic-merge-any": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"completed\""
       },
       {
@@ -198,7 +120,7 @@
         "code": "{\n  \"from\": \"fast-courier\"\n}"
       },
       {
-        "label": "waits",
+        "label": "run.waits",
         "code": "[]"
       }
     ],
@@ -222,45 +144,21 @@
         "code": "[\n  \"ask:1\",\n  \"ask:2\",\n  \"ask:3\"\n]"
       }
     ],
-    "engine-loops-limit": [
-      {
-        "label": "until-found",
-        "code": "{\n  \"iterations\": 2\n}"
-      },
-      {
-        "label": "visits",
-        "code": "{\n  \"request\": 1,\n  \"until-found\": 3,\n  \"ask\": 2,\n  \"give-up\": 1\n}"
-      }
-    ],
-    "engine-loops-invalid": [
-      {
-        "label": "status",
-        "code": "\"failed\""
-      },
-      {
-        "label": "error",
-        "code": "{\n  \"name\": \"leyyo.core.DeveloperError\",\n  \"message\": \"The node parts has no list in items\",\n  \"node\": \"parts\"\n}"
-      }
-    ],
     "engine-waits": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"waiting\""
       },
       {
-        "label": "signal",
-        "code": "{\n  \"name\": \"order-paid\",\n  \"key\": \"R-1042\"\n}"
-      },
-      {
-        "label": "other order",
+        "label": "forOtherOrder",
         "code": "0"
       },
       {
-        "label": "this order",
+        "label": "forThisOrder",
         "code": "1"
       },
       {
-        "label": "status 2",
+        "label": "shipped?.status",
         "code": "\"completed\""
       },
       {
@@ -270,72 +168,52 @@
     ],
     "engine-waits-timeout": [
       {
-        "label": "status",
+        "label": "early?.status",
         "code": "\"waiting\""
       },
       {
-        "label": "status 2",
+        "label": "late?.status",
         "code": "\"completed\""
       },
       {
-        "label": "visits",
+        "label": "late?.visits",
         "code": "{\n  \"placed\": 1,\n  \"paid\": 1,\n  \"remind\": 1\n}"
-      }
-    ],
-    "engine-waits-failed": [
-      {
-        "label": "status",
-        "code": "\"failed\""
-      },
-      {
-        "label": "error",
-        "code": "\"leyyo.core.ConflictError\""
-      },
-      {
-        "label": "signalled",
-        "code": "0"
       }
     ],
     "engine-delayer": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"waiting\""
       },
       {
-        "label": "ran",
+        "label": "inAnHour.ran",
         "code": "0"
       },
       {
-        "label": "ran 2",
+        "label": "tomorrow.ran",
         "code": "1"
       },
       {
-        "label": "status 2",
+        "label": "reminded?.status",
         "code": "\"completed\""
       }
     ],
     "engine-recovery": [
       {
-        "label": "taken over",
+        "label": "takenOver",
         "code": "1"
       },
       {
-        "label": "status",
+        "label": "run?.status",
         "code": "\"completed\""
       },
       {
-        "label": "steps",
+        "label": "run?.steps",
         "code": "2"
       },
       {
-        "label": "owner",
+        "label": "run?.owner",
         "code": "undefined"
-      }
-    ],
-    "engine-recovery-conflict": [
-      {
-        "label": "error",
-        "code": "\"RunChangedError\""
       }
     ],
     "engine-application": [
@@ -348,152 +226,64 @@
         "code": "1"
       },
       {
-        "label": "status",
+        "label": "shipped?.status",
         "code": "\"completed\""
-      }
-    ],
-    "engine-application-recovery": [
-      {
-        "label": "status",
-        "code": "\"completed\""
-      },
-      {
-        "label": "visits",
-        "code": "{\n  \"pick\": 1,\n  \"pack\": 1\n}"
       }
     ],
     "engine-queue": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"running\""
       },
       {
-        "label": "owner",
+        "label": "run.owner",
         "code": "undefined"
       },
       {
-        "label": "jobs",
+        "label": "jobs.length",
         "code": "1"
       },
       {
-        "label": "status 2",
+        "label": "driven?.status",
         "code": "\"completed\""
       },
       {
-        "label": "visits",
+        "label": "driven?.visits",
         "code": "{\n  \"pick\": 1,\n  \"pack\": 1\n}"
-      }
-    ],
-    "engine-queue-held": [
-      {
-        "label": "owner",
-        "code": "\"pod-2b1e\""
-      },
-      {
-        "label": "steps",
-        "code": "0"
       }
     ],
     "engine-blueprint-life": [
       {
-        "label": "status",
+        "label": "draft?.status",
         "code": "\"draft\""
       },
       {
-        "label": "status 2",
-        "code": "\"published\""
-      },
-      {
         "label": "notes",
-        "code": "[\n  \"confirm R-1042\"\n]"
-      }
-    ],
-    "engine-blueprint-life-replace": [
-      {
-        "label": "notes",
-        "code": "[\n  \"confirm and thank R-1043\"\n]"
+        "code": "[\n  \"confirm R-1042\",\n  \"confirm and thank R-1043\"\n]"
       }
     ],
     "engine-blueprint-life-locked": [
       {
-        "label": "name",
-        "code": "\"BlueprintPublishedError\""
+        "label": "e.message",
+        "code": "\"The flow velo.shop.ApproveRefund@1 is published; save a new version instead\""
       },
-      {
-        "label": "message",
-        "code": "\"The flow velo.shop.OnOrder@1 is published; save a new version instead\""
-      }
-    ],
-    "engine-blueprint-life-moves": [
-      {
-        "label": "message",
-        "code": "\"The machine leyyo.flow.entity.BlueprintLife cannot go from draft to archived\""
-      }
-    ],
-    "engine-blueprint-life-task": [
       {
         "label": "port",
         "code": "\"reject\""
       }
     ],
-    "engine-blueprint-life-samples": [
-      {
-        "label": "steps",
-        "code": "[\n  \"find: ran\",\n  \"note: sampled\"\n]"
-      }
-    ],
     "engine-flow-calls": [
       {
-        "label": "pay",
-        "code": "{\n  \"charge\": {\n    \"paymentId\": \"pay-120\"\n  }\n}"
+        "label": "declined.status",
+        "code": "\"completed\""
       },
       {
         "label": "sent",
-        "code": "[\n  {\n    \"ship\": \"R-1042\",\n    \"payment\": \"pay-120\"\n  }\n]"
+        "code": "[\n  {\n    \"ship\": \"R-1042\",\n    \"payment\": \"pay-120\"\n  },\n  {\n    \"tell\": \"R-1043\",\n    \"problem\": \"The card limit is lower than the amount\"\n  }\n]"
       },
       {
-        "label": "callee",
+        "label": "payment",
         "code": "{\n  \"flow\": \"velo.shop.Payment@1\",\n  \"status\": \"completed\",\n  \"depth\": 1\n}"
-      }
-    ],
-    "engine-flow-calls-declined": [
-      {
-        "label": "status",
-        "code": "\"completed\""
-      },
-      {
-        "label": "sent",
-        "code": "[\n  {\n    \"tell\": \"R-1043\",\n    \"problem\": \"The card limit is lower than the amount\"\n  }\n]"
-      }
-    ],
-    "engine-flow-calls-start": [
-      {
-        "label": "status",
-        "code": "\"completed\""
-      },
-      {
-        "label": "callee",
-        "code": "\"completed\""
-      }
-    ],
-    "engine-flow-calls-check": [
-      {
-        "label": "message",
-        "code": "\"The flow velo.shop.Refund@1, which velo.shop.Order@4 calls, is not kept\""
-      }
-    ],
-    "engine-flow-calls-cancel": [
-      {
-        "label": "status",
-        "code": "\"waiting\""
-      },
-      {
-        "label": "status 2",
-        "code": "\"cancelled\""
-      },
-      {
-        "label": "callee",
-        "code": "\"cancelled\""
       }
     ],
     "engine-flow-calls-latest": [
@@ -512,32 +302,8 @@
         "code": "[\n  \"velo.shop.Order@4\",\n  \"velo.shop.Payment@2\"\n]"
       },
       {
-        "label": "connectors",
+        "label": "manifest.connectors",
         "code": "[\n  \"leyyo.flow.engine.FlowCall@1\",\n  \"velo.shop.ChargeCard@1\",\n  \"velo.shop.FraudCheck@1\",\n  \"velo.shop.Send@1\"\n]"
-      }
-    ],
-    "engine-export-import-preflight": [
-      {
-        "label": "problems",
-        "code": "[\n  \"the connector velo.shop.FraudCheck@1 is not attached\",\n  \"velo.shop.Order@4: the node fraud names velo.shop.FraudCheck@1, which is not attached\"\n]"
-      }
-    ],
-    "engine-export-import-run": [
-      {
-        "label": "problems",
-        "code": "[]"
-      },
-      {
-        "label": "imported",
-        "code": "[\n  \"velo.shop.Order@4\",\n  \"velo.shop.Payment@2\"\n]"
-      },
-      {
-        "label": "status",
-        "code": "\"completed\""
-      },
-      {
-        "label": "payment",
-        "code": "\"velo.shop.Payment@2\""
       }
     ],
     "engine-export-import-entities": [
@@ -546,162 +312,48 @@
         "code": "[\n  \"velo.shop.Payment@2\"\n]"
       },
       {
-        "label": "status",
+        "label": "kept?.status",
         "code": "\"draft\""
       },
       {
-        "label": "called",
+        "label": "before",
         "code": "\"velo.shop.Payment@1\""
       },
       {
-        "label": "called 2",
+        "label": "after",
         "code": "\"velo.shop.Payment@2\""
-      }
-    ],
-    "engine-export-import-entities-export": [
-      {
-        "label": "flows",
-        "code": "[\n  \"velo.shop.Order@1\",\n  \"velo.shop.Payment@1\"\n]"
-      },
-      {
-        "label": "samples",
-        "code": "{\n  \"velo.shop.Order@1\": {\n    \"ship\": {\n      \"sent\": {\n        \"output\": {}\n      }\n    }\n  }\n}"
       }
     ],
     "engine-tasks": [
       {
-        "label": "status",
-        "code": "\"waiting\""
-      },
-      {
-        "label": "title",
-        "code": "{\n  \"en\": \"Expense of aiko\"\n}"
-      },
-      {
-        "label": "assignees",
-        "code": "{\n  \"users\": [\n    \"deniz\"\n  ],\n  \"roles\": [\n    \"finance\"\n  ]\n}"
-      },
-      {
-        "label": "mert",
+        "label": "mertsInbox.pagination",
         "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 1\n}"
       },
       {
-        "label": "aiko",
+        "label": "aikosInbox.pagination",
         "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 0\n}"
-      }
-    ],
-    "engine-tasks-reject": [
-      {
-        "label": "status",
-        "code": "\"done\""
       },
       {
-        "label": "result",
+        "label": "e.name",
+        "code": "\"TaskRequesterError\""
+      },
+      {
+        "label": "task.result",
         "code": "\"reject\""
       },
       {
-        "label": "approve",
-        "code": "{\n  \"user\": \"selin\",\n  \"button\": \"reject\",\n  \"data\": {\n    \"reason\": \"no receipt\"\n  }\n}"
-      },
-      {
-        "label": "visits",
+        "label": "after?.visits",
         "code": "{\n  \"approve\": 1,\n  \"tell\": 1\n}"
-      }
-    ],
-    "engine-tasks-requester": [
-      {
-        "label": "error",
-        "code": "\"TaskRequesterError\""
-      }
-    ],
-    "engine-tasks-delegate": [
-      {
-        "label": "users",
-        "code": "[\n  \"deniz\",\n  \"selin\"\n]"
-      },
-      {
-        "label": "handedOff",
-        "code": "[\n  \"mert\"\n]"
-      },
-      {
-        "label": "mert",
-        "code": "false"
-      },
-      {
-        "label": "selin",
-        "code": "true"
-      }
-    ],
-    "engine-tasks-vote": [
-      {
-        "label": "status",
-        "code": "\"open\""
-      },
-      {
-        "label": "status 2",
-        "code": "\"done\""
-      },
-      {
-        "label": "result",
-        "code": "\"approve\""
-      }
-    ],
-    "engine-tasks-timeout": [
-      {
-        "label": "task",
-        "code": "\"expired\""
-      },
-      {
-        "label": "status",
-        "code": "\"completed\""
-      },
-      {
-        "label": "visits",
-        "code": "{\n  \"approve\": 1,\n  \"escalate\": 1\n}"
-      }
-    ],
-    "engine-task-reminders": [
-      {
-        "label": "mails",
-        "code": "[\n  \"reminder 1 to deniz\"\n]"
-      },
-      {
-        "label": "reminded",
-        "code": "1"
-      }
-    ],
-    "engine-task-reminders-snooze": [
-      {
-        "label": "next reminder, in days",
-        "code": "2.5"
-      },
-      {
-        "label": "mails",
-        "code": "[]"
       }
     ],
     "engine-task-escalation": [
       {
-        "label": "notices",
-        "code": "[\n  {\n    \"users\": [\n      \"deniz\"\n    ],\n    \"roles\": [\n      \"finance-lead\"\n    ],\n    \"groups\": []\n  }\n]"
+        "label": "mails",
+        "code": "[\n  \"reminder 1 to deniz\",\n  \"escalated to finance-lead\"\n]"
       },
       {
-        "label": "status",
+        "label": "paid?.status",
         "code": "\"completed\""
-      }
-    ],
-    "engine-task-calendar": [
-      {
-        "label": "friday + 2 h",
-        "code": "new Date(\"2026-10-26T07:00:00.000Z\")"
-      },
-      {
-        "label": "wednesday + 9 h",
-        "code": "new Date(\"2026-10-28T15:00:00.000Z\")"
-      },
-      {
-        "label": "wednesday + 10 h",
-        "code": "new Date(\"2026-10-30T07:00:00.000Z\")"
       }
     ],
     "engine-task-log": [
@@ -720,43 +372,21 @@
         "code": "{\n  \"percent\": 15\n}"
       }
     ],
-    "engine-tables-missing": [
-      {
-        "label": "tax",
-        "code": "{\n  \"key\": \"JP\"\n}"
-      },
-      {
-        "label": "visits",
-        "code": "{\n  \"tax\": 1,\n  \"ask-finance\": 1\n}"
-      }
-    ],
-    "engine-tables-all": [
-      {
-        "label": "discount",
-        "code": "{\n  \"results\": [\n    {\n      \"percent\": 15\n    },\n    {\n      \"percent\": 10\n    }\n  ]\n}"
-      }
-    ],
     "engine-entity-tables": [
       {
-        "label": "tax",
+        "label": "second quarter",
         "code": "{\n  \"value\": 0.2\n}"
       },
       {
-        "label": "tax 2",
+        "label": "third quarter",
         "code": "{\n  \"value\": 0.18\n}"
-      }
-    ],
-    "engine-entity-tables-changed": [
+      },
       {
-        "label": "message",
+        "label": "e.message",
         "code": "\"The table velo.tax.Rates@2 is kept with other contents; a change is a new version\""
       }
     ],
     "engine-expressions": [
-      {
-        "label": "problem",
-        "code": "undefined"
-      },
       {
         "label": "total",
         "code": "{\n  \"value\": 54\n}"
@@ -770,11 +400,9 @@
       {
         "label": "total",
         "code": "54"
-      }
-    ],
-    "engine-expressions-failed": [
+      },
       {
-        "label": "message",
+        "label": "e.message",
         "code": "\"The expression failed at 5: The left side of the \\\"+\\\" operator must evaluate to a number\""
       },
       {
@@ -790,7 +418,7 @@
     ],
     "engine-code-limit": [
       {
-        "label": "message",
+        "label": "e.message",
         "code": "\"The code was stopped at its time limit\""
       },
       {
@@ -798,15 +426,9 @@
         "code": "\"time\""
       }
     ],
-    "engine-code-data": [
-      {
-        "label": "greet",
-        "code": "{\n  \"value\": \"Hi \\\" + (1+1) + \\\"\"\n}"
-      }
-    ],
     "engine-simulate": [
       {
-        "label": "status",
+        "label": "simulation.status",
         "code": "\"completed\""
       },
       {
@@ -818,46 +440,12 @@
         "code": "{\n  \"text\": \"Your order R-1042\",\n  \"signedWith\": \"<secret:SIGNING_KEY>\"\n}"
       },
       {
-        "label": "unreached",
+        "label": "simulation.unreached",
         "code": "[\n  \"paid\"\n]"
       },
       {
         "label": "sent",
         "code": "[]"
-      }
-    ],
-    "engine-simulate-waiting": [
-      {
-        "label": "status",
-        "code": "\"waiting\""
-      },
-      {
-        "label": "problems",
-        "code": "[\n  \"the node paid waits for a signal that no sample answers\"\n]"
-      }
-    ],
-    "engine-simulate-no-sample": [
-      {
-        "label": "status",
-        "code": "\"failed\""
-      },
-      {
-        "label": "problems",
-        "code": "[\n  \"the node mail has side effects and no sample\"\n]"
-      }
-    ],
-    "engine-simulate-callee": [
-      {
-        "label": "output",
-        "code": "{\n  \"card\": {\n    \"paymentId\": \"p-sample\"\n  }\n}"
-      },
-      {
-        "label": "callee",
-        "code": "\"completed\""
-      },
-      {
-        "label": "unreached",
-        "code": "[\n  \"sorry\"\n]"
       }
     ],
     "engine-simulate-scenarios": [
@@ -876,12 +464,8 @@
         "code": "[\n  \"node-1\",\n  \"node-2\",\n  \"node-4\"\n]"
       },
       {
-        "label": "counters",
+        "label": "blueprint.counters",
         "code": "{\n  \"node\": 4,\n  \"edge\": 1\n}"
-      },
-      {
-        "label": "next",
-        "code": "\"node-5\""
       }
     ],
     "engine-ids-metrics-counted": [
@@ -892,50 +476,30 @@
     ],
     "engine-retries": [
       {
-        "label": "status",
+        "label": "charged.status",
         "code": "\"completed\""
       },
       {
         "label": "paymentTries",
         "code": "[\n  \"charge:1\",\n  \"charge:1\",\n  \"charge:1\"\n]"
-      }
-    ],
-    "engine-retries-declined": [
-      {
-        "label": "status",
-        "code": "\"failed\""
       },
       {
-        "label": "error",
+        "label": "declined.error?.message",
         "code": "\"The card was declined\""
       },
       {
         "label": "paymentTries",
-        "code": "1"
+        "code": "[\n  \"charge:1\"\n]"
       }
     ],
     "engine-retries-timeout": [
       {
-        "label": "status",
+        "label": "run.status",
         "code": "\"failed\""
       },
       {
-        "label": "error",
+        "label": "run.error?.name",
         "code": "\"leyyo.flow.engine.StepTimeoutError\""
-      }
-    ],
-    "engine-retries-limit": [
-      {
-        "label": "status",
-        "code": "\"failed\""
-      },
-      {
-        "label": "steps",
-        "code": "5"
-      },
-      {
-        "label": "error",
-        "code": "\"leyyo.flow.engine.RunStepLimitError\""
       }
     ]
   }

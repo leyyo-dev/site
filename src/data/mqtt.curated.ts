@@ -29,31 +29,31 @@ export const MQTT_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'mqtt-connect',
-        title: 'Two bikes send their telemetry',
+        title: 'Battery and position from every bike, on one filter',
         intro:
-          'The memory server of `@leyyo/mqtt/testing` stands for MQTT.js against any broker or AWS IoT Core; the same code runs on each.',
+          'Each bike sends its battery and position every thirty seconds over the mobile network, which drops in tunnels and between buildings. The fleet service listens to all of them with one filter; a status message of a lock is on another topic and does not match. The memory server stands for MQTT.js against any broker, or AWS IoT Core; the same code runs on each.',
         kind: 'run',
         logs: false,
         code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: MqttJs.named('devices').configure(MQTT_JS_CONFIG).attach();
-const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } });
-const mqtt = mqtts.get();
-
+// src/main.ts: MqttJs.named('devices').configure(MQTT_JS_CONFIG).attach();
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+// src/fleet/telemetry.ts
 const readings: unknown[] = [];
-await mqtt.subscribe({
-  filters: 'devices/+/telemetry',
+await mqtts.get().subscribe({
+  filters: 'devices/+/telemetry', // + is one segment: any bike
   handler: async (message) => {
     readings.push({ topic: message.topic, data: message.data });
   },
 });
 
-await mqtt.publish('devices/b-17/telemetry', { data: { battery: 81, lat: 40.99, lng: 29.03 } });
-await mqtt.publish('devices/b-21/telemetry', { data: { battery: 64, lat: 40.98, lng: 29.04 }, qos: 0 });
-await mqtt.publish('devices/b-17/status', { data: { lock: 'closed' } }); // no filter matches
-await mqtt.drain(); // hide
+// what the bikes send (QoS 0 for a reading the next one replaces anyway)
+await mqtts.get().publish('devices/b-17/telemetry', { data: { battery: 81, lat: 40.99, lng: 29.03 } });
+await mqtts.get().publish('devices/b-21/telemetry', { data: { battery: 64, lat: 40.98, lng: 29.04 }, qos: 0 });
+await mqtts.get().publish('devices/b-17/status', { data: { lock: 'closed' } }); // no filter matches
+await mqtts.get().drain(); // hide
 
 out('readings', readings);
 await app.stop(); // hide`,
@@ -67,19 +67,19 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Subscribers and publishers',
     summary:
-      'The declarative side: an `@MqttSubscriber` class handles filters with its `@OnTopic` methods, through the handler pipeline of the core (`@Input` checks what a device sent; the message is in `ctx.get(MQTT_MESSAGE)`); an `@MqttPublisher` class sends with its `@PublishTopic` methods, whose topic is a template filled from `options.params` (`devices/{deviceId}/commands`) and whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. A message comes from outside the service, so its handler runs in a context of kind `mqtt` and its writes follow the field rules like those of an HTTP call. Without `mqtt` in the decorator a class uses the connection `main`.',
+      'The declarative side: an `@MqttSubscriber` class handles filters with its `@OnTopic` methods, through the handler pipeline of the core (`@Input` checks what a device sent; the message is in `ctx.get(MQTT_MESSAGE)`); an `@MqttPublisher` class sends with its `@PublishTopic` methods, whose topic is a template filled from `options.params` (`devices/{deviceId}/commands`) and whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of a `@PublishTopic` method is only `return publishedTopic(command, options)`: `@MqttPublisher` replaces it with the code that fills the topic, checks and sends, and the placeholder keeps TypeScript content. A message comes from outside the service, so its handler runs in a context of kind `mqtt` and its writes follow the field rules like those of an HTTP call. Without `mqtt` in the decorator a class uses the connection `main`.',
     examples: [
       {
         id: 'mqtt-subscribers',
-        title: 'A low battery locks the bike',
+        title: 'A bike with an empty battery locks itself out of new rentals',
         intro:
-          'The subscriber reads the telemetry and sends a command through the publisher; a second subscription stands for the lock of b-17.',
+          'A rider started a rental on a bike at 9 % and was stranded halfway up the hill. Now the fleet service watches the telemetry and tells a bike under 15 % to lock. The second subscription at the end stands for the lock of b-17, which receives the command.',
         kind: 'run',
         logs: false,
         code: `import { Field, Inject, Input, Output, type HandlerContext } from '@leyyo/core';
 import { MQTT_MESSAGE, MqttHost, MqttPublisher, MqttSubscriber, OnTopic, PublishTopic, mqtts, publishedTopic, type PublishTopicOptions } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 class TelemetryDto {
   @Field('leyyo.core.Integer') battery!: number;
@@ -88,21 +88,23 @@ class CommandDto {
   @Field("'lock' | 'unlock' | 'beep'") action!: 'lock' | 'unlock' | 'beep';
 }
 
+// src/fleet/command.publisher.ts
 @MqttPublisher()
 class CommandPublisher {
-  @PublishTopic('devices/{deviceId}/commands', { qos: 1 })
+  @PublishTopic('devices/{deviceId}/commands', { qos: 1 }) // {deviceId} is filled from options.params
   @Input(CommandDto)
   send(command: CommandDto, options: PublishTopicOptions): Promise<void> {
-    return publishedTopic(command, options); // replaced by @MqttPublisher
+    return publishedTopic(command, options); // the body is replaced by @MqttPublisher
   }
 }
 
+// src/fleet/telemetry.subscriber.ts
 @MqttSubscriber()
 class TelemetrySubscriber {
   @Inject(CommandPublisher) accessor commands!: CommandPublisher;
 
   @OnTopic('devices/+/telemetry')
-  @Input(TelemetryDto)
+  @Input(TelemetryDto) // a device can send anything; this checks it
   @Output('undefined')
   async received(telemetry: TelemetryDto, ctx: HandlerContext): Promise<void> {
     const deviceId = ctx.get(MQTT_MESSAGE).topic.split('/')[1]!;
@@ -110,24 +112,20 @@ class TelemetrySubscriber {
   }
 }
 
-const app = await testKit.app({
-  classes: [MqttHost, TelemetrySubscriber, CommandPublisher],
-  setup: () => { MqttMemory.configure({}).attach(); },
-});
-const mqtt = mqtts.get();
-
-// the lock of b-17
-await mqtt.subscribe({
+const app = await testKit.app({ classes: [MqttHost, TelemetrySubscriber, CommandPublisher], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+// the lock of b-17: firmware on the bike, not code of the service
+await mqtts.get().subscribe({
   filters: 'devices/b-17/commands',
   handler: async (message) => {
     out('command', message.data);
   },
 });
 
-await mqtt.publish('devices/b-17/telemetry', { data: { battery: 9 } });
-await mqtt.publish('devices/b-21/telemetry', { data: { battery: 70 } });
-await mqtt.drain(); // hide
-await mqtt.drain(); // hide
+// what b-17 and b-21 send
+await mqtts.get().publish('devices/b-17/telemetry', { data: { battery: 9 } });
+await mqtts.get().publish('devices/b-21/telemetry', { data: { battery: 70 } });
+await mqtts.get().drain(); // hide
+await mqtts.get().drain(); // hide
 await app.stop(); // hide`,
       },
     ],
@@ -142,31 +140,30 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'mqtt-retained',
-        title: 'The last state, for a dashboard that opens late',
+        title: 'The operations dashboard shows every bike at once, even at 7:00',
         intro:
-          'The bike retained its state before the dashboard subscribed; when the bike is retired, its state is cleared.',
+          'The operations dashboard opened every morning blank: a parked bike sends its state only when it changes, so the map filled up over hours. Now a bike retains its state, and a dashboard that opens late gets the last one at once. When b-17 is retired, its state is cleared so no ghost bike stays on the map.',
         kind: 'run',
         logs: false,
         code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } });
-const mqtt = mqtts.get();
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+// what b-17 sent last night, when it was parked
+await mqtts.get().publish('devices/b-17/state', { data: { lock: 'closed', battery: 81 }, retain: true });
 
-await mqtt.publish('devices/b-17/state', { data: { lock: 'closed', battery: 81 }, retain: true });
-
-// the dashboard opens later
-await mqtt.subscribe({
+// src/operations/dashboard.ts: opens in the morning
+await mqtts.get().subscribe({
   filters: 'devices/+/state',
   handler: async (message) => {
     out('state', { topic: message.topic, data: message.data, isRetained: message.isRetained });
   },
 });
-await mqtt.drain(); // hide
+await mqtts.get().drain(); // hide
 
-// b-17 is retired
-await mqtt.clearRetained('devices/b-17/state');
+// src/fleet/retire.service.ts: b-17 leaves the fleet
+await mqtts.get().clearRetained('devices/b-17/state');
 await app.stop(); // hide`,
       },
     ],
@@ -182,24 +179,26 @@ await app.stop(); // hide`,
       {
         id: 'mqtt-formats',
         title: 'A charger that speaks text, a lock that speaks bytes',
-        intro: 'Each subscription says how its payload is read.',
+        intro:
+          'The chargers at the stations come from one vendor and send a line of text; the locks come from another and send two bytes, to save battery. Each subscription says how its payload is read.',
         kind: 'run',
         logs: false,
         code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } });
-const mqtt = mqtts.get();
-
-await mqtt.subscribe({
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+// src/stations/charger.ts
+await mqtts.get().subscribe({
   filters: 'chargers/+/status',
   format: 'text',
   handler: async (message) => {
     out('charger', message.data);
   },
 });
-await mqtt.subscribe({
+
+// src/fleet/lock.ts: byte 0 is locked (1) or open (0), byte 1 the battery in %
+await mqtts.get().subscribe({
   filters: 'locks/+/state',
   format: 'binary',
   handler: async (message) => {
@@ -208,9 +207,10 @@ await mqtt.subscribe({
   },
 });
 
-await mqtt.publish('chargers/c-3/status', { data: 'CHARGING 64%', format: 'text' });
-await mqtt.publish('locks/l-9/state', { data: new Uint8Array([0x01, 0x51]), format: 'binary' });
-await mqtt.drain(); // hide
+// what a charger and a lock send
+await mqtts.get().publish('chargers/c-3/status', { data: 'CHARGING 64%', format: 'text' });
+await mqtts.get().publish('locks/l-9/state', { data: new Uint8Array([0x01, 0x51]), format: 'binary' });
+await mqtts.get().drain(); // hide
 await app.stop(); // hide`,
       },
     ],
@@ -225,33 +225,38 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'mqtt-broker',
-        title: 'A device and the service, over TCP, in one process',
+        title: 'A small shop with its own broker, and no server to run',
         intro:
-          'Aedes on a free port; two MQTT.js connections reach it as a device and as the service would. Anonymous clients are allowed here, as in a test.',
+          'The shop in Bozcaada has forty bikes and no IT person. Running Mosquitto there for forty devices was one more thing to break, so the shop’s service is the broker itself. Aedes listens on a free port here; two MQTT.js connections reach it over TCP, as a bike and as the service would. Anonymous clients are allowed here, as in a test; a real shop sets `authenticate`.',
         kind: 'run',
         logs: false,
         code: `import { MqttBrokerHost, MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
 import { AedesProvider } from '@leyyo/mqtt-aedes';
 import { MqttJs } from '@leyyo/mqtt-js';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts: the broker in the process, on a free port (0)
+// AedesProvider.create().broker({ port: 0, isAnonymousAllowed: true }).attach();
+// hide-start
 let broker: AedesProvider | undefined;
 const app = await testKit.app({
   classes: [MqttBrokerHost, MqttHost],
   setup: () => {
     broker = AedesProvider.create().broker({ port: 0, isAnonymousAllowed: true }).attach();
-    MqttMemory.configure({}).attach(); // hide
+    MqttMemory.configure({}).attach();
   },
 });
+// hide-end
 
 const url = \`mqtt://127.0.0.1:\${broker?.address?.port}\`;
-const service = MqttJs.create('service').configure({ url, clientId: 'fleet-service', protocolVersion: 4 }).attach();
-const device = MqttJs.create('device').configure({ url, clientId: 'bike-b-17', protocolVersion: 4 }).attach();
-await service.connect();
-await device.connect();
+const service = MqttJs.create('service').configure({ url, clientId: 'shop-service', protocolVersion: 4 }).attach();
+const bike = MqttJs.create('bike').configure({ url, clientId: 'bike-b-17', protocolVersion: 4 }).attach();
+await service.connect(); // hide
+await bike.connect(); // hide
 let isReceived = false; // hide
 
+// src/fleet/telemetry.ts
 await mqtts.get('service').subscribe({
   filters: 'devices/+/telemetry',
   handler: async (message) => {
@@ -259,9 +264,11 @@ await mqtts.get('service').subscribe({
     isReceived = true; // hide
   },
 });
-await mqtts.get('device').publish('devices/b-17/telemetry', { data: { battery: 77 } });
+
+// what the bike sends
+await mqtts.get('bike').publish('devices/b-17/telemetry', { data: { battery: 77 } });
 for (let i = 0; i < 400 && !isReceived; i++) await new Promise((resolve) => setTimeout(resolve, 5)); // hide
-await device.close(); // hide
+await bike.close(); // hide
 await service.close(); // hide
 await app.stop(); // hide`,
       },
@@ -278,41 +285,41 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'mqtt-timeouts',
-        title: 'A stuck write, and a burst of readings',
+        title: 'A stuck database write during a burst of readings',
         intro:
-          '`handlerTimeoutMs` 50 and `maxPending` 3 here (`MQTT_JS_HANDLER_TIMEOUT_MS`, `MQTT_JS_MAX_PENDING`). `save` stands for a database write given the signal: the first reading hangs until the signal aborts it, while seven more arrive.',
+          'At 8:00 a whole station of bikes woke up at once and sent their readings, while the first write hung on a locked row. Before, the readings piled up in memory until the pod was killed. Now the stuck write is stopped after its time, the subscriber keeps a few readings and drops the rest (the next readings come thirty seconds later). `handlerTimeoutMs` is 50 and `maxPending` 3 here (`MQTT_JS_HANDLER_TIMEOUT_MS`, `MQTT_JS_MAX_PENDING`); `save` stands for the database write, given the signal.',
         kind: 'run',
         logs: false,
         code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [MqttHost],
   setup: () => { MqttMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0, maxPending: 3 }).attach(); },
 });
-const mqtt = mqtts.get();
-
-// hide-start
 const save = (seq: number, signal: AbortSignal): Promise<void> =>
   seq !== 1
     ? Promise.resolve()
     : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 // hide-end
+// src/fleet/readings.ts
 const saved: number[] = [];
-await mqtt.subscribe({
+await mqtts.get().subscribe({
   filters: 'bikes/+/readings',
   handler: async (message, signal) => {
     const { seq } = message.data as { seq: number };
-    await save(seq, signal);
+    await save(seq, signal); // the signal ends the write when the time is up
     saved.push(seq);
   },
 });
 
+// eight readings at once
 for (let seq = 1; seq <= 8; seq++) {
-  await mqtt.publish('bikes/b-17/readings', { data: { seq } });
+  await mqtts.get().publish('bikes/b-17/readings', { data: { seq } });
 }
-await mqtt.drain();
+await mqtts.get().drain();
 
 out('saved', saved);
 await app.stop(); // hide`,
@@ -330,20 +337,21 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'mqtt-checks',
-        title: 'A command sent to a filter',
-        intro: 'A wildcard belongs to a subscription; a published topic names one device.',
+        title: 'Make every bike at Moda beep, the wrong way',
+        intro:
+          'A developer wanted every bike at the Moda station to beep at once and published to a filter. MQTT servers differ on what they do with that; the service refuses it before anything is sent. The right way is one command per bike, or a topic the bikes of a station subscribe to.',
         kind: 'run',
         logs: false,
         code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } });
-
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+// src/stations/station.service.ts
 try {
   await mqtts.get().publish('devices/+/commands', { data: { action: 'beep' } });
 } catch (e) {
-  out('error', (e as Error).message);
+  out('message', (e as Error).message);
 }
 await app.stop(); // hide`,
       },
@@ -360,32 +368,45 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'mqtt-errors',
-        title: 'A connection that went away',
-        intro: 'The connection is closed by hand (hidden) to stand for a lost one.',
+        title: 'Unlock a bike while the broker is unreachable',
+        intro:
+          'A rider tapped “unlock” while the MQTT broker was being restarted. The app spun until it timed out, and the rider tapped again and again. Now the service says at once that the bike cannot be reached, logs it, and the app shows “try again in a moment” (503). The connection is closed by hand here (hidden) to stand for the restart.',
         kind: 'run',
-        logs: false,
-        code: `import { MqttHost, MqttUnavailableError, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { MqttHost, MqttUnavailableError, mqtts } from '@leyyo/mqtt';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
 await mqtts.get().close(); // hide
+const log = logger.named('velo.rentals');
 
-try {
-  await mqtts.get().publish('devices/b-17/commands', { data: { action: 'beep' } });
-} catch (e) {
-  if (e instanceof MqttUnavailableError) {
-    out('unavailable', e.message);
+// src/rentals/unlock.service.ts
+async function unlock(bikeId: string): Promise<void> {
+  try {
+    await mqtts.get().publish(\`devices/\${bikeId}/commands\`, { data: { action: 'unlock' } });
+  } catch (e) {
+    if (e instanceof MqttUnavailableError) log.warn('unlock not sent: the broker is unreachable', { bikeId });
+    throw e; // a ServiceUnavailableError: the route answers 503
   }
 }
-await app.stop(); // hide`,
+
+try {
+  await unlock('b-17');
+} catch (e) {
+  out('message', (e as MqttUnavailableError).message); // what the 503 answer says
+}
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'mqtt-optional',
-        title: 'A connection the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
+        title: 'A device connection the service can run without, and a session that waits',
+        intro:
+          'The fleet service must start even when the broker is down, and must not lose the readings sent while it was away for a deploy. A persistent session keeps its subscriptions and the queued messages on the server.',
         kind: 'code',
-        code: `import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
+        code: `// src/main.ts
+import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
 
 MqttJs.named('devices').configure(MQTT_JS_CONFIG).optional().attach();
 // MQTT_JS_DEVICES_CLEAN=false: a persistent session keeps the subscriptions and the queued messages on the server
@@ -405,9 +426,11 @@ MqttJs.named('devices').configure(MQTT_JS_CONFIG).optional().attach();
       {
         id: 'mqtt-drivers',
         title: 'The setup line, per broker',
-        intro: 'In `main.ts`; the subscribers and publishers do not change.',
+        intro:
+          'Velo’s own bikes talk to an EMQX cluster, the scooters of a partner to AWS IoT Core, and the shop in Bozcaada runs its own broker. The subscribers and publishers never change; only `main.ts` does.',
         kind: 'code',
-        code: `import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
+        code: `// src/main.ts
+import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
 import { MQTT_AWS_CONFIG, MqttAws } from '@leyyo/mqtt-aws';
 import { AedesProvider } from '@leyyo/mqtt-aedes';
 
@@ -431,29 +454,25 @@ class FleetSubscriber { /* ... */ }`,
     examples: [
       {
         id: 'mqtt-operations',
-        title: 'A hook that logs the connections',
-        intro: 'A hook on the area, attached before the start, as `main.ts` does.',
+        title: 'A log line when a connection opens and closes',
+        intro:
+          'Operations asked for one line in the log when each MQTT connection opens and closes, with the options it runs with. A hook on the area, attached in `main.ts` before the start. The options are reported, never a device’s topic.',
         kind: 'run',
-        logs: false,
-        code: `import { MqttHost, mqtts } from '@leyyo/mqtt';
-import { MqttMemory } from '@leyyo/mqtt/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { MqttHost, mqtts } from '@leyyo/mqtt';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [MqttHost],
-  setup: () => {
-    mqtts.hook({
-      opened: (e) => {
-        out('opened', { area: e.area, tech: e.tech, name: e.name, fields: e.fields });
-      },
-      closed: (e) => {
-        out('closed', e.name);
-      },
-    });
-    MqttMemory.configure({ prefix: 'prod' }).attach();
-  },
+const log = logger.named('velo.ops');
+
+// src/main.ts
+mqtts.hook({
+  opened: (e) => log.info('mqtt opened', { name: e.name, tech: e.tech, options: e.fields }),
+  closed: (e) => log.info('mqtt closed', { name: e.name }),
 });
-await app.stop();`,
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({ prefix: 'prod' }).attach(); } }); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'Health indicators and metrics written per client.',
@@ -469,9 +488,11 @@ await app.stop();`,
       {
         id: 'mqtt-own-driver',
         title: 'The shape of a driver',
-        intro: 'What a driver writes; `MqttMemory` is a complete one to read.',
+        intro:
+          'A lock vendor ships its own MQTT client library with a proprietary sign-in, and Velo must use it. What the driver writes; `MqttMemory` is a complete one to read.',
         kind: 'code',
-        code: `import { MqttBase, MqttSetup, MqttUnavailableError, type MqttErrorClass, type MqttWireFilter, type MqttWireOutgoing } from '@leyyo/mqtt';
+        code: `// src/mqtt-acme.ts
+import { MqttBase, MqttSetup, MqttUnavailableError, type MqttErrorClass, type MqttWireFilter, type MqttWireOutgoing } from '@leyyo/mqtt';
 
 export class MqttAcme extends MqttBase<AcmeClient, MqttAcmeOptions> {
   static create(name?: string): MqttSetup<MqttAcme, MqttAcmeOptions> { /* the setup */ }

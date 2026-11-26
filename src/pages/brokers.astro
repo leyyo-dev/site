@@ -101,9 +101,12 @@ const MORE = [
   headings={partHeadings(BROKERS_SECTIONS)}
 >
   <p>
-    The examples run on the memory broker of <code>@leyyo/broker/testing</code> (nothing to
-    install); every driver takes the same calls. The outputs come from running each example against
-    the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the packages: the memory broker of
+    <code>@leyyo/broker/testing</code> stands for Kafka, RabbitMQ, NATS or a cloud broker (every
+    driver takes the same calls), and the lines that start the application are left out, since
+    <code>main.ts</code> does that. A <code>// →</code> comment shows what a line printed; a longer
+    value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={BROKERS_SECTIONS} outputs={outputs} page="brokers" natural>

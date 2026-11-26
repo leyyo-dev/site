@@ -2,19 +2,17 @@
   "outputs": {
     "carry-id": [
       {
-        "label": "correlationId",
+        "label": "asl.correlationId",
         "code": "\"c-7f3a91\""
-      }
-    ],
-    "carry-id-refused": [
+      },
       {
-        "label": "given",
+        "label": "forged",
         "code": "undefined"
       }
     ],
     "carry-back": [
       {
-        "label": "answer",
+        "label": "answer.body",
         "code": "{\n  \"name\": \"leyyo.core.NotFoundError\",\n  \"message\": \"No rental r-1042\",\n  \"params\": {},\n  \"status\": 404,\n  \"correlation\": \"c-7f3a91\",\n  \"services\": [\n    \"rentals\"\n  ]\n}"
       },
       {
@@ -46,7 +44,7 @@
         "code": "\"Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1LWVtbWEifQ.c2ln\""
       },
       {
-        "label": "snapshot",
+        "label": "asl.snapshot().values",
         "code": "{\n  \"leyyo.core.AuthScheme\": \"jwt\",\n  \"leyyo.core.AuthToken\": \"***\"\n}"
       },
       {

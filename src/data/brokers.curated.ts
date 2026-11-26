@@ -23,35 +23,38 @@ export const BROKERS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A broker, a topic and a message',
     summary:
-      'A broker carries what happened from the service that knows it to every service that cares: `orders.order-created` is published once, and billing, mail and the warehouse each handle it in their own time. A broker is set up once in `main.ts` with its driver, `BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach()`; `BrokerHost` opens it at the start and closes it at the end. `publish(topic, { key, data, dataVersion })` sends a message; `subscribe({ topics, purpose, handler })` reads it in the group `<service>.<purpose>`. Topics are `<domain>.<event-name>` in kebab-case, never with a version, and are made when first used. The broker writes the headers itself: `data-version` and `content-type` on every message, and the `correlation-id` of the call that publishes (a request, another message), so the handler runs in a context with the same id and the logs of both services share it; the example publishes from no call, so it has none.',
+      'A broker carries what happened from the service that knows it to every service that cares: `rentals.rental-created` is published once, and billing, mail and the warehouse each handle it in their own time, even if one of them is down when it happens. A broker is set up once in `main.ts` with its driver, `BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach()`; `BrokerHost` opens it at the start and closes it at the end. `publish(topic, { key, data, dataVersion })` sends a message; `subscribe({ topics, purpose, handler })` reads it in the group `<service>.<purpose>`. Topics are `<domain>.<event-name>` in kebab-case, never with a version, and are made when first used. Why the broker wraps every message in headers of its own instead of sending your data as it is: the receiving service needs to know which shape the data has (`data-version`), how to read it (`content-type`) and which call it belongs to (`correlation-id`). The handler gets that back without reading a header: it runs in a context with the same correlation id, so the log lines of both services share it, and `message.dataVersion` tells the shape. The context fields marked `propagate` (a tenant, a user) travel in the W3C `baggage` header too, and come back only on a broker that trusts its publishers (see the drivers). Who sent a message is not a header of its own: a publisher that must prove it sends a token, which `@Authenticate` checks on the listener.',
     examples: [
       {
         id: 'brokers-connect',
-        title: 'A rental is created, billing hears it',
+        title: 'Billing hears about a rental, without the rental service calling it',
         intro:
-          'The memory broker of `@leyyo/broker/testing` stands for Kafka, RabbitMQ, NATS or a cloud: the same code runs on each. The test kit starts the application, and the wait for the delivery is left out.',
+          'Billing used to be called over HTTP when a rental started, and every billing deploy made rentals fail for a minute. Now the rental service only says what happened, and billing reads it when it can. On its first day the billing developer logs what arrives. The memory broker stands for Kafka here; the same code runs on RabbitMQ, NATS or a cloud broker. Both sides run in one process here, the rental service (`@velo/rentals`), so the group starts with `rentals`; in the billing service it starts with that service’s own name. The lines that start the application are left out.',
         kind: 'run',
-        logs: false,
-        code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach();
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
-const bus = brokers.get();
+// src/main.ts: BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach();
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
+const log = logger.named('velo.billing');
 
-const subscription = await bus.subscribe({
+// billing’s side: src/billing/rental-events.ts
+const subscription = await brokers.get().subscribe({
   topics: 'rentals.rental-created',
-  purpose: 'billing',
+  purpose: 'billing', // the pods of billing share this group
   handler: async (message) => {
-    out('message', { key: message.key, data: message.data, dataVersion: message.dataVersion, headers: message.headers });
+    log.info('rental heard', { rentalId: message.key, data: message.data, dataVersion: message.dataVersion, headers: message.headers });
   },
 });
-out('group', subscription.group);
+out('subscription.group', subscription.group);
 
-await bus.publish('rentals.rental-created', { key: 'r-1001', data: { bikeId: 'b-17', hours: 3 }, dataVersion: 2 });
+// the rental service’s side: src/rentals/rental.service.ts
+await brokers.get().publish('rentals.rental-created', { key: 'r-1001', data: { bikeId: 'b-17', hours: 3 }, dataVersion: 2 });
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: '`@nestjs/microservices` with a transport per broker (`Transport.KAFKA`, `Transport.RMQ`), `@EventPattern` handlers; retries, dead letters, versions and the correlation id are written by hand.',
@@ -62,70 +65,77 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Listeners and producers',
     summary:
-      "The event side of controllers and remotes. A `@Listener` class handles topics with its `@OnEvent` methods, which run through the handler pipeline of the core like a route: middleware, `@Input` that checks the data, duration limits; data that does not pass goes to the dead letters without retries. A `@Producer` class publishes with its `@Publish` methods, which check their data before anything is sent, against `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen` (an interface, named on `@Input` by its FQN when it is written: `@Input('velo.rentals.BikeRented')`), as a listener checks what it receives: data that does not fit is a `ValidationError` to the caller, and nothing is sent, so a malformed event never leaves the service. Both are injectable; the listeners subscribe at bootstrap, after the brokers open, and stop at shutdown, and the message itself is in the handler context (`ctx.get(EVENT_MESSAGE)`). The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
+      "The event side of controllers and remotes. A `@Listener` class handles topics with its `@OnEvent` methods, which run through the handler pipeline of the core like a route: middleware, `@Input` that checks the data, duration limits; data that does not pass goes to the dead letters without retries, since no retry can fix it. A `@Producer` class publishes with its `@Publish` methods, which check their data before anything is sent, against `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen` (an interface, named on `@Input` by its FQN when it is written: `@Input('velo.rentals.BikeRented')`), as a listener checks what it receives: data that does not fit is a `ValidationError` to the caller, and nothing is sent, so a malformed event never leaves the service. Why check on both sides: the producer’s check catches the bug where it was made, with a stack trace of the caller; the listener’s check protects it from producers it does not control. Why a `@Publish` method’s body is only `return published(rental, options)`: `@Producer` replaces the body with the code that checks and sends; the placeholder is there so TypeScript sees a method that uses its arguments and returns a promise, and it fails with `leyyo.broker.not-a-producer` if the class lacks `@Producer`. Both are injectable; the listeners subscribe at bootstrap, after the brokers open, and stop at shutdown, and the message itself is in the handler context (`ctx.get(EVENT_MESSAGE)`). The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'brokers-listeners',
-        title: 'A producer of rentals and a listener of billing',
+        title: 'Invoice a rental as soon as it starts',
         intro:
-          'Both are classes of the application; `app` stands for the running service, with the broker in memory.',
+          'The rental service announces each rental through a producer; billing turns it into a draft invoice at 9 € an hour. `rentalEvents` is the producer the running rental service holds.',
         kind: 'run',
-        logs: false,
         compiled: 'rentals',
-        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `import { Field, Input, Output, logger, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, brokers, published, type ProduceOptions } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import { MinLength } from '@leyyo/rule-validator';
 import { testKit } from '@leyyo/test'; // hide
 
+const log = logger.named('velo.billing');
+
+// src/rentals/rental-created.dto.ts
 class RentalCreatedDto {
   @Field('string') @MinLength(1) bikeId!: string;
   @Field('leyyo.core.Integer') hours!: number;
 }
 
-@Listener({ purpose: 'billing' })
+// billing’s side: src/billing/billing.listener.ts
+@Listener({ purpose: 'billing' }) // group: <service>.billing
 class BillingListener {
   @OnEvent('rentals.rental-created')
   @Input(RentalCreatedDto)
   @Output('undefined')
   async created(rental: RentalCreatedDto, ctx: HandlerContext): Promise<void> {
-    const invoice = { rentalId: ctx.get(EVENT_MESSAGE).key, bikeId: rental.bikeId, eur: rental.hours * 9 };
-    out('invoice', invoice);
+    const rentalId = ctx.get(EVENT_MESSAGE).key; // the message key is the rental id
+    log.info('invoice drafted', { rentalId, bikeId: rental.bikeId, eur: rental.hours * 9 });
   }
 }
 
+// the rental service’s side: src/rentals/rental.producer.ts
 @Producer()
 class RentalProducer {
   @Publish('rentals.rental-created', { dataVersion: 1 })
   @Input(RentalCreatedDto)
   created(rental: RentalCreatedDto, options?: ProduceOptions): Promise<void> {
-    return published(rental, options); // replaced by @Producer
+    return published(rental, options); // the body is replaced by @Producer
   }
 }
 // compiled-end
 
 const app = await testKit.app({ classes: [BrokerHost, BillingListener, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
-
-await app.get(RentalProducer).created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
+const rentalEvents = app.get(RentalProducer); // hide
+// src/rentals/rental.service.ts, once the rental is saved
+await rentalEvents.created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'brokers-listeners-interface',
-        title: 'The same event as an interface (suggested)',
+        title: 'The same event as an interface, and a rental that never leaves',
         intro:
-          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the producer checks what it sends and the listener what it receives against the interface. It can live in the types package of the service, where the services that listen take it from.',
+          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the producer checks what it sends and the listener what it receives against the interface, which lives in the types package of the rental service. A bug in the app sent a rental without a bike and for zero hours; the producer refuses it before it reaches Kafka, and the caller learns why.',
         kind: 'run',
-        logs: false,
         compiled: 'rentals',
-        code: `import { defineNamespace, Fqn, ValidationError, type HandlerContext } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn, ValidationError, logger, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, brokers, published, type ProduceOptions } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import type { Integer, PlainText } from '@leyyo/rule-types';
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rentals');
+const log = logger.named('velo.billing');
 
+// in @velo/rentals-types: the shape both services import
 export interface RentalCreated {
   bikeId: PlainText;
   hours: Integer<{ min: 1 }>;
@@ -136,8 +146,7 @@ export interface RentalCreated {
 export class BillingListener {
   @OnEvent('rentals.rental-created')
   async created(rental: RentalCreated, ctx: HandlerContext): Promise<void> {
-    const invoice = { rentalId: ctx.get(EVENT_MESSAGE).key, bikeId: rental.bikeId, eur: rental.hours * 9 };
-    out('invoice', invoice);
+    log.info('invoice drafted', { rentalId: ctx.get(EVENT_MESSAGE).key, bikeId: rental.bikeId, eur: rental.hours * 9 });
   }
 }
 
@@ -146,57 +155,22 @@ export class BillingListener {
 export class RentalProducer {
   @Publish('rentals.rental-created', { dataVersion: 1 })
   created(rental: RentalCreated, options?: ProduceOptions): Promise<void> {
-    return published(rental, options); // replaced by @Producer
+    return published(rental, options); // the body is replaced by @Producer
   }
 }
 // compiled-end
 
 const app = await testKit.app({ classes: [BrokerHost, BillingListener, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
-
-await app.get(RentalProducer).created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
+const rentalEvents = app.get(RentalProducer); // hide
+await rentalEvents.created({ bikeId: 'b-17', hours: 3 }, { key: 'r-1001' });
 try {
-  await app.get(RentalProducer).created({ bikeId: '', hours: 0 }, { key: 'r-1002' });
+  await rentalEvents.created({ bikeId: '', hours: 0 }, { key: 'r-1002' }); // the bug
 } catch (e) {
   out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
 }
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
-      },
-      {
-        id: 'brokers-listeners-refused',
-        title: 'A rental without a bike',
-        intro:
-          'The producer checks the data before anything is sent; the caller gets the `ValidationError`.',
-        kind: 'run',
-        logs: false,
-        code: `import { Field, Input } from '@leyyo/core';
-import { BrokerHost, Producer, Publish, published, type ProduceOptions } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { MinLength } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
-
-class RentalCreatedDto {
-  @Field('string') @MinLength(1) bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
-}
-
-@Producer()
-class RentalProducer {
-  @Publish('rentals.rental-created', { dataVersion: 1 })
-  @Input(RentalCreatedDto)
-  created(rental: RentalCreatedDto, options?: ProduceOptions): Promise<void> {
-    return published(rental, options);
-  }
-}
-
-const app = await testKit.app({ classes: [BrokerHost, RentalProducer], setup: () => { BrokerMemory.configure({}).attach(); } });
-
-try {
-  await app.get(RentalProducer).created({ bikeId: '', hours: 2 }, { key: 'r-1002' });
-} catch (e) {
-  out('error', (e as Error).name);
-}
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: '`@EventPattern` on a controller method and `ClientProxy.emit(...)`; the data is checked by a `ValidationPipe` if one is bound, and a producer sends whatever it is given.',
@@ -206,34 +180,36 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Groups: who gets a message',
     summary:
-      'A subscription reads in a group, `<service>.<purpose>`: the pods of one service share it, so each message is handled once by one of them, while another purpose (or another service) is another group and gets every message too. So billing and mail both hear every rental, and ten pods of billing share the work. `isBroadcast: true` gives every instance its own group (`<service>.<purpose>.<instance>`, from the pod’s `HOSTNAME`), for work every pod must do, such as clearing a cache. `fromBeginning` reads a new group from the oldest message the broker keeps.',
+      'A subscription reads in a group, `<service>.<purpose>`: the pods of one service share it, so each message is handled once by one of them, while another purpose (or another service) is another group and gets every message too. So billing and mail both hear every rental, and ten pods of billing share the work. Some work every pod must do itself, such as clearing a cache it keeps in memory: `isBroadcast: true` gives every instance its own group, `<service>.<purpose>.<instance>`. Why a group per pod and not some “send to all” flag: a group is how every broker shares messages among its members, so the only way for each pod to get every message is to be the only member of a group. The last part is the pod’s `HOSTNAME`, lowercased, which Kubernetes makes unique per pod and which needs no setting; only the library builds these three-part names, a developer gives only the purpose. The cost: every pod that ever ran leaves a group behind on the broker (a driver may drop its queue when the instance goes). `fromBeginning` reads a new group from the oldest message the broker keeps.',
     examples: [
       {
         id: 'brokers-groups',
-        title: 'Billing and mail each get every rental',
-        intro: 'Two purposes, two groups; three rentals.',
+        title: 'A welcome mail, without touching billing',
+        intro:
+          'Marketing wanted a mail after every rental. Nobody changed billing or the rental service: the mail service reads the same topic in a group of its own. Three rentals; each group gets all three. Both subscriptions run in the rental service here, so both groups start with `rentals`.',
         kind: 'run',
         logs: false,
         code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
-const bus = brokers.get();
-
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
 const invoiced: string[] = [];
 const mailed: string[] = [];
-const billing = await bus.subscribe({ topics: 'rentals.rental-created', purpose: 'billing', handler: async (m) => { invoiced.push(m.key!); } });
-const mail = await bus.subscribe({ topics: 'rentals.rental-created', purpose: 'mail', handler: async (m) => { mailed.push(m.key!); } });
+
+// billing
+const billing = await brokers.get().subscribe({ topics: 'rentals.rental-created', purpose: 'billing', handler: async (m) => { invoiced.push(m.key!); } });
+// mail, added later
+const mail = await brokers.get().subscribe({ topics: 'rentals.rental-created', purpose: 'mail', handler: async (m) => { mailed.push(m.key!); } });
 
 for (const rentalId of ['r-1', 'r-2', 'r-3']) {
-  await bus.publish('rentals.rental-created', { key: rentalId, data: { bikeId: 'b-17' } });
+  await brokers.get().publish('rentals.rental-created', { key: rentalId, data: { bikeId: 'b-17' } });
 }
 await (brokers.get() as BrokerMemory).drain(); // hide
 
-out('billing group', billing.group);
+out('billing.group', billing.group);
 out('invoiced', invoiced);
-out('mail group', mail.group);
+out('mail.group', mail.group);
 out('mailed', mailed);
 await app.stop(); // hide`,
       },
@@ -246,74 +222,80 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Retries and dead letters',
     summary:
-      'A handler that fails is tried again (`retries`, 3 by default), with a wait that doubles from `retryDelayMs` (1 s) up to `retryMaxDelayMs` (30 s), spread by ±20 %, and then moved to `<topic>.dlq` with `dlq-error` (the FQN of the error’s class), `dlq-attempts` and `dlq-topic` headers, so one bad message never blocks the ones behind it and is never lost. A dead letter keeps no credentials: the headers the logger masks (`authorization`, `cookie`, `x-api-key`, ...) are dropped. Data that fails its `@Input` goes to the dead letters at once, since a retry cannot fix it. The dead-letter step runs in the event context of the message’s last try, like the tries themselves: its log lines and the send to `.dlq` carry kind `event`, the message’s correlation id and the `messaging.*` attributes (topic, group, attempt), never the context of the code that delivered it (a memory driver delivers in the publisher’s). A stop (of the subscription, a pause, a close) ends a wait at once and aborts the running try’s signal with `BrokerUnavailableError`: the message comes again, never retried or sent to the dead letters.',
+      'A handler that fails is tried again (`retries`, 3 by default), with a wait that doubles from `retryDelayMs` (1 s) up to `retryMaxDelayMs` (30 s), spread by ±20 %, and then moved to `<topic>.dlq` with `dlq-error` (the FQN of the error’s class, as the answers name it, so `findByFqn` of the core finds the class again; the class name for a class without one, never the message), `dlq-attempts` and `dlq-topic` headers. Why a dead letter and not endless retries: one bad message would hold up every message behind it, and dropping it would lose a payment. So it is put aside, with the reason, until someone fixes the cause and replays it. Why only the broker writes to `.dlq` (a publish there is refused): a dead letter is trusted to carry those headers and nothing else, and the replay moves back only what the broker put there. A dead letter keeps no credentials: the headers the logger masks (`authorization`, `cookie`, `x-api-key`, ... and the keys the application added) are dropped, so a replayed message that needs a token fails again unless its consumer has another way in. Data that fails its `@Input` goes to the dead letters at once, since a retry cannot fix it. The broker’s own redeliveries count as tries too: a message the broker gives back again and again (its pod died on it, its handler overran its grace) reaches the dead letters once its deliveries used up `retries + 1` tries, as `BrokerDeliveryLimitError`, where the server counts deliveries (NATS, SQS, a RabbitMQ quorum queue, Service Bus, Pub/Sub with a dead-letter policy; on Kafka the driver counts per partition, and a rebalance or a restart starts the count again). A dead letter whose own reader fails is never dropped: it is given back to the broker and kept (`.dlq.dlq` does not exist), so fix that reader or stop it. The dead-letter step runs in the event context of the message’s last try, so its log lines carry the message’s correlation id. A stop (of the subscription, a pause, a close) ends a wait at once and aborts the running try’s signal with `BrokerUnavailableError`: the message comes again, never retried in the process or sent to the dead letters.',
     examples: [
       {
         id: 'brokers-retries',
-        title: 'The ledger is busy once',
+        title: 'The ledger is busy for a moment at month end',
         intro:
-          'Two retries and waits of 5 ms here (`BROKER_KAFKA_RETRIES`, ...); `messaging.attempt` tells the try.',
+          'On the last day of the month the ledger database locks for a few seconds while it closes the books, and payments captured then failed for good. With retries the second try books them. Two retries and waits of 5 ms here (`BROKER_KAFKA_RETRIES=2`, `BROKER_KAFKA_RETRY_DELAY_MS`); `ledger.book` stands for the database call, which is busy once.',
         kind: 'run',
-        logs: false,
-        code: `import { messaging } from '@leyyo/core';
+        code: `import { logger, messaging } from '@leyyo/core';
 import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [BrokerHost],
   setup: () => { BrokerMemory.configure({ retries: 2, retryDelayMs: 5, retryMaxDelayMs: 20 }).attach(); },
 });
-const bus = brokers.get();
+let isBusy = true;
+const ledger = { book: async (): Promise<void> => { if (isBusy) { isBusy = false; throw new Error('ledger is locked'); } } };
+// hide-end
+const log = logger.named('velo.ledger');
 
-await bus.subscribe({
+// src/ledger/payment-events.ts
+await brokers.get().subscribe({
   topics: 'payments.payment-captured',
   purpose: 'ledger',
   handler: async (payment) => {
-    if (messaging.attempt === 1) throw new Error('ledger is busy');
-    out('booked', { paymentId: payment.key, attempt: messaging.attempt });
+    await ledger.book(); // throws while the books are being closed; the broker tries again
+    log.info('payment booked', { paymentId: payment.key, attempt: messaging.attempt });
   },
 });
 
-await bus.publish('payments.payment-captured', { key: 'p-1', data: { eur: 27 } });
+await brokers.get().publish('payments.payment-captured', { key: 'p-1', data: { eur: 27 } });
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'brokers-retries-dlq',
-        title: 'A payment for a closed account',
+        title: 'A payment for a closed account, put aside with its reason',
         intro:
-          'It never works: after the retries it lands in the dead letters, read here from the memory broker (a real one is read with its own console). The token is gone; the shop stays.',
+          'A rider’s account was closed by fraud checks a second before the payment came. No retry will help, so after the tries the payment lands in `payments.payment-captured.dlq`. `deadLetter` is what the Kafka console shows there: the reason and the tries are in its headers, the shop id stayed, the rider’s token is gone.',
         kind: 'run',
         logs: false,
         code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [BrokerHost],
   setup: () => { BrokerMemory.configure({ retries: 2, retryDelayMs: 5, retryMaxDelayMs: 20 }).attach(); },
 });
-const bus = brokers.get() as BrokerMemory;
-
-await bus.subscribe({
+const ledger = { book: async (): Promise<void> => { throw new Error('account a-9 is closed'); } };
+// hide-end
+// src/ledger/payment-events.ts
+await brokers.get().subscribe({
   topics: 'payments.payment-captured',
   purpose: 'ledger',
   handler: async () => {
-    throw new Error('account a-9 is closed');
+    await ledger.book(); // the account is closed: fails on every try
   },
 });
 
-await bus.publish('payments.payment-captured', {
+await brokers.get().publish('payments.payment-captured', {
   key: 'p-2',
   data: { eur: 14 },
   headers: { authorization: 'Bearer abc', 'shop-id': 'kadikoy' },
 });
-await bus.drain(); // hide
+await (brokers.get() as BrokerMemory).drain(); // hide
 
-const [deadLetter] = bus.native.get('payments.payment-captured.dlq') ?? [];
-out('key', deadLetter?.key);
-out('headers', deadLetter?.headers);
+const [deadLetter] = (brokers.get() as BrokerMemory).native.get('payments.payment-captured.dlq') ?? []; // hide
+out('deadLetter.headers', deadLetter?.headers);
 await app.stop(); // hide`,
       },
     ],
@@ -324,40 +306,42 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Replaying the dead letters',
     summary:
-      'Once the cause is fixed (the account opened, the bug deployed), `broker.replay(topic, { limit, idleMs })` moves the dead letters of `<topic>.dlq` back to `<topic>`, key, data and headers without the `dlq-*` ones, so its consumers try them again; it ends after `limit` messages or when none came for `idleMs` (5000), and answers how many it moved. Each message is sent before it leaves the dead letters: a stop between the two sends it twice, never loses it, so the handlers are idempotent. It runs as a task of the application, `broker.replay`, which `@leyyo/broker` defines when it loads (`brokerReplayTask`): `leyyo run broker.replay payments.payment-captured --limit 100` takes one or more topics (never their `.dlq`), `--broker <name>` (`main` by default), `--limit <n>` and `--idle-ms <ms>`, prints how many dead letters went back to each topic, and refuses anything else as a developer error (`leyyo.broker.replay.invalid-argument`) before it moves a message.',
+      'Once the cause is fixed (the account opened, the bug deployed), `broker.replay(topic, { limit, idleMs })` moves the dead letters of `<topic>.dlq` back to `<topic>`, key, data and headers without the `dlq-*` ones, so its consumers try them again; it ends after `limit` messages or when none came for `idleMs` (5000), and answers how many it moved. Each message is sent before it leaves the dead letters: a stop between the two sends it twice, never loses it, which is one more reason for idempotent handlers. It runs as a task of the application, `broker.replay`, which `@leyyo/broker` defines when it loads (`brokerReplayTask`): `leyyo run broker.replay payments.payment-captured --limit 100` takes one or more topics (never their `.dlq`), `--broker <name>` (`main` by default), `--limit <n>` and `--idle-ms <ms>`, prints how many dead letters went back to each topic, and refuses anything else as a developer error (`leyyo.broker.replay.invalid-argument`) before it moves a message. Why a task and not an admin endpoint: it runs once, by a person who decided the cause is fixed, with the same code and config as the service, and nothing stays open afterwards.',
     examples: [
       {
         id: 'brokers-replay',
-        title: 'The account opened: replay the dead letter',
+        title: 'The account is open again: book the payment that waited',
         intro:
-          'The ledger refuses the payment while the account is closed; after the fix the replay brings it back. In production the same is `leyyo run broker.replay payments.payment-captured`.',
+          'Support reopened the account after the fraud check cleared the rider. The payment waits in the dead letters; one replay brings it back and the ledger books it. In production this is `leyyo run broker.replay payments.payment-captured`; here the call it makes.',
         kind: 'run',
-        logs: false,
-        code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({ retries: 1, retryDelayMs: 5 }).attach(); } });
-const bus = brokers.get();
-
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({ retries: 1, retryDelayMs: 5 }).attach(); } }); // hide
+const log = logger.named('velo.ledger');
 const accounts = { 'a-9': { isOpen: false } };
-await bus.subscribe({
+
+// src/ledger/payment-events.ts
+await brokers.get().subscribe({
   topics: 'payments.payment-captured',
   purpose: 'ledger',
   handler: async (payment) => {
     if (!accounts['a-9'].isOpen) throw new Error('account a-9 is closed');
-    out('booked', payment.key);
+    log.info('payment booked', { paymentId: payment.key });
   },
 });
 
-await bus.publish('payments.payment-captured', { key: 'p-2', data: { account: 'a-9', eur: 14 } });
+await brokers.get().publish('payments.payment-captured', { key: 'p-2', data: { account: 'a-9', eur: 14 } });
 await (brokers.get() as BrokerMemory).drain(); // hide
 
-accounts['a-9'].isOpen = true; // the cause is fixed
-const replayed = await bus.replay('payments.payment-captured', { idleMs: 100 });
+accounts['a-9'].isOpen = true; // support reopened it
+const replayed = await brokers.get().replay('payments.payment-captured', { idleMs: 100 });
 out('replayed', replayed);
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'A script that reads the dead-letter queue and publishes again, written for each broker.',
@@ -368,43 +352,46 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'A handler that takes too long',
     summary:
-      'One try of a handler takes at most `handlerTimeoutMs` (60 s). When it passes, the try’s `message.signal` is aborted with `HandlerTimeoutError`, and the broker waits up to `handlerGraceMs` (5 % of the timeout, at least a second) for the handler to end: one that ends failed with the timeout and is tried again like any failure; one that does not is logged and left to the broker’s own redelivery, so two tries of one message never run side by side in a process. A promise cannot be cancelled, so a handler honours its signal: it passes it to `fetch` and to the drivers it calls, and checks it between steps. `callTimeoutMs` (2 minutes) bounds every call of the broker itself (a connect, a publish with the creation of its topic).',
+      'One try of a handler takes at most `handlerTimeoutMs` (60 s). When it passes, the try’s `message.signal` is aborted with `HandlerTimeoutError`, and the broker waits up to `handlerGraceMs` (5 % of the timeout, at least a second) for the handler to end: one that ends failed with the timeout and is tried again like any failure; one that does not is logged and left to the broker’s own redelivery, so two tries of one message never run side by side in a process. Why a signal and not a kill: a running promise cannot be cancelled in JavaScript, so the handler is asked to stop and must listen: it passes the signal to `fetch` and to the drivers it calls, and checks it between steps. `callTimeoutMs` (2 minutes) bounds every call of the broker itself (a connect, a publish with the creation of its topic).',
     examples: [
       {
         id: 'brokers-timeouts',
-        title: 'A dispatch call that hangs',
+        title: 'The dispatch service hangs, and the battery swap still goes out',
         intro:
-          '`handlerTimeoutMs` is 50 here. `callDispatch` stands for a `fetch` given the signal: the first try hangs until the signal aborts it, the second answers.',
+          'When a bike’s battery runs low, a van is sent to swap it. One night the dispatch service accepted the call and never answered, and the swap for b-17 waited until morning. Now the try is stopped after its time (50 ms here) and the second try gets through. `callDispatch` stands for a `fetch` given the signal.',
         kind: 'run',
-        logs: false,
-        code: `import { messaging } from '@leyyo/core';
+        code: `import { logger, messaging } from '@leyyo/core';
 import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts: BROKER_KAFKA_HANDLER_TIMEOUT_MS=50 for this page
+// hide-start
 const app = await testKit.app({
   classes: [BrokerHost],
   setup: () => { BrokerMemory.configure({ handlerTimeoutMs: 50, handlerGraceMs: 0, retries: 2, retryDelayMs: 5 }).attach(); },
 });
-
-// hide-start
 const callDispatch = (bikeId: string, signal: AbortSignal): Promise<void> =>
   messaging.attempt > 1
     ? Promise.resolve()
     : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 // hide-end
+const log = logger.named('velo.fleet');
+
+// src/fleet/battery-events.ts
 await brokers.get().subscribe({
   topics: 'bikes.battery-low',
   purpose: 'dispatch',
   handler: async (message) => {
-    await callDispatch(message.key!, message.signal);
-    out('dispatched', { bikeId: message.key, attempt: messaging.attempt });
+    await callDispatch(message.key!, message.signal); // the signal ends the call when the time is up
+    log.info('swap dispatched', { bikeId: message.key, attempt: messaging.attempt });
   },
 });
 
 await brokers.get().publish('bikes.battery-low', { key: 'b-17', data: { level: 9 } });
 await (brokers.get() as BrokerMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'No limit on a handler: a stuck one holds its partition, and nothing tells it to stop.',
@@ -415,18 +402,18 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Leases and fencing: a message another consumer took',
     summary:
-      'On a queue-like broker a consumer holds a message under a lease while its handler runs, and the broker gives the message to another consumer once the lease runs out: the visibility of an SQS message, the ack wait of NATS JetStream, the channel a RabbitMQ message came on (it can be acknowledged only there). Retries in the process may outlast the lease, so the drivers keep it: SQS extends the visibility every third of it, NATS sends progress signals every half of `ackWaitMs`. When that fails (the network drops the extension, the connection or the channel closes), the message is the other consumer’s now, and a handler that goes on would run it a second time beside it, its late writes landing over the newer ones. Fencing stops it: the driver aborts the lease of the message (`leaseLost` of the `WireMessage` it hands the base), and the base aborts the handler’s `signal` with the reason (`BrokerUnavailableError`, `op`: `keep-hidden`, `working`, `channel`, or `lease`), stops waiting for it like at its timeout, and fails the message back without another try and without a dead letter, both of which belong to the consumer that has it now; a lease lost before a try starts means no try at all. Each case is a warning in the log. Kafka, Pub/Sub and Service Bus keep the lease in their library (the partitions of a group member, an ack deadline extended past every try, a lock renewed for at least 30 minutes), so their drivers cannot tell a lost lease and leave `leaseLost` out. Fencing ends what the process controls: a write a handler already sent, or one that ignores its signal, still lands, so a handler passes `signal` on and stays idempotent.',
+      'Every broker on this page delivers at least once: a message can come twice, after a pod died on it, after a lease ran out, after a replay. So a handler must be idempotent, safe to run twice: it upserts by the rental id, or records the ids it handled. leyyo does not deduplicate messages for you; it gives you what such a key needs (the message key, and the partition and offset of Kafka or the stream and sequence of NATS, see the drivers) and keeps two tries of one message from running side by side in one process. On a queue-like broker a consumer holds a message under a lease while its handler runs, and the broker gives the message to another consumer once the lease runs out: the visibility of an SQS message, the ack wait of NATS JetStream, the channel a RabbitMQ message came on (it can be acknowledged only there). Retries in the process may outlast the lease, so the drivers keep it: SQS extends the visibility every third of it, NATS sends progress signals every half of `ackWaitMs`. When that fails (the network drops the extension, the connection or the channel closes), the message is the other consumer’s now, and a handler that goes on would run it a second time beside it, its late writes landing over the newer ones. Fencing stops it: the driver aborts the lease of the message (`leaseLost` of the `WireMessage` it hands the base), and the base aborts the handler’s `signal` with the reason (`BrokerUnavailableError`, `op`: `keep-hidden`, `working`, `channel`, or `lease`), stops waiting for it like at its timeout, and fails the message back without another try and without a dead letter, both of which belong to the consumer that has it now; a lease lost before a try starts means no try at all. Each case is a warning in the log. Kafka, Pub/Sub and Service Bus keep the lease in their library (the partitions of a group member, an ack deadline extended past every try, a lock renewed for at least 30 minutes), so their drivers cannot tell a lost lease and leave `leaseLost` out. Fencing ends what the process controls: a write a handler already sent, or one that ignores its signal, still lands, which is why the handler passes `signal` on and stays idempotent.',
     examples: [
       {
         id: 'brokers-lease',
-        title: 'An invoice whose lease was lost',
+        title: 'An invoice whose lease ran out while the PDF hung',
         intro:
-          'A memory broker whose first delivery of a message loses its lease after 50 ms (hidden) stands for an SQS driver whose extension failed; the first invoice hangs on a slow PDF service. The handler is stopped, not retried (three more tries were allowed) and nothing goes to the dead letters; r-1 comes again with the next delivery.',
+          'The invoice PDF service hung on rental r-1, the SQS lease ran out, and another pod took the message. Before fencing, the first pod woke up later and sent a second invoice. Now its handler is stopped, not retried (three more tries were allowed) and nothing goes to the dead letters; r-1 comes again with its next delivery and is invoiced once. A memory broker whose first delivery loses its lease after 50 ms (hidden) stands for the SQS driver whose extension failed.',
         kind: 'run',
         logs: false,
-        code: `import { BrokerHost, BrokerSetup, BrokerUnavailableError, brokers, type BrokerSettings, type WireConsumer, type WireConsumerOptions } from '@leyyo/broker';
-import { BrokerMemory, type BrokerMemoryOptions } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { BrokerHost, BrokerSetup, BrokerUnavailableError, brokers, type BrokerSettings, type WireConsumer, type WireConsumerOptions } from '@leyyo/broker'; // hide
+import { BrokerMemory, type BrokerMemoryOptions } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 // hide-start
 class LeaseLosingBroker extends BrokerMemory {
@@ -459,22 +446,21 @@ const renderPdf = (signal: AbortSignal): Promise<void> => {
   return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 };
 // hide-end
-const bus = brokers.get();
+// src/billing/invoice-events.ts
 const invoiced: string[] = [];
-
-await bus.subscribe({
+await brokers.get().subscribe({
   topics: 'rentals.rental-ended',
   purpose: 'invoices',
   handler: async (rental) => {
-    await renderPdf(rental.signal); // passes the signal on
+    await renderPdf(rental.signal); // passes the signal on, so a lost lease ends the call
     invoiced.push(rental.key!);
   },
 });
 
-await bus.publish('rentals.rental-ended', { key: 'r-1', data: {} });
+await brokers.get().publish('rentals.rental-ended', { key: 'r-1', data: {} });
 await new Promise((resolve) => setTimeout(resolve, 100)); // hide
 // the broker gives r-1 again with its next delivery: here, the one of the next rental
-await bus.publish('rentals.rental-ended', { key: 'r-2', data: {} });
+await brokers.get().publish('rentals.rental-ended', { key: 'r-2', data: {} });
 await (brokers.get() as BrokerMemory).drain(); // hide
 
 out('invoiced', invoiced);
@@ -489,29 +475,28 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Topic names, data versions and the headers the broker writes',
     summary:
-      'A topic never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header on the same topic, and a handler dispatches on it, supporting the old and the new while producers move. A received message without the header is version 1; one whose version is no positive integer, or whose data is no JSON, goes to the dead letters at once, without a try (`BrokerDataVersionInvalidError` for the version), since trying again does not help and dropping it would lose it. The mistakes are developer errors before anything is sent: a topic that is not `<domain>.<event-name>` in kebab-case, a publish to `.dlq` (only the broker writes there), both refused with `A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq`; a data version that is no positive integer (`A data version is a positive integer`); a header the broker writes itself (`The broker writes this header`). Those are `RESERVED_HEADERS`: `correlation-id`, `data-version` and `content-type` on every message, `message-key` (`BROKER_KEY_HEADER`), where the drivers of a broker without a key of its own carry the key (RabbitMQ, NATS, SNS and SQS, Service Bus, the attributes of Pub/Sub), and `dlq-error`, `dlq-attempts`, `dlq-topic`, which a dead letter carries on `<topic>.dlq` (`BROKER_DLQ_SUFFIX`). A `baggage` header of the caller is not refused: its entries are kept, and the context fields marked `propagate` follow them.',
+      'A topic never carries a version: a breaking change of the data raises `dataVersion`, which travels in the `data-version` header on the same topic, and a handler dispatches on it, supporting the old and the new while producers move. Why not `rentals.rental-created.v2`: the listeners of the old topic would hear nothing once the producers moved, so every consumer would have to switch on the same day, and the order of one rental’s events would be split over two topics. On one topic the two versions live side by side as long as the slowest consumer needs. A received message without the header is version 1; one whose version is no positive integer, or whose data is no JSON, goes to the dead letters at once, without a try (`BrokerDataVersionInvalidError` for the version), since trying again does not help and dropping it would lose it. The mistakes are developer errors before anything is sent: a topic that is not `<domain>.<event-name>` in kebab-case (`rentals.rentalCreated`), a publish to `.dlq` (only the broker writes there), both refused with `A topic is <domain>.<event-name> in kebab-case; only the broker publishes to .dlq`; a data version that is no positive integer (`A data version is a positive integer`); a header the broker writes itself (`The broker writes this header`), since a header of the caller would break the correlation, the versions or the dead letters. Those are `RESERVED_HEADERS`: `correlation-id`, `data-version` and `content-type` on every message, `message-key` (`BROKER_KEY_HEADER`), where the drivers of a broker without a key of its own carry the key (RabbitMQ, NATS, SNS and SQS, Service Bus, the attributes of Pub/Sub), and `dlq-error`, `dlq-attempts`, `dlq-topic`, which a dead letter carries on `<topic>.dlq` (`BROKER_DLQ_SUFFIX`). A `baggage` header of the caller is not refused: its entries are kept, and the context fields marked `propagate` follow them.',
     examples: [
       {
         id: 'brokers-versions',
-        title: 'Two versions on one topic',
+        title: 'Rentals in minutes, while old pods still send hours',
         intro:
-          'Version 2 sends `minutes` instead of `hours`; billing reads both while the producers move.',
+          'Product wanted to bill by the minute. The new rental service sends `minutes` as version 2; during the rollout the old pods still send `hours` as version 1. Billing reads both, and once no version 1 arrives for a week, its branch goes.',
         kind: 'run',
         logs: false,
         code: `import { BrokerHost, brokers, type BrokerMessage } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
-const bus = brokers.get();
-
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
+// src/billing/rental-minutes.ts
 function minutesOf(message: BrokerMessage): number {
   const rental = message.data as { hours?: number; minutes?: number };
-  return message.dataVersion >= 2 ? rental.minutes! : rental.hours! * 60;
+  return message.dataVersion >= 2 ? rental.minutes! : rental.hours! * 60; // version 1 sent whole hours
 }
 
 const billedMinutes: number[] = [];
-await bus.subscribe({
+await brokers.get().subscribe({
   topics: 'rentals.rental-created',
   purpose: 'billing',
   handler: async (message) => {
@@ -519,30 +504,11 @@ await bus.subscribe({
   },
 });
 
-await bus.publish('rentals.rental-created', { key: 'r-1', data: { hours: 2 } }); // version 1
-await bus.publish('rentals.rental-created', { key: 'r-2', data: { minutes: 45 }, dataVersion: 2 });
+await brokers.get().publish('rentals.rental-created', { key: 'r-1', data: { hours: 2 } }); // an old pod: version 1
+await brokers.get().publish('rentals.rental-created', { key: 'r-2', data: { minutes: 45 }, dataVersion: 2 }); // a new pod
 await (brokers.get() as BrokerMemory).drain(); // hide
 
 out('billedMinutes', billedMinutes);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'brokers-versions-topic',
-        title: 'A topic in camel case',
-        intro: 'Refused before anything is sent.',
-        kind: 'run',
-        logs: false,
-        code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
-
-try {
-  await brokers.get().publish('rentals.rentalCreated', { key: 'r-1', data: {} });
-} catch (e) {
-  out('error', (e as Error).message);
-}
 await app.stop(); // hide`,
       },
     ],
@@ -554,14 +520,16 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Topic policies: who may read and write',
     summary:
-      'A topic may be given by its policy wherever it is given by its name: a `MessagingPolicy` of `@leyyo/core`, kept by the owning service in its types package, with its `owner`, the services that may read it (`access.readers`) and its category. A consumer outside the policy, or a declared producer outside it, is a developer error at the start (`leyyo.core.messaging.not-allowed`); a message published outside it still goes, with a warning. The endpoints a service declares and observes carry the policy, so a registry of the platform sees who reads and writes what.',
+      'A topic may be given by its policy wherever it is given by its name: a `MessagingPolicy` of `@leyyo/core`, kept by the owning service in its types package, with its `owner`, the services that may read it (`access.readers`) and its category. A consumer outside the policy, or a declared producer outside it, is a developer error at the start (`leyyo.core.messaging.not-allowed`); a message published outside it still goes, with a warning. Why in the types package: the owner decides who reads its events, in one place, and every service that imports the topic imports its rule with it. The endpoints a service declares and observes carry the policy, so a registry of the platform sees who reads and writes what.',
     examples: [
       {
         id: 'brokers-policies',
-        title: 'A topic billing may read, and a service that may not',
-        intro: 'The policy as the order service keeps it in its types package.',
+        title: 'Rental events for billing and mail, not for marketing',
+        intro:
+          'Rental events carry where a rider went and when. The rental team decided billing and mail may read them; marketing asked too and was told no. The policy as the rental service keeps it in its types package.',
         kind: 'code',
-        code: `import type { MessagingPolicy } from '@leyyo/core';
+        code: `// in @velo/rentals-types: src/rental-created.policy.ts
+import type { MessagingPolicy } from '@leyyo/core';
 
 export const RentalCreated = {
   target: 'rentals.rental-created',
@@ -590,36 +558,49 @@ class BillingListener {
     level: 'expert',
     label: 'The errors of a broker, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `BrokerUnavailableError` (503) and marks the broker down; a throttled call or a limit `BrokerQuotaError` (429); a call past `callTimeoutMs` `BrokerTimeoutError` (504); a message too large `BrokerMessageTooLargeError` (413); refused credentials `BrokerAuthenticationError`. `.optional()` lets the service start without the broker: its publishes fail at once until it is back, and its listeners subscribe when it is.',
+      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which broker is behind: a server that cannot be reached or a broken connection is `BrokerUnavailableError` (503) and marks the broker down; a throttled call or a limit `BrokerQuotaError` (429); a call past `callTimeoutMs` `BrokerTimeoutError` (504); a message too large `BrokerMessageTooLargeError` (413); refused credentials or a missing grant `BrokerAuthenticationError` (500, a problem of the setup). The first four extend the error class of their status, so a route that lets one through answers with that status, and the rider sees “try again” instead of a crash. Every broker is required by default: one that cannot open at the start stops the start. `.optional()` lets the service start without it: its publishes fail at once until it is back, and its listeners subscribe when it is. A publish that must not be lost while the broker is down belongs in the same transaction as the record it is about, relayed later: the outbox.',
     examples: [
       {
         id: 'brokers-errors',
-        title: 'A broker that went away',
-        intro: 'The connection is closed by hand (hidden) to stand for a lost one.',
+        title: 'Kafka is down: the rider is asked to try again',
+        intro:
+          'During a Kafka upgrade the endpoint that starts a rental answered 500 with a stack trace. A rental without its event would never be billed, so it must not start; but the rider should read “try again”, not see a crash. The broker is closed by hand here (hidden) to stand for the upgrade.',
         kind: 'run',
-        logs: false,
-        code: `import { BrokerHost, BrokerUnavailableError, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { BrokerHost, BrokerUnavailableError, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
 await brokers.get().close(); // hide
+const log = logger.named('velo.rentals');
 
-try {
-  await brokers.get().publish('rentals.rental-created', { key: 'r-1', data: {} });
-} catch (e) {
-  if (e instanceof BrokerUnavailableError) {
-    out('unavailable', e.message);
+// src/rentals/rental.service.ts
+async function startRental(bikeId: string): Promise<void> {
+  try {
+    await brokers.get().publish('rentals.rental-requested', { key: bikeId, data: { bikeId } });
+  } catch (e) {
+    if (e instanceof BrokerUnavailableError) log.warn('rental not started: the broker is down', { bikeId });
+    throw e; // a ServiceUnavailableError: the route answers 503
   }
 }
-await app.stop(); // hide`,
+
+try {
+  await startRental('b-17');
+} catch (e) {
+  out('message', (e as BrokerUnavailableError).message); // what the 503 answer says
+}
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'brokers-optional',
-        title: 'A broker the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
+        title: 'An audit broker the service can run without',
+        intro:
+          'Audit events go to a second Kafka cluster that the security team runs. When it is down, rentals must still work; the audit catches up when it is back.',
         kind: 'code',
-        code: `import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
+        code: `// src/main.ts
+import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
 
 BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its publishes fail at once with
@@ -634,14 +615,16 @@ BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
     level: 'expert',
     label: 'The drivers',
     summary:
-      'Kafka (and Redpanda) through the official Confluent client, RabbitMQ through rabbitmq-client, NATS JetStream through nats.js, AWS SNS and SQS, Google Cloud Pub/Sub, Azure Service Bus. Every driver takes the same options under its prefix (`retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`, `callTimeoutMs`, `maxTopics`, `isBaggageTrusted`), a broker named other than `main` reads `BROKER_{DRIVER}_{NAME}_*`, and `.native(...)` takes the library’s own options (TLS, SASL). The cloud drivers take their credentials from `@leyyo/cloud-aws`, `-gcp` and `-azure`, under their own prefix, and the platform’s own identity without them. `isBaggageTrusted` lets a listener take the context fields marked `propagate` from the W3C `baggage` header, only on a broker where every publisher is a service of the platform. Each driver has a setup class of its own (`BrokerKafkaSetup`, `BrokerRabbitmqSetup`, `BrokerNatsSetup`, `BrokerAwsSetup`, `BrokerGcpSetup`, `BrokerAzureSetup`), whose `.native(...)` takes the library’s options, and the values of the config win over them: the `brokers`, `clientId` and `ssl` of Kafka, the `url` of RabbitMQ, the servers and credentials of NATS, the `region` and `endpoint` of SNS and SQS (one options object for each client), the `projectId` and the emulator of Pub/Sub; Service Bus takes the options of its message client (retries, the WebSocket transport). Kafka and NATS add what only they know about a received message to its context, beside `messaging`: `kafkaCall.partition` and `kafkaCall.offset` (the offset as text, since it is a 64-bit number), `natsCall.stream` and `natsCall.sequence`, for a log line or an idempotency key.',
+      'Kafka (and Redpanda) through the official Confluent client, RabbitMQ through rabbitmq-client, NATS JetStream through nats.js, AWS SNS and SQS, Google Cloud Pub/Sub, Azure Service Bus. Every driver takes the same options under its prefix (`retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`, `callTimeoutMs`, `maxTopics`, `isBaggageTrusted`), a broker named other than `main` reads `BROKER_{DRIVER}_{NAME}_*`, and `.native(...)` takes the library’s own options (TLS, SASL). The cloud drivers take their credentials from `@leyyo/cloud-aws`, `-gcp` and `-azure`, under their own prefix, and the platform’s own identity without them. `isBaggageTrusted` lets a listener take the context fields marked `propagate` (a tenant, a user) from the W3C `baggage` header. Why it is off by default: whoever can publish to a topic could write any tenant into that header, so it is turned on only on a broker inside the platform, where every publisher is a service of it (`BROKER_{DRIVER}_IS_BAGGAGE_TRUSTED`, or `PROPAGATION_TRUSTED_KINDS=event` of the core for every kind of listener). Each driver has a setup class of its own (`BrokerKafkaSetup`, `BrokerRabbitmqSetup`, `BrokerNatsSetup`, `BrokerAwsSetup`, `BrokerGcpSetup`, `BrokerAzureSetup`), whose `.native(...)` takes the library’s options, and the values of the config win over them: the `brokers`, `clientId` and `ssl` of Kafka, the `url` of RabbitMQ, the servers and credentials of NATS, the `region` and `endpoint` of SNS and SQS (one options object for each client), the `projectId` and the emulator of Pub/Sub; Service Bus takes the options of its message client (retries, the WebSocket transport). Kafka and NATS add what only they know about a received message to its context, beside `messaging`: `kafkaCall.partition` and `kafkaCall.offset` (the offset as text, since it is a 64-bit number), `natsCall.stream` and `natsCall.sequence`, for a log line or an idempotency key.',
     examples: [
       {
         id: 'brokers-drivers',
         title: 'The setup line, per broker',
-        intro: 'In `main.ts`; the listeners and producers do not change.',
+        intro:
+          'Velo started on RabbitMQ, moved its events to Kafka when the fleet passed ten thousand bikes, and runs analytics on Pub/Sub. The listeners and producers never changed; only the setup lines in `main.ts` did.',
         kind: 'code',
-        code: `import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
+        code: `// src/main.ts
+import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
 import { BROKER_RABBITMQ_CONFIG, BrokerRabbitmq } from '@leyyo/broker-rabbitmq';
 import { BROKER_AWS_CONFIG, BrokerAws } from '@leyyo/broker-aws';
 import { BROKER_GCP_CONFIG, BrokerGcp } from '@leyyo/broker-gcp';
@@ -658,7 +641,7 @@ BrokerAzure.named('billing').configure(BROKER_AZURE_CONFIG).attach(); // Service
 @Producer({ broker: 'events' }) // a producer of another broker than main
 class FleetProducer { /* ... */ }
 
-// in a listener of the Kafka broker: where the message came from
+// in a listener of the Kafka broker: where the message came from, for a log line or an idempotency key
 import { kafkaCall } from '@leyyo/broker-kafka';
 log.info('invoice built', { partition: kafkaCall.partition, offset: kafkaCall.offset });`,
       },
@@ -674,24 +657,25 @@ log.info('invoice built', { partition: kafkaCall.partition, offset: kafkaCall.of
     examples: [
       {
         id: 'brokers-hooks',
-        title: 'A question and its answer over the broker',
-        intro: 'A scheduler service answers which jobs it has; another asks.',
+        title: 'Ask the scheduler which jobs a shop has',
+        intro:
+          'The operations panel shows the jobs of each shop, but it cannot reach the scheduler pods over HTTP; both are on the broker. The scheduler service answers on a hook channel, the panel asks and waits for the answer, matched by its request id.',
         kind: 'run',
         logs: false,
         code: `import { BrokerHost, brokerHookReplier, brokerHookTransport, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
 const bus = brokers.get();
 
-// in the scheduler service
+// in the scheduler service: src/jobs/jobs-replier.ts
 const stopAnswering = await brokerHookReplier(bus).answer('scheduler.jobs', async (query) => {
   const { shop } = query as { shop: string };
   return [{ job: 'nightly-invoices', shop }, { job: 'battery-report', shop }];
 });
 
-// in the service that asks
+// in the operations panel: src/panel/jobs.ts
 const transport = brokerHookTransport(bus, { timeoutMs: 2000 });
 const jobs = await transport.request?.('scheduler.jobs', { shop: 'kadikoy' });
 out('jobs', jobs);
@@ -708,33 +692,29 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Health, metrics, endpoints and pausing readers',
     summary:
-      '`BrokerHost` gives every broker a non-critical health check, `broker-<name>`, which asks the server one cheap question (the topics of Kafka, a PING of NATS, one page of SNS topics) within `callTimeoutMs`. `brokerMetrics` counts `broker_messages_published_total`, `broker_messages_consumed_total` (`result`, a `ConsumeResult`: `ok` at the first try, `retried` after retries, `dead-letter`, `dropped` for a dead letter whose handler failed every try, read from a `.dlq` topic, which has no dead letters of its own and is logged as an error; `ConsumeResultItems` lists them for a dashboard) and `broker_message_duration_seconds`, retries included. A broker reports its endpoints through the hooks: the consumers it declares at `subscribe`, the producers it observes at their first publish, the Kafka partitions a pod holds. With `MESSAGING_COMMANDS=broker` its readers take the pause and the resume of the hub (`broker.pause-reader`), by service, pod, topic or group, so an operator stops a consumer in every pod while a downstream system is repaired, without a deploy.',
+      '`BrokerHost` gives every broker a non-critical health check, `broker-<name>`, which asks the server one cheap question (the topics of Kafka, a PING of NATS, one page of SNS topics) within `callTimeoutMs`. `brokerMetrics` counts `broker_messages_published_total`, `broker_messages_consumed_total` (`result`, a `ConsumeResult`: `ok` at the first try, `retried` after retries, `dead-letter`, also for a message with an invalid `data-version` or past its deliveries, and `kept` for a dead letter whose reader failed and was given back to the broker; `ConsumeResultItems` lists them for a dashboard) and `broker_message_duration_seconds`, retries included. A broker reports its endpoints through the hooks: the consumers it declares at `subscribe`, the producers it observes at their first publish, the Kafka partitions a pod holds. With `MESSAGING_COMMANDS=broker` its readers take the pause and the resume of the hub (`broker.pause-reader`), by service, pod, topic or group, so an operator stops a consumer in every pod while a downstream system is repaired, without a deploy. Why the health check is non-critical: a pod whose broker is down can still answer the requests that need no broker, so Kubernetes should not take it out of service for it.',
     examples: [
       {
         id: 'brokers-operations',
-        title: 'A hook that logs the brokers',
-        intro: 'A hook on the area, attached before the start, as `main.ts` does.',
+        title: 'A log line when a broker opens and closes',
+        intro:
+          'After a night of “was the audit broker up at all?”, operations asked for one line in the log when each broker opens and closes, with the options it runs with. A hook on the area, attached in `main.ts` before the start.',
         kind: 'run',
-        logs: false,
-        code: `import { BrokerHost, brokers } from '@leyyo/broker';
-import { BrokerMemory } from '@leyyo/broker/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [BrokerHost],
-  setup: () => {
-    brokers.hook({
-      opened: (e) => {
-        out('opened', { area: e.area, tech: e.tech, name: e.name, fields: e.fields });
-      },
-      closed: (e) => {
-        out('closed', e.name);
-      },
-    });
-    BrokerMemory.configure({ retries: 5 }).attach();
-  },
+const log = logger.named('velo.ops');
+
+// src/main.ts
+brokers.hook({
+  opened: (e) => log.info('broker opened', { name: e.name, tech: e.tech, options: e.fields }),
+  closed: (e) => log.info('broker closed', { name: e.name }),
 });
-await app.stop();`,
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({ retries: 5 }).attach(); } }); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'Health indicators per transport with `@nestjs/terminus`; pausing a consumer is a deploy.',
@@ -745,14 +725,16 @@ await app.stop();`,
     level: 'guru',
     label: 'A driver of your own',
     summary:
-      'A broker the platform has no driver for gets one by extending `BrokerBase`, with a setup of `BrokerSetup`: the driver opens and closes its client, sends messages on the wire (`WireMessage`: topic, key, data as bytes, headers), starts a consumer (`WireConsumer`) for a group and topics, creates topics, reads its dead letters for a replay, answers the health question (`pingServer`) and maps its library’s errors (`errorClassOf`). It writes the key into `message-key` when its broker has no key, and names dead letter topics with `.dlq`. The base gives it the rest: the topic and header checks, the correlation id, data versions and baggage, retries and their waits, dead letters, handler timeouts and their grace, `callTimeoutMs` (`bounded`), the per-topic cache within `maxTopics` (`topicCache`), listeners and producers, metrics, health, hooks and endpoints. `brokerSuite` of `@leyyo/broker/testing/suite` is the shared suite every driver passes.',
+      'A broker the platform has no driver for gets one by extending `BrokerBase`, with a setup of `BrokerSetup`: the driver opens and closes its client, sends messages on the wire (`WireMessage`: topic, key, data as bytes, headers), starts a consumer (`WireConsumer`) for a group and topics, creates topics, reads its dead letters for a replay, answers the health question (`pingServer`) and maps its library’s errors (`errorClassOf`). It writes the key into `message-key` when its broker has no key, and names dead letter topics with `.dlq`. The base gives it the rest: the topic and header checks, the correlation id, data versions and baggage, retries and their waits, dead letters, handler timeouts and their grace, `callTimeoutMs` (`bounded`), the per-topic cache within `maxTopics` (`topicCache`), listeners and producers, metrics, health, hooks and endpoints. So a driver is the code that knows one library, and every rule on this page holds for it the day it ships. `brokerSuite` of `@leyyo/broker/testing/suite` is the shared suite every driver passes.',
     examples: [
       {
         id: 'brokers-own-driver',
         title: 'The shape of a driver',
-        intro: 'What a driver writes; `BrokerMemory` is a complete one to read.',
+        intro:
+          'A city partner runs its own message server, Acme, for its station sensors, and Velo must read it. What the driver writes; `BrokerMemory` is a complete one to read.',
         kind: 'code',
-        code: `import { BrokerBase, BrokerSetup, BrokerUnavailableError, type BrokerErrorClass, type WireConsumer, type WireConsumerOptions, type WireMessage } from '@leyyo/broker';
+        code: `// src/broker-acme.ts
+import { BrokerBase, BrokerSetup, BrokerUnavailableError, type BrokerErrorClass, type WireConsumer, type WireConsumerOptions, type WireMessage } from '@leyyo/broker';
 
 export class BrokerAcme extends BrokerBase<AcmeClient, BrokerAcmeOptions> {
   static create(name?: string): BrokerSetup<BrokerAcme, BrokerAcmeOptions> { /* the setup */ }
@@ -770,7 +752,7 @@ export class BrokerAcme extends BrokerBase<AcmeClient, BrokerAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the tests every driver passes
 brokerSuite(3, () => BrokerAcme.create().configure({ url: process.env.BROKER_ACME_URL! }));`,
       },
     ],

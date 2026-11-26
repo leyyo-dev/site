@@ -105,14 +105,16 @@ if (missing.length > 0)
 <StarlightPage
   frontmatter={{
     title: 'Lifecycle and shutdown',
-    description: `The stages a ${line.label} application goes through, the hooks of its classes in dependency order, failures and time limits, a clean shutdown in Kubernetes, tasks, and extensions of the lifecycle.`,
+    description: `The stages a ${line.label} application goes through, the hooks of its classes in dependency order, failures and time limits, the shutdown in Kubernetes, tasks, and extensions of the lifecycle.`,
   }}
   headings={partHeadings(LIFECYCLE_SECTIONS)}
 >
   <p>
     A service starts in fixed stages and stops in them backwards, so a pod that Kubernetes replaces
-    finishes its work and closes its connections before it goes. The outputs come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    finishes its work and closes its connections before it goes. Each example is a small piece of a
+    bike rental app, Velo, with the file it would live in and the reason someone wrote it. It runs
+    as it is shown, against the published packages; a<code>// →</code> comment shows what a line
+    printed, and a longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={LIFECYCLE_SECTIONS} outputs={outputs} page="lifecycle" natural>

@@ -3,7 +3,9 @@
  * FQNs of what they hold before anything is loaded, with their dependencies, their providers and
  * the hooks of their classes. Each example's code is shown as it is written here and run as it is
  * by `npm run examples:generate lazy` (`commands/examples.cjs`); its outputs go into
- * `lazy.generated.json`; the page draws them `natural` (`src/components/natural.ts`). An entry stands for `() => import('./report.service.ts')`; the module's code
+ * `lazy.generated.json`; the page draws them `natural` (`src/components/natural.ts`). Each example starts from a moment
+ * of a Velo developer told in its intro; the small application each one starts (its container and
+ * lifecycle, which a service has already) is hidden (`// hide`). An entry stands for `() => import('./report.service.ts')`; the module's code
  * is written inside it so the page can run it in one file, and it runs only when the unit loads.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
@@ -16,24 +18,24 @@ export const LAZY_SECTIONS: readonly PiiSink[] = [
     id: 'unit',
     label: 'A unit, loaded when it is first asked for',
     summary:
-      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once, registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle; the examples pass a small application of their own.',
+      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once, registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle. Why units: a serverless function should not load every module at its cold start, and an error revived from another service may name a class this process has not loaded yet; because a unit lists its names up front, the catalog finds the code by the name alone, with no import path written by the caller. What it costs: the first call that asks for a unit pays for its import and its hooks; every later call finds it loaded. That units shorten the cold start is expected but not measured yet. Most code needs no unit at all: an `@Injectable` is already made only when it is first asked for (unless `eager`), and units are for code that should not even be imported at the start.',
     examples: [
       {
         id: 'lazy-unit',
         title: 'Monthly reports, loaded on the first report',
         intro:
-          "`leyyo generate unit Reports` writes such a file. The entry here stands for `() => import('./report.service.ts')`; its module runs only when the unit loads, and the hooks of its class run then: the template cache opens as the report service is loaded and closes at stop.",
+          "The report service pulls in a PDF engine and a template cache, and only the finance team uses it, once a month; every pod paid for it at every start. Now it is a unit (`leyyo generate unit Reports` writes the file). The entry stands for `() => import('./report.service.ts')`; its module is written inline so the page runs in one file, and it runs only when the unit loads, with the hooks of its class.",
         kind: 'run',
         logs: false,
-        code: `import { catalog, Container, defineNamespace, defineUnit, Fqn, Injectable, Lifecycle, logger, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
+        code: `// src/reports/reports.unit.ts
+import { catalog, Container, defineNamespace, defineUnit, Fqn, Injectable, Lifecycle, logger, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-// reports.unit.ts
 const reportsUnit = defineUnit(FQN.of('ReportsUnit'), {
   entries: {
     'velo.shop.ReportService': async () => {
-      // report.service.ts
+      // src/reports/report.service.ts, imported only now
       @Fqn(FQN)
       @Injectable()
       class ReportService {
@@ -52,21 +54,20 @@ const reportsUnit = defineUnit(FQN.of('ReportsUnit'), {
   },
 });
 
-const container = new Container({ classes: (cls) => cls.name === 'ReportService' });
-const lifecycle = new Lifecycle({ container, registry: new Registry() });
-await lifecycle.start();
+const container = new Container({ classes: (cls) => cls.name === 'ReportService' }); // hide
+const lifecycle = new Lifecycle({ container, registry: new Registry() }); // hide
+await lifecycle.start(); // hide
+// the service is running; nothing of the reports is loaded yet
+out('reportsUnit.state', reportsUnit.state);
 
-out('unit', catalog.unitOf('velo.shop.ReportService')?.fqn);
-out('state', reportsUnit.state);
-
+// src/reports/reports.controller.ts: finance asks for November
 type Reports = new () => { build(month: string): string };
 const ReportService = (await catalog.resolve('velo.shop.ReportService', { container, lifecycle })) as Reports;
-
 const report = container.get(ReportService).build('2026-11');
 out('report', report);
-out('state', reportsUnit.state);
+out('reportsUnit.state', reportsUnit.state);
 
-await lifecycle.stop();`,
+await lifecycle.stop(); // hide`,
       },
     ],
     nest: '`LazyModuleLoader.load(() => ReportsModule)` after an `import()` of the module and another of the service; the lifecycle hooks of a lazily loaded module never run (`onModuleInit`, `onModuleDestroy`), as the Nest docs say.',
@@ -75,16 +76,17 @@ await lifecycle.stop();`,
     id: 'deps',
     label: 'What a unit needs, and what it provides',
     summary:
-      'A unit names the units it needs (`deps`); they load first, once, also when two loads ask for them at the same time. Its `setup` provides the keys of its own classes, after the lock of the container too.',
+      'A unit names the units it needs (`deps`); they load first, once, also when two loads ask for them at the same time (they share one promise). Its `setup` provides the keys of its own classes, after the lock of the container too: a unit loaded later may add new keys, never replace one the application already has. A dependency is written as a function, so it can be imported on demand as well (`() => import("@velo/currency").then((m) => m.currencyUnit)`). Two units that list each other could never finish loading, so that is the `DeveloperError` `leyyo.core.unit.cycle`, whose fix is to drop one of the deps or move what both need into a third unit.',
     examples: [
       {
         id: 'lazy-deps',
-        title: 'Pricing needs the currencies',
+        title: 'Prices in lira need the exchange rates',
         intro:
-          'Loading the pricing unit loads the currency unit first; `setup` provides a token the pricing service injects.',
+          'The Izmir shop wants prices in lira. The pricing unit needs the currency unit; asking for the price service loads the currencies first, and their `setup` provides the rates the price service injects.',
         kind: 'run',
         logs: false,
-        code: `import { catalog, Container, defineNamespace, defineUnit, Fqn, Inject, Injectable, Lifecycle, Registry, token } from '@leyyo/core';
+        code: `// src/currency/currency.unit.ts
+import { catalog, Container, defineNamespace, defineUnit, Fqn, Inject, Injectable, Lifecycle, Registry, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -95,12 +97,13 @@ const currencyUnit = defineUnit(FQN.of('CurrencyUnit'), {
     'velo.shop.Rates': async () => ({ RATES }),
   },
   setup(scope) {
-    scope.provide(RATES, { useValue: { EUR: 1, TRY: 35 } });
+    scope.provide(RATES, { useValue: { EUR: 1, TRY: 35 } }); // from the rates feed, in the app
   },
 });
 
+// src/pricing/pricing.unit.ts
 defineUnit(FQN.of('PricingUnit'), {
-  deps: [() => currencyUnit],
+  deps: [() => currencyUnit], // loaded first, once
   entries: {
     'velo.shop.PriceService': async () => {
       @Fqn(FQN)
@@ -116,13 +119,13 @@ defineUnit(FQN.of('PricingUnit'), {
   },
 });
 
-const container = new Container({ classes: (cls) => cls.name === 'PriceService' });
-const lifecycle = new Lifecycle({ container, registry: new Registry() });
-await lifecycle.start();
+const container = new Container({ classes: (cls) => cls.name === 'PriceService' }); // hide
+const lifecycle = new Lifecycle({ container, registry: new Registry() }); // hide
+await lifecycle.start(); // hide
 type Prices = new () => { inLira(euros: number): number };
 const PriceService = (await catalog.resolve('velo.shop.PriceService', { container, lifecycle })) as Prices;
 
-const price = container.get(PriceService).inLira(9);
+const price = container.get(PriceService).inLira(9); // an hour of a mountain bike
 out('price', price);
 await lifecycle.stop(); // hide`,
       },
@@ -134,20 +137,22 @@ await lifecycle.stop(); // hide`,
     principles: ['graceful-degradation'],
     label: 'A load that fails, and the next one',
     summary:
-      'A load is all or nothing: when an entry or the `setup` fails, the unit is hidden again (its state is `failed`), its providers and instances are dropped (the container no longer has its keys), and the caller gets the error, a `UnitLoadError`. The next `resolve` tries again from the start.',
+      'A load is all or nothing: when an entry or the `setup` fails, the unit is hidden again (its state is `failed`), its providers and instances are dropped (the container no longer has its keys), and the caller gets the error, a `UnitLoadError`. The next `resolve` tries again from the start. All or nothing as far as the container can see: the modules already imported stay in memory, since JavaScript cannot unload a module.',
     examples: [
       {
         id: 'lazy-failure',
-        title: 'The template server is not there yet',
-        intro: 'The first load fails in its `setup`; the second, a moment later, succeeds.',
+        title: 'The template server was still starting',
+        intro:
+          'After a deploy, the first report request came before the template server was up. That request fails; the unit is not left half loaded, and the request a moment later loads it from the start.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, catalog, Container, defineNamespace, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
+        code: `// src/reports/templates.unit.ts
+import { BaseError, catalog, Container, defineNamespace, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 const TEMPLATES = token<string>(FQN.of('Templates'));
-let isTemplateServerUp = false;
+let isTemplateServerUp = false; // hide
 
 const templatesUnit = defineUnit(FQN.of('TemplatesUnit'), {
   entries: { 'velo.shop.Templates': async () => ({ TEMPLATES }) },
@@ -159,20 +164,21 @@ const templatesUnit = defineUnit(FQN.of('TemplatesUnit'), {
   },
 });
 
-const container = new Container({ classes: [] });
-const lifecycle = new Lifecycle({ container, registry: new Registry() });
-await lifecycle.start();
-
+const container = new Container({ classes: [] }); // hide
+const lifecycle = new Lifecycle({ container, registry: new Registry() }); // hide
+await lifecycle.start(); // hide
+// the first request, too early
 try {
   await catalog.resolve('velo.shop.Templates', { container, lifecycle });
 } catch (e) {
-  out('error', (e as BaseError).name);
+  out('(e as BaseError).name', (e as BaseError).name);
 }
-out('state', templatesUnit.state);
+out('templatesUnit.state', templatesUnit.state);
 
-isTemplateServerUp = true;
+isTemplateServerUp = true; // hide
+// a moment later
 await catalog.resolve('velo.shop.Templates', { container, lifecycle });
-out('templates', container.get(TEMPLATES));
+out('container.get(TEMPLATES)', container.get(TEMPLATES));
 
 await lifecycle.stop(); // hide`,
       },
@@ -183,16 +189,17 @@ await lifecycle.stop(); // hide`,
     id: 'mistakes',
     label: 'Mistakes found at once',
     summary:
-      'Two units that list the same name fail as the second is defined (`velo.shop.InvoiceService is listed by units velo.shop.InvoicesUnit and velo.shop.BillingUnit`); a name no unit lists fails at the `resolve` with the `DeveloperError` `leyyo.core.catalog.unknown-entry`, whose `fix` is the line to add.',
+      'Two units that list the same name fail as the second is defined (`velo.shop.InvoiceService is listed by units velo.shop.InvoicesUnit and velo.shop.BillingUnit`); a name no unit lists fails at the `resolve` with the `DeveloperError` `leyyo.core.catalog.unknown-entry`, whose `fix` is the line to add. Names are compared as they are written, so a name in other capitals is another name.',
     examples: [
       {
         id: 'lazy-mistakes',
-        title: 'A typo in a name',
+        title: 'A PDF that became “Pdf”',
         intro:
-          'The fix in the params of the error is the line to add, or a hint to check the spelling.',
+          'The invoice controller asked for `InvoicePDF`; the unit lists `InvoicePdf`. The error says what to add, and to check the spelling, which was the real fix.',
         kind: 'run',
         logs: false,
-        code: `import { catalog, defineNamespace, defineUnit, DeveloperError } from '@leyyo/core';
+        code: `// src/invoices/invoices.unit.ts
+import { catalog, defineNamespace, defineUnit, DeveloperError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -200,10 +207,11 @@ defineUnit(FQN.of('InvoicesUnit'), {
   entries: { 'velo.shop.InvoicePdf': async () => ({}) },
 });
 
+// src/invoices/invoices.controller.ts
 try {
   await catalog.resolve('velo.shop.InvoicePDF');
 } catch (e) {
-  out('fix', (e as DeveloperError).params['fix']);
+  out("(e as DeveloperError).params['fix']", (e as DeveloperError).params['fix']);
 }`,
       },
     ],

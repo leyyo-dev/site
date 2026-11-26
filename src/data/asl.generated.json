@@ -2,12 +2,12 @@
   "outputs": {
     "asl-fields": [
       {
-        "label": "context",
-        "code": "{\n  \"tenant\": \"izmir\",\n  \"branch\": 5,\n  \"locale\": \"en\"\n}"
+        "label": "shop.branch",
+        "code": "5"
       },
       {
-        "label": "isActive",
-        "code": "false"
+        "label": "shop.locale",
+        "code": "\"en\""
       }
     ],
     "asl-follows": [
@@ -22,13 +22,13 @@
     ],
     "asl-rules": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.asl.set-once\""
       }
     ],
     "asl-memo": [
       {
-        "label": "permissions",
+        "label": "granted",
         "code": "[\n  \"rentals.book\",\n  \"rentals.cancel\"\n]"
       },
       {
@@ -48,33 +48,27 @@
     ],
     "asl-across-inbound": [
       {
-        "label": "locale",
+        "label": "travel.locale",
         "code": "\"tr\""
       },
       {
-        "label": "tenant",
+        "label": "travel.tenant",
         "code": "\"berlin\""
       }
     ],
     "asl-call-fields": [
       {
-        "label": "attributes",
+        "label": "found.body",
         "code": "{\n  \"code.function.name\": \"BikesController.find\",\n  \"http.request.method\": \"GET\",\n  \"http.route\": \"/bikes/:bikeId\",\n  \"url.path\": \"/bikes/b-17\"\n}"
-      }
-    ],
-    "asl-call-source": [
-      {
-        "label": "GET",
-        "code": "{\n  \"source\": \"/bikes/:bikeId\"\n}"
       },
       {
-        "label": "PUT",
+        "label": "replaced.body",
         "code": "{\n  \"source\": \"PUT /bikes/:bikeId\"\n}"
       }
     ],
     "asl-call-source-job": [
       {
-        "label": "result",
+        "label": "run.result",
         "code": "{\n  \"source\": \"velo.fleet.BatteryCheckScheduler\"\n}"
       }
     ],
@@ -90,7 +84,7 @@
     ],
     "asl-call-scope-fail": [
       {
-        "label": "error",
+        "label": "(e as BaseError).message",
         "code": "\"Audit store is full\""
       },
       {
@@ -98,23 +92,13 @@
         "code": "[\n  \"connection: insert rental of b-17\",\n  \"audit: booked b-17\",\n  \"connection: commit\",\n  \"audit: dropped (Audit store is full)\",\n  \"audit: released\",\n  \"connection: back to the pool\"\n]"
       }
     ],
-    "asl-call-scope-mistakes": [
-      {
-        "label": "error",
-        "code": "\"leyyo.core.di.call-scope-captured\""
-      },
-      {
-        "label": "fix",
-        "code": "\"In ReportService, replace inject() or the factory dep with an accessor that reads the current call's instance:\\n@Inject(UnitOfWork) accessor dep!: UnitOfWork;\""
-      }
-    ],
     "asl-authors": [
       {
-        "label": "tenant",
+        "label": "branch.tenant",
         "code": "\"izmir\""
       },
       {
-        "label": "tenant",
+        "label": "branch.tenant",
         "code": "undefined"
       }
     ],

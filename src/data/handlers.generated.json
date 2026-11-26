@@ -2,17 +2,15 @@
   "outputs": {
     "handlers-route": [
       {
-        "label": "status",
+        "label": "booked.status",
         "code": "201"
       },
       {
-        "label": "body",
+        "label": "booked.body",
         "code": "{\n  \"id\": \"r-1042\",\n  \"totalEur\": 27\n}"
-      }
-    ],
-    "handlers-route-invalid": [
+      },
       {
-        "label": "status",
+        "label": "wrong.status",
         "code": "422"
       },
       {
@@ -22,7 +20,7 @@
     ],
     "handlers-middleware": [
       {
-        "label": "status",
+        "label": "booked.status",
         "code": "204"
       },
       {
@@ -30,59 +28,53 @@
         "code": "[\n  \"enricher: shop\",\n  \"check: open\",\n  \"check of the input: hours\",\n  \"interceptor: before\",\n  \"handler: izmir\",\n  \"interceptor: after\"\n]"
       },
       {
-        "label": "status",
+        "label": "berlin.status",
         "code": "403"
       },
       {
-        "label": "message",
+        "label": "berlin.body.message",
         "code": "\"The shop is closed\""
       },
       {
-        "label": "message",
+        "label": "tooLong.body.message",
         "code": "\"Rentals of this shop are at most 8 hours\""
       }
     ],
     "handlers-time": [
       {
-        "label": "status",
+        "label": "live.status",
         "code": "504"
       },
       {
-        "label": "error",
+        "label": "live.body.name",
         "code": "\"InternalError\""
-      }
-    ],
-    "handlers-time-duration": [
+      },
       {
         "label": "logged",
-        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"handler finished\",\n  \"target\": \"PriceReportController.report\"\n}"
+        "code": "{\n  \"level\": \"warn\",\n  \"message\": \"handler finished\",\n  \"target\": \"PricesController.report\"\n}"
       }
     ],
     "handlers-streams": [
       {
-        "label": "contentType",
+        "label": "fleetTool.contentType",
         "code": "\"application/x-ndjson; charset=utf-8\""
       },
       {
-        "label": "body",
+        "label": "fleetTool.body",
         "code": "\"{\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n{\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\""
       },
       {
-        "label": "contentType",
+        "label": "browser.contentType",
         "code": "\"text/event-stream; charset=utf-8\""
       },
       {
-        "label": "body",
+        "label": "browser.body",
         "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\""
       }
     ],
     "handlers-transport": [
       {
-        "label": "context",
-        "code": "\"sms\""
-      },
-      {
-        "label": "reply",
+        "label": "reply.body",
         "code": "{\n  \"text\": \"Bike b-17 is yours for an hour\"\n}"
       }
     ],
@@ -92,7 +84,7 @@
         "code": "[\n  \"RentalTexts\"\n]"
       },
       {
-        "label": "decorator",
+        "label": "hostOf(RentalTexts)?.def.fqn",
         "code": "\"velo.sms.TextHandler\""
       }
     ],
@@ -102,49 +94,31 @@
         "code": "{\n  \"expectedMs\": 100,\n  \"warnMs\": 400\n}"
       },
       {
-        "label": "250 ms",
+        "label": "durationLimits.classify(250, limits)",
         "code": "\"info\""
       },
       {
-        "label": "900 ms",
+        "label": "durationLimits.classify(900, limits)",
         "code": "\"warn\""
-      }
-    ],
-    "handlers-transport-tools-time": [
-      {
-        "label": "grace",
-        "code": "1000"
-      },
-      {
-        "label": "grace",
-        "code": "3000"
-      },
-      {
-        "label": "isStillRunning",
-        "code": "true"
       }
     ],
     "handlers-author-options": [
       {
-        "label": "total",
+        "label": "total.body",
         "code": "{\n  \"km\": 42\n}"
       },
       {
-        "label": "status",
-        "code": "422"
-      },
-      {
-        "label": "error",
+        "label": "refused.error.name",
         "code": "\"ValidationError\""
       }
     ],
     "handlers-author-options-tags": [
       {
-        "label": "total",
+        "label": "total.body",
         "code": "{\n  \"bikeId\": \"b-17\",\n  \"km\": 120\n}"
       },
       {
-        "label": "export",
+        "label": "exported.body",
         "code": "\"file of {\\\"rows\\\":2}\""
       }
     ]

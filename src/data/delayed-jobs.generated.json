@@ -18,34 +18,22 @@
         "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       }
     ],
-    "delayed-not-a-job": [
-      {
-        "label": "error",
-        "code": "\"leyyo.delayed.not-a-job\""
-      }
-    ],
     "delayed-schedule": [
       {
-        "label": "reminder",
-        "code": "{\n  \"id\": \"f6e1f73e-d183-5344-b4b3-731b4921da85\",\n  \"outcome\": \"added\",\n  \"runAt\": \"2026-11-26T09:00:00.000Z\"\n}"
+        "label": "reminder.runAt",
+        "code": "\"2026-11-26T09:00:00.000Z\""
       },
       {
-        "label": "runAt",
-        "code": "\"2026-11-28T09:00:00.000Z\""
-      }
-    ],
-    "delayed-schedule-key": [
-      {
-        "label": "kept",
-        "code": "{\n  \"outcome\": \"kept\",\n  \"runAt\": \"2026-11-26T09:00:00.000Z\"\n}"
+        "label": "kept.outcome",
+        "code": "\"kept\""
       },
       {
-        "label": "replaced",
-        "code": "{\n  \"outcome\": \"replaced\",\n  \"runAt\": \"2026-11-27T09:00:00.000Z\"\n}"
+        "label": "replaced.outcome",
+        "code": "\"replaced\""
       },
       {
-        "label": "data",
-        "code": "{\n  \"rentalId\": \"r-77\",\n  \"bike\": \"b-21\"\n}"
+        "label": "stored",
+        "code": "{\n  \"runAt\": \"2026-11-28T09:00:00.000Z\",\n  \"data\": {\n    \"rentalId\": \"r-77\",\n    \"bike\": \"b-21\"\n  }\n}"
       }
     ],
     "delayed-schedule-zone": [
@@ -96,18 +84,12 @@
         "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
       },
       {
-        "label": "job",
+        "label": "parked",
         "code": "{\n  \"attempt\": 2,\n  \"lastError\": {\n    \"name\": \"BadGatewayError\",\n    \"message\": \"The mail provider did not answer\"\n  }\n}"
-      }
-    ],
-    "delayed-parked-reschedule": [
-      {
-        "label": "attempt",
-        "code": "0"
       },
       {
         "label": "sending",
-        "code": "{\n  \"invoiceId\": \"inv-1042\",\n  \"attempt\": 1,\n  \"idempotencyKey\": \"3d1076f2-6bfc-5194-a52a-f0410bfc20df\"\n}"
+        "code": "{\n  \"invoiceId\": \"inv-1042\",\n  \"attempt\": 1,\n  \"idempotencyKey\": \"07acc44b-47bd-58ae-8da9-4e49a4a213d2\"\n}"
       }
     ],
     "delayed-final": [
@@ -176,9 +158,7 @@
       {
         "label": "tables",
         "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
-      }
-    ],
-    "delayed-schema-production": [
+      },
       {
         "label": "error",
         "code": "\"leyyo.delayed.sql.missing-table\""
@@ -201,13 +181,7 @@
       },
       {
         "label": "outcomes",
-        "code": "{\n  \"inv-1\": \"ran\",\n  \"inv-2\": \"record-moved-on\",\n  \"inv-3\": \"record-trashed\",\n  \"inv-4\": \"record-removed\",\n  \"inv-5\": \"record-changed\"\n}"
-      }
-    ],
-    "delayed-skip-when": [
-      {
-        "label": "outcomes",
-        "code": "{\n  \"all: both paid\": \"records-gone\",\n  \"all: one paid\": \"ran\",\n  \"any: one paid\": \"record-removed\"\n}"
+        "code": "{\n  \"inv-1\": \"ran\",\n  \"inv-2\": \"record-moved-on\",\n  \"inv-3\": \"record-trashed\",\n  \"inv-4\": \"record-removed\",\n  \"inv-5\": \"record-changed\",\n  \"statement:inv-1+inv-4\": \"ran\",\n  \"statement:inv-3+inv-4\": \"records-gone\"\n}"
       }
     ],
     "delayed-remote": [
@@ -244,7 +218,7 @@
         "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       },
       {
-        "label": "state",
+        "label": "bike.state",
         "code": "\"available\""
       }
     ],

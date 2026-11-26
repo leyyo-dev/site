@@ -4,8 +4,10 @@
  * service. Each example's code is run as it is by `npm run examples:generate asl`
  * (`commands/examples.cjs`); its outputs (the `out(...)` calls and the log lines it writes) go into
  * `asl.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
- * `out('label', expr);` is shown as `console.log(expr);`, so an example reads as an application's
- * code, one scenario each. Edge cases and the other error keys are told in the summary.
+ * `out('label', expr);` is shown as `console.log(expr);`. Each example starts from a moment of a
+ * Velo developer told in its intro and shows the code where it lives in the app, with its file
+ * name; the harness that stands for the running service is hidden (`// hide`). Edge cases and the
+ * other error keys are told in the summary, with the reasons behind the design.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -21,31 +23,36 @@ export const ASL_SECTIONS: readonly AslSection[] = [
     id: 'fields',
     label: 'Typed fields, cast where they are set',
     summary:
-      'A context holds the values of one call: who calls, for which tenant, in which language. A rule set names its fields once, with their types; a value set from a header (`"5"`) is cast to its type, and a field nobody set reads its default. Every call runs in a context of its kind (`http`, `event`, `cli`, ...): a transport starts it, a script or a test starts it with `asl.run`. Outside a call `asl.isActive` is `false` and every field reads `undefined`.',
+      'A context holds the values of one call: who calls, for which tenant, in which language. A rule set names its fields once, with their types; a value set from a header (`"5"`) is cast to its type, and a field nobody set reads its default. The types are written as names (`leyyo.core.Integer`), not as TypeScript types, because TypeScript types are gone when the code runs and standard decorators carry none; leyyo names its types by FQN, and that is what lets the context turn a header’s `"5"` into the number 5. Every call runs in a context of its kind (`http`, `event`, `cli`, ...): a transport starts it for each request or message, so application code only reads and sets fields; a script or a test starts one with `asl.run`. Outside a call `asl.isActive` is `false` and every field reads `undefined`.',
     examples: [
       {
         id: 'asl-fields',
-        title: 'The context of a shop',
-        intro: 'The branch comes from a header, as text; the locale is left to its default.',
+        title: 'The branch arrives as text and is read as a number',
+        intro:
+          'The kiosks in the shops send their branch in a header, and every header is text. The pricing code compared `branch === 5` and never matched. With a rule set the branch is cast once, where it is set, and the locale nobody sent reads its default.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
+        logs: false,
+        code: `// src/shop/shop.context.ts
+import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop');
+const FQN = defineNamespace('velo.shop'); // in a package: src/namespace.ts
 
 const shop = defineAslRules<{ tenant: string; branch: number; locale: string }>(FQN.of('ShopContext'), {
   tenant: 'leyyo.core.PlainText',
-  branch: 'leyyo.core.Integer',
+  branch: 'leyyo.core.Integer', // a header's "5" becomes 5
   locale: { type: 'leyyo.core.PlainText', default: 'en' },
 });
 
-asl.run('http', () => {
-  const branchHeader = '5';
-  shop.setAll({ tenant: 'izmir', branch: branchHeader as unknown as number });
+// src/shop/kiosk.middleware.ts
+function readKioskHeaders(headers: Record<string, string>): void {
+  shop.setAll({ tenant: headers['tenant'], branch: headers['branch'] as unknown as number });
+}
 
-  out('context', { tenant: shop.tenant, branch: shop.branch, locale: shop.locale });
-});
-
-out('isActive', asl.isActive);`,
+asl.run('http', () => { // what the HTTP server does for every request
+  readKioskHeaders({ tenant: 'izmir', branch: '5' });
+  out('shop.branch', shop.branch);
+  out('shop.locale', shop.locale);
+});`,
       },
     ],
     nest: 'nestjs-cls keeps a store per request (`ClsService.set` / `get`, typed through a `ClsStore` interface); a value is stored as it is given, with no type cast and no default per key.',
@@ -54,14 +61,17 @@ out('isActive', asl.isActive);`,
     id: 'follows',
     label: 'It follows the call',
     summary:
-      'The context lives as long as the call and everything it starts: after an `await`, in a timer, in parallel work. Two calls at the same time never see each other’s values. Node.js carries it (`AsyncLocalStorage`); no value is passed by hand.',
+      'The context lives as long as the call and everything it starts: after an `await`, in a timer, in parallel work. Two calls at the same time never see each other’s values. Node.js carries it (`AsyncLocalStorage`); no value is passed by hand. Why a context and not a service built for each request: a per-request service has to be rebuilt with everything that depends on it on every request, and the idea fits HTTP only; the context is a lookup in a map of the current call, and it works the same for a message, a job or a command.',
     examples: [
       {
         id: 'asl-follows',
-        title: 'Two shops asking at once',
-        intro: '`priceList` reads the tenant after an `await`, with no parameter.',
+        title: 'Two shops ask for prices at the same moment',
+        intro:
+          'Izmir and Berlin open at nine, and their kiosks ask for the price list in the same millisecond. `priceList` waits for the database and then reads the tenant, with no parameter for it, and each shop gets its own list.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
+        logs: false,
+        code: `// src/prices/price.service.ts
+import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -70,10 +80,11 @@ const shop = defineAslRules<{ tenant: string }>(FQN.of('TenantContext'), {
 });
 
 async function priceList(): Promise<string> {
-  await new Promise((resolve) => setTimeout(resolve, 5));
-  return \`prices of \${shop.tenant}\`;
+  await new Promise((resolve) => setTimeout(resolve, 5)); // the database takes its time
+  return \`prices of \${shop.tenant}\`; // still the tenant of this call
 }
 
+// two requests at once, as the HTTP server runs them
 const [izmir, berlin] = await Promise.all([
   asl.run('http', () => {
     shop.set('tenant', 'izmir');
@@ -95,28 +106,32 @@ out('berlin', berlin);`,
     id: 'rules',
     label: 'Rules on a field',
     summary:
-      'A field says how it may be set: once per call (`setOnce`, an identity or a tenant), only in some kinds of call (`kinds`, a topic only in an event), only with a value of its type. A wrong set fails at once with a `DeveloperError` naming the field and the call kind: `leyyo.core.asl.set-once` for a second set, `leyyo.core.asl.wrong-kind` for a field set in a kind its `kinds` leave out, `leyyo.core.asl.invalid-value` for a value that cannot be cast (a text for an `Integer`).',
+      'A field says how it may be set: once per call (`setOnce`, an identity or a tenant), only in some kinds of call (`kinds`, a topic only in an event), only with a value of its type. A wrong set fails at once with a `DeveloperError` naming the field and the call kind: `leyyo.core.asl.set-once` for a second set, `leyyo.core.asl.wrong-kind` for a field set in a kind its `kinds` leave out, `leyyo.core.asl.invalid-value` for a value that cannot be cast (a text for an `Integer`). It is a developer error and not a quiet overwrite, because a second set is a bug in the code, and a quiet overwrite would hide it.',
     examples: [
       {
         id: 'asl-rules',
-        title: 'The user of a call, set twice',
-        intro: 'The identity is set once, by the security layer; a second set is a bug.',
+        title: 'The caller is set once, by the security layer',
+        intro:
+          'A helper written for an admin screen “switched” the user of the call to the customer it was looking at, and the audit log blamed the customer. The identity is now `setOnce`: authentication sets it, and a second set stops the call with a message that says which field it was.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace, DeveloperError } from '@leyyo/core';
+        logs: false,
+        code: `// src/security/user.context.ts
+import { asl, defineAslRules, defineNamespace, DeveloperError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 const userCtx = defineAslRules<{ userId: string; topic: string }>(FQN.of('UserContext'), {
-  userId: { type: 'leyyo.core.PlainText', setOnce: true },
-  topic: { type: 'leyyo.core.PlainText', kinds: ['event'] },
+  userId: { type: 'leyyo.core.PlainText', setOnce: true }, // set by authentication, then frozen
+  topic: { type: 'leyyo.core.PlainText', kinds: ['event'] }, // only a message has a topic
 });
 
-asl.run('http', () => {
-  userCtx.set('userId', 'u-1042');
+asl.run('http', () => { // what the HTTP server does for every request
+  userCtx.set('userId', 'u-1042'); // authentication
+
   try {
-    userCtx.set('userId', 'u-2001');
+    userCtx.set('userId', 'u-2001'); // the admin helper
   } catch (e) {
-    out('error', (e as DeveloperError).code);
+    out('(e as DeveloperError).code', (e as DeveloperError).code);
   }
 });`,
       },
@@ -127,30 +142,33 @@ asl.run('http', () => {
     id: 'memo',
     label: 'Once per call',
     summary:
-      'A value that costs something (the permissions of the caller, a tenant’s settings) is computed once per call and shared by everything in it, also by parallel work that asks before the first answer came: `asl.memo` keeps the value, or the pending promise, in the context of the call. The next call computes it again.',
+      'A value that costs something (the permissions of the caller, a tenant’s settings) is computed once per call and shared by everything in it, also by parallel work that asks before the first answer came: `asl.memo` keeps the value, or the pending promise, in the context of the call. The next call computes it again, so a change of permissions is seen by the next request and never leaks from one caller to another. The key is a `token<T>(fqn)`, a typed key whose FQN starts with the namespace of its package, so it never clashes with another package’s key the way a bare string could.',
     examples: [
       {
         id: 'asl-memo',
-        title: 'The permissions of the caller',
-        intro: 'Three checks of one call ask at once; the loader runs once per call.',
+        title: 'Permissions loaded once, however many checks ask',
+        intro:
+          'Booking a bike runs three checks, and each one asked the permission service again: three round trips for one tap. With `asl.memo` the first check loads them and the other two wait for the same promise. The log shows one load per request.',
         kind: 'run',
-        code: `import { asl, defineNamespace, logger, token } from '@leyyo/core';
+        code: `// src/security/permissions.ts
+import { asl, defineNamespace, logger, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
-
 const PERMISSIONS = token<Promise<string[]>>(FQN.of('Permissions'));
 
 const permissions = () =>
   asl.memo(PERMISSIONS, async () => {
-    logger.info('permissions loaded');
+    logger.info('permissions loaded'); // the round trip to the permission service
     return ['rentals.book', 'rentals.cancel'];
   });
 
+// a booking: three checks ask at once
 await asl.run('http', async () => {
-  const [canBook] = await Promise.all([permissions(), permissions(), permissions()]);
-  out('permissions', canBook);
+  const [granted] = await Promise.all([permissions(), permissions(), permissions()]);
+  out('granted', granted);
 });
 
+// the next request loads them again
 await asl.run('http', () => permissions());`,
       },
     ],
@@ -160,53 +178,60 @@ await asl.run('http', () => permissions());`,
     id: 'across',
     label: 'Across services',
     summary:
-      'A field marked `propagate` (the language, a tenant) travels to the services the call reaches, in the `baggage` header that clients of leyyo (`HttpClient`, brokers, gRPC) write on their own through `propagation.toHeaders`. Personal data never travels. On the other side a server calls `propagation.fromInbound` as a call starts, and the values are a suggestion: read only from a trusted kind of call (from an untrusted caller nothing is taken), and a local set replaces them, even of a `setOnce` field.',
+      'A field marked `propagate` (the language, a tenant) travels to the services the call reaches, in the W3C `baggage` header that the clients of leyyo (`HttpClient`, brokers, gRPC) write on their own through `propagation.toHeaders`: one entry per field, its FQN as the key and its value as percent-encoded JSON. A standard header is used because one header serves HTTP calls and the headers of messages alike, and OpenTelemetry shares it. Only marked fields travel, and personal data never does: a field marked both `pii` and `propagate` is refused when the rule set is defined (`leyyo.core.asl.propagate-pii`). On the other side a server calls `propagation.fromInbound` as a call starts, and the values are a suggestion: nothing is trusted by default, so the baggage is read only from a kind of call the service trusts (its transport’s `isBaggageTrusted`, or `PROPAGATION_TRUSTED_KINDS`), and a local set replaces an incoming value, even of a `setOnce` field; only then is the field frozen.',
     examples: [
       {
         id: 'asl-across',
-        title: 'The headers of an outgoing call',
-        intro: 'The user id is personal data: it stays home.',
+        title: 'The shop calls billing, and the language goes along',
+        intro:
+          'A Turkish rider got an English invoice, because billing never knew the language the shop had read. Marked `propagate`, the locale and the tenant ride along in `baggage`; the user id is personal data and stays home.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
+        logs: false,
+        code: `// src/shop/travel.context.ts
+import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-const shop = defineAslRules<{ locale: string; tenant: string; userId: string }>(FQN.of('TravelContext'), {
+const travel = defineAslRules<{ locale: string; tenant: string; userId: string }>(FQN.of('TravelContext'), {
   locale: { type: 'leyyo.core.PlainText', propagate: true },
   tenant: { type: 'leyyo.core.PlainText', propagate: true, setOnce: true },
-  userId: { type: 'leyyo.core.PlainText', pii: true },
+  userId: { type: 'leyyo.core.PlainText', pii: true }, // never leaves the service
 });
 
 const headers: Record<string, string> = {};
 asl.run('http', () => {
-  shop.setAll({ locale: 'tr', tenant: 'izmir', userId: 'u-emma-clark' });
-  propagation.toHeaders(headers);
+  travel.setAll({ locale: 'tr', tenant: 'izmir', userId: 'u-emma-clark' });
+  propagation.toHeaders(headers); // what HttpClient does before each request
 });
 
 out('headers', headers);`,
       },
       {
         id: 'asl-across-inbound',
-        title: 'Read on the other side',
-        intro: 'A trusted caller’s tenant, replaced by the branch this service serves.',
+        title: 'Billing reads it, and keeps the last word',
+        intro:
+          'Billing trusts the shop, so it takes the locale. The tenant it serves is its own decision: the incoming value is only a suggestion, and billing’s own set replaces it.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
+        logs: false,
+        code: `// src/billing/travel.context.ts
+import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.billing');
 
-const shop = defineAslRules<{ locale: string; tenant: string }>(FQN.of('TravelContext'), {
+const travel = defineAslRules<{ locale: string; tenant: string }>(FQN.of('TravelContext'), {
   locale: { type: 'leyyo.core.PlainText', propagate: true },
   tenant: { type: 'leyyo.core.PlainText', propagate: true, setOnce: true },
 });
 
+// the headers of the shop's request
 const headers = { baggage: 'velo.billing.TravelContext.locale=%22tr%22,velo.billing.TravelContext.tenant=%22izmir%22' };
 
 asl.run('http', () => {
-  propagation.fromInbound(headers, { trusted: true });
-  out('locale', shop.locale);
+  propagation.fromInbound(headers, { trusted: true }); // what the server does as the call starts
+  out('travel.locale', travel.locale);
 
-  shop.set('tenant', 'berlin');
-  out('tenant', shop.tenant);
+  travel.set('tenant', 'berlin'); // billing's own value wins, then the field is frozen
+  out('travel.tenant', travel.tenant);
 });`,
       },
     ],
@@ -221,42 +246,17 @@ asl.run('http', () => {
     examples: [
       {
         id: 'asl-call-fields',
-        title: 'The attributes of a request',
-        intro: 'What the log lines and the span of `GET /bikes/b-17` carry.',
+        title: 'What the logs of a request say about it',
+        intro:
+          'The on-call developer searched the logs for “the request that replaced b-17” and found a hundred lines that said nothing about where they came from. Every line and span of a call now carries what the call is; here the controller sends it back so we can look at it. `request` is a call to the running service, as the fleet tool makes it.',
         kind: 'run',
         logs: false,
-        code: `import { callAttributes, RawOutput } from '@leyyo/core';
-import { Get } from '@leyyo/common-http';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { Public } from '@leyyo/security';
-import { testKit } from '@leyyo/test';
-
-@Controller({ path: '/bikes' })
-@Public()
-class BikesController {
-  @Get('/:bikeId')
-  @RawOutput()
-  find() {
-    return callAttributes.read();
-  }
-}
-
-const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
-const res = await app.inject({ method: 'GET', path: '/bikes/b-17' });
-out('attributes', res.body);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'asl-call-source',
-        title: 'The source of two routes',
-        intro: 'The method stands in front of the route, unless it is `GET`.',
-        kind: 'run',
-        logs: false,
-        code: `import { callHandler, RawOutput } from '@leyyo/core';
+        code: `// src/fleet/bikes.controller.ts
+import { callAttributes, callHandler, RawOutput } from '@leyyo/core';
 import { Get, Put } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Public } from '@leyyo/security';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Controller({ path: '/bikes' })
 @Public()
@@ -264,34 +264,36 @@ class BikesController {
   @Get('/:bikeId')
   @RawOutput()
   find() {
-    return { source: callHandler.source };
+    return callAttributes.read(); // what every log line and the span of this call carry
   }
 
   @Put('/:bikeId')
   @RawOutput()
   replace() {
-    return { source: callHandler.source };
+    return { source: callHandler.source }; // what createdBy and updatedBy would say
   }
 }
 
-const app = await testKit.app({ classes: [BikesController, HttpServerHost] });
+const app = await testKit.app({ classes: [BikesController, HttpServerHost] }); // hide
+const request = async (line: string, body?: unknown, headers?: Record<string, string>) => { const [method, path] = line.split(' '); const res = await app.inject({ method, path, body, headers } as never); return { status: res.status, body: res.body, contentType: res.contentType }; }; // hide
+const found = await request('GET /bikes/b-17');
+out('found.body', found.body);
 
-const found = await app.inject({ method: 'GET', path: '/bikes/b-17' });
-out('GET', found.body);
-
-const replaced = await app.inject({ method: 'PUT', path: '/bikes/b-17' });
-out('PUT', replaced.body);
+const replaced = await request('PUT /bikes/b-17');
+out('replaced.body', replaced.body); // GET would have no method in front
 await app.stop(); // hide`,
       },
       {
         id: 'asl-call-source-job',
-        title: 'The source of a job',
-        intro: 'A scheduled job is named by its FQN.',
+        title: 'A job is named by its FQN',
+        intro:
+          'Batteries are checked every quarter of an hour; a bike updated by that job says so in `updatedBy`, by the FQN of the job class, which does not change when the file moves. `run` is one run of the job, as the scheduler starts it.',
         kind: 'run',
         logs: false,
-        code: `import { callHandler, defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/fleet/battery-check.scheduler.ts
+import { callHandler, defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
-import { schedulerTesting } from '@leyyo/scheduler/testing';
+import { schedulerTesting } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -303,8 +305,8 @@ class BatteryCheckScheduler extends BaseScheduler<{ source?: string }> {
   }
 }
 
-const run = await schedulerTesting.run(BatteryCheckScheduler);
-out('result', run.result);`,
+const run = await schedulerTesting.run(BatteryCheckScheduler); // hide
+out('run.result', run.result);`,
       },
     ],
     nest: 'Nothing is written for you: an interceptor of your own puts the handler name or the route into the logger context, and OpenTelemetry instrumentation names the span attributes on its own, apart from the logs.',
@@ -314,17 +316,19 @@ out('result', run.result);`,
     level: 'expert',
     label: 'Instances that live for one call',
     summary:
-      "A class of `@Injectable({ scope: 'call' })` gets one instance per call, shared by everything in that call, and the call ends it: it implements `CallScoped`, whose `complete()` runs after a success before the answer is written, `fail(error)` after a failure, and `release()` always, last. A singleton reads the instance of the current call through an `@Inject` accessor, every time. The instances complete in the order they were made; when one `complete` throws, the call fails with its error, that instance and the ones not completed yet get `fail` with it (the ones before it stay completed, so make the one that may fail first), and every instance is released in reverse order, also when a `fail` or a `release` threw (those are logged, never thrown). A call that never reads the class makes none. Work that is not a request or a message runs as a call with `callRunner.run(kind, fn)`. Reading the class outside a call is the `DeveloperError` `leyyo.core.di.call-scope-outside-call`. Per-call data that needs no ending (a tenant, a language) belongs in a context field instead.",
+      "A class of `@Injectable({ scope: 'call' })` gets one instance per call, shared by everything in that call, and the call ends it: it implements `CallScoped`, whose `complete()` runs after a success before the answer is written, `fail(error)` after a failure, and `release()` always, last. A singleton reads the instance of the current call through an `@Inject` accessor, every time. Unlike a request scope that spreads to everything depending on it, a call scope does not spread: the singleton stays a singleton, only the call-scoped instances are built per call, and the transport ends them the same way for HTTP, messages, queues, gRPC, WebSocket messages and GraphQL operations. The instances complete in the order they were made; when one `complete` throws, the call fails with its error, that instance and the ones not completed yet get `fail` with it (the ones before it stay completed, so make the one that may fail first), and every instance is released in reverse order, also when a `fail` or a `release` threw (those are logged, never thrown). A call that never reads the class makes none. Work that is not a request or a message runs as a call with `callRunner.run(kind, fn)`. Reading the class outside a call is the `DeveloperError` `leyyo.core.di.call-scope-outside-call`. A singleton that takes it with `inject()` or as a factory dependency would keep the instance of the first call for ever: that is `leyyo.core.di.call-scope-captured`, and its `fix` param names the accessor to write instead (`@Inject(UnitOfWork) accessor dep!: UnitOfWork;`). Per-call data that needs no ending (a tenant, a language) belongs in a context field instead.",
     examples: [
       {
         id: 'asl-call-scope',
-        title: 'A connection per call',
-        intro: 'The connection commits after the booking and goes back to the pool.',
+        title: 'A database connection per request, committed when it worked',
+        intro:
+          'The booking code opened a transaction and forgot to commit it in one branch out of five. Now the connection lives for the call: the booking only writes, the call commits after a success and gives the connection back to the pool, whatever path the code took.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
+        code: `// src/db/connection.ts
+import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
 
-const journal: string[] = [];
+const journal: string[] = []; // what the database saw
 
 @Injectable({ scope: 'call' })
 class Connection implements CallScoped {
@@ -332,19 +336,20 @@ class Connection implements CallScoped {
     journal.push(sql);
   }
   complete() {
-    journal.push('commit');
+    journal.push('commit'); // the call went well
   }
   fail(error: BaseError) {
     journal.push(\`rollback (\${error.message})\`);
   }
   release() {
-    journal.push('back to the pool');
+    journal.push('back to the pool'); // always, last
   }
 }
 
+// src/rentals/rentals.service.ts
 @Injectable()
 class Rentals {
-  @Inject(Connection) accessor db!: Connection;
+  @Inject(Connection) accessor db!: Connection; // the connection of the current call, read each time
 
   book(bikeId: string) {
     this.db.write(\`insert rental of \${bikeId}\`);
@@ -352,19 +357,20 @@ class Rentals {
   }
 }
 
-const rentals = new Container({ classes: [Connection, Rentals] }).get(Rentals);
-
-const answer = await callRunner.run('http', () => rentals.book('b-17'));
+const rentals = new Container({ classes: [Connection, Rentals] }).get(Rentals); // hide
+const answer = await callRunner.run('http', () => rentals.book('b-17')); // a request, as the server runs it
 out('answer', answer);
 out('journal', journal);`,
       },
       {
         id: 'asl-call-scope-fail',
-        title: 'An audit trail that cannot complete',
-        intro: 'The connection was made first, so it has committed; the trail is dropped.',
+        title: 'The audit store is full after the booking was written',
+        intro:
+          'An audit trail joined the call, and one night its store was full. The connection was made first, so it had committed when the trail failed; the trail is dropped, the call fails with its error, and both are released, last made first back.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
+        code: `// src/audit/audit-trail.ts
+import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
 
 const journal: string[] = [];
 
@@ -390,7 +396,7 @@ class AuditTrail implements CallScoped {
     journal.push(\`audit: \${what}\`);
   }
   complete() {
-    throw new BaseError('Audit store is full');
+    throw new BaseError('Audit store is full'); // the night it happened
   }
   fail(error: BaseError) {
     journal.push(\`audit: dropped (\${error.message})\`);
@@ -406,50 +412,19 @@ class Rentals {
   @Inject(AuditTrail) accessor audit!: AuditTrail;
 
   book(bikeId: string) {
-    this.db.write(\`insert rental of \${bikeId}\`);
+    this.db.write(\`insert rental of \${bikeId}\`); // made first, completes first
     this.audit.note(\`booked \${bikeId}\`);
     return 'booked';
   }
 }
 
-const rentals = new Container({ classes: [Connection, AuditTrail, Rentals] }).get(Rentals);
-
+const rentals = new Container({ classes: [Connection, AuditTrail, Rentals] }).get(Rentals); // hide
 try {
   await callRunner.run('http', () => rentals.book('b-17'));
 } catch (e) {
-  out('error', (e as BaseError).message);
+  out('(e as BaseError).message', (e as BaseError).message);
 }
 out('journal', journal);`,
-      },
-      {
-        id: 'asl-call-scope-mistakes',
-        title: 'Taken with inject() by a singleton',
-        intro:
-          '`inject()` reads a dependency once, as the instance is made; a singleton would keep the instance of the first call for ever. The error says how to fix it.',
-        kind: 'run',
-        logs: false,
-        code: `import { callRunner, Container, DeveloperError, inject, Injectable, type CallScoped } from '@leyyo/core';
-
-@Injectable({ scope: 'call' })
-class UnitOfWork implements CallScoped {
-  complete() {}
-  fail() {}
-  release() {}
-}
-
-@Injectable()
-class ReportService {
-  readonly work = inject(UnitOfWork);
-}
-
-const container = new Container({ classes: [UnitOfWork, ReportService] });
-
-try {
-  await callRunner.run('http', () => container.get(ReportService));
-} catch (e) {
-  out('error', (e as DeveloperError).code);
-  out('fix', (e as DeveloperError).params['fix']);
-}`,
       },
     ],
     nest: '`Scope.REQUEST` builds the class and every class that depends on it again for each request, and Nest calls no method when the request ends: committing or rolling back is code of your own in an interceptor.',
@@ -463,65 +438,69 @@ try {
     examples: [
       {
         id: 'asl-authors',
-        title: 'Only known branches arrive',
+        title: 'Only branches that exist arrive',
         intro:
-          '`headersFrom` stands for the service that sends the message; the receiver reads the tenant only when the filter keeps it.',
+          'A test client sent `tenant=atlantis`, and the reports grew a branch nobody owns. A filter next to the rule set keeps the known branches and drops the rest. `headersFrom` stands for the service that sends the message.',
         kind: 'run',
         logs: false,
-        code: `import { asl, aslInboundFilter, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
+        code: `// src/shop/branch.context.ts
+import { asl, aslInboundFilter, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-const shop = defineAslRules<{ tenant: string }>(FQN.of('BranchContext'), {
+const branch = defineAslRules<{ tenant: string }>(FQN.of('BranchContext'), {
   tenant: { type: 'leyyo.core.PlainText', propagate: true },
 });
 
 const BRANCHES = ['izmir', 'berlin'];
-aslInboundFilter(shop.tokens.tenant, (value) => (BRANCHES.includes(value as string) ? value : undefined));
+aslInboundFilter(branch.tokens.tenant, (value) => (BRANCHES.includes(value as string) ? value : undefined));
 
 // hide-start
 const headersFrom = (tenant: string): Record<string, string> => {
   const headers: Record<string, string> = {};
   asl.run('http', () => {
-    shop.set('tenant', tenant);
+    branch.set('tenant', tenant);
     propagation.toHeaders(headers);
   });
   return headers;
 };
 // hide-end
+// two messages, as a consumer reads them
 asl.run('event', () => {
   propagation.fromHeaders(headersFrom('izmir'));
-  out('tenant', shop.tenant);
+  out('branch.tenant', branch.tenant);
 });
 
 asl.run('event', () => {
   propagation.fromHeaders(headersFrom('atlantis'));
-  out('tenant', shop.tenant);
+  out('branch.tenant', branch.tenant); // dropped by the filter
 });`,
       },
       {
         id: 'asl-authors-fork',
-        title: 'A WebSocket message in its own fork',
-        intro: 'The message changes the tenant for itself; the connection keeps its own.',
+        title: 'A WebSocket message that changes the tenant for itself',
+        intro:
+          'One socket, many messages: a message that switches to Berlin must not switch the connection. A transport runs each message in a fork, which starts with a copy of the connection’s values and keeps its own changes.',
         kind: 'run',
         logs: false,
-        code: `import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
+        code: `// what a WebSocket transport does for each message
+import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-const shop = defineAslRules<{ tenant: string }>(FQN.of('SocketContext'), {
+const socket = defineAslRules<{ tenant: string }>(FQN.of('SocketContext'), {
   tenant: 'leyyo.core.PlainText',
 });
 
-asl.run('http', () => {
-  shop.set('tenant', 'izmir');
+asl.run('http', () => { // the connection
+  socket.set('tenant', 'izmir');
 
-  asl.fork('ws', () => {
-    shop.set('tenant', 'berlin');
-    out('in the message', { kind: asl.kind, tenant: shop.tenant });
+  asl.fork('ws', () => { // one message
+    socket.set('tenant', 'berlin');
+    out('in the message', { kind: asl.kind, tenant: socket.tenant });
   });
 
-  out('the connection', { kind: asl.kind, tenant: shop.tenant });
+  out('the connection', { kind: asl.kind, tenant: socket.tenant });
 });`,
       },
     ],

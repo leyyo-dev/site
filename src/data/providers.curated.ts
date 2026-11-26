@@ -5,7 +5,9 @@
  * driver shares, and what is refused at once; an area and a connection of your own. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate providers` (`commands/examples.cjs`); its outputs go into
  * `providers.generated.json`. The page draws them `natural` (`src/components/natural.ts`): each
- * `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
+ * `out('label', expr);` is shown as `console.log(expr);`. Each example starts from a moment of a
+ * Velo developer told in its intro and shows the code where it lives in the app, with its file
+ * name; the harness that stands for the application's start is hidden (`// hide`).
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -19,24 +21,24 @@ export const PROVIDERS_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'Attaching a provider',
     summary:
-      "A provider is set up in `main.ts` with a chain that ends in `attach()`: `XProvider.create()`, the setup methods of its technology (each once), then `.attach()`. An area holds one provider unless it says it holds several, told apart by name (`XProvider.named('admin')`); a second one of a one-provider area fails at once, naming the one already there (`leyyo.core.provider.already-defined`). An area without a provider uses what the core does on its own: log lines go to the console. A setup left without `.attach()` is attached when the application starts, so a forgotten line still runs, and `provider.report()` (printed at the start as the line `providers`) says what is attached.",
+      "A provider is set up in `main.ts` with a chain that ends in `attach()`: `XProvider.create()`, the setup methods of its technology (each once), then `.attach()`. An area holds one provider unless it says it holds several, told apart by name (`XProvider.named('admin')`); a second one of a one-provider area fails at once, naming the one already there (`leyyo.core.provider.already-defined`). An area without a provider uses what the core does on its own: log lines go to the console. A setup left without `.attach()` is attached when the application starts, so a forgotten line still runs, and `provider.report()` (printed at the start as the line `providers`) says what is attached. Why `main.ts` and nowhere else: the application alone decides which technologies run and with which options, so a package can never bring a second log writer or open a connection of its own, and a reader finds every choice of the service in one file.",
     examples: [
       {
         id: 'providers-areas',
-        title: 'The log writer: the default, then stdout',
+        title: 'Log lines as JSON on stdout, for the log collector',
         intro:
-          '`provider.report()` is what the start prints; before an attach the console default writes, and the report lists nothing.',
+          'In the pods the log collector reads stdout and wants one JSON line per entry; on a laptop the console default was fine. One line of `main.ts` picks the writer, and the report the start prints says which one runs (before it, nothing is attached and the console default writes).',
         kind: 'run',
         logs: false,
-        code: `import { provider } from '@leyyo/core';
+        code: `// src/main.ts
+import { provider } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
-out('report', provider.report());
+out('provider.report()', provider.report()); // nothing attached yet: the console default writes
 
-// main.ts
 StdoutWriterProvider.create().attach();
 
-out('report', provider.report());`,
+out('provider.report()', provider.report()); // what the start prints as the line "providers"`,
       },
     ],
     nest: 'A logger is passed to `NestFactory.create(AppModule, { logger })`; an HTTP adapter to its first argument. Nothing else has an area, and nothing tells which ones are in use.',
@@ -46,27 +48,29 @@ out('report', provider.report());`,
     level: 'beginner',
     label: 'Picking the technology, and reaching it',
     summary:
-      'Each area has a package per technology: the HTTP server on Fastify, Express, plain Node.js or a serverless platform; the HTTP client on fetch, undici, axios, got, ky or superagent (the table above lists them all). They behave the same to the application, so changing one is one line of `main.ts`. What a technology can do beyond leyyo is on `native`, the library’s own object, typed: the Fastify instance (to register a Fastify plugin), an agent of undici. `provider.get(AreaClass)` gives the provider back, typed by the area, wherever it is needed.',
+      'Each area has a package per technology: the HTTP server on Fastify, Express, plain Node.js or a serverless platform; the HTTP client on fetch, undici, axios, got, ky or superagent (the table above lists them all). They behave the same to the application, so changing one is one line of `main.ts`. They behave the same because every transport runs its handlers through the same pipeline (`compileHandler`): the middleware, the call scope, the tracing and the error model do not depend on the library, and the routes are matched the same way on every server provider. What a technology can do beyond leyyo is on `native`, the library’s own object, typed: the Fastify instance (to register a Fastify plugin), an agent of undici. `provider.get(AreaClass)` gives the provider back, typed by the area, wherever it is needed.',
     examples: [
       {
         id: 'providers-native',
-        title: 'The HTTP server on Fastify, and Fastify itself',
-        intro: 'Nothing listens here: the server starts with the application.',
+        title: 'Moving the HTTP server to Fastify for one plugin',
+        intro:
+          'The team wanted a Fastify plugin for request compression. Moving from Express was one line of `main.ts`; the controllers did not change, and the plugin is registered on Fastify itself, reached through `native`. Nothing listens here: the server starts with the application.',
         kind: 'run',
         logs: false,
-        code: `import { provider } from '@leyyo/core';
+        code: `// src/main.ts
+import { provider } from '@leyyo/core';
 import { HttpServerProvider } from '@leyyo/server';
 import { FastifyProvider } from '@leyyo/server-fastify';
 
 // main.ts: one line picks the technology
 FastifyProvider.create().http({ port: 7100 }).attach();
 
-// anywhere: the provider of the area, typed by the area
+// src/http/compression.ts: the provider of the area, typed by the area
 const server = provider.get(HttpServerProvider);
-out('server', { area: server.area, tech: server.tech, label: server.label });
-// server.native is the Fastify instance: server.native.register(plugin)
+out('server.tech', server.tech);
+// server.native is the Fastify instance: server.native.register(compressionPlugin)
 
-out('report', provider.report());`,
+out('provider.report()', provider.report());`,
       },
     ],
     nest: '`NestFactory.create(AppModule, new FastifyAdapter())`; `app.getHttpAdapter().getInstance()` gives Fastify. The HTTP client, the logger and the rest have no adapter of this kind.',
@@ -77,53 +81,55 @@ out('report', provider.report());`,
     level: 'expert',
     label: 'Required and optional connections',
     summary:
-      'Every connection of a data source is required: one that cannot open at the start stops the start, so a service never runs without its database. One the service can live without says so where it is defined, `.optional()`: the start goes on, it is logged as down once, tried again in the background, and its operations fail at once with the driver’s unavailable error (503, `CacheUnavailableError` for a cache) instead of each waiting for a network timeout. `connections.find(area, name)` gives its state (`isRequired`, `isUp`). A required one that cannot open fails the start with the `LifecycleHookError` of the host that opens it. `/infra/ready` of `@leyyo/app-infra` lists them with `required` and the classes that use them.',
+      'Every connection of a data source is required: one that cannot open at the start stops the start, so a service never runs without its database. One the service can live without says so where it is defined, `.optional()`: the start goes on, it is logged as down once, tried again in the background, and its operations fail at once with the driver’s unavailable error (503, `CacheUnavailableError` for a cache) instead of each waiting for a network timeout. `connections.find(area, name)` gives its state (`isRequired`, `isUp`). A required one that cannot open fails the start with the `LifecycleHookError` of the host that opens it. `/infra/ready` of `@leyyo/app-infra` lists them with `required` and the classes that use them. Required is the default, caches too, so a service never runs half-connected by accident; optional is a decision written where the connection is defined.',
     examples: [
       {
         id: 'providers-connections',
-        title: 'A session cache that is not there',
+        title: 'The session cache is down, and riders can still rent',
         intro:
-          'Nothing listens on port 1: the driver gets a refused connection at once. `CacheHost` joins an application by its import; the example names the classes it starts.',
+          'When the Redis of the sessions went down, every request waited for a network timeout and the app crawled. The sessions can be rebuilt, so the cache is optional: the service starts without it, and a read fails at once with a 503. Nothing listens on port 1 here, so the driver is refused at once.',
         kind: 'run',
         logs: false,
-        code: `import { connections, Container, Lifecycle, Registry } from '@leyyo/core';
+        code: `// src/main.ts
+import { connections, Container, Lifecycle, Registry } from '@leyyo/core';
 import { cache, CacheHost, CacheUnavailableError } from '@leyyo/cache';
 import { CacheRedis } from '@leyyo/cache-redis';
 
-// main.ts
 CacheRedis.create('sessions').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo' }).optional().attach();
 
-const app = new Lifecycle({ container: new Container({ classes: [CacheHost] }), registry: new Registry() });
-await app.start();
+const app = new Lifecycle({ container: new Container({ classes: [CacheHost] }), registry: new Registry() }); // hide
+await app.start(); // starts, without the cache
 
 const sessions = connections.find('cache', 'sessions');
 out('sessions', { isRequired: sessions?.isRequired, isUp: sessions?.isUp });
 
+// src/sessions/session.service.ts
 try {
   await cache.get('sessions').get('session:42');
 } catch (e) {
-  out('error', (e as CacheUnavailableError).name);
+  out('(e as CacheUnavailableError).name', (e as CacheUnavailableError).name); // at once, no timeout
 }
 await app.stop(); // hide`,
       },
       {
         id: 'providers-connections-required',
-        title: 'A price cache the service needs',
-        intro: 'Without `.optional()`, the service does not start.',
+        title: 'The price cache is required, so the pod does not start',
+        intro:
+          'Prices without their cache would hit the database on every quote. The price cache has no `.optional()`, so a pod without it does not start.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, Container, Lifecycle, Registry } from '@leyyo/core';
+        code: `// src/main.ts
+import { BaseError, Container, Lifecycle, Registry } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
 import { CacheRedis } from '@leyyo/cache-redis';
 
-// main.ts
-CacheRedis.create('prices').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo' }).attach();
+CacheRedis.create('prices').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo' }).attach(); // required, the default
 
-const app = new Lifecycle({ container: new Container({ classes: [CacheHost] }), registry: new Registry() });
+const app = new Lifecycle({ container: new Container({ classes: [CacheHost] }), registry: new Registry() }); // hide
 try {
   await app.start();
 } catch (e) {
-  out('error', (e as BaseError).name);
+  out('(e as BaseError).name', (e as BaseError).name);
 }`,
       },
     ],
@@ -138,21 +144,23 @@ try {
     examples: [
       {
         id: 'providers-network',
-        title: 'A refused connection, wrapped twice by its driver',
+        title: 'The database is unreachable, not broken',
         intro:
-          'The database client wrapped the socket error in its own, inside an `AggregateError`.',
+          'During a failover of the database, riders saw a 500 and the on-call developer was paged for a bug. The driver had wrapped the socket error in its own, inside an `AggregateError`; the core finds the code underneath and the answer is a 503 instead.',
         kind: 'run',
         logs: false,
-        code: `import { networkErrors, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/db/database.errors.ts
+import { networkErrors, ServiceUnavailableError } from '@leyyo/core';
 
+// what the database driver threw
 const refused = Object.assign(new Error('connect ECONNREFUSED 10.0.4.7:5432'), { code: 'ECONNREFUSED' });
 const fromDriver = new Error('Connection terminated', { cause: new AggregateError([refused], 'all hosts failed') });
 
-out('code', networkErrors.codeOf(fromDriver));
+out('networkErrors.codeOf(fromDriver)', networkErrors.codeOf(fromDriver)); // found two levels down
 
 if (networkErrors.isNetwork(fromDriver)) {
   const error = ServiceUnavailableError.from(fromDriver, 'The database can not be reached');
-  out('status', error.params['$status']);
+  out("error.params['$status']", error.params['$status']);
 }`,
       },
     ],
@@ -168,12 +176,13 @@ if (networkErrors.isNetwork(fromDriver)) {
     examples: [
       {
         id: 'providers-refused',
-        title: 'A log writer attached by a service',
+        title: 'The mail service that attached its own log writer',
         intro:
-          'The container would run the constructor again with every instance; the error says where the line belongs.',
+          'Someone wanted the mail logs apart and attached a writer in the constructor of the mail service. The container would run that line again with every instance, so it is refused, and the error says where the line belongs.',
         kind: 'run',
         logs: false,
-        code: `import { Container, DeveloperError, Injectable } from '@leyyo/core';
+        code: `// src/mail/mail.service.ts
+import { Container, DeveloperError, Injectable } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
 @Injectable()
@@ -184,10 +193,10 @@ class MailService {
 }
 
 try {
-  new Container({ classes: [MailService] }).get(MailService);
+  new Container({ classes: [MailService] }).get(MailService); // the first use of the mail service
 } catch (e) {
-  out('error', (e as DeveloperError).code);
-  out('fix', (e as DeveloperError).params['fix']);
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+  out("(e as DeveloperError).params['fix']", (e as DeveloperError).params['fix']);
 }`,
       },
     ],
@@ -199,16 +208,17 @@ try {
     level: 'guru',
     label: 'An area of your own',
     summary:
-      'A package that wants several technologies behind one API defines an area: an abstract class that extends `Provider` and says what every provider of it can do, and `provider.defineArea` with its options (`provider` is the one `ProviderPool` of the process; `BUILTIN_PROVIDER_AREAS` names the areas of leyyo: `log-writer`, `log-schema`, `http-server`, `http-client`, `ws`, `api-doc`, `grpc-server`, `grpc-client`, and an area of your own takes another kebab-case name): `multiple` for an area that holds several providers by name, `requires` for the areas it builds on, `onAttach` to put a provider to work. A provider of the area extends that class, passes its technology to `super`, and has a static `create(name?)` that returns a setup; the setup’s own methods store their options with `set` (each callable once, never after `.attach()`). Its constructor stays protected, so a provider is only ever made by its setup and checked by the pool.',
+      'A package that wants several technologies behind one API defines an area: an abstract class that extends `Provider` and says what every provider of it can do, and `provider.defineArea` with its options (`provider` is the one `ProviderPool` of the process; `BUILTIN_PROVIDER_AREAS` names the areas of leyyo: `log-writer`, `log-schema`, `http-server`, `http-client`, `ws`, `api-doc`, `grpc-server`, `grpc-client`, and an area of your own takes another kebab-case name): `multiple` for an area that holds several providers by name, `requires` for the areas it builds on, `onAttach` to put a provider to work. A provider of the area extends that class, passes its technology to `super`, and has a static `create(name?)` that returns a setup; the setup’s own methods store their options with `set` (each callable once, never after `.attach()`). Its constructor stays protected, so a provider is only ever made by its setup and checked by the pool. The area is an abstract class rather than an interface because it must exist when the code runs: `provider.get(SmsProvider)` looks the area up by it.',
     examples: [
       {
         id: 'providers-own-area',
-        title: 'SMS for the shop: an area and a provider, attached twice by name',
+        title: 'Text messages behind one API, whatever the vendor',
         intro:
-          'The provider keeps the messages on `native`; a real one would hold the vendor’s client there.',
+          'Velo changed SMS vendors twice in a year, and each time every service changed its calls. An SMS area says once what every vendor can do; a provider per vendor, attached in `main.ts`, and two of them by name (receipts and marketing). This provider keeps the messages on `native`, where a real one would hold the vendor’s client.',
         kind: 'run',
         logs: false,
-        code: `import { provider, Provider, ProviderSetup, type ProviderFactory } from '@leyyo/core';
+        code: `// an SMS package: src/sms.area.ts
+import { provider, Provider, ProviderSetup, type ProviderFactory } from '@leyyo/core';
 
 // The area: what every SMS provider can do.
 abstract class SmsProvider<N = unknown> extends Provider<N> {
@@ -245,20 +255,21 @@ class ConsoleSms extends SmsProvider<string[]> {
   }
 }
 
-// main.ts of the application
+// src/main.ts of the application
 ConsoleSms.create().sms({ sender: 'VELO' }).attach();
 ConsoleSms.named('marketing').sms({ sender: 'VELO-NEWS' }).attach();
 
 out('attached', attached);
-out('report', provider.report()['sms']);
+out("provider.report()['sms']", provider.report()['sms']);
 
-// anywhere
+// src/rentals/rental.notifier.ts
 const receipt = await provider.get(SmsProvider).send('+90 555 010 2030', 'Your bike b-17 is ready');
 out('receipt', receipt);
 
+// src/marketing/spring.campaign.ts
 const news = provider.get(SmsProvider, 'marketing');
 await news.send('+90 555 010 2030', 'Spring rentals: 20% off');
-out('sent', (news as ConsoleSms).native);`,
+out('(news as ConsoleSms).native', (news as ConsoleSms).native);`,
       },
     ],
     nest: 'A custom provider with a token per technology (`{ provide: SMS, useClass: ... }`) and `useFactory` to pick one; checking that only one is registered, or naming several, is code of your own.',
@@ -272,11 +283,13 @@ out('sent', (news as ConsoleSms).native);`,
     examples: [
       {
         id: 'providers-own-connection',
-        title: 'An SMS gateway that comes back',
-        intro: 'It is down at the start and back a moment later.',
+        title: 'An SMS gateway that is down at start and back a second later',
+        intro:
+          'The SMS gateway restarts every night at the same minute as our deploys. The driver opens it through `connections`, so the service starts anyway, sends fail at once while it is down, and the background tries find it back.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, connections, ServiceUnavailableError } from '@leyyo/core';
+        code: `// an SMS gateway driver: src/gateway.host.ts
+import { BaseError, connections, ServiceUnavailableError } from '@leyyo/core';
 
 let isServerUp = false; // hide
 connections.markOptional('sms-gateway', 'main'); // what .optional() of its setup does
@@ -293,14 +306,14 @@ gateway.use('SmsService');
 out('gateway', { isRequired: gateway.isRequired, isUp: gateway.isUp, users: gateway.users });
 
 try {
-  gateway.assertUp(); // what the driver calls before each operation
+  gateway.assertUp(); // what the driver calls before each send
 } catch (e) {
-  out('error', (e as BaseError).name);
+  out('(e as BaseError).name', (e as BaseError).name);
 }
 
 isServerUp = true; // hide
 await new Promise((resolve) => setTimeout(resolve, 1_100)); // the gateway is back
-out('isUp', gateway.isUp);
+out('gateway.isUp', gateway.isUp);
 
 connections.stop('sms-gateway'); // at shutdown`,
       },
@@ -316,12 +329,13 @@ connections.stop('sms-gateway'); // at shutdown`,
     examples: [
       {
         id: 'providers-own-pool',
-        title: 'The setup of an SMS gateway pool',
+        title: 'An SMS gateway pool with the rules every pool has',
         intro:
-          'Called from the application’s own code, the attach passes; a change after it and a second `sender` do not.',
+          'A pool of named gateways should refuse what the core’s pools refuse, with the same keys, so a developer who knows one knows them all. Called from the application’s own code the attach passes; a change after it, and a second `sender`, do not.',
         kind: 'run',
         logs: false,
-        code: `import { attachGuard, DeveloperError, setupChecks } from '@leyyo/core';
+        code: `// an SMS gateway package: src/sms-gateway.setup.ts
+import { attachGuard, DeveloperError, setupChecks } from '@leyyo/core';
 
 class SmsGatewaySetup {
   private _sender: string | undefined;
@@ -340,21 +354,21 @@ class SmsGatewaySetup {
   }
 }
 
-// main.ts of the application
+// src/main.ts of the application
 const main = new SmsGatewaySetup('main');
 main.sender('VELO').attach();
 
 try {
-  main.sender('VELO-NEWS');
+  main.sender('VELO-NEWS'); // after the attach
 } catch (e) {
-  out('error', (e as DeveloperError).code);
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
 }
 
 try {
-  new SmsGatewaySetup('news').sender('VELO').sender('VELO-NEWS');
+  new SmsGatewaySetup('news').sender('VELO').sender('VELO-NEWS'); // twice
 } catch (e) {
-  out('error', (e as DeveloperError).code);
-  out('fix', (e as DeveloperError).params['fix']);
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+  out("(e as DeveloperError).params['fix']", (e as DeveloperError).params['fix']);
 }`,
       },
     ],

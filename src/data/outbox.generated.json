@@ -12,17 +12,17 @@
         "code": "3"
       },
       {
-        "label": "auditTrail",
-        "code": "[\n  \"audit velo.rental.ride.record-created\",\n  \"stats velo.rental.ride.record-created\",\n  \"audit velo.rental.ride.record-updated\",\n  \"stats velo.rental.ride.record-updated\",\n  \"audit velo.rental.rental-closed\",\n  \"stats velo.rental.rental-closed\"\n]"
+        "label": "handled",
+        "code": "[\n  \"receipts velo.rental.ride.record-created\",\n  \"stats velo.rental.ride.record-created\",\n  \"receipts velo.rental.ride.record-updated\",\n  \"stats velo.rental.ride.record-updated\",\n  \"receipts velo.rental.rental-closed\",\n  \"stats velo.rental.rental-closed\"\n]"
       }
     ],
     "saga-start": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"completed\""
       },
       {
-        "label": "results",
+        "label": "rental.results",
         "code": "{\n  \"reserve-bike\": \"res-b-17\",\n  \"charge-card\": \"pay-12\",\n  \"unlock-bike\": null\n}"
       },
       {
@@ -36,7 +36,7 @@
     ],
     "outbox-failures": [
       {
-        "label": "sent",
+        "label": "first round",
         "code": "0"
       },
       {
@@ -44,7 +44,7 @@
         "code": "[\n  {\n    \"topic\": \"velo.rental.trip.record-created\",\n    \"attempts\": 1,\n    \"failure\": \"ConflictError\"\n  },\n  {\n    \"topic\": \"velo.rental.trip.record-updated\"\n  }\n]"
       },
       {
-        "label": "sent 2",
+        "label": "second round",
         "code": "1"
       },
       {
@@ -64,11 +64,11 @@
     ],
     "saga-compensate": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"compensated\""
       },
       {
-        "label": "error",
+        "label": "rental.error",
         "code": "{\n  \"step\": \"unlock-bike\",\n  \"name\": \"leyyo.core.ConflictError\",\n  \"message\": \"The bike is out of order\"\n}"
       },
       {
@@ -78,11 +78,11 @@
     ],
     "saga-compensate-failed": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"failed\""
       },
       {
-        "label": "compensationError",
+        "label": "rental.compensationError",
         "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.core.ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
       },
       {
@@ -92,7 +92,7 @@
     ],
     "saga-retries": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"completed\""
       },
       {
@@ -102,11 +102,11 @@
     ],
     "saga-retries-down": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"compensated\""
       },
       {
-        "label": "error",
+        "label": "rental.error",
         "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.core.ServiceUnavailableError\",\n  \"message\": \"the payment service is down\"\n}"
       },
       {
@@ -116,22 +116,18 @@
     ],
     "saga-keys": [
       {
-        "label": "results",
+        "label": "again.results",
         "code": "{\n  \"charge-card\": \"pay-1\"\n}"
       },
       {
-        "label": "keys",
+        "label": "charges",
         "code": "[\n  \"rental-r-41.charge-card\"\n]"
       }
     ],
     "saga-waits": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"waiting\""
-      },
-      {
-        "label": "waitKey",
-        "code": "\"[\\\"velo.payments.transfer-received\\\",\\\"R-1042\\\"]\""
       },
       {
         "label": "other order",
@@ -142,21 +138,21 @@
         "code": "1"
       },
       {
-        "label": "status 2",
+        "label": "paid?.status",
         "code": "\"completed\""
       },
       {
-        "label": "results",
+        "label": "paid?.results",
         "code": "{\n  \"hold-bike\": \"hold-b-17\",\n  \"paid\": {\n    \"iban\": \"NL91 ABNA 0417 1643 00\"\n  },\n  \"open-lock\": null\n}"
       }
     ],
     "saga-waits-timeout": [
       {
-        "label": "status",
+        "label": "released?.status",
         "code": "\"compensated\""
       },
       {
-        "label": "error",
+        "label": "released?.error",
         "code": "{\n  \"step\": \"paid\",\n  \"name\": \"leyyo.flow.saga.SagaWaitTimeoutError\",\n  \"message\": \"The step paid of the saga velo.rental.PayByLateTransfer waited longer than 259200000 ms\"\n}"
       },
       {
@@ -164,24 +160,10 @@
         "code": "[\n  \"hold b-18\",\n  \"free hold-b-18\"\n]"
       }
     ],
-    "saga-waits-deadline": [
-      {
-        "label": "status",
-        "code": "\"compensated\""
-      },
-      {
-        "label": "error",
-        "code": "{\n  \"name\": \"leyyo.flow.saga.SagaTimeoutError\",\n  \"message\": \"The saga velo.rental.PayByOpenTransfer took longer than 604800000 ms\"\n}"
-      }
-    ],
     "saga-replies": [
       {
-        "label": "status",
+        "label": "rental.status",
         "code": "\"waiting\""
-      },
-      {
-        "label": "waitKey",
-        "code": "\"[\\\"leyyo.cqrs.reply\\\",\\\"job-1\\\"]\""
       },
       {
         "label": "other job",
@@ -196,51 +178,25 @@
         "code": "{\n  \"hold-bike\": \"hold-b-17\",\n  \"charge-card\": \"pay-12\",\n  \"open-lock\": null\n}"
       },
       {
-        "label": "sent",
-        "code": "[\n  \"hold b-17\",\n  \"queued job-1: charge 12\",\n  \"open b-17\"\n]"
-      }
-    ],
-    "saga-replies-declined": [
-      {
-        "label": "status",
-        "code": "\"compensated\""
-      },
-      {
-        "label": "error",
+        "label": "declined?.error",
         "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"velo.payments.CardDeclinedError\",\n  \"message\": \"The card was declined\"\n}"
       },
       {
         "label": "sent",
-        "code": "[\n  \"hold b-18\",\n  \"queued job-1: charge 9\",\n  \"free hold-b-18\"\n]"
-      }
-    ],
-    "saga-replies-silent": [
-      {
-        "label": "status",
-        "code": "\"compensated\""
-      },
-      {
-        "label": "error",
-        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.flow.saga.SagaWaitTimeoutError\",\n  \"message\": \"The step charge-card of the saga velo.rental.RentBySilentCard waited longer than 86400000 ms\"\n}"
-      },
-      {
-        "label": "sent",
-        "code": "[\n  \"hold b-19\",\n  \"queued job-1: charge 7\",\n  \"refund job-1\",\n  \"free hold-b-19\"\n]"
+        "code": "[\n  \"hold b-17\",\n  \"queued job-1: charge 12\",\n  \"open b-17\",\n  \"hold b-18\",\n  \"queued job-2: charge 9\",\n  \"free hold-b-18\"\n]"
       }
     ],
     "saga-replies-early": [
       {
-        "label": "status",
+        "label": "fast.status",
         "code": "\"completed\""
       },
       {
-        "label": "results",
-        "code": "{\n  \"hold-bike\": \"hold-b-20\",\n  \"charge-card\": \"pay-5\",\n  \"open-lock\": null\n}"
-      }
-    ],
-    "saga-replies-stray": [
+        "label": "late?.error",
+        "code": "{\n  \"step\": \"charge-card\",\n  \"name\": \"leyyo.flow.saga.SagaWaitTimeoutError\",\n  \"message\": \"The step charge-card of the saga velo.rental.RentByCardLate waited longer than 86400000 ms\"\n}"
+      },
       {
-        "label": "runs that went on",
+        "label": "stray",
         "code": "0"
       },
       {
@@ -248,39 +204,33 @@
         "code": "[\n  \"job-9\"\n]"
       },
       {
-        "label": "kept 2",
+        "label": "kept",
         "code": "[]"
+      },
+      {
+        "label": "sent",
+        "code": "[\n  \"hold b-20\",\n  \"queued job-1: charge 5\",\n  \"open b-20\",\n  \"hold b-19\",\n  \"queued job-2: charge 7\",\n  \"refund job-2\",\n  \"free hold-b-19\"\n]"
       }
     ],
     "saga-failed": [
       {
-        "label": "status",
-        "code": "\"failed\""
+        "label": "to look at",
+        "code": "[\n  \"tour-1\",\n  \"tour-2\"\n]"
       },
       {
-        "label": "status 2",
+        "label": "retried.status",
         "code": "\"compensated\""
       },
       {
         "label": "sent",
         "code": "[\n  \"refund pay-12\",\n  \"release res-b-17\"\n]"
-      }
-    ],
-    "saga-failed-close": [
-      {
-        "label": "to look at",
-        "code": "[\n  \"tour-2\"\n]"
       },
       {
-        "label": "status",
-        "code": "\"failed\""
-      },
-      {
-        "label": "closeNote",
+        "label": "closed.closeNote",
         "code": "\"refunded by hand in the payment console\""
       },
       {
-        "label": "to look at 2",
+        "label": "to look at",
         "code": "[]"
       }
     ],
@@ -296,7 +246,7 @@
         "code": "[\n  \"unlock b-17\"\n]"
       },
       {
-        "label": "status",
+        "label": "rental?.status",
         "code": "\"completed\""
       }
     ]

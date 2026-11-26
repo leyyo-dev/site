@@ -8,28 +8,22 @@
     ],
     "di-keys": [
       {
-        "label": "charge",
+        "label": "checkout.payments.charge(42)",
         "code": "\"charged 42 EUR by card\""
       },
       {
-        "label": "opening",
+        "label": "checkout.opening",
         "code": "\"09:00 Europe/Istanbul\""
       }
     ],
     "di-scopes": [
       {
-        "label": "journal",
-        "code": "[\n  \"insert rental of b-17\",\n  \"update bike b-17 set status = 'rented'\",\n  \"commit\",\n  \"release\"\n]"
-      }
-    ],
-    "di-scopes-fail": [
-      {
-        "label": "error",
+        "label": "(e as NotFoundError).message",
         "code": "\"No bike b-0\""
       },
       {
         "label": "journal",
-        "code": "[\n  \"insert rental of b-0\",\n  \"rollback\",\n  \"release\"\n]"
+        "code": "[\n  \"insert rental of b-17\",\n  \"update bike b-17 set status = 'rented'\",\n  \"commit\",\n  \"release\",\n  \"insert rental of b-0\",\n  \"rollback\",\n  \"release\"\n]"
       }
     ],
     "di-cycles": [
@@ -40,11 +34,11 @@
     ],
     "di-mistakes": [
       {
-        "label": "message",
+        "label": "(e as DeveloperError).message",
         "code": "\"No provider for Token(velo.shop.StockUrl), required by the @Inject accessor StockClient.url\""
       },
       {
-        "label": "fix",
+        "label": "(e as DeveloperError).params['fix']",
         "code": "\"Mark the class @Injectable(), or provide the key before start:\\ncontainer.provide(Token(velo.shop.StockUrl), { useValue: ... })  // or useClass / useFactory\\nCheck that the module defining it is imported, or remove the accessor url from StockClient.\""
       }
     ],
@@ -56,22 +50,12 @@
     ],
     "di-authors-cycle": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.di.cycle\""
       },
       {
-        "label": "chain",
+        "label": "(e as DeveloperError).params['chain']",
         "code": "[\n  \"Token(velo.shop.Prices)\",\n  \"Token(velo.shop.Stock)\",\n  \"Token(velo.shop.Prices)\"\n]"
-      }
-    ],
-    "di-authors-graph": [
-      {
-        "label": "groups",
-        "code": "[\n  [\n    \"stock\"\n  ],\n  [\n    \"orders\",\n    \"billing\"\n  ],\n  [\n    \"api\"\n  ]\n]"
-      },
-      {
-        "label": "cycle",
-        "code": "[\n  \"orders\",\n  \"billing\",\n  \"orders\"\n]"
       }
     ]
   }

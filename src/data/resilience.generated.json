@@ -6,6 +6,10 @@
         "code": "{\n  \"bikeId\": \"b-17\",\n  \"perHourEur\": 4\n}"
       },
       {
+        "label": "error",
+        "code": "\"unknown bike b-99\""
+      },
+      {
         "label": "log line (warn)",
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.rentals.PriceLookup\",\n  \"message\": \"pricing retried\",\n  \"fields\": {\n    \"attempt\": 1,\n    \"delayMs\": 5\n  }\n}"
       },
@@ -14,26 +18,18 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.rentals.PriceLookup\",\n  \"message\": \"pricing retried\",\n  \"fields\": {\n    \"attempt\": 2,\n    \"delayMs\": 10\n  }\n}"
       }
     ],
-    "resilience-retry-bad-request": [
-      {
-        "label": "error",
-        "code": "\"unknown bike b-99\""
-      }
-    ],
     "resilience-retryable": [
       {
         "label": "answer",
         "code": "\"reserved b-17\""
       },
       {
+        "label": "error",
+        "code": "\"b-18 is already reserved\""
+      },
+      {
         "label": "log line (warn)",
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"ReservationService\",\n  \"message\": \"tried again\",\n  \"fields\": {\n    \"method\": \"reserve\",\n    \"attempt\": 1,\n    \"delayMs\": 1,\n    \"error\": \"ServiceUnavailableError\"\n  }\n}"
-      }
-    ],
-    "resilience-retryable-conflict": [
-      {
-        "label": "error",
-        "code": "\"b-17 is already reserved\""
       }
     ],
     "resilience-circuit": [
@@ -52,32 +48,16 @@
     ],
     "resilience-delays": [
       {
-        "label": "waits",
+        "label": "exact",
         "code": "[\n  200,\n  400,\n  800,\n  1600,\n  3200,\n  5000\n]"
-      }
-    ],
-    "resilience-delays-jitter": [
+      },
       {
         "label": "full",
         "code": "[\n  100,\n  200,\n  400,\n  800,\n  1600,\n  2500\n]"
       },
       {
-        "label": "0.2",
+        "label": "grpcLike",
         "code": "[\n  232,\n  464,\n  928,\n  1856,\n  3712,\n  5800\n]"
-      }
-    ],
-    "resilience-server-wait-after": [
-      {
-        "label": "120",
-        "code": "120000"
-      },
-      {
-        "label": "1.5",
-        "code": "1500"
-      },
-      {
-        "label": "a past date",
-        "code": "0"
       }
     ],
     "resilience-server-wait": [
@@ -86,14 +66,12 @@
         "code": "\"booked b-17\""
       },
       {
+        "label": "error",
+        "code": "\"the partner is busy, b-31 not booked\""
+      },
+      {
         "label": "log line (warn)",
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.partners.PartnerBooking\",\n  \"message\": \"partner retried\",\n  \"fields\": {\n    \"attempt\": 1,\n    \"delayMs\": 3\n  }\n}"
-      }
-    ],
-    "resilience-server-wait-long": [
-      {
-        "label": "error",
-        "code": "\"the partner is busy, b-17 not booked\""
       }
     ],
     "resilience-abort": [
@@ -112,11 +90,11 @@
         "code": "\"open\""
       },
       {
-        "label": "state 2",
+        "label": "state",
         "code": "\"half-open\""
       },
       {
-        "label": "state 3",
+        "label": "state",
         "code": "\"closed\""
       },
       {
@@ -168,19 +146,13 @@
         "code": "\"charged 12 EUR for r-1042\""
       }
     ],
-    "resilience-own-area-reconnect": [
-      {
-        "label": "waits",
-        "code": "[\n  1000,\n  2000,\n  4000,\n  8000,\n  16000,\n  30000,\n  30000\n]"
-      }
-    ],
     "resilience-testing": [
       {
         "label": "state",
         "code": "\"open\""
       },
       {
-        "label": "state 2",
+        "label": "state",
         "code": "\"closed\""
       }
     ]

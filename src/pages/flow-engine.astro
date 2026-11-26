@@ -181,6 +181,31 @@ const DEVELOPER_ERRORS: readonly { key: string; when: string }[] = [
       its steps a <a href="/outbox-sagas/">saga</a>, one-off work at a time a
       <a href="/delayed-jobs/">delayed job</a>.
     </p>
+    <p>
+      Why a flow is data and not code: the people who change it are often not developers. A clerk
+      draws it in an editor in the browser, so it has to be JSON that the editor and the engine both
+      read, checked by the compiler on both sides (<code>@leyyo/flow-types</code>), and kept in a
+      database with its versions, so it changes without a deploy. A run keeps the version it started
+      with: publishing version 4 never changes a run of version 3. leyyo builds the engine as a
+      library, not as a server: the editor, where the flows are stored and the inbox of approvals
+      are the application’s, and the engine runs on what the service already has (its entities,
+      delayed jobs, queue and config), so there is no workflow cluster to run. The cost is that
+      drawing and storing are yours to build.
+    </p>
+    <p>
+      When to pick which: one record moving from status to status inside one service is a state
+      machine. A process over several services whose finished steps must be undone when a later one
+      fails is a saga. A process with branches, loops, waits for days, people who approve and rules
+      that business people change is a flow of this engine. They meet, too: the versions of a flow
+      move between draft, published and archived on a state machine of
+      <code>@leyyo/flow-fsm</code>.
+    </p>
+    <p>
+      In the examples, <code>node(id, connector, inputs, ports?)</code> and
+      <code>edge(source, port, target)</code> are two small helpers that build the JSON an editor
+      would save, and <code>velo.shop.Step@1</code> stands for any step of the shop’s own work; both
+      are left out of the code shown.
+    </p>
 
     <h3 id="the-members">The members</h3>
     <div class="ly-table">

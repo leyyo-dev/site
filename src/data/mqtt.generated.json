@@ -42,24 +42,32 @@
     ],
     "mqtt-checks": [
       {
-        "label": "error",
+        "label": "message",
         "code": "\"A topic is <domain>/<segment>/..., the domain in kebab-case, without + or #\""
       }
     ],
     "mqtt-errors": [
       {
-        "label": "unavailable",
+        "label": "message",
         "code": "\"MQTT main is unavailable (publish)\""
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"mqtt\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.mqtt.MqttUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"MQTT main is unavailable (publish)\",\n    \"params\": {\n      \"mqtt\": \"main\",\n      \"op\": \"publish\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.rentals\",\n  \"message\": \"unlock not sent: the broker is unreachable\",\n  \"fields\": {\n    \"bikeId\": \"b-17\"\n  }\n}"
       }
     ],
     "mqtt-operations": [
       {
-        "label": "opened",
-        "code": "{\n  \"area\": \"mqtt\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"prefix\": \"prod\"\n  }\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"mqtt opened\",\n  \"fields\": {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"options\": {\n      \"prefix\": \"prod\"\n    }\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
-        "label": "closed",
-        "code": "\"main\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"mqtt closed\",\n  \"fields\": {\n    \"name\": \"main\"\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ]
   }

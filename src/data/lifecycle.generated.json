@@ -12,7 +12,7 @@
     ],
     "lifecycle-failures": [
       {
-        "label": "error",
+        "label": "(e as BaseError).name",
         "code": "\"LifecycleTimeoutError\""
       },
       {
@@ -30,27 +30,17 @@
         "code": "{\n  \"message\": \"lifecycle hook failed\",\n  \"error\": \"leyyo.core.LifecycleHookError\"\n}"
       }
     ],
-    "stages-run": [
+    "stages-run-failed": [
       {
-        "label": "state",
+        "label": "lifecycle.state",
         "code": "\"define\""
       },
       {
-        "label": "state",
-        "code": "\"running\""
-      },
-      {
-        "label": "state",
-        "code": "\"shutdown\""
-      }
-    ],
-    "stages-run-failed": [
-      {
-        "label": "error",
+        "label": "(e as BaseError).name",
         "code": "\"LifecycleHookError\""
       },
       {
-        "label": "state",
+        "label": "lifecycle.state",
         "code": "\"failed\""
       },
       {
@@ -70,7 +60,7 @@
         "code": "[\n  \"SearchIndex: connected\",\n  \"task: reindexed the bikes of izmir\",\n  \"SearchIndex: closed\"\n]"
       },
       {
-        "label": "tasks",
+        "label": "tasks.list().map((t) => t.name)",
         "code": "[\n  \"core.schema\",\n  \"velo.shop.reindex\"\n]"
       }
     ],
@@ -94,43 +84,27 @@
         "code": "[\n  \"extension: bootstrap, before the instances\",\n  \"extension: scheduled StockReport\",\n  \"extension: unscheduled\",\n  \"StockReport: closed\"\n]"
       }
     ],
-    "lifecycle-process": [
-      {
-        "label": "project",
-        "code": "\"rental\""
-      }
-    ],
-    "lifecycle-process-env": [
-      {
-        "label": "environment",
-        "code": "\"staging\""
-      },
-      {
-        "label": "environment",
-        "code": "\"production\""
-      }
-    ],
     "lifecycle-process-pod": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.environment.unset\""
       }
     ],
     "lifecycle-process-setup": [
       {
-        "label": "isSetupDone",
+        "label": "isSetupDone()",
         "code": "false"
       },
       {
-        "label": "error",
+        "label": "setupError('velo.shop.bad-unit', 'A unit is broken').name",
         "code": "\"DeveloperError\""
       },
       {
-        "label": "isSetupDone",
+        "label": "isSetupDone()",
         "code": "true"
       },
       {
-        "label": "error",
+        "label": "setupError('velo.shop.bad-unit', 'A unit is broken').name",
         "code": "\"LateSetupError\""
       }
     ]

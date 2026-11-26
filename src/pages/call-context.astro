@@ -30,8 +30,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     <code>asl</code> of <code>@leyyo/core</code> (async local storage), and the rest of the platform
     builds on it: the correlation id of a log line, the caller of a security check, the language of
     an error text, the personal data a log masks, as the{' '}
-    <a href="/personal-data/#context">personal data</a> page shows. The outputs below come from
-    running each example against the packages (<code>npm run examples:generate</code>).
+    <a href="/personal-data/#context">personal data</a> page shows. Each example is a small piece of
+    a bike rental app, Velo, with the file it would live in and the reason someone wrote it. It runs
+    as it is shown, against the published packages; a<code>// →</code> comment shows what a line
+    printed, and a longer value or a log line is shown under the code.
   </p>
 
   {ASL_SECTIONS.map((s) => (

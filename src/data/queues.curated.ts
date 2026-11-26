@@ -24,39 +24,43 @@ export const QUEUES_SECTIONS: readonly PiiSink[] = [
     level: 'beginner',
     label: 'A connection, jobs and workers',
     summary:
-      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` opens it, starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it; `findJob` tells where a job is. Queues are named `<domain>.<command>`.',
+      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` opens it, starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
     examples: [
       {
         id: 'queues-connect',
-        title: 'Receipts mailed in the background',
+        title: 'End the rental now, mail the receipt in the background',
         intro:
-          'The memory queue of `@leyyo/queue/testing` stands for BullMQ here, which keeps progress and job states; pg-boss keeps no progress, SQS and QStash neither (`hasProgress`, `hasJobState`), and the rest of the code runs on each.',
+          'Riders complained that the “end rental” button spun for eight seconds on busy evenings: the request waited for the mail server. Now it adds a job and answers; a worker sends the receipt. The memory queue stands for BullMQ here, which keeps progress and job states (pg-boss keeps no progress, SQS and QStash neither: `hasProgress`, `hasJobState`); the rest runs on each.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach();
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
-const queue = queues.get();
+// src/main.ts: QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach();
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+const log = logger.named('velo.mails');
 
-await queue.process({
+// src/mails/receipt.worker.ts
+await queues.get().process({
   queue: 'mails.send-receipt',
-  concurrency: 2,
+  concurrency: 2, // two receipts at a time per pod
   handler: async (job) => {
     const { rentalId } = job.data as { rentalId: string; to: string };
-    await job.progress(50);
-    out('sending', { rentalId, attempt: job.attempt });
+    await job.progress(50); // the PDF is ready, the mail is next
+    log.info('receipt sent', { rentalId, attempt: job.attempt });
   },
 });
 
-const jobId = await queue.add('mails.send-receipt', { data: { rentalId: 'r-1001', to: 'ada@example.com' } });
-await (queue as QueueMemory).drain(); // hide
+// src/rentals/rental.controller.ts: answers at once
+const jobId = await queues.get().add('mails.send-receipt', { data: { rentalId: 'r-1001', to: 'ada@example.com' } });
+await (queues.get() as QueueMemory).drain(); // hide
 
-const job = await queue.findJob('mails.send-receipt', jobId);
+// later, when support asks “did the receipt go out?”
+const job = await queues.get().findJob('mails.send-receipt', jobId);
 out('job', { state: job?.state, attempts: job?.attempts, progress: job?.progress });
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: '`@nestjs/bullmq` with `@Processor` classes and `Queue.add(...)`, on Redis only; retries, time limits and the correlation id written by hand.',
@@ -67,69 +71,76 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Workers and dispatchers',
     summary:
-      "The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued. A job whose data fails `@Input` in a worker fails at once, without retries. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
+      "The declarative side: a `@Worker` class runs jobs with its `@OnJob` methods, through the handler pipeline of the core (`@Input`, middleware, limits), with the job in the handler context (`ctx.get(QUEUE_JOB)`: id, try, headers, progress); a `@Dispatcher` class adds jobs with its `@Enqueue` methods, whose data is checked before it is added, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`, as a worker checks it: data that does not fit is a `ValidationError`, so a malformed job is never queued and the bug shows where it was made. The body of an `@Enqueue` method is only `return enqueued(report, options)`: `@Dispatcher` replaces it with the code that checks and adds, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Dispatcher`). A job whose data fails `@Input` in a worker fails at once, without retries, since no retry can fix it. Workers start at bootstrap and stop at shutdown; in a task of `leyyo run` the connections open but no worker starts, so a one-off task never steals jobs from the service. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'queues-workers',
-        title: 'A dispatcher of reports and its worker',
+        title: 'Monthly reports for every shop, built in the background',
         intro:
-          'Both are classes of the application; `app` stands for the running service, with the queue in memory.',
+          'Shop owners click “monthly report” and get a mail when it is ready; building one takes minutes. The dispatcher adds the job, the worker builds it. `reports` is the dispatcher the running service holds.',
         kind: 'run',
-        logs: false,
         compiled: 'reports',
-        code: `import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `import { Field, Input, Output, logger, type HandlerContext } from '@leyyo/core';
 import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import { Max, Min } from '@leyyo/rule-validator';
 import { testKit } from '@leyyo/test'; // hide
 
+const log = logger.named('velo.reports');
+
+// src/reports/build-report.dto.ts
 class BuildReportDto {
   @Field('string') shop!: string;
   @Field('leyyo.core.Integer') @Min(1) @Max(12) month!: number;
 }
 
+// src/reports/report.worker.ts
 @Worker()
 class ReportWorker {
-  @OnJob('reports.build-monthly', { concurrency: 2 })
+  @OnJob('reports.build-monthly', { concurrency: 2 }) // reports are heavy: two at a time per pod
   @Input(BuildReportDto)
   @Output('undefined')
   async build(report: BuildReportDto, ctx: HandlerContext): Promise<void> {
-    out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });
+    log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });
   }
 }
 
+// src/reports/report.dispatcher.ts
 @Dispatcher()
 class ReportDispatcher {
   @Enqueue('reports.build-monthly')
   @Input(BuildReportDto)
   monthly(report: BuildReportDto, options?: DispatchOptions): Promise<string> {
-    return enqueued(report, options); // replaced by @Dispatcher
+    return enqueued(report, options); // the body is replaced by @Dispatcher
   }
 }
 // compiled-end
 
 const app = await testKit.app({ classes: [QueueHost, ReportWorker, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
-
-await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 11 });
+const reports = app.get(ReportDispatcher); // hide
+// src/reports/report.controller.ts
+await reports.monthly({ shop: 'kadikoy', month: 11 });
 await (queues.get() as QueueMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'queues-workers-interface',
-        title: 'The same job as an interface (suggested)',
+        title: 'The same job as an interface, and a month 13 that is never queued',
         intro:
-          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the dispatcher checks a job before it is queued and the worker when it runs it, against the interface.',
+          'No `@Input`, no `@Output`: `leyyo gen` records the parameter and the return type of each method, so the dispatcher checks a job before it is queued and the worker when it runs it, against the interface. A shop owner typed 13 into the month field of an old form; the job is refused before it reaches the queue, and the answer says why.',
         kind: 'run',
-        logs: false,
         compiled: 'reports',
-        code: `import { defineNamespace, Fqn, ValidationError, type HandlerContext } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn, ValidationError, logger, type HandlerContext } from '@leyyo/core';
 import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import type { Integer, PlainText } from '@leyyo/rule-types';
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.reports');
+const log = logger.named('velo.reports');
 
+// in @velo/reports-types
 export interface BuildReport {
   shop: PlainText;
   month: Integer<{ min: 1; max: 12 }>;
@@ -140,7 +151,7 @@ export interface BuildReport {
 export class ReportWorker {
   @OnJob('reports.build-monthly', { concurrency: 2 })
   async build(report: BuildReport, ctx: HandlerContext): Promise<void> {
-    out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });
+    log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });
   }
 }
 
@@ -149,56 +160,22 @@ export class ReportWorker {
 export class ReportDispatcher {
   @Enqueue('reports.build-monthly')
   monthly(report: BuildReport, options?: DispatchOptions): Promise<string> {
-    return enqueued(report, options); // replaced by @Dispatcher
+    return enqueued(report, options); // the body is replaced by @Dispatcher
   }
 }
 // compiled-end
 
 const app = await testKit.app({ classes: [QueueHost, ReportWorker, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
-
-await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 11 });
+const reports = app.get(ReportDispatcher); // hide
+await reports.monthly({ shop: 'kadikoy', month: 11 });
 try {
-  await app.get(ReportDispatcher).monthly({ shop: 'kadikoy', month: 13 });
+  await reports.monthly({ shop: 'kadikoy', month: 13 }); // the old form
 } catch (e) {
   out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
 }
 await (queues.get() as QueueMemory).drain(); // hide
-await app.stop(); // hide`,
-      },
-      {
-        id: 'queues-workers-refused',
-        title: 'The month 13',
-        intro: 'The dispatcher checks the data before it is added; nothing is queued for it.',
-        kind: 'run',
-        logs: false,
-        code: `import { Field, Input } from '@leyyo/core';
-import { Dispatcher, Enqueue, QueueHost, enqueued, type DispatchOptions } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { Max, Min } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
-
-class BuildReportDto {
-  @Field('string') shop!: string;
-  @Field('leyyo.core.Integer') @Min(1) @Max(12) month!: number;
-}
-
-@Dispatcher()
-class ReportDispatcher {
-  @Enqueue('reports.build-monthly')
-  @Input(BuildReportDto)
-  monthly(report: BuildReportDto, options?: DispatchOptions): Promise<string> {
-    return enqueued(report, options);
-  }
-}
-
-const app = await testKit.app({ classes: [QueueHost, ReportDispatcher], setup: () => { QueueMemory.configure({}).attach(); } });
-
-try {
-  await app.get(ReportDispatcher).monthly({ shop: 'moda', month: 13 });
-} catch (e) {
-  out('error', (e as Error).name);
-}
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: '`@Processor` and `@Process` of `@nestjs/bullmq`; a job’s data is checked by hand, if at all.',
@@ -208,29 +185,29 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'Delays, priorities and keys',
     summary:
-      '`delayMs` runs a job no sooner than that (a reminder in an hour); `priority` (0 to `MAX_PRIORITY`, higher first) lets an urgent job pass the others; `key` adds a job once until that job is finished, and an add of the same key answers its id again, so a double click or a retried request does not queue the work twice. A driver says what its system cannot do (`hasPriority`, `hasProgress`, `hasJobState`, `hasUniqueKey`), and a call it cannot keep is refused instead of ignored.',
+      '`delayMs` runs a job no sooner than that (a reminder in an hour); `priority` (0 to `MAX_PRIORITY`, higher first) lets an urgent job pass the others; `key` adds a job once until that job is finished, and an add of the same key answers its id again, so a double click or a retried request does not queue the work twice. A driver says what its system cannot do (`hasPriority`, `hasProgress`, `hasJobState`, `hasUniqueKey`), and a call it cannot keep is refused instead of ignored. Why refuse and not ignore: a priority that is silently dropped looks fine on a laptop and lets the brake repair wait behind a hundred routine checks in production.',
     examples: [
       {
         id: 'queues-scheduling',
-        title: 'An urgent repair and a later reminder',
+        title: 'Brakes first, the reminder later',
         intro:
-          'The inspections are queued before the worker starts, so their order shows: the urgent one first, the delayed one last.',
+          'A rider reported bad brakes on b-17 while the mechanics’ queue was full of routine checks. Now a safety report jumps the queue, and the “check again tomorrow” reminder waits for its time. The jobs are added before the worker starts, so their order shows.',
         kind: 'run',
         logs: false,
         code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
-const queue = queues.get();
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+// src/fleet/inspection.service.ts
+await queues.get().add('fleet.inspect-bike', { data: { bikeId: 'b-21', reason: 'routine' } });
+await queues.get().add('fleet.inspect-bike', { data: { bikeId: 'b-17', reason: 'brakes reported' }, priority: 10 }); // safety first
+await queues.get().add('fleet.inspect-bike', { data: { bikeId: 'b-30', reason: 'reminder' }, delayMs: 150 }); // tomorrow, here 150 ms
+await queues.get().add('fleet.inspect-bike', { data: { bikeId: 'b-44', reason: 'flat tyre' } });
 
-await queue.add('fleet.inspect-bike', { data: { bikeId: 'b-21', reason: 'routine' } });
-await queue.add('fleet.inspect-bike', { data: { bikeId: 'b-17', reason: 'brakes reported' }, priority: 10 });
-await queue.add('fleet.inspect-bike', { data: { bikeId: 'b-30', reason: 'reminder' }, delayMs: 150 });
-await queue.add('fleet.inspect-bike', { data: { bikeId: 'b-44', reason: 'flat tyre' } });
-
+// src/fleet/inspection.worker.ts
 const inspected: string[] = [];
-await queue.process({
+await queues.get().process({
   queue: 'fleet.inspect-bike',
   handler: async (job) => {
     inspected.push((job.data as { bikeId: string }).bikeId);
@@ -243,24 +220,25 @@ await app.stop(); // hide`,
       },
       {
         id: 'queues-scheduling-key',
-        title: 'A double click',
+        title: 'A double click queues one inspection',
         intro:
-          'The same key while the first job is unfinished: the second add answers the id of the first.',
+          'The mechanic’s tablet lags, so “inspect” gets tapped twice. With a key, the second add answers the id of the first job, while that one is unfinished.',
         kind: 'run',
         logs: false,
         code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
-const queue = queues.get();
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+// src/fleet/inspection.controller.ts
+function requestInspection(bikeId: string): Promise<string> {
+  return queues.get().add('fleet.inspect-bike', { data: { bikeId, reason: 'flat tyre' }, key: \`inspect-\${bikeId}\` });
+}
 
-const inspection = { data: { bikeId: 'b-44', reason: 'flat tyre' }, key: 'inspect-b-44' };
-const jobId = await queue.add('fleet.inspect-bike', inspection);
-const jobIdOfSecondClick = await queue.add('fleet.inspect-bike', inspection);
-
+const jobId = await requestInspection('b-44');
+const jobIdOfSecondTap = await requestInspection('b-44');
 out('jobId', jobId);
-out('jobIdOfSecondClick', jobIdOfSecondClick);
+out('jobIdOfSecondTap', jobIdOfSecondTap);
 await app.stop(); // hide`,
       },
     ],
@@ -272,69 +250,49 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Retries, and jobs that failed for good',
     summary:
-      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue (`JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard), where `listFailed` lists them with the name of the last error (the memory queue keeps no list of them: its `hasFailedJobs` is false), `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died is run again, so a handler is safe to run twice. In a test, `drain()` of `QueueMemory` waits for the retries: it answers once no job runs and none waits for its next try, so the test waits for no clock (a job whose queue has no worker, or that waits for its own `delayMs`, is not waited for).',
+      'A rejection is a failed try: the job is tried again (`retries`, 3), after `retryDelayMs` (1 s), doubled before each further try with `isBackoff`; a job may give its own. A `ValidationError` fails it at once. After its last try a job stays `failed` in the queue, where `findJob` shows it (`state: failed`, `attempts`), and is never dropped: a person decides what happens to it. The states are `JobState`: `waiting`, `delayed`, `active`, `completed`, `failed`, listed in that order by `JobStateItems` for a filter or a dashboard. `listFailed` lists the failed jobs with the name of the last error (the memory queue keeps no list of them: its `hasFailedJobs` is false), `retryFailed` runs them again with all their tries once the cause is fixed, and `removeFailed` deletes them (pg-boss and BullMQ; SQS keeps them in `<name>--failed`). Delivery is at least once on every driver: a job whose pod died (or stalled, or ran past the system’s own limit) is run again, so a handler must be safe to run twice; leyyo does not remember which jobs ran for you. In a test, `drain()` of `QueueMemory` waits for the retries: it answers once no job runs and none waits for its next try, so the test waits for no clock (a job whose queue has no worker, or that waits for its own `delayMs`, is not waited for).',
     examples: [
       {
         id: 'queues-retries',
-        title: 'A mail server that answers on the third try',
-        intro: 'Two retries and waits of 5 ms here (`QUEUE_PGBOSS_RETRIES`, ...).',
+        title: 'The mail provider throttles, the receipt still goes out',
+        intro:
+          'On the first warm Saturday the mail provider throttled Velo for a minute, and receipts sent then were simply lost. Now a refused send is tried again, and the third try gets through. Two retries and waits of 5 ms here (`QUEUE_PGBOSS_RETRIES=2`, `QUEUE_PGBOSS_RETRY_DELAY_MS`); `mailer.send` stands for the provider’s client, busy twice.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 2, retryDelayMs: 5 }).attach(); } });
-const queue = queues.get();
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 2, retryDelayMs: 5 }).attach(); } }); // hide
+const mailer = { send: async (attempt: number): Promise<void> => { if (attempt < 3) throw new Error('421 try again later'); } }; // hide
+const log = logger.named('velo.mails');
 
-await queue.process({
+// src/mails/receipt.worker.ts
+await queues.get().process({
   queue: 'mails.send-receipt',
   handler: async (job) => {
-    if (job.attempt < 3) throw new Error('mail server is busy');
-    out('sent', { to: (job.data as { to: string }).to, attempt: job.attempt });
+    await mailer.send(job.attempt); // throws while throttled; the queue tries again
+    log.info('receipt sent', { to: (job.data as { to: string }).to, attempt: job.attempt }); // the logger masks the address
   },
 });
 
-await queue.add('mails.send-receipt', { data: { to: 'ada@example.com' } });
-await (queue as QueueMemory).drain(); // hide
-await app.stop(); // hide`,
-      },
-      {
-        id: 'queues-retries-failed',
-        title: 'A mailbox that does not exist',
-        intro: 'Every try fails; after the last one the job stays `failed`.',
-        kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 2, retryDelayMs: 5 }).attach(); } });
-const queue = queues.get();
-
-await queue.process({
-  queue: 'mails.send-receipt',
-  handler: async () => {
-    throw new Error('mailbox does not exist');
-  },
-});
-
-const jobId = await queue.add('mails.send-receipt', { data: { to: 'nobody@invalid' } });
-await (queue as QueueMemory).drain(); // hide
-
-const job = await queue.findJob('mails.send-receipt', jobId);
-out('job', { state: job?.state, attempts: job?.attempts });
-await app.stop(); // hide`,
+await queues.get().add('mails.send-receipt', { data: { to: 'ada@example.com' } });
+await (queues.get() as QueueMemory).drain(); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'queues-failed',
-        title: 'Failed jobs, after the cause is fixed',
-        intro: 'On pg-boss or BullMQ, where `hasFailedJobs` is true.',
+        title: 'The receipts that failed while the mail domain was misconfigured',
+        intro:
+          'A DNS change broke the mail domain for an hour, and forty receipts failed every try. Once it was fixed, support looked at them and sent them again. On pg-boss or BullMQ, where `hasFailedJobs` is true.',
         kind: 'code',
-        code: `const page = await queue.listFailed('mails.send-receipt', { limit: 20, offset: 0 });
+        code: `// src/mails/failed-receipts.task.ts
+const page = await queues.get().listFailed('mails.send-receipt', { limit: 50, offset: 0 });
 // { items: [{ id, attempts, reason: 'velo.mails.MailboxRejectedError', failedAt }], pagination: { limit, offset, total } }
-await queue.retryFailed('mails.send-receipt', page.items.map((i) => i.id)); // all their tries again
-await queue.removeFailed('mails.send-receipt', ['job-77']); // gone for good`,
+
+await queues.get().retryFailed('mails.send-receipt', page.items.map((i) => i.id)); // all their tries again
+await queues.get().removeFailed('mails.send-receipt', ['job-77']); // a rider who deleted the account: gone for good`,
       },
     ],
     nest: 'Retries of BullMQ (`attempts`, `backoff`); failed jobs read through its own API or a board of its own.',
@@ -345,41 +303,44 @@ await queue.removeFailed('mails.send-receipt', ['job-77']); // gone for good`,
     level: 'expert',
     label: 'A job that takes too long',
     summary:
-      'One try may run `jobTimeoutMs` (15 minutes). When it passes, the try’s `job.signal` is aborted with `HandlerTimeoutError`, and the worker keeps the job (its lock, its visibility) up to `jobGraceMs` for the handler to end; then the try fails and the job is tried again. A handler that has not ended keeps its slot of the worker’s `concurrency` until it does, so a pod never runs more jobs than its concurrency, and every driver keeps such a job hidden until the handler ended, so it never runs twice at once while the worker runs. A stop or close of the worker aborts the running tries’ signals with `QueueWorkerStoppedError` and waits at most `jobGraceMs`: a handler that ends by then keeps its result, one that does not fails its try and the job is tried again, so a handler that ignores its signal may run next to that try. A pause aborts nothing. A handler honours its signal and stays idempotent. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
+      'One try may run `jobTimeoutMs` (15 minutes). When it passes, the try’s `job.signal` is aborted with `HandlerTimeoutError`, and the worker keeps the job (its lock, its visibility) up to `jobGraceMs` for the handler to end; then the try fails and the job is tried again. A handler that has not ended keeps its slot of the worker’s `concurrency` until it does, so a pod never runs more jobs than its concurrency, and every driver keeps such a job hidden until the handler ended, so it never runs twice at once while the worker runs. A stop or close of the worker aborts the running tries’ signals with `QueueWorkerStoppedError` and waits at most `jobGraceMs`: a handler that ends by then keeps its result, one that does not fails its try and the job is tried again, so a handler that ignores its signal may run next to that try. A pause aborts nothing. Why a signal and not a kill: JavaScript cannot cancel a running promise, so the handler is asked to stop and must listen, passing `job.signal` to every call; and it stays idempotent, since a try that ignored its signal may still land. `callTimeoutMs` (2 minutes) bounds every call of the connection itself.',
     examples: [
       {
         id: 'queues-timeouts',
-        title: 'A report that hangs on its first try',
+        title: 'The yearly report that hung all night',
         intro:
-          '`jobTimeoutMs` is one second here (its least). `buildReport` stands for a call given the signal: the first try hangs until the signal aborts it.',
+          'The yearly report of Kadıköy hung on a stuck database query and held a worker slot until a person noticed in the morning. Now its try is stopped after its time, one second here (the least `jobTimeoutMs` takes), and the second try builds it. `buildReport` stands for the query, given the signal.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [QueueHost],
   setup: () => { QueueMemory.configure({ jobTimeoutMs: 1000, jobGraceMs: 0, retries: 1, retryDelayMs: 5 }).attach(); },
 });
-
-// hide-start
 const buildReport = (attempt: number, signal: AbortSignal): Promise<void> =>
   attempt > 1
     ? Promise.resolve()
     : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 // hide-end
+const log = logger.named('velo.reports');
+
+// src/reports/yearly-report.worker.ts
 await queues.get().process({
   queue: 'reports.build-yearly',
   handler: async (job) => {
-    await buildReport(job.attempt, job.signal);
-    out('built', { shop: (job.data as { shop: string }).shop, attempt: job.attempt });
+    await buildReport(job.attempt, job.signal); // the signal cancels the query when the time is up
+    log.info('report built', { shop: (job.data as { shop: string }).shop, attempt: job.attempt });
   },
 });
 
 await queues.get().add('reports.build-yearly', { data: { shop: 'kadikoy' } });
 await (queues.get() as QueueMemory).drain(); // hide
-await app.stop(); // hide`,
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'A timeout of the job in BullMQ, if set; the handler is not told and goes on.',
@@ -394,14 +355,14 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'queues-lease',
-        title: 'A lock that could not be renewed',
+        title: 'The report one pod lost while Redis was out of reach',
         intro:
-          'A memory queue whose first try of every job loses its lease after 50 ms (hidden) stands for a driver whose renewal failed; `buildReport` hangs on that try and honours its signal.',
+          'One pod lost its way to Redis for forty seconds while it built Kadıköy’s monthly report. BullMQ gave the job to another pod, and before fencing the first pod later wrote its half-built report over the finished one. Now the first try is stopped as soon as its lock cannot be renewed, and only the second try writes. A memory queue whose first try of every job loses its lease after 50 ms (hidden) stands for the failed renewal.',
         kind: 'run',
         logs: false,
-        code: `import { QueueHost, QueueSetup, QueueUnavailableError, queues, type QueueSettings, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
-import { QueueMemory, type QueueMemoryOptions } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { QueueHost, QueueSetup, QueueUnavailableError, queues, type QueueSettings, type WireProcessOptions, type WireProcessor } from '@leyyo/queue'; // hide
+import { QueueMemory, type QueueMemoryOptions } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 // hide-start
 class LeaseLosingQueue extends QueueMemory {
@@ -429,19 +390,18 @@ const buildReport = (attempt: number, signal: AbortSignal): Promise<void> =>
     ? Promise.resolve()
     : new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
 // hide-end
-const queue = queues.get();
-
-await queue.process({
+// src/reports/report.worker.ts
+await queues.get().process({
   queue: 'reports.build-monthly',
   handler: async (job) => {
-    await buildReport(job.attempt, job.signal);
+    await buildReport(job.attempt, job.signal); // a lost lease aborts the signal, so the late try stops here
   },
 });
 
-const jobId = await queue.add('reports.build-monthly', { data: { shop: 'kadikoy', month: 11 } });
-await (queue as QueueMemory).drain(); // hide
+const jobId = await queues.get().add('reports.build-monthly', { data: { shop: 'kadikoy', month: 11 } });
+await (queues.get() as QueueMemory).drain(); // hide
 
-const job = await queue.findJob('reports.build-monthly', jobId);
+const job = await queues.get().findJob('reports.build-monthly', jobId);
 out('job', { state: job?.state, attempts: job?.attempts });
 await app.stop(); // hide`,
       },
@@ -453,14 +413,16 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Throttles, debounces, groups, rate limits and flows',
     summary:
-      'What the systems do beyond the core, under one name each, where the driver has it: `throttleMs` with a `key` adds a job once per window; `debounceMs` with a `key` collects the adds of a burst into one job, run once the adds stop (reindex a product once its edits end); `group` and `groupConcurrency` keep at most that many jobs of one group running over every worker (one shop’s imports at a time); `rateLimit: { max, durationMs }` on a worker bounds how many jobs start in a window over every worker (a mail provider’s limit); `addFlow` adds jobs that wait for others, in any queues. A driver that lacks one says so (`hasKeyWindows`, `hasDebounce`, `hasGroups`, `hasRateLimit`, `hasFlows`) and refuses it: pg-boss has throttles, debounces, groups and flows, BullMQ throttles, debounces, rate limits and flows; the memory queue has none of them and refuses a debounce with `The memory driver has no debounce of a key`, a flow with `The memory driver has no flows`.',
+      'What the systems do beyond the core, under one name each, where the driver has it: `throttleMs` with a `key` adds a job once per window; `debounceMs` with a `key` collects the adds of a burst into one job, run once the adds stop (reindex a product once its edits end); `group` and `groupConcurrency` keep at most that many jobs of one group running over every worker (one shop’s imports at a time); `rateLimit: { max, durationMs }` on a worker bounds how many jobs start in a window over every worker (a mail provider’s limit); `addFlow` adds jobs that wait for others, in any queues. A driver that lacks one says so (`hasKeyWindows`, `hasDebounce`, `hasGroups`, `hasRateLimit`, `hasFlows`) and refuses it, so a feature never silently does nothing: pg-boss has throttles, debounces, groups and flows, BullMQ throttles, debounces, rate limits and flows; the memory queue has none of them and refuses a debounce with `The memory driver has no debounce of a key`, a flow with `The memory driver has no flows`.',
     examples: [
       {
         id: 'queues-features',
-        title: 'A debounce, a group, a rate limit and a flow',
-        intro: 'On pg-boss or BullMQ; each line works where the driver says it can.',
+        title: 'Four problems of a growing fleet, one line each',
+        intro:
+          'A mechanic edits a bike ten times in a minute and search reindexed it ten times; two imports of one shop’s prices ran at once and mixed them up; the mail provider allows ten mails a second; the monthly report needs its sales and fleet parts first. On pg-boss or BullMQ; each line works where the driver says it can.',
         kind: 'code',
-        code: `// reindex a bike once its edits stop for 5 seconds (hasDebounce)
+        code: `// src/fleet/bike.service.ts
+// reindex a bike once its edits stop for 5 seconds (hasDebounce)
 await queue.add('search.reindex-bike', { data: { id: 'b-17' }, key: 'bike-b-17', debounceMs: 5_000 });
 
 // one import per shop at a time, over every pod (hasGroups: pg-boss)
@@ -477,25 +439,6 @@ const ids = await queue.addFlow([
   { queue: 'reports.fetch', ref: 'fleet', data: { month: 11, part: 'fleet' } },
 ]);`,
       },
-      {
-        id: 'queues-features-refused',
-        title: 'A debounce on the memory queue',
-        intro: 'The memory queue has no debounces: the add is refused, not ignored.',
-        kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
-
-try {
-  await queues.get().add('search.reindex-bike', { data: { bikeId: 'b-17' }, key: 'bike-b-17', debounceMs: 5000 });
-} catch (e) {
-  out('error', (e as Error).message);
-}
-await app.stop(); // hide`,
-      },
     ],
     nest: 'Whatever BullMQ has (Pro for groups), through its own API.',
   },
@@ -505,26 +448,39 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Queue names and data versions',
     summary:
-      'Queues are `<domain>.<command>` in kebab-case: a command, since a job is work someone asked for (`mails.send-receipt`), unlike the event topics of a broker (`rentals.rental-created`). A breaking change of the data raises `dataVersion`, carried in the `data-version` header, and a worker reads both while dispatchers move; a received job whose version is no positive integer fails for good, logged, and never reaches the handler. The mistakes are developer errors before anything is added: a queue of another form (`A queue is <domain>.<command> in kebab-case`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`), a priority above `MAX_PRIORITY` (1000; `priority is an integer from 0 to 1000`), a `key`, a `group` or a flow’s `ref` longer than `MAX_KEY_LENGTH` (255 characters; `A key is from 1 to 255 characters`), a flow of more than `MAX_FLOW_JOBS` (100) jobs.',
+      'Queues are `<domain>.<command>` in kebab-case: a command, since a job is work someone asked for (`mails.send-receipt`), unlike the event topics of a broker (`rentals.rental-created`), which say what happened. A queue never carries a version: a breaking change of the data raises `dataVersion`, carried in the `data-version` header, and a worker reads both while dispatchers move, since jobs added before a deploy still wait in the queue after it. A received job without the header is version 1; one whose version is no positive integer fails for good, logged, and never reaches the handler. The mistakes are developer errors before anything is added: a queue of another form (`A queue is <domain>.<command> in kebab-case`, for example `mails.sendReceipt`), a data version that is no positive integer (`A data version is a positive integer`), a header the connection writes itself (`RESERVED_HEADERS`: `correlation-id`, `data-version`, `content-type`; `The connection writes this header`), a priority above `MAX_PRIORITY` (1000; `priority is an integer from 0 to 1000`), a `key`, a `group` or a flow’s `ref` longer than `MAX_KEY_LENGTH` (255 characters; `A key is from 1 to 255 characters`), a flow of more than `MAX_FLOW_JOBS` (100) jobs.',
     examples: [
       {
         id: 'queues-checks',
-        title: 'A queue in camel case',
-        intro: 'Refused before anything is queued.',
+        title: 'Receipts with a PDF link, while old jobs still wait',
+        intro:
+          'Riders wanted their receipt as a PDF. The new rental service adds version 2 jobs with a `pdfUrl`; jobs added before the deploy, version 1, still wait in the queue. The worker sends both.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+const log = logger.named('velo.mails');
 
-try {
-  await queues.get().add('mails.sendReceipt', { data: { to: 'ada@example.com' } });
-} catch (e) {
-  out('error', (e as Error).message);
-}
-await app.stop(); // hide`,
+// added before the deploy: version 1
+await queues.get().add('mails.send-receipt', { data: { rentalId: 'r-1' } });
+// added after it
+await queues.get().add('mails.send-receipt', { data: { rentalId: 'r-2', pdfUrl: '/receipts/r-2.pdf' }, dataVersion: 2 });
+
+// src/mails/receipt.worker.ts
+await queues.get().process({
+  queue: 'mails.send-receipt',
+  handler: async (job) => {
+    const receipt = job.data as { rentalId: string; pdfUrl?: string };
+    const attachment = job.dataVersion >= 2 ? receipt.pdfUrl : 'none (an older job)';
+    log.info('receipt sent', { rentalId: receipt.rentalId, attachment });
+  },
+});
+await (queues.get() as QueueMemory).drain(); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'Queue names by convention; versions in the payload; nothing checks either.',
@@ -535,36 +491,49 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is.',
+      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is.',
     examples: [
       {
         id: 'queues-errors',
-        title: 'A connection that went away',
-        intro: 'The connection is closed by hand (hidden) to stand for a lost one.',
+        title: 'The report button while the queue database restarts',
+        intro:
+          'The PostgreSQL that holds the jobs restarted for a minor upgrade. A shop owner clicked “monthly report” and got a blank error page. Now the click is logged and answered with 503, which the shop app shows as “try again in a minute”. The connection is closed by hand here (hidden) to stand for the restart.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, QueueUnavailableError, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, QueueUnavailableError, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } });
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
 await queues.get().close(); // hide
+const log = logger.named('velo.reports');
 
-try {
-  await queues.get().add('mails.send-receipt', { data: { to: 'ada@example.com' } });
-} catch (e) {
-  if (e instanceof QueueUnavailableError) {
-    out('unavailable', e.message);
+// src/reports/report.controller.ts
+async function requestReport(shop: string): Promise<string> {
+  try {
+    return await queues.get().add('reports.build-monthly', { data: { shop, month: 11 } });
+  } catch (e) {
+    if (e instanceof QueueUnavailableError) log.warn('report not queued: the queue is down', { shop });
+    throw e; // a ServiceUnavailableError: the route answers 503
   }
 }
-await app.stop(); // hide`,
+
+try {
+  await requestReport('kadikoy');
+} catch (e) {
+  out('message', (e as QueueUnavailableError).message); // what the 503 answer says
+}
+await app.stop(); // hide
+for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
       {
         id: 'queues-optional',
-        title: 'A queue the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
+        title: 'A report queue the service can run without',
+        intro:
+          'Reports run on a PostgreSQL of their own. When it is down, renting bikes must still work; only the report button waits.',
         kind: 'code',
-        code: `import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
+        code: `// src/main.ts
+import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 
 QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its adds fail at once with
@@ -579,14 +548,16 @@ QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach()
     level: 'expert',
     label: 'The drivers',
     summary:
-      'pg-boss in PostgreSQL is the default: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. Upstash QStash over its HTTP API, pushing the jobs to a route of the service (below). BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
+      'pg-boss in PostgreSQL is the default. Why: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. Upstash QStash over its HTTP API, pushing the jobs to a route of the service (below). BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
     examples: [
       {
         id: 'queues-drivers',
         title: 'The setup line, per system',
-        intro: 'In `main.ts`; the workers and dispatchers do not change.',
+        intro:
+          'Velo keeps most jobs in its PostgreSQL, mails on a Redis with AOF, and the exports for the city council on SQS in the council’s account. The workers and dispatchers never change; only `main.ts` does.',
         kind: 'code',
-        code: `import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
+        code: `// src/main.ts
+import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 import { QUEUE_BULLMQ_CONFIG, QueueBullmq } from '@leyyo/queue-bullmq';
 import { QUEUE_AWS_CONFIG, QueueAws } from '@leyyo/queue-aws';
 import { QUEUE_QSTASH_CONFIG, QueueQstash } from '@leyyo/queue-qstash';
@@ -608,22 +579,22 @@ class MailDispatcher { /* ... */ }`,
     level: 'expert',
     label: 'Upstash QStash: jobs pushed to the service',
     summary:
-      '`@leyyo/queue-qstash` (0.1.0) runs the jobs of a service on Upstash QStash, for a service with no server of its own to keep a queue (serverless, edge). It speaks QStash’s HTTP API without an SDK and is pushed instead of polled: `add` publishes a job (`POST /v2/publish/...`) to `{deliveryUrl}/leyyo/queue/qstash/{queue}` with `Upstash-Retries`, `Upstash-Retry-Delay` (doubled with `isBackoff`), `Upstash-Delay` (whole seconds, rounded up) and the job’s headers (`Upstash-Forward-Leyyo-H-*`, back as `Leyyo-H-*`). The first worker adds the route `POST /leyyo/queue/qstash/:queue` to the HTTP server of `@leyyo/server`, under its context path. Every delivery is checked first with the `qstash` scheme of `@leyyo/webhook-signature` (0.1.5): `Upstash-Signature` is a JWT signed with the current or the next signing key, whose `sub` must be that address and whose `body` the SHA-256 of the body; one that fails is answered 401, logged as a warning and never runs. The answer tells QStash what to do: 200 when the job succeeded, 500 to try it again (QStash waits as told), 489 with `Upstash-NonRetryable-Error: true` when it failed for good (a `ValidationError`, or its last try), 503 when no worker of the queue runs in the process. The worker’s `concurrency` is kept in the process: a delivery past it waits for a free slot, and several workers of a queue (two pods, or two in one process) share the deliveries. The connection asks QStash for its queues as it opens, so a wrong token fails at the start; without a token, a current signing key or a delivery address it is the developer error `leyyo.queue.qstash.missing-options`. `QueueQstash.create(name?)` answers a `QueueQstashSetup`, whose `.configure(...)` takes `QUEUE_QSTASH_CONFIG` (the FQN of `QueueQstashConfig`, which reads `QUEUE_QSTASH_*` when the connection opens) or a `QueueQstashOptions` object; the connection fields are sealed, and the tuning options are those of every driver. The limits: no priorities, no progress, no job states (`findJob` is refused, since a delivered message cannot be read back), no unique keys (QStash’s deduplication holds for 10 minutes only), no throttles, debounces, groups, rate limits, flows or list of failed jobs (QStash keeps those in its dead letter queue); delivery is at least once. QStash’s own queues (`/v2/enqueue`) are not used: their parallelism is set by the publisher, which does not know the worker’s `concurrency`. Behind a gateway that changes the path, `deliveryUrl` is the public address, while the route stays under the server’s own context path.',
+      '`@leyyo/queue-qstash` (0.1.0) runs the jobs of a service on Upstash QStash, for a service with no server of its own to keep a queue (serverless, edge). It speaks QStash’s HTTP API without an SDK and is pushed instead of polled: `add` publishes a job (`POST /v2/publish/...`) to `{deliveryUrl}/leyyo/queue/qstash/{queue}` with `Upstash-Retries`, `Upstash-Retry-Delay` (doubled with `isBackoff`), `Upstash-Delay` (whole seconds, rounded up) and the job’s headers (`Upstash-Forward-Leyyo-H-*`, back as `Leyyo-H-*`). The first worker adds the route `POST /leyyo/queue/qstash/:queue` to the HTTP server of `@leyyo/server`, under its context path. Since anyone on the internet can call that route, every delivery is checked first with the `qstash` scheme of `@leyyo/webhook-signature` (0.1.5): `Upstash-Signature` is a JWT signed with the current or the next signing key, whose `sub` must be that address and whose `body` the SHA-256 of the body; one that fails is answered 401, logged as a warning and never runs. The answer tells QStash what to do: 200 when the job succeeded, 500 to try it again (QStash waits as told), 489 with `Upstash-NonRetryable-Error: true` when it failed for good (a `ValidationError`, or its last try), 503 when no worker of the queue runs in the process. The worker’s `concurrency` is kept in the process: a delivery past it waits for a free slot, and several workers of a queue (two pods, or two in one process) share the deliveries. The connection asks QStash for its queues as it opens, so a wrong token fails at the start; without a token, a current signing key or a delivery address it is the developer error `leyyo.queue.qstash.missing-options`. `QueueQstash.create(name?)` answers a `QueueQstashSetup`, whose `.configure(...)` takes `QUEUE_QSTASH_CONFIG` (the FQN of `QueueQstashConfig`, which reads `QUEUE_QSTASH_*` when the connection opens) or a `QueueQstashOptions` object; the connection fields are sealed, and the tuning options are those of every driver. The limits: no priorities, no progress, no job states (`findJob` is refused, since a delivered message cannot be read back), no unique keys (QStash’s deduplication holds for 10 minutes only), no throttles, debounces, groups, rate limits, flows or list of failed jobs (QStash keeps those in its dead letter queue); delivery is at least once. QStash’s own queues (`/v2/enqueue`) are not used: their parallelism is set by the publisher, which does not know the worker’s `concurrency`. Behind a gateway that changes the path, `deliveryUrl` is the public address, while the route stays under the server’s own context path.',
     examples: [
       {
         id: 'queues-qstash',
-        title: 'Receipts on QStash',
+        title: 'Receipts from a service that runs on an edge platform',
         intro:
-          'In `main.ts` and the classes of the service; the worker is the one of any driver. QStash calls the service back, so the example needs its account and a public address.',
+          'The rider-facing API of Velo moved to an edge platform with no long-running process to poll a queue. QStash keeps the jobs and calls the service back when one is due. The worker is the one of any driver; the example needs a QStash account and a public address.',
         kind: 'code',
-        code: `// main.ts
+        code: `// src/main.ts
 import { QUEUE_QSTASH_CONFIG, QueueQstash } from '@leyyo/queue-qstash';
 
 QueueQstash.create().configure(QUEUE_QSTASH_CONFIG).attach();
 // QUEUE_QSTASH_TOKEN, QUEUE_QSTASH_CURRENT_SIGNING_KEY, QUEUE_QSTASH_NEXT_SIGNING_KEY
 // QUEUE_QSTASH_DELIVERY_URL=https://api.velo.example/rentals-api
 
-// receipt.worker.ts: QStash pushes each job to
+// src/mails/receipt.worker.ts: QStash pushes each job to
 // POST https://api.velo.example/rentals-api/leyyo/queue/qstash/mails.send-receipt
 @Worker()
 class ReceiptWorker {
@@ -635,7 +606,7 @@ class ReceiptWorker {
   }
 }
 
-// rental.service.ts: a receipt a minute after the ride (Upstash-Delay: 60s)
+// src/rentals/rental.service.ts: a receipt a minute after the ride (Upstash-Delay: 60s)
 await queues.get().add('mails.send-receipt', { data: { rentalId: 'r-1001', to: 'ada@example.com' }, delayMs: 60_000 });
 
 await queues.get().add('mails.send-receipt', { data: receipt, priority: 10 });
@@ -654,29 +625,25 @@ await queues.get().add('mails.send-receipt', { data: receipt, priority: 10 });
     examples: [
       {
         id: 'queues-operations',
-        title: 'A hook that logs the connections',
-        intro: 'A hook on the area, attached before the start, as `main.ts` does.',
+        title: 'A log line when a queue connection opens and closes',
+        intro:
+          'Operations asked for one line in the log when each connection opens and closes, with the options it runs with, so “were the workers running at all last night?” has an answer. A hook on the area, attached in `main.ts` before the start.',
         kind: 'run',
-        logs: false,
-        code: `import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+        code: `import { logger } from '@leyyo/core';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [QueueHost],
-  setup: () => {
-    queues.hook({
-      opened: (e) => {
-        out('opened', { area: e.area, tech: e.tech, name: e.name, fields: e.fields });
-      },
-      closed: (e) => {
-        out('closed', e.name);
-      },
-    });
-    QueueMemory.configure({ retries: 5 }).attach();
-  },
+const log = logger.named('velo.ops');
+
+// src/main.ts
+queues.hook({
+  opened: (e) => log.info('queue opened', { name: e.name, tech: e.tech, options: e.fields }),
+  closed: (e) => log.info('queue closed', { name: e.name }),
 });
-await app.stop();`,
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 5 }).attach(); } }); // hide
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
     ],
     nest: 'A board of BullMQ beside the service; metrics through a library of your choice.',
@@ -692,9 +659,11 @@ await app.stop();`,
       {
         id: 'queues-own-driver',
         title: 'The shape of a driver',
-        intro: 'What a driver writes; `QueueMemory` is a complete one to read.',
+        intro:
+          'A partner’s logistics platform has a job system of its own, Acme, and Velo’s battery swaps must run on it. What the driver writes; `QueueMemory` is a complete one to read.',
         kind: 'code',
-        code: `import { QueueBase, QueueSetup, QueueUnavailableError, type QueueErrorClass, type WireJob, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
+        code: `// src/queue-acme.ts
+import { QueueBase, QueueSetup, QueueUnavailableError, type QueueErrorClass, type WireJob, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
 
 export class QueueAcme extends QueueBase<AcmeClient, QueueAcmeOptions> {
   static create(name?: string): QueueSetup<QueueAcme, QueueAcmeOptions> { /* the setup */ }
@@ -710,7 +679,7 @@ export class QueueAcme extends QueueBase<AcmeClient, QueueAcmeOptions> {
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the tests every driver passes
 queueSuite(3, () => QueueAcme.create().configure({ url: process.env.QUEUE_ACME_URL! }));`,
       },
     ],

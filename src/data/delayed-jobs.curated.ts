@@ -15,34 +15,48 @@
  * times.
  *
  * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
- * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
- * each; lines of the test harness end with `// hide`. Edge cases and misuse errors are told in
- * the summary.
+ * is shown as `console.log(expr);`. Each example starts from a moment of a Velo developer told in
+ * its intro and shows the code where it lives in the app, with its file name; the test
+ * application and the memory stores are hidden (`// hide`), and the intro says what they stand
+ * for. Edge cases and misuse errors are told in the summary.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
 import type { PiiSink } from './pii.curated.ts';
 
-/** The time of a round, moved by hand: `later(3 * HOUR)`. */
+/** The time of a round, moved by hand: `later(3 * HOUR)`; the helper is hidden on the page. */
 const clockOf = (): string => `const HOUR = 60 * 60 * 1000;
-const later = (ms: number): Date => new Date(Date.now() + ms); // the time a round runs at`;
+const later = (ms: number): Date => new Date(Date.now() + ms); // hide`;
 
 /** The hooks are told after the work, without waiting; an example gives them a moment. */
 const settleOf = (): string =>
   'const settle = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 20));';
 
+/** The intro sentence of the examples that move time by hand. */
+const ROUNDS =
+  '`runDue(later(...))` runs one round of the runner as if that much time had passed; in the app the runner of every pod runs one every second. The jobs wait in the memory store here (hidden); `main.ts` attaches the SQL store.';
+
 /**
- * The test application of most examples: the memory store of `@leyyo/delayed/testing`, where
- * `main.ts` attaches the SQL store. `classes: []` keeps the runner's host out, so only `runDue`
- * runs rounds.
+ * The test application of most examples (hidden): the memory store of `@leyyo/delayed/testing`,
+ * where `main.ts` attaches the SQL store. `classes: []` keeps the runner's host out, so only
+ * `runDue` runs rounds.
  */
-const appOf = (settings = ''): string => `const app = await testKit.app({
+const appOf = (settings = ''): string => `// main.ts: delayedJobs.use(sqlDelayedStore('main'))${
+  settings === '' ? '' : `\n// settings: { "leyyo.delayed.DelayedSettings": ${settings} }`
+}
+// hide-start
+const app = await testKit.app({
   classes: [],${settings === '' ? '' : `\n  settings: { 'leyyo.delayed.DelayedSettings': ${settings} },`}
   setup: () => {
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.use(memoryDelayedStore());
   },
-});`;
+});
+// hide-end`;
+
+/** The harness imports of most examples (hidden). */
+const HARNESS = `import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide`;
 
 export const DELAYED_JOBS_SECTIONS: readonly PiiSink[] = [
   {
@@ -51,19 +65,18 @@ export const DELAYED_JOBS_SECTIONS: readonly PiiSink[] = [
     principles: ['convention-over-configuration'],
     label: 'A job that runs once, later',
     summary:
-      'Some work belongs to a moment that is hours or days away: remind a customer of an unpaid invoice in three days, release a reserved bike at 18:00, send a mail tomorrow at nine. A delayed job of `@leyyo/delayed` is that work: a class with `@DelayedJob(options?)` that extends `BaseDelayedJob<D>` and writes `run(ctx)`, where `D` is its data. `@DelayedJob` takes no FQN; a job is known by its class’s FQN, so the class carries `@Fqn(FQN)` of its namespace (two classes with one FQN are `leyyo.delayed.duplicate-job`). The options are `maxAttempts` (the tries before the job is parked, at least 1, else `leyyo.delayed.invalid-job`) and `description`, for people only. A job class is injectable like a service, and its `run` is a handler in an `event` context: `messaging.system` is `delayed`, `destination` the job and `messageId` the job’s id. `run` gets a `DelayedJobContext`: `job` (the FQN), `jobId`, `key`, `attempt` (1 for the first try), `runAt`, `data` (as JSON gives it back) and `signal`. A job waits in a store the application attaches once, `delayedJobs.use(store)` (a second store is `leyyo.delayed.store-set`), so it survives restarts and runs once across pods; when it ran it is removed.',
+      'Some work belongs to a moment that is hours or days away: remind a customer of an unpaid invoice in three days, release a reserved bike at 18:00, send a mail tomorrow at nine. Why not `setTimeout`: the timer lives in one process, so a deploy or a restart forgets it, and with five pods each one keeps its own. Why not a queue’s delay: SQS delays at most 15 minutes, BullMQ keeps its delayed jobs in a Redis that must then be kept like a database, and no queue knows the records a job is about. So a delayed job of `@leyyo/delayed` waits in a store the application attaches once, `delayedJobs.use(store)` (a second store is `leyyo.delayed.store-set`): it survives restarts, one pod claims it when it is due, and when it ran it is removed. The job is a class with `@DelayedJob(options?)` that extends `BaseDelayedJob<D>` and writes `run(ctx)`, where `D` is its data. `@DelayedJob` takes no FQN; a job is known by its class’s FQN, so the class carries `@Fqn(FQN)` of its namespace: the store keeps that name, never a function, so the pod that runs the job finds the class even when another pod scheduled it (two classes with one FQN are `leyyo.delayed.duplicate-job`, and a class without `@DelayedJob` is refused when it is scheduled, `leyyo.delayed.not-a-job`). The options are `maxAttempts` (the tries before the job is parked, at least 1, else `leyyo.delayed.invalid-job`) and `description`, for people only. A job class is injectable like a service, and its `run` is a handler in an `event` context: `messaging.system` is `delayed`, `destination` the job and `messageId` the job’s id. `run` gets a `DelayedJobContext`: `job` (the FQN), `jobId`, `key`, `attempt` (1 for the first try), `runAt`, `data` (as JSON gives it back: a `Date` comes back as text) and `signal`.',
     examples: [
       {
         id: 'delayed-first',
-        title: 'A reminder in three hours',
-        intro:
-          'The round an hour later finds nothing due; the one after three hours runs the job, which is then removed. The store is the memory one of `@leyyo/delayed/testing`, where `main.ts` attaches the SQL store; `later(ms)` is the time a round runs at, moved by hand.',
+        title: 'A payment reminder three hours after a declined card',
+        intro: `A rider’s card was declined at the end of a ride, and product wants a friendly reminder three hours later. The first version used \`setTimeout\`, and a deploy that afternoon quietly forgot every reminder. Now the reminder waits in the database. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/billing/invoice-reminder.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
@@ -73,49 +86,28 @@ interface ReminderData {
   customer: string;
 }
 
-@Fqn(FQN)
+@Fqn(FQN) // the name the store keeps, so any pod finds this class
 @DelayedJob({ maxAttempts: 5, description: 'Reminds a customer of an unpaid invoice' })
 class InvoiceReminderJob extends BaseDelayedJob<ReminderData> {
   override async run(ctx: DelayedJobContext<ReminderData>): Promise<void> {
+    // the mail goes out here
     out('reminding', { job: ctx.job, attempt: ctx.attempt, data: ctx.data });
   }
 }
 
 ${appOf()}
+// src/billing/payment.listener.ts: the card was declined
 const { outcome } = await delayedJobs.schedule(InvoiceReminderJob, {
   delayMs: 3 * HOUR,
   data: { invoiceId: 'inv-1042', customer: 'Aiko Tanaka' },
 });
 out('outcome', outcome);
 
-const inOneHour = await delayedJobs.runDue(later(HOUR));
+const inOneHour = await delayedJobs.runDue(later(HOUR)); // nothing due yet
 out('inOneHour', inOneHour);
 
 const inThreeHours = await delayedJobs.runDue(later(3 * HOUR + 1000));
 out('inThreeHours', inThreeHours);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'delayed-not-a-job',
-        title: 'A job class without @DelayedJob',
-        intro: 'The class is refused when it is scheduled.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { BaseDelayedJob, delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
-
-${clockOf()}
-
-class PlainReminder extends BaseDelayedJob<{ invoiceId: string }> {}
-
-${appOf()}
-try {
-  await delayedJobs.schedule(PlainReminder, { delayMs: HOUR, data: { invoiceId: 'inv-1042' } });
-} catch (e) {
-  out('error', (e as DeveloperError).code);
-}
 await app.stop(); // hide`,
       },
     ],
@@ -127,18 +119,18 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Scheduling, a new time, a cancel',
     summary:
-      "`delayedJobs.schedule(Job, input)` takes exactly one of `runAt` and `delayMs` (`DelayedTime`; both or none is `leyyo.delayed.invalid-time`, as is a `delayMs` that is not a whole number of 0 or more), the `data`, and optionally a `key` and `onExists` (`ScheduleInput`). `runAt` is ISO 8601 with a zone, `Z` or an offset, and is kept in UTC; a time without a zone would be another moment on every pod, so it is `InvalidRunAtError` (400). A caller with \"tomorrow at noon\" in a user’s zone gives the user’s offset. `delayMs` is turned into `runAt` when scheduled. The answer is a `ScheduledJob`: `id`, `runAt` and `outcome` (`AddOutcome`: `added`, `kept`, `replaced`). A key makes the job one of its kind (one reminder per invoice): its id is made from the job and the key, the same on every pod, and a second `schedule` with the key keeps the waiting job (`onExists: 'keep'`, the default) or replaces its time and data (`'replace'`; `ExistsPolicy`); an empty key is `leyyo.delayed.invalid-key`. `reschedule(id, when)` gives a waiting job another time (an unknown id is `DelayedJobNotFoundError`, 404). `cancel(id)` removes a job that has not started and answers a `ChangeOutcome`: `done`, `running` or `missing`. `find(id)` gives the stored job, or `undefined` once it ran.",
+      "`delayedJobs.schedule(Job, input)` takes exactly one of `runAt` and `delayMs` (`DelayedTime`; both or none is `leyyo.delayed.invalid-time`, as is a `delayMs` that is not a whole number of 0 or more), the `data`, and optionally a `key` and `onExists` (`ScheduleInput`). `runAt` is ISO 8601 with a zone, `Z` or an offset, and is kept in UTC; a time without a zone would be another moment on every pod, so it is `InvalidRunAtError` (400). A caller with \"tomorrow at noon\" in a user’s zone gives the user’s offset. `delayMs` is turned into `runAt` when scheduled. The answer is a `ScheduledJob`: `id`, `runAt` and `outcome` (`AddOutcome`: `added`, `kept`, `replaced`). A key makes the job one of its kind (one reminder per invoice): its id is made from the job and the key, the same on every pod, so two pods that schedule the same reminder at the same moment still make one job; a second `schedule` with the key keeps the waiting job (`onExists: 'keep'`, the default) or replaces its time and data (`'replace'`; `ExistsPolicy`); an empty key is `leyyo.delayed.invalid-key`. `reschedule(id, when)` gives a waiting job another time (an unknown id is `DelayedJobNotFoundError`, 404). `cancel(id)` removes a job that has not started and answers a `ChangeOutcome`: `done`, `running` or `missing`. `find(id)` gives the stored job, or `undefined` once it ran.",
     examples: [
       {
         id: 'delayed-schedule',
-        title: 'A return reminder at noon in Istanbul',
-        intro: 'The time is kept in UTC; a new time given in another zone is kept in UTC as well.',
+        title: 'A return reminder at noon in Istanbul, for a rental extended twice',
+        intro: `A rider in Istanbul should hear at noon, their noon, that the bike is due back. Then they extend the rental twice: the first extension changes nothing yet, the second swaps the bike, and support moves the reminder once more from the desk in Amsterdam. Every time is kept in UTC. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/rentals/return-reminder.service.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -149,66 +141,42 @@ class ReturnReminderJob extends BaseDelayedJob<{ rentalId: string; bike: string 
 }
 
 ${appOf()}
-const reminder = await delayedJobs.schedule(ReturnReminderJob, {
-  runAt: '2026-11-26T12:00:00+03:00',
-  data: { rentalId: 'r-77', bike: 'b-17' },
-  key: 'rental:r-77',
-});
-out('reminder', reminder);
-
-await delayedJobs.reschedule(reminder.id, { runAt: '2026-11-28T10:00:00+01:00' });
-const stored = await delayedJobs.find(reminder.id);
-out('runAt', stored?.runAt);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'delayed-schedule-key',
-        title: 'One reminder per rental',
-        intro:
-          'The rental is extended twice: the first time the waiting reminder is kept, the second time it is replaced, with the new bike.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
-import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.returns');
-
-@Fqn(FQN)
-@DelayedJob()
-class ReturnReminderJob extends BaseDelayedJob<{ rentalId: string; bike: string }> {
-  override async run(): Promise<void> {}
-}
-
-${appOf()}
 const data = { rentalId: 'r-77', bike: 'b-17' };
-await delayedJobs.schedule(ReturnReminderJob, { runAt: '2026-11-26T12:00:00+03:00', data, key: 'rental:r-77' });
 
+// Noon in Istanbul; the key keeps it one reminder per rental, on every pod
+const reminder = await delayedJobs.schedule(ReturnReminderJob, { runAt: '2026-11-26T12:00:00+03:00', data, key: 'rental:r-77' });
+out('reminder.runAt', reminder.runAt);
+
+// First extension: a reminder is already waiting, so it stays as it is
 const kept = await delayedJobs.schedule(ReturnReminderJob, { runAt: '2026-11-27T09:00:00Z', data, key: 'rental:r-77' });
-out('kept', { outcome: kept.outcome, runAt: kept.runAt });
+out('kept.outcome', kept.outcome);
 
+// Second extension, with another bike: replace the time and the data
 const replaced = await delayedJobs.schedule(ReturnReminderJob, {
   runAt: '2026-11-27T09:00:00Z',
   data: { ...data, bike: 'b-21' },
   key: 'rental:r-77',
   onExists: 'replace',
 });
-out('replaced', { outcome: replaced.outcome, runAt: replaced.runAt });
-out('data', (await delayedJobs.find(replaced.id))?.data);
+out('replaced.outcome', replaced.outcome);
+
+// Support in Amsterdam moves it to 10:00 their time
+await delayedJobs.reschedule(reminder.id, { runAt: '2026-11-28T10:00:00+01:00' });
+const stored = await delayedJobs.find(reminder.id);
+out('stored', { runAt: stored?.runAt, data: stored?.data });
 await app.stop(); // hide`,
       },
       {
         id: 'delayed-schedule-zone',
-        title: 'A time without a zone',
+        title: 'A pick-up time from the admin panel, without a zone',
         intro:
-          '`12:00` would be another moment on every pod, so it is refused; a route answers it with 400.',
+          'The date picker of the admin panel sent `2026-11-26T12:00:00`, no zone. Noon where: on the pods, which run in UTC, or in Istanbul, where the bike is? Rather than guess, the call is refused, and a route answers it with 400.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/admin/pickup.controller.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, InvalidRunAtError } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.pickups');
 
@@ -222,9 +190,8 @@ ${appOf()}
 try {
   await delayedJobs.schedule(PickupReminderJob, { runAt: '2026-11-26T12:00:00', data: { rentalId: 'r-77' } });
 } catch (e) {
-  if (e instanceof InvalidRunAtError) {
-    out('error', e.message);
-  }
+  // a 400 for the admin panel
+  if (e instanceof InvalidRunAtError) out('error', e.message);
 }
 await app.stop(); // hide`,
       },
@@ -236,19 +203,18 @@ await app.stop(); // hide`,
     level: 'beginner',
     label: 'A job that started',
     summary:
-      "A job started when a pod claimed it: from then on until its claim ends, it is never replaced, moved or cancelled; it finishes. `cancel` answers `running` (a cancel never stops a run), `reschedule` throws `DelayedJobRunningError` (409), and `schedule` with its key answers `kept` even with `onExists: 'replace'`. A job that must react to a later change asks for it in its check before it runs (next section), not by being cancelled while it runs.",
+      "A job started when a pod claimed it: from then on until its claim ends, it is never replaced, moved or cancelled; it finishes. `cancel` answers `running` (a cancel never stops a run), `reschedule` throws `DelayedJobRunningError` (409), and `schedule` with its key answers `kept` even with `onExists: 'replace'`. Why so strict: the claim read the job from the store, and the pod runs what it read; a change written after that would never reach the run, so it is refused instead of silently lost. A job that must react to a later change asks for it in its check before it runs (next section), not by being cancelled while it runs.",
     examples: [
       {
         id: 'delayed-running',
-        title: 'Changing a job from inside its run',
-        intro:
-          'The run asks for each change of its own job; every one is refused, and the run ends as it would.',
+        title: 'A job that tries to push itself an hour later',
+        intro: `A hold-release job was written to push itself an hour later on busy days. It never worked, and that is on purpose: once a pod claimed the job, nobody changes it, the job itself included. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/rentals/hold-release.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.rentals');
 ${clockOf()}
@@ -257,6 +223,7 @@ ${clockOf()}
 @DelayedJob()
 class HoldReleaseJob extends BaseDelayedJob<{ bike: string }> {
   override async run(ctx: DelayedJobContext<{ bike: string }>): Promise<void> {
+    // a cancel never stops a run
     out('cancel', await delayedJobs.cancel(ctx.jobId));
 
     try {
@@ -273,6 +240,7 @@ class HoldReleaseJob extends BaseDelayedJob<{ bike: string }> {
 ${appOf()}
 await delayedJobs.schedule(HoldReleaseJob, { delayMs: HOUR, data: { bike: 'b-17' }, key: 'hold:b-17' });
 
+// the run still ended as it would
 const round = await delayedJobs.runDue(later(2 * HOUR));
 out('round', round);
 await app.stop(); // hide`,
@@ -286,29 +254,29 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Checked right before it runs',
     summary:
-      'Between scheduling and the job’s time the world moves on: the invoice was paid, the rental ended, the record is gone. `findSkipReason(ctx)` of `BaseDelayedJob` is asked right before `run`, after the job was claimed: a text is the reason and skips the job for good (it is removed, `run` never runs), `undefined` runs it. The base skips nothing. The round counts the job as `skipped`, and the hook hears it with the reason: `delayedJobs.hook({ finished })` gets a `DelayedJobFinished` for every try that ends (`ran`, `skipped`, `failed`, `parked`, `cancelled`: `DelayedJobOutcome`), with `job`, `jobId`, `key`, `outcome`, `reason`, `attempt`, `runAt`, `at` and the `error` of a failed try. The hooks are told after the work and without waiting, and only the application attaches them (`DelayedJobHook`, or a hook transport of `@leyyo/core`). A check that throws fails the try like a failed run. Jobs tied to records of `@leyyo/entity` get the check written for them (see below).',
+      'Between scheduling and the job’s time the world moves on: the invoice was paid, the rental ended, the record is gone. Cancelling the job from every place that pays or ends a rental would need each of them to know the job; instead the job asks once, at the last moment. `findSkipReason(ctx)` of `BaseDelayedJob` is asked right before `run`, after the job was claimed, so nothing can change the job between the answer and the run: a text is the reason and skips the job for good (it is removed, `run` never runs), `undefined` runs it. The base skips nothing. The round counts the job as `skipped`, and the hook hears it with the reason: `delayedJobs.hook({ finished })` gets a `DelayedJobFinished` for every try that ends (`ran`, `skipped`, `failed`, `parked`, `cancelled`: `DelayedJobOutcome`), with `job`, `jobId`, `key`, `outcome`, `reason`, `attempt`, `runAt`, `at` and the `error` of a failed try. The hooks are told after the work and without waiting, and only the application attaches them (`DelayedJobHook`, or a hook transport of `@leyyo/core`). A check that throws fails the try like a failed run. Jobs tied to records of `@leyyo/entity` get the check written for them (see below).',
     examples: [
       {
         id: 'delayed-skip',
-        title: 'No reminder for a paid invoice',
-        intro:
-          'Two reminders are due; one invoice was paid in between. The hook logs the skip with its reason.',
+        title: 'No reminder for an invoice paid in the meantime',
+        intro: `A rider paid an hour after the reminder was scheduled and still got "You have an unpaid invoice". They wrote to support, a little annoyed. Now the job asks right before it runs, and the hook tells the dashboard why it did not. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/billing/due-reminder.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
 ${settleOf()} // hide
 
-const paid = new Set<string>();
+const paid = new Set<string>(); // the invoices table, in memory for this page
 
 @Fqn(FQN)
 @DelayedJob()
 class DueReminderJob extends BaseDelayedJob<{ invoiceId: string }> {
+  // Asked after the claim, right before run: the answer is as fresh as it gets
   override async findSkipReason(ctx: DelayedJobContext<{ invoiceId: string }>): Promise<string | undefined> {
     return paid.has(ctx.data.invoiceId) ? 'invoice-paid' : undefined;
   }
@@ -318,11 +286,10 @@ class DueReminderJob extends BaseDelayedJob<{ invoiceId: string }> {
 }
 
 ${appOf()}
+// main.ts: what the jobs dashboard shows
 delayedJobs.hook({
   finished: (e) => {
-    if (e.outcome === 'skipped') {
-      out('skipped', { key: e.key, reason: e.reason, attempt: e.attempt });
-    }
+    if (e.outcome === 'skipped') out('skipped', { key: e.key, reason: e.reason, attempt: e.attempt });
   },
 });
 
@@ -344,91 +311,59 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Retries, parking, at least once',
     summary:
-      'A try fails when `run` or the check throws. A failure that no later try mends parks the job at once, on that try: an error whose status is a 4xx but 408, 409 and 429, the caller’s own (a wrong message, a validation error, a record that is not there), as the handler pipeline gives its status. A 408 (a timeout), a 429 (too many requests), a 5xx and an error without a status are tried again, and so is a 409 since 0.1.3: a run whose write lost a race (`RevisionConflictError`, `DocumentChangedError`, a `ConflictError`) reads again on its next try, where the change it lost to may make its check skip the job or its work go through. Any other failure is tried again after a wait that doubles from `retryMs` (a second) up to 5 minutes, with a little jitter so the pods do not retry together; `ctx.attempt` counts the tries and the stored job keeps the error of the last one (`lastError`: its class name and message, `DelayedJobError`). After `maxAttempts` (the job’s own option, else the setting, 10) the job is parked: it stays in the store with `parkedAt`, is never due again and is logged as an error, waiting for a developer (`a delayed job failed its last try and was parked`, with `job`, `jobId`, `attempt` and the `error`; each failed try also leaves the `handler failed` line of the job, as every handler does). `reschedule` lets a parked job wait again with its tries back at 0; `cancel` removes it. A job of a class this process does not know (an older or a newer deploy) is parked at once, never claimed again and again, with the error line `a delayed job of an unknown class was parked` and the `lastError` `No @DelayedJob class is known as velo.billing.RetiredReminderJob in this process`. A class that is a job but does not write `run` fails every try with `HalfWrittenJob does not write run(ctx)` (a `DeveloperError`) and is parked after its last one. Delivery is at least once: a pod holds a claim for `leaseMs` and holds it again every third of it while the job runs; a pod that dies holds its jobs until their claims end, and another pod then runs them again. So `run` uses `ctx.jobId`, the same on every try, as the idempotency key of its work, and long work checks `ctx.signal`, aborted when the pod loses the claim or stops. `delayedJobs.listParked({ limit, offset })` lists the parked jobs for a developer, the latest parked first (then by id), in the shape of every list: `{ items, pagination: { limit, offset, total } }` (`ParkedJobs`). `limit` is 1 to 100, 20 when left out, and `offset` 0 or more; a value outside is corrected, never refused, and `pagination` says what was used.',
+      'A try fails when `run` or the check throws. A failure that no later try mends parks the job at once, on that try: an error whose status is a 4xx but 408, 409 and 429, the caller’s own (a wrong message, a validation error, a record that is not there), as the handler pipeline gives its status; trying a letter without an address ten times only fills the log. A 408 (a timeout), a 429 (too many requests), a 5xx and an error without a status are tried again, and so is a 409 since 0.1.3: a run whose write lost a race (`RevisionConflictError`, `DocumentChangedError`, a `ConflictError`) reads again on its next try, where the change it lost to may make its check skip the job or its work go through. Any other failure is tried again after a wait that doubles from `retryMs` (a second) up to 5 minutes, with a little jitter so the pods do not retry together; `ctx.attempt` counts the tries and the stored job keeps the error of the last one (`lastError`: its class name and message, `DelayedJobError`). After `maxAttempts` (the job’s own option, else the setting, 10) the job is parked: it stays in the store with `parkedAt`, is never due again and is logged as an error, waiting for a developer (`a delayed job failed its last try and was parked`, with `job`, `jobId`, `attempt` and the `error`; each failed try also leaves the `handler failed` line of the job, as every handler does). `reschedule` lets a parked job wait again with its tries back at 0; `cancel` removes it. A job of a class this process does not know (an older or a newer deploy) is parked at once, never claimed again and again, with the error line `a delayed job of an unknown class was parked` and the `lastError` `No @DelayedJob class is known as velo.billing.RetiredReminderJob in this process`. A class that is a job but does not write `run` fails every try with `HalfWrittenJob does not write run(ctx)` (a `DeveloperError`) and is parked after its last one. "Runs once across pods" means one pod at a time, not exactly once: delivery is at least once. A pod holds a claim for `leaseMs` and holds it again every third of it while the job runs; a pod that dies holds its jobs until their claims end, and another pod then runs them again. So `run` uses `ctx.jobId`, the same on every try, as the idempotency key of its work (the mail provider’s idempotency header, a unique key on the row it writes), and long work checks `ctx.signal`, aborted when the pod loses the claim or stops. `delayedJobs.listParked({ limit, offset })` lists the parked jobs for a developer, the latest parked first (then by id), in the shape of every list: `{ items, pagination: { limit, offset, total } }` (`ParkedJobs`). `limit` is 1 to 100, 20 when left out, and `offset` 0 or more; a value outside is corrected, never refused, and `pagination` says what was used.',
     examples: [
       {
         id: 'delayed-parked',
-        title: 'A mail provider that is down',
-        intro: 'Both tries fail and the job is parked; the second round counts it as `parked`.',
+        title: 'The mail provider was down all night',
+        intro: `The receipt mails failed through the night: two tries, then the job was parked for a person instead of hammering a provider that was down. In the morning the provider is back, and a developer gives the parked job a new time. \`ctx.jobId\` goes to the provider as the idempotency key, so a mail that did get out during the night is not sent twice. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { BadGatewayError, defineNamespace, Fqn } from '@leyyo/core';
-import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+        code: `// src/billing/receipt-mail.job.ts
+import { BadGatewayError, defineNamespace, Fqn } from '@leyyo/core';
+import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
+${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
 
-@Fqn(FQN)
-@DelayedJob({ maxAttempts: 2 })
-class ReceiptMailJob extends BaseDelayedJob<{ invoiceId: string }> {
-  override async run(): Promise<void> {
-    throw new BadGatewayError('The mail provider did not answer');
-  }
-}
-
-${appOf()}
-const { id } = await delayedJobs.schedule(ReceiptMailJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042' }, key: 'receipt:inv-1042' });
-
-const firstTry = await delayedJobs.runDue(later(2 * HOUR));
-out('firstTry', firstTry);
-const secondTry = await delayedJobs.runDue(later(3 * HOUR));
-out('secondTry', secondTry);
-
-const job = await delayedJobs.find(id);
-out('job', { attempt: job?.attempt, lastError: job?.lastError });
-await app.stop(); // hide`,
-      },
-      {
-        id: 'delayed-parked-reschedule',
-        title: 'The provider is back',
-        intro:
-          'The parked job gets a new time and its tries back; `ctx.jobId` is the idempotency key of the mail, the same on every try.',
-        kind: 'run',
-        logs: false,
-        code: `import { BadGatewayError, defineNamespace, Fqn } from '@leyyo/core';
-import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.receipts');
-${clockOf()}
-
-const mailProvider = { isUp: false };
+const mailProvider = { isUp: false }; // hide
 
 @Fqn(FQN)
 @DelayedJob({ maxAttempts: 2 })
 class ReceiptMailJob extends BaseDelayedJob<{ invoiceId: string }> {
   override async run(ctx: DelayedJobContext<{ invoiceId: string }>): Promise<void> {
     if (!mailProvider.isUp) throw new BadGatewayError('The mail provider did not answer');
+    // the same jobId on every try: the provider sends one mail per key
     out('sending', { invoiceId: ctx.data.invoiceId, attempt: ctx.attempt, idempotencyKey: ctx.jobId });
   }
 }
 
 ${appOf()}
 const { id } = await delayedJobs.schedule(ReceiptMailJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042' }, key: 'receipt:inv-1042' });
-await delayedJobs.runDue(later(2 * HOUR)); // hide
-await delayedJobs.runDue(later(3 * HOUR)); // hide
 
-mailProvider.isUp = true;
+// The night: two tries, then parked
+out('firstTry', await delayedJobs.runDue(later(2 * HOUR)));
+out('secondTry', await delayedJobs.runDue(later(3 * HOUR)));
+const parked = await delayedJobs.find(id);
+out('parked', { attempt: parked?.attempt, lastError: parked?.lastError });
+
+// The morning: the provider is back, the job waits again with its tries at 0
+mailProvider.isUp = true; // hide
 await delayedJobs.reschedule(id, { delayMs: 10 * HOUR });
-out('attempt', (await delayedJobs.find(id))?.attempt);
-
 await delayedJobs.runDue(later(11 * HOUR));
 await app.stop(); // hide`,
       },
       {
         id: 'delayed-final',
-        title: 'A letter without an address, a printer that is busy',
-        intro:
-          'Four letters fail on their first try: the two without an address (422) are parked at once although five tries are allowed; the busy printer (429) and the letter whose invoice another pod changed at the same moment (409) wait for another try.',
+        title: 'Dunning letters: a missing address, a busy printer',
+        intro: `Four letters go to the print service at once. Two invoices have no postal address (422): another try will not find one, so those are parked at once although five tries are allowed. The busy printer (429) and the letter whose invoice another pod changed at the same moment (409) wait for another try. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, Fqn, TooManyRequestsError, UnprocessableContentError } from '@leyyo/core';
+        code: `// src/billing/dunning-letter.job.ts
+import { ConflictError, defineNamespace, Fqn, TooManyRequestsError, UnprocessableContentError } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
@@ -443,6 +378,7 @@ interface LetterData {
 class DunningLetterJob extends BaseDelayedJob<LetterData> {
   override async run(ctx: DelayedJobContext<LetterData>): Promise<void> {
     if (ctx.data.address === '') throw new UnprocessableContentError('The invoice has no postal address');
+    // what the print service answers for the others today
     if (ctx.data.invoiceId === 'inv-1045') throw new ConflictError('The invoice was changed by another write');
     throw new TooManyRequestsError('The print service is busy');
   }
@@ -462,9 +398,11 @@ for (const data of letters) {
 const round = await delayedJobs.runDue(later(2 * HOUR));
 out('round', round);
 
+// src/admin/parked-jobs.controller.ts: what a developer looks at
 const parked = await delayedJobs.listParked({ limit: 20 });
 out('pagination', parked.pagination);
-out('parked', parked.items.map((job) => ({ key: job.key, attempt: job.attempt, lastError: job.lastError })));
+const byKey = parked.items.map((job) => ({ key: job.key, attempt: job.attempt, lastError: job.lastError })).sort((a, b) => String(a.key).localeCompare(String(b.key))); // both parked in the same millisecond: by invoice
+out('parked', byKey);
 await app.stop(); // hide`,
       },
     ],
@@ -476,24 +414,23 @@ await app.stop(); // hide`,
     principles: ['12f-3'],
     label: 'The runner, its settings and metrics',
     summary:
-      'Every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store stops the start (`leyyo.delayed.no-store`). Each round claims the due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `batchSize`, and runs at most `concurrency` of them at a time; after a full batch the next round starts at once, else after `intervalMs`. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
+      'Where does a job run? In whichever pod claims it: every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store stops the start (`leyyo.delayed.no-store`). Each round claims the due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `batchSize`, and runs at most `concurrency` of them at a time; after a full batch the next round starts at once, else after `intervalMs`. Five pods share the due jobs this way: a pod claims a job before it runs it, so one pod runs it. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
     examples: [
       {
         id: 'delayed-batch',
-        title: 'A batch of two',
-        intro:
-          'Three jobs are due and a round takes two; the settings come from the settings file, here from the test application.',
+        title: 'A smaller batch while the database is migrated',
+        intro: `Ops lowered the batch size to two while the database was being migrated, without a deploy: the settings change while the service runs. Three battery rechecks were due; a round took two, and the next round the third. ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/fleet/battery-recheck.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
 ${clockOf()}
 
-const checked: string[] = [];
+const checked: string[] = []; // the bikes the job looked at
 
 @Fqn(FQN)
 @DelayedJob()
@@ -512,19 +449,20 @@ const firstRound = await delayedJobs.runDue(later(4 * HOUR));
 out('firstRound', firstRound);
 const secondRound = await delayedJobs.runDue(later(4 * HOUR));
 out('secondRound', secondRound);
+// the oldest first
 out('checked', checked);
 await app.stop(); // hide`,
       },
       {
         id: 'delayed-main',
-        title: 'main.ts and the settings file',
-        intro: 'The store is attached once; the host joins the lifecycle on its own.',
+        title: 'Where it goes in main.ts',
+        intro: 'The store is attached once; the host joins the lifecycle on its own, in every pod.',
         kind: 'code',
         code: `// main.ts
 import { delayedJobs } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
 
-delayedJobs.use(sqlDelayedStore('main'));
+delayedJobs.use(sqlDelayedStore('main')); // the connection the service already has
 delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skipped (with its reason), failed, parked, cancelled
 
 // settings: changeable while it runs
@@ -543,15 +481,14 @@ delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skippe
     examples: [
       {
         id: 'delayed-tick',
-        title: 'Two triggers of a platform cron',
-        intro:
-          'A round takes two jobs. The first trigger runs rounds until one finds less than two; the second, whose deadline has passed, runs one round and leaves the rest to the third.',
+        title: 'Hold expiries on a platform that keeps no process',
+        intro: `Velo’s partner kiosks run on functions, which live only while a call runs. A round takes two jobs. The first cron call runs rounds until one finds less than two; the second, whose deadline has passed, runs one round and leaves the rest to the third. The jobs wait in the memory store here (hidden).`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/kiosk/hold-expiry.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.fleet');
 ${clockOf()}
@@ -572,7 +509,7 @@ out('firstTrigger', firstTrigger);
 for (const bike of ['b-41', 'b-42', 'b-43']) {
   await delayedJobs.schedule(HoldExpiryJob, { delayMs: HOUR, data: { bike } });
 }
-const lateTrigger = await delayedJobs.tick({ at: later(2 * HOUR), deadline: new Date(0) });
+const lateTrigger = await delayedJobs.tick({ at: later(2 * HOUR), deadline: new Date(0) }); // its time is already up
 out('lateTrigger', lateTrigger);
 const nextTrigger = await delayedJobs.tick({ at: later(2 * HOUR) });
 out('nextTrigger', nextTrigger);
@@ -580,16 +517,16 @@ await app.stop(); // hide`,
       },
       {
         id: 'delayed-function',
-        title: 'The scheduled trigger of a function',
+        title: 'The cron entry of a function',
         intro:
           'The settings turn the timer off; the platform’s cron calls the export every minute.',
         kind: 'code',
         code: `// settings
 { "leyyo.delayed.DelayedSettings": { "isTimed": false } }
 
-// the entry the platform's cron calls, every minute, with 30 seconds to run
+// src/entry.ts: the platform's cron calls it every minute, with 30 seconds to run
 export const scheduled = async (): Promise<void> => {
-  await delayedJobs.tick({ deadline: new Date(Date.now() + 25_000) });
+  await delayedJobs.tick({ deadline: new Date(Date.now() + 25_000) }); // leave a round's time before the limit
 };`,
         result:
           'Each call runs rounds of due jobs for at most about 25 seconds and returns; a job comes due at most a minute before a call runs it.',
@@ -603,20 +540,22 @@ export const scheduled = async (): Promise<void> => {
     principles: ['solid-d'],
     label: 'The stores: SQL and document databases',
     summary:
-      'The application attaches the connection it already has and names it, as with the scheduler: a name, a DI token or the object itself (`SqlRef`, `DocumentRef`). `@leyyo/delayed-sql`’s `sqlDelayedStore(ref, { shouldCreateTables })` keeps the jobs in the table `delayed_jobs` of a connection, and the references of their records in `delayed_job_refs` (see the jobs of a removed record below), of `@leyyo/sql` (`SqlDelayedStoreOptions`): PostgreSQL, CockroachDB and YugabyteDB (`TIMESTAMPTZ`, claimed in one statement with `FOR UPDATE SKIP LOCKED`, so pods that claim at once take different jobs), SQLite (ISO 8601 text, one statement), MySQL, TiDB, SQL Server and Oracle 23ai (epoch milliseconds, the same moment whatever the zone of the server or the session) and Spanner (`TIMESTAMP`, JSON kept as text, no partial index). The last five claim in three steps: the due ids, a conditional mark of them, and the rows this round marked; pods that claim at once may pick the same ids, and each row still goes to one pod, the others get fewer. A new job is a plain `INSERT` and a key used again is the database’s duplicate key (`SqlDuplicateError`), then kept or replaced; Spanner, which answers a failing statement slowly and has its client try it again, uses `INSERT OR IGNORE` instead. Another database stops the start (`leyyo.delayed.sql.unsupported-database`). `shouldCreateTables: true` creates both tables and the index on `run_at` whenever the store opens; without it the schema step makes them (next section), and a store that opens without them stops the start (`leyyo.delayed.sql.missing-table`); a store on a connection name with nothing behind it stops it with `leyyo.delayed.sql.not-found`. `@leyyo/delayed-document`’s `documentDelayedStore(ref, { collection, shouldCreateCollections })` keeps one document per job in `delayed_jobs` of any store of `@leyyo/document` (Couchbase, MongoDB, Cosmos DB, DynamoDB, Firestore, ...) (`DocumentDelayedStoreOptions`): a document is the job plus `availableAt`, its `runAt` while it waits and the end of its claim while it runs, so one condition and one index (`ix_delayed_jobs_available`) find the due jobs, and a second one on the list field `refs` (`ix_delayed_jobs_refs`) the jobs of a record; `shouldCreateCollections: true` makes the collection and both indexes whenever the store opens, else the schema step does; every change reads the job and writes it guarded by its CAS, and a write that lost a race reads again, up to 5 times (`DocumentChangedError` after that). The parked jobs of `listParked` are one select with `LIMIT` and `OFFSET` (`OFFSET ... FETCH NEXT` on SQL Server and Oracle) and a count on SQL, a `find` on `parkedAt` and a `count`, read consistently, on a document store. The shared suite of the stores passed on the nine SQL databases (Spanner on its emulator) and on the memory store of `@leyyo/document`, MongoDB, Couchbase and the local images of Firestore, DynamoDB and Cosmos DB. Both work on the pods’ clocks: keep them in sync (NTP). There is no Redis store: a lost job is a job that never runs.',
+      'The application attaches the connection it already has and names it, as with the scheduler: a name, a DI token or the object itself (`SqlRef`, `DocumentRef`). There is no Redis store, on purpose: a lost job is a job that never runs, and a lost tie is a job that runs although its record is gone, so the jobs live in a database that keeps its data. `@leyyo/delayed-sql`’s `sqlDelayedStore(ref, { shouldCreateTables })` keeps the jobs in the table `delayed_jobs` of a connection, and the references of their records in `delayed_job_refs` (see the jobs of a removed record below), of `@leyyo/sql` (`SqlDelayedStoreOptions`): PostgreSQL, CockroachDB and YugabyteDB (`TIMESTAMPTZ`, claimed in one statement with `FOR UPDATE SKIP LOCKED`, so pods that claim at once take different jobs), SQLite (ISO 8601 text, one statement), MySQL, TiDB, SQL Server and Oracle 23ai (epoch milliseconds, the same moment whatever the zone of the server or the session) and Spanner (`TIMESTAMP`, JSON kept as text, no partial index). The last five claim in three steps: the due ids, a conditional mark of them, and the rows this round marked; pods that claim at once may pick the same ids, and each row still goes to one pod, the others get fewer. A new job is a plain `INSERT` and a key used again is the database’s duplicate key (`SqlDuplicateError`), then kept or replaced; Spanner, which answers a failing statement slowly and has its client try it again, uses `INSERT OR IGNORE` instead. Another database stops the start (`leyyo.delayed.sql.unsupported-database`). `shouldCreateTables: true` creates both tables and the index on `run_at` whenever the store opens; without it the schema step makes them (next section), and a store that opens without them stops the start (`leyyo.delayed.sql.missing-table`); a store on a connection name with nothing behind it stops it with `leyyo.delayed.sql.not-found`. `@leyyo/delayed-document`’s `documentDelayedStore(ref, { collection, shouldCreateCollections })` keeps one document per job in `delayed_jobs` of any store of `@leyyo/document` (Couchbase, MongoDB, Cosmos DB, DynamoDB, Firestore, ...) (`DocumentDelayedStoreOptions`): a document is the job plus `availableAt`, its `runAt` while it waits and the end of its claim while it runs, so one condition and one index (`ix_delayed_jobs_available`) find the due jobs, and a second one on the list field `refs` (`ix_delayed_jobs_refs`) the jobs of a record; `shouldCreateCollections: true` makes the collection and both indexes whenever the store opens, else the schema step does; every change reads the job and writes it guarded by its CAS, and a write that lost a race reads again, up to 5 times (`DocumentChangedError` after that). The parked jobs of `listParked` are one select with `LIMIT` and `OFFSET` (`OFFSET ... FETCH NEXT` on SQL Server and Oracle) and a count on SQL, a `find` on `parkedAt` and a `count`, read consistently, on a document store. The shared suite of the stores passed on the nine SQL databases (Spanner on its emulator) and on the memory store of `@leyyo/document`, MongoDB, Couchbase and the local images of Firestore, DynamoDB and Cosmos DB. Both work on the pods’ clocks: keep them in sync (NTP).',
     examples: [
       {
         id: 'delayed-sql',
-        title: 'On SQLite in memory',
-        intro: 'The same jobs in the table `delayed_jobs`; a row goes when its job ran.',
+        title: 'The DBA asks what this new table is',
+        intro:
+          'One row per waiting job, in the database the service already has; a row goes when its job ran. PostgreSQL in the app, SQLite in memory here (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/billing/late-fee.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
 import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
@@ -627,13 +566,16 @@ class LateFeeJob extends BaseDelayedJob<{ invoiceId: string; feeEur: number }> {
   override async run(): Promise<void> {}
 }
 
+// main.ts: SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); delayedJobs.use(sqlDelayedStore('main'))
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach(); // main.ts: SqlPostgres
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
     delayedJobs.use(sqlDelayedStore('main', { shouldCreateTables: true }));
   },
 });
+// hide-end
 await delayedJobs.schedule(LateFeeJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042', feeEur: 5 }, key: 'fee:inv-1042' });
 await delayedJobs.schedule(LateFeeJob, { delayMs: 3 * HOUR, data: { invoiceId: 'inv-1043', feeEur: 5 }, key: 'fee:inv-1043' });
 
@@ -641,24 +583,25 @@ const query = 'SELECT job, job_key, data, attempt, claimed_by, parked_at FROM de
 const before = await sqls.get().execute(query);
 out('before', before.rows);
 
-await delayedJobs.runDue(later(2 * HOUR));
+await delayedJobs.runDue(later(2 * HOUR)); // two hours later, the first fee was charged
 const after = await sqls.get().execute(query);
 out('after', after.rows);
 await app.stop(); // hide`,
       },
       {
         id: 'delayed-document',
-        title: 'On a document store',
+        title: 'On MongoDB',
         intro:
-          'One document per job; the memory store of `@leyyo/document/testing` stands in for MongoDB.',
+          'The dunning service keeps everything in MongoDB, so its jobs go there too: one document per job. The memory store of `@leyyo/document/testing` stands in for MongoDB here (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/dunning/dunning-mail.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { documentDelayedStore } from '@leyyo/delayed-document';
 import { DocumentHost, documents } from '@leyyo/document';
-import { DocumentMemory } from '@leyyo/document/testing';
-import { testKit } from '@leyyo/test';
+import { DocumentMemory } from '@leyyo/document/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.billing');
 ${clockOf()}
@@ -669,13 +612,16 @@ class DunningMailJob extends BaseDelayedJob<{ invoiceId: string }> {
   override async run(): Promise<void> {}
 }
 
+// main.ts: DocumentMongodb.configure(DOCUMENT_MONGODB_CONFIG).attach(); delayedJobs.use(documentDelayedStore('main'))
+// hide-start
 const app = await testKit.app({
   classes: [DocumentHost],
   setup: () => {
-    DocumentMemory.configure({}).attach(); // main.ts: DocumentMongodb.configure(DOCUMENT_MONGODB_CONFIG).attach()
+    DocumentMemory.configure({}).attach();
     delayedJobs.use(documentDelayedStore('main', { shouldCreateCollections: true }));
   },
 });
+// hide-end
 const { id } = await delayedJobs.schedule(DunningMailJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042' }, key: 'dunning:inv-1042' });
 
 const stored = await documents.get().collection('delayed_jobs').get(id);
@@ -695,76 +641,65 @@ await app.stop(); // hide`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      'The table or collection of the store and its indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). It is made in one of two ways, as the entity stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step delayed` only this step) before the new version starts, with a database user allowed to change the schema, since pods would race to make it and the application’s user should not change it. `true` makes it at start anywhere, `false` never; a run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods. A store has it as `planSchema()` (one line per table or collection with its index) and `applySchema()`; `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `shouldCreateTables` / `shouldCreateCollections` still make it whenever the store opens, whatever the environment: for a test or a small service only.',
+      'The table or collection of the store and its indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). It is made in one of two ways, as the entity stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step delayed` only this step) before the new version starts, with a database user allowed to change the schema. Why not at start in production: ten pods starting at once would race to make the same table, and the application’s own database user should not be allowed to change the schema. The dry run prints `delayed --dry-run: nothing changed` and the statements of the step; the run prints `delayed: ensured` once the tables and the index exist. A small service that makes its tables at start everywhere sets `DELAYED_SCHEMA_ON_START=true`. `true` makes it at start anywhere, `false` never; a run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods. A store has it as `planSchema()` (one line per table or collection with its index) and `applySchema()`; `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `shouldCreateTables` / `shouldCreateCollections` still make it whenever the store opens, whatever the environment: for a test or a small service only.',
     examples: [
       {
         id: 'delayed-schema',
-        title: 'A developer machine',
+        title: 'Works on my machine, stops in production',
         intro:
-          'The SQL store on SQLite in memory, without `shouldCreateTables`; the runner’s host starts with the application (without its timer). In development the start makes the tables.',
+          'On a developer’s machine the start makes the tables, so nobody runs a migration by hand. The same image started in production, before the deploy step ran, stops at once on the missing table instead of failing at the first reminder an hour later. `startApp` stands for the start of the application with `DEPLOY_ENV` set, on SQLite in memory (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { DelayedHost, delayedJobs } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [SqlHost, DelayedHost],
-  config: { DEPLOY_ENV: 'development' },
-  settings: { 'leyyo.delayed.DelayedSettings': { isTimed: false } },
-  setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-    delayedJobs.use(sqlDelayedStore('main'));
-  },
-});
-
-const { rows } = await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
-out('tables', rows.map((row) => row['name']));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'delayed-schema-production',
-        title: 'Production, before the deploy step',
-        intro: 'The same start in production stops on the missing table; the deploy step makes it.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// main.ts
+import { DeveloperError } from '@leyyo/core';
 import { DelayedHost, delayedJobs } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-try {
-  await testKit.app({
+// hide-start
+const startApp = (env: string) =>
+  testKit.app({
     classes: [SqlHost, DelayedHost],
-    config: { DEPLOY_ENV: 'production' },
+    config: { DEPLOY_ENV: env },
     settings: { 'leyyo.delayed.DelayedSettings': { isTimed: false } },
     setup: () => {
       SqlSqlite.create().configure({ file: ':memory:' }).attach();
       delayedJobs.use(sqlDelayedStore('main'));
     },
   });
+// hide-end
+
+// DEPLOY_ENV=development: the start makes the tables
+const devApp = await startApp('development');
+const { rows } = await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
+out('tables', rows.map((row) => row['name']));
+await devApp.stop();
+
+// DEPLOY_ENV=production, before the deploy step ran
+try {
+  await startApp('production');
 } catch (e) {
   out('error', (e as DeveloperError).code);
 }`,
       },
       {
         id: 'delayed-schema-step',
-        title: 'The deploy step delayed',
+        title: 'The deploy step, before the new version starts',
         intro:
-          'What `leyyo run core.schema --step delayed` runs: the plan (`--dry-run` prints it), then the step, which can run again.',
+          'What `leyyo run core.schema --step delayed` runs in the deploy Job: the plan, which `--dry-run` prints for review, then the step, which a second deploy can run again without harm. SQLite in memory here (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { schemaSteps } from '@leyyo/core';
+        code: `// what leyyo run core.schema --step delayed does
+import { schemaSteps } from '@leyyo/core';
 import { delayedJobs } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
 import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   config: { DEPLOY_ENV: 'production' },
@@ -773,6 +708,7 @@ const app = await testKit.app({
     delayedJobs.use(sqlDelayedStore('main'));
   },
 });
+// hide-end
 
 const step = schemaSteps.list().find((s) => s.name === 'delayed');
 out('plan', await step?.plan());
@@ -783,24 +719,6 @@ const { rows } = await sqls.get().execute("SELECT name FROM sqlite_master WHERE 
 out('tables', rows.map((row) => row['name']));
 await app.stop(); // hide`,
       },
-      {
-        id: 'delayed-schema-deploy',
-        title: 'The deploy step and the values',
-        intro: 'One step for every package that keeps data; the pods never touch the schema.',
-        kind: 'code',
-        code: `# a developer machine: nothing to set, the start makes the tables
-DEPLOY_ENV=development
-
-# production: the Job (or init container) of the deploy, with a user allowed to change the schema
-leyyo run core.schema --dry-run              # the plans of every step: delayed, entity, ...
-leyyo run core.schema                        # or only this one: --step delayed
-
-# a small service that makes its tables at start everywhere
-DEPLOY_ENV=production
-DELAYED_SCHEMA_ON_START=true`,
-        result:
-          'The dry run prints `delayed --dry-run: nothing changed` and the statements of the step; the run prints `delayed: ensured` once the tables and the index exist.',
-      },
     ],
     nest: 'TypeORM’s `synchronize` or its migrations, run by hand or at start; BullMQ needs no schema, its Redis keys are made as it writes.',
   },
@@ -810,22 +728,21 @@ DELAYED_SCHEMA_ON_START=true`,
     principles: ['single-source'],
     label: 'Jobs tied to records',
     summary:
-      'A reminder about an invoice should not go out when the invoice is gone, in the trash or paid. `@leyyo/delayed-entity` writes that check for jobs about records of `@leyyo/entity`: a job extends `EntityDelayedJob<D>` instead of `BaseDelayedJob`, and its data (`TiedJobData`) names its records in `records`, each made by `recordTies.of(Entity, id, options?)` (`RecordTie`): the entity’s FQN, the id, and what the job expects (`TieOptions`, `TieExpectation`): `isolation` (the isolation values of an isolated entity), `revision` (any later write skips the job) or a `field` (a dotted path) with the `values` it may have (one without the other is `leyyo.delayed.entity.invalid-tie`). Right before the job runs, its `findSkipReason` reads each record from its store, past the cache (`Repo.stateIn`, `Repo.readIn`), and skips the job for good with a `RecordSkipReason`: `record-removed` (removed for good), `record-trashed` (in the trash), `record-changed` (written since the `revision`), `record-moved-on` (the field left its `values`). `skipWhen` (`SkipWhen`) says when: `any` (the default) at the first record that is not as expected, `all` only when none is (`records-gone`). A job without records runs. The skip is final: a record recovered after the job’s time does not bring the job back; one recovered before it lets the job run. A job with checks of its own overrides `findSkipReason` and calls `super.findSkipReason(ctx)` first. `recordTies.of` takes the entity by its class or by its FQN. A record of another service is read through the entity’s remote, registered once with `pairSources.remote(entity, remote)` of `@leyyo/entity` (the `@Remote` of the service that owns it, as relations read it): as its live portion, so a `field` is a field of the portion, there is no `revision` to expect (`leyyo.delayed.entity.invalid-tie`), and a record removed or in the trash is `record-removed`, since a remote does not tell them apart. A remote that cannot be reached fails the try, which is tried again; a 4xx answer (a refused token) parks the job at once. An entity with neither a repository nor a remote in this service is `leyyo.delayed.entity.no-source` when tied, and fails the try when the job runs. The jobs are not entities themselves, and work on every store.',
+      'A reminder about an invoice should not go out when the invoice is gone, in the trash or paid. `@leyyo/delayed-entity` writes that check for jobs about records of `@leyyo/entity`: a job extends `EntityDelayedJob<D>` instead of `BaseDelayedJob`, and its data (`TiedJobData`) names its records in `records`, each made by `recordTies.of(Entity, id, options?)` (`RecordTie`): the entity’s FQN, the id, and what the job expects (`TieOptions`, `TieExpectation`): `isolation` (the isolation values of an isolated entity), `revision` (any later write skips the job) or a `field` (a dotted path) with the `values` it may have (one without the other is `leyyo.delayed.entity.invalid-tie`). Right before the job runs, its `findSkipReason` reads each record from its store, past the cache (`Repo.stateIn`, `Repo.readIn`), since a cached copy may be the one from before the change, and skips the job for good with a `RecordSkipReason`: `record-removed` (removed for good), `record-trashed` (in the trash), `record-changed` (written since the `revision`), `record-moved-on` (the field left its `values`). `skipWhen` (`SkipWhen`) says when: `any` (the default) at the first record that is not as expected, `all` only when none is (`records-gone`). A job without records runs. The skip is final: a record recovered after the job’s time does not bring the job back; one recovered before it lets the job run. A job with checks of its own overrides `findSkipReason` and calls `super.findSkipReason(ctx)` first. `recordTies.of` takes the entity by its class or by its FQN. Why the job is not an entity with relations, as first designed: the check gives the same results with no reverse index, no worker and no store of its own, works on any store of `@leyyo/delayed`, and also sees a record that is live but moved on, which relations cannot; the cost is that a job of a deleted record waits until its time and is skipped then (or is cancelled at once, next section). A record of another service is read through the entity’s remote, registered once with `pairSources.remote(entity, remote)` of `@leyyo/entity` (the `@Remote` of the service that owns it, as relations read it): as its live portion, so a `field` is a field of the portion, there is no `revision` to expect (`leyyo.delayed.entity.invalid-tie`), and a record removed or in the trash is `record-removed`, since a remote does not tell them apart. A remote that cannot be reached fails the try, which is tried again; a 4xx answer (a refused token) parks the job at once. An entity with neither a repository nor a remote in this service is `leyyo.delayed.entity.no-source` when tied, and fails the try when the job runs.',
     examples: [
       {
         id: 'delayed-records',
-        title: 'Five invoices, five reminders',
-        intro:
-          'Each invoice changes in another way before its reminder is due; the hook keeps the outcome of each, and only the reminder about an unchanged invoice runs.',
+        title: 'Reminders and statements about invoices that moved on',
+        intro: `Every invoice gets a payment reminder three days after it is sent, and some customers get a statement of two invoices. By the time they are due, one invoice was paid, one is in the trash, one was removed and one was corrected. Only the reminders and statements that still make sense go out; the hook tells the dashboard why the others did not. The invoices are on the memory entity store here (hidden). ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
+        code: `// src/invoicing/payment-reminder.job.ts
+import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
 import { EntityDelayedJob, recordTies, type TiedJobData } from '@leyyo/delayed-entity';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { Entity, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+${HARNESS}
 
 const FQN = defineNamespace('velo.invoicing');
 ${clockOf()}
@@ -851,27 +768,42 @@ class PaymentReminderJob extends EntityDelayedJob<TiedJobData> {
   }
 }
 
-const outcomes = new Map<string, string>();
+@Fqn(FQN)
+@DelayedJob()
+class StatementJob extends EntityDelayedJob<TiedJobData> {
+  override async run(): Promise<void> {}
+}
+
+const outcomes = new Map<string, string>(); // what the jobs dashboard shows
+// hide-start
 const app = await testKit.app({
   setup: () => {
     MemoryEntityStore.create().attach();
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.use(memoryDelayedStore());
     delayedJobs.hook({ finished: (e) => { outcomes.set(String(e.key), e.reason ?? e.outcome); } });
   },
 });
+// hide-end
 const invoices = new InvoiceRepo();
 
-const isSent = { field: 'status', values: ['sent'] };
+// A reminder per invoice, each expecting something else of its invoice
+const isSent = { field: 'status', values: ['sent'] }; // skip once it is paid
 for (const [id, expected] of [['inv-1', isSent], ['inv-2', isSent], ['inv-3', {}], ['inv-4', {}], ['inv-5', { revision: 1 }]] as const) {
   await invoices.insert({ id, status: 'sent', totalEur: 40 });
   const records = [recordTies.of(Invoice, id, expected)];
   await delayedJobs.schedule(PaymentReminderJob, { delayMs: 3 * 24 * HOUR, data: { records }, key: id });
 }
 
+// A statement of two invoices goes out while any one of them is left
+for (const ids of [['inv-1', 'inv-4'], ['inv-3', 'inv-4']]) {
+  const records = ids.map((id) => recordTies.of(Invoice, id));
+  await delayedJobs.schedule(StatementJob, { delayMs: 3 * 24 * HOUR, data: { records, skipWhen: 'all' }, key: \`statement:\${ids.join('+')}\` });
+}
+
 await invoices.update('inv-2', { status: 'paid' });
 await invoices.trash('inv-3');
 await invoices.remove('inv-4');
-await invoices.update('inv-5', { totalEur: 35 });
+await invoices.update('inv-5', { totalEur: 35 }); // corrected: the reminder had the old total
 
 await delayedJobs.runDue(later(4 * 24 * HOUR));
 await settle(); // hide
@@ -879,80 +811,18 @@ out('outcomes', Object.fromEntries([...outcomes].sort()));
 await app.stop(); // hide`,
       },
       {
-        id: 'delayed-skip-when',
-        title: 'Any or all of its records',
-        intro:
-          'A statement about two invoices of one customer: with `all` it still runs while one of them is open, and is skipped once both are gone.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
-import { DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { EntityDelayedJob, recordTies, type TiedJobData } from '@leyyo/delayed-entity';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
-import { Entity, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
-
-const FQN = defineNamespace('velo.accounts');
-${clockOf()}
-${settleOf()} // hide
-
-@Entity(FQN)
-class OpenInvoice {
-  @Field('string') id!: string;
-}
-class OpenInvoiceRepo extends Repo<OpenInvoice> {
-  constructor() {
-    super(OpenInvoice, { collection: 'open_invoices', ids: 'given' });
-  }
-}
-
-@Fqn(FQN)
-@DelayedJob()
-class StatementJob extends EntityDelayedJob<TiedJobData> {
-  override async run(): Promise<void> {}
-}
-
-const outcomes = new Map<string, string>();
-const app = await testKit.app({
-  setup: () => {
-    MemoryEntityStore.create().attach();
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
-    delayedJobs.hook({ finished: (e) => { outcomes.set(String(e.key), e.reason ?? e.outcome); } });
-  },
-});
-const invoices = new OpenInvoiceRepo();
-for (const id of ['inv-7', 'inv-8', 'inv-9', 'inv-10']) await invoices.insert({ id });
-
-const statement = (key: string, ids: string[], skipWhen: 'any' | 'all') =>
-  delayedJobs.schedule(StatementJob, {
-    delayMs: HOUR,
-    data: { records: ids.map((id) => recordTies.of(OpenInvoice, id)), skipWhen },
-    key,
-  });
-await statement('any: one paid', ['inv-7', 'inv-8'], 'any');
-await statement('all: one paid', ['inv-7', 'inv-8'], 'all');
-await statement('all: both paid', ['inv-9', 'inv-10'], 'all');
-for (const id of ['inv-7', 'inv-9', 'inv-10']) await invoices.remove(id); // paid
-
-await delayedJobs.runDue(later(2 * HOUR));
-await settle(); // hide
-out('outcomes', Object.fromEntries([...outcomes].sort()));
-await app.stop(); // hide`,
-      },
-      {
         id: 'delayed-remote',
-        title: 'A customer of the CRM service',
+        title: 'A call-back about a customer of the CRM service',
         intro:
-          'The billing service calls a customer back about an invoice; the customer is kept by the CRM service and read through its remote, here a fake one in the process (hidden). The CRM entity is named by its FQN, as another service’s types give it.',
+          'Billing schedules a call-back to a customer about an invoice, but the customers belong to the CRM service. By the time the call is due, the CRM closed one account and removed another; billing reads them through the CRM’s remote and calls only the active one. The remote is a fake in the same process here (hidden); the CRM entity is named by its FQN, as the CRM’s types package gives it.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/billing/call-back.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
 import { DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { EntityDelayedJob, recordTies, type TiedJobData } from '@leyyo/delayed-entity';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { pairSources } from '@leyyo/entity';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
 const CUSTOMER = 'velo.crm.Customer'; // the CRM's entity, as its types package names it
@@ -965,7 +835,8 @@ class CallBackJob extends EntityDelayedJob<TiedJobData> {
   override async run(): Promise<void> {}
 }
 
-const outcomes = new Map<string, string>();
+const outcomes = new Map<string, string>(); // what the jobs dashboard shows
+// hide-start
 const app = await testKit.app({
   classes: [],
   setup: () => {
@@ -973,7 +844,6 @@ const app = await testKit.app({
     delayedJobs.hook({ finished: (e) => { outcomes.set(String(e.key), e.reason ?? e.outcome); } });
   },
 });
-// hide-start
 const customers = new Map([
   ['c-1', { id: 'c-1', status: 'active' }],
   ['c-2', { id: 'c-2', status: 'active' }],
@@ -986,7 +856,7 @@ pairSources.remote(CUSTOMER, {
   portionsOf: async ({ ids }) => ({ items: ids.flatMap((id) => customers.get(id) ?? []) }),
 });
 
-const isActive = { field: 'status', values: ['active'] };
+const isActive = { field: 'status', values: ['active'] }; // a field of the CRM's portion
 for (const id of ['c-1', 'c-2', 'c-3']) {
   await delayedJobs.schedule(CallBackJob, { delayMs: HOUR, data: { records: [recordTies.of(CUSTOMER, id, isActive)] }, key: id });
 }
@@ -1012,18 +882,18 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'delayed-removed',
-        title: 'Three contracts, one removed, one in the trash',
+        title: 'A contract removed, its reminders gone the same minute',
         intro:
-          'The relay hands the events of the writes to the canceller, as it would without a broker. The jobs of the removed contract are gone at once; those of the trashed one wait. A job of its own, tied by `refsOf`, goes the same way, and `cancelByRef` cancels by hand.',
+          'Long-term leases have a renewal reminder a month ahead and a deposit return two weeks ahead. When a lease is removed for good, its jobs go at once instead of sitting in the table for a month; a lease in the trash keeps them, since it may come back. The relay hands the events of the writes to the canceller here, as it does in a service without a broker; the stores are in memory (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
+        code: `// src/contracts/contract-jobs.ts
+import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { EntityDelayedJob, RecordRemovedCanceller, recordTies, type TiedJobData } from '@leyyo/delayed-entity';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
-import { drainOutbox, MemoryEntityStore } from '@leyyo/entity/testing';
-import { testKit } from '@leyyo/test';
+import { drainOutbox, MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+${HARNESS}
 
 const FQN = defineNamespace('velo.contracts');
 const CONTRACT = FQN.of('Contract');
@@ -1046,6 +916,7 @@ class RenewalReminderJob extends EntityDelayedJob<TiedJobData> {
   override async run(): Promise<void> {}
 }
 
+// A job of our own, not tied by records: refsOf says which contract it is about
 @Fqn(FQN)
 @DelayedJob()
 class DepositReturnJob extends BaseDelayedJob<{ contractId: string }> {
@@ -1055,12 +926,14 @@ class DepositReturnJob extends BaseDelayedJob<{ contractId: string }> {
   override async run(): Promise<void> {}
 }
 
+// hide-start
 const app = await testKit.app({
   setup: () => {
     MemoryEntityStore.create().attach();
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.use(memoryDelayedStore());
   },
 });
+// hide-end
 const contracts = new ContractRepo();
 const jobs = new Map<string, string>();
 for (const id of ['c-1', 'c-2', 'c-3']) {
@@ -1085,6 +958,7 @@ const waiting = async () => {
 };
 out('waiting', await waiting());
 
+// By hand, e.g. from an admin action
 const cancelled = await delayedJobs.cancelByRef(recordTies.refOf({ entity: CONTRACT, id: 'c-3' }));
 out('cancelled', cancelled);
 await app.stop(); // hide`,
@@ -1102,15 +976,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'delayed-messages',
-        title: 'A rental reminder by SMS and by mail',
+        title: 'The day a rental ends: an SMS and a mail at nine',
         intro:
-          'Both go tomorrow at nine, Istanbul time, and neither goes once the rental has ended. The SMS and e-mail pages run the same calls on their memory connections.',
+          'Riders asked for a heads-up on the morning their rental ends. Both messages go tomorrow at nine, Istanbul time, and neither goes once the rental has ended early. The SMS and e-mail pages run the same calls on their memory connections.',
         kind: 'code',
-        code: `import { delayedJobs } from '@leyyo/delayed';
+        code: `// src/rentals/rental-end-notice.service.ts
+import { delayedJobs } from '@leyyo/delayed';
 import { recordTies } from '@leyyo/delayed-entity';
 import { emailSchedule } from '@leyyo/email/delayed'; // in every pod that runs delayed jobs
 import { smsSchedule } from '@leyyo/sms/delayed';
 
+// Not once the rental is no longer active
 const records = [recordTies.of(Rental, rental.id, { field: 'status', values: ['active'] })];
 const when = { runAt: '2026-11-27T09:00:00+03:00', records };
 
@@ -1142,10 +1018,12 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
     examples: [
       {
         id: 'delayed-test',
-        title: 'invoice-reminder.job.test.ts',
-        intro: 'With `node:assert`; the round runs three hours ahead.',
+        title: 'A test that does not wait three hours',
+        intro:
+          'The reminder of the first section, tested: the round runs three hours ahead, so the test passes in milliseconds.',
         kind: 'code',
-        code: `import { afterEach, beforeEach, describe, test } from 'vitest';
+        code: `// test/invoice-reminder.job.test.ts
+import { afterEach, beforeEach, describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { delayedJobs } from '@leyyo/delayed';
 import { memoryDelayedStore } from '@leyyo/delayed/testing';
@@ -1180,14 +1058,16 @@ describe('invoice reminder', () => {
     principles: ['separation-of-concerns'],
     label: 'Delayed, scheduled or queued',
     summary:
-      'Three packages run work later, each for another kind of "later". The scheduler (`@leyyo/scheduler`) runs jobs declared in code on a pattern ("every night at 02:00"), one run per time across pods, with a history of runs; it does not know records and a run is not about one of them. A queue (`@leyyo/queue`) runs work now, or after a short wait (a retry backoff, a debounce, `delayMs` of a few minutes), by workers that take messages from a broker; SQS delays at most 15 minutes and BullMQ keeps its delayed jobs in a Redis that must be kept for it. A delayed job runs once at a time hours or days away, waits in the application’s own database, can be found, moved and cancelled by its key, and can be tied to records so that it is skipped when they are gone or moved on. Work that repeats for one record ("every Monday for this customer") is a delayed job that schedules the next one; work that repeats for everyone stays on the scheduler. A delayed job whose work should run on the workers of a queue (their concurrency, their retries, another service) hands it to the queue from its `run`: it adds the queue job through a `@Dispatcher` of `@leyyo/queue`, with the delayed job’s id as the queue job’s `key` (`AddInput.key`). Nothing else is needed, and the delayed job is done once the queue job is added. A try that runs twice then finds the queue job of the first one, as long as that one has not finished: a queue key holds only while its job waits, is delayed, runs or waits for its next try, so a queue job that already completed is added again, and its worker is idempotent as every worker is.',
+      'Three packages run work later, each for another kind of "later". The scheduler (`@leyyo/scheduler`) runs jobs declared in code on a pattern ("every night at 02:00"), one run per time across pods, with a history of runs; it does not know records and a run is not about one of them. A queue (`@leyyo/queue`) runs work now, or after a short wait (a retry backoff, a debounce, `delayMs` of a few minutes), by workers that take messages from a broker; SQS delays at most 15 minutes and BullMQ keeps its delayed jobs in a Redis that must be kept for it. A delayed job runs once at a time hours or days away, waits in the application’s own database, can be found, moved and cancelled by its key, and can be tied to records so that it is skipped when they are gone or moved on. Why not the outbox of `@leyyo/entity` for it: the relay keeps the order of a record’s events, so an item due in three days would hold back every later event of its record, and every round of the relay would scan the waiting items. Work that repeats for one record ("every Monday for this customer") is a delayed job that schedules the next one; work that repeats for everyone stays on the scheduler. A delayed job whose work should run on the workers of a queue (their concurrency, their retries, another service) hands it to the queue from its `run`: it adds the queue job through a `@Dispatcher` of `@leyyo/queue`, with the delayed job’s id as the queue job’s `key` (`AddInput.key`). Nothing else is needed, and the delayed job is done once the queue job is added. A try that runs twice then finds the queue job of the first one, as long as that one has not finished: a queue key holds only while its job waits, is delayed, runs or waits for its next try, so a queue job that already completed is added again, and its worker is idempotent as every worker is.',
     examples: [
       {
         id: 'delayed-queue',
-        title: 'A reminder sent by the workers of the mail queue',
-        intro: 'The delayed job keeps the time; the queue’s workers send the mail.',
+        title: 'The time from a delayed job, the sending from the mail workers',
+        intro:
+          'The mail service already has workers with their own concurrency and retries on the `mails` queue. The reminder only keeps the time; at that time it hands the mail to those workers.',
         kind: 'code',
-        code: `const FQN = defineNamespace('velo.billing');
+        code: `// src/billing/invoice-reminder.job.ts
+const FQN = defineNamespace('velo.billing');
 
 @Dispatcher({ queue: 'mails' })
 export class MailDispatcher {
@@ -1204,6 +1084,7 @@ export class InvoiceReminderJob extends BaseDelayedJob<{ invoiceId: string }> {
   private readonly _mails = inject(MailDispatcher);
 
   override async run(ctx: DelayedJobContext<{ invoiceId: string }>): Promise<void> {
+    // the delayed job's id as the queue key: a second try finds the queue job of the first
     await this._mails.reminder({ invoiceId: ctx.data.invoiceId }, { key: ctx.jobId });
   }
 }`,
@@ -1223,19 +1104,18 @@ export class InvoiceReminderJob extends BaseDelayedJob<{ invoiceId: string }> {
     examples: [
       {
         id: 'delayed-timed-move',
-        title: 'A reservation that lapses',
-        intro:
-          'The job the bound machine scheduled, as the runner sees it: not due after one hour, run after three.',
+        title: 'A reservation nobody picked up',
+        intro: `A rider reserved a bike at the station and never came. Two hours later the bike is available again, and nobody wrote a job for it: the machine declares the timeout and its bound entity schedules the job. The bikes are on the memory entity store here (hidden). ${ROUNDS}`,
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
+        code: `// src/lending/lending.machine.ts
+import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
-import { testKit } from '@leyyo/test';
+${HARNESS}
 
 const FQN = defineNamespace('velo.lending');
 ${clockOf()}
@@ -1263,23 +1143,24 @@ const lending = stateMachines.define<LendState, LentBike>()({
   states: LendStateItems,
   initial: 'available',
   transitions: { available: { reserved: true }, reserved: { rented: true, available: true }, rented: { available: true } },
-  timeouts: { reserved: { after: 'PT2H', to: 'available' } },
+  timeouts: { reserved: { after: 'PT2H', to: 'available' } }, // a reservation lasts two hours
 });
 const bikes = entityMachines.bind(lending, { entity: LentBike, field: 'state' });
 
+// hide-start
 const app = await testKit.app({
   classes: [EntityStoreHost],
   setup: () => {
     MemoryEntityStore.create().attach();
-    delayedJobs.use(memoryDelayedStore()); // main.ts: delayedJobs.use(sqlDelayedStore('main'))
+    delayedJobs.use(memoryDelayedStore());
     delayedJobs.hook({ finished: (e) => { out('job', { job: e.job, key: e.key, outcome: e.outcome }); } });
   },
 });
-
+// hide-end
 const repo = new LentBikeRepo();
 
 await bikes.create({ id: 'b-17' });
-await bikes.move('b-17', { to: 'reserved' });
+await bikes.move('b-17', { to: 'reserved' }); // schedules the timeout's job
 
 const inOneHour = await delayedJobs.runDue(later(HOUR));
 out('inOneHour', inOneHour);
@@ -1288,7 +1169,7 @@ out('inThreeHours', inThreeHours);
 await settle(); // hide
 
 const bike = await repo.get('b-17');
-out('state', bike.state);
+out('bike.state', bike.state);
 await app.stop(); // hide`,
       },
     ],
@@ -1300,20 +1181,21 @@ await app.stop(); // hide`,
     principles: ['solid-d'],
     label: 'A store of your own',
     summary:
-      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first), `extend` (`false` when the owner lost the claim), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Three members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), and `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found). A store without them has no schema step and cancels nothing by reference. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods. `delayedStoreSuite(name, create)` of `@leyyo/delayed/testing/suite` (it loads Vitest) holds the tests every store passes, the memory store, the SQL store and the document store among them: `create` gives an empty, opened store for each test.',
+      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first), `extend` (`false` when the owner lost the claim), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Three members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), and `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found). A store without them has no schema step and cancels nothing by reference. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods: that is the whole of "runs once across pods", so a store that cannot do it cannot be a store. `delayedStoreSuite(name, create)` of `@leyyo/delayed/testing/suite` (it loads Vitest) holds the tests every store passes, the memory store, the SQL store and the document store among them: `create` gives an empty, opened store for each test.',
     examples: [
       {
         id: 'delayed-store',
         title: 'Two pods, one job, and a job of a class that is gone',
         intro:
-          'The methods of the SQL store, called with the times given: only one pod gets the job, a running job is not cancelled, and a job of a class this process does not know is parked at once.',
+          'What a store must get right, called by hand on the SQL store with the times given: only one pod gets the job, a running job is not cancelled, a pod that lost its claim cannot extend it, and a job of a class the last deploy removed is parked at once instead of being claimed again and again.',
         kind: 'run',
         logs: false,
-        code: `import { delayedJobs, type DelayedJobRecord } from '@leyyo/delayed';
+        code: `// what the runner asks of a store
+import { delayedJobs, type DelayedJobRecord } from '@leyyo/delayed';
 import { sqlDelayedStore } from '@leyyo/delayed-sql';
 import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const at = (time: string) => new Date(\`2026-11-26T\${time}Z\`);
 const record: DelayedJobRecord = {
@@ -1325,6 +1207,7 @@ const record: DelayedJobRecord = {
   attempt: 0,
 };
 const store = sqlDelayedStore('main', { shouldCreateTables: true });
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   setup: () => {
@@ -1332,6 +1215,7 @@ const app = await testKit.app({
     delayedJobs.use(store);
   },
 });
+// hide-end
 await store.open();
 out('add', await store.add(record, 'keep', at('06:00:00')));
 
@@ -1360,7 +1244,7 @@ await app.stop(); // hide`,
         intro:
           'A store of your own runs the suite every store passes, with an empty, opened store for each test.',
         kind: 'code',
-        code: `// cassandra-store.test.ts
+        code: `// test/cassandra-store.test.ts
 import { delayedStoreSuite } from '@leyyo/delayed/testing/suite';
 import { cassandraDelayedStore } from '../src/index.ts';
 

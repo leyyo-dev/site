@@ -83,9 +83,12 @@ const MORE = [
   headings={partHeadings(MQTT_SECTIONS)}
 >
   <p>
-    The examples run on the memory server of <code>@leyyo/mqtt/testing</code>, and one on Aedes and
-    MQTT.js over TCP inside the process (nothing to install). The outputs come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, whose bikes, locks and chargers talk
+    MQTT, with the file it would live in and the reason someone wrote it. They run as they are
+    shown, against the packages: the memory server of <code>@leyyo/mqtt/testing</code> stands for a
+    broker, and one example runs Aedes and MQTT.js over TCP inside the process. The lines that start
+    the application are left out, since <code>main.ts</code> does that. A<code>// →</code> comment
+    shows what a line printed; a longer value is shown under the code.
   </p>
 
   <PartedSections sections={MQTT_SECTIONS} outputs={outputs} page="mqtt" natural>

@@ -231,10 +231,12 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
   headings={partHeadings(SCHEDULER_SECTIONS)}
 >
   <p>
-    The examples run in memory: <code>ManualSchedulerProvider</code> of
-    <code>@leyyo/scheduler/testing</code> stands for croner, the memory store and SQLite in memory
-    for the stores of the pods. The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>; ids, times and durations are left out of them.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, in memory: where the clock matters,
+    <code>ManualSchedulerProvider</code> of <code>@leyyo/scheduler/testing</code> stands for croner
+    and makes a time come on purpose, and SQLite in memory stands for the database the pods share;
+    those lines are left out. A <code>// →</code> comment shows what a line printed; a longer value
+    is shown under the code, without ids, times of the run and durations.
   </p>
 
   <PartedSections sections={SCHEDULER_SECTIONS} outputs={outputs} page="scheduler" natural>

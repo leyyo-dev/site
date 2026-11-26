@@ -92,11 +92,11 @@ const members = [
   headings={partHeadings(RESILIENCE_SECTIONS)}
 >
   <p>
-    The examples run as they are shown, against the published packages; nothing to install but the
-    two packages. The outputs come from running each example with
-    <code>npm run examples:generate</code>; they show the tries, the errors and the computed waits,
-    never a measured time. A <code>// →</code> comment shows what a line printed; a longer value is
-    shown next to the code, and the services the examples call are stand-ins.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages; the
+    services they call are stand-ins, left out of the code. A <code>// →</code> comment shows what a
+    line printed when the examples were run; a longer value or a log line is shown under the code.
+    The outputs show the tries, the errors and the computed waits, never a measured time.
   </p>
 
   <PartedSections sections={RESILIENCE_SECTIONS} outputs={outputs} page="resilience" natural>

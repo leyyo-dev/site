@@ -40,19 +40,11 @@
     ],
     "scheduler-limits": [
       {
-        "label": "aborted with",
-        "code": "\"RunTimeoutError\""
-      },
-      {
         "label": "run",
         "code": "{\n  \"status\": \"timeout\",\n  \"error\": \"RunTimeoutError\"\n}"
       }
     ],
     "scheduler-limits-cancel": [
-      {
-        "label": "aborted with",
-        "code": "\"RunCancelledError\""
-      },
       {
         "label": "run",
         "code": "{\n  \"status\": \"cancelled\",\n  \"triggeredBy\": \"emma\",\n  \"cancelledBy\": \"ops\"\n}"
@@ -158,26 +150,6 @@
       {
         "label": "claims",
         "code": "[\n  \"claimed\",\n  \"taken\"\n]"
-      }
-    ],
-    "scheduler-own-store-codec": [
-      {
-        "label": "control",
-        "code": "{\n  \"pause\": {\n    \"reason\": \"winter\",\n    \"at\": new Date(\"2026-11-25T08:00:00.000Z\"),\n    \"until\": new Date(\"2027-03-01T00:00:00.000Z\")\n  }\n}"
-      }
-    ],
-    "scheduler-own-store-plugs": [
-      {
-        "label": "byName",
-        "code": "\"main\""
-      },
-      {
-        "label": "isFactory",
-        "code": "true"
-      },
-      {
-        "label": "resolved now",
-        "code": "\"main\""
       }
     ],
     "scheduler-extension": [

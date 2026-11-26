@@ -4,7 +4,9 @@
  * messages, and back in log lines and error answers. Each example's code is shown as it is written
  * here and run as it is by `npm run examples:generate carry` (`commands/examples.cjs`); its outputs
  * go into `carry.generated.json`. The page draws them `natural` (`src/components/natural.ts`):
- * each `out('label', expr);` is shown as `console.log(expr);`, one scenario per example.
+ * each `out('label', expr);` is shown as `console.log(expr);`. Each example starts from a moment of a
+ * Velo developer told in its intro and shows the code where it lives in the app, with its file
+ * name; the reasons behind the design are told in the summaries.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -16,35 +18,30 @@ export const CARRY_SECTIONS: readonly PiiSink[] = [
     id: 'id',
     label: 'One id for the whole flow',
     summary:
-      'A call starts with the correlation id its caller sent (`Correlation-Id`, read with `correlation.fromHeaders`), or with a new UUID when the caller sent none. A value that is not an id (spaces, a script, 200 characters) is never taken: the call gets a new id, so a caller can not write into the logs through it.',
+      'A call starts with the correlation id its caller sent (`Correlation-Id`, read with `correlation.fromHeaders`), or with a new UUID when the caller sent none. Every transport of leyyo reads it as the call starts, so a service never writes this code; only a transport of your own does. A value that is not an id (spaces, a script, 200 characters) is never taken: the call keeps the new id it started with, because the id goes into every log line, and a caller must not be able to write into the logs through it. The header is `Correlation-Id` unless `CORRELATION_HEADER` names another (a gateway that already sends `Request-Id`); `CORRELATION=off` turns the header off, and every context still has an id for its own logs.',
     examples: [
       {
         id: 'carry-id',
-        title: 'The id the caller sent',
+        title: 'The id the gateway sent, and one nobody should trust',
         intro:
-          'A server reads the header as the call starts; every transport of leyyo does it the same way, so this is only written by a transport of your own.',
+          'A rider reported a failed payment, and support could only say “some time after lunch”. Since the gateway sends an id with every request and every service keeps it, the rider’s error screen shows one id that finds every line. A header that is no id is ignored.',
         kind: 'run',
-        code: `import { asl, correlation } from '@leyyo/core';
+        logs: false,
+        code: `// what a transport does as a request comes in
+import { asl, correlation } from '@leyyo/core';
 
-const headers = { 'correlation-id': 'c-7f3a91' };
+function startCall(headers: Record<string, string>): void {
+  asl.run('http', () => {
+    const given = correlation.fromHeaders(headers);
+    if (given !== undefined) asl.setCorrelationId(given); // otherwise the new UUID stays
+    out('asl.correlationId', asl.correlationId);
+  });
+}
 
-asl.run('http', () => {
-  const given = correlation.fromHeaders(headers);
-  if (given !== undefined) {
-    asl.setCorrelationId(given);
-  }
-  out('correlationId', asl.correlationId);
-});`,
-      },
-      {
-        id: 'carry-id-refused',
-        title: 'A header that is not an id',
-        intro: 'Nothing is taken; the call keeps the new UUID it started with.',
-        kind: 'run',
-        code: `import { correlation } from '@leyyo/core';
+startCall({ 'correlation-id': 'c-7f3a91' }); // from the gateway
 
-const given = correlation.fromHeaders({ 'Correlation-Id': '<script>x</script>' });
-out('given', given);`,
+const forged = correlation.fromHeaders({ 'Correlation-Id': '<script>x</script>' });
+out('forged', forged); // not an id: never taken`,
       },
     ],
     nest: 'No correlation id of its own: an interceptor or a middleware of your own reads a header, keeps it (nestjs-cls), checks it and writes it on.',
@@ -53,26 +50,34 @@ out('given', given);`,
     id: 'back',
     label: 'In every log line and every error answer',
     summary:
-      'Every line written in the call carries the id, and so does the answer of an error: a user who quotes it from an error message leads straight to the lines of the flow, in every service it went through.',
+      'Every line written in the call carries the id, and so does the answer of an error: a user who quotes it from an error message leads straight to the lines of the flow, in every service it went through. The log line needs no code for it, because the logger reads the id from the call context.',
     examples: [
       {
         id: 'carry-back',
-        title: 'A log line and an error answer of one call',
+        title: 'A rental that is not there, and the id that finds it',
         intro:
-          '`toErrorResult` is what a transport sends for a thrown error; its `time` is left out here, so the page does not change on every run.',
+          'The app shows “Something went wrong (c-7f3a91)”. The id in the answer is the id in the log line written a moment before, so support pastes it into the log search and sees the whole request. `toErrorResult` is what a transport sends for a thrown error; its `time` is left out here, so the page stays the same on every run.',
         kind: 'run',
-        code: `import { asl, logger, NotFoundError, toErrorResult } from '@leyyo/core';
+        code: `// src/rentals/rentals.service.ts
+import { asl, logger, NotFoundError, toErrorResult } from '@leyyo/core';
+
+function findRental(rentalId: string): never {
+  logger.info('Rental looked up', { rentalId }); // carries the id with no code for it
+  throw new NotFoundError(\`No rental \${rentalId}\`);
+}
 
 asl.run(
   'http',
   () => {
-    logger.info('Rental looked up', { rentalId: 'r-1042' });
-
-    const answer = toErrorResult(new NotFoundError('No rental r-1042'), asl.correlationId);
-    Reflect.deleteProperty(answer.body as object, 'time'); // hide
-    out('answer', answer.body);
+    try {
+      findRental('r-1042');
+    } catch (e) {
+      const answer = toErrorResult(e as NotFoundError, asl.correlationId); // what the server sends
+      Reflect.deleteProperty(answer.body as object, 'time'); // hide
+      out('answer.body', answer.body);
+    }
   },
-  { correlationId: 'c-7f3a91' },
+  { correlationId: 'c-7f3a91' }, // the id the gateway sent
 );`,
       },
     ],
@@ -82,14 +87,17 @@ asl.run(
     id: 'out',
     label: 'Into outgoing calls',
     summary:
-      'An outgoing HTTP call of the same flow carries the id in `Correlation-Id`, and the fields marked `propagate` in the W3C `baggage` header. The clients of leyyo (`HttpClient`, gRPC, GraphQL) write both on their own; a service never names a header.',
+      'An outgoing HTTP call of the same flow carries the id in `Correlation-Id`, and the fields marked `propagate` in the W3C `baggage` header. The clients of leyyo (`HttpClient`, gRPC, GraphQL) write both on their own; a service never names a header. That is the point: a header written by hand in each service is forgotten in one of them, and the trail ends there.',
     examples: [
       {
         id: 'carry-out',
-        title: 'The headers an HttpClient adds',
-        intro: 'What every client of leyyo writes into its request, through these two calls.',
+        title: 'The shop asks billing for an invoice',
+        intro:
+          'Billing’s logs had their own ids, and following a request from the shop into billing meant matching times by hand. These two calls are what every client of leyyo makes before it sends a request; the shop’s code only calls the client.',
         kind: 'run',
-        code: `import { asl, correlation, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
+        logs: false,
+        code: `// what HttpClient does before each request of the shop
+import { asl, correlation, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -97,7 +105,7 @@ const shop = defineAslRules<{ tenant: string }>(FQN.of('CarryContext'), {
   tenant: { type: 'leyyo.core.PlainText', propagate: true },
 });
 
-const headers: Record<string, string> = { accept: 'application/json' };
+const headers: Record<string, string> = { accept: 'application/json' }; // the shop's own header
 asl.run(
   'http',
   () => {
@@ -116,28 +124,30 @@ out('headers', headers);`,
     id: 'messages',
     label: 'Through messages',
     summary:
-      'A message carries the id in its `correlation-id` header, and the consumer’s handler runs in a context of its own with that id, as if the call had gone on. The same holds for brokers, pub/sub, job queues and MQTT.',
+      'A message carries the id in its `correlation-id` header, and the consumer’s handler runs in a context of its own with that id, as if the call had gone on. The same holds for brokers, pub/sub, job queues and MQTT. A message is often read minutes later by another service; the id is what still ties it to the request that sent it.',
     examples: [
       {
         id: 'carry-messages',
-        title: 'Published in a call, consumed with its id',
+        title: 'A returned bike, billed with the id of the return',
         intro:
-          'A broker in memory, as tests use it; Kafka, RabbitMQ and the others behave the same. The consumer’s log line carries the id of the call that published.',
+          'The return happens in the shop service, the billing in another one, a message apart. The consumer’s log line carries the id of the request that published. A broker in memory stands in for Kafka here; RabbitMQ and the others behave the same.',
         kind: 'run',
-        code: `import { asl, logger } from '@leyyo/core';
-import { BrokerMemory } from '@leyyo/broker/testing';
+        code: `// src/billing/bike-returned.listener.ts
+import { asl, logger } from '@leyyo/core';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 
-const broker = BrokerMemory.create('shop').configure({}).attach();
-await broker.connect();
+const broker = BrokerMemory.create('shop').configure({}).attach(); // hide
+await broker.connect(); // hide
 
 await broker.subscribe({
   topics: 'rentals.bike-returned',
   purpose: 'billing',
   handler: async () => {
-    logger.info('Bike returned, billing the ride');
+    logger.info('Bike returned, billing the ride'); // the id of the return, with no code for it
   },
 });
 
+// src/rentals/returns.service.ts, in the request of the return
 await asl.run('http', () => broker.publish('rentals.bike-returned', { data: { bikeId: 'b-17' } }), {
   correlationId: 'c-7f3a91',
 });
@@ -151,15 +161,17 @@ await broker.close(); // hide`,
     id: 'caller',
     label: 'The caller travels too',
     summary:
-      'The caller middleware (`@leyyo/caller`) reads who calls from the headers: language, browser, device, country, app, origin. Those fields are marked `propagate`, so they reach the services this call calls without a header read twice. Personal data (`ip`, `userId`, `actorId`) and the values of the token (`clientId`, `sessionId`) stay in the service that read them.',
+      'The caller middleware (`@leyyo/caller`) reads who calls from the headers: language, browser, device, country, app, origin. Those fields are marked `propagate`, so they reach the services this call calls without a header read twice. Personal data (`ip`, `userId`, `actorId`) and the values of the token (`clientId`, `sessionId`) stay in the service that read them: personal data is never marked `propagate` (the core refuses a field marked both `pii` and `propagate`).',
     examples: [
       {
         id: 'carry-caller',
-        title: 'What leaves with an outgoing call',
+        title: 'Billing knows the rider’s language, not the rider’s address',
         intro:
-          'The fields of the caller as a middleware set them, and the `baggage` header written from them.',
+          'The invoice service wanted the rider’s language and country and kept parsing the user agent again. The shop’s caller middleware already read them; marked `propagate`, they arrive with the call. The IP, the user id and the session never leave.',
         kind: 'run',
-        code: `import { asl, propagation } from '@leyyo/core';
+        logs: false,
+        code: `// the shop: what the caller middleware set, and what HttpClient writes from it
+import { asl, propagation } from '@leyyo/core';
 import { caller } from '@leyyo/caller';
 
 const headers: Record<string, string> = {};
@@ -169,9 +181,9 @@ asl.run('http', () => {
     browser: 'Firefox',
     country: 'TR',
     appName: 'velo-app',
-    ip: '203.0.113.7',
-    userId: 'u-emma-clark',
-    sessionId: 's-91c2',
+    ip: '203.0.113.7', // personal data: stays here
+    userId: 'u-emma-clark', // personal data: stays here
+    sessionId: 's-91c2', // a value of the token: stays here
   });
   propagation.toHeaders(headers);
 });
@@ -190,25 +202,26 @@ out('headers', headers);`,
     examples: [
       {
         id: 'carry-credential',
-        title: 'Passed on, masked, never in the headers',
+        title: 'Calling the wallet as the rider, without the token in a log',
         intro:
-          'The first two lines are what `@Authenticate` of `@leyyo/security` does for a verified caller.',
+          'Paying a rental calls the wallet service as the rider, so it needs the rider’s token; a debug log of the context once printed one in full. The token is read where it is needed and masked everywhere else. The first two lines are what `@Authenticate` of `@leyyo/security` does for a verified caller.',
         kind: 'run',
         logs: false,
-        code: `import { asl, AUTH_SCHEME, AUTH_TOKEN, callScope, propagation } from '@leyyo/core';
+        code: `// src/payments/wallet.client.ts
+import { asl, AUTH_SCHEME, AUTH_TOKEN, callScope, propagation } from '@leyyo/core';
 
 const headers: Record<string, string> = {};
 
 asl.run('http', () => {
-  asl.set(AUTH_SCHEME, 'jwt');
+  asl.set(AUTH_SCHEME, 'jwt'); // @Authenticate, for a verified caller
   asl.set(AUTH_TOKEN, 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1LWVtbWEifQ.c2ln');
 
-  const token = callScope()?.find(AUTH_TOKEN);
+  const token = callScope()?.find(AUTH_TOKEN); // only where the call needs it
   out('authorization', \`Bearer \${token}\`);
 
-  out('snapshot', asl.snapshot().values);
+  out('asl.snapshot().values', asl.snapshot().values); // what a debug log would show
 
-  propagation.toHeaders(headers);
+  propagation.toHeaders(headers); // the baggage of any other call
 });
 
 out('headers', headers);`,

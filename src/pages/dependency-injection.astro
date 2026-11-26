@@ -28,8 +28,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     needs. It runs on the decorators of the language (TC39), so it needs no compiler flag and no
     <code>reflect-metadata</code>; a class is found by being imported, never by being listed in a
     module. The same container serves HTTP, messages, jobs and the command line, and a test replaces
-    any of its keys. The outputs below come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    any of its keys. Each example is a small piece of a bike rental app, Velo, with the file it
+    would live in and the reason someone wrote it. It runs as it is shown, against the published
+    packages; a<code>// →</code> comment shows what a line printed, and a longer value or a log line
+    is shown under the code.
   </p>
 
   {DI_SECTIONS.map((s) => (

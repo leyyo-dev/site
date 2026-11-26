@@ -28,8 +28,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     when one of those names is first asked for. Its classes then join the container and the
     lifecycle like the others: their hooks run, their dependencies are injected, they are shut down
     at stop. To add one, write the unit (<code>leyyo generate unit Reports</code>) and list each
-    class, error or token it holds with the import of its module. The outputs below come from
-    running each example against the packages with <code>npm run examples:generate</code>.
+    class, error or token it holds with the import of its module. Each example is a small piece of a
+    bike rental app, Velo, with the file it would live in and the reason someone wrote it. It runs
+    as it is shown, against the published packages; a<code>// →</code> comment shows what a line
+    printed, and a longer value or a log line is shown under the code.
   </p>
 
   {LAZY_SECTIONS.map((s) => (

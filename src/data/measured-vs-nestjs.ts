@@ -1,8 +1,8 @@
 /**
  * The page "Measured against NestJS" (`src/pages/measured-vs-nestjs.astro`): the scenarios of the
- * NestJS-vs-leyyo sample (`05-nest-pitfalls` of samples-mono, moving to the private repository
- * nest-vs-leyyo-mono; not linked until leyyo is on npm), where the same routes of Velo's web shop run on
- * NestJS and on leyyo and one suite sends the same requests to both (samples-t1..t21, 2026-11-26).
+ * NestJS-vs-leyyo sample (the private repository nest-vs-leyyo-mono, public around
+ * 2027-01-01; not linked until then), where the same routes of Velo's web shop run on
+ * NestJS and on leyyo and one suite sends the same requests to both (samples-t1..t21 and nvl-t1..t5, 2026-11-26).
  * The code is excerpted from the sample's sources; the answers are what the applications answered
  * (status lines and bodies as they came, with long bodies cut at `…`), or, for the Kafka, cron and
  * shutdown rounds, what the suite recorded and asserted. Nothing here is run by the site's example
@@ -1313,8 +1313,249 @@ the process keeps running`,
     id: 'graphql',
     label: 'GraphQL',
     intro:
-      'Being measured: N+1 queries and the DataLoader, and guards per field. No result yet, so this page makes no claim about it; the scenarios come here when the run is done.',
+      'The shop lists 50 orders over GraphQL, each with its customer and a note only the staff may read; one query asks for a missing order and one for a report whose warehouse service is down. Nest on `@nestjs/graphql` 14 with Apollo 5, code first; leyyo on `@leyyo/graphql`.',
     more: { href: '/graphql/#batch', label: 'Batch fields instead of DataLoader' },
-    scenarios: [],
+    scenarios: [
+      {
+        id: 'n-plus-one',
+        title: 'Load 50 customers with one read, not 50',
+        situation:
+          'The order list page is slow, and the database log shows one customer query per order: the N+1 every GraphQL server starts with.',
+        verdict: 'leyyo',
+        nest: [
+          {
+            file: 'customer.resolver.ts',
+            lang: 'ts',
+            code: `@Resolver(() => Order)
+export class CustomerFieldResolver {
+  constructor(private readonly _store: OrderStore) {}
+
+  @ResolveField(() => Customer)
+  customer(@Parent() order: BookOrder): CustomerRecord | undefined {
+    return this._store.readCustomer(order.customerId); // once per order
+  }
+}`,
+          },
+          {
+            file: 'customer.loader.ts',
+            lang: 'ts',
+            code: `// The DataLoader recipe: one loader per request, so no cache is shared between callers
+export interface Loaders {
+  readonly customer: DataLoader<string, CustomerRecord | undefined>;
+}
+
+export function createLoaders(store: OrderStore): Loaders {
+  return {
+    customer: new DataLoader((ids) => Promise.resolve(store.readCustomers(ids))),
+  };
+}`,
+          },
+          {
+            file: 'loaded-customer.resolver.ts',
+            lang: 'ts',
+            code: `@ResolveField(() => Customer)
+customer(
+  @Parent() order: BookOrder,
+  @Context('loaders') loaders: Loaders,
+): Promise<CustomerRecord | undefined> {
+  return loaders.customer.load(order.customerId);
+}`,
+          },
+          {
+            file: 'app.module.ts',
+            lang: 'ts',
+            code: `// The context factory makes the loaders of every request
+GraphQLModule.forRootAsync<ApolloDriverConfig>({
+  driver: ApolloDriver,
+  imports: [StoreModule],
+  inject: [OrderStore],
+  useFactory: (store: OrderStore) => ({
+    autoSchemaFile: true,
+    context: ({ req }) => ({ req, loaders: createLoaders(store) }),
+  }),
+}),`,
+          },
+        ],
+        leyyo: [
+          {
+            file: 'order.resolver.ts',
+            lang: 'ts',
+            code: `// Called once for all the orders of the answer; returns their customers in the same order
+@GraphqlField({ isBatch: true })
+@Public()
+@NoInput()
+@Output('velo.shop.Customer[]')
+customer(_input: undefined, ctx: HandlerContext): (CustomerRecord | undefined)[] {
+  const orders = graphqlEngine.parentsOf(ctx) as BookOrder[];
+  return this._store.readCustomers(orders.map((o) => o.customerId));
+}`,
+          },
+        ],
+        exchanges: [
+          {
+            label: 'as documented',
+            test: 'nvl-t1',
+            request: `query { orders { id customer { givenName familyName } } }   (50 orders)`,
+            requestLang: 'text',
+            nest: `same data
+resolver calls: 50, reads: 1 order list + 50 customers`,
+            leyyo: `same data
+batch field calls: 1, reads: 1 order list + 1 customers`,
+            answerLang: 'text',
+          },
+          {
+            label: 'Nest with the DataLoader recipe',
+            test: 'nvl-t2',
+            request: `the same query`,
+            requestLang: 'text',
+            nest: `resolver calls: 50, reads: 1 + 1`,
+            leyyo: `(no recipe needed; as above: 1 call, 1 + 1 reads)`,
+            answerLang: 'text',
+          },
+        ],
+        reading:
+          'Nest gets to 1 + 1 with the DataLoader its documentation recommends: about 20 lines over three files, a loader created per request in the context factory (one shared across requests would leak one caller’s cache to the next). leyyo’s batch field is one method of about four lines: the engine hands it every parent of the answer at once, so there is no loader to create, cache or wire. One open leyyo defect: the parents a batch field reads are the answers shaped by their DTO, so a field the DTO does not declare is missing there (graphql-211); declare `customerId` on the order, as the example does.',
+        versions: {
+          nest: [
+            '@nestjs/graphql 14.2.2',
+            '@nestjs/apollo 14.2.2',
+            '@apollo/server 5.5.2',
+            'dataloader',
+          ],
+          leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16'],
+        },
+      },
+      {
+        id: 'field-guard',
+        title: 'Keep a staff-only note from customers',
+        situation:
+          'Every order carries a margin note for the staff. The orders query is public, so the note must be guarded on the field itself.',
+        verdict: 'leyyo',
+        nest: [
+          {
+            file: 'orders.resolver.ts',
+            lang: 'ts',
+            code: `@ResolveField(() => String, { nullable: true })
+@UseGuards(StaffGuard) // the roles guard of the GraphQL chapter
+internalNote(@Parent() order: BookOrder): string {
+  return order.internalNote;
+}`,
+          },
+        ],
+        leyyo: [
+          {
+            file: 'order.dto.ts',
+            lang: 'ts',
+            code: `@Fqn(FQN.of('Order'))
+export class OrderDto {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') customerId!: string;
+  @Field('leyyo.core.Integer') totalCents!: number;
+  @CanView({ role: ['staff'] }) // others read null, wherever the order is answered
+  @Field('leyyo.core.PlainText | undefined')
+  internalNote?: string;
+}`,
+          },
+        ],
+        exchanges: [
+          {
+            label: 'the default setup',
+            test: 'nvl-t3',
+            request: `query { orders { id internalNote } }        (a customer's token, or none)
+query { signedOrders { id internalNote } }  (leyyo: an operation that signs the caller in)`,
+            requestLang: 'text',
+            nest: `orders: every note, to anyone (the field guard never ran)`,
+            leyyo: `orders: internalNote null for everyone, no error
+signedOrders: the staff reads the notes, a customer null, no token 401`,
+            answerLang: 'text',
+          },
+          {
+            label: "Nest with fieldResolverEnhancers: ['guards']",
+            test: 'nvl-t4',
+            request: `query { orders { id internalNote } }`,
+            requestLang: 'text',
+            nest: `a customer: 50 FORBIDDEN errors, one per order, notes null
+the staff: the notes`,
+            leyyo: `(no switch; as above)`,
+            answerLang: 'text',
+          },
+        ],
+        reading:
+          "On Nest’s default the guard on a field resolver does not run at all, so every caller reads the note and nothing warns; it runs once `fieldResolverEnhancers: ['guards']` is set, and then a customer gets one FORBIDDEN error per order. leyyo puts the rule on the DTO field, so it holds in every answer that carries an order, GraphQL or HTTP, and a caller without the role reads `null` instead of an error. Where it stops: under a fully public root leyyo’s security does not run, so even the staff reads `null` there (graphql-210); the staff reads the note through an operation that signs the caller in.",
+        versions: {
+          nest: ['@nestjs/graphql 14.2.2', '@nestjs/apollo 14.2.2', '@apollo/server 5.5.2'],
+          leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16', '@leyyo/security'],
+        },
+      },
+      {
+        id: 'expected-errors',
+        title: 'Tell a missing order from an outage',
+        situation:
+          'A customer opens an order that does not exist, and a few seconds later the warehouse service goes down: one is the caller’s mistake, the other is your night.',
+        verdict: 'leyyo',
+        nest: [
+          {
+            file: 'orders.resolver.ts',
+            lang: 'ts',
+            code: `@Query(() => Order)
+order(@Args('id') id: string): BookOrder {
+  const order = this._store.findOrder(id);
+  if (order === undefined) throw new NotFoundException(\`Order \${id} not found\`);
+  return order;
+}
+
+@Query(() => String)
+stockReport(): string {
+  throw new ServiceUnavailableException('warehouse down');
+}`,
+          },
+        ],
+        leyyo: [
+          {
+            file: 'order.resolver.ts',
+            lang: 'ts',
+            code: `@GraphqlQuery()
+@Public()
+@Input(OrderIdDto)
+@Output(OrderDto)
+order(input: OrderIdDto): BookOrder {
+  const order = this._store.findOrder(input.id);
+  if (order === undefined) throw new NotFoundError({ entity: 'order', id: input.id });
+  return order;
+}
+
+@GraphqlQuery()
+@Public()
+@NoInput()
+@Output('leyyo.core.PlainText')
+stockReport(): string {
+  throw new ServiceUnavailableError({ service: 'warehouse' });
+}`,
+          },
+        ],
+        exchanges: [
+          {
+            test: 'nvl-t5',
+            request: `query { order(id: "missing") { id } }
+query { stockReport }`,
+            requestLang: 'text',
+            nest: `both: extensions.code INTERNAL_SERVER_ERROR
+the log: nothing, for either`,
+            leyyo: `order: NotFoundError, status 404
+stockReport: "Internal error", status 503
+the log:
+{"level":"debug","message":"handler refused the call","fields":{"target":"OrderResolver.order","status":404}}
+{"level":"error","message":"handler failed","fields":{"target":"OrderResolver.stockReport","status":503}}`,
+            answerLang: 'text',
+          },
+        ],
+        reading:
+          'The complaint is that expected errors are logged as errors. On `@nestjs/graphql` 14 it is the other way round: nothing is logged at all, and both answer INTERNAL_SERVER_ERROR, so a client cannot tell a missing order from a server error and a real outage leaves no line to alert on. leyyo keeps the class and the status of each error: the 404 is a debug line, the 503 an error line, and the client reads the error by its name.',
+        versions: {
+          nest: ['@nestjs/graphql 14.2.2', '@nestjs/apollo 14.2.2', '@apollo/server 5.5.2'],
+          leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16'],
+        },
+      },
+    ],
   },
 ];

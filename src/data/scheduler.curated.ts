@@ -26,18 +26,17 @@ export const SCHEDULER_SECTIONS: readonly PiiSink[] = [
     principles: ['convention-over-configuration'],
     label: 'A job and its run',
     summary:
-      'A job is a class with `@Scheduler({ ... })` that extends `BaseScheduler<R, P>` and writes `run(ctx)`: `R` is what a run returns (a `SchedulerResult`, a plain object kept in the record), `P` the payload of a manual trigger. The class is injectable without `@Injectable` and is known by its FQN (its `@Fqn`, else the class name); two jobs with one identity are refused, at the latest at start (`leyyo.scheduler.duplicate-job`). `run` gets a `SchedulerContext`: `job`, `runId`, `trigger` (`schedule`, `start`, `manual`, `takeover`, `misfire`), `scheduledAt` (the time of the pattern, UTC) and `startedAt`, `payload`, `isDryRun`, `signal` (aborted at the timeout, at shutdown and by a cancel; a long loop checks it), `setProgress`, `addError`, `errors` and `previous`. Each run is a call of its own in a `cron` context, with the run id as its correlation id, except a run asked for by a call: the `trigger-job` command (`scheduler.commands.trigger`, also over the HTTP routes) keeps the correlation id of that call, so the call and the run’s log lines share it, and `trigger(Job, { correlationId })` takes the one given. A run ends in a `RunRecord`: its status, result, last progress, `errorCount` and first error, the pod, the times. `scheduler.trigger(Job, { payload, isDryRun, by, correlationId })` runs a job now and gives `{ runId, finished }`; `schedulerTesting.run(Job)` of `@leyyo/scheduler/testing` is the same for a test, and waits for the record. A job without a pattern runs only when triggered or, with `shouldRunOnStart`, once when the application is ready.',
+      'A job is a class with `@Scheduler({ ... })` that extends `BaseScheduler<R, P>` and writes `run(ctx)`: `R` is what a run returns (a `SchedulerResult`, a plain object kept in the record), `P` the payload of a manual trigger. The class is injectable without `@Injectable` and is known by its FQN (its `@Fqn`, else the class name); two jobs with one identity are refused, at the latest at start (`leyyo.scheduler.duplicate-job`). That identity is the job’s name in the store, in the commands of the panel and in a CronJob’s arguments (`velo.fleet.BatteryCheckScheduler`), so renaming the class or its namespace renames the job, and its earlier runs and controls stay under the old name. `run` gets a `SchedulerContext`: `job`, `runId`, `trigger` (`schedule`, `start`, `manual`, `takeover`, `misfire`), `scheduledAt` (the time of the pattern, UTC) and `startedAt`, `payload`, `isDryRun`, `signal` (aborted at the timeout, at shutdown and by a cancel; a long loop checks it), `setProgress`, `addError`, `errors` and `previous`. Each run is a call of its own in a `cron` context, with the run id as its correlation id, except a run asked for by a call: the `trigger-job` command (`scheduler.commands.trigger`, also over the HTTP routes) keeps the correlation id of that call, so the call and the run’s log lines share it, and `trigger(Job, { correlationId })` takes the one given. A run ends in a `RunRecord`: its status, result, last progress, `errorCount` and first error, the pod, the times. `scheduler.trigger(Job, { payload, isDryRun, by, correlationId })` runs a job now and gives `{ runId, finished }`; `schedulerTesting.run(Job)` of `@leyyo/scheduler/testing` is the same for a test, and waits for the record. A job without a pattern runs only when triggered or, with `shouldRunOnStart`, once when the application is ready. Why a run has an id, a record and a result, when a cron function would be shorter: the question after a night job is always “did it run, on which pod, how far did it get, what did it find?”, and a function that returns nothing leaves only log lines to answer it.',
     examples: [
       {
         id: 'scheduler-job',
-        title: 'The battery check of the Velo fleet, run once',
+        title: 'Find the bikes with a low battery, every fifteen minutes',
         intro:
-          'Each bike is a step of the progress; the record keeps the result and where the run was. `schedulerTesting.run` triggers the job and waits for its record, as a test does.',
+          'The vans that swap batteries used to drive a fixed route, and riders still found empty bikes. Now a job checks the fleet every fifteen minutes and lists the bikes under 20 %. Each bike is a step of the progress, so a run that stops halfway shows where. Here the run is started by hand, as from the panel, and its record is what the panel shows.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
-import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
-import { schedulerTesting } from '@leyyo/scheduler/testing';
+import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -47,6 +46,7 @@ const bikes = [
   { frameNo: 'VX-1044', batteryPercent: 64 },
 ];
 
+// src/fleet/battery-check.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '*/15 * * * *', description: 'Flags the bikes with a low battery' })
 class BatteryCheckScheduler extends BaseScheduler<{ checked: number; low: string[] }> {
@@ -57,11 +57,11 @@ class BatteryCheckScheduler extends BaseScheduler<{ checked: number; low: string
       ctx.setProgress({ current: index + 1, total: bikes.length, key: bike.frameNo });
       if (bike.batteryPercent < 20) low.push(bike.frameNo);
     }
-    return { checked: bikes.length, low };
+    return { checked: bikes.length, low }; // kept in the run's record
   }
 }
 
-const run = await schedulerTesting.run(BatteryCheckScheduler);
+const run = await scheduler.trigger(BatteryCheckScheduler, { by: 'emma' }).finished;
 out('run', { job: run.job, trigger: run.trigger, status: run.status, result: run.result, progress: run.progress });`,
       },
     ],
@@ -77,18 +77,19 @@ out('run', { job: run.job, trigger: run.trigger, status: run.status, result: run
     examples: [
       {
         id: 'scheduler-timing',
-        title: 'Rebalancing the stations every two hours, in Istanbul time',
+        title: 'Rebalance the stations every two hours, in Istanbul time',
         intro:
-          'The manual provider of the tests stands for croner: `tick` makes a job due as the library would, here twice for one time, as two ticks of one minute do.',
+          'Bikes pile up downhill at Kadıköy pier and run out uphill, so a van moves them every two hours, by the clock of the city, not of the server. Here the clock is driven by hand: 08:00 comes twice, as when two ticks of one minute fire, and the job runs once. The manual provider of the tests stands for croner.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SchedulerHost } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
-import { testKit } from '@leyyo/test';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.fleet');
 
+// src/fleet/rebalance.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '0 */2 * * *', timezone: 'Europe/Istanbul', description: 'Moves bikes between the stations' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
@@ -97,30 +98,33 @@ class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   }
 }
 
+// src/main.ts: CronerProvider.create().scheduler({ maxConcurrency: 2 }).attach();
+// hide-start
 let timing!: ManualSchedulerProvider;
 const app = await testKit.app({
   classes: [SchedulerHost, RebalanceScheduler],
   setup: () => {
-    // main.ts: CronerProvider.create().scheduler({ maxConcurrency: 2 }).attach();
     timing = ManualSchedulerProvider.create().scheduler({ maxConcurrency: 2 }).attach();
   },
 });
-
 const due = new Date('2026-11-25T08:00:00.420Z');
 timing.tick('velo.fleet.RebalanceScheduler', due);
 timing.tick('velo.fleet.RebalanceScheduler', due);
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
-
+await new Promise((resolve) => setTimeout(resolve, 50));
+// hide-end
+// 08:00 in UTC came twice, 420 ms after the minute
 const { items: runs } = await scheduler.history(RebalanceScheduler);
 out('runs', runs.map((run) => ({ trigger: run.trigger, scheduledAt: run.scheduledAt, status: run.status, result: run.result })));
 await app.stop(); // hide`,
       },
       {
         id: 'scheduler-providers',
-        title: 'The providers in main.ts',
-        intro: 'One of them per process; `.scheduler({ ... })` is the same on every provider.',
+        title: 'The provider in main.ts, and a ping every thirty seconds',
+        intro:
+          'The station screens must answer a ping every thirty seconds, so that job needs seconds in its pattern. One provider per process; `.scheduler({ ... })` is the same on every provider.',
         kind: 'code',
-        code: `import { CronerProvider } from '@leyyo/scheduler-croner';
+        code: `// src/main.ts
+import { CronerProvider } from '@leyyo/scheduler-croner';
 // or: import { NodeCronProvider } from '@leyyo/scheduler-node-cron';
 
 CronerProvider.create()
@@ -130,6 +134,7 @@ CronerProvider.create()
 
 // NodeCronProvider.create().nodeCron({ ... }).scheduler({ ... }).attach();
 
+// src/stations/station-ping.scheduler.ts
 @Scheduler({ pattern: '*/30 * * * * *' }) // six fields: every 30 seconds
 export class StationPingScheduler extends BaseScheduler { ... }`,
         result:
@@ -148,24 +153,26 @@ export class StationPingScheduler extends BaseScheduler { ... }`,
     examples: [
       {
         id: 'scheduler-errors',
-        title: 'The invoices of the rentals, with one card declined',
+        title: 'One declined card does not stop the other invoices',
         intro:
-          "The job collects the error of each rental and goes on (`onError: 'continue'`); the run ends `partial`.",
+          "The nightly invoice run stopped at the first declined card, and forty riders got no invoice that day. Now the job notes the error of each rental and goes on (`onError: 'continue'`); the run ends `partial`, and the record says which rental failed and why. `charge` stands for the payment provider.",
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn } from '@leyyo/core';
-import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
-import { schedulerTesting } from '@leyyo/scheduler/testing';
+import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
 const FQN = defineNamespace('velo.billing');
 
 const rentals = ['R-1', 'R-2', 'R-3'];
+// hide-start
 const charge = (rental: string): void => {
   if (rental === 'R-2') throw new BadRequestError('The card was declined', { rental });
 };
+// hide-end
 
+// src/billing/invoice.scheduler.ts
 @Fqn(FQN)
-@Scheduler({ onError: 'continue' })
+@Scheduler({ onError: 'continue' }) // one rider's card is not a reason to skip the others
 class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
     let sent = 0;
@@ -175,14 +182,14 @@ class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
         charge(rental);
         sent++;
       } catch (e) {
-        ctx.addError(e, { ref: rental });
+        ctx.addError(e, { ref: rental }); // logged with the run's correlation id, counted in the record
       }
     }
     return { sent };
   }
 }
 
-const run = await schedulerTesting.run(InvoiceScheduler);
+const run = await scheduler.trigger(InvoiceScheduler).finished;
 out('run', { status: run.status, result: run.result, errorCount: run.errorCount, error: run.error });`,
       },
     ],
@@ -197,17 +204,18 @@ out('run', { status: run.status, result: run.result, errorCount: run.errorCount,
     examples: [
       {
         id: 'scheduler-control',
-        title: 'The daily report, paused for maintenance',
+        title: 'Pause the daily report while the stations are serviced',
         intro:
-          'The evening of the pattern comes while the job is paused; a run by hand still goes. The manual provider stands for croner.',
+          'The station sensors were being replaced, and the daily report would have told the city that every station was empty. Operations paused the job for the evening; the 21:00 run was skipped and recorded so, and Emma still ran it by hand once to check the new sensors. The manual provider stands for croner.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.reports');
 
+// src/reports/daily-report.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '0 21 * * *', timezone: 'UTC' })
 class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
@@ -216,17 +224,19 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
-const timing = ManualSchedulerProvider.create().attach();
-scheduler.mount({ jobs: [DailyReportScheduler] });
-await scheduler.start();
-
+const timing = ManualSchedulerProvider.create().attach(); // hide
+scheduler.mount({ jobs: [DailyReportScheduler] }); // hide
+await scheduler.start(); // hide
+// the panel of operations
 await scheduler.pause(DailyReportScheduler, { reason: 'stations under maintenance', by: 'ops' });
 
-timing.tick('velo.reports.DailyReportScheduler', new Date('2026-11-02T21:00:00Z')); // the evening
+// 21:00 comes
+timing.tick('velo.reports.DailyReportScheduler', new Date('2026-11-02T21:00:00Z')); // hide
 await new Promise((resolve) => setTimeout(resolve, 30)); // hide
 const { items: [evening] } = await scheduler.history(DailyReportScheduler);
 out('evening', { status: evening?.status, skipReason: evening?.skipReason });
 
+// Emma runs it by hand: an explicit call is never skipped
 const manual = await scheduler.trigger(DailyReportScheduler, { by: 'emma' }).finished;
 out('manual', { status: manual.status, triggeredBy: manual.triggeredBy });
 
@@ -243,18 +253,18 @@ await scheduler.drain(); // hide`,
     principles: ['single-source'],
     label: 'One run per time across pods: the stores',
     summary:
-      'Without a store every pod runs every job and keeps its history in memory. A store makes a scheduled time run once across the pods: the run id of a scheduled run is a UUID v5 of the job and its time, the same on every pod, and the pod whose insert of that id comes first runs it; the others find it taken and do nothing (at most once). A start run (`shouldRunOnStart`) is claimed once per deploy, with the application’s version in place of the time; a manual run gets a UUID v7. With `canOverlap: false` (the default) the claim also looks for a `running` run of the job whose heartbeat is fresh, on any pod, and records the new one `skipped` (`overlap`). When the store cannot be reached at the claim, the run is `skipped` (`store-down`) and the error logged, so "once" is never broken. `sqlSchedulerStore(ref, { shouldCreateTables })` of `@leyyo/scheduler-sql` keeps `scheduler_runs` and `scheduler_controls` on a connection of `@leyyo/sql` (PostgreSQL and SQLite; another database stops the start with `leyyo.scheduler.sql.unsupported-database`); the claim is one `INSERT ... ON CONFLICT DO NOTHING` and a job that cannot overlap holds a lock row by the database’s clock, so of two pods with different run ids exactly one runs. Without `shouldCreateTables` a missing table or column stops the start (`leyyo.scheduler.sql.missing-tables`); the DDL is in the package’s README. `documentSchedulerStore(ref, { runs, controls, shouldCreateCollections })` of `@leyyo/scheduler-document` does the same on a store of `@leyyo/document` (Couchbase, MongoDB, ...): the claim is an `insert` of the run id, times are ISO strings, and its overlap check and insert are two steps, so two different times of one job claimed at the same moment may both run. A plug is given by name, DI token or the object itself, resolved at start, or by a function (`PlugFactory`) called at every use, for a connection made while the application runs (one per tenant). Without a hook that keeps the history, the store removes runs older than 30 days itself, at most once a day per process.',
+      'Without a store every pod runs every job and keeps its history in memory. A store makes a scheduled time run once across the pods: the run id of a scheduled run is a UUID v5 of the job and its time, the same on every pod, and the pod whose insert of that id comes first runs it; the others find it taken and do nothing (at most once). A start run (`shouldRunOnStart`) is claimed once per deploy, with the application’s version in place of the time; a manual run gets a UUID v7. With `canOverlap: false` (the default) the claim also looks for a `running` run of the job whose heartbeat is fresh, on any pod, and records the new one `skipped` (`overlap`). When the store cannot be reached at the claim, the run is `skipped` (`store-down`) and the error logged, so "once" is never broken. Why a row in the database and not a Redis lock with a time to live: Redis is a cache here, and a restart of it would forget the claim and let a second pod run the same time; the insert of an id every pod computes alike needs no lock, no clock agreement and no cleanup. The price: “at most once” means a pod that dies in the middle of a run loses that run, its record left `running` with a heartbeat that stopped, until someone clears it to `abandoned` or the job asks for `delivery: \'at-least-once\'` (below). `sqlSchedulerStore(ref, { shouldCreateTables })` of `@leyyo/scheduler-sql` keeps `scheduler_runs` and `scheduler_controls` on a connection of `@leyyo/sql` (PostgreSQL and SQLite; another database stops the start with `leyyo.scheduler.sql.unsupported-database`); the claim is one `INSERT ... ON CONFLICT DO NOTHING` and a job that cannot overlap holds a lock row by the database’s clock, so of two pods with different run ids exactly one runs. Without `shouldCreateTables` a missing table or column stops the start (`leyyo.scheduler.sql.missing-tables`); the DDL is in the package’s README. `documentSchedulerStore(ref, { runs, controls, shouldCreateCollections })` of `@leyyo/scheduler-document` does the same on a store of `@leyyo/document` (Couchbase, MongoDB, ...): the claim is an `insert` of the run id, times are ISO strings, and its overlap check and insert are two steps, so two different times of one job claimed at the same moment may both run. A plug is given by name, DI token or the object itself, resolved at start, or by a function (`PlugFactory`) called at every use, for a connection made while the application runs (one per tenant). Without a hook that keeps the history, the store removes runs older than 30 days itself, at most once a day per process.',
     examples: [
       {
         id: 'scheduler-sql',
-        title: 'The rebalancing on SQLite, one time twice and a time that overlaps',
+        title: 'Three pods, one rebalancing at 08:00, none beside a run that is still moving bikes',
         intro:
-          'SQLite in memory here; in production the same line takes a PostgreSQL connection the pods share. The second tick of 08:00 stands for another pod; at 08:02 the first run is still moving bikes.',
+          'With three pods each running croner, the vans got three orders at 08:00 to move the same bikes. Now the runs go into a table the pods share: the first insert of 08:00 wins and the second finds it taken; at 08:02 the 08:00 run is still moving bikes, so that time is skipped as an overlap. SQLite in memory here; in production the same line takes the PostgreSQL connection of the service, and the second tick stands for another pod.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 
@@ -262,8 +272,9 @@ const FQN = defineNamespace('velo.fleet');
 
 let finishMoving: () => void = () => undefined; // hide
 
+// src/fleet/rebalance.scheduler.ts
 @Fqn(FQN)
-@Scheduler({ pattern: '*/2 * * * *' })
+@Scheduler({ pattern: '*/2 * * * *' }) // canOverlap is false by default
 class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   override async run(): Promise<{ moved: number }> {
     await new Promise<void>((resolve) => { finishMoving = resolve; }); // still moving bikes
@@ -271,22 +282,25 @@ class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   }
 }
 
-const db = SqlSqlite.create('fleet').configure({ file: ':memory:' }).attach(); // main.ts: SqlPostgres
-await db.connect();
-const timing = ManualSchedulerProvider.create()
-  .scheduler({ store: sqlSchedulerStore('fleet', { shouldCreateTables: true }) })
+// src/main.ts: SqlPostgres in production
+const db = SqlSqlite.create('fleet').configure({ file: ':memory:' }).attach();
+await db.connect(); // hide
+const timing = ManualSchedulerProvider.create() // CronerProvider.create() in production
+  .scheduler({ store: sqlSchedulerStore('fleet', { shouldCreateTables: true }) }) // the pods share this table
   .attach();
-scheduler.mount({ jobs: [RebalanceScheduler] });
-await scheduler.start();
+scheduler.mount({ jobs: [RebalanceScheduler] }); // hide
+await scheduler.start(); // hide
 
+// 08:00 on two pods, then 08:02 while 08:00 still runs
+// hide-start
 timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
 timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+await new Promise((resolve) => setTimeout(resolve, 50));
 timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:02:00Z'));
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
-finishMoving(); // hide
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
-
+await new Promise((resolve) => setTimeout(resolve, 50));
+finishMoving();
+await new Promise((resolve) => setTimeout(resolve, 50));
+// hide-end
 const { rows } = await db.execute('SELECT scheduled_at, trigger_kind, status, skip_reason, result FROM scheduler_runs ORDER BY scheduled_at');
 out('scheduler_runs', rows);
 await scheduler.drain(); // hide`,
@@ -294,9 +308,11 @@ await scheduler.drain(); // hide`,
       {
         id: 'scheduler-document',
         title: 'The same on Couchbase, and a store per tenant',
-        intro: 'A name, a token, the object, or a function called at every use.',
+        intro:
+          'The billing service keeps its records in Couchbase, so its runs go there too; the white-label shops each have a database of their own. A store takes a name, a token, the object, or a function called at every use.',
         kind: 'code',
-        code: `import { DOCUMENT_COUCHBASE_CONFIG, DocumentCouchbase } from '@leyyo/document-couchbase';
+        code: `// src/main.ts
+import { DOCUMENT_COUCHBASE_CONFIG, DocumentCouchbase } from '@leyyo/document-couchbase';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { documentSchedulerStore } from '@leyyo/scheduler-document';
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
@@ -321,13 +337,13 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
     principles: ['timeouts', 'graceful-degradation'],
     label: 'Timeouts, cancels, concurrency and fencing',
     summary:
-      'A running JavaScript function cannot be cut from outside, so every stop is a signal the job listens to. At `timeoutMs` the scheduler aborts `ctx.signal` with a `RunTimeoutError`; `scheduler.cancel(runId, { reason?, by? })` aborts it with a `RunCancelledError` (a run of another process is `RunNotActiveError`, 409; an unknown one `RunNotFoundError`, 404). Until the job returns, the run keeps its place of `maxConcurrency`, its `running` record and its heartbeats, so no other run of the job starts beside a job that is still working; then it is recorded `timeout` or `cancelled` (with `cancelledBy`). A job that has not returned one heartbeat after the abort ignores its signal: its run is closed anyway, its place and its lock are freed, and an error is logged. `maxConcurrency` limits the runs of the process; a due run waits for a place, and the wait is logged. With a store, a running run holds its job under a lease: its heartbeat, and another pod takes the job over once that heartbeat is older than three beats. The running pod cannot tell that it lost the lease (the store’s write answers nothing about it), so the scheduler fences itself, as the queues and the brokers do: it keeps the time of the last heartbeat the store took for each run, and when none was taken for two beats (the store down, a write that hangs; one beat before a takeover, the safety margin), the run’s signal is aborted with `RunLeaseLostError` (503), a warning is logged and the run ends `failed`, written when the store takes writes again. A job that listens to its signal thus stops before another pod runs it too; one that ignores it is closed after one more beat, like a timeout. The final write of a run is tried again 5 times over about 30 seconds while its heartbeat keeps the record fresh. At shutdown (`drain`) timing stops, the running runs are aborted and waited for up to `shutdownWaitMs`; a run still going is recorded `interrupted`. A dry run (`isDryRun`) is passed only to a job with `canDryRun`; it is the job that writes nothing then, and any other job refuses it with `DryRunRefusedError` (400).',
+      'A running JavaScript function cannot be cut from outside, so every stop is a signal the job listens to, and listening is the job’s duty. At `timeoutMs` the scheduler aborts `ctx.signal` with a `RunTimeoutError`; `scheduler.cancel(runId, { reason?, by? })` aborts it with a `RunCancelledError` (a run of another process is `RunNotActiveError`, 409; an unknown one `RunNotFoundError`, 404). Until the job returns, the run keeps its place of `maxConcurrency`, its `running` record and its heartbeats, so no other run of the job starts beside a job that is still working; then it is recorded `timeout` or `cancelled` (with `cancelledBy`). A job that has not returned one heartbeat after the abort ignores its signal: its run is closed anyway, its place and its lock are freed, and an error is logged. `maxConcurrency` limits the runs of the process; a due run waits for a place, and the wait is logged. With a store, a running run holds its job under a lease: its heartbeat, and another pod takes the job over once that heartbeat is older than three beats. The running pod cannot tell that it lost the lease (the store’s write answers nothing about it), so the scheduler fences itself, as the queues and the brokers do: it keeps the time of the last heartbeat the store took for each run, and when none was taken for two beats (the store down, a write that hangs; one beat before a takeover, the safety margin), the run’s signal is aborted with `RunLeaseLostError` (503), a warning is logged and the run ends `failed`, written when the store takes writes again. A job that listens to its signal thus stops before another pod runs it too; one that ignores it is closed after one more beat, like a timeout. The final write of a run is tried again 5 times over about 30 seconds while its heartbeat keeps the record fresh. At shutdown (`drain`) timing stops, the running runs are aborted and waited for up to `shutdownWaitMs`; a run still going is recorded `interrupted`. A dry run (`isDryRun`) is passed only to a job with `canDryRun`; it is the job that writes nothing then, and any other job refuses it with `DryRunRefusedError` (400).',
     examples: [
       {
         id: 'scheduler-limits',
-        title: 'An export that takes too long',
+        title: 'The rentals export that ran into the morning',
         intro:
-          'The export waits for its signal (hidden: it stands for a long query given the signal); at `timeoutMs` the signal is aborted.',
+          'The export for the city council once ran for six hours on a slow query and was still holding its connection when the morning rush began. Now it has a time limit, 50 ms here: at the limit its signal is aborted, the query given that signal stops, and the run is recorded `timeout`. `exportRentals` stands for the query.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -340,13 +356,13 @@ const alive = setInterval(() => undefined, 1_000); // hide
 const exportRentals = (signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
 // hide-end
+// src/reports/export.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ timeoutMs: 50 })
 class ExportScheduler extends BaseScheduler<{ done: boolean }> {
   override async run(ctx: SchedulerContext): Promise<{ done: boolean }> {
-    await exportRentals(ctx.signal);
-    out('aborted with', (ctx.signal.reason as Error).name);
-    return { done: false };
+    await exportRentals(ctx.signal); // aborted with RunTimeoutError at the limit
+    return { done: !ctx.signal.aborted };
   }
 }
 
@@ -356,8 +372,9 @@ clearInterval(alive); // hide`,
       },
       {
         id: 'scheduler-limits-cancel',
-        title: 'A recount cancelled from the panel',
-        intro: 'Emma starts a recount of the wrong station; operations cancel it while it runs.',
+        title: 'A recount of the wrong station, cancelled from the panel',
+        intro:
+          'Emma started a recount of the bikes at Moda, but the vans were at Moda Pier, and a recount locks the station’s docks. Operations cancelled it from the panel while it ran; the job’s signal was aborted, and the record says who started it and who stopped it.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -370,18 +387,19 @@ const alive = setInterval(() => undefined, 1_000); // hide
 const recountStation = (signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
 // hide-end
+// src/fleet/recount.scheduler.ts
 @Fqn(FQN)
 @Scheduler()
 class RecountScheduler extends BaseScheduler<{ done: boolean }> {
   override async run(ctx: SchedulerContext): Promise<{ done: boolean }> {
-    await recountStation(ctx.signal);
-    out('aborted with', (ctx.signal.reason as Error).name);
-    return { done: false };
+    await recountStation(ctx.signal); // aborted with RunCancelledError by the cancel
+    return { done: !ctx.signal.aborted };
   }
 }
 
 const recount = scheduler.trigger(RecountScheduler, { by: 'emma' });
 await new Promise((resolve) => setTimeout(resolve, 20)); // hide
+// the panel, a moment later
 await scheduler.cancel(recount.runId, { reason: 'wrong station', by: 'ops' });
 
 const run = await recount.finished;
@@ -397,23 +415,24 @@ clearInterval(alive); // hide`,
     principles: ['graceful-degradation'],
     label: 'At least once, resuming and missed times',
     summary:
-      "By default a scheduled time runs at most once, every run starts from the beginning, and a time missed while no pod ran is skipped. Three options of `@Scheduler` change that, each only for a job that asks. `canResume: true`: a run gets in `ctx.previous` the last run of the job that did not finish (`failed`, `timeout`, `interrupted`, `abandoned`, `taken-over`) with its last progress, and goes on from its `key` as it decides; after a finished run there is none. The key is the job’s own, written with `setProgress`; a run of such a job that never writes one is warned about once. Without a store only the previous run of the same process is known. `delivery: 'at-least-once'`: on every beat each pod looks at the newest runs of its such jobs, and a `running` run whose heartbeat is older than three beats and that is not its own is claimed under a takeover id (a UUID v5 of the dead run’s id), so one pod wins; it records the old run `taken-over` and runs the job with the trigger `takeover`, the old run’s time and payload. Only for a job that may run twice; with `canResume` it goes on where the dead pod stopped. It needs a store the pods share (`isShared`), else the start fails with `leyyo.scheduler.at-least-once-without-store`. `misfirePolicy: 'run-once'`: at start, the latest time of the pattern after the newest planned run in the store (`lastScheduled`) runs once with the trigger `misfire`, under the id of that time’s scheduled run, so one pod runs it and a time that did run is not run again; a job with no planned runs has missed nothing. It needs a shared store with `lastScheduled` and a provider with `lastDue` (croner; node-cron looks back at most 31 days), else `leyyo.scheduler.run-once-without-store` or `run-once-not-supported`. `runDue(Job, scheduledAt)` runs a job as the scheduled run of a time and waits for its record (`undefined` when another process has the time): the way in for a trigger from outside, such as a Kubernetes CronJob.",
+      "By default a scheduled time runs at most once, every run starts from the beginning, and a time missed while no pod ran is skipped. Why at most once is the default: a pod that dies in the middle may have done part of the work, and a job that is run again from another pod does that part twice (invoices sent twice); only the job knows whether that is safe. So three options of `@Scheduler` change it, each only for a job that asks. `canResume: true`: a run gets in `ctx.previous` the last run of the job that did not finish (`failed`, `timeout`, `interrupted`, `abandoned`, `taken-over`) with its last progress, and goes on from its `key` as it decides; after a finished run there is none. The key is the job’s own, written with `setProgress`; a run of such a job that never writes one is warned about once. Without a store only the previous run of the same process is known. `delivery: 'at-least-once'`: on every beat each pod looks at the newest runs of its such jobs, and a `running` run whose heartbeat is older than three beats and that is not its own is claimed under a takeover id (a UUID v5 of the dead run’s id), so one pod wins; it records the old run `taken-over` and runs the job with the trigger `takeover`, the old run’s time and payload. Only for a job that may run twice; with `canResume` it goes on where the dead pod stopped. It needs a store the pods share (`isShared`), else the start fails with `leyyo.scheduler.at-least-once-without-store`. `misfirePolicy: 'run-once'`: at start, the latest time of the pattern after the newest planned run in the store (`lastScheduled`) runs once with the trigger `misfire`, under the id of that time’s scheduled run, so one pod runs it and a time that did run is not run again; a job with no planned runs has missed nothing. It needs a shared store with `lastScheduled` and a provider with `lastDue` (croner; node-cron looks back at most 31 days), else `leyyo.scheduler.run-once-without-store` or `run-once-not-supported`. `runDue(Job, scheduledAt)` runs a job as the scheduled run of a time and waits for its record (`undefined` when another process has the time): the way in for a trigger from outside, such as a Kubernetes CronJob.",
     examples: [
       {
         id: 'scheduler-resume',
-        title: 'Invoices that go on where the mail server stopped them',
-        intro: 'The first run fails at the third rental; the next one starts after the second.',
+        title: 'Invoice mails that go on where the mail server stopped them',
+        intro:
+          'At 03:00 the mail server went down after the second invoice. The next night the job sent every invoice again, and two riders got theirs twice. Now the job reads where the last unfinished run stopped and starts after it.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn, ServiceUnavailableError } from '@leyyo/core';
-import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
-import { schedulerTesting } from '@leyyo/scheduler/testing';
+import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
 const FQN = defineNamespace('velo.billing');
 
 const rentals = ['R-1', 'R-2', 'R-3', 'R-4'];
 const mailServer = { isDown: true };
 
+// src/billing/invoice-mail.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', canResume: true })
 class InvoiceMailScheduler extends BaseScheduler<{ sent: string[] }> {
@@ -424,44 +443,46 @@ class InvoiceMailScheduler extends BaseScheduler<{ sent: string[] }> {
     for (const rental of todo) {
       if (mailServer.isDown && rental === 'R-3') throw new ServiceUnavailableError('The mail server is down');
       sent.push(rental);
-      ctx.setProgress({ current: rentals.indexOf(rental) + 1, total: rentals.length, key: rental });
+      ctx.setProgress({ current: rentals.indexOf(rental) + 1, total: rentals.length, key: rental }); // after the mail, never before
     }
     return { sent };
   }
 }
 
-const night = await schedulerTesting.run(InvoiceMailScheduler);
+const night = await scheduler.trigger(InvoiceMailScheduler).finished;
 out('night', { status: night.status, progress: night.progress, error: night.error?.name });
 
-mailServer.isDown = false;
-const nextNight = await schedulerTesting.run(InvoiceMailScheduler);
+mailServer.isDown = false; // the next night
+const nextNight = await scheduler.trigger(InvoiceMailScheduler).finished;
 out('nextNight', { status: nextNight.status, result: nextNight.result });`,
       },
       {
         id: 'scheduler-misfire',
-        title: 'A night the service was down, run once at start',
+        title: 'The settlement of a night the service was down',
         intro:
-          'The store has the run of 23 November (written into it here, hidden); the provider finds 24 November as the latest time missed since. A tick of that time afterwards runs nothing again.',
+          'A failed deploy kept the billing service down from the evening of 23 November until the morning of the 25th, and the 03:00 settlement of the 24th never ran; finance found the gap a week later. Now the missed time runs once when the service starts. The store already has the run of the 23rd (written into it here, hidden); the provider finds the 24th as the latest time missed since.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 
 const FQN = defineNamespace('velo.billing');
 
+// src/billing/settlement.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '0 3 * * *', timezone: 'UTC', misfirePolicy: 'run-once' })
 class SettlementScheduler extends BaseScheduler<{ day: string }> {
   override async run(ctx: SchedulerContext): Promise<{ day: string }> {
-    return { day: ctx.scheduledAt.toISOString().slice(0, 10) };
+    return { day: ctx.scheduledAt.toISOString().slice(0, 10) }; // the night it is for, not today
   }
 }
 
+// src/main.ts
 const db = SqlSqlite.create('billing').configure({ file: ':memory:' }).attach();
-await db.connect();
+await db.connect(); // hide
 const store = sqlSchedulerStore('billing', { shouldCreateTables: true });
 // hide-start
 await store.open();
@@ -471,15 +492,15 @@ await store.update({
   scheduledAt: night, startedAt: night, finishedAt: night, durationMs: 0, pod: 'velo-billing-1',
   status: 'success', errorCount: 0, correlationId: 'run-of-23-november', isDryRun: false, timezone: 'UTC',
 });
-// hide-end
 const timing = ManualSchedulerProvider.create().scheduler({ store }).attach();
-timing.missed = new Date('2026-11-24T03:00:00Z'); // hide
+timing.missed = new Date('2026-11-24T03:00:00Z');
 scheduler.mount({ jobs: [SettlementScheduler] });
 await scheduler.start();
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
-timing.tick('velo.billing.SettlementScheduler', new Date('2026-11-24T03:00:00Z')); // hide
-await new Promise((resolve) => setTimeout(resolve, 50)); // hide
-
+await new Promise((resolve) => setTimeout(resolve, 50));
+timing.tick('velo.billing.SettlementScheduler', new Date('2026-11-24T03:00:00Z'));
+await new Promise((resolve) => setTimeout(resolve, 50));
+// hide-end
+// the service starts on the 25th; a late tick of the 24th afterwards runs nothing again
 const { items: runs } = await scheduler.history(SettlementScheduler);
 out('runs', runs.map((run) => ({ trigger: run.trigger, scheduledAt: run.scheduledAt, status: run.status, result: run.result })));
 await scheduler.drain(); // hide`,
@@ -493,18 +514,18 @@ await scheduler.drain(); // hide`,
     principles: ['least-privilege', 'secure-by-default'],
     label: 'The remote control: commands, the broker, HTTP',
     summary:
-      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key whoever can write on the channels is trusted, and a trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403); a trigger answers 202 with its run id, `start-all` 204. Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
+      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). Why broadcast for a pause: each pod reads the control before each run, and a pod with no shared store would never hear a pause that reached only one of its siblings; a broadcast group is one group per pod, named after its `HOSTNAME`. `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key whoever can write on the channels is trusted, and a trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403); a trigger answers 202 with its run id, `start-all` 204. Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
     examples: [
       {
         id: 'scheduler-remote',
-        title: 'Commands of the central panel on a transport',
+        title: 'The central panel pauses the rebalancing, then runs it for one station',
         intro:
-          '`panel` stands for the HTTP or broker transport (hidden: it keeps the handler of each channel and delivers what the panel writes); the service is `rentals`.',
+          'The Galata bridge closed for a marathon, and the vans could not cross. From the central panel, operations paused the rebalancing on every pod, then ran it once for Kadıköy alone. `panel` stands for the HTTP or broker transport the panel writes on (hidden: it keeps the handler of each channel and delivers what the panel sends); the service is `rentals`.',
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SCHEDULER_COMMAND_CHANNELS, type SchedulerContext } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -526,20 +547,23 @@ class PanelTransport implements HookTransport {
   }
 }
 // hide-end
+// src/fleet/rebalance.scheduler.ts
 @Fqn(FQN)
 @Scheduler({ pattern: '0 */2 * * *' })
 class RebalanceScheduler extends BaseScheduler<{ moved: number; station: string }, { station?: string }> {
   override async run(ctx: SchedulerContext<{ station?: string }>): Promise<{ moved: number; station: string }> {
-    return { moved: 4, station: ctx.payload?.station ?? 'all' };
+    return { moved: 4, station: ctx.payload?.station ?? 'all' }; // P is only a type: a payload from outside is checked by the job
   }
 }
 
-const panel = new PanelTransport();
-ManualSchedulerProvider.create().attach();
+const panel = new PanelTransport(); // hide
+ManualSchedulerProvider.create().attach(); // hide
+// src/main.ts: the transport of the central panel brings its command channels
 scheduler.hook(panel);
-scheduler.mount({ jobs: [RebalanceScheduler] });
-await scheduler.start();
+scheduler.mount({ jobs: [RebalanceScheduler] }); // hide
+await scheduler.start(); // hide
 
+// what the panel sends, on scheduler.pause-job (every pod) and scheduler.trigger-job (one pod)
 const job = 'velo.fleet.RebalanceScheduler';
 await panel.deliver(SCHEDULER_COMMAND_CHANNELS.pauseJob, { job, reason: 'bridge closed', by: 'panel' });
 const state = await scheduler.state(RebalanceScheduler);
@@ -553,17 +577,17 @@ await scheduler.drain(); // hide`,
       },
       {
         id: 'scheduler-http',
-        title: 'The endpoints for the panel, behind a check of the caller',
+        title: 'The endpoints for the panel, and a stop-all nobody may call',
         intro:
-          'The in-memory server of the test kit stands for the real one; this `authorize` lets every caller read and trigger, and nobody stop every job.',
+          'A support agent once stopped every job of the rental service with one click while trying to stop one. Now the endpoints check the caller first; this `authorize` lets every caller read and trigger, and nobody stop everything. `request` is a call of the panel to the running service; the lines that start the service are left out.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
-import { HttpServerHost } from '@leyyo/server';
+import { HttpServerHost } from '@leyyo/server'; // hide
 import { BaseScheduler, Scheduler, SchedulerHost } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.reports');
 
@@ -575,33 +599,43 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
+// src/main.ts
 const api = httpSchedulerApi({
   authorize: (call) => call.action !== 'stopAll', // the real check reads the caller from ctx
 });
+// CronerProvider.create().scheduler({ extensions: [api] }).attach();
+// hide-start
 const app = await testKit.app({
   classes: [HttpServerHost, SchedulerHost, DailyReportScheduler, api.controller],
   setup: () => {
     ManualSchedulerProvider.create().scheduler({ extensions: [api] }).attach();
   },
 });
+const request = (line: string, body?: unknown) => {
+  const [method, path] = line.split(' ') as ['GET' | 'POST', string];
+  return app.inject({ method, path, ...(body === undefined ? {} : { body }) });
+};
+// hide-end
 
-const jobs = await app.inject({ method: 'GET', path: '/leyyo/scheduler/jobs' });
+const jobs = await request('GET /leyyo/scheduler/jobs');
 const { items } = jobs.body as { items: { job: string; pattern: string }[] };
 out('jobs', items.map((item) => ({ job: item.job, pattern: item.pattern })));
 
-const trigger = await app.inject({ method: 'POST', path: '/leyyo/scheduler/jobs/velo.reports.DailyReportScheduler/trigger', body: {} });
+const trigger = await request('POST /leyyo/scheduler/jobs/velo.reports.DailyReportScheduler/trigger', {});
 out('trigger', trigger.status);
 
-const stopAll = await app.inject({ method: 'POST', path: '/leyyo/scheduler/stop-all', body: { reason: 'incident' } });
+const stopAll = await request('POST /leyyo/scheduler/stop-all', { reason: 'incident' }); // refused by authorize
 out('stopAll', stopAll.status);
 await app.stop(); // hide`,
       },
       {
         id: 'scheduler-broker',
-        title: 'Commands from a broker, and the endpoints in production',
-        intro: 'Both are extensions of the setup: opened after the store, closed at the drain.',
+        title: 'Commands from Kafka, and the endpoints in production',
+        intro:
+          'In production the panel reaches the pods both ways: commands over Kafka, reads over HTTP with a token. Both are extensions of the setup: opened after the store, closed at the drain.',
         kind: 'code',
-        code: `import { AUTH_SCHEME } from '@leyyo/core';
+        code: `// src/main.ts
+import { AUTH_SCHEME } from '@leyyo/core';
 import { Remote } from '@leyyo/http';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { brokerSchedulerCommands } from '@leyyo/scheduler-broker';
@@ -639,14 +673,14 @@ class RentalsSchedulerRemote extends SchedulerApi {}`,
     examples: [
       {
         id: 'scheduler-hooks',
-        title: 'What a central panel hears of one service',
+        title: 'What the central panel hears of the report service',
         intro:
-          'A hook object and a transport side by side, from the start to the drain; the transport here only notes the channels it is given.',
+          'The central panel lists every job of every service and its last run, without asking each service. It hears them through a hook: a hook object and a transport side by side here, from the start to the drain; the transport only notes the channels it is given.',
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn, type HookTransport } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.reports');
 
@@ -658,6 +692,7 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
+// src/main.ts
 scheduler.hook({
   announced: (e) => {
     out('announced', { service: e.service, jobs: e.jobs.map((j) => \`\${j.job} \${j.pattern}\`) });
@@ -682,11 +717,11 @@ const transport: HookTransport = {
   request: () => Promise.reject(new BadRequestError('not used here')),
   consume: () => Promise.resolve(() => Promise.resolve()),
 };
-scheduler.hook(transport, { keepsHistory: true });
+scheduler.hook(transport, { keepsHistory: true }); // the panel keeps the history: no purge after 30 days here
 
-ManualSchedulerProvider.create().attach();
-scheduler.mount({ jobs: [DailyReportScheduler] });
-await scheduler.start();
+ManualSchedulerProvider.create().attach(); // hide
+scheduler.mount({ jobs: [DailyReportScheduler] }); // hide
+await scheduler.start(); // hide
 await scheduler.trigger(DailyReportScheduler).finished;
 await scheduler.pause(DailyReportScheduler, { reason: 'holiday', by: 'ops' });
 await scheduler.drain();
@@ -707,9 +742,9 @@ out('channels', [...channels]);`,
     examples: [
       {
         id: 'scheduler-k8s',
-        title: 'The nightly settlement as a CronJob',
+        title: 'The nightly settlement leaves the API pods',
         intro:
-          'The task runs as Kubernetes would start it, with `LEYYO_TASK=scheduler.run-job` and the job and its time in `LEYYO_TASK_ARGS`.',
+          'The settlement takes twenty minutes of CPU, and while it ran on an API pod the rental endpoints of that pod slowed down. Now Kubernetes starts a pod of the same image for it at 03:00, which runs the job and exits. The task runs here as Kubernetes would start it, with `LEYYO_TASK=scheduler.run-job` and the job and its time in `LEYYO_TASK_ARGS`.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
@@ -734,8 +769,9 @@ out('run', { trigger: run?.trigger, scheduledAt: run?.scheduledAt, status: run?.
       },
       {
         id: 'scheduler-cronjob',
-        title: 'The CronJob of a job',
-        intro: 'Written by DevOps from `jobs` of the provider; the image is the service’s own.',
+        title: 'The CronJob of the settlement',
+        intro:
+          'Written by DevOps from `jobs` of the provider; the image is the service’s own, so the job runs the code of the release it belongs to.',
         kind: 'code',
         code: `apiVersion: batch/v1
 kind: CronJob
@@ -778,12 +814,13 @@ spec:
     examples: [
       {
         id: 'scheduler-production',
-        title: 'What the platform sees of the invoices',
-        intro: 'The recorder of the core’s test tool stands for `@leyyo/app-infra`.',
+        title: 'What the dashboards see of the invoice run',
+        intro:
+          'Finance asked for an alert when invoices fail. The metrics of the run carry the job and the error class, and the run’s context says which job it is. A recorder (hidden) stands for `@leyyo/app-infra` and its metrics endpoint.',
         kind: 'run',
         logs: false,
         code: `import { BadRequestError, defineNamespace, Fqn } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+import { testTool } from '@leyyo/core/testing'; // hide
 import { BaseScheduler, cronCall, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
 
 const FQN = defineNamespace('velo.billing');
@@ -792,13 +829,13 @@ const FQN = defineNamespace('velo.billing');
 @Scheduler({ onError: 'continue' })
 class InvoiceScheduler extends BaseScheduler<{ sent: number }> {
   override async run(ctx: SchedulerContext): Promise<{ sent: number }> {
-    out('cronCall', { job: cronCall.job, attempt: cronCall.attempt });
+    out('cronCall', { job: cronCall.job, attempt: cronCall.attempt }); // the call fields of this run, for its log lines
     ctx.addError(new BadRequestError('The card was declined'), { ref: 'R-2' });
     return { sent: 2 };
   }
 }
 
-const infra = testTool.infra().plug();
+const infra = testTool.infra().plug(); // hide
 await scheduler.trigger(InvoiceScheduler).finished;
 
 out('scheduler_runs_total', infra.metrics.get('scheduler_runs_total')?.calls.map((call) => call.labels));
@@ -820,7 +857,7 @@ out('drainBudgetMs', scheduler.drainBudgetMs);`,
         id: 'scheduler-own-provider',
         title: 'A provider for a timing service of the platform',
         intro:
-          'It takes descriptors only, and the platform calls `fire` with the planned time; here the code calls it.',
+          'Velo’s hosting platform has a timer service of its own that calls the pods at planned times, and the team wanted no second clock in the pods. The provider takes descriptors only, and the platform calls `fire` with the planned time; here the code calls it.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, DeveloperError, Fqn, type ProviderFactory } from '@leyyo/core';
@@ -898,17 +935,18 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
     principles: ['solid-d'],
     label: 'A store and a plug of your own',
     summary:
-      "Another database becomes a store by implementing `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl`. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler/testing/suite` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
+      "Another database becomes a store by implementing `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl` with dates, for a store that keeps the control as JSON. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler/testing/suite` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use (a connection per tenant) from an object. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
     examples: [
       {
         id: 'scheduler-own-store',
-        title: 'A store that logs its claims',
-        intro: 'The store wraps the memory store and notes each claim; one time comes twice.',
+        title: 'A store that shows its claims',
+        intro:
+          'Before writing a Redis store (for a team whose Redis keeps its data), the developer wrapped the memory store to see what the scheduler asks of a store: one time comes twice, the first claim wins, the second is taken.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, memorySchedulerStore, Scheduler, scheduler, type ClaimOutcome, type SchedulerStore } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -939,57 +977,18 @@ class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   }
 }
 
-const timing = ManualSchedulerProvider.create().scheduler({ store: counting }).attach();
-scheduler.mount({ jobs: [RebalanceScheduler] });
-await scheduler.start();
+// src/main.ts: CronerProvider.create().scheduler({ store: counting }).attach();
+const timing = ManualSchedulerProvider.create().scheduler({ store: counting }).attach(); // hide
+scheduler.mount({ jobs: [RebalanceScheduler] }); // hide
+await scheduler.start(); // hide
 
-timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
-timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z'));
+// 08:00, on two pods
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z')); // hide
+timing.tick('velo.fleet.RebalanceScheduler', new Date('2026-11-25T08:00:00Z')); // hide
 await new Promise((resolve) => setTimeout(resolve, 30)); // hide
 
 out('claims', claims);
 await scheduler.drain(); // hide`,
-      },
-      {
-        id: 'scheduler-own-store-codec',
-        title: 'A control read back from JSON',
-        intro:
-          'A store that keeps a control as JSON gives its times back as ISO strings; the codec makes them dates again.',
-        kind: 'run',
-        logs: false,
-        code: `import { storedControlCodec } from '@leyyo/scheduler';
-
-const stored = { pause: { reason: 'winter', at: '2026-11-25T08:00:00.000Z', until: '2027-03-01T00:00:00.000Z' } };
-
-const control = storedControlCodec.fromStored(stored);
-out('control', control);`,
-      },
-      {
-        id: 'scheduler-own-store-plugs',
-        title: 'A plug of a ledger pool',
-        intro:
-          'A store package of Velo takes its ledger by name, as the object, or as a function called at every use.',
-        kind: 'run',
-        logs: false,
-        code: `import { plugs, type PlugKind } from '@leyyo/scheduler';
-
-class Ledger {
-  constructor(readonly name: string) {}
-}
-const ledgers = new Map([['main', new Ledger('main')]]);
-
-const ledgerKind: PlugKind<Ledger> = {
-  kind: 'ledger',
-  find: (name) => ledgers.get(name),
-  is: (value): value is Ledger => value instanceof Ledger,
-};
-
-const byName = plugs.resolve('main', ledgerKind);
-out('byName', byName.name);
-
-const perTenant = () => 'main';
-out('isFactory', plugs.isFactory(perTenant, ledgerKind));
-out('resolved now', plugs.resolve(perTenant, ledgerKind).name);`,
       },
       {
         id: 'scheduler-store-suite',
@@ -1021,12 +1020,12 @@ schedulerStoreSuite(1, async () => {
         id: 'scheduler-extension',
         title: 'Commands from the operations chat',
         intro:
-          'The chat client is a stand-in (hidden); the extension turns its messages into commands.',
+          'At night the operations team lives in its chat, not in the panel. A `/pause` or `/run` message there now reaches the scheduler, with the author as the one who did it. The chat client is a stand-in (hidden); the extension turns its messages into commands.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, type SchedulerExtension } from '@leyyo/scheduler';
-import { ManualSchedulerProvider } from '@leyyo/scheduler/testing';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.reports');
 
@@ -1065,9 +1064,10 @@ class DailyReportScheduler extends BaseScheduler<{ stations: number }> {
   }
 }
 
-ManualSchedulerProvider.create().scheduler({ extensions: [new ChatCommands()] }).attach();
-scheduler.mount({ jobs: [DailyReportScheduler] });
-await scheduler.start();
+// src/main.ts: CronerProvider.create().scheduler({ extensions: [new ChatCommands()] }).attach();
+ManualSchedulerProvider.create().scheduler({ extensions: [new ChatCommands()] }).attach(); // hide
+scheduler.mount({ jobs: [DailyReportScheduler] }); // hide
+await scheduler.start(); // hide
 
 // emma writes in the chat
 await chat.handler?.('/pause velo.reports.DailyReportScheduler', 'emma');

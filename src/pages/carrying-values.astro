@@ -29,9 +29,11 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     code in the services: a field of the <a href="/call-context/">call context</a> marked
     <code>propagate</code> travels in the W3C <code>baggage</code> header, the id in
     <code>Correlation-Id</code> (<code>correlation-id</code> in messages). On the other side the
-    values are suggestions, read only from a trusted caller; personal data never travels. The
-    outputs below come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    values are suggestions, read only from a trusted caller; personal data never travels. Each
+    example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. It runs as it is shown, against the published packages; a
+    <code>// →</code> comment shows what a line printed, and a longer value or a log line is shown
+    under the code.
   </p>
 
   {CARRY_SECTIONS.map((s) => (

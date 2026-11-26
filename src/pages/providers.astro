@@ -64,8 +64,10 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
     A service runs on providers (the HTTP server, the log writer) and talks to data sources through
     connections (a database, a cache, a broker). Both are set up in <code>main.ts</code> with a
     chain that ends in <code>attach()</code>, and every driver behaves the same when its server is
-    gone. The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    gone. Each example is a small piece of a bike rental app, Velo, with the file it would live in
+    and the reason someone wrote it. It runs as it is shown, against the published packages; a
+    <code>// →</code> comment shows what a line printed, and a longer value or a log line is shown
+    under the code.
   </p>
 
   <PartedSections sections={PROVIDERS_SECTIONS} outputs={outputs} page="providers" natural>

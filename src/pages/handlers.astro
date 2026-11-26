@@ -79,8 +79,10 @@ const TRANSPORTS = [
   headings={partHeadings(HANDLERS_SECTIONS)}
 >
   <p>
-    A handler is a method that a transport calls. The outputs come from running each example against
-    the packages with <code>npm run examples:generate</code>.
+    A handler is a method that a transport calls. Each example is a small piece of a bike rental
+    app, Velo, with the file it would live in and the reason someone wrote it. It runs as it is
+    shown, against the published packages; a<code>// →</code> comment shows what a line printed, and
+    a longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={HANDLERS_SECTIONS} outputs={outputs} page="handlers" natural>

@@ -2,21 +2,21 @@
   "outputs": {
     "providers-areas": [
       {
-        "label": "report",
+        "label": "provider.report()",
         "code": "{}"
       },
       {
-        "label": "report",
+        "label": "provider.report()",
         "code": "{\n  \"log-writer\": \"stdout\"\n}"
       }
     ],
     "providers-native": [
       {
-        "label": "server",
-        "code": "{\n  \"area\": \"http-server\",\n  \"tech\": \"fastify\",\n  \"label\": \"fastify\"\n}"
+        "label": "server.tech",
+        "code": "\"fastify\""
       },
       {
-        "label": "report",
+        "label": "provider.report()",
         "code": "{\n  \"http-server\": \"fastify\"\n}"
       }
     ],
@@ -26,33 +26,33 @@
         "code": "{\n  \"isRequired\": false,\n  \"isUp\": false\n}"
       },
       {
-        "label": "error",
+        "label": "(e as CacheUnavailableError).name",
         "code": "\"CacheUnavailableError\""
       }
     ],
     "providers-connections-required": [
       {
-        "label": "error",
+        "label": "(e as BaseError).name",
         "code": "\"LifecycleHookError\""
       }
     ],
     "providers-network": [
       {
-        "label": "code",
+        "label": "networkErrors.codeOf(fromDriver)",
         "code": "\"ECONNREFUSED\""
       },
       {
-        "label": "status",
+        "label": "error.params['$status']",
         "code": "503"
       }
     ],
     "providers-refused": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.pool.attach-in-construction\""
       },
       {
-        "label": "fix",
+        "label": "(e as DeveloperError).params['fix']",
         "code": "\"Attach the provider \\\"mail-log\\\" once in the application's startup code, and let the injectable read it by name (the pool's get('mail-log') or its inject decorator).\""
       }
     ],
@@ -62,7 +62,7 @@
         "code": "[\n  \"console-sms\",\n  \"console-sms:marketing\"\n]"
       },
       {
-        "label": "report",
+        "label": "provider.report()['sms']",
         "code": "\"console-sms, console-sms:marketing\""
       },
       {
@@ -70,7 +70,7 @@
         "code": "\"m-1\""
       },
       {
-        "label": "sent",
+        "label": "(news as ConsoleSms).native",
         "code": "[\n  \"VELO-NEWS -> +90 555 010 2030: Spring rentals: 20% off\"\n]"
       }
     ],
@@ -80,25 +80,25 @@
         "code": "{\n  \"isRequired\": false,\n  \"isUp\": false,\n  \"users\": [\n    \"SmsService\"\n  ]\n}"
       },
       {
-        "label": "error",
+        "label": "(e as BaseError).name",
         "code": "\"ServiceUnavailableError\""
       },
       {
-        "label": "isUp",
+        "label": "gateway.isUp",
         "code": "true"
       }
     ],
     "providers-own-pool": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.setup.attached\""
       },
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.setup.repeated-option\""
       },
       {
-        "label": "fix",
+        "label": "(e as DeveloperError).params['fix']",
         "code": "\"Pass everything in one .sender(...) call on the \\\"news\\\" setup; for a second connection create another setup, e.g. SmsGateway.named('other-name').sender(...).\""
       }
     ]

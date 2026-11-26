@@ -2,11 +2,7 @@
   "outputs": {
     "lazy-unit": [
       {
-        "label": "unit",
-        "code": "\"velo.shop.ReportsUnit\""
-      },
-      {
-        "label": "state",
+        "label": "reportsUnit.state",
         "code": "\"defined\""
       },
       {
@@ -14,7 +10,7 @@
         "code": "\"rentals of 2026-11\""
       },
       {
-        "label": "state",
+        "label": "reportsUnit.state",
         "code": "\"ready\""
       }
     ],
@@ -26,21 +22,21 @@
     ],
     "lazy-failure": [
       {
-        "label": "error",
+        "label": "(e as BaseError).name",
         "code": "\"UnitLoadError\""
       },
       {
-        "label": "state",
+        "label": "templatesUnit.state",
         "code": "\"failed\""
       },
       {
-        "label": "templates",
+        "label": "container.get(TEMPLATES)",
         "code": "\"monthly-report.hbs\""
       }
     ],
     "lazy-mistakes": [
       {
-        "label": "fix",
+        "label": "(e as DeveloperError).params['fix']",
         "code": "\"Add velo.shop.InvoicePDF to the entries of a unit: entries: { 'velo.shop.InvoicePDF': () => import('./the-module.ts') }, and check the FQN for a typo.\""
       }
     ]

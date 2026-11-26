@@ -75,19 +75,22 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   headings={partHeadings(DELAYED_JOBS_SECTIONS)}
 >
   <p>
-    The examples run in memory, nothing to install: the memory store of
-    <code>@leyyo/delayed/testing</code>, the SQL store on SQLite in memory where the stores are
-    shown, and the memory entity store of <code>@leyyo/entity</code> for jobs tied to records. Time
-    is moved by hand: a round runs at a time hours ahead and nothing waits. The outputs come from
-    running each example against the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, in memory, nothing to install: the memory
+    store of <code>@leyyo/delayed/testing</code>, the SQL store on SQLite in memory where the stores
+    are shown, and the memory entity store of <code>@leyyo/entity</code> for jobs tied to records.
+    Time is moved by hand: a round runs at a time hours ahead and nothing waits. A<code>// →</code>{' '}
+    comment shows what a line printed when the examples were run; a longer value is shown under the
+    code.
   </p>
 
   <PartedSections sections={DELAYED_JOBS_SECTIONS} outputs={outputs} page="delayed-jobs" natural>
     <p>
       A <strong>delayed job</strong> is work that runs once, at a time: "in 3 hours", "on 26
       November at 09:00". It waits in a store the application attaches, survives restarts, runs once
-      across pods, is tried again when it fails, and can be tied to records so that it is skipped
-      when they are gone or moved on. Four packages of leyyo/delayed-mono make it:
+      across pods (one pod at a time; at least once, so its work is keyed by the job's id), is tried
+      again when it fails, and can be tied to records so that it is skipped when they are gone or
+      moved on. Four packages of leyyo/delayed-mono make it:
       <Kind kind="package" name="@leyyo/delayed" /> (the jobs, the runner, the store contract),
       <Kind kind="package" name="@leyyo/delayed-sql" /> and
       <Kind kind="package" name="@leyyo/delayed-document" /> (the stores), and

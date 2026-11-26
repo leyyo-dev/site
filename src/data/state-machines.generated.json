@@ -26,11 +26,11 @@
     ],
     "fsm-guards": [
       {
-        "label": "customer",
+        "label": "riderButtons",
         "code": "[\n  \"in-repair\"\n]"
       },
       {
-        "label": "mechanic",
+        "label": "mechanicButtons",
         "code": "[\n  \"in-repair\",\n  \"retired\"\n]"
       },
       {
@@ -40,17 +40,11 @@
     ],
     "fsm-refused": [
       {
-        "label": "message",
-        "code": "\"The machine velo.fleet.BikeState cannot go from retired to available\""
-      }
-    ],
-    "fsm-refused-guard": [
-      {
-        "label": "guard",
-        "code": "\"isCharged\""
+        "label": "oldSticker",
+        "code": "\"The machine velo.fleet.BikeState cannot go from retired to rented\""
       },
       {
-        "label": "message",
+        "label": "flatBattery",
         "code": "\"The guard isCharged of the machine velo.fleet.BikeState refused the move from available to rented\""
       }
     ],
@@ -60,22 +54,12 @@
         "code": "[\n  \"report-damage\"\n]"
       },
       {
-        "label": "state",
-        "code": "\"in-repair\""
+        "label": "fixed",
+        "code": "{\n  \"state\": \"available\",\n  \"battery\": 100\n}"
       },
-      {
-        "label": "state 2",
-        "code": "\"available\""
-      },
-      {
-        "label": "battery",
-        "code": "100"
-      }
-    ],
-    "fsm-events-not-allowed": [
       {
         "label": "message",
-        "code": "\"The machine velo.fleet.BikeState has no move for fix from rented\""
+        "code": "\"The machine velo.fleet.BikeState has no move for fix from available\""
       }
     ],
     "fsm-copy": [
@@ -90,15 +74,11 @@
     ],
     "fsm-revision": [
       {
-        "label": "pod B",
+        "label": "podB",
         "code": "\"RevisionConflictError\""
       }
     ],
     "fsm-order": [
-      {
-        "label": "rentals",
-        "code": "[\n  \"Aiko Tanaka\"\n]"
-      },
       {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet.BikeAudit\",\n  \"message\": \"bike move\",\n  \"fields\": {\n    \"from\": \"available\",\n    \"to\": \"rented\",\n    \"rentals\": 0\n  }\n}"
@@ -130,12 +110,8 @@
         "code": "259200000"
       },
       {
-        "label": "state",
-        "code": "\"in-repair\""
-      },
-      {
-        "label": "trigger",
-        "code": "\"velo.rental.repair-overdue\""
+        "label": "overdue",
+        "code": "{\n  \"state\": \"in-repair\",\n  \"trigger\": \"velo.rental.repair-overdue\"\n}"
       }
     ],
     "fsm-entity": [
@@ -180,20 +156,6 @@
         "code": "[\n  {\n    \"key\": \"flow-timeout:velo.booking.BikeState:b-21:reserved\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  }\n]"
       }
     ],
-    "fsm-record-timeout-conflict": [
-      {
-        "label": "pick-up",
-        "code": "\"RevisionConflictError\""
-      },
-      {
-        "label": "state",
-        "code": "\"available\""
-      },
-      {
-        "label": "skipped",
-        "code": "[\n  {\n    \"key\": \"flow-timeout:velo.pickup.BikeState:b-30:rented\",\n    \"outcome\": \"skipped\",\n    \"reason\": \"record-moved-on\"\n  }\n]"
-      }
-    ],
     "fsm-isolated-timeout": [
       {
         "label": "velo",
@@ -218,19 +180,13 @@
     ],
     "fsm-extend": [
       {
-        "label": "shop",
-        "code": "[\n  \"rented\",\n  \"in-repair\"\n]"
-      },
-      {
         "label": "fleet",
         "code": "[\n  \"rented\",\n  \"in-repair\",\n  \"retired\"\n]"
       },
       {
-        "label": "retired",
-        "code": "[\n  \"for-sale\"\n]"
-      }
-    ],
-    "fsm-extend-sale": [
+        "label": "shop",
+        "code": "[\n  \"rented\",\n  \"in-repair\"\n]"
+      },
       {
         "label": "buttons",
         "code": "[\n  \"put-on-sale\"\n]"

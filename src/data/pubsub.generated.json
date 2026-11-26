@@ -2,24 +2,24 @@
   "outputs": {
     "pubsub-connect": [
       {
-        "label": "price",
-        "code": "{\n  \"kind\": \"city\",\n  \"eur\": 7\n}"
-      },
-      {
-        "label": "channel",
-        "code": "\"prices.price-changed\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.pricing\",\n  \"message\": \"price cache refreshed\",\n  \"fields\": {\n    \"kind\": \"city\",\n    \"eur\": 7\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "pubsub-subscribers": [
       {
-        "label": "cached",
+        "label": "localCache.keys()",
         "code": "[\n  \"bike:b-21\"\n]"
       }
     ],
     "pubsub-at-most-once": [
       {
-        "label": "cached",
+        "label": "cacheStore.keys()",
         "code": "[\n  \"bike:b-21\",\n  \"bike:b-44\"\n]"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.pubsub.PubsubBase\",\n  \"message\": \"a pub/sub message could not be handled\",\n  \"fields\": {\n    \"driver\": \"memory\",\n    \"channel\": \"caches.entry-changed\"\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"the cache is being rebuilt\"\n  }\n}"
       }
     ],
     "pubsub-slow": [
@@ -40,26 +40,28 @@
         "code": "[\n  700,\n  650\n]"
       }
     ],
-    "pubsub-checks-channel": [
-      {
-        "label": "error",
-        "code": "\"A channel is <domain>.<event-name> in kebab-case, without *\""
-      }
-    ],
     "pubsub-errors": [
       {
-        "label": "unavailable",
-        "code": "\"Pub/sub main is unavailable (publish)\""
+        "label": "answer",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"model\": \"Trail Blazer 2\"\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"pubsub\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.pubsub.PubsubUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Pub/sub main is unavailable (publish)\",\n    \"params\": {\n      \"pubsub\": \"main\",\n      \"op\": \"publish\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.fleet\",\n  \"message\": \"cache notice not sent; the copies expire on their own\",\n  \"fields\": {\n    \"bikeId\": \"b-17\"\n  }\n}"
       }
     ],
     "pubsub-operations": [
       {
-        "label": "opened",
-        "code": "{\n  \"area\": \"pubsub\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"maxPending\": 500\n  }\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"pub/sub opened\",\n  \"fields\": {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"options\": {\n      \"maxPending\": 500\n    }\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
-        "label": "closed",
-        "code": "\"main\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"pub/sub closed\",\n  \"fields\": {\n    \"name\": \"main\"\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ]
   }

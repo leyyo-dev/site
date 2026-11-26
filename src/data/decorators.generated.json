@@ -6,7 +6,7 @@
         "code": "[\n  \"RentalService\",\n  \"InvoiceService\"\n]"
       },
       {
-        "label": "carried",
+        "label": "rentalAudit",
         "code": "[\n  {\n    \"fqn\": \"velo.shop.Audited\",\n    \"options\": {\n      \"retainDays\": 90\n    }\n  }\n]"
       }
     ],
@@ -16,31 +16,23 @@
         "code": "[\n  \"velo.shop.Traced\",\n  \"velo.shop.AuditedBase\"\n]"
       },
       {
-        "label": "quiet",
+        "label": "demo",
         "code": "[\n  \"velo.shop.Traced\",\n  \"leyyo.core.ClearProto\"\n]"
       }
     ],
     "decorators-instances": [
       {
-        "label": "base",
-        "code": "\"EUR\""
-      },
-      {
-        "label": "slug",
+        "label": "slugTool.create(...)",
         "code": "\"trail-blazer\""
       },
       {
-        "label": "amount",
-        "code": "5"
-      },
-      {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.class.singleton\""
       }
     ],
     "decorators-rules-of-use": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.decorator.requires-class\""
       }
     ],
@@ -64,19 +56,11 @@
     ],
     "decorators-own-work": [
       {
-        "label": "quote",
-        "code": "27"
-      },
-      {
-        "label": "quote",
-        "code": "45"
-      },
-      {
         "label": "calls",
         "code": "{\n  \"price.quote\": 2\n}"
       },
       {
-        "label": "index",
+        "label": "counters",
         "code": "[\n  \"quote as price.quote\",\n  \"refund as price.refund\"\n]"
       },
       {
@@ -86,42 +70,22 @@
     ],
     "decorators-authors": [
       {
-        "label": "category",
+        "label": "dailyDef.category",
         "code": "\"velo-report\""
       },
       {
-        "label": "root",
-        "code": "\"velo.shop.Report\""
+        "label": "dailyDef.root.fqn",
+        "code": "\"velo.reports.Report\""
       },
       {
-        "label": "isA",
+        "label": "dailyDef.isA(reportDef)",
         "code": "true"
-      }
-    ],
-    "decorators-authors-builtin": [
-      {
-        "label": "categories",
-        "code": "[\n  \"system\",\n  \"marker\",\n  \"di\",\n  \"lifecycle\",\n  \"host\",\n  \"endpoint\",\n  \"field\",\n  \"pipe\",\n  \"validator\",\n  \"middleware\",\n  \"method-interceptor\",\n  \"policy\",\n  \"doc\"\n]"
-      },
-      {
-        "label": "contexts",
-        "code": "[\n  \"http\",\n  \"graphql\",\n  \"ws\",\n  \"grpc\",\n  \"mqtt\",\n  \"event\",\n  \"cron\",\n  \"cli\",\n  \"http-client\",\n  \"event-publisher\"\n]"
       }
     ],
     "decorators-authors-order": [
       {
         "label": "ordered",
         "code": "[\n  \"load\",\n  \"stock\",\n  \"price\",\n  \"answer\"\n]"
-      }
-    ],
-    "decorators-authors-replaced": [
-      {
-        "label": "forward",
-        "code": "\"GuardedDesk\""
-      },
-      {
-        "label": "original",
-        "code": "\"Desk\""
       }
     ]
   }

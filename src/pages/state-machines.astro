@@ -36,11 +36,12 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(STATE_MACHINES_SECTIONS)}
 >
   <p>
-    The examples run in memory (the ones that save a record on the memory entity store of
-    <code>@leyyo/entity</code>, the delayed jobs of the timeouts on SQLite in memory), nothing to
-    install. The outputs come from running each example against the packages with{' '}
-    <code>npm run examples:generate</code>. A <code>// →</code> comment shows what a line printed; a
-    longer value is shown next to the code, and the services the examples call are stand-ins.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, in memory, against the published packages:
+    the records on the memory entity store of <code>@leyyo/entity</code>, the delayed jobs of the
+    timeouts on SQLite in memory; the test application that starts them is left out of the code. A
+    <code>// →</code> comment shows what a line printed when the examples were run; a longer value
+    or a log line is shown under the code.
   </p>
 
   <PartedSections

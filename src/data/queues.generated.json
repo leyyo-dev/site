@@ -2,34 +2,28 @@
   "outputs": {
     "queues-connect": [
       {
-        "label": "sending",
-        "code": "{\n  \"rentalId\": \"r-1001\",\n  \"attempt\": 1\n}"
-      },
-      {
         "label": "job",
         "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 1,\n  \"progress\": 50\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1001\",\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-workers": [
       {
-        "label": "building",
-        "code": "{\n  \"shop\": \"kadikoy\",\n  \"month\": 11,\n  \"attempt\": 1\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-workers-interface": [
       {
-        "label": "building",
-        "code": "{\n  \"shop\": \"kadikoy\",\n  \"month\": 11,\n  \"attempt\": 1\n}"
-      },
-      {
         "label": "refused",
         "code": "[\n  \"$.month: Must be an integer from 1 to 12\"\n]"
-      }
-    ],
-    "queues-workers-refused": [
+      },
       {
-        "label": "error",
-        "code": "\"ValidationError\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-scheduling": [
@@ -44,26 +38,20 @@
         "code": "\"1\""
       },
       {
-        "label": "jobIdOfSecondClick",
+        "label": "jobIdOfSecondTap",
         "code": "\"1\""
       }
     ],
     "queues-retries": [
       {
-        "label": "sent",
-        "code": "{\n  \"to\": \"ada@example.com\",\n  \"attempt\": 3\n}"
-      }
-    ],
-    "queues-retries-failed": [
-      {
-        "label": "job",
-        "code": "{\n  \"state\": \"failed\",\n  \"attempts\": 3\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"to\": \"a***@example.com\",\n    \"attempt\": 3\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-timeouts": [
       {
-        "label": "built",
-        "code": "{\n  \"shop\": \"kadikoy\",\n  \"attempt\": 2\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"attempt\": 2\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-lease": [
@@ -72,45 +60,51 @@
         "code": "{\n  \"state\": \"completed\",\n  \"attempts\": 2\n}"
       }
     ],
-    "queues-features-refused": [
-      {
-        "label": "error",
-        "code": "\"The memory driver has no debounce of a key\""
-      }
-    ],
     "queues-checks": [
       {
-        "label": "error",
-        "code": "\"A queue is <domain>.<command> in kebab-case\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1\",\n    \"attachment\": \"none (an older job)\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-2\",\n    \"attachment\": \"/receipts/r-2.pdf\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-errors": [
       {
-        "label": "unavailable",
+        "label": "message",
         "code": "\"Queue connection main is unavailable (add)\""
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"queue\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.queue.QueueUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Queue connection main is unavailable (add)\",\n    \"params\": {\n      \"queue\": \"main\",\n      \"op\": \"add\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report not queued: the queue is down\",\n  \"fields\": {\n    \"shop\": \"kadikoy\"\n  }\n}"
       }
     ],
     "queues-operations": [
       {
-        "label": "opened",
-        "code": "{\n  \"area\": \"queue\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"fields\": {\n    \"retries\": 5\n  }\n}"
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"queue opened\",\n  \"fields\": {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"options\": {\n      \"retries\": 5\n    }\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
-        "label": "closed",
-        "code": "\"main\""
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"queue closed\",\n  \"fields\": {\n    \"name\": \"main\"\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ]
   },
   "compiled": {
     "queues-workers": {
       "file": "reports",
-      "ts": "import { Field, Input, Output, type HandlerContext } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';\nimport { Max, Min } from '@leyyo/rule-validator';\n\nclass BuildReportDto {\n  @Field('string') shop!: string;\n  @Field('leyyo.core.Integer') @Min(1) @Max(12) month!: number;\n}\n\n@Worker()\nclass ReportWorker {\n  @OnJob('reports.build-monthly', { concurrency: 2 })\n  @Input(BuildReportDto)\n  @Output('undefined')\n  async build(report: BuildReportDto, ctx: HandlerContext): Promise<void> {\n    out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n  }\n}\n\n@Dispatcher()\nclass ReportDispatcher {\n  @Enqueue('reports.build-monthly')\n  @Input(BuildReportDto)\n  monthly(report: BuildReportDto, options?: DispatchOptions): Promise<string> {\n    return enqueued(report, options); // replaced by @Dispatcher\n  }\n}",
-      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { Field, Input, Output } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues } from '@leyyo/queue';\nimport { Max, Min } from '@leyyo/rule-validator';\nlet BuildReportDto = (() => {\n    let _shop_decorators;\n    let _shop_initializers = [];\n    let _shop_extraInitializers = [];\n    let _month_decorators;\n    let _month_initializers = [];\n    let _month_extraInitializers = [];\n    return class BuildReportDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _shop_decorators = [Field('string')];\n            _month_decorators = [Field('leyyo.core.Integer'), Min(1), Max(12)];\n            __esDecorate(null, null, _shop_decorators, { kind: \"field\", name: \"shop\", static: false, private: false, access: { has: obj => \"shop\" in obj, get: obj => obj.shop, set: (obj, value) => { obj.shop = value; } }, metadata: _metadata }, _shop_initializers, _shop_extraInitializers);\n            __esDecorate(null, null, _month_decorators, { kind: \"field\", name: \"month\", static: false, private: false, access: { has: obj => \"month\" in obj, get: obj => obj.month, set: (obj, value) => { obj.month = value; } }, metadata: _metadata }, _month_initializers, _month_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        shop = __runInitializers(this, _shop_initializers, void 0);\n        month = (__runInitializers(this, _shop_extraInitializers), __runInitializers(this, _month_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _month_extraInitializers);\n        }\n    };\n})();\nlet ReportWorker = (() => {\n    let _classDecorators = [Worker()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _build_decorators;\n    var ReportWorker = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _build_decorators = [OnJob('reports.build-monthly', { concurrency: 2 }), Input(BuildReportDto), Output('undefined')];\n            __esDecorate(this, null, _build_decorators, { kind: \"method\", name: \"build\", static: false, private: false, access: { has: obj => \"build\" in obj, get: obj => obj.build }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportWorker = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        async build(report, ctx) {\n            out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportWorker = _classThis;\n})();\nlet ReportDispatcher = (() => {\n    let _classDecorators = [Dispatcher()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _monthly_decorators;\n    var ReportDispatcher = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _monthly_decorators = [Enqueue('reports.build-monthly'), Input(BuildReportDto)];\n            __esDecorate(this, null, _monthly_decorators, { kind: \"method\", name: \"monthly\", static: false, private: false, access: { has: obj => \"monthly\" in obj, get: obj => obj.monthly }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportDispatcher = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        monthly(report, options) {\n            return enqueued(report, options); // replaced by @Dispatcher\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportDispatcher = _classThis;\n})();"
+      "ts": "import { Field, Input, Output, logger, type HandlerContext } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';\nimport { Max, Min } from '@leyyo/rule-validator';\n\nconst log = logger.named('velo.reports');\n\n// src/reports/build-report.dto.ts\nclass BuildReportDto {\n  @Field('string') shop!: string;\n  @Field('leyyo.core.Integer') @Min(1) @Max(12) month!: number;\n}\n\n// src/reports/report.worker.ts\n@Worker()\nclass ReportWorker {\n  @OnJob('reports.build-monthly', { concurrency: 2 }) // reports are heavy: two at a time per pod\n  @Input(BuildReportDto)\n  @Output('undefined')\n  async build(report: BuildReportDto, ctx: HandlerContext): Promise<void> {\n    log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n  }\n}\n\n// src/reports/report.dispatcher.ts\n@Dispatcher()\nclass ReportDispatcher {\n  @Enqueue('reports.build-monthly')\n  @Input(BuildReportDto)\n  monthly(report: BuildReportDto, options?: DispatchOptions): Promise<string> {\n    return enqueued(report, options); // the body is replaced by @Dispatcher\n  }\n}",
+      "js": "// __esDecorate, __runInitializers: the helpers TypeScript writes into every file with decorators\nimport { Field, Input, Output, logger } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues } from '@leyyo/queue';\nimport { Max, Min } from '@leyyo/rule-validator';\nconst log = logger.named('velo.reports');\n// src/reports/build-report.dto.ts\nlet BuildReportDto = (() => {\n    let _shop_decorators;\n    let _shop_initializers = [];\n    let _shop_extraInitializers = [];\n    let _month_decorators;\n    let _month_initializers = [];\n    let _month_extraInitializers = [];\n    return class BuildReportDto {\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _shop_decorators = [Field('string')];\n            _month_decorators = [Field('leyyo.core.Integer'), Min(1), Max(12)];\n            __esDecorate(null, null, _shop_decorators, { kind: \"field\", name: \"shop\", static: false, private: false, access: { has: obj => \"shop\" in obj, get: obj => obj.shop, set: (obj, value) => { obj.shop = value; } }, metadata: _metadata }, _shop_initializers, _shop_extraInitializers);\n            __esDecorate(null, null, _month_decorators, { kind: \"field\", name: \"month\", static: false, private: false, access: { has: obj => \"month\" in obj, get: obj => obj.month, set: (obj, value) => { obj.month = value; } }, metadata: _metadata }, _month_initializers, _month_extraInitializers);\n            if (_metadata) Object.defineProperty(this, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n        }\n        shop = __runInitializers(this, _shop_initializers, void 0);\n        month = (__runInitializers(this, _shop_extraInitializers), __runInitializers(this, _month_initializers, void 0));\n        constructor() {\n            __runInitializers(this, _month_extraInitializers);\n        }\n    };\n})();\n// src/reports/report.worker.ts\nlet ReportWorker = (() => {\n    let _classDecorators = [Worker()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _build_decorators;\n    var ReportWorker = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _build_decorators = [OnJob('reports.build-monthly', { concurrency: 2 }), Input(BuildReportDto), Output('undefined')];\n            __esDecorate(this, null, _build_decorators, { kind: \"method\", name: \"build\", static: false, private: false, access: { has: obj => \"build\" in obj, get: obj => obj.build }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportWorker = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        async build(report, ctx) {\n            log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportWorker = _classThis;\n})();\n// src/reports/report.dispatcher.ts\nlet ReportDispatcher = (() => {\n    let _classDecorators = [Dispatcher()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _monthly_decorators;\n    var ReportDispatcher = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _monthly_decorators = [Enqueue('reports.build-monthly'), Input(BuildReportDto)];\n            __esDecorate(this, null, _monthly_decorators, { kind: \"method\", name: \"monthly\", static: false, private: false, access: { has: obj => \"monthly\" in obj, get: obj => obj.monthly }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportDispatcher = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        monthly(report, options) {\n            return enqueued(report, options); // the body is replaced by @Dispatcher\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportDispatcher = _classThis;\n})();"
     },
     "queues-workers-interface": {
       "file": "reports",
-      "ts": "import { defineNamespace, Fqn, ValidationError, type HandlerContext } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.reports');\n\nexport interface BuildReport {\n  shop: PlainText;\n  month: Integer<{ min: 1; max: 12 }>;\n}\n\n@Fqn(FQN)\n@Worker()\nexport class ReportWorker {\n  @OnJob('reports.build-monthly', { concurrency: 2 })\n  async build(report: BuildReport, ctx: HandlerContext): Promise<void> {\n    out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n  }\n}\n\n@Fqn(FQN)\n@Dispatcher()\nexport class ReportDispatcher {\n  @Enqueue('reports.build-monthly')\n  monthly(report: BuildReport, options?: DispatchOptions): Promise<string> {\n    return enqueued(report, options); // replaced by @Dispatcher\n  }\n}",
-      "js": "// __runInitializers, __esDecorate: the helpers TypeScript writes into every file with decorators\nimport { defineNamespace, Fqn, ValidationError } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues } from '@leyyo/queue';\nconst FQN = defineNamespace('velo.reports');\nlet ReportWorker = (() => {\n    let _classDecorators = [Fqn(FQN), Worker()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _build_decorators;\n    var ReportWorker = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _build_decorators = [OnJob('reports.build-monthly', { concurrency: 2 })];\n            __esDecorate(this, null, _build_decorators, { kind: \"method\", name: \"build\", static: false, private: false, access: { has: obj => \"build\" in obj, get: obj => obj.build }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportWorker = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        async build(report, ctx) {\n            out('building', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportWorker = _classThis;\n})();\nexport { ReportWorker };\nlet ReportDispatcher = (() => {\n    let _classDecorators = [Fqn(FQN), Dispatcher()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _monthly_decorators;\n    var ReportDispatcher = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _monthly_decorators = [Enqueue('reports.build-monthly')];\n            __esDecorate(this, null, _monthly_decorators, { kind: \"method\", name: \"monthly\", static: false, private: false, access: { has: obj => \"monthly\" in obj, get: obj => obj.monthly }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportDispatcher = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        monthly(report, options) {\n            return enqueued(report, options); // replaced by @Dispatcher\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportDispatcher = _classThis;\n})();\nexport { ReportDispatcher };",
+      "ts": "import { defineNamespace, Fqn, ValidationError, logger, type HandlerContext } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';\nimport type { Integer, PlainText } from '@leyyo/rule-types';\n\nconst FQN = defineNamespace('velo.reports');\nconst log = logger.named('velo.reports');\n\n// in @velo/reports-types\nexport interface BuildReport {\n  shop: PlainText;\n  month: Integer<{ min: 1; max: 12 }>;\n}\n\n@Fqn(FQN)\n@Worker()\nexport class ReportWorker {\n  @OnJob('reports.build-monthly', { concurrency: 2 })\n  async build(report: BuildReport, ctx: HandlerContext): Promise<void> {\n    log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n  }\n}\n\n@Fqn(FQN)\n@Dispatcher()\nexport class ReportDispatcher {\n  @Enqueue('reports.build-monthly')\n  monthly(report: BuildReport, options?: DispatchOptions): Promise<string> {\n    return enqueued(report, options); // the body is replaced by @Dispatcher\n  }\n}",
+      "js": "// __runInitializers, __esDecorate: the helpers TypeScript writes into every file with decorators\nimport { defineNamespace, Fqn, ValidationError, logger } from '@leyyo/core';\nimport { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues } from '@leyyo/queue';\nconst FQN = defineNamespace('velo.reports');\nconst log = logger.named('velo.reports');\nlet ReportWorker = (() => {\n    let _classDecorators = [Fqn(FQN), Worker()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _build_decorators;\n    var ReportWorker = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _build_decorators = [OnJob('reports.build-monthly', { concurrency: 2 })];\n            __esDecorate(this, null, _build_decorators, { kind: \"method\", name: \"build\", static: false, private: false, access: { has: obj => \"build\" in obj, get: obj => obj.build }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportWorker = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        async build(report, ctx) {\n            log.info('report built', { shop: report.shop, month: report.month, attempt: ctx.get(QUEUE_JOB).attempt });\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportWorker = _classThis;\n})();\nexport { ReportWorker };\nlet ReportDispatcher = (() => {\n    let _classDecorators = [Fqn(FQN), Dispatcher()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _monthly_decorators;\n    var ReportDispatcher = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _monthly_decorators = [Enqueue('reports.build-monthly')];\n            __esDecorate(this, null, _monthly_decorators, { kind: \"method\", name: \"monthly\", static: false, private: false, access: { has: obj => \"monthly\" in obj, get: obj => obj.monthly }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            ReportDispatcher = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        monthly(report, options) {\n            return enqueued(report, options); // the body is replaced by @Dispatcher\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return ReportDispatcher = _classThis;\n})();\nexport { ReportDispatcher };",
       "types": "{\n  \"types\": {\n    \"velo.reports.BuildReport\": {\n      \"fields\": {\n        \"shop\": {\n          \"type\": \"leyyo.core.PlainText\"\n        },\n        \"month\": {\n          \"type\": \"leyyo.core.Integer\",\n          \"options\": {\n            \"min\": 1,\n            \"max\": 12\n          }\n        }\n      }\n    }\n  },\n  \"handlers\": {\n    \"velo.reports.ReportDispatcher.monthly\": {\n      \"input\": \"velo.reports.BuildReport\",\n      \"output\": \"string\"\n    },\n    \"velo.reports.ReportWorker.build\": {\n      \"input\": \"velo.reports.BuildReport\",\n      \"output\": \"undefined\"\n    }\n  }\n}"
     }
   }
