@@ -70,6 +70,10 @@
       {
         "label": "error",
         "code": "\"SQL database main rejected the statement: the key is taken (execute)\""
+      },
+      {
+        "label": "taken",
+        "code": "{\n  \"table\": \"shops\",\n  \"fields\": [\n    \"name\"\n  ]\n}"
       }
     ],
     "orm-own-adapter": [

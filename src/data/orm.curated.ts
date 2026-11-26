@@ -414,7 +414,7 @@ await app.stop(); // hide`,
     level: 'expert',
     label: 'Errors as the classes of SQL',
     summary:
-      "Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. The error carries the params its message needs: the database and the operation (`mapError(e, op?)`, `execute` by default), and what the ORM’s error tells, the failed constraint, or for a taken key of MongoDB its collection, index and key fields (never their values). A taken key also gets its `table` and its `fields` (`error.table`, `error.fields` of `SqlDuplicateError`, or `DocumentExistsError.fields` on MongoDB), never the values: Prisma’s `meta.target`, Sequelize’s `fields` (which carry the values too; only the names are kept), MongoDB’s `keyPattern`, and for an error the Leyyo connection maps, what that SQL driver reads. So a sign-up shows “this e-mail is taken” under its field with one check, `e.fields.includes('email')`, whatever ORM writes the row, and needs no async validator (the rules page tells why). TypeORM on SQLite (better-sqlite3, the example below) names no fields yet: the class and the 409 are right, `fields` is empty. So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.",
+      "Every ORM throws its own errors: Prisma’s `P2002`, Sequelize’s `UniqueConstraintError`, MikroORM’s classes, MongoDB’s `11000`, TypeORM’s `QueryFailedError` around the driver’s error. Each adapter’s `mapError(e)` turns them (a taken key: TypeORM’s `QueryFailedError` becomes `SqlDuplicateError`, 409) into the classes of `@leyyo/sql` (`SqlDuplicateError`, `SqlIntegrityError`, `SqlDeadlockError`, `SqlUnavailableError`, `SqlTimeoutError`), from the ORM’s code or from the library’s error inside it mapped by the Leyyo connection; other errors stay as they are. The error carries the params its message needs: the database and the operation (`mapError(e, op?)`, `execute` by default), and what the ORM’s error tells, the failed constraint, or for a taken key of MongoDB its collection, index and key fields (never their values). A taken key also gets its `table` and its `fields` (`error.table`, `error.fields` of `SqlDuplicateError`, or `DocumentExistsError.fields` on MongoDB), never the values: Prisma’s `meta.target`, Sequelize’s `fields` (which carry the values too; only the names are kept), MongoDB’s `keyPattern`, and for an error the Leyyo connection maps, what that SQL driver reads. So a sign-up shows “this e-mail is taken” under its field with one check, `e.fields.includes('email')`, whatever ORM writes the row, and needs no async validator (the rules page tells why). When the ORM itself does not describe the duplicate, the driver under it does: SQLite’s “UNIQUE constraint failed: shops.name” gives `table` and `fields` to TypeORM on better-sqlite3, PostgreSQL’s `detail` to MikroORM (`@leyyo/orm` 2.0.19). So a handler catches the same class whatever ORM a repository uses. An instance that cannot open is `OrmUnavailableError` (503); `.optional()` lets the service start without it.",
     examples: [
       {
         id: 'orm-errors',
@@ -447,7 +447,10 @@ try {
   await db.repository(Shop).insert({ name: 'Kadikoy' });
 } catch (e) {
   const error = db.mapError(e);
-  if (error instanceof SqlDuplicateError) out('error', error.message);
+  if (error instanceof SqlDuplicateError) {
+    out('error', error.message);
+    out('taken', { table: error.table, fields: error.fields }); // which key, never its value
+  }
 }
 await app.stop(); // hide`,
       },
