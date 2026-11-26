@@ -72,6 +72,7 @@ export default defineConfig({
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
             { label: 'Principles', link: '/principles/' },
+            { label: 'Glossary', link: '/glossary/' },
           ],
         },
         // The ways of building a service, each with its overview page (src/data/groups.ts).

@@ -1,0 +1,433 @@
+---
+/**
+ * The glossary (`/glossary/`, the user, 2026-11-27: a dictionary, like an appendix): every word a
+ * reader meets on the site, A to Z, each with what it means and where it is shown. Like the
+ * glossaries of Kubernetes and MDN: one entry per word with a stable anchor (`#jwt`), a short
+ * meaning first and a link to more, a filter by kind and by field, a search that knows the other
+ * names of a word.
+ *
+ * The words come from where they are kept, so they stay in step:
+ * - leyyo's own words: common-mono `docs/glossary.md` (`commands/glossary.cjs`);
+ * - the backend words of each field: `src/data/glossary/*.ts`;
+ * - principles (`principles.ts`), stereotypes (the report of /stereotypes/), the kinds of pills
+ *   (`kinds.ts`), standards (`standards.generated.json`);
+ * - the decorators, validators, pipes and literals of the packages (`catalogs.generated.json`),
+ *   each linked to its object page.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { KINDS } from '../components/kinds';
+import { partsOf } from '../components/inline';
+import catalogs from '../data/catalogs.generated.json';
+import generated from '../data/glossary.generated.json';
+import { GLOSSARY_DOMAINS, GLOSSARY_LINKS } from '../data/glossary.terms';
+import { PRINCIPLE_FAMILIES, PRINCIPLES } from '../data/principles';
+import standards from '../data/standards.generated.json';
+import stereotypes from '../data/stereotypes.generated.json';
+
+/** The kinds of entry, in the order of the filter. */
+const ENTRY_KINDS = {
+  leyyo: 'leyyo word',
+  term: 'backend term',
+  principle: 'principle',
+  stereotype: 'stereotype',
+  pill: 'pill',
+  standard: 'standard',
+  decorator: 'decorator',
+  validator: 'validator',
+  pipe: 'pipe',
+  literal: 'literal',
+} as const;
+type EntryKind = keyof typeof ENTRY_KINDS;
+
+interface Sense {
+  readonly kind: EntryKind;
+  readonly meaning: string;
+  readonly not?: string | undefined;
+  readonly nest?: string | undefined;
+  readonly href?: string | undefined;
+  readonly domains: readonly string[];
+  readonly aliases: readonly string[];
+  readonly source?: string | undefined;
+}
+
+const senses = new Map<string, { term: string; senses: Sense[] }>();
+const add = (term: string, sense: Sense): void => {
+  const key = term.toLowerCase().replace(/[`@]/g, '');
+  const entry = senses.get(key) ?? { term, senses: [] };
+  entry.senses.push(sense);
+  senses.set(key, entry);
+};
+
+for (const t of generated.terms) {
+  add(t.term, {
+    kind: 'leyyo',
+    meaning: t.meaning,
+    not: t.not,
+    nest: t.nest,
+    href: GLOSSARY_LINKS[t.id],
+    domains: [],
+    aliases: [],
+  });
+}
+for (const d of GLOSSARY_DOMAINS) {
+  for (const t of d.terms) {
+    add(t.term, {
+      kind: 'term',
+      meaning: t.meaning,
+      href: t.href,
+      domains: [d.id],
+      aliases: t.aliases ?? [],
+    });
+  }
+}
+for (const p of PRINCIPLES) {
+  const family = PRINCIPLE_FAMILIES.find((f) => f.id === p.family);
+  add(p.label, {
+    kind: 'principle',
+    meaning: p.says,
+    href: `/principles/#${p.id}`,
+    domains: [],
+    aliases: [p.badge, p.id],
+    source: family?.label,
+  });
+}
+for (const f of PRINCIPLE_FAMILIES) {
+  add(f.label, {
+    kind: 'principle',
+    meaning: f.about,
+    href: `/principles/#${f.id}`,
+    domains: [],
+    aliases: [f.short],
+  });
+}
+const report = stereotypes.outputs['stereotypes-report']?.find(
+  (o) => o.label === 'every stereotype',
+);
+const described = JSON.parse(report?.code ?? '{}') as Record<string, { description: string }>;
+for (const [kind, s] of Object.entries(described)) {
+  add(kind, {
+    kind: 'stereotype',
+    meaning: `${s.description}.`,
+    href: '/stereotype-catalog/',
+    domains: [],
+    aliases: [],
+  });
+}
+for (const [name, k] of Object.entries(KINDS)) {
+  add(`${k.letter} ${k.label}`, {
+    kind: 'pill',
+    meaning: `The pill of a ${k.label.toLowerCase()}: the tab with ${k.letter} on the left, the name on the right.`,
+    href: `/symbols/#${name}`,
+    domains: [],
+    aliases: [name],
+  });
+}
+for (const r of standards.rows) {
+  add(r.rule, {
+    kind: 'standard',
+    meaning: r.description,
+    href: '/standards/',
+    domains: [],
+    aliases: [],
+  });
+}
+for (const o of catalogs.objects) {
+  const pkg = `\`${o.package}\``;
+  if (o.kind === 'decorator') {
+    const on = 'targets' in o && Array.isArray(o.targets) ? ` on a ${o.targets.join(' or ')}` : '';
+    add(`@${o.name}`, {
+      kind: 'decorator',
+      meaning: `A decorator of ${pkg}${on}: \`${o.fqn}\`.`,
+      href: `/o-${o.fqn}/`,
+      domains: [],
+      aliases: [o.name, o.fqn],
+    });
+  } else if (o.kind === 'validator') {
+    const message = 'message' in o && typeof o.message === 'string' ? ` ${o.message}.` : '';
+    add(`@${o.name}`, {
+      kind: 'validator',
+      meaning: `A validator of ${pkg}.${message}`,
+      href: `/o-${o.fqn}/`,
+      domains: [],
+      aliases: [o.name, o.fqn],
+    });
+  } else if (o.kind === 'pipe') {
+    const mode = 'mode' in o && typeof o.mode === 'string' ? ` at the \`${o.mode}\` stage` : '';
+    add(`@${o.name}`, {
+      kind: 'pipe',
+      meaning: `A pipe of ${pkg}${mode}: \`${o.fqn}\`.`,
+      href: `/o-${o.fqn}/`,
+      domains: [],
+      aliases: [o.name, o.fqn],
+    });
+  } else if (o.kind === 'literal') {
+    const values =
+      'values' in o && Array.isArray(o.values)
+        ? `: ${o.values
+            .slice(0, 8)
+            .map((v) => `\`${String(v)}\``)
+            .join(', ')}${o.values.length > 8 ? ', …' : ''}`
+        : '';
+    add(o.name, {
+      kind: 'literal',
+      meaning: `A literal of ${pkg}${values}.`,
+      href: `/o-${o.fqn}/`,
+      domains: [],
+      aliases: [o.fqn],
+    });
+  }
+}
+
+const plain = (term: string): string => term.replace(/^[^A-Za-z0-9]+/, '');
+const entries = [...senses.values()].sort((a, b) =>
+  plain(a.term).localeCompare(plain(b.term), 'en', { sensitivity: 'base' }),
+);
+const used = new Set<string>();
+const idOf = (term: string): string => {
+  const base =
+    term
+      .toLowerCase()
+      .replace(/[`@]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'term';
+  let id = base;
+  for (let n = 2; used.has(id); n += 1) id = `${base}-${n}`;
+  used.add(id);
+  return id;
+};
+const letterOf = (term: string): string => {
+  const first = plain(term)[0]?.toUpperCase() ?? '#';
+  return /[A-Z]/.test(first) ? first : '#';
+};
+const rows = entries.map((e) => ({
+  ...e,
+  id: idOf(e.term),
+  letter: letterOf(e.term),
+  kinds: [...new Set(e.senses.map((s) => s.kind))],
+  domains: [...new Set(e.senses.flatMap((s) => s.domains))],
+  search: [e.term, ...e.senses.flatMap((s) => [s.meaning, ...s.aliases])].join(' ').toLowerCase(),
+}));
+const letters = [...new Set(rows.map((r) => r.letter))];
+const countOf = (kind: EntryKind): number => rows.filter((r) => r.kinds.includes(kind)).length;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Glossary',
+    description: `${rows.length} words of leyyo and of backend work, A to Z: what each means, what it is not, the NestJS word, and where the site shows it.`,
+  }}
+  headings={letters.map((l) => ({ depth: 2, slug: `letter-${l}`, text: l }))}
+>
+  <p>
+    Every word these docs use, from the words leyyo gives its own meaning (a portion, a pair, a
+    stereotype) to the jargon of backend work (a saga, a dead letter, a JWT claim), the principles
+    behind the design, the kinds of pills, the standards the code follows, and the decorators,
+    validators, pipes and literals of the packages. Each entry says what the word means here, and
+    links to the section that shows it.
+  </p>
+
+  <div class="ly-gfilter not-content">
+    <label>
+      <span>Search</span>
+      <input type="search" data-glossary-search placeholder="saga, sub, partition, @Field …" />
+    </label>
+    <label>
+      <span>Kind</span>
+      <select data-glossary-kind>
+        <option value="">every kind</option>
+        {(Object.keys(ENTRY_KINDS) as EntryKind[]).map((k) => (
+          <option value={k}>
+            {ENTRY_KINDS[k]} ({countOf(k)})
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      <span>Field</span>
+      <select data-glossary-domain>
+        <option value="">every field</option>
+        {GLOSSARY_DOMAINS.map((d) => (
+          <option value={d.id}>{d.label}</option>
+        ))}
+      </select>
+    </label>
+    <span class="ly-small" data-glossary-count>
+      {rows.length} words
+    </span>
+  </div>
+
+  <nav class="ly-gletters not-content" aria-label="Letters">
+    {letters.map((l) => (
+      <a href={`#letter-${l}`}>{l}</a>
+    ))}
+  </nav>
+
+  {letters.map((l) => (
+    <section data-glossary-letter>
+      <h2 id={`letter-${l}`}>{l}</h2>
+      <dl class="ly-glist not-content">
+        {rows
+          .filter((r) => r.letter === l)
+          .map((r) => (
+            <div
+              class="ly-gentry"
+              id={r.id}
+              data-glossary-entry
+              data-search={r.search}
+              data-kinds={r.kinds.join(' ')}
+              data-domains={r.domains.join(' ')}
+            >
+              <dt>
+                <a href={`#${r.id}`} class="ly-gterm">
+                  {partsOf(r.term).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                </a>
+              </dt>
+              {r.senses.map((s) => (
+                <dd>
+                  <span class={`ly-gkind ly-gkind-${s.kind}`}>{ENTRY_KINDS[s.kind]}</span>{' '}
+                  {partsOf(s.meaning).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                  {s.not !== undefined && s.not !== '' && (
+                    <span class="ly-gnote">
+                      {' '}
+                      <em>Not:</em>{' '}
+                      {partsOf(s.not).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                    </span>
+                  )}
+                  {s.nest !== undefined && s.nest !== '' && (
+                    <span class="ly-gnote">
+                      {' '}
+                      <em>NestJS:</em>{' '}
+                      {partsOf(s.nest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                    </span>
+                  )}
+                  {s.source !== undefined && <span class="ly-gnote"> ({s.source})</span>}
+                  {s.href !== undefined && (
+                    <>
+                      {' '}
+                      <a href={s.href} class="ly-gmore">
+                        more
+                      </a>
+                    </>
+                  )}
+                </dd>
+              ))}
+            </div>
+          ))}
+      </dl>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-gfilter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .ly-gfilter label {
+    display: grid;
+    gap: 0.2rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-gfilter input,
+  .ly-gfilter select {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 6px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+  }
+  .ly-gfilter input {
+    min-width: 16rem;
+  }
+  .ly-gletters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.5rem 0 1rem;
+  }
+  .ly-gletters a {
+    min-width: 1.8rem;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ly-glist {
+    margin: 0;
+  }
+  .ly-gentry {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--sl-color-gray-6);
+    scroll-margin-top: 5rem;
+  }
+  .ly-gentry:target {
+    background: var(--sl-color-accent-low);
+  }
+  .ly-gterm {
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--sl-color-white);
+  }
+  .ly-gentry dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-gkind {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-gkind-leyyo {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .ly-gnote {
+    color: var(--sl-color-gray-2);
+  }
+  .ly-gmore {
+    font-size: var(--sl-text-xs);
+  }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-glossary-search]');
+  const kind = document.querySelector<HTMLSelectElement>('[data-glossary-kind]');
+  const domain = document.querySelector<HTMLSelectElement>('[data-glossary-domain]');
+  const count = document.querySelector<HTMLElement>('[data-glossary-count]');
+  const entries = [...document.querySelectorAll<HTMLElement>('[data-glossary-entry]')];
+  const letters = [...document.querySelectorAll<HTMLElement>('[data-glossary-letter]')];
+  const apply = (): void => {
+    const words = (input?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+    const k = kind?.value ?? '';
+    const d = domain?.value ?? '';
+    let shown = 0;
+    for (const e of entries) {
+      const ok =
+        words.every((w) => (e.dataset.search ?? '').includes(w)) &&
+        (k === '' || (e.dataset.kinds ?? '').split(' ').includes(k)) &&
+        (d === '' || (e.dataset.domains ?? '').split(' ').includes(d));
+      e.hidden = !ok;
+      if (ok) shown += 1;
+    }
+    for (const l of letters) {
+      l.hidden = [...l.querySelectorAll<HTMLElement>('[data-glossary-entry]')].every(
+        (e) => e.hidden,
+      );
+    }
+    if (count !== null) count.textContent = `${shown} words`;
+  };
+  input?.addEventListener('input', apply);
+  kind?.addEventListener('change', apply);
+  domain?.addEventListener('change', apply);
+</script>

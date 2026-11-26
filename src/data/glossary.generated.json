@@ -1,0 +1,313 @@
+{
+  "source": "leyyo/common-mono docs/glossary.md",
+  "terms": [
+    {
+      "id": "area",
+      "term": "area",
+      "meaning": "Two kinds: a provider area (`log-writer`, `http-server`, `http-client`, `api-doc`, ...: `provider.defineArea`) and a hub area (`logger`, `errors`, `config`, ...: `hubAreas` of `@leyyo/app-hub`). Written with its kind when unclear.",
+      "not": "A DDD bounded context.",
+      "nest": "none."
+    },
+    {
+      "id": "asl",
+      "term": "ASL",
+      "meaning": "The call context: `asl` of `@leyyo/core` (class `Asl`, over Node's `AsyncLocalStorage`). Every unit of work (a request, an event, a cron run, the startup) runs in its own context; values sit under typed tokens with FQNs, and `defineAslRules` gives them a typed, checked facade (stereotype `asl`, suffix `ctx`).",
+      "not": "Node's `AsyncLocalStorage` itself.",
+      "nest": "nestjs-cls (`ClsService`); `REQUEST`-scoped providers."
+    },
+    {
+      "id": "baggage",
+      "term": "baggage",
+      "meaning": "The W3C `baggage` header: `propagation.toHeaders` / `fromHeaders` carry the context fields marked `propagate` across services, in HTTP calls and events (one entry per field, its FQN as the key, percent-encoded JSON, 8192 bytes at most). Incoming values are suggestions, read only while the service has set no value of its own.",
+      "not": "OpenTelemetry's span attributes (OTel shares the header)",
+      "nest": "none."
+    },
+    {
+      "id": "check",
+      "term": "check",
+      "meaning": "A middleware that answers yes or no (permissions, quotas); `false` ends the call with its error. Runs at the `request` stage or the `input` stage (after the input pipeline, seeing the DTO). Stereotype `check`; a package marks its own with a sub-kind (`check:security`).",
+      "not": "A health check (`/infra/ready`); a validator.",
+      "nest": "guard (`CanActivate`)"
+    },
+    {
+      "id": "context",
+      "term": "context",
+      "meaning": "Three kinds: the call context (ASL: the fields of one call, `asl`); the context a host's endpoints run in (`http`, ...: `defineHost({ context })`); and a decorator's `context` argument (TC39, `context.metadata`).",
+      "not": "A DDD bounded context.",
+      "nest": "`ExecutionContext`; nestjs-cls's store for the call context."
+    },
+    {
+      "id": "contract",
+      "term": "contract",
+      "meaning": "The shared description of an API (`@HttpApi`, stereotype `contract` of `@leyyo/common-http`), served by a controller and called by a remote.",
+      "not": "",
+      "nest": "none (ts-rest, nestia from outside)"
+    },
+    {
+      "id": "correlation-id",
+      "term": "correlation id",
+      "meaning": "The id of one flow, kept in every context (`asl.correlationId`; a new UUID when none came in). In the HTTP header `Correlation-Id` by default (`CORRELATION_HEADER`; `CORRELATION=off` turns the header off), in events always as `correlation-id`.",
+      "not": "The trace id of OpenTelemetry (`traceparent`)",
+      "nest": "none (a hand-written request-id middleware)"
+    },
+    {
+      "id": "data-version",
+      "term": "data version",
+      "meaning": "`dataVersion` of a broker message: the version of the payload's shape, 1 by default, sent as the `data-version` header; topics never carry a version. HTTP uses `version=` in the media type instead.",
+      "not": "A record's `revision`; a package version.",
+      "nest": "none."
+    },
+    {
+      "id": "decorator",
+      "term": "decorator",
+      "meaning": "Always a standard TC39 decorator (`context.metadata`; no `reflect-metadata`, no parameter decorators), each a definition (`registry.define({ fqn, targets, ... })`) checked at start; stereotype `decorator`, which `validator`, `pipe`, `enricher`, `check` and `interceptor` override. Legacy decorators cannot be mixed in one compilation.",
+      "not": "A legacy (`experimentalDecorators`) decorator.",
+      "nest": "`SetMetadata` / `applyDecorators` on `experimentalDecorators` + `emitDecoratorMetadata`"
+    },
+    {
+      "id": "developer-error",
+      "term": "developer error",
+      "meaning": "`DeveloperError` of `@leyyo/core`: a mistake in the code, its setup or its config, thrown as that class itself with a key (`leyyo.core.asl.no-context`), `hint`, `fix` and `where`. It answers 500, and retrying never helps.",
+      "not": "A runtime failure (database, network): that is its own error class.",
+      "nest": "none (a plain `Error`)"
+    },
+    {
+      "id": "domain",
+      "term": "domain",
+      "meaning": "The noun a class names (`SlugTool`'s domain is slugs) and the first segment of a topic (`orders.order-created`).",
+      "not": "A DNS domain (`leyyo.dev`); a DDD bounded context.",
+      "nest": "none."
+    },
+    {
+      "id": "dto",
+      "term": "DTO",
+      "meaning": "A class whose fields carry types and rules (stereotype `dto`; sub-kinds `partial`, `required`, `pick`, `omit`, `intersection`, `shape`, and `entity`). Fields are declared with `@Field(type)`, options in `@Dto(...)`; `@Infer` takes the fields from `types.json`. The DTOs shared with a front end live in `{name}-types`.",
+      "not": "`config` and `settings`, which have their own stereotypes.",
+      "nest": "a DTO class with class-validator / class-transformer."
+    },
+    {
+      "id": "enricher",
+      "term": "enricher",
+      "meaning": "A middleware that writes into the call context (who is calling, the locale); a thrown error ends the call. Stereotype `enricher` (`enricher:security`).",
+      "not": "A pipe that changes a DTO field.",
+      "nest": "middleware or interceptor that sets request fields; nestjs-cls's `setup`"
+    },
+    {
+      "id": "entity",
+      "term": "entity",
+      "meaning": "A persisted record class: `@Entity(fqn, { isolation, mode, schema })` of `@leyyo/entity` (stereotype `dto`, sub-kind `entity`), read and written through a `Repo`. The entity is the record in the store; a view, pair and portion are its projections.",
+      "not": "A DDD aggregate; any DTO.",
+      "nest": "a TypeORM / MikroORM `@Entity`"
+    },
+    {
+      "id": "fqn",
+      "term": "fqn",
+      "meaning": "The fully qualified name of a class or object: its namespace and its name (`com.velo.sales.OrderLine`), set once at definition (`@Fqn(FQN)`, `FQN.of(...)`), read with `getFqn`. Errors, texts, settings, rules and the registry find things by it.",
+      "not": "A file path or an import path; the npm package name.",
+      "nest": "none (a class's token is the class itself)"
+    },
+    {
+      "id": "guard",
+      "term": "guard",
+      "meaning": "No guard concept: Nest's guard is a `check` (`@Authenticate` of `@leyyo/security` is one). In code \"guard\" names protector objects: `packageGuard` (one copy of a package per process), `attachGuard`, `fieldGuard`, `csrfGuard`, `publicErrorGuard`.",
+      "not": "A middleware kind; a TypeScript type guard (`x is T`)",
+      "nest": "`CanActivate` / `@UseGuards`"
+    },
+    {
+      "id": "host",
+      "term": "host",
+      "meaning": "A class that holds endpoints of one context (stereotype `host`; a controller is one).",
+      "not": "A server or a machine.",
+      "nest": "controller."
+    },
+    {
+      "id": "hub",
+      "term": "hub",
+      "meaning": "The downstream channels to the pods (`@leyyo/app-hub`): each area's channel is `{area}.{event}` (`logger.levels-changed`), `broadcast` to every pod or `shared` to one.",
+      "not": "A message broker; an event bus of the application.",
+      "nest": "none."
+    },
+    {
+      "id": "injectable",
+      "term": "injectable",
+      "meaning": "`@Injectable({ scope, provide, eager })` of `@leyyo/core`: a class the container creates (stereotype `service`), lazily unless `eager`. Injection through `inject(X)` in field initializers or an `@Inject(X) accessor`, never constructor parameters; no modules, every `@Injectable` is reachable.",
+      "not": "A provider (a stereotype of its own in leyyo)",
+      "nest": "`@Injectable()` with constructor injection."
+    },
+    {
+      "id": "interceptor",
+      "term": "interceptor",
+      "meaning": "Two kinds: a middleware interceptor (`defineInterceptor`, stereotype `interceptor`) wraps a handler on every transport (timeouts, ...); a method interceptor (`defineMethodInterceptor({ fqn, around, after })`) wraps a method of any class (`@Retryable`, `@CircuitBreaker`, `@Transactional`, `@Cacheable`). Written with its kind when unclear.",
+      "not": "An HTTP client interceptor (Angular's)",
+      "nest": "`NestInterceptor` (handlers only)"
+    },
+    {
+      "id": "isolation",
+      "term": "isolation",
+      "meaning": "Of an entity: `@Entity(fqn, { isolation: ['tenant'] })`. The values come from the call context, are written on insert, never change, and are added to every read, key and unique lookup; it fails closed (`IsolationMissingError`). Crossing is explicit: `repo.across()`, with the `<FQN>:across` permission (`AcrossDeniedError`). Also \"test isolation\": one application per process, with `$test` resets.",
+      "not": "A transaction isolation level.",
+      "nest": "none (hand-written tenant filters)"
+    },
+    {
+      "id": "kind",
+      "term": "kind",
+      "meaning": "A stereotype's name is a `StereotypeKind`; a \"sub-kind\" is a stereotype's variant. Also the kinds of `leyyo generate` (27) and `CallKind` (`declared`, `observed`). Written with what it is a kind of.",
+      "not": "",
+      "nest": "schematic type of `nest generate`"
+    },
+    {
+      "id": "leyyo-gen-leyyo-fill",
+      "term": "`leyyo gen` / `leyyo fill`",
+      "meaning": "Build steps of cli-mono: `leyyo gen` writes `src/assets/leyyo/types.json` (a record per `@Infer` class, exported shapes and handler signatures); `leyyo fill` writes the type of an empty `@Field()` (and `@Input()`, `@Output()`, the params of a generic `@Dto()`) from the TypeScript type.",
+      "not": "`leyyo generate` (alias `g`): the scaffolding, 27 kinds.",
+      "nest": "`emitDecoratorMetadata` and the Swagger CLI plugin."
+    },
+    {
+      "id": "literal",
+      "term": "literal",
+      "meaning": "A list of allowed values: an unexported `ITEMS` `as const`, the type derived from it, and `{Domain}Items`. Every literal is registered with `defineLiteral(XItems, fqn)` in `src/literals.ts`, which gives it an FQN and the stereotype `literal` (with texts). It is preferred over an enum.",
+      "not": "A TypeScript literal type written by hand (`'a' | 'b'`); an enum-like object (`X.Foo`)",
+      "nest": "none (a TS enum or a string union)"
+    },
+    {
+      "id": "memo-asl-memo",
+      "term": "memo (asl memo)",
+      "meaning": "`asl.memo(key, compute)`: computes a value once per context and keeps it there; a pending promise is shared, a rejected one dropped. The entity \"request memo\" uses it: what a call read stays for the rest of the call, a write of the record forgets it; the startup context has none.",
+      "not": "A cache with a TTL; React's `memo`",
+      "nest": "none (a request-scoped provider holding state)"
+    },
+    {
+      "id": "middleware",
+      "term": "middleware",
+      "meaning": "What runs around a handler, in three kinds (`MiddlewareKind`): `enricher`, `check`, `interceptor`. None gets a `next()` and none writes the response (a method interceptor does; see interceptor); each is a decorator whose callback is set once (`setCallback`).",
+      "not": "Express-style `(req, res, next)` middleware.",
+      "nest": "middleware, guard and interceptor together."
+    },
+    {
+      "id": "mode",
+      "term": "mode",
+      "meaning": "Several, always with their owner: pipe mode (`PipeMode`: `beforeCast`, `beforeValidate`, `afterValidate`, `response`, `log`; \"before / after / response\" in conversation), extra mode (`ExtraMode`: `strip`, `allow`, `reject`), portion mode (`historical`, `current`) and hub channel mode (`broadcast`, `shared`).",
+      "not": "",
+      "nest": "none."
+    },
+    {
+      "id": "module",
+      "term": "module",
+      "meaning": "An ES module (a file); leyyo has no DI modules: classes register themselves, and what loads on demand is a `unit` of the catalog.",
+      "not": "A NestJS `@Module`",
+      "nest": "`@Module`"
+    },
+    {
+      "id": "namespace",
+      "term": "namespace",
+      "meaning": "An FQN without its last segment (`com.velo.sales` for `com.velo.sales.OrderLine`); namespaces nest and classify objects. A project defines its root once in `src/namespace.ts`: `export const FQN = defineNamespace('com.velo.sales')` (the file is named after what it defines, the namespace; the constant `FQN` after what it is used for, building FQNs) (a `Namespace`; `FQN.of('OrderLine')`, `FQN.sub('orders')`, `@Fqn(FQN)`).",
+      "not": "TypeScript's `namespace` keyword; a Kubernetes namespace, always written \"k8s namespace\"",
+      "nest": "none (Java package, C# namespace)"
+    },
+    {
+      "id": "overrider",
+      "term": "overrider",
+      "meaning": "A class that replaces a class of a library or some of its members (`@Overrider`, stereotype `overrider`), where the library allowed it with `@Overridable`; `overridesOf` lists them. A copy under a new FQN is `fork`, not an overrider.",
+      "not": "A subclass the library never sees; TypeScript's `override` keyword.",
+      "nest": "a custom provider replacing a class (`{ provide: X, useClass: Y }`)"
+    },
+    {
+      "id": "package",
+      "term": "package",
+      "meaning": "Always an npm package (`@leyyo/core`)",
+      "not": "The FQN level: that is a namespace.",
+      "nest": "a library (`@nestjs/common`)"
+    },
+    {
+      "id": "pair-portion",
+      "term": "pair / portion",
+      "meaning": "Of an entity: a pair is `{ id, name }` going out; a portion is what a relation stores (the ids, nested ids).",
+      "not": "A key-value pair in general.",
+      "nest": "none."
+    },
+    {
+      "id": "provider",
+      "term": "provider",
+      "meaning": "What runs the application or does a local job for it, one per area: `<Tech>Provider.create().<tech>().<area>().attach()` (stereotype `provider`, its area the sub-kind).",
+      "not": "Any injectable class: in leyyo that is a `service`",
+      "nest": "provider (any injectable)"
+    },
+    {
+      "id": "relation",
+      "term": "relation",
+      "meaning": "Of an entity: `@Relation(() => Target, { mode, onDelete, inPortion })`, stored as a portion, always an object (`brand: { id }`, never `brandId`). `mode` is `historical` or `current`; `onDelete` is `keep` (default), `mark` or `cascade`. Unrelated: `ruleRelations` of `@leyyo/core` (what a field rule covers).",
+      "not": "A SQL foreign key or join.",
+      "nest": "a TypeORM `@ManyToOne` / `@OneToMany`"
+    },
+    {
+      "id": "remote",
+      "term": "remote",
+      "meaning": "A client of another service made from its contract (`@Remote`, stereotype `remote`).",
+      "not": "",
+      "nest": "an `HttpService` call or a `ClientProxy`"
+    },
+    {
+      "id": "rule",
+      "term": "rule",
+      "meaning": "A class rule (stereotype `rule`, `defineRule`: builds a base class for every class that names it) and the rules of fields (validators and pipes; `RuleScope`, `RuleViolationError`, the rule types of rule-types). Written \"class rule\" or \"field rule\" when unclear.",
+      "not": "An ESLint rule.",
+      "nest": "a class-validator decorator (field rules)"
+    },
+    {
+      "id": "scope",
+      "term": "scope",
+      "meaning": "Written with its kind: \"npm scope\" (`@leyyo`); \"DI scope\" (`'singleton' | 'transient' | 'call'`, `@Injectable({ scope: 'call' })`); \"rule scope\" (`RuleScope`: `self`, `items`, `keys`, `values`, as in `@MinLength.items(3)`).",
+      "not": "An FQN prefix: that is a namespace (`defineNamespace`, renamed from `defineFqnScope` on 2026-11-20)",
+      "nest": "DI scope: injection scope (`Scope.REQUEST`, `TRANSIENT`)"
+    },
+    {
+      "id": "stereotype",
+      "term": "stereotype",
+      "meaning": "What a class or object is in the registry (`service`, `dto`, `error`, `provider`, ...; `StereotypeMap`, `stereotypes.define`), with sub-kinds (`dto`: `entity`, `partial`, ...).",
+      "not": "A UML stereotype in general.",
+      "nest": "none (Angular/Spring use the word)"
+    },
+    {
+      "id": "throws",
+      "term": "`@Throws`",
+      "meaning": "`@Throws(...errors)` of `@leyyo/common-http`, on a contract route: the error classes the route can answer with. The API document lists them with their params; the remote client revives an error answer by its name whether it is listed or not.",
+      "not": "Java's checked `throws`; the JSDoc `@throws` tag.",
+      "nest": "`@ApiResponse` of `@nestjs/swagger` (docs only)"
+    },
+    {
+      "id": "trash",
+      "term": "trash",
+      "meaning": "Of an entity: soft delete. A removed record gets a `_trashId` and leaves every read; `recover` brings it back (with its cascade), `EntityWorker` purges it after `TrashSettings.retentionDays` (30).",
+      "not": "A recycle bin of files; a hard delete.",
+      "nest": "none (TypeORM `softDelete` / `@DeleteDateColumn`)"
+    },
+    {
+      "id": "unit",
+      "term": "unit",
+      "meaning": "A unit of the catalog, loaded on demand (stereotype `unit`).",
+      "not": "A unit test.",
+      "nest": "a lazy-loaded module."
+    },
+    {
+      "id": "urn",
+      "term": "URN",
+      "meaning": "Of an entity record: `repo.urn(doc)` gives `<entity>:<isolation values>:<id>`. A derived key, used only as the event key (it keeps a record's events in order) and in logs, never stored; no view, pair or event data carries it. A record is named by `repo.ref(doc)` (`RecordRef`: `{ entity, id, isolation? }`).",
+      "not": "The identity of a record; the `urn:nid:nss` of standards.",
+      "nest": "none."
+    },
+    {
+      "id": "view",
+      "term": "view",
+      "meaning": "Of an entity: the shape sent to clients, projected and never stored. `repo.view(doc)` is the record without its `_` fields; `repo.views(docs)` also fills every portion with its source's pair (`?{id}` for a gone source).",
+      "not": "A database view; an Angular view.",
+      "nest": "none (the output of a serializer)"
+    },
+    {
+      "id": "watched-error",
+      "term": "watched error",
+      "meaning": "An error the central application watches, through the hub area `errors` of `@leyyo/app-hub`: `errors.watch-changed` names them (an FQN, `prefix.*`, or `*`), and each one raised goes up on `errors.raised`, folded per window (`HUB_ERRORS_WINDOW_MS`).",
+      "not": "An error tracker (Sentry); an alert rule.",
+      "nest": "none."
+    }
+  ]
+}

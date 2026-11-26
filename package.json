@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.111",
+  "version": "0.1.112",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -31,7 +31,7 @@
     "preview": "astro preview",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
-    "check": "npm run x:type && npm run format && npm run pills:check && node commands/mistake-places.cjs --check && npm run build",
+    "check": "npm run x:type && npm run format && npm run pills:check && node commands/mistake-places.cjs --check && node commands/glossary.cjs --check && npm run build",
     "fix": "npm run format:fix",
     "clean": "rimraf dist",
     "samples:extract": "node commands/samples.cjs extract",
@@ -64,7 +64,8 @@
     "example-numbers:check": "node commands/example-numbers.cjs --check",
     "x:type": "astro check",
     "pills:check": "node commands/pill-widths.cjs",
-    "mistakes:places": "node commands/mistake-places.cjs"
+    "mistakes:places": "node commands/mistake-places.cjs",
+    "glossary:generate": "node commands/glossary.cjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
