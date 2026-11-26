@@ -386,4 +386,74 @@ export const DIAGRAMS: readonly Diagram[] = [
       { from: 'bulk', to: 'app', label: '200, the results by the same keys', isReply: true },
     ],
   },
+  {
+    page: 'entity',
+    section: 'isolation',
+    title: 'A tenant’s record: the isolation from the call into every query, event and listener',
+    actors: [
+      { id: 'call', label: 'Call (tenant izmir)' },
+      { id: 'repo', label: 'Repository' },
+      { id: 'db', label: 'Store' },
+      { id: 'listener', label: 'Event listener' },
+    ],
+    steps: [
+      { from: 'call', to: 'repo', label: 'insert(rental): no tenant\nparameter anywhere' },
+      {
+        from: 'repo',
+        to: 'repo',
+        label: 'the tenant from the call’s context;\nmissing: IsolationMissingError',
+      },
+      {
+        from: 'repo',
+        to: 'db',
+        label: 'the record and its outbox event,\nboth keyed by tenant izmir',
+      },
+      { from: 'db', to: 'listener', label: 'the event, with its isolation' },
+      {
+        from: 'listener',
+        to: 'listener',
+        label: 'runIn(izmir): its reads see\nonly izmir’s records',
+      },
+    ],
+  },
+  {
+    page: 'webhooks',
+    section: 'signing',
+    title: 'A signed webhook end to end: emitted, sent, checked, run once',
+    actors: [
+      { id: 'service', label: 'Your service' },
+      { id: 'sender', label: 'Sender (any pod)' },
+      { id: 'receiver', label: 'Receiver' },
+      { id: 'handler', label: 'Its handler' },
+    ],
+    steps: [
+      {
+        from: 'service',
+        to: 'service',
+        label: 'webhooks.emit: the message and one\ndelivery per endpoint, one write',
+      },
+      {
+        from: 'sender',
+        to: 'sender',
+        label: 'claim the delivery; the address\nguard refuses an internal host',
+      },
+      {
+        from: 'sender',
+        to: 'receiver',
+        label: 'POST, webhook-id, webhook-timestamp,\nwebhook-signature: v1 HMAC',
+      },
+      {
+        from: 'receiver',
+        to: 'receiver',
+        label: '@VerifyWebhook on the raw bytes:\nmissing, stale or forged → 401',
+      },
+      { from: 'receiver', to: 'handler', label: 'a new webhook-id: run it once' },
+      {
+        from: 'receiver',
+        to: 'sender',
+        label: '2xx; a repeat of the same id\nis answered without running again',
+        isReply: true,
+      },
+    ],
+  },
 ];
