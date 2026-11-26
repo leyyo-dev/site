@@ -231,3 +231,40 @@
     flex: none;
   }
 }
+
+/* Candy cards (the user, 2026-11-27): what NestJS leaves to the team, marked by a stripe of two
+   candy colours, a warm background and a pill; no single colour, since pink and orange alone are
+   the code boxes of GraphQL and SQL. */
+:root {
+  --ly-candy-a: #f472b6;
+  --ly-candy-b: #fb923c;
+  --ly-candy-bg: #2a1a1f;
+}
+:root[data-theme='light'] {
+  --ly-candy-a: #db2777;
+  --ly-candy-b: #ea580c;
+  --ly-candy-bg: #fff7f3;
+}
+.ly-card.ly-candy {
+  position: relative;
+  overflow: hidden;
+  background: var(--ly-candy-bg);
+  border-color: color-mix(in srgb, var(--ly-candy-a) 35%, var(--sl-color-gray-5));
+}
+.ly-card.ly-candy::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ly-candy-a), var(--ly-candy-b));
+}
+.ly-candy-pill {
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ly-candy-a), var(--ly-candy-b));
+  color: #fff;
+  font: 600 0.72rem/1.6 var(--sl-font);
+  cursor: pointer;
+}

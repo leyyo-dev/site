@@ -294,4 +294,96 @@ export const DIAGRAMS: readonly Diagram[] = [
       },
     ],
   },
+  {
+    page: 'texts',
+    section: 'layers',
+    title: 'A text read in layers: the later layer wins',
+    actors: [
+      { id: 'code', label: 'Code' },
+      { id: 'texts', label: 'texts' },
+      { id: 'pkg', label: 'Package files' },
+      { id: 'app', label: 'App assets/i18n' },
+      { id: 'server', label: 'Text server' },
+    ],
+    steps: [
+      { from: 'texts', to: 'pkg', label: 'the packages’ texts,\nin the order they registered' },
+      { from: 'texts', to: 'app', label: 'the application’s own words\nover them' },
+      { from: 'texts', to: 'server', label: 'useRemote: the translators’\ntexts over both' },
+      { from: 'texts', to: 'texts', label: 'ota.apply: a change while running,\nthe top layer' },
+      { from: 'code', to: 'texts', label: 'a text by FQN, in the\ncaller’s language' },
+      {
+        from: 'texts',
+        to: 'code',
+        label: 'the text of the last layer\nthat has it',
+        isReply: true,
+      },
+    ],
+  },
+  {
+    page: 'errors',
+    section: 'watching',
+    title: 'An error watch: turned on by name from the central application, heard on every pod',
+    actors: [
+      { id: 'central', label: 'Central application' },
+      { id: 'hub', label: 'Hub transport' },
+      { id: 'pod', label: 'Every pod' },
+    ],
+    steps: [
+      { from: 'central', to: 'hub', label: 'errors.watch-changed:\nvelo.rentals.BikeTakenError' },
+      { from: 'hub', to: 'pod', label: 'the watch, to every pod' },
+      {
+        from: 'pod',
+        to: 'pod',
+        label: 'new BikeTakenError(...): heard in its\nconstructor, also when caught',
+      },
+      { from: 'pod', to: 'hub', label: 'errors.raised: service, pod,\ncorrelation id, time' },
+      { from: 'hub', to: 'central', label: 'several of one kind folded\ninto one, with a count' },
+    ],
+  },
+  {
+    page: 'hub',
+    section: 'change',
+    title: 'Log levels changed while running, on every pod, without a restart',
+    actors: [
+      { id: 'central', label: 'Central application' },
+      { id: 'hub', label: 'Hub transport' },
+      { id: 'pod', label: 'Every pod' },
+      { id: 'late', label: 'A pod started later' },
+    ],
+    steps: [
+      {
+        from: 'central',
+        to: 'hub',
+        label: 'logger.levels-changed:\nthe levels and a reason, signed',
+      },
+      { from: 'hub', to: 'pod', label: 'broadcast to every pod' },
+      {
+        from: 'pod',
+        to: 'pod',
+        label: 'audit line at warn, then the\nnew levels apply, no restart',
+      },
+      { from: 'late', to: 'central', label: 'on start: the current levels?' },
+      { from: 'central', to: 'late', label: 'the levels set before it', isReply: true },
+    ],
+  },
+  {
+    page: 'remote',
+    section: 'bulk',
+    title: 'One bulk request: each entry runs through the routes as a request of its own',
+    actors: [
+      { id: 'app', label: 'Front end' },
+      { id: 'bulk', label: 'BulkController' },
+      { id: 'routes', label: 'The routes' },
+    ],
+    steps: [
+      { from: 'app', to: 'bulk', label: 'POST /bulk: entries by key\n(method, path, query, body)' },
+      {
+        from: 'bulk',
+        to: 'routes',
+        label: 'each entry, at most 10 at a time:\nits checks, policies and errors',
+      },
+      { from: 'routes', to: 'bulk', label: 'an answer per entry', isReply: true },
+      { from: 'bulk', to: 'app', label: '200, the results by the same keys', isReply: true },
+    ],
+  },
 ];

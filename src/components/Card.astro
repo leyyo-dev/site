@@ -33,10 +33,26 @@ const sides = [
   { key: 'nest', side: card.nest, files: nestFiles },
   { key: 'leyyo', side: card.leyyo, files: leyyoFiles },
 ] as const;
+/** A candy card: NestJS has nothing for it (`isCandy` of src/data/cards.ts). */
+const isCandy = 'isCandy' in card && card.isCandy === true;
 ---
 
-<article class="ly-card" id={card.id} data-tags={card.tags.join(' ')}>
+<article
+  class:list={['ly-card', { 'ly-candy': isCandy }]}
+  id={card.id}
+  data-tags={[...card.tags, ...(isCandy ? ['candy'] : [])].join(' ')}
+>
   <p class="ly-tags">
+    {isCandy && (
+      <button
+        type="button"
+        class="ly-candy-pill"
+        data-tag="candy"
+        title="A candy card: NestJS has nothing for it; teams write it by hand (show only these cards)"
+      >
+        candy · not in NestJS
+      </button>
+    )}
     {card.tags.map((t) => (
       <button
         type="button"
