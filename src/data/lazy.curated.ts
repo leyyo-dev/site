@@ -18,7 +18,7 @@ export const LAZY_SECTIONS: readonly PiiSink[] = [
     id: 'unit',
     label: 'A unit, loaded when it is first asked for',
     summary:
-      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once, registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle. Why units: a serverless function should not load every module at its cold start, and an error revived from another service may name a class this process has not loaded yet; because a unit lists its names up front, the catalog finds the code by the name alone, with no import path written by the caller. What it costs: the first call that asks for a unit pays for its import and its hooks; every later call finds it loaded. Measured against NestJS 12.6, like for like with its `LazyModuleLoader` (20 fresh processes, five areas, each with a heavy package): both keep the areas out of the start and pay the same at an area’s first call (about 30 ms and 4 MB of heap); leyyo starts with 57% fewer modules and 11% less heap, from the framework underneath, and answers first 16% sooner, a small lead at most within the spread of the runs. NestJS’s documented default, eager modules, loads every area at start (1,791 modules, 391 ms to the first answer); that gap is between two setups, not two lazy loaders. A unit can also own its controller, where a lazily loaded NestJS module can not register one. What lazy loading does and does not do: it moves the cost of an import from the start to the first use, it does not remove it. So it pays for code that a process rarely or never runs (an admin area, a weekly report, the routes a serverless instance never sees) and for the time until a pod is ready; code that every process soon runs anyway is loaded either way. A unit, once loaded, stays until the process ends. Measured over a simulated week of twenty areas: the eight never called are never loaded (lazy NestJS holds 16% fewer modules than its eager setup after the week, 40% fewer before the weekly call), while a service whose every area gets called ends equal to eager in time, and each first call pays its import (about 100 ms for a heavy spreadsheet library). A scheduled job gets the same from the scheduler: a lazy job (`scheduler.lazy(fqn, options)`, `@leyyo/scheduler` 2.0.27) is timed without being imported, and only the pod that claims a run loads it. Most code needs no unit at all: an `@Injectable` is already made only when it is first asked for (unless `eager`), and units are for code that should not even be imported at the start.',
+      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once (in code, through a typed handle: `lazyEntry<ReportService>(fqn)`, whose `load()` answers the class and `get()` the instance, with no string at the call and no cast), registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle. Why units: a serverless function should not load every module at its cold start, and an error revived from another service may name a class this process has not loaded yet; because a unit lists its names up front, the catalog finds the code by the name alone, with no import path written by the caller. What it costs: the first call that asks for a unit pays for its import and its hooks; every later call finds it loaded. Measured against NestJS 12.6, like for like with its `LazyModuleLoader` (20 fresh processes, five areas, each with a heavy package): both keep the areas out of the start and pay the same at an area’s first call (about 30 ms and 4 MB of heap); leyyo starts with 57% fewer modules and 11% less heap, from the framework underneath, and answers first 16% sooner, a small lead at most within the spread of the runs. NestJS’s documented default, eager modules, loads every area at start (1,791 modules, 391 ms to the first answer); that gap is between two setups, not two lazy loaders. A unit can also own its controller, where a lazily loaded NestJS module can not register one. What lazy loading does and does not do: it moves the cost of an import from the start to the first use, it does not remove it. So it pays for code that a process rarely or never runs (an admin area, a weekly report, the routes a serverless instance never sees) and for the time until a pod is ready; code that every process soon runs anyway is loaded either way. A unit, once loaded, stays until the process ends. Measured over a simulated week of twenty areas: the eight never called are never loaded (lazy NestJS holds 16% fewer modules than its eager setup after the week, 40% fewer before the weekly call), while a service whose every area gets called ends equal to eager in time, and each first call pays its import (about 100 ms for a heavy spreadsheet library). A scheduled job gets the same from the scheduler: a lazy job (`scheduler.lazy(fqn, options)`, `@leyyo/scheduler` 2.0.27) is timed without being imported, and only the pod that claims a run loads it. Most code needs no unit at all: an `@Injectable` is already made only when it is first asked for (unless `eager`), and units are for code that should not even be imported at the start.',
     examples: [
       {
         id: 'lazy-unit',
@@ -28,7 +28,7 @@ export const LAZY_SECTIONS: readonly PiiSink[] = [
         kind: 'run',
         logs: false,
         code: `// src/reports/reports.unit.ts
-import { catalog, Container, defineNamespace, defineUnit, Fqn, Injectable, Lifecycle, logger, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
+import { Container, defineNamespace, defineUnit, Fqn, Injectable, lazyEntry, Lifecycle, logger, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -61,8 +61,9 @@ await lifecycle.start(); // hide
 out('reportsUnit.state', reportsUnit.state);
 
 // src/reports/reports.controller.ts: finance asks for November
-type Reports = new () => { build(month: string): string };
-const ReportService = (await catalog.resolve('velo.shop.ReportService', { container, lifecycle })) as Reports;
+// (in the app: import type { ReportService } from './report.service.ts', and lazyEntry<ReportService>)
+const reports = lazyEntry<{ build(month: string): string }>('velo.shop.ReportService');
+const ReportService = await reports.load({ container, lifecycle }); // the class, typed
 const report = container.get(ReportService).build('2026-11');
 out('report', report);
 out('reportsUnit.state', reportsUnit.state);
@@ -86,7 +87,7 @@ await lifecycle.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/currency/currency.unit.ts
-import { catalog, Container, defineNamespace, defineUnit, Fqn, Inject, Injectable, Lifecycle, Registry, token } from '@leyyo/core';
+import { Container, defineNamespace, defineUnit, Fqn, Inject, Injectable, lazyEntry, Lifecycle, Registry, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -122,8 +123,8 @@ defineUnit(FQN.of('PricingUnit'), {
 const container = new Container({ classes: (cls) => cls.name === 'PriceService' }); // hide
 const lifecycle = new Lifecycle({ container, registry: new Registry() }); // hide
 await lifecycle.start(); // hide
-type Prices = new () => { inLira(euros: number): number };
-const PriceService = (await catalog.resolve('velo.shop.PriceService', { container, lifecycle })) as Prices;
+const prices = lazyEntry<{ inLira(euros: number): number }>('velo.shop.PriceService');
+const PriceService = await prices.load({ container, lifecycle });
 
 const price = container.get(PriceService).inLira(9); // an hour of a mountain bike
 out('price', price);
@@ -189,7 +190,7 @@ await lifecycle.stop(); // hide`,
     id: 'mistakes',
     label: 'Mistakes found at once',
     summary:
-      'Two units that list the same name fail as the second is defined (`velo.shop.InvoiceService is listed by units velo.shop.InvoicesUnit and velo.shop.BillingUnit`); a name no unit lists fails at the `resolve` with the `DeveloperError` `leyyo.core.catalog.unknown-entry`, whose `fix` is the line to add. Names are compared as they are written, so a name in other capitals is another name.',
+      'Two units that list the same name fail as the second is defined (`velo.shop.InvoiceService is listed by units velo.shop.InvoicesUnit and velo.shop.BillingUnit`); a name no unit lists is the `DeveloperError` `leyyo.core.catalog.unknown-entry`, whose `fix` is the line to add: a `lazyEntry` made before the start fails the start with it (several at once as a `MultipleError`), so a typo never waits for the first request; one made later, and a plain `catalog.resolve`, fail at their call. An entry that is no class is `leyyo.core.catalog.not-a-class`. Names are compared as they are written, so a name in other capitals is another name.',
     examples: [
       {
         id: 'lazy-mistakes',

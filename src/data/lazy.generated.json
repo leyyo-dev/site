@@ -37,7 +37,7 @@
     "lazy-mistakes": [
       {
         "label": "(e as DeveloperError).params['fix']",
-        "code": "\"Add velo.shop.InvoicePDF to the entries of a unit: entries: { 'velo.shop.InvoicePDF': () => import('./the-module.ts') }, and check the FQN for a typo.\""
+        "code": "\"Add velo.shop.InvoicePDF to the entries of a unit: entries: { 'velo.shop.InvoicePDF': () => import('./the-module.ts') }, check the FQN for a typo, and import the module that defines the unit before the start.\""
       }
     ]
   }

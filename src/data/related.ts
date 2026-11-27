@@ -1475,7 +1475,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/lifecycle/#tasks',
     b: '/providers/#connections',
-    about: 'connections opened at start, closed at stop',
+    about: 'connections opened at start or on first use, closed at stop',
   },
   {
     a: '/lifecycle/#failures',

@@ -1357,6 +1357,9 @@ export class ReportsController {
   entries: { 'velo.shop.ReportsService': () => import('./reports.service.ts') },
 });
 
+// a typed handle; a typo in the FQN fails the start, not the first request
+const reports = lazyEntry<ReportsService>('velo.shop.ReportsService');
+
 @Controller({ path: '/reports' })
 @Fqn(FQN)
 @Public()
@@ -1365,8 +1368,7 @@ export class ReportsController {
   @NoInput()
   @Output('string')
   async monthly(): Promise<string> {
-    const service = (await catalog.resolve('velo.shop.ReportsService')) as typeof ReportsService;
-    return container.get(service).monthly('2026-11');
+    return (await reports.get()).monthly('2026-11');
   }
 }`,
           },

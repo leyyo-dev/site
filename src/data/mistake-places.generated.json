@@ -247,7 +247,9 @@
     "providers": {
       "sections": {
         "connections": [
-          "common-d1256",
+          "common-d1256"
+        ],
+        "own-connection": [
           "common-d1261"
         ]
       },
