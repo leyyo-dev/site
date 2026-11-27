@@ -108,6 +108,7 @@ export default defineConfig({
             { label: 'Edge runtimes', link: '/edge-runtimes/' },
             { label: 'Providers and connections', link: '/providers/' },
             { label: 'Lazy loading', link: '/lazy-loading/' },
+            { label: 'Isolated workers', link: '/isolated-workers/' },
             { label: 'Overrider', link: '/overrider/' },
             { label: 'The hub', link: '/hub/' },
             { label: 'Utilities', link: '/utilities/' },

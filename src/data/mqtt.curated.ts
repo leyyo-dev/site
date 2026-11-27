@@ -137,7 +137,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'A subscriber loaded on its first message',
     summary:
-      'A class of `@MqttSubscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class (a crash dump, a firmware check) need not be in memory on every pod until that message comes. `mqttSubscribers.lazy(entry, { filters, mqtt?, qos?, group?, reason?, format? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): the declared filters make one subscription at start, with one QoS, group and format, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`MQTT_LISTENERS=off`; `mqttSubscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and a message goes to the method of the filter it matched. Because it is one subscription, a message that matches two of its filters comes once, where an eager class, a subscription per method, would get a copy each; filters that need another QoS, group or format go into another class. The declaration is the only one: the class has `@MqttSubscriber()` and an `@OnTopic(filter)` per declared filter, both without options; options on them are `leyyo.mqtt.lazy-declared-twice`, filters that differ `lazy-filters-mismatch`; a malformed FQN or filter, an empty `filters`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.mqtt.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`an MQTT message could not be handled`) and acknowledged (QoS 1 and 2), so the message is lost, since MQTT has no retry and no dead letter; the next message loads again. Make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole.',
+      'A class of `@MqttSubscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class (a crash dump, a firmware check) need not be in memory on every pod until that message comes. `mqttSubscribers.lazy(entry, { filters, mqtt?, qos?, group?, reason?, format? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): the declared filters make one subscription at start, with one QoS, group and format, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`MQTT_LISTENERS=off`; `mqttSubscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and a message goes to the method of the filter it matched. Because it is one subscription, a message that matches two of its filters comes once, where an eager class, a subscription per method, would get a copy each; filters that need another QoS, group or format go into another class. The declaration is the only one: the class has `@MqttSubscriber()` and an `@OnTopic(filter)` per declared filter, both without options; options on them are `leyyo.mqtt.lazy-declared-twice`, filters that differ `lazy-filters-mismatch`; a malformed FQN or filter, an empty `filters`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.mqtt.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`an MQTT message could not be handled`) and acknowledged (QoS 1 and 2), so the message is lost, since MQTT has no retry and no dead letter; the next message loads again. Make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole. A subscriber can instead keep its declaration on the class and be marked `@Lazy()` of `@leyyo/core`: no `mqttSubscribers.lazy` call and no unit. `leyyo gen` writes its record (kind `mqtt-subscriber`: the options of `@MqttSubscriber` and one `{ member, args }` per `@OnTopic` method, a filter or an array of filters and then its options, from literal values only) into `src/leyyo.lazy.gen.ts`, which `main.ts` imports first. At start it subscribes from the record on the connection of its `@MqttSubscriber` with one subscription per `@OnTopic` method, with that method’s QoS, group, reason and format, as an eager class subscribes; this differs from `mqttSubscribers.lazy`, whose filters share one subscription and one set of options. Nothing is imported, a malformed filter stops the start (`leyyo.mqtt.invalid-filter`), and the class loads on its first message (`lazy subscriber loaded`). A record that differs from the loaded class is the developer warning `leyyo.core.lazy.stale.record`, and the subscriber keeps the recorded subscriptions until the next start; a message of a recorded filter that the class no longer handles fails with `leyyo.mqtt.lazy-filters-mismatch`, is logged and acknowledged, so it is lost, never passed unhandled. With `LEYYO_LAZY=off` (tests) or a class imported early, it is mounted as an eager one. A class with a record that `mqttSubscribers.lazy` declares too stops the start (`leyyo.mqtt.duplicate-subscriber`), as does a record without a filter (`leyyo.mqtt.no-filters`).',
     examples: [
       {
         id: 'mqtt-lazy-subscriber',
@@ -194,6 +194,42 @@ await lifecycle.stop(); // hide
 await testResets.$testRun(); // hide
 for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool', 'leyyo.core.DeveloperWarning'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
       },
+      {
+        id: 'mqtt-lazy-record',
+        title: 'The device subscriber keeps its decorators',
+        intro:
+          'The subscriber of the bikes’ telemetry and status is heavy and rarely needed on most pods. Marked `@Lazy()`, it keeps its filters and their options on the class; `leyyo gen` records them, one subscription per method.',
+        source:
+          'mqtt-mono workspaces/base/README.md "A subscriber marked `@Lazy()`"; use case mqtt-u218',
+        kind: 'code',
+        result:
+          'at start two subscriptions from the record: `devices/+/telemetry` with QoS 1 in the shared group `telemetry-writer`, and `devices/+/status` with `gateways/+/status` with the defaults; nothing is imported, and the first message loads the file.',
+        code: `// src/devices/device.subscriber.ts: never imported at start (other code uses import type only)
+import { Fqn, Input, Lazy } from '@leyyo/core';
+import { MqttSubscriber, OnTopic } from '@leyyo/mqtt';
+
+@Fqn('velo.devices.DeviceSubscriber')
+@Lazy()
+@MqttSubscriber({ mqtt: 'devices' })
+export class DeviceSubscriber {
+  @OnTopic('devices/+/telemetry', { qos: 1, group: 'telemetry-writer' })
+  @Input(TelemetryDto)
+  async received(data: TelemetryDto): Promise<void> { /* ... */ }
+
+  @OnTopic(['devices/+/status', 'gateways/+/status'])
+  @Input(StatusDto)
+  async status(data: StatusDto): Promise<void> { /* ... */ }
+}
+
+// its record in src/leyyo.lazy.gen.ts (kind 'mqtt-subscriber'), written by leyyo gen
+// data: {
+//   options: { mqtt: 'devices' },
+//   methods: [
+//     { member: 'received', args: ['devices/+/telemetry', { qos: 1, group: 'telemetry-writer' }] },
+//     { member: 'status', args: [['devices/+/status', 'gateways/+/status']] },
+//   ],
+// }`,
+      },
     ],
     nest: 'A `@MessagePattern` handler lives in a module imported at start; nothing subscribes for a handler whose module is not loaded.',
   },
@@ -240,7 +276,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Payload formats, and MQTT 3.1.1',
     summary:
-      "Devices often send what they can: a line of text, a few packed bytes. `format: 'text'` reads and writes strings, `format: 'binary'` bytes, JSON by default. On MQTT 5 the correlation id, the data version, own headers and the context fields marked `propagate` travel as user properties, and the subscriber takes the correlation id back; the baggage only from trusted publishers (`isBaggageTrusted`), since a device could set any context field. On MQTT 3.1.1 (`hasProperties` false) nothing travels beside the payload, and own headers are refused instead of lost: a publish with `headers` on a connection named `legacy` fails with `MQTT legacy has no user properties (MQTT 5) for headers`.",
+      "Devices often send what they can: a line of text, a few packed bytes. `format: 'text'` reads and writes strings, `format: 'binary'` bytes, JSON by default. On MQTT 5 the correlation id, the data version, own headers and the context fields marked `propagate` travel as user properties, and the subscriber takes the correlation id back; the baggage only from trusted publishers (`isBaggageTrusted`), since a device could set any context field. On MQTT 5 the trace travels too (the `traceparent` user property, written by `publish`), so a subscriber’s span continues the publisher’s trace. On MQTT 3.1.1 (`hasProperties` false) nothing travels beside the payload, so each message starts a trace of its own, and own headers are refused instead of lost: a publish with `headers` on a connection named `legacy` fails with `MQTT legacy has no user properties (MQTT 5) for headers`.",
     examples: [
       {
         id: 'mqtt-formats',
@@ -517,7 +553,7 @@ class FleetSubscriber { /* ... */ }`,
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      "`MqttHost` gives every connection a non-critical health check, `mqtt-<name>` (`UP` with `connection: 'idle'` before it opens, held subscribers as `held`; `MQTT_LISTENERS=off` holds them back until `mqttSubscribers.start(...)`), and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic.",
+      "`MqttHost` gives every connection a non-critical health check, `mqtt-<name>` (`UP` with `connection: 'idle'` before it opens, held subscribers as `held`; `MQTT_LISTENERS=off` holds them back until `mqttSubscribers.start(...)`), and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic. With a tracer plugged into the core (`@leyyo/app-otel`), every message a subscriber handles runs in a span `process <filter>` (a `CONSUMER` span), named after the filter of the subscription that matched (`meters/+/reading`), not the topic, so the span names stay few; the subscriber method’s span (`INTERNAL`) is its child, and the lines written after the handler carry the trace ids. The span ends with `messaging.system` (`mqtt`), `messaging.destination.name` (the filter), `messaging.consumer.group.name` for a shared group, `ctx.kind` and `ctx.correlationId`; the topic, which may name a device, is no attribute. Without a tracer nothing is started.",
     examples: [
       {
         id: 'mqtt-operations',

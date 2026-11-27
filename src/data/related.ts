@@ -18,6 +18,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/dependency-injection/': 'Dependency injection',
   '/decorator-utilities/': 'Decorator utilities',
   '/lazy-loading/': 'Lazy loading',
+  '/isolated-workers/': 'Isolated workers',
   '/error-classes/': 'Errors',
   '/developer-errors/': 'Developer errors and warnings',
   '/dtos/': 'DTOs',
@@ -126,6 +127,17 @@ export const RELATIONS: readonly Relation[] = [
     a: '/email/#send',
     b: '/templates/#engine',
     about: 'the body of a mail rendered from a template',
+  },
+  {
+    a: '/isolated-workers/#why',
+    b: '/lazy-loading/#unit',
+    about:
+      'a lazy unit stays loaded once imported; an isolated call frees what it imported when it ends',
+  },
+  {
+    a: '/isolated-workers/#when',
+    b: '/scheduler/#lazy-jobs',
+    about: 'a rare heavy call in a worker, a scheduled heavy job as a CronJob or a lazy job',
   },
   {
     a: '/scheduler/#lazy-jobs',

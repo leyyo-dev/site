@@ -24,7 +24,7 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, channels and patterns',
     summary:
-      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` checks its config at the start and closes it at the end; it opens at the start when a pull-mode subscriber uses it (or `eager: true`), else on its first publish, subscribe or iterate, and NATS loads its library only then, so a pod that never uses the connection never opens it; its config is still checked at the start. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
+      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` checks its config at the start and closes it at the end; it opens at the start when a pull-mode subscriber uses it (or `eager: true`), else on its first publish, subscribe or iterate, and NATS loads its library only then, so a pod that never uses the connection never opens it; its config is still checked at the start. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published; with a tracer each message also runs in a span `process <channel>` on the publisher’s trace (below).',
     examples: [
       {
         id: 'pubsub-connect',
@@ -129,7 +129,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'A subscriber loaded on its first message',
     summary:
-      'A class of `@Subscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class need not be in memory on every pod until that message comes. `subscribers.lazy(entry, { channels, pubsub? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): each declared channel (or pattern) gets its subscription at start, as each `@OnChannel` method does, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`subscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and the message goes to the method that names its channel. The declaration is the only one: the class has `@Subscriber()` without options; options on it are `leyyo.pubsub.lazy-declared-twice`, channels that differ from the declared ones `lazy-channels-mismatch`, a malformed FQN, an empty `channels`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.pubsub.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`a pub/sub message could not be handled`), counted `failed` and dropped, and the next message loads again. Pub/sub delivers at most once, with no retries and no dead letters, so that message is lost, unlike a lazy listener of a broker: make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole, so a subscriber meant to load alone has a unit of its own.',
+      'A class of `@Subscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class need not be in memory on every pod until that message comes. `subscribers.lazy(entry, { channels, pubsub? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): each declared channel (or pattern) gets its subscription at start, as each `@OnChannel` method does, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`subscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and the message goes to the method that names its channel. The declaration is the only one: the class has `@Subscriber()` without options; options on it are `leyyo.pubsub.lazy-declared-twice`, channels that differ from the declared ones `lazy-channels-mismatch`, a malformed FQN, an empty `channels`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.pubsub.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`a pub/sub message could not be handled`), counted `failed` and dropped, and the next message loads again. Pub/sub delivers at most once, with no retries and no dead letters, so that message is lost, unlike a lazy listener of a broker: make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole, so a subscriber meant to load alone has a unit of its own. A subscriber can instead keep its declaration on the class and be marked `@Lazy()` of `@leyyo/core`: no `subscribers.lazy` call and no unit. `leyyo gen` writes its record (kind `subscriber`: the options of `@Subscriber`, `{}` without them, and one `{ member, args }` per `@OnChannel` method with its channels or patterns as written, from literal values only) into `src/leyyo.lazy.gen.ts`, which `main.ts` imports first. At start it subscribes from the record on the connection of its `@Subscriber`, a subscription per channel, importing nothing; the class loads on its first message (`lazy subscriber loaded`). A record that differs from the loaded class is the developer warning `leyyo.core.lazy.stale.record`, and the subscriber keeps the recorded channels until the next start; a message of a recorded channel that the class no longer handles fails with `leyyo.pubsub.lazy-channels-mismatch`, is logged, counted `failed` and dropped, never passed unhandled, so such messages are lost until `leyyo gen` and a new start. With `LEYYO_LAZY=off` (tests) or a class imported early, it is mounted as an eager one. A class with a record that `subscribers.lazy` declares too stops the start (`leyyo.pubsub.duplicate-subscriber`), as does a record without a channel (`leyyo.pubsub.no-channels`).',
     examples: [
       {
         id: 'pubsub-lazy-subscriber',
@@ -184,6 +184,35 @@ await pubsubs.get().drain(); // hide
 await lifecycle.stop(); // hide
 await testResets.$testRun(); // hide
 for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
+      },
+      {
+        id: 'pubsub-lazy-record',
+        title: 'The cache subscriber keeps its decorators',
+        intro:
+          'The subscriber that clears a rarely used cache keeps its channels on the class again. Marked `@Lazy()`, it is recorded by `leyyo gen`, and it still subscribes at start without importing its file.',
+        source:
+          'pubsub-mono workspaces/base/README.md "A subscriber marked `@Lazy()`"; use case pubsub-u183',
+        kind: 'code',
+        result:
+          'at start one subscription per channel, `caches.entry-changed` and `caches.entry-removed`, from the record, and nothing is imported; the first message loads the file (`lazy subscriber loaded`).',
+        code: `// src/caches/cache.subscriber.ts: never imported at start (other code uses import type only)
+import { Fqn, Input, Lazy } from '@leyyo/core';
+import { OnChannel, Subscriber } from '@leyyo/pubsub';
+
+@Fqn('velo.caches.CacheSubscriber')
+@Lazy()
+@Subscriber()
+export class CacheSubscriber {
+  @OnChannel('caches.entry-changed', 'caches.entry-removed')
+  @Input(EntryChangedDto)
+  async changed(data: EntryChangedDto): Promise<void> { /* ... */ }
+}
+
+// its record in src/leyyo.lazy.gen.ts (kind 'subscriber'), written by leyyo gen
+// data: {
+//   options: {},
+//   methods: [{ member: 'changed', args: ['caches.entry-changed', 'caches.entry-removed'] }],
+// }`,
       },
     ],
     nest: 'A `@MessagePattern` handler lives in a module that is imported at start; nothing subscribes for a handler whose module is not loaded.',
@@ -488,7 +517,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
     level: 'scale',
     label: 'Health, metrics, hooks and endpoints',
     summary:
-      "`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer (a connection not opened yet is `UP` with `connection: 'idle'` without asking, and held subscribers show as `held`); non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.",
+      "`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer (a connection not opened yet is `UP` with `connection: 'idle'` without asking, and held subscribers show as `held`); non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker. With a tracer plugged into the core (`@leyyo/app-otel`), `publish` writes `traceparent` from the active span, and every message a subscriber handles, listened or pushed (`deliver`), runs in a span `process <channel>` (a `CONSUMER` span; the channel the message was published to), a child of the trace it carries; the subscriber method’s span (`INTERNAL`) is its child, and the lines written after the handler (its failure, the `complete()` of its call-scoped instances, `a pub/sub message could not be handled`) carry the trace ids. The span ends with `messaging.system`, `messaging.destination.name` (the channel), `messaging.message.id` when the driver has one, `ctx.kind` and `ctx.correlationId`; a failed handler ends it with its error, a handler aborted by a stop without one. The loop of an iterator runs in the caller’s context, so its messages get no span of their own; without a tracer nothing is started.",
     examples: [
       {
         id: 'pubsub-operations',

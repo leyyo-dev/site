@@ -868,6 +868,39 @@
       "params": []
     },
     {
+      "name": "IsolatedAbortedError",
+      "fqn": "leyyo.core.IsolatedAbortedError",
+      "package": "@leyyo/core",
+      "parent": "BaseError",
+      "message": "Isolated call {{target}}.{{method}} was aborted",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
+      "name": "IsolatedTimeoutError",
+      "fqn": "leyyo.core.IsolatedTimeoutError",
+      "package": "@leyyo/core",
+      "parent": "BaseError",
+      "message": "Isolated call {{target}}.{{method}} did not end by its deadline",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
+      "name": "IsolatedWorkerError",
+      "fqn": "leyyo.core.IsolatedWorkerError",
+      "package": "@leyyo/core",
+      "parent": "BaseError",
+      "message": "The worker of isolated call {{target}}.{{method}} ended without an answer",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
       "name": "LengthRequiredError",
       "fqn": "leyyo.core.LengthRequiredError",
       "package": "@leyyo/core",
@@ -23493,6 +23526,7 @@
         "replace",
         "patch",
         "remove",
+        "recover",
         "clone",
         "raw"
       ]
@@ -25110,7 +25144,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 114,
+      "line": 125,
       "targets": [
         "class"
       ]
@@ -25155,7 +25189,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 122,
+      "line": 133,
       "targets": [
         "method"
       ]
@@ -27679,6 +27713,63 @@
       "params": []
     },
     {
+      "fqn": "leyyo.core.Isolated",
+      "kind": "decorator",
+      "name": "Isolated",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/isolated/isolated.ts",
+      "line": 30,
+      "targets": [
+        "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.IsolatedAbortedError",
+      "kind": "error",
+      "name": "IsolatedAbortedError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/isolated/isolated-aborted.error.ts",
+      "line": 6,
+      "parent": "BaseError",
+      "message": "Isolated call {{target}}.{{method}} was aborted",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.IsolatedTimeoutError",
+      "kind": "error",
+      "name": "IsolatedTimeoutError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/isolated/isolated-timeout.error.ts",
+      "line": 6,
+      "parent": "BaseError",
+      "message": "Isolated call {{target}}.{{method}} did not end by its deadline",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.IsolatedWorkerError",
+      "kind": "error",
+      "name": "IsolatedWorkerError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/isolated/isolated-worker.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "The worker of isolated call {{target}}.{{method}} ended without an answer",
+      "params": [
+        "target",
+        "method"
+      ]
+    },
+    {
       "fqn": "leyyo.core.Key",
       "kind": "decorator",
       "name": "Key",
@@ -30139,6 +30230,7 @@
         "replace",
         "patch",
         "remove",
+        "recover",
         "clone",
         "raw"
       ]
@@ -35359,7 +35451,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 131,
+      "line": 148,
       "targets": [
         "class"
       ]
@@ -35422,7 +35514,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 139,
+      "line": 156,
       "targets": [
         "method"
       ]
@@ -36574,7 +36666,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 104,
+      "line": 115,
       "targets": [
         "method"
       ]
@@ -36714,7 +36806,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 96,
+      "line": 107,
       "targets": [
         "class"
       ]
@@ -36801,7 +36893,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 116,
+      "line": 129,
       "targets": [
         "method"
       ]
@@ -36976,7 +37068,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 108,
+      "line": 121,
       "targets": [
         "class"
       ]
@@ -39394,7 +39486,7 @@
       "package": "@leyyo/scheduler",
       "repo": "scheduler-mono",
       "source": "workspaces/base/src/job.ts",
-      "line": 209,
+      "line": 210,
       "targets": [
         "class"
       ]

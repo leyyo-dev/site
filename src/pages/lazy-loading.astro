@@ -35,6 +35,11 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     as it is shown, against the published packages; a<code>// →</code> comment shows what a line
     printed, and a longer value or a log line is shown under the code.
   </p>
+  <p>
+    A unit, once loaded, stays until the process ends. A rare call with heavy imports that should
+    free them again when it ends runs in a worker of its own instead:{' '}
+    <a href="/isolated-workers/">isolated workers</a>.
+  </p>
 
   {LAZY_SECTIONS.map((s) => (
     <>

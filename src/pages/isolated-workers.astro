@@ -1,0 +1,138 @@
+---
+/**
+ * The isolated workers page: a class marked `@Isolated()` runs each call in a `worker_threads`
+ * worker of its own. The sections are in `src/data/isolated.curated.ts`; their examples are
+ * `kind: 'code'` (a worker needs a module file of its own), with the results the tests check.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/isolated.generated.json';
+import { partsOf } from '../components/inline';
+import {
+  ISOLATED_ERRORS,
+  ISOLATED_KEYS,
+  ISOLATED_OPTIONS,
+  ISOLATED_SECTIONS,
+} from '../data/isolated.curated';
+
+const line = lineTool.current;
+const inline = (text: string) => partsOf(text);
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const cells = (text: string) => inline(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Isolated workers',
+    description: `How ${line.label} runs a rare, heavy call in a worker thread of its own, so what the call imported is freed when it ends: the context, config, DTOs, errors, logs and metrics that cross, the options, the cost and the keys.`,
+  }}
+  headings={ISOLATED_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A module imported on the main thread stays in memory until the process ends, and a lazy unit (
+    <a href="/lazy-loading/">lazy loading</a>) only moves the import to the first use. A class
+    marked <code>@Isolated()</code> of
+    <code>@leyyo/core</code> runs each call in a <code>worker_threads</code> worker of its own,
+    which imports the class's module, runs the call and is terminated, so everything the call
+    imported is freed again. Each example is a small piece of a bike rental app, Velo, with the file
+    it would live in and the reason someone wrote it. A worker needs a module file of its own, so
+    the examples are shown as code, with the result the tests of the core check.
+  </p>
+
+  {ISOLATED_SECTIONS.map((s) => (
+    <>
+      <ExampleSection section={s} outputs={outputs} page="isolated" natural />
+      {s.id === 'options' && (
+        <div class="ly-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Option</th>
+                <th>Default</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ISOLATED_OPTIONS.map((o) => (
+                <tr>
+                  <td>{cells(o.option).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                  <td>
+                    {cells(o.fallback).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                  <td>
+                    {cells(o.meaning).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {s.id === 'errors' && (
+        <>
+          <div class="ly-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Error</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ISOLATED_ERRORS.map((e) => (
+                  <tr>
+                    <td>
+                      {cells(e.error).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                    </td>
+                    <td>{cells(e.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="ly-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Kind</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ISOLATED_KEYS.map((k) => (
+                  <tr>
+                    <td>
+                      <code>{k.key}</code>
+                    </td>
+                    <td>{k.kind}</td>
+                    <td>{cells(k.when).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </>
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

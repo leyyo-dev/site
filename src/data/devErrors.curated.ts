@@ -409,6 +409,22 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
     when: 'an installed types package has another major version than its referrer expects',
   },
   {
+    key: 'leyyo.core.lazy.loaded.at.start',
+    when: 'a class marked `@Lazy()` is already loaded at start: it has no record (`leyyo gen` was not run, or it has no FQN), or another module imported its file; it then works as an eager class. With a record it warns only while `LEYYO_LAZY` is on',
+  },
+  {
+    key: 'leyyo.core.lazy.stale.record',
+    when: 'a lazy class loads and its declaration differs from its record in `src/leyyo.lazy.gen.ts`: `leyyo gen` was not run after it changed. The area keeps the recorded declaration until the next start',
+  },
+  {
+    key: 'leyyo.core.isolated.loaded.in.main',
+    when: 'a class marked `@Isolated()` is defined on the main thread, so its imports stay in memory; not logged while `LEYYO_LAZY` is off',
+  },
+  {
+    key: 'leyyo.core.isolated.dto.unknown',
+    when: 'a DTO crossed into or out of an isolated worker where its class is not loaded; it arrives as plain data',
+  },
+  {
     key: 'leyyo.server.route.*',
     when: 'a route the table refuses: duplicate, ambiguous, unsecured, ... (HTTP server)',
   },

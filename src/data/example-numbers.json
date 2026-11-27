@@ -46,7 +46,7 @@
       }
     },
     "brokers": {
-      "next": 21,
+      "next": 23,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -67,7 +67,9 @@
         "brokers-retries-dlq": { "n": 17 },
         "brokers-versions-topic": { "n": 18, "gone": true },
         "brokers-listeners-interface": { "n": 19 },
-        "brokers-lazy-listener": { "n": 20 }
+        "brokers-lazy-listener": { "n": 20 },
+        "brokers-lazy-record": { "n": 21 },
+        "brokers-tracing": { "n": 22 }
       }
     },
     "bucket": {
@@ -826,14 +828,30 @@
         "hub-policies-commands": { "n": 12 }
       }
     },
+    "isolated": {
+      "next": 11,
+      "examples": {
+        "isolated-why": { "n": 1 },
+        "isolated-when": { "n": 2 },
+        "isolated-call": { "n": 3 },
+        "isolated-options": { "n": 4 },
+        "isolated-crosses": { "n": 5 },
+        "isolated-config": { "n": 6 },
+        "isolated-logs": { "n": 7 },
+        "isolated-cost": { "n": 8 },
+        "isolated-testing": { "n": 9 },
+        "isolated-errors": { "n": 10 }
+      }
+    },
     "lazy": {
-      "next": 6,
+      "next": 7,
       "examples": {
         "lazy-unit": { "n": 1 },
         "lazy-deps": { "n": 2 },
         "lazy-failure": { "n": 3 },
         "lazy-mistakes": { "n": 4 },
-        "lazy-areas": { "n": 5 }
+        "lazy-areas": { "n": 5 },
+        "lazy-records": { "n": 6 }
       }
     },
     "legacy-systems": {
@@ -1010,7 +1028,7 @@
       }
     },
     "mqtt": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "mqtt-connect": { "n": 1 },
         "mqtt-subscribers": { "n": 2 },
@@ -1024,7 +1042,8 @@
         "mqtt-drivers": { "n": 10 },
         "mqtt-operations": { "n": 11 },
         "mqtt-own-driver": { "n": 12 },
-        "mqtt-lazy-subscriber": { "n": 13 }
+        "mqtt-lazy-subscriber": { "n": 13 },
+        "mqtt-lazy-record": { "n": 14 }
       }
     },
     "newsql": {
@@ -1181,7 +1200,7 @@
       }
     },
     "pubsub": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "pubsub-connect": { "n": 1 },
         "pubsub-subscribers": { "n": 2 },
@@ -1196,11 +1215,12 @@
         "pubsub-operations": { "n": 11 },
         "pubsub-own-driver": { "n": 12 },
         "pubsub-checks-channel": { "n": 13, "gone": true },
-        "pubsub-lazy-subscriber": { "n": 14 }
+        "pubsub-lazy-subscriber": { "n": 14 },
+        "pubsub-lazy-record": { "n": 15 }
       }
     },
     "queues": {
-      "next": 22,
+      "next": 23,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1222,7 +1242,8 @@
         "queues-retries-failed": { "n": 18, "gone": true },
         "queues-qstash": { "n": 19 },
         "queues-workers-interface": { "n": 20 },
-        "queues-lazy-worker": { "n": 21 }
+        "queues-lazy-worker": { "n": 21 },
+        "queues-lazy-record": { "n": 22 }
       }
     },
     "remote": {
@@ -1331,7 +1352,7 @@
       }
     },
     "scheduler": {
-      "next": 27,
+      "next": 28,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
@@ -1358,7 +1379,8 @@
         "scheduler-limits-cancel": { "n": 23 },
         "scheduler-own-store-codec": { "n": 24, "gone": true },
         "scheduler-own-store-plugs": { "n": 25, "gone": true },
-        "scheduler-lazy-job": { "n": 26 }
+        "scheduler-lazy-job": { "n": 26 },
+        "scheduler-lazy-record": { "n": 27 }
       }
     },
     "search": {

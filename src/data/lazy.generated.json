@@ -34,6 +34,24 @@
         "code": "\"monthly-report.hbs\""
       }
     ],
+    "lazy-records": [
+      {
+        "label": "groups",
+        "code": "[\n  \"rentals.reports\"\n]"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.DeveloperWarning\",\n  \"message\": \"developer warning\",\n  \"fields\": {},\n  \"error\": {\n    \"name\": \"DeveloperWarning\",\n    \"code\": \"leyyo.core.lazy.stale.record\",\n    \"address\": \"https://leyyo.dev/e-leyyo.core.lazy.stale.record/\",\n    \"group\": \"developer\",\n    \"message\": \"The record of velo.reports.ReportListener is stale: its class declares something else\",\n    \"params\": {\n      \"fqn\": \"velo.reports.ReportListener\",\n      \"kind\": \"listener\",\n      \"file\": \"src/reports/report.listener.ts\",\n      \"recorded\": {\n        \"options\": {\n          \"purpose\": \"reports\",\n          \"retries\": 3\n        },\n        \"methods\": [\n          {\n            \"member\": \"asked\",\n            \"args\": [\n              \"reports.report-asked\"\n            ]\n          }\n        ]\n      },\n      \"hint\": \"The area read the record at start, so it runs the class by the recorded declaration until the next start; leyyo gen was not run after the declaration of the class changed.\",\n      \"fix\": \"Run leyyo gen (npm run dev runs it on every change) and commit src/leyyo.lazy.gen.ts; leyyo gen --check in the commit hook and the CI catches it before.\"\n    }\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.broker.ListenerPool\",\n  \"message\": \"lazy listener loaded\",\n  \"fields\": {\n    \"listener\": \"velo.reports.ReportListener\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"month\": \"2026-11\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
     "lazy-mistakes": [
       {
         "label": "(e as DeveloperError).params['fix']",

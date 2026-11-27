@@ -79,6 +79,7 @@ const PAGES = {
   di: { curated: 'di.curated.ts', sections: 'DI_SECTIONS', noun: 'dependency injection' },
   decorators: { curated: 'decorators.curated.ts', sections: 'DECORATOR_SECTIONS', noun: 'decorator utilities' },
   lazy: { curated: 'lazy.curated.ts', sections: 'LAZY_SECTIONS', noun: 'lazy loading' },
+  isolated: { curated: 'isolated.curated.ts', sections: 'ISOLATED_SECTIONS', noun: 'isolated workers' },
   types: { curated: 'types.curated.ts', sections: 'TYPES_SECTIONS', noun: 'types' },
   rules: { curated: 'rules.curated.ts', sections: 'RULES_SECTIONS', noun: 'rules' },
   override: { curated: 'override.curated.ts', sections: 'OVERRIDE_SECTIONS', noun: 'override' },

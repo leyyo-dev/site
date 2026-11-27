@@ -156,5 +156,7 @@ SearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // op
 - `SEARCH_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters
   more than a fast start.
 - A wrong config is still a failed start, opened or not.
+- The records of an engine in the process (a migration's lease and history) open it on their first
+  use and are measured, as on an engine with a server.
 
-**search-u368** search-t364, search-t365, search-t366, search-t369, search-t371
+**search-u368** search-t364, search-t365, search-t366, search-t369, search-t371, search-t377

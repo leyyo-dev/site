@@ -4,7 +4,8 @@
       "sections": {
         "drivers": [
           "broker-d264",
-          "broker-d270"
+          "broker-d270",
+          "broker-d272"
         ],
         "listeners": [
           "broker-d266",
@@ -21,9 +22,7 @@
           "broker-d283"
         ]
       },
-      "rest": [
-        "broker-d272"
-      ]
+      "rest": []
     },
     "headers": {
       "sections": {
@@ -562,7 +561,7 @@
           "queue-d176",
           "queue-d218"
         ],
-        "lazy-workers": [
+        "operations": [
           "queue-d179"
         ],
         "errors": [
@@ -578,12 +577,11 @@
       "sections": {
         "lazy-jobs": [
           "scheduler-d244"
-        ],
-        "kubernetes": [
-          "scheduler-d258"
         ]
       },
-      "rest": []
+      "rest": [
+        "scheduler-d258"
+      ]
     },
     "sms": {
       "sections": {
