@@ -95,7 +95,7 @@ const app = await testKit.app({
 
 // src/health/connections.job.ts: what the start-up check sees
 out('connections', sqls.list().map((connection) => connection.name));
-out('archive.isConnected', archive!.isConnected);
+out('archive.isConnected', archive!.isConnected); // false: it opens on its first statement
 await app.stop(); // hide`,
       },
     ],
@@ -268,7 +268,7 @@ class BikeRepo {
     level: 'scale',
     label: 'The library’s own options',
     summary:
-      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer. Why the options win: the options are what the deploy and the code review see; a flag buried in a library object should never silently turn them around.',
+      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`): SQLite says it when the connection is set up, the drivers on a server when it opens (at the start when eager, else on its first statement); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer. Why the options win: the options are what the deploy and the code review see; a flag buried in a library object should never silently turn them around.',
     examples: [
       {
         id: 'data-sources-native',
@@ -320,7 +320,7 @@ await app.stop(); // hide`,
     principles: ['fail-fast', 'graceful-degradation', 'timeouts'],
     label: 'Errors and limits of a connection',
     summary:
-      'Every connection is required by default: if it cannot open, the start stops, because a service that runs without its database only fails later and less clearly. `.optional()` on the setup says, on purpose, that the service is useful without it (an archive, a recommendations store): the start goes on, the connection is logged once as `connection down`, tried again in the background (1 s, doubling up to 30 s, with jitter so pods that lost the same server do not all come back at the same moment), and its calls fail at once instead of waiting for a network timeout. Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503, a `ServiceUnavailableError`), and only that one marks an optional connection down until a probe opens it again; a required connection is only logged as down, its calls keep reaching the library. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever; on SQL (`SQL_TIMEOUT_DEFAULTS`) 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads and to wait for the file of a file database, 8 s to close. Each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
+      'Every connection is required by default: an eager one that cannot open at the start stops the start, because a service that runs without its database only fails later and less clearly, and one that opens on its first call (the default for most drivers) fails that call and tries again on the next. `.optional()` on the setup says, on purpose, that the service is useful without it (an archive, a recommendations store): the start goes on, the connection is logged once as `connection down`, tried again in the background (1 s, doubling up to 30 s, with jitter so pods that lost the same server do not all come back at the same moment), and its calls fail at once instead of waiting for a network timeout. Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503, a `ServiceUnavailableError`), and only that one marks an optional connection down until a probe opens it again; a required connection is only logged as down, its calls keep reaching the library. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever; on SQL (`SQL_TIMEOUT_DEFAULTS`) 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads and to wait for the file of a file database, 8 s to close. Each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
     examples: [
       {
         id: 'data-sources-errors',
@@ -343,15 +343,14 @@ function main(): void {
 const app = await testKit.app({ classes: [SqlHost], setup: main });
 // hide-end
 
-// src/archive/monthly-export.job.ts
-const archive = connections.find('sql', 'archive');
-out('archive.isUp', archive?.isUp);
-
+// src/archive/monthly-export.job.ts: the first statement opens the archive, and fails
 try {
   await sqls.get('archive').execute('SELECT 1');
 } catch (e) {
-  if (e instanceof SqlUnavailableError) out('error', e.name); // answered with a 503, at once
+  if (e instanceof SqlUnavailableError) out('error', e.name); // answered with a 503
 }
+const archive = connections.find('sql', 'archive');
+out('archive.isUp', archive?.isUp); // marked down: the next statements fail at once
 await app.stop(); // hide`,
       },
     ],
@@ -400,6 +399,7 @@ const app = await testKit.app({
 // src/health/config.job.ts: the keys the vector store was given, and through which name
 const given = config.report().filter((entry) => entry.section === VECTOR_SQLITE_CONFIG && entry.status !== 'default');
 out('given', given.map((entry) => ({ key: entry.key, alias: entry.alias, source: entry.source })));
+await vectors.get().ping(); // the first call opens the store
 out('isConnected', vectors.get().isConnected);
 await app.stop(); // hide`,
       },
@@ -411,7 +411,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'One connection when the parameters are equal',
     summary:
-      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own, so one database is not held by two pools that each think they own the connection limit. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema` of `vector-postgres`) do not count, so a store in another schema still shares, while another `database` opens its own connection. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them, since guessing which one would be wrong half the time. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
+      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own, so one database is not held by two pools that each think they own the connection limit. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema` of `vector-postgres`) do not count, so a store in another schema still shares, while another `database` opens its own connection. They are compared deeply at the start, after the config is read, and never logged. `eager` is no parameter: it says when a connection opens, not where it goes, so two setups that differ only in it share; a dependent that shares a connection not yet open opens it at its own start. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them, since guessing which one would be wrong half the time. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
     examples: [
       {
         id: 'data-sources-sharing',

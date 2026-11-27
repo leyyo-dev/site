@@ -306,13 +306,14 @@ PROTECT_MASTER_KEYS=<secret>`;
   </p>
   <p>
     The config is read once, at the start, and checked as a whole. A deployment with two typos gets
-    both in one start, instead of one per deploy (the stack lines left out):
+    both in one start, instead of one per deploy (the log line of the failed start with a field per
+    line, without its time, its ids and the stacks):
   </p>
   <Code code={shell('tp-config', 0)} lang="bash" />
   <p>
     The process exits before it opens a connection, so the platform keeps the pods of the old
     version. Where each key came from is <code>config.report()</code>, never with a value. A task of
-    the application prints it (<code>LEYYO_TASK</code> runs a task, as in the entities tutorial):
+    the application prints it (<code>leyyo run</code> runs a task, as in the entities tutorial):
   </p>
   <Code
     code={file('tp-config', 'src/config-report.task.ts')}

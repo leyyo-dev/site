@@ -144,14 +144,13 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   <Code code={shell('tb-store', 0)} lang="bash" />
   <p>
     The task <code>entity.schema</code> makes the tables and indexes every repository needs.{' '}
-    <code>LEYYO_TASK</code> runs a task of the application: <code>npm start</code> builds and starts
-    it, the connections open, nothing serves, the task runs and the application exits.{' '}
     <a href="/cli-run/">
       <code>leyyo run</code>
     </a>{' '}
-    does the same for a project whose <code>package.json</code> marks it as an application with the
-    keyword <code>x-bare-app</code>, which <code>my-api</code> is not. <code>--dry-run</code> prints
-    the plan and changes nothing (the lines of the build are left out here):
+    runs a task of the application: it starts the built application, the connections open, nothing
+    serves, the task runs and the application exits. <code>--build</code> builds it first, since the
+    entities are new. <code>--dry-run</code> goes to the task, which prints the plan and changes
+    nothing (the lines of the build are left out here):
   </p>
   <Code code={shell('tb-store', 1)} lang="bash" />
   <p>
@@ -183,7 +182,8 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   />
   <p>
     <code>src/main.ts</code> imports it for this one step, with{' '}
-    <code>import './import-bikes.task.ts';</code>:
+    <code>import './import-bikes.task.ts';</code>. The first run builds it with <code>--build</code>
+    ; the second runs the build the first made:
   </p>
   <Code code={shell('tb-import', 1)} lang="bash" />
   <Code code={shell('tb-import', 2)} lang="bash" />

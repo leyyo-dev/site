@@ -20,7 +20,7 @@ export const SQL_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection and its statements',
     summary:
-      'A connection is set up once in `main.ts` with its driver: `SqlPostgres.create().configure(...).attach()`; it opens when the application starts and closes when it stops. A class takes it with `@InjectSql()` and runs statements with `execute(sql, params)`, the parameters written as the database writes them (`$1` for PostgreSQL, `?` for SQLite and MySQL), never glued into the text: the driver sends them apart from the statement, so a value can never change what the statement does. The answer is `{ rows, affected }` on every driver, so a repository moves from SQLite in its tests to PostgreSQL in production without a change. `@leyyo/sql` is a thin layer on purpose, not a data access library: one `execute` for plain statements and the driver’s own client (`native`) for everything else, so nothing stands between you and the database you chose; the price is that there is no query builder or ORM inside it (Knex comes as a package of its own on top of a connection, `@leyyo/sql-knex`). SQLite runs on `node:sqlite`, built into Node.js, so a test needs nothing installed; it is synchronous, and `execute` stays async only so that every driver has the same signature.',
+      "A connection is set up once in `main.ts` with its driver: `SqlPostgres.create().configure(...).attach()`; `SqlHost` checks its config at the start, opens it on its first statement (or at the start with `eager: true`, `SQL_{DRIVER}_EAGER`, `SQL_EAGER`, which wins; Oracle in thick mode, `libDir`, is eager by default) and closes it when it stops. Its library (`pg`, `mysql2`, `mssql`, `oracledb`, `node:sqlite`) loads only then, so a wrong password or a server that is down shows on that first statement; readiness answers `UP` with `connection: 'idle'` until then, and `.native` before it throws `leyyo.sql.not-open`. The library itself is at the driver’s `/sdk` entry, `import { pg } from '@leyyo/sql-postgres/sdk'` (breaking: the main entry no longer re-exports `pg`, `mysql`, `mssql` or `oracledb`). A class takes it with `@InjectSql()` and runs statements with `execute(sql, params)`, the parameters written as the database writes them (`$1` for PostgreSQL, `?` for SQLite and MySQL), never glued into the text: the driver sends them apart from the statement, so a value can never change what the statement does. The answer is `{ rows, affected }` on every driver, so a repository moves from SQLite in its tests to PostgreSQL in production without a change. `@leyyo/sql` is a thin layer on purpose, not a data access library: one `execute` for plain statements and the driver’s own client (`native`) for everything else, so nothing stands between you and the database you chose; the price is that there is no query builder or ORM inside it (Knex comes as a package of its own on top of a connection, `@leyyo/sql-knex`). SQLite runs on `node:sqlite`, built into Node.js, so a test needs nothing installed; it is synchronous, and `execute` stays async only so that every driver has the same signature.",
     examples: [
       {
         id: 'sql-connect',
@@ -53,7 +53,7 @@ class BikeRepo {
 
 // src/main.ts
 function main(): void {
-  SqlSqlite.create().configure({ file: ':memory:' }).attach(); // opens at start, closes at stop
+  SqlSqlite.create().configure({ file: ':memory:' }).attach(); // opens on its first statement, closes at stop
 }
 // hide-start
 const app = await testKit.app({ classes: [BikeRepo, SqlHost], setup: main });
@@ -410,7 +410,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      'Every connection has a health check (`sql-<name>`, a ping, not critical: a database that is down makes the service `DEGRADED`, never restarts every pod, since a restart does not bring a database back; its check resolves while the database answers and throws when it does not) and two metrics, `sql_queries_total{connection, result}` and `sql_query_duration_seconds{connection}`, created at their first use through the core, so `@leyyo/app-infra` serves them when it is imported; the text of a statement never becomes a label (each different text would be a new series). Hooks (`sqls.hook({ opened, closed })`) are told when a connection opens and closes, with how it was configured (`given`: options or config) and its fields; a secret goes out only as a digest. A connection the service can run without says `.optional()`.',
+      "Every connection has a health check (`sql-<name>`, a ping, not critical: a database that is down makes the service `DEGRADED`, never restarts every pod, since a restart does not bring a database back; its check resolves while the database answers and throws when it does not) and two metrics, `sql_queries_total{connection, result}` and `sql_query_duration_seconds{connection}`, created at their first use through the core, so `@leyyo/app-infra` serves them when it is imported; a connection not opened yet is `UP` with `connection: 'idle'` without a ping, and the ping never opens it; the text of a statement never becomes a label (each different text would be a new series). Hooks (`sqls.hook({ opened, closed })`) are told when a connection opens and closes, with how it was configured (`given`: options or config) and its fields; a secret goes out only as a digest. A connection the service can run without says `.optional()`.",
     examples: [
       {
         id: 'sql-operations',
@@ -465,6 +465,8 @@ function main(): void {
   SqlSqlite.create().configure({ file: ':memory:' }).attach();
 }
 const app = await testKit.app({ classes: [SqlHost], setup: main }); // hide
+// a connection opens on its first statement, so the hook hears it then
+await sqls.get().execute('SELECT 1');
 await app.stop(); // hide`,
       },
     ],
@@ -476,7 +478,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for (a fork of PostgreSQL, a SQL engine of a cloud) gets one by extending `SqlBase` and `SqlSetup`: the driver opens its library’s client, runs a statement, maps its library’s errors to the classes above (`mapError`, with `isConstraintFailure`, `fieldOf` and the socket codes the base knows), and names its config by the `dsr` rule (`Sql{Driver}Config`, `SQL_{DRIVER}_*`). The lifecycle, the pool, the names, the health check, the metrics, the hooks, transactions and `@Transactional`, streams and batches are the base’s. `sqlSuite` of `@leyyo/sql/testing/suite` runs the tests every driver passes, and the shared data source suite the contract of the area.',
+      'A database the platform has no driver for (a fork of PostgreSQL, a SQL engine of a cloud) gets one by extending `SqlBase` and `SqlSetup`: the driver opens its library’s client, runs a statement, maps its library’s errors to the classes above (`mapError`, with `isConstraintFailure`, `fieldOf` and the socket codes the base knows), and names its config by the `dsr` rule (`Sql{Driver}Config`, `SQL_{DRIVER}_*`). The lifecycle, the pool, the names, the health check, the metrics, the hooks, transactions and `@Transactional`, streams and batches are the base’s. `sqlSuite` of `@leyyo/sql/testing/suite` runs the tests every driver passes, and the shared data source suite the contract of the area. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `SQL_EAGER` decides (`false` on `SqlBase`), and overrides `eagerOf(options)` when it depends on the options, as Oracle’s thick mode does; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'sql-own-driver',
@@ -522,7 +524,11 @@ export const SQL_SETUP: readonly { method: string; takes: string }[] = [
   },
   { method: '.hook(h, options?)', takes: 'optional: a hook of this connection only' },
   { method: '.optional()', takes: 'optional, once: the application starts without it' },
-  { method: '.attach()', takes: 'adds it to the pool; it opens when the application starts' },
+  {
+    method: '.attach()',
+    takes:
+      'adds it to the pool; it opens at bootstrap when `eager` (Oracle in thick mode by default), else on its first statement',
+  },
 ];
 
 /** What a connection does. */

@@ -79,6 +79,9 @@ function sh(command, cwd, env) {
       LEYYO_SITE_STARTED: STARTED,
       GIT_CONFIG_GLOBAL: GIT_CONFIG,
       GIT_CONFIG_NOSYSTEM: '1',
+      // A fixed time for every commit, so a commit of the same files has the same hash on every run.
+      GIT_AUTHOR_DATE: '2026-11-25T09:00:00Z',
+      GIT_COMMITTER_DATE: '2026-11-25T09:00:00Z',
       ...env,
     },
     encoding: 'utf8',
@@ -103,7 +106,11 @@ function clean(text, work, maxLines) {
     // The JSON log lines of an application: no time, no random correlation id.
     .map((l) => l.replace(/"time":"[^"]*",/, '').replace(/"correlationId":"[0-9a-f-]{36}"/, '"correlationId":"…"'))
     // What changes on every run: how long npm took, how long a call took.
-    .map((l) => l.replace(/^(added \d+ packages?) in [\d.]+m?s/, '$1').replace(/"durationMs":\d+(\.\d+)?/g, '"durationMs":…'))
+    .map((l) => l.replace(/^(added \d+ packages?|up to date) in [\d.]+m?s/, '$1').replace(/"durationMs":\d+(\.\d+)?/g, '"durationMs":…'))
+    // How long a test took (Vitest's lines of a file and a test).
+    .map((l) => l.replace(/^(\s*✓ .*?) \d+ms$/, '$1'))
+    // The caches of the machine (`leyyo caches`): their sizes and counts grow with every run.
+    .map((l) => (/leyyo\.cli\.Cli  (compile cache|leyyo temp folders) /.test(l) ? l.replace(/(size|staleSize)="[^"]*"/g, '$1="…"').replace(/ (count|stale)=\d+/g, ' $1=…') : l))
     .map((l) => l.replace(/\s+$/, ''));
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   if (maxLines !== undefined && lines.length > maxLines) {

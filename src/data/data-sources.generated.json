@@ -7,7 +7,7 @@
       },
       {
         "label": "keys",
-        "code": "[\n  \"SQL_SQLITE_FILE: filled\",\n  \"SQL_SQLITE_IS_READ_ONLY: default\",\n  \"SQL_SQLITE_ACQUIRE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS: default\"\n]"
+        "code": "[\n  \"SQL_SQLITE_FILE: filled\",\n  \"SQL_SQLITE_IS_READ_ONLY: default\",\n  \"SQL_SQLITE_ACQUIRE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_EAGER: empty\"\n]"
       }
     ],
     "data-sources-setup": [
@@ -17,7 +17,7 @@
       },
       {
         "label": "archive.isConnected",
-        "code": "true"
+        "code": "false"
       }
     ],
     "data-sources-named": [
@@ -58,18 +58,18 @@
     ],
     "data-sources-errors": [
       {
-        "label": "archive.isUp",
-        "code": "false"
-      },
-      {
         "label": "error",
         "code": "\"SqlUnavailableError\""
+      },
+      {
+        "label": "archive.isUp",
+        "code": "false"
       }
     ],
     "data-sources-built-on": [
       {
         "label": "given",
-        "code": "[\n  {\n    \"key\": \"VECTOR_SQLITE_FILE\",\n    \"alias\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_TIMEOUT_MS\",\n    \"source\": \"test\"\n  }\n]"
+        "code": "[\n  {\n    \"key\": \"VECTOR_SQLITE_FILE\",\n    \"alias\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_TIMEOUT_MS\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_EAGER\"\n  }\n]"
       },
       {
         "label": "isConnected",

@@ -117,6 +117,16 @@ const MORE = [
         </li>
       ))}
     </ul>
+    <p class="ly-small">
+      A connection opens on its first statement; <code>eager: true</code> in its options, or{' '}
+      <code>SQL_POSTGRES_EAGER</code> (<code>SQL_POSTGRES_REPORTS_EAGER</code> for a named one),
+      opens it at the start, and <code>SQL_EAGER</code> sets it for every connection and wins.
+      Oracle in thick mode (<code>libDir</code>) is eager unless <code>eager: false</code>. The
+      PostgreSQL drivers of search, vector and pub/sub read <code>SQL_POSTGRES_EAGER</code> through
+      the fallback of their own <code>_EAGER</code> key. Each driver’s library is at its{' '}
+      <code>/sdk</code> entry, <code>@leyyo/sql-postgres/sdk</code> for <code>pg</code>, no longer
+      at its main entry.
+    </p>
 
     <h3 id="the-setup">The setup, the same for every driver</h3>
     <div class="ly-table">

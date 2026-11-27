@@ -77,7 +77,7 @@ await lifecycle.stop(); // hide`,
     id: 'deps',
     label: 'What a unit needs, and what it provides',
     summary:
-      'A unit names the units it needs (`deps`); they load first, once, also when two loads ask for them at the same time (they share one promise). Its `setup` provides the keys of its own classes, after the lock of the container too: a unit loaded later may add new keys, never replace one the application already has. A dependency is written as a function, so it can be imported on demand as well (`() => import("@velo/currency").then((m) => m.currencyUnit)`). Two units that list each other could never finish loading, so that is the `DeveloperError` `leyyo.core.unit.cycle`, whose fix is to drop one of the deps or move what both need into a third unit.',
+      'A unit names the units it needs (`deps`); they load first, once, also when two loads ask for them at the same time (they share one promise). Its `setup` provides the keys of its own classes, after the lock of the container too: a unit loaded later may add new keys, never replace one the application already has. A dependency is written as a function, so it can be imported on demand as well (`() => import("@velo/currency").then((m) => m.currencyUnit)`). The function is called only when the unit loads, so defining a unit imports none of its deps: a unit that is never loaded never brings their modules into the cold start. Two units that list each other could never finish loading, so that is the `DeveloperError` `leyyo.core.unit.cycle`, whose fix is to drop one of the deps or move what both need into a third unit.',
     examples: [
       {
         id: 'lazy-deps',

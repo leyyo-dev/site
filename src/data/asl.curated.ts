@@ -106,7 +106,7 @@ out('berlin', berlin);`,
     id: 'rules',
     label: 'Rules on a field',
     summary:
-      'A field says how it may be set: once per call (`setOnce`, an identity or a tenant), only in some kinds of call (`kinds`, a topic only in an event), only with a value of its type. A wrong set fails at once with a `DeveloperError` naming the field and the call kind: `leyyo.core.asl.set-once` for a second set, `leyyo.core.asl.wrong-kind` for a field set in a kind its `kinds` leave out, `leyyo.core.asl.invalid-value` for a value that cannot be cast (a text for an `Integer`). It is a developer error and not a quiet overwrite, because a second set is a bug in the code, and a quiet overwrite would hide it.',
+      'A field says how it may be set: once per call (`setOnce`, an identity or a tenant), only in some kinds of call (`kinds`, a topic only in an event), only with a value of its type. A wrong set fails at once with a `DeveloperError` naming the field and the call kind: `leyyo.core.asl.set-once` for a second set, `leyyo.core.asl.wrong-kind` for a field set in a kind its `kinds` leave out, `leyyo.core.asl.invalid-value` for a value that cannot be cast (a text for an `Integer`). It is a developer error and not a quiet overwrite, because a second set is a bug in the code, and a quiet overwrite would hide it. The tenant or the identity a call started with stays for the whole call, so code further down cannot switch the rest of the call to another one without it showing.',
     examples: [
       {
         id: 'asl-rules',

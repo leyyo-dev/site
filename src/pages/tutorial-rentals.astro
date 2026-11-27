@@ -197,7 +197,8 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
   <p>
     A value that does not fit stops the start, with every key that is wrong listed at once and the
     fix to make. With <code>RENTALS_HOURLY_EUR=cheap</code> in <code>.env</code>, the log of
-    <code>npm run dev</code> (Node's own lines around the error left out):
+    <code>npm run dev</code>. The failed start is one log line, shown here with a field per line and
+    without its time, its ids and the stacks of the errors:
   </p>
   <Code code={`$ npm run dev\n${file('tr-config-bad', 'dev-failed.log')}`} lang="bash" />
   <p>

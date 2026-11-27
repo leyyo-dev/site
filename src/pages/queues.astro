@@ -85,7 +85,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/queue/testing',
-    what: '`QueueMemory`, a queue in memory for tests (one worker per job, priorities, delays, keys); loads without Vitest',
+    what: '`QueueMemory`, a queue in memory for tests (one worker per job, priorities, delays, keys); opens at the start unless `eager: false` (it loads nothing, so a test finds it open right after the start); loads without Vitest',
   },
   {
     pkg: '@leyyo/queue/testing/suite',
@@ -287,6 +287,12 @@ const MORE = [
     </Fragment>
   </PartedSections>
 
+  <p class="ly-small">
+    <a href="https://github.com/leyyo-dev/queue-mono/blob/main/docs/design.md#11-decisions">
+      The design of queue-mono
+    </a>{' '}
+    lists every decision of the job queues, each with its reason.
+  </p>
   <p class="ly-note">
     NestJS, pg-boss, BullMQ, PostgreSQL, Redis, Amazon SQS and Upstash QStash are projects of their
     own authors; leyyo is not affiliated with them.

@@ -9,6 +9,7 @@
 
 import type { CliExample } from './cli/types.ts';
 import { ANSWER_PRINTER, waitFor } from './getting-started.ts';
+import { START_FAILED_PRINTER } from './tutorial-servers.ts';
 
 /** A file written as the step writes it. */
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
@@ -756,12 +757,16 @@ const STEPS: readonly Step[] = [
         'printf "RENTALS_HOURLY_EUR=cheap\\n" > .env',
         'set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid',
         'for i in $(seq 1 120); do grep -q "the command ended" dev.log && break; sleep 0.5; done',
-        // The log of the start as the terminal shows it, without the lines of Node.js itself (its
-        // internal frame and its version) that come before and after the error.
-        `{ grep "leyyo.cli.Gen" dev.log | head -1; sed -n '/^ConfigLoadError/,/^}/p' dev.log; grep "the command ended" dev.log; } > dev-failed.log`,
+        START_FAILED_PRINTER,
+        // The log of the start: the line of the failed start with a field per line (see
+        // START_FAILED_PRINTER), between the lines of leyyo gen.
+        `{ grep "leyyo.cli.Gen" dev.log | head -1; node .start-failed.cjs < dev.log; grep "the command ended" dev.log; } > dev-failed.log`,
       ],
       files: ['dev-failed.log'],
-      cleanup: [STOP_DEV, 'printf "RENTALS_HOURLY_EUR=12\\n" > .env; rm -f dev-failed.log'],
+      cleanup: [
+        STOP_DEV,
+        'printf "RENTALS_HOURLY_EUR=12\\n" > .env; rm -f dev-failed.log .start-failed.cjs',
+      ],
     },
     calls: [],
   },

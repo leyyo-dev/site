@@ -107,7 +107,7 @@
     "brokers-operations": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"broker opened\",\n  \"fields\": {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"options\": {\n      \"retries\": 5\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.ops\",\n  \"message\": \"broker opened\",\n  \"fields\": {\n    \"name\": \"main\",\n    \"tech\": \"memory\",\n    \"options\": {\n      \"retries\": 5\n    }\n  },\n  \"context\": {\n    \"kind\": \"app\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
         "label": "log line (info)",

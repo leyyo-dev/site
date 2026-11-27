@@ -133,11 +133,11 @@
     "search-operations": [
       {
         "label": "opened",
-        "code": "{\n  \"area\": \"search\",\n  \"tech\": \"minisearch\",\n  \"name\": \"help\",\n  \"given\": \"options\",\n  \"fields\": {\n    \"fuzzy\": 0.2\n  }\n}"
+        "code": "{\n  \"area\": \"search\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"given\": \"options\",\n  \"fields\": {}\n}"
       },
       {
         "label": "opened",
-        "code": "{\n  \"area\": \"search\",\n  \"tech\": \"memory\",\n  \"name\": \"main\",\n  \"given\": \"options\",\n  \"fields\": {}\n}"
+        "code": "{\n  \"area\": \"search\",\n  \"tech\": \"minisearch\",\n  \"name\": \"help\",\n  \"given\": \"options\",\n  \"fields\": {\n    \"fuzzy\": 0.2\n  }\n}"
       },
       {
         "label": "closed",

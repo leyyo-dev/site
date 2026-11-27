@@ -472,7 +472,7 @@ mqtts.hook({
   closed: (e) => log.info('mqtt closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({ prefix: 'prod' }).attach(); } }); // hide
-// a connection with no subscribers opens on its first publish, so the line comes with it
+// the memory driver opens at the start; one of a server with no subscribers would open here, at its first publish
 await mqtts.get().publish('devices/b-17/commands', { data: { action: 'ping' } });
 await app.stop(); // hide
 for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
@@ -486,7 +486,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A broker client the platform has no driver for gets one by extending `MqttBase`, with a setup of `MqttSetup`: the driver opens and closes its client, publishes an outgoing message (`MqttWireOutgoing`: topic, payload, QoS, retain, properties), subscribes and unsubscribes filters (`MqttWireFilter`) and hands the incoming messages (`MqttWireIncoming`) to the base with a way to acknowledge them, pings the server and maps its library’s answers (`errorClassOf`); it says whether it carries properties (`hasProperties`). A broker inside the process is a provider of the `mqtt-broker` area (`MqttBrokerProvider`). The base gives the rest: the topic and filter checks, formats, the correlation id and baggage, acknowledgements after the handler, `maxPending`, handler timeouts, subscribers and publishers, metrics, health and hooks. `mqttSuite` of `@leyyo/mqtt/testing/suite` is the shared suite every driver passes (`@leyyo/mqtt/testing` keeps only `MqttMemory` and loads without Vitest).',
+      'A broker client the platform has no driver for gets one by extending `MqttBase`, with a setup of `MqttSetup`: the driver opens and closes its client, publishes an outgoing message (`MqttWireOutgoing`: topic, payload, QoS, retain, properties), subscribes and unsubscribes filters (`MqttWireFilter`) and hands the incoming messages (`MqttWireIncoming`) to the base with a way to acknowledge them, pings the server and maps its library’s answers (`errorClassOf`); it says whether it carries properties (`hasProperties`). A broker inside the process is a provider of the `mqtt-broker` area (`MqttBrokerProvider`). The base gives the rest: the topic and filter checks, formats, the correlation id and baggage, acknowledgements after the handler, `maxPending`, handler timeouts, subscribers and publishers, metrics, health and hooks. `mqttSuite` of `@leyyo/mqtt/testing/suite` is the shared suite every driver passes (`@leyyo/mqtt/testing` keeps only `MqttMemory` and loads without Vitest). A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `MqttBase`, `true` on `MqttMemory`, which opens nothing real.',
     examples: [
       {
         id: 'mqtt-own-driver',
@@ -533,7 +533,7 @@ export const MQTT_SETUP: readonly { method: string; takes: string }[] = [
   {
     method: '.attach()',
     takes:
-      'adds the connection to the pool; it opens at bootstrap with a subscriber or `eager`, else on its first publish',
+      'adds the connection to the pool; it opens at bootstrap with a subscriber or `eager` (the memory driver by default), else on its first publish',
   },
 ];
 

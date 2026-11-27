@@ -24,7 +24,7 @@ export const QUEUES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, jobs and workers',
     summary:
-      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` checks its config at the start, opens it when a pull worker uses it (or `eager: true`, else on its first add, when the library loads: `bullmq`, `pgboss` and `sqs` are at the drivers’ `/sdk`), starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
+      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` checks its config at the start, opens it when a pull worker uses it (or `eager: true`, else on its first add, when the library loads: `bullmq`, `pgboss` and `sqs` are at the drivers’ `/sdk`; so a process that never adds a job never loads BullMQ, pg-boss or the AWS SDK), starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
     examples: [
       {
         id: 'queues-connect',
@@ -413,7 +413,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Throttles, debounces, groups, rate limits and flows',
     summary:
-      'What the systems do beyond the core, under one name each, where the driver has it: `throttleMs` with a `key` adds a job once per window; `debounceMs` with a `key` collects the adds of a burst into one job, run once the adds stop (reindex a product once its edits end); `group` and `groupConcurrency` keep at most that many jobs of one group running over every worker (one shop’s imports at a time); `rateLimit: { max, durationMs }` on a worker bounds how many jobs start in a window over every worker (a mail provider’s limit); `addFlow` adds jobs that wait for others, in any queues. A driver that lacks one says so (`hasKeyWindows`, `hasDebounce`, `hasGroups`, `hasRateLimit`, `hasFlows`) and refuses it, so a feature never silently does nothing: pg-boss has throttles, debounces, groups and flows, BullMQ throttles, debounces, rate limits and flows; the memory queue has none of them and refuses a debounce with `The memory driver has no debounce of a key`, a flow with `The memory driver has no flows`.',
+      'What the systems do beyond the core, under one name each, where the driver has it: `throttleMs` with a `key` adds a job once per window; `debounceMs` with a `key` collects the adds of a burst into one job, run once the adds stop (reindex a product once its edits end); `group` and `groupConcurrency` keep at most that many jobs of one group running over every worker (one shop’s imports at a time); `rateLimit: { max, durationMs }` on a worker bounds how many jobs start in a window over every worker (a mail provider’s limit); `addFlow` adds jobs that wait for others, in any queues. The debounce is one on every driver, not the libraries’ own: the job runs once, `debounceMs` after the last add, with the last data, and an add while it runs starts a new job, so a change made during a run is never lost (pg-boss’s `sendDebounced` puts jobs into clock slots and neither replaces the data nor moves the wait). A driver that lacks one says so (`hasKeyWindows`, `hasDebounce`, `hasGroups`, `hasRateLimit`, `hasFlows`) and refuses it, so a feature never silently does nothing: pg-boss has throttles, debounces, groups and flows, BullMQ throttles, debounces, rate limits and flows; the memory queue has none of them and refuses a debounce with `The memory driver has no debounce of a key`, a flow with `The memory driver has no flows`.',
     examples: [
       {
         id: 'queues-features',
@@ -643,7 +643,7 @@ queues.hook({
   closed: (e) => log.info('queue closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 5 }).attach(); } }); // hide
-// a connection with no workers opens on its first add, so the line comes with it
+// the memory driver opens at the start; one of a server with no workers would open here, at its first add
 await queues.get().add('reports.build-monthly', { data: { shop: 'velo-istanbul', month: 11 } });
 await app.stop(); // hide
 for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
@@ -657,7 +657,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A queue system the platform has no driver for gets one by extending `QueueBase`, with a setup of `QueueSetup`: the driver opens and closes its client, adds jobs on the wire (`WireJob`: queue, payload, headers, delay, priority, key), starts a processor (`WireProcessor`) that hands it the jobs it receives (`WireReceived`) and tells it the outcome, reads a job’s state, and maps its library’s errors (`errorClassOf`); it says what it can do (`hasPriority`, `hasDebounce`, `hasFlows`, ...). The base gives it the rest: the name and header checks, the correlation id, data versions and baggage, retries and their waits, job timeouts and their grace, `callTimeoutMs`, workers and dispatchers, metrics, health and hooks. `queueSuite` of `@leyyo/queue/testing/suite` is the shared suite every driver passes.',
+      'A queue system the platform has no driver for gets one by extending `QueueBase`, with a setup of `QueueSetup`: the driver opens and closes its client, adds jobs on the wire (`WireJob`: queue, payload, headers, delay, priority, key), starts a processor (`WireProcessor`) that hands it the jobs it receives (`WireReceived`) and tells it the outcome, reads a job’s state, and maps its library’s errors (`errorClassOf`); it says what it can do (`hasPriority`, `hasDebounce`, `hasFlows`, ...). The base gives it the rest: the name and header checks, the correlation id, data versions and baggage, retries and their waits, job timeouts and their grace, `callTimeoutMs`, workers and dispatchers, metrics, health and hooks. `queueSuite` of `@leyyo/queue/testing/suite` is the shared suite every driver passes. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `QueueBase`, `true` on `QueueMemory`, which opens nothing real.',
     examples: [
       {
         id: 'queues-own-driver',
@@ -708,7 +708,7 @@ export const QUEUES_SETUP: readonly { method: string; takes: string }[] = [
   {
     method: '.attach()',
     takes:
-      'adds the connection to the pool; it opens at bootstrap with a pull worker or `eager`, else on its first add',
+      'adds the connection to the pool; it opens at bootstrap with a pull worker or `eager` (the memory driver by default), else on its first add',
   },
 ];
 

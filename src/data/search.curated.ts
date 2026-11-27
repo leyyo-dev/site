@@ -25,7 +25,7 @@ export const SEARCH_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'An engine, an index and its documents',
     summary:
-      'An engine is set up once in `main.ts` with its driver: `SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()` reads `SEARCH_ELASTIC_*` at the start; `SearchHost` opens it when the application starts and closes it when it stops. An index has typed fields, `text` (searched by the query), `keyword`, `number`, `boolean` and `date`, arrays of them too; `ensureIndex` declares it and makes it, or adds new fields to it. Documents are written with `upsert` (an `id` and the fields), read back by id with `get` (an id that is not there is left out of the answer), removed with `delete`, counted with `count`, and found with `search`: a document matches when it has every word of the query, the last one also as a prefix, so `trail bl` finds what a user is still typing. Writes are visible to searches when `upsert` returns. Why a search engine apart from the document store and not a feature of it: the store keeps the records and answers by id, the engine keeps words and answers “which ids match”; leyyo/entity-mono asks the index for the ids and then the store for the records (search-mono’s design, section 1), so an engine can be swapped or rebuilt from the store without touching the data. Vectors have their own area too, since similarity by distance is a third kind of question.',
+      "An engine is set up once in `main.ts` with its driver: `SearchElastic.configure(SEARCH_ELASTIC_CONFIG).attach()` reads `SEARCH_ELASTIC_*` at the start; `SearchHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `SEARCH_ELASTIC_EAGER`, `SEARCH_EAGER`, which wins; the memory engine opens at the start unless `eager: false`) and closes it when it stops. Until then no library is loaded, the in-process engines (FlexSearch, Fuse.js, Orama, MiniSearch) included, and readiness answers `UP` with `connection: 'idle'`, so a wrong secret or an engine that is down shows on that first call; `.native` before it throws `leyyo.search.not-open`. The client itself is at the driver’s `/sdk` entry (`import { elasticsearch } from '@leyyo/search-elastic/sdk'`), no longer at its main entry. An index has typed fields, `text` (searched by the query), `keyword`, `number`, `boolean` and `date`, arrays of them too; `ensureIndex` declares it and makes it, or adds new fields to it. Documents are written with `upsert` (an `id` and the fields), read back by id with `get` (an id that is not there is left out of the answer), removed with `delete`, counted with `count`, and found with `search`: a document matches when it has every word of the query, the last one also as a prefix, so `trail bl` finds what a user is still typing. Writes are visible to searches when `upsert` returns. Why a search engine apart from the document store and not a feature of it: the store keeps the records and answers by id, the engine keeps words and answers “which ids match”; leyyo/entity-mono asks the index for the ids and then the store for the records (search-mono’s design, section 1), so an engine can be swapped or rebuilt from the store without touching the data. Vectors have their own area too, since similarity by distance is a third kind of question.",
     examples: [
       {
         id: 'search-connect',
@@ -213,7 +213,7 @@ import { testKit } from '@leyyo/test'; // hide
 
 // src/main.ts
 function main(): void {
-  SearchMinisearch.configure({}); // in the process, rebuilt at every start
+  SearchMinisearch.configure({}); // in the process: empty after every start, opened on its first call
 }
 const app = await testKit.app({ classes: [SearchHost], setup: main }); // hide
 
@@ -385,7 +385,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of an engine, and an engine it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: an engine that cannot be reached is `SearchUnavailableError` (503) and marks the connection down; a call that ran out of its time `SearchTimeoutError` (504); a rate limit `SearchQuotaError` (429); refused credentials `SearchAuthenticationError`; a call the engine could not run `SearchQueryError`; anything else `SearchEngineError`. A group or an operator an engine cannot run (text operators on Typesense, groups on Algolia) is refused with `leyyo.search.unsupported-filter`, and `filterOps` and `hasFilterGroups` say ahead what it runs. `filterOps` (17 operators on the memory engine), `hasFilterGroups` and `hasFacets` tell a list page what it may offer. `.optional()` lets the service start without the engine: a list page then answers 503 for its search while the rest of the service works. `SearchMeili.named('products').configure(SEARCH_MEILI_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its calls fail at once with `SearchUnavailableError` until it is back, and its health check says `required: false`.",
+      "Every driver maps its library’s errors to the same classes: an engine that cannot be reached is `SearchUnavailableError` (503) and marks the connection down; a call that ran out of its time `SearchTimeoutError` (504); a rate limit `SearchQuotaError` (429); refused credentials `SearchAuthenticationError`; a call the engine could not run `SearchQueryError`; anything else `SearchEngineError`. A group or an operator an engine cannot run (text operators on Typesense, groups on Algolia) is refused with `leyyo.search.unsupported-filter`, and `filterOps` and `hasFilterGroups` say ahead what it runs. `filterOps` (17 operators on the memory engine), `hasFilterGroups` and `hasFacets` tell a list page what it may offer. `.optional()` lets the service start without the engine: a list page then answers 503 for its search while the rest of the service works. `SearchMeili.named('products').configure(SEARCH_MEILI_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its calls fail at once with `SearchUnavailableError` until it is back, and its health check says `required: false`.",
     examples: [
       {
         id: 'search-errors',
@@ -486,7 +486,7 @@ SearchElastic.named('catalog').configure(SEARCH_ELASTIC_CONFIG); // SEARCH_ELAST
 SearchMeili.named('products').configure(SEARCH_MEILI_CONFIG);
 // Shares the SQL pool of the same database; SEARCH_POSTGRES_ORDERS_PREFIX unset: search_
 SearchPostgres.named('orders').configure(SEARCH_POSTGRES_CONFIG);
-SearchMinisearch.named('help').configure({}); // in the process, rebuilt at start
+SearchMinisearch.named('help').configure({}); // in the process, opened on its first call
 
 // src/orders/order-index.ts
 import { searches } from '@leyyo/search';
@@ -517,13 +517,13 @@ searchMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`SearchHost` gives every engine a non-critical health check, `search-<name>`, and `searchMetrics` counts its operations: `search_operations_total` (`connection`, `op`, `result`) and `search_operation_duration_seconds`, with `op` one of `ensure-index`, `upsert`, `get`, `delete`, `count`, `search`, ... Index names, ids and the text of a query are never labels, so a user’s search never becomes a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`searches.hook(...)`) is told when an engine opens and closes, with how it was configured; a secret field goes out as an HMAC digest.',
+      "`SearchHost` gives every engine a non-critical health check, `search-<name>` (`UP` with `connection: 'idle'` before it opens, without opening it), and `searchMetrics` counts its operations: `search_operations_total` (`connection`, `op`, `result`) and `search_operation_duration_seconds`, with `op` one of `ensure-index`, `upsert`, `get`, `delete`, `count`, `search`, ... Index names, ids and the text of a query are never labels, so a user’s search never becomes a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`searches.hook(...)`) is told when an engine opens and closes, with how it was configured; a secret field goes out as an HMAC digest.",
     examples: [
       {
         id: 'search-operations',
         title: 'What the platform hears when the engines connect',
         intro:
-          'The platform team keeps a list of which service uses which search engine, with which settings. A hook in `main.ts` hears both engines open at the start and close at the end; here it prints what it hears. The memory engine stands for the main one.',
+          'The platform team keeps a list of which service uses which search engine, with which settings. A hook in `main.ts` hears both engines open, and close at the end: the memory engine, which stands for the main one, at the start (it is eager by default), MiniSearch at its first call; here it prints what it hears.',
         kind: 'run',
         logs: false,
         code: `import { SearchHost, SearchMemory, searches } from '@leyyo/search';
@@ -543,10 +543,10 @@ function main(): void {
   SearchMinisearch.named('help').configure({ fuzzy: 0.2 });
   SearchMemory.configure({});
 }
-// hide-start
-const app = await testKit.app({ classes: [SearchHost], setup: main });
-await app.stop();
-// hide-end`,
+const app = await testKit.app({ classes: [SearchHost], setup: main }); // hide
+// MiniSearch is not eager, so its first call opens it
+await searches.get('help').ping();
+await app.stop(); // hide`,
       },
     ],
     nest: 'Health checks with `@nestjs/terminus` and an indicator written for each engine; metrics through a library of your choice.',
@@ -557,7 +557,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'An engine the platform has no driver for gets one by extending `SearchBase`, with a setup of `SearchSetup`: the driver opens and closes its client (`open`, `shut`), checks it (`check`), makes, changes and removes indexes from their shape (`makeIndex`, `updateIndex`, `removeIndex`), writes, reads, deletes and counts documents, runs a search and maps its library’s errors (`errorClassOf`). It says what it runs (`filterOps`, `hasFilterGroups`, `hasFacets`, `languages`, ...), and the base refuses the rest before it is called. The base gives it the checks of every document, condition and sort, the flattening of nested fields, batches, highlights, pages, metrics, health and hooks. `searchMatcher` filters, sorts and pages documents in the process, for a driver that keeps them there; `searchQueryDsl` builds the query and the mapping Elasticsearch and OpenSearch share, for a driver of another engine of that family. `searchSuite` of `@leyyo/search/testing/suite` is the shared suite every driver passes (`@leyyo/search/testing` keeps only `SearchMemory` and loads without Vitest). Why a shared suite: it is the contract written as tests, so a new engine answers like the others in the cases nobody remembers (a word as a prefix, an id read back in order, a filter it cannot run), and a driver that cannot pass a test names it in `gaps`, with the reason, instead of failing quietly in production.',
+      'An engine the platform has no driver for gets one by extending `SearchBase`, with a setup of `SearchSetup`: the driver opens and closes its client (`open`, `shut`), checks it (`check`), makes, changes and removes indexes from their shape (`makeIndex`, `updateIndex`, `removeIndex`), writes, reads, deletes and counts documents, runs a search and maps its library’s errors (`errorClassOf`). It says what it runs (`filterOps`, `hasFilterGroups`, `hasFacets`, `languages`, ...), and the base refuses the rest before it is called. The base gives it the checks of every document, condition and sort, the flattening of nested fields, batches, highlights, pages, metrics, health and hooks. `searchMatcher` filters, sorts and pages documents in the process, for a driver that keeps them there; `searchQueryDsl` builds the query and the mapping Elasticsearch and OpenSearch share, for a driver of another engine of that family. `searchSuite` of `@leyyo/search/testing/suite` is the shared suite every driver passes (`@leyyo/search/testing` keeps only `SearchMemory` and loads without Vitest). Why a shared suite: it is the contract written as tests, so a new engine answers like the others in the cases nobody remembers (a word as a prefix, an id read back in order, a filter it cannot run), and a driver that cannot pass a test names it in `gaps`, with the reason, instead of failing quietly in production. A driver says in `static defaultEager` whether its engines open at the start when neither their `eager` nor the area’s key decides: `false` on `SearchBase`, `true` on `SearchMemory`, which opens nothing real.',
     examples: [
       {
         id: 'search-own-driver',
@@ -619,7 +619,11 @@ export const SEARCH_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (the memory engine by default), else on its first call',
+  },
 ];
 
 /** What an engine does. */
@@ -655,6 +659,6 @@ export const SEARCH_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'answers when the engine does; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.search.not-open`); its errors as the classes of the area',
   },
 ];

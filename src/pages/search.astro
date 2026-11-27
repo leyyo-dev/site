@@ -83,7 +83,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/search/testing',
-    what: '`SearchMemory`, the engine in memory (also exported from `@leyyo/search`); it loads without Vitest',
+    what: '`SearchMemory`, the engine in memory (also exported from `@leyyo/search`); it opens at the start unless `eager: false` and loads without Vitest',
   },
   {
     pkg: '@leyyo/search/testing/suite',
@@ -162,7 +162,10 @@ const MORE = [
       prefix (<code>SEARCH_ELASTIC_CATALOG_NODES</code>). The drivers on a database take that
       database’s keys under their own prefix (<code>SEARCH_POSTGRES_HOST</code>), falling back to
       its driver’s (<code>SQL_POSTGRES_*</code>, ...) except for secrets, and share an attached
-      connection with the same parameters.
+      connection with the same parameters. <code>EAGER</code> opens an engine at the start instead
+      of on its first call, and <code>SEARCH_EAGER</code> (<code>SearchConfig</code>) sets it for
+      every engine and wins; the memory engine is eager by default. Each driver’s client is at its{' '}
+      <code>/sdk</code> entry (<code>@leyyo/search-elastic/sdk</code>, ...).
     </p>
 
     <h3 id="the-types">Field types and operators</h3>

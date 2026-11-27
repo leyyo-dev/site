@@ -1627,7 +1627,7 @@
           "title": "A publish-only service opens its broker on its first publish",
           "isPlanned": false,
           "line": 450,
-          "body": "**Situation.** A service only publishes: an API that sends `orders.order-created` and listens to\nnothing. Its pods start often (autoscaling, deploys), and every start connects to Kafka and loads\nthe Confluent client, a native module, though many pods never publish before they are replaced. A\nCLI task of the same image pays the same to send one message.\n\n**In NestJS.** A `ClientKafka` (or `ClientProxy`) connects in `onApplicationBootstrap` when the\ncode calls `connect()`, else on its first `emit`; the transport package is imported with the\nmodule either way. Whether it connects early or late is decided per client in code.\n\n**What Leyyo offers.** A broker with a `@Listener` opens at bootstrap; any other opens on its first\npublish. Its config is still checked by the start, with every other section and before any\nbroker opens, so a missing or wrong value stops the start. The\ndriver loads its library only when the broker opens, and the cloud drivers keep their SDKs out of\nthe main entry (`@leyyo/broker-aws/sdk`). `.configure({ eager: true })`, `BROKER_KAFKA_EAGER` or\n`BROKER_EAGER` opens it at bootstrap again where that matters more.\n\n```ts\nBrokerKafka.configure(BROKER_KAFKA_CONFIG); // checked at start, opened by the first publish\n\nawait brokers.get('main').publish('orders.order-created', { key: order.id, data: order });\n```\n\n**What it brings.**\n\n- A pod that never publishes never connects nor loads the client; the start is shorter.\n- Readiness is `UP` (`connection: 'idle'`) until the first publish, so a broker nobody used yet\n  never takes a pod out of traffic.\n- Concurrent first publishes share one connect. A first `subscribe`, `ensureTopics` or `replay`\n  opens the broker the same way.\n- A first open that fails costs one call: a required broker fails it with `BrokerUnavailableError`\n  and tries again on its next use; an optional one is marked down, fails its calls at once and is\n  opened again in the background.\n- The cost moves to the first publish: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `BROKER_EAGER=true` brings the start-time check\n  back without a code change.\n- A listener on a driver that only publishes is a developer error at start, not a silent consumer\n  that never runs.",
+          "body": "**Situation.** A service only publishes: an API that sends `orders.order-created` and listens to\nnothing. Its pods start often (autoscaling, deploys), and every start connects to Kafka and loads\nthe Confluent client, a native module, though many pods never publish before they are replaced. A\nCLI task of the same image pays the same to send one message.\n\n**In NestJS.** A `ClientKafka` (or `ClientProxy`) connects in `onApplicationBootstrap` when the\ncode calls `connect()`, else on its first `emit`; the transport package is imported with the\nmodule either way. Whether it connects early or late is decided per client in code.\n\n**What Leyyo offers.** A broker with a `@Listener` opens at bootstrap; any other opens on its first\npublish. Its config is still checked by the start, with every other section and before any\nbroker opens, so a missing or wrong value stops the start. The\ndriver loads its library only when the broker opens, and the cloud drivers keep their SDKs out of\nthe main entry (`@leyyo/broker-aws/sdk`). `.configure({ eager: true })`, `BROKER_KAFKA_EAGER` or\n`BROKER_EAGER` opens it at bootstrap again where that matters more.\n\n```ts\nBrokerKafka.configure(BROKER_KAFKA_CONFIG); // checked at start, opened by the first publish\n\nawait brokers.get('main').publish('orders.order-created', { key: order.id, data: order });\n```\n\n**What it brings.**\n\n- A pod that never publishes never connects nor loads the client; the start is shorter.\n- Readiness is `UP` (`connection: 'idle'`) until the first publish, so a broker nobody used yet\n  never takes a pod out of traffic.\n- Concurrent first publishes share one connect. A first `subscribe`, `ensureTopics` or `replay`\n  opens the broker the same way.\n- A first open that fails costs one call: a required broker fails it with `BrokerUnavailableError`\n  and tries again on its next use; an optional one is marked down, fails its calls at once and is\n  opened again in the background.\n- The cost moves to the first publish: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `BROKER_EAGER=true` brings the start-time check\n  back without a code change.\n- A listener on a driver that only publishes is a developer error at start, not a silent consumer\n  that never runs.\n- The memory broker of the tests (`BrokerMemory`) opens at bootstrap, as it loads nothing: a test\n  finds it open right after the start. `eager: false` or `BROKER_EAGER=false` leaves it for\n  its first use, to test the lazy path.",
           "labels": [
             {
               "id": "broker-u327",
@@ -1681,21 +1681,28 @@
                   "name": "a lazy broker opens on its first subscribe, ensureTopics and replay too",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 250
+                  "line": 254
                 },
                 {
                   "id": "broker-t331",
                   "name": "a required broker whose first open fails fails the call as unavailable; its next use opens it again",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 301
+                  "line": 305
                 },
                 {
                   "id": "broker-t332",
                   "name": "an optional broker whose first open fails is marked down, fails at once and is opened again in the background",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 332
+                  "line": 336
+                },
+                {
+                  "id": "broker-t333",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or BROKER_EAGER=false leave it for its first use",
+                  "package": "@leyyo/broker",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 376
                 }
               ]
             }
@@ -1706,7 +1713,7 @@
           "slug": "broker-u328",
           "title": "Web pods and worker pods from one image",
           "isPlanned": false,
-          "line": 492,
+          "line": 495,
           "body": "**Situation.** One service image holds the HTTP API and the event listeners. The team wants web\npods that only serve requests (and publish) and worker pods that take the messages, scaled apart,\nwithout building two images or two entry points.\n\n**In NestJS.** The microservice transports are started by `connectMicroservice` and\n`startAllMicroservices` in `main.ts`; a second role means a second bootstrap file, or an\nenvironment check around those calls written by hand. A Kafka consumer of the web pods would join\nthe group and take its share of the partitions.\n\n**What Leyyo offers.** `BROKER_LISTENERS=off` on the web pods (or `BROKER_KAFKA_LISTENERS=off`,\n`.configure({ listeners: false })` for one broker). The listeners are compiled and checked at\nbootstrap but not subscribed, logged once at `info`, and listed as `held` in the broker's health\ncheck. The broker then opens only for a publish. `listeners.start(broker?)` subscribes them later,\nfrom a command or a hub message, when a pod should take messages after all.\n\n```bash\n# web pods\nBROKER_LISTENERS=off\n# worker pods: nothing to set, the listeners subscribe at bootstrap\n```\n\n**What it brings.**\n\n- One image, one `main.ts`; the role of a pod is one environment variable of its deployment.\n- Web pods never join a consumer group, so the workers keep every partition.\n- An operator sees on `/infra/ready` which listeners a pod holds back.\n- A wrong listener is still caught at start on every pod, held back or not.",
           "labels": [
             {
@@ -1730,7 +1737,7 @@
           "slug": "broker-u29",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 524,
+          "line": 527,
           "body": "- Kafka (and Redpanda) and RabbitMQ publish and subscribe, consumer groups and named connections\n  (`brokers.get(name)`, like `ClientsModule`).\n- Prometheus metrics (`broker_messages_published_total`, `broker_messages_consumed_total`,\n  `broker_message_duration_seconds`): Nest has them through `@willsoto/nestjs-prometheus` and code\n  per handler; Leyyo measures them with no code once `@leyyo/app-infra` is imported.\n- Health checks per broker (`broker-<name>` on `/infra/ready`): Nest has `@nestjs/terminus`\n  indicators for some transports; Leyyo asks each server one cheap question.\n- A memory broker (`BrokerMemory`) for tests.",
           "labels": [
             {
@@ -1808,14 +1815,14 @@
                   "name": "a web ReadableStream body (fetch handler, edge runtimes) is read as a Node stream",
                   "package": "@leyyo/bucket-s3",
                   "file": "workspaces/s3/test/s3.test.ts",
-                  "line": 468
+                  "line": 463
                 },
                 {
                   "id": "bucket-t229",
                   "name": "a Blob body is read too; a body of another kind fails with BucketStorageError",
                   "package": "@leyyo/bucket-s3",
                   "file": "workspaces/s3/test/s3.test.ts",
-                  "line": 481
+                  "line": 476
                 }
               ]
             }
@@ -1863,7 +1870,7 @@
           "title": "A folder that behaves like object storage (2026-11-08, 2026-11-15)",
           "isPlanned": true,
           "line": 155,
-          "body": "**Situation.** On a disk or an NFS share, a process killed halfway leaves half-written files, a lost\nmount silently fills the node's disk, and a million keys in one folder slow every listing.\n\n**In NestJS.** `fs` calls in service code, or a storage library's local disk driver, which writes\nfiles at their key's path.\n\n**What Leyyo offers.** The file system driver spreads objects over SHA-1 folders, keeps metadata by\nkey, commits every write with an atomic rename, records intents and sweeps leftovers; it checks\nat start and on every `ping` that the root exists (and with `requireMount` that it is a mount). The\nsame layout runs on SFTP (`@leyyo/bucket-sftp`).\n\n**What it brings.**\n\n- A failed write never pairs new bytes with an old size or etag.\n- A lost mount fails the start and the health check instead of filling the disk.\n- `list` walks in key order by prefix and stops once its page is full.",
+          "body": "**Situation.** On a disk or an NFS share, a process killed halfway leaves half-written files, a lost\nmount silently fills the node's disk, and a million keys in one folder slow every listing.\n\n**In NestJS.** `fs` calls in service code, or a storage library's local disk driver, which writes\nfiles at their key's path.\n\n**What Leyyo offers.** The file system driver spreads objects over SHA-1 folders, keeps metadata by\nkey, commits every write with an atomic rename, records intents and sweeps leftovers; it checks\nwhen the bucket opens and on every `ping` that the root exists (and with `requireMount` that it is a mount). The\nsame layout runs on SFTP (`@leyyo/bucket-sftp`).\n\n**What it brings.**\n\n- A failed write never pairs new bytes with an old size or etag.\n- A lost mount fails the open (the start, for an eager bucket) and the health check instead of\n  filling the disk.\n- `list` walks in key order by prefix and stops once its page is full.",
           "labels": [{ "id": "bucket-u14", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -1871,7 +1878,7 @@
           "slug": "bucket-u15",
           "title": "GridFS for installations that already run MongoDB (2026-11-13)",
           "isPlanned": true,
-          "line": 176,
+          "line": 177,
           "body": "**Situation.** A small installation has MongoDB and nothing else; adding an object storage is one\nmore server to run.\n\n**In NestJS.** `GridFSBucket` of the MongoDB driver used directly.\n\n**What Leyyo offers.** `@leyyo/bucket-gridfs` keeps objects in GridFS behind the same API, sharing\nthe client of an attached `@leyyo/document-mongodb` store with the same parameters. It has no\nlinks; downloads go through the service.\n\n**What it brings.**\n\n- The same code as on S3 until the installation grows; then a setup line changes.\n- A write uploads a new revision and deletes the older ones, so a reader sees the old or the new\n  object, never a mix.",
           "labels": [{ "id": "bucket-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -1880,7 +1887,7 @@
           "slug": "bucket-u16",
           "title": "One error class set, throttling as 429 (2026-11-14, 2026-11-15)",
           "isPlanned": true,
-          "line": 195,
+          "line": 196,
           "body": "**Situation.** S3's `SlowDown`, Azure's `ServerBusy` and GCS's `rateLimitExceeded` mean the same; a\nmissing bucket is a setup mistake, not a 404 for the user.\n\n**In NestJS.** Each SDK's errors pass through and are mapped by hand.\n\n**What Leyyo offers.** Every library error comes out as one class with `bucket`, `op` and `key` in\nits params: `BucketObjectNotFoundError` (404), `BucketConflictError` (409), `BucketQuotaError`\n(429), `BucketTimeoutError` (504), `BucketUnavailableError` (503, the only one that marks a\nconnection down), `BucketNotFoundError` (500, the bucket itself), and more.\n\n**What it brings.**\n\n- Callers recognize errors by class on fifteen storages.\n- Throttling fails one call; it never marks the connection down.",
           "labels": [{ "id": "bucket-u16", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -1889,7 +1896,7 @@
           "slug": "bucket-u17",
           "title": "Downloads that cannot hold a connection forever (2026-11-16)",
           "isPlanned": true,
-          "line": 214,
+          "line": 215,
           "body": "**Situation.** A client opens a download and stops reading. The stream holds a socket, a file\nhandle or a cursor until something gives up.\n\n**In NestJS.** Usually nothing gives up.\n\n**What Leyyo offers.** A download whose reader takes no bytes for `downloadIdleTimeoutMs` (60 s by\ndefault) fails with `BucketTimeoutError` and gives back its connection, file or cursor;\n`requestTimeoutMs` bounds the storage side without cutting a large transfer.\n\n**What it brings.**\n\n- Slow or vanished clients cannot exhaust the pool.",
           "labels": [{ "id": "bucket-u17", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -1898,16 +1905,68 @@
           "slug": "bucket-u18",
           "title": "A memory bucket, a shared suite, health and metrics",
           "isPlanned": true,
-          "line": 231,
+          "line": 232,
           "body": "**Situation.** Tests need a bucket with the same rules, fifteen drivers must not drift apart, and\noperations should be visible.\n\n**In NestJS.** Mocks of the SDK, or MinIO in a container for every test run.\n\n**What Leyyo offers.** `BucketMemory` and `bucketSuite` (of `@leyyo/bucket/testing/suite`) of `@leyyo/bucket/testing` (the memory\nbucket passes the suite too); a health check `bucket-<name>` per connection and\n`bucket_operations_total`, `bucket_operation_duration_seconds` metrics.\n\n**What it brings.**\n\n- Unit tests without a storage server, with production rules.",
           "labels": [{ "id": "bucket-u18", "kind": "use-case", "text": null, "tests": [] }]
+        },
+        {
+          "id": "bucket-u284",
+          "slug": "bucket-u284",
+          "title": "A bucket that opens on its first call (2026-11-27)",
+          "isPlanned": false,
+          "line": 249,
+          "body": "**Situation.** A service attaches buckets it uses only on some paths (an export, an archive), or\nseveral storages for several customers. Opening every connection at start loads every SDK (the\nAWS SDK alone is large), reaches every storage and slows every pod's start and cold start, even\nwhen most buckets are never used.\n\n**In NestJS.** An S3, GCS or Azure client made in a provider's factory is loaded with its module;\nwhich clients are made late is decided per provider by hand, and a wrong key shows on the first\ncall either way.\n\n**What Leyyo offers.** A bucket connection opens on its first call: its driver loads its SDK then\n(`await import(...)`), and concurrent first calls share one open. Its config and options are still\nread and checked at start, and its health check is `UP` (idle) until then. `eager: true`,\n`BUCKET_{DRIVER}_EAGER` (every driver, GridFS and SFTP included) or the area's `BUCKET_EAGER` (which\nwins) open it at start; `shouldCreate` always does, since the bucket is created then. The memory\nbucket opens at start by default. The SDKs come from the drivers' `/sdk` entries\n(`@leyyo/bucket-s3/sdk`, `@leyyo/bucket-gcs/sdk`, `@leyyo/bucket-azure/sdk`), so importing a\ndriver loads none.\n\n```ts\nBucketS3.named('exports').configure(EXPORTS_CONFIG); // read at start, opens on its first call\nBucketS3.named('avatars').configure({ ...options, eager: true }); // opens at start\nBucketS3.named('uploads').configure({ ...options, shouldCreate: true }); // created at start\n// BUCKET_EAGER=true: every bucket opens at start, without a code change\n```\n\n**What it brings.**\n\n- A start that loads and connects only what it uses; a wrong config still stops the start.\n- Operations choose per environment, with one key, whether buckets open at start; a bucket that\n  must be created is never left for later.\n- Tests that use the memory bucket read `native` right after the start.\n- A wrong secret or a missing bucket fails the first call with its error class.",
+          "labels": [
+            {
+              "id": "bucket-u284",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "bucket-t279",
+                  "name": "a connection opens on its first call, concurrent first calls share one open; its config is still checked at start",
+                  "package": "@leyyo/bucket",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 25
+                },
+                {
+                  "id": "bucket-t280",
+                  "name": "eager, BUCKET_EAGER (it wins), the memory bucket (eager by default) and shouldCreate open at start",
+                  "package": "@leyyo/bucket",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 57
+                },
+                {
+                  "id": "bucket-t281",
+                  "name": "the main entry loads no SDK; the SDK comes from /sdk",
+                  "package": "@leyyo/bucket-s3",
+                  "file": "workspaces/s3/test/sdk.test.ts",
+                  "line": 22
+                },
+                {
+                  "id": "bucket-t282",
+                  "name": "the main entry loads no SDK; the SDK comes from /sdk",
+                  "package": "@leyyo/bucket-azure",
+                  "file": "workspaces/azure/test/sdk.test.ts",
+                  "line": 18
+                },
+                {
+                  "id": "bucket-t283",
+                  "name": "the main entry loads no SDK; the SDK comes from /sdk",
+                  "package": "@leyyo/bucket-gcs",
+                  "file": "workspaces/gcs/test/sdk.test.ts",
+                  "line": 14
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "bucket-u19",
           "slug": "bucket-u19",
           "title": "Signed CDN links (planned, todo [6])",
           "isPlanned": true,
-          "line": 248,
+          "line": 286,
           "body": "Links point at the storage itself today. A CDN in front of public objects, with signed CDN URLs,\nis planned for the end of the leyyo work (the user, 2026-11-13).",
           "labels": [{ "id": "bucket-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -1916,7 +1975,7 @@
           "slug": "bucket-u20",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 255,
+          "line": 293,
           "body": "- Reading and writing objects on one storage with its SDK: the same SDKs are underneath, and\n  `native` gives their clients for anything the base does not cover.\n- Several disks behind one API: Flydrive offers that too, with fewer drivers and without the link\n  and error rules above.",
           "labels": [{ "id": "bucket-u20", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -1932,7 +1991,7 @@
           "title": "Every write has a TTL, every key the service's prefix",
           "isPlanned": true,
           "line": 9,
-          "body": "**Situation.** A value written with `SET` and given its TTL by a second call lives forever when the\nprocess dies in between. Two services writing `user:42` into the same Redis overwrite each other.\n\n**In NestJS.** `@nestjs/cache-manager` (cache-manager on Keyv) sets a TTL per call or a default,\nand Keyv has a namespace option. It is a good fit for simple caching; the prefix convention and\nthe checks are the team's.\n\n**What Leyyo offers.** `set` and `setMany` take the TTL in seconds and write it in the same\ncommand; every key is `<prefix>:<key>`, the prefix being the service name unless set; a TTL that\nis not a positive integer is a developer error.\n\n```ts\nCacheRedis.configure(CACHE_REDIS_CONFIG); // `main`, reads CACHE_REDIS_* at bootstrap\n\nawait cache.get('main').set('order:1', json, 600);\n```\n\n**What it brings.**\n\n- No key without a TTL, and no service reading another's keys by accident.\n- The same API on Redis (node-redis or ioredis) and Memcached.",
+          "body": "**Situation.** A value written with `SET` and given its TTL by a second call lives forever when the\nprocess dies in between. Two services writing `user:42` into the same Redis overwrite each other.\n\n**In NestJS.** `@nestjs/cache-manager` (cache-manager on Keyv) sets a TTL per call or a default,\nand Keyv has a namespace option. It is a good fit for simple caching; the prefix convention and\nthe checks are the team's.\n\n**What Leyyo offers.** `set` and `setMany` take the TTL in seconds and write it in the same\ncommand; every key is `<prefix>:<key>`, the prefix being the service name unless set; a TTL that\nis not a positive integer is a developer error.\n\n```ts\nCacheRedis.configure(CACHE_REDIS_CONFIG); // `main`, reads CACHE_REDIS_* at bootstrap, opens on first use\n\nawait cache.get('main').set('order:1', json, 600);\n```\n\n**What it brings.**\n\n- No key without a TTL, and no service reading another's keys by accident.\n- The same API on Redis (node-redis or ioredis) and Memcached.",
           "labels": [{ "id": "cache-u8", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -2015,7 +2074,7 @@
           "title": "One server, a Cluster or a proxy, said where it is set up",
           "isPlanned": true,
           "line": 182,
-          "body": "**Situation.** The same code runs against a single Redis in development, a Redis Cluster in one\nenvironment and Twemproxy in another. Multi-key scripts and `MULTI` break silently on the last two.\n\n**In NestJS.** The Keyv store is chosen per environment; what works on which topology is learned in\nproduction.\n\n**What Leyyo offers.** The setup says `.cluster()` or `.proxy()`; the driver adapts (key by key, a\npipeline instead of `MULTI`, scripts in steps) and checks at start that a connection set up as one\nserver really is one (`leyyo.cache.redis.wrong-topology`).\n\n```ts\nCacheRedis.named('sessions').configure({ url: sessionsUrl, prefix: 'auth' }).cluster();\n```\n\n**What it brings.**\n\n- A wrong topology fails at start, not in a script at runtime.\n- `deleteByPrefix` runs only where `SCAN` can see every key (`canScan`); elsewhere entries end with\n  their TTL.",
+          "body": "**Situation.** The same code runs against a single Redis in development, a Redis Cluster in one\nenvironment and Twemproxy in another. Multi-key scripts and `MULTI` break silently on the last two.\n\n**In NestJS.** The Keyv store is chosen per environment; what works on which topology is learned in\nproduction.\n\n**What Leyyo offers.** The setup says `.cluster()` or `.proxy()`; the driver adapts (key by key, a\npipeline instead of `MULTI`, scripts in steps) and checks when it opens that a connection set up as\none server really is one (`leyyo.cache.redis.wrong-topology`).\n\n```ts\nCacheRedis.named('sessions').configure({ url: sessionsUrl, prefix: 'auth' }).cluster();\n```\n\n**What it brings.**\n\n- A wrong topology fails when the connection opens (at start when it is eager), not in a script\n  later.\n- `deleteByPrefix` runs only where `SCAN` can see every key (`canScan`); elsewhere entries end with\n  their TTL.",
           "labels": [{ "id": "cache-u14", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -2023,7 +2082,7 @@
           "slug": "cache-u15",
           "title": "A memory cache and a shared suite",
           "isPlanned": true,
-          "line": 206,
+          "line": 207,
           "body": "**Situation.** Tests of code that caches need a cache with the same semantics, and three drivers\nmust behave alike.\n\n**In NestJS.** cache-manager's memory store, which has no revision or link semantics.\n\n**What Leyyo offers.** `CacheMemory` of `@leyyo/cache/testing` implements the whole API;\n`cacheSuite` (of `@leyyo/cache/testing/suite`) is the tests every driver passes, run when its server is set (`CACHE_REDIS_URL`,\n`CACHE_IOREDIS_URL`, `CACHE_MEMCACHED_SERVER`).\n\n**What it brings.**\n\n- Unit tests run without Redis, with production semantics.",
           "labels": [{ "id": "cache-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -2032,16 +2091,68 @@
           "slug": "cache-u16",
           "title": "Health, metrics and hooks of every connection",
           "isPlanned": true,
-          "line": 223,
+          "line": 224,
           "body": "**Situation.** Each cache connection should be in the readiness checks, count hits and misses, and\ntell a registry when it opens.\n\n**In NestJS.** `@nestjs/terminus` has no cache indicator; metrics and hooks are written by hand.\n\n**What Leyyo offers.** `CacheHost` registers a health check per connection, `cacheMetrics` counts\n`cache_requests_total` (`hit`, `miss`, `ok`, `error`) and `cache_operation_duration_seconds`,\n`cache.hook(...)` hears connections open and close, with secrets as digests.\n\n**What it brings.**\n\n- Hit rates per connection and operation without wiring.",
           "labels": [{ "id": "cache-u16", "kind": "use-case", "text": null, "tests": [] }]
+        },
+        {
+          "id": "cache-u159",
+          "slug": "cache-u159",
+          "title": "A cache that opens on its first command (2026-11-27)",
+          "isPlanned": false,
+          "line": 241,
+          "body": "**Situation.** A service attaches a cache it needs only on some paths (a report, an admin page), or\none of several Redis drivers it may use. Opening every connection at start loads every client\nlibrary, connects to every server and slows every pod's start (and every cold start), even when\nmost of them are never used.\n\n**In NestJS.** A Redis client made in a provider's factory is loaded and connects when the module\nstarts. `lazyConnect` of ioredis delays only the socket; the library is loaded either way, and\nwhich clients connect early is decided per provider by hand.\n\n**What Leyyo offers.** A cache connection opens on its first command: its driver loads its library\nthen (`await import(...)`), and concurrent first commands share one open. Its config is still read\nand checked at start, and its health check is `UP` (idle) until then. `eager: true`,\n`CACHE_{DRIVER}_EAGER` or the area's `CACHE_EAGER` (which wins) open it at start; the memory cache\nis eager by default. The libraries come from the drivers' `/sdk` entries\n(`@leyyo/cache-redis/sdk`, `@leyyo/cache-ioredis/sdk`, `@leyyo/cache-memcached/sdk`).\n\n```ts\nCacheRedis.configure(CACHE_REDIS_CONFIG); // read at start, opens on its first command\nCacheRedis.named('sessions').configure({ url, prefix: 'auth', eager: true }); // opens at start\n// CACHE_EAGER=true: every cache opens at start, without a code change\n```\n\n**What it brings.**\n\n- A start that loads and connects only what it uses; a wrong key still stops the start.\n- Operations choose per environment, with one key, whether a cache opens at start.\n- A wrong secret or a server that is down fails the first command, and the next one tries again.",
+          "labels": [
+            {
+              "id": "cache-u159",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cache-t154",
+                  "name": "a connection that is not eager stays idle at start; its first commands share one open",
+                  "package": "@leyyo/cache",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 70
+                },
+                {
+                  "id": "cache-t155",
+                  "name": "the memory cache opens at start by default; CACHE_EAGER wins over the eager of a connection",
+                  "package": "@leyyo/cache",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 94
+                },
+                {
+                  "id": "cache-t156",
+                  "name": "the config of a connection is read and checked at start, opened or not; its _EAGER key opens it",
+                  "package": "@leyyo/cache",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 129
+                },
+                {
+                  "id": "cache-t157",
+                  "name": "a first open that fails fails the command with CacheUnavailableError; a required connection tries again on its next command",
+                  "package": "@leyyo/cache",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 158
+                },
+                {
+                  "id": "cache-t158",
+                  "name": "node-redis loads only when the connection opens; CACHE_REDIS_EAGER is read from its config",
+                  "package": "@leyyo/cache-redis",
+                  "file": "workspaces/redis/test/lazy.test.ts",
+                  "line": 53
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "cache-u17",
           "slug": "cache-u17",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 240,
+          "line": 273,
           "body": "- Get, set and delete with a TTL, and joining concurrent loads of one key (`wrap`): cache-manager\n  does the same.\n- Redis through node-redis or ioredis (Sentinel included), and Memcached: Keyv has stores for them.",
           "labels": [{ "id": "cache-u17", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -8345,7 +8456,7 @@
                   "name": "the statements of the repositories join the method’s transaction; an inner one joins it too",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 421
+                  "line": 425
                 },
                 {
                   "id": "cache-t38",
@@ -8394,7 +8505,7 @@
                   "name": "mandatory needs an open transaction, never refuses one, supports takes either",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 433
+                  "line": 437
                 }
               ]
             },
@@ -10534,7 +10645,7 @@
           "title": "A wrong key found at the start, not at the first receipt (2026-11-21)",
           "isPlanned": false,
           "line": 216,
-          "body": "**Situation.** A deploy carries a revoked Postmark token, or a SendGrid key without the\n`mail.send` scope. Nothing fails until the first customer pays, and then every receipt fails.\n\n**In NestJS.** The SDK client is built without a call; the first send finds the problem.\n\n**What Leyyo offers.** A driver checks its key at connect when every key that can send may read\nsomething (Postmark's server, SendGrid's scopes, Brevo's account, an SMTP login), and a refused\none stops the start with `EmailAuthenticationError`. A setup that cannot work (no endpoint, a\ntenant that is no id, a region that does not exist, an account id that could leave the URL path)\nis a `DeveloperError` before any call.\n\n**What it brings.**\n\n- A bad key fails the deploy's readiness, not a customer's payment.\n- An unreachable provider stops the connect as `EmailUnavailableError`; an optional connection\n  starts down and recovers.",
+          "body": "**Situation.** A deploy carries a revoked Postmark token, or a SendGrid key without the\n`mail.send` scope. Nothing fails until the first customer pays, and then every receipt fails.\n\n**In NestJS.** The SDK client is built without a call; the first send finds the problem.\n\n**What Leyyo offers.** A driver checks its key at connect when every key that can send may read\nsomething (Postmark's server, SendGrid's scopes, Brevo's account, an SMTP login). A connection\nopens on its first send unless it is eager, so the deploy that wants the key checked at start opens\nits connections there (`eager: true`, `EMAIL_{DRIVER}_EAGER=true` or `EMAIL_EAGER=true`); a refused\nkey then stops the start with `EmailAuthenticationError`. Gmail without a `from` checks the key\nwith a token of the service account itself; the mailbox's delegation waits for the first send. A setup that cannot work (no endpoint, a\ntenant that is no id, a region that does not exist, an account id that could leave the URL path)\nis a `DeveloperError` before any call.\n\n**What it brings.**\n\n- With eager connections, a bad key fails the deploy's readiness, not a customer's payment.\n- An unreachable provider stops the connect as `EmailUnavailableError`; an optional connection\n  starts down and recovers.",
           "labels": [
             {
               "id": "email-u16",
@@ -10575,6 +10686,13 @@
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
                   "line": 132
+                },
+                {
+                  "id": "email-t255",
+                  "name": "an eager connection without a from takes a token of the account at start, so a wrong key stops the start",
+                  "package": "@leyyo/email-gmail",
+                  "file": "workspaces/gmail/test/gmail.test.ts",
+                  "line": 181
                 }
               ]
             },
@@ -10644,7 +10762,7 @@
                   "name": "credentials that are no JSON object are a developer error",
                   "package": "@leyyo/email-gmail",
                   "file": "workspaces/gmail/test/gmail.test.ts",
-                  "line": 224
+                  "line": 263
                 }
               ]
             }
@@ -10655,7 +10773,7 @@
           "slug": "email-u17",
           "title": "Recipients the provider refuses (2026-11-21)",
           "isPlanned": false,
-          "line": 241,
+          "line": 244,
           "body": "**Situation.** A receipt goes to the customer and the accountant; the accountant's address\nbounced last month and sits on the provider's suppression list. The provider takes the message\nand quietly drops one recipient.\n\n**In NestJS.** Each SDK reports it in its own field, or not at all; the caller usually checks only\nthat no exception came.\n\n**What Leyyo offers.** `send` answers the provider's id and `accepted`, the addresses the provider\ntook. A recipient the provider refuses, bounced or suppressed, is left out of `accepted`; a message\nno recipient accepted fails with `EmailRejectedError` (422).\n\n**What it brings.**\n\n- The caller sees who will get the mail, whatever the provider.\n- One refused recipient among several never fails the whole send.",
           "labels": [
             {
@@ -10707,7 +10825,7 @@
           "slug": "email-u18",
           "title": "What a provider cannot carry is refused before the call (2026-11-21)",
           "isPlanned": false,
-          "line": 263,
+          "line": 266,
           "body": "**Situation.** A service moves to a cloud's e-mail API that takes no `cc`, two `bcc` at most, or\nonly a short list of headers. The provider refuses the whole message, or worse, drops the parts it\ndoes not know and sends the rest.\n\n**In NestJS.** The SDK sends what it is given; the provider's answer, or the missing copy,\ntells the developer later.\n\n**What Leyyo offers.** Each driver refuses what its API cannot take (too many recipients, too many\nbytes of files, a header outside the provider's list, a reply-to Postbox has no field for) with\n`EmailInvalidError` naming the field, before the call. The README of each driver lists them.\n\n**What it brings.**\n\n- Nothing is lost silently: a message is sent whole or not at all.\n- The limit shows in the test of the caller, not in production.",
           "labels": [
             {
@@ -10780,7 +10898,7 @@
           "slug": "email-u19",
           "title": "Company mailboxes on Microsoft 365 and Google Workspace (2026-11-21)",
           "isPlanned": false,
-          "line": 285,
+          "line": 288,
           "body": "**Situation.** A company wants its notifications to come from `noreply@` of its own Microsoft 365\nor Google Workspace domain, with the SPF, DKIM and DMARC it already has, not from a bulk sender.\nBoth need a token: Entra ID for Microsoft Graph, a service account with domain-wide delegation for\nGmail, one token per sending mailbox.\n\n**In NestJS.** The Graph or Gmail SDK, plus MSAL or `google-auth-library`, and token caching\nwritten by hand.\n\n**What Leyyo offers.** `@leyyo/email-azure` sends through Graph and `@leyyo/email-gmail` through\nthe Gmail API; their tokens come from `@leyyo/cloud-azure` and `@leyyo/cloud-gcp` (a secret, a\ncertificate, a managed or workload identity, a key JSON), taken at connect. The sender is the\nmailbox of the message's `from`, so one app serves every mailbox its access policy allows.\n\n**What it brings.**\n\n- No token code in the service; a refused credential stops the connect as\n  `EmailAuthenticationError`.\n- Gmail keeps one token per mailbox; another sender gets its own.",
           "labels": [
             {
@@ -10807,14 +10925,14 @@
                   "name": "takes a token of @leyyo/cloud-gcp for the mailbox at connect and sends the MIME in raw",
                   "package": "@leyyo/email-gmail",
                   "file": "workspaces/gmail/test/gmail.test.ts",
-                  "line": 80
+                  "line": 90
                 },
                 {
                   "id": "email-t121",
                   "name": "one token per mailbox, kept; another sender gets its own",
                   "package": "@leyyo/email-gmail",
                   "file": "workspaces/gmail/test/gmail.test.ts",
-                  "line": 127
+                  "line": 137
                 }
               ]
             },
@@ -10828,14 +10946,14 @@
                   "name": "without a from, nothing is asked at connect; the sender takes its token",
                   "package": "@leyyo/email-gmail",
                   "file": "workspaces/gmail/test/gmail.test.ts",
-                  "line": 157
+                  "line": 167
                 },
                 {
                   "id": "email-t125",
                   "name": "a token Google refuses is an authentication error, at connect or send",
                   "package": "@leyyo/email-gmail",
                   "file": "workspaces/gmail/test/gmail.test.ts",
-                  "line": 197
+                  "line": 236
                 },
                 {
                   "id": "email-t58",
@@ -10860,7 +10978,7 @@
           "slug": "email-u20",
           "title": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
           "isPlanned": false,
-          "line": 310,
+          "line": 313,
           "body": "**Situation.** Tencent Cloud, Alibaba Cloud and Azure Communication Services sign each request in\nits `Authorization` header with their own HMAC schemes. Their SDKs bring their own HTTP stacks,\nretries and error shapes, and none of the platform's timeouts, logs or mocks.\n\n**In NestJS.** The vendor SDK of each, with its retries on by default.\n\n**What Leyyo offers.** The drivers send through `HttpClient` with a signer of\n`@leyyo/http-signers` (TC3, ACS3, Azure's HMAC); the tests hold a fixed signature that equals the\none of each vendor's official SDK. ACS can sign with its access key or take an Entra ID token.\n\n**What it brings.**\n\n- One HTTP stack, one timeout and one error mapping for every driver.\n- No retries the caller did not ask for, so no duplicate mail.",
           "labels": [
             {
@@ -10961,7 +11079,7 @@
           "slug": "email-u21",
           "title": "Amazon SES and Yandex Postbox with the AWS credential chain (2026-11-21)",
           "isPlanned": false,
-          "line": 333,
+          "line": 336,
           "body": "**Situation.** A service on EKS sends through SES with the role of its Kubernetes service account;\nlocally the developer uses a profile. Yandex Cloud Postbox speaks the same API with a static key.\n\n**In NestJS.** `@aws-sdk/client-sesv2` set up by hand, its retries on by default.\n\n**What Leyyo offers.** `@leyyo/email-ses` takes its region and credential fields from\n`@leyyo/cloud-aws` (keys, a profile, a role, a web identity token file) under `EMAIL_SES_*`, with\none attempt per send. `@leyyo/email-yandex` extends it with Postbox's address and region and\nrequires the static key.\n\n**What it brings.**\n\n- The same credential options as every other AWS data source; options that do not fit together\n  fail at connect, before SES.\n- Postbox needs no driver of its own beyond what it refuses.",
           "labels": [
             {
@@ -11017,6 +11135,65 @@
                   "package": "@leyyo/email-yandex",
                   "file": "workspaces/yandex/test/yandex.test.ts",
                   "line": 178
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "email-u253",
+          "slug": "email-u253",
+          "title": "A mail library loaded only when the service sends (2026-11-27)",
+          "isPlanned": false,
+          "line": 358,
+          "body": "**Situation.** A service has an alerts connection on SMTP and a receipts connection on Amazon SES,\nbut most of its pods (workers, jobs, the admin API) never send a mail. Each pod still loads\nnodemailer and the AWS SDK at start and opens both connections, and a pod whose SES role is wrong\nfails to start although it never sends.\n\n**In NestJS.** The mailer module and the SDK clients are built when the module is imported, at\nstart; making them lazy means a provider factory written by hand for each.\n\n**What Leyyo offers.** A connection opens on its first `send` (or `ping`), and its driver loads its\nlibrary or SDK only then; concurrent first sends share one open. The start still reads the config\nand checks the sender of every connection, so a wrong setup never waits for a send. The health\ncheck answers `UP` with `{ connection: 'idle' }` until the first open. `eager: true`,\n`EMAIL_{DRIVER}_EAGER` or `EMAIL_EAGER` (for every connection, it wins) opens a connection at\nstart instead. An application that uses nodemailer itself imports it from\n`@leyyo/email-smtp/sdk`.\n\n**What it brings.**\n\n- Pods that never send load no mail library and make no connection.\n- A config mistake still stops the start; only the provider's answer waits for the first send.\n- Operations open every connection at start with one key, without a code change.\n- The memory connection of the tests (`EmailMemory`) opens at start, as it loads nothing: a test\n  reads its `native` right after the start. `eager: false` or `EMAIL_EAGER=false` leaves it for\n  its first send, to test the lazy path.",
+          "labels": [
+            {
+              "id": "email-u253",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "email-t249",
+                  "name": "it opens on its first send, once for concurrent sends; the start still checks its config; eager and EMAIL_EAGER open it at start",
+                  "package": "@leyyo/email",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 19
+                },
+                {
+                  "id": "email-t250",
+                  "name": "nodemailer loads only when the connection opens, not from the main entry; EMAIL_SMTP_EAGER opens it at start",
+                  "package": "@leyyo/email-smtp",
+                  "file": "workspaces/smtp/test/lazy.test.ts",
+                  "line": 33
+                },
+                {
+                  "id": "email-t251",
+                  "name": "the AWS SDK loads only when the connection opens; EMAIL_EAGER opens it at start",
+                  "package": "@leyyo/email-ses",
+                  "file": "workspaces/ses/test/lazy.test.ts",
+                  "line": 40
+                },
+                {
+                  "id": "email-t252",
+                  "name": "the OCI SDK and MailComposer load only when the connection opens; EMAIL_ORACLE_EAGER opens it at start",
+                  "package": "@leyyo/email-oracle",
+                  "file": "workspaces/oracle/test/lazy.test.ts",
+                  "line": 65
+                },
+                {
+                  "id": "email-t202",
+                  "name": "the config reads EMAIL_SMTP_*; nodemailer is re-exported from /sdk",
+                  "package": "@leyyo/email-smtp",
+                  "file": "workspaces/smtp/test/smtp.test.ts",
+                  "line": 192
+                },
+                {
+                  "id": "email-t254",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or EMAIL_EAGER=false leave it for its first use",
+                  "package": "@leyyo/email",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 81
                 }
               ]
             }
@@ -17208,7 +17385,7 @@
           "title": "Named connections with DI, lifecycle and config (2026-11-08)",
           "isPlanned": true,
           "line": 59,
-          "body": "**Situation.** A service has a cheap model for summaries and a strong one for answers, maybe on two\naccounts. The keys come from the environment in production and from code in tests. The clients\nshould exist before the first request and be closed on shutdown, and a provider that is down\nshould not stop the service from starting.\n\n**In NestJS.** The team writes a custom provider per client (`useFactory` with `ConfigService`), an\ninjection token per model and its own shutdown hook. The AI SDK and LangChain have no notion of a\nnamed, managed connection.\n\n**What Leyyo offers.** A connection is attached under a name, configured from options or from its\ndriver's on-demand config (`LLM_{DRIVER}_*`), opened at bootstrap and closed at shutdown by\n`LlmHost`, and injected lazily:\n\n```ts\nimport { InjectLlm, type LlmBase } from '@leyyo/llm';\nimport { LLM_OPENAI_CONFIG, LlmOpenai } from '@leyyo/llm-openai';\n\nLlmOpenai.create().configure(LLM_OPENAI_CONFIG).attach(); // `main`, from LLM_OPENAI_*\nLlmOpenai.create('summary').configure({ apiKey, model: 'gpt-5-mini' }).optional().attach();\n\nclass ReportService {\n  @InjectLlm('summary') accessor llm!: LlmBase;\n\n  async summarize(text: string): Promise<string> {\n    return (await this.llm.chat({ messages: [{ role: 'user', content: text }] })).text;\n  }\n}\n```\n\n**What it brings.**\n\n- No hand-written factory, token or shutdown hook per model; `@InjectLlm(LlmOpenai, 'summary')`\n  types the connection with its driver.\n- `connect` makes no call, so a provider that is down never stops the start; `.optional()` lets\n  the service run without the connection and retries it in the background.\n- No driver reads `process.env` behind the config: every value goes to the library explicitly,\n  and the fields that say where and as whom a call goes (keys, endpoints) are sealed while\n  running.\n- `llms.hook(...)` tells hooks when a connection opened or closed, the API keys as digests.",
+          "body": "**Situation.** A service has a cheap model for summaries and a strong one for answers, maybe on two\naccounts. The keys come from the environment in production and from code in tests. The clients\nshould exist before the first request and be closed on shutdown, and a provider that is down\nshould not stop the service from starting.\n\n**In NestJS.** The team writes a custom provider per client (`useFactory` with `ConfigService`), an\ninjection token per model and its own shutdown hook. The AI SDK and LangChain have no notion of a\nnamed, managed connection.\n\n**What Leyyo offers.** A connection is attached under a name, configured from options or from its\ndriver's on-demand config (`LLM_{DRIVER}_*`), opened on its first call (at start when it is\neager) and closed at shutdown by `LlmHost`, and injected lazily:\n\n```ts\nimport { InjectLlm, type LlmBase } from '@leyyo/llm';\nimport { LLM_OPENAI_CONFIG, LlmOpenai } from '@leyyo/llm-openai';\n\nLlmOpenai.create().configure(LLM_OPENAI_CONFIG).attach(); // `main`, from LLM_OPENAI_*\nLlmOpenai.create('summary').configure({ apiKey, model: 'gpt-5-mini' }).optional().attach();\n\nclass ReportService {\n  @InjectLlm('summary') accessor llm!: LlmBase;\n\n  async summarize(text: string): Promise<string> {\n    return (await this.llm.chat({ messages: [{ role: 'user', content: text }] })).text;\n  }\n}\n```\n\n**What it brings.**\n\n- No hand-written factory, token or shutdown hook per model; `@InjectLlm(LlmOpenai, 'summary')`\n  types the connection with its driver.\n- `connect` makes no call, so a provider that is down never stops the start; `.optional()` lets\n  the service run without the connection and retries it in the background.\n- No driver reads `process.env` behind the config: every value goes to the library explicitly,\n  and the fields that say where and as whom a call goes (keys, endpoints) are sealed while\n  running.\n- `llms.hook(...)` tells hooks when a connection opened or closed, the API keys as digests.",
           "labels": [{ "id": "llm-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -17244,24 +17421,39 @@
           "title": "Cost, metrics and health per connection (2026-11-13)",
           "isPlanned": true,
           "line": 221,
-          "body": "**Situation.** Finance asks what the summaries cost last month, per model. Operations want to know\nwhen a provider is slow or failing.\n\n**In NestJS.** Usage comes back from the SDK; the cost table, the Prometheus counters and a\nTerminus health indicator per provider are the team's code.\n\n**What Leyyo offers.** `prices` in the options (per million tokens) gives every answer a `cost`, and\n`run` adds up the usage of its steps. With `@leyyo/app-infra` loaded, `LlmHost` registers a\nnon-critical health check `llm-<name>` and the metrics `llm_operations_total`,\n`llm_operation_duration_seconds`, `llm_tokens_total` and `llm_cost_total`.\n\n```ts\nLlmOpenai.create('summary')\n  .configure({ apiKey, model: 'gpt-5-mini', prices: { 'gpt-5-mini': { input: 0.25, output: 2 } } })\n  .attach();\n```\n\n**What it brings.**\n\n- Cost per connection and model on a dashboard without code.\n- Labels never hold a prompt, an answer or a tool argument.\n- `ping` checks the provider and the credentials with a cheap call (listing the models), never a\n  chat.",
+          "body": "**Situation.** Finance asks what the summaries cost last month, per model. Operations want to know\nwhen a provider is slow or failing.\n\n**In NestJS.** Usage comes back from the SDK; the cost table, the Prometheus counters and a\nTerminus health indicator per provider are the team's code.\n\n**What Leyyo offers.** `prices` in the options (per million tokens) gives every answer a `cost`, and\n`run` adds up the usage of its steps. With `@leyyo/app-infra` loaded, `LlmHost` registers a\nnon-critical health check `llm-<name>` (`UP` with `{ connection: 'idle' }` until the connection\nfirst opens) and the metrics `llm_operations_total`,\n`llm_operation_duration_seconds`, `llm_tokens_total` and `llm_cost_total`.\n\n```ts\nLlmOpenai.create('summary')\n  .configure({ apiKey, model: 'gpt-5-mini', prices: { 'gpt-5-mini': { input: 0.25, output: 2 } } })\n  .attach();\n```\n\n**What it brings.**\n\n- Cost per connection and model on a dashboard without code.\n- Labels never hold a prompt, an answer or a tool argument.\n- `ping` checks the provider and the credentials with a cheap call (listing the models), never a\n  chat.",
           "labels": [{ "id": "llm-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
           "id": "llm-u24",
           "slug": "llm-u24",
           "title": "A memory model and a shared suite (2026-11-08)",
-          "isPlanned": true,
-          "line": 249,
-          "body": "**Situation.** Tests of a service that chats must not call a paid provider, and a new driver must\nbehave like the others in the small things: cut answers, cancelled calls, unknown models, a closed\nconnection.\n\n**In NestJS.** The AI SDK has `MockLanguageModel`, which is good for unit tests. A shared suite that\nevery provider integration must pass does not exist; each one is tested its own way.\n\n**What Leyyo offers.** `LlmMemory` (`@leyyo/llm/testing`) answers in the process: first the replies pushed to\n`native.replies`, then on its own (JSON of the schema, a call of a forced tool, the user's text),\nand it keeps every prompt in `native.prompts`. `llmSuite` of `@leyyo/llm/testing/suite` is the suite every\ndriver runs, against the memory model and against the real provider when its keys are set.\n\n```ts\nconst llm = LlmMemory.create('summary').configure({ model: 'memory' }).attach();\nawait llm.connect();\nllm.native.replies.push('A short summary.');\n// ... call the service ...\nassert.equal(llm.native.prompts.length, 1);\n```\n\n**What it brings.**\n\n- Services are tested with the same `LlmBase` they use in production, attached under the same\n  name.\n- Every driver passes the same checks: ping, chat, a cut answer, a stream, tools, the loop,\n  structured output, embeddings, cancel, a closed model, zod tools and output.\n- Each driver also has offline tests on a fake HTTP server of its API.\n- The suites against the real providers (OpenAI, Qwen, Anthropic, Google, Mistral, Bedrock, Azure\n  OpenAI) are written but not yet run on accounts (todo [1], `acc`).",
-          "labels": [{ "id": "llm-u24", "kind": "use-case", "text": null, "tests": [] }]
+          "isPlanned": false,
+          "line": 250,
+          "body": "**Situation.** Tests of a service that chats must not call a paid provider, and a new driver must\nbehave like the others in the small things: cut answers, cancelled calls, unknown models, a closed\nconnection.\n\n**In NestJS.** The AI SDK has `MockLanguageModel`, which is good for unit tests. A shared suite that\nevery provider integration must pass does not exist; each one is tested its own way.\n\n**What Leyyo offers.** `LlmMemory` (`@leyyo/llm/testing`) answers in the process: first the replies pushed to\n`native.replies`, then on its own (JSON of the schema, a call of a forced tool, the user's text),\nand it keeps every prompt in `native.prompts`. `llmSuite` of `@leyyo/llm/testing/suite` is the suite every\ndriver runs, against the memory model and against the real provider when its keys are set.\n\n```ts\nconst llm = LlmMemory.create('summary').configure({ model: 'memory' }).attach();\nawait new LlmHost().connect(); // the start: LlmMemory opens there\nllm.native.replies.push('A short summary.');\n// ... call the service ...\nassert.equal(llm.native.prompts.length, 1);\n```\n\n**What it brings.**\n\n- Services are tested with the same `LlmBase` they use in production, attached under the same\n  name.\n- Every driver passes the same checks: ping, chat, a cut answer, a stream, tools, the loop,\n  structured output, embeddings, cancel, a closed model, zod tools and output.\n- Each driver also has offline tests on a fake HTTP server of its API.\n- The suites against the real providers (OpenAI, Qwen, Anthropic, Google, Mistral, Bedrock, Azure\n  OpenAI) are written but not yet run on accounts (todo [1], `acc`).",
+          "labels": [
+            {
+              "id": "llm-u24",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "llm-t286",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or LLM_EAGER=false leave it for its first use",
+                  "package": "@leyyo/llm",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 182
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "llm-u25",
           "slug": "llm-u25",
           "title": "Bridges to LangChain and the Vercel AI SDK (2026-11-13)",
           "isPlanned": true,
-          "line": 283,
+          "line": 284,
           "body": "**Situation.** A team wants LangChain's retrievers or the AI SDK's `streamText` and UI helpers, but\nkeep the connections, keys, errors and metrics of the service in one place.\n\n**In NestJS.** The team uses LangChain or the AI SDK directly, with their own setup of the provider\nnext to the rest of the application.\n\n**What Leyyo offers.** `@leyyo/llm-langchain` turns any Leyyo connection into a LangChain chat\nmodel and embeddings; `@leyyo/llm-ai-sdk` into an AI SDK language model, embedding model and\nprovider.\n\n```ts\nimport { LeyyoChatModel } from '@leyyo/llm-langchain';\nimport { LeyyoProvider } from '@leyyo/llm-ai-sdk';\nimport { createProviderRegistry } from 'ai';\n\nconst model = new LeyyoChatModel({ llm: 'summary' });\nconst registry = createProviderRegistry({ leyyo: new LeyyoProvider({ llm: 'summary' }) });\n```\n\n**What it brings.**\n\n- The frameworks' ecosystems on top of connections the service already manages.\n- One place for keys, timeouts, prices, health and metrics, whichever framework calls.\n- What an adapter cannot map is refused with a `DeveloperError`, not dropped.",
           "labels": [{ "id": "llm-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -17270,7 +17462,7 @@
           "slug": "llm-u26",
           "title": "Computer use of OpenAI (2026-11-14)",
           "isPlanned": true,
-          "line": 312,
+          "line": 313,
           "body": "**Situation.** An agent should click through a web page: the model asks for actions, the\napplication runs them and sends back a screenshot.\n\n**In NestJS.** Nothing in Nest; the team uses OpenAI's SDK directly, or tools such as Stagehand or\nbrowser-use.\n\n**What Leyyo offers.** Computer use is a tool of one provider, so it lives in its driver.\n`computerUse: { displayWidth, displayHeight, environment }` of `@leyyo/llm-openai` (Responses API)\nadds the tool; a computer call comes back as a tool call named `openaiComputer.toolName`, and\n`openaiComputer.resultOf(call, screenshot, acknowledged)` makes its result. `run` stops at a\ncomputer call, and the application drives the computer.\n\n**What it brings.**\n\n- The computer calls go through the same chat and tool loop as everything else.\n- The reasoning items keep their ids and go back in the order the API needs.\n- The driver stays light; nothing of a browser is installed with it.",
           "labels": [{ "id": "llm-u26", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -17279,16 +17471,96 @@
           "slug": "llm-u27",
           "title": "Driving the computer: `@leyyo/llm-computer` (planned, todo [6])",
           "isPlanned": true,
-          "line": 334,
+          "line": 335,
           "body": "**Situation.** Every team that uses computer use writes the same part: take a screenshot, click,\ntype, scroll, for the actions of the model.\n\n**In NestJS.** Stagehand, browser-use or code by hand around Playwright.\n\n**What Leyyo offers.** Planned: a workspace that runs the actions of the computer calls of\n`@leyyo/llm-openai` and takes the screenshots (Playwright for the `browser` environment), and gives\n`run` a handler for them, so the loop no longer stops at a computer call. It is not built yet.\n\n**What it brings.**\n\n- Computer use end to end in a few lines, once it exists.\n- The browser stays an opt-in dependency of its own package.",
           "labels": [{ "id": "llm-u27", "kind": "use-case", "text": null, "tests": [] }]
+        },
+        {
+          "id": "llm-u285",
+          "slug": "llm-u285",
+          "title": "A model library loaded only when the service calls a model (2026-11-27)",
+          "isPlanned": false,
+          "line": 353,
+          "body": "**Situation.** A service has an OpenAI connection for answers and a Bedrock one for embeddings,\nbut most of its pods (workers, jobs, the admin API) never call a model. Each pod still loads the\nOpenAI library and the AWS SDK at start and builds both clients.\n\n**In NestJS.** The client of each SDK is built by its provider when the module is imported, at\nstart; making it lazy is a factory written by hand per client.\n\n**What Leyyo offers.** A connection opens on its first call (`chat`, `stream`, `run`, `embed`,\n`ping`), and its driver loads its library only then; concurrent first calls share one open, and a\nfailed open is tried again by the next call. The start still reads the config of every connection.\nThe health check answers `UP` with `{ connection: 'idle' }` until the first open. `eager: true`,\n`LLM_{DRIVER}_EAGER` or `LLM_EAGER` (for every connection, it wins) opens a connection at start\ninstead. The library itself comes from the driver's `/sdk` subpath:\n\n```ts\nimport { openai } from '@leyyo/llm-openai/sdk';\n```\n\n**What it brings.**\n\n- Pods that never call a model load no model library.\n- A config mistake still stops the start; only the provider's answer waits for the first call.\n- Operations open every connection at start with one key, without a code change.\n- The memory model of the tests (`LlmMemory`) opens at start, as it loads nothing: a test pushes\n  its replies to `native.replies` right after the start. `eager: false` or `LLM_EAGER=false`\n  leaves it for its first call, to test the lazy path.",
+          "labels": [
+            {
+              "id": "llm-u285",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "llm-t277",
+                  "name": "a connection stays closed at start, healthy and idle, and opens on its first call, once for concurrent ones",
+                  "package": "@leyyo/llm",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 74
+                },
+                {
+                  "id": "llm-t278",
+                  "name": "the config is still checked at start; eager opens at start, LLM_EAGER wins; a failed first open is tried again",
+                  "package": "@leyyo/llm",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 127
+                },
+                {
+                  "id": "llm-t279",
+                  "name": "the main entry loads no library, the connection loads it when it opens; LLM_OPENAI_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/llm-openai",
+                  "file": "workspaces/openai/test/lazy.test.ts",
+                  "line": 31
+                },
+                {
+                  "id": "llm-t280",
+                  "name": "the main entry loads no AWS SDK, the connection loads it when it opens; LLM_EAGER opens it at start; the SDK comes from /sdk",
+                  "package": "@leyyo/llm-bedrock",
+                  "file": "workspaces/bedrock/test/lazy.test.ts",
+                  "line": 32
+                },
+                {
+                  "id": "llm-t281",
+                  "name": "the main entry loads no library, the connection loads it when it opens; LLM_ANTHROPIC_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/llm-anthropic",
+                  "file": "workspaces/anthropic/test/lazy.test.ts",
+                  "line": 34
+                },
+                {
+                  "id": "llm-t282",
+                  "name": "the main entry loads no library, the connection loads it when it opens; LLM_GOOGLE_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/llm-google",
+                  "file": "workspaces/google/test/lazy.test.ts",
+                  "line": 34
+                },
+                {
+                  "id": "llm-t283",
+                  "name": "the main entry loads no library, the connection loads it when it opens; LLM_MISTRAL_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/llm-mistral",
+                  "file": "workspaces/mistral/test/lazy.test.ts",
+                  "line": 38
+                },
+                {
+                  "id": "llm-t284",
+                  "name": "the main entry loads no library, the connection loads it when it opens; LLM_OLLAMA_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/llm-ollama",
+                  "file": "workspaces/ollama/test/lazy.test.ts",
+                  "line": 34
+                },
+                {
+                  "id": "llm-t286",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or LLM_EAGER=false leave it for its first use",
+                  "package": "@leyyo/llm",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 182
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "llm-u28",
           "slug": "llm-u28",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 352,
+          "line": 384,
           "body": "Retries go to each library's own retry (`maxRetries`); a shared retry policy comes from\n`@leyyo/util-retry` and a durable one is a queue job. Extra OpenAI-compatible servers (DeepSeek,\nGroq, xAI, Together, vLLM, LM Studio) run through `@leyyo/llm-openai` with a `baseUrl`, as they do\nwith the OpenAI SDK in any framework.",
           "labels": [{ "id": "llm-u28", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -17605,7 +17877,7 @@
                   "name": "the broker takes maxPacketBytes, 1 MiB by default, and checks it",
                   "package": "@leyyo/mqtt",
                   "file": "workspaces/base/test/broker.test.ts",
-                  "line": 101
+                  "line": 100
                 },
                 {
                   "id": "mqtt-t90",
@@ -18340,7 +18612,7 @@
           "title": "A connection opens when it is first used",
           "isPlanned": false,
           "line": 418,
-          "body": "**Situation.** An API service publishes a command to devices now and then; it subscribes to\nnothing. Opening the MQTT connection at every start costs a connection per pod on the server, and a\nbroker that is down at that moment holds the start of a service that may not publish for hours.\n\n**In NestJS.** A `ClientMqtt` (`ClientsModule`) connects on its first `emit` or `send` unless the\napplication calls `connect()` itself, usually in `onApplicationBootstrap`; the choice is made per\nclient in code, and a microservice that listens connects at start.\n\n**What Leyyo offers.** A connection opens at bootstrap only when a `@MqttSubscriber` uses it or it\nis eager; any other opens on its first publish, concurrent first calls sharing one open. The\nconfig is still read and checked at bootstrap.\n\n```ts\nMqttJs.named('commands').configure(MQTT_JS_CONFIG); // no subscriber: opens on its first publish\nMqttJs.named('devices').configure({ url, eager: true }); // opens at bootstrap anyway\n```\n\n**What it brings.**\n\n- No connection to the server from a pod that never publishes on it.\n- A wrong key or URL still stops the start; only what the server alone can refuse (a password)\n  shows on the first publish.\n- Until it opens, the health check is `UP` with `{ connection: 'idle' }`.\n- `MQTT_EAGER=true` opens every connection at bootstrap without a code change; `MQTT_EAGER=false`\n  turns the `eager` of the setups off.\n\n**Why it is shaped this way.** Whether a connection is needed at start follows from what is\nmounted on it: a subscriber must take messages from the first second, a publisher only needs the\nconnection when it publishes. A subscriber on a driver that only publishes is a mistake of the\nsetup, so it stops the start (`leyyo.core.connections.inbound-on-outbound`).",
+          "body": "**Situation.** An API service publishes a command to devices now and then; it subscribes to\nnothing. Opening the MQTT connection at every start costs a connection per pod on the server, and a\nbroker that is down at that moment holds the start of a service that may not publish for hours.\n\n**In NestJS.** A `ClientMqtt` (`ClientsModule`) connects on its first `emit` or `send` unless the\napplication calls `connect()` itself, usually in `onApplicationBootstrap`; the choice is made per\nclient in code, and a microservice that listens connects at start.\n\n**What Leyyo offers.** A connection opens at bootstrap only when a `@MqttSubscriber` uses it or it\nis eager; any other opens on its first publish, concurrent first calls sharing one open. The\nconfig is still read and checked at bootstrap.\n\n```ts\nMqttJs.named('commands').configure(MQTT_JS_CONFIG); // no subscriber: opens on its first publish\nMqttJs.named('devices').configure({ url, eager: true }); // opens at bootstrap anyway\n```\n\n**What it brings.**\n\n- No connection to the server from a pod that never publishes on it.\n- A wrong key or URL still stops the start; only what the server alone can refuse (a password)\n  shows on the first publish.\n- Until it opens, the health check is `UP` with `{ connection: 'idle' }`.\n- `MQTT_EAGER=true` opens every connection at bootstrap without a code change; `MQTT_EAGER=false`\n  turns the `eager` of the setups off.\n- The memory server of the tests (`MqttMemory`) opens at bootstrap, as it loads nothing: a test\n  finds it open right after the start. `eager: false` or `MQTT_EAGER=false` leaves it for its\n  first use, to test the lazy path.\n\n**Why it is shaped this way.** Whether a connection is needed at start follows from what is\nmounted on it: a subscriber must take messages from the first second, a publisher only needs the\nconnection when it publishes. A subscriber on a driver that only publishes is a mistake of the\nsetup, so it stops the start (`leyyo.core.connections.inbound-on-outbound`).",
           "labels": [
             {
               "id": "mqtt-u204",
@@ -18360,6 +18632,20 @@
                   "package": "@leyyo/mqtt",
                   "file": "workspaces/base/test/lazy.test.ts",
                   "line": 131
+                },
+                {
+                  "id": "mqtt-t207",
+                  "name": "a first open that fails: a required connection fails the call as unavailable and opens again on its next use; an optional one is marked down, fails at once and is opened again in the background",
+                  "package": "@leyyo/mqtt",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 256
+                },
+                {
+                  "id": "mqtt-t208",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or MQTT_EAGER=false leave it for its first use",
+                  "package": "@leyyo/mqtt",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 310
                 }
               ]
             }
@@ -18370,7 +18656,7 @@
           "slug": "mqtt-u205",
           "title": "Web pods and worker pods from one image",
           "isPlanned": false,
-          "line": 453,
+          "line": 456,
           "body": "**Situation.** One image runs as web pods that serve HTTP and publish commands, and as worker pods\nthat take the telemetry. The web pods must not subscribe: their CPU and memory are sized for\nHTTP, and the telemetry should be handled only where the workers scale with it.\n\n**In NestJS.** The application decides in `main.ts` whether to call `connectMicroservice` for the\nMQTT transport, from a variable it reads itself; there is no per-connection switch.\n\n**What Leyyo offers.** `listeners: false` on a connection, or `MQTT_LISTENERS=off` for every\nconnection of the pod, holds the subscribers back: they are compiled at bootstrap, logged once,\nlisted by `mqttSubscribers.held()` and in the health check, and subscribe on\n`mqttSubscribers.start()`.\n\n```ts\n// worker pods leave MQTT_LISTENERS unset; web pods set MQTT_LISTENERS=off\nawait mqttSubscribers.start('devices'); // later, from a command or a hub message\n```\n\n**What it brings.**\n\n- The same code and image for both roles; the deployment sets one variable.\n- A held subscriber does not open its connection; a web pod that never publishes keeps it closed.\n- The health check shows `held: ['TelemetrySubscriber']`, so an operator sees what waits, and it\n  never makes the check `DOWN`.",
           "labels": [
             {
@@ -18394,7 +18680,7 @@
           "slug": "mqtt-u206",
           "title": "The MQTT library loads only when a connection opens",
           "isPlanned": false,
-          "line": 481,
+          "line": 484,
           "body": "**Situation.** A service imports `@leyyo/mqtt-aws` for a feature that runs in some deployments only.\naws-crt brings a native part; loading it in every process costs memory and start time for nothing.\n\n**In NestJS.** The MQTT transport loads the `mqtt` package when the client or server is created,\nwhether or not it ever connects.\n\n**What Leyyo offers.** The drivers load MQTT.js and aws-crt when the connection opens, not when the\npackage is imported. The libraries are re-exported only from the `/sdk` entries\n(`import { mqttjs } from '@leyyo/mqtt-js/sdk'`, `import { awsCrt } from '@leyyo/mqtt-aws/sdk'`),\nso importing a driver loads none.\n\n**What it brings.**\n\n- A process whose connection never opens never loads the library or its native part.\n- Code that needs the library's types or builders imports them from `/sdk` and loads it knowingly.",
           "labels": [
             {
@@ -18425,7 +18711,7 @@
           "slug": "mqtt-u23",
           "title": "Broker over WebSocket (planned, todo [3])",
           "isPlanned": true,
-          "line": 501,
+          "line": 504,
           "body": "**Situation.** Browsers and devices behind HTTP proxies cannot open raw TCP to port 1883.\n\n**In NestJS.** Nest has no broker; Aedes over `ws` is wired by hand.\n\n**What Leyyo plans.** The in-process broker of `@leyyo/mqtt-aedes` listens on WebSocket too, through\n`ws`, on a port of its own or on the `http-server`. Today it listens on TCP only.\n\n**What it would bring.** One broker for devices on TCP and browsers on WebSocket, in the same\nprocess and lifecycle.",
           "labels": [{ "id": "mqtt-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -18434,7 +18720,7 @@
           "slug": "mqtt-u24",
           "title": "Broker clustering on Redis (planned, todo [5])",
           "isPlanned": true,
-          "line": 515,
+          "line": 518,
           "body": "**Situation.** The in-process broker keeps subscriptions and retained messages in memory, so it\nworks on one pod only.\n\n**In NestJS.** Nothing; Aedes's Redis persistence and emitter would be wired by hand.\n\n**What Leyyo plans.** Several pods of the broker sharing state through `aedes-persistence-redis`\nand `mqemitter-redis`, on the connection of `@leyyo/cache-redis`. Today a team can pass its own\n`.aedes({ persistence, mq })`.\n\n**What it would bring.** The in-process broker scales out with the service, on the Redis it already\nruns.",
           "labels": [{ "id": "mqtt-u24", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -18443,7 +18729,7 @@
           "slug": "mqtt-u25",
           "title": "Connections by DI token (planned, todo [8])",
           "isPlanned": true,
-          "line": 531,
+          "line": 534,
           "body": "**Situation.** `@MqttSubscriber({ mqtt })` and `@MqttPublisher({ mqtt })` take a connection by\nname only.\n\n**What Leyyo plans.** A DI token or the instance as the other forms, as for every provider area.\n\n**What it would bring.** A library can ship subscribers bound to a connection without knowing the\nname the application gives it.",
           "labels": [{ "id": "mqtt-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -18452,7 +18738,7 @@
           "slug": "mqtt-u26",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 543,
+          "line": 546,
           "body": "MQTT 3.1.1 and 5 over TCP, TLS and WebSocket, QoS 0 to 2, retained messages, shared subscriptions\n(`group`, `$share/...` on the wire) and MQTT 5 properties are available in Nest's MQTT transport too\n(`MqttRecordBuilder`). Leyyo adds the same API over aws-crt, `clearRetained(topic)` and payload\nformats (`format: 'text'` or `'binary'` besides JSON); health checks (`mqtt-<name>`, an\nUNSUBSCRIBE of a topic no one has) and the metrics `mqtt_messages_published_total`,\n`mqtt_messages_received_total` and `mqtt_message_duration_seconds` come built in, where Nest needs\n`@nestjs/terminus` and `@willsoto/nestjs-prometheus` with code of its own.",
           "labels": [
             {
@@ -19695,7 +19981,7 @@
           "title": "A wrong key found at the start (2026-11-21)",
           "isPlanned": false,
           "line": 278,
-          "body": "**Situation.** A deploy carries Stripe's publishable key instead of the secret one, a sandbox key\npointed at the live address, or no merchant salt for PayTR. Nothing fails until the first\ncustomer pays.\n\n**In NestJS.** The SDK client is built without a check; the first payment finds the problem.\n\n**What Leyyo offers.** Every driver checks its keys and options at connect: a missing key, a key of\nthe wrong kind or a setting that cannot work stops the start; where a key says its environment,\nthe driver sends it to the right address.\n\n**What it brings.**\n\n- A broken setup fails the deploy's readiness, not a customer's payment.",
+          "body": "**Situation.** A deploy carries Stripe's publishable key instead of the secret one, a sandbox key\npointed at the live address, or no merchant salt for PayTR. Nothing fails until the first\ncustomer pays.\n\n**In NestJS.** The SDK client is built without a check; the first payment finds the problem.\n\n**What Leyyo offers.** The config of every connection is read and checked at start: a missing\nkey or a value of the wrong type stops it. Every driver checks its keys and options when the\nconnection opens: a key of the wrong kind or a setting that cannot work stops the open; where a\nkey says its environment, the driver sends it to the right address. A connection opens on its\nfirst operation; with `PAYMENT_EAGER=true` every payment connection opens at start, so these\nchecks stop the start too.\n\n**What it brings.**\n\n- With `PAYMENT_EAGER=true` a broken setup fails the deploy, not a customer's payment.",
           "labels": [
             {
               "id": "payment-u42",
@@ -19788,7 +20074,7 @@
           "slug": "payment-u43",
           "title": "Turkish payment providers (2026-11-21)",
           "isPlanned": false,
-          "line": 300,
+          "line": 303,
           "body": "**Situation.** A Turkish rental takes cards through iyzico, Craftgate or PayTR: hosted forms with\nthe buyer and the basket, installments, prices as decimal TL, and callbacks signed with a hash of\nfields in a fixed order.\n\n**In NestJS.** iyzipay-node, or the hash of PayTR written by hand from its PHP example.\n\n**What Leyyo offers.** One driver each, with the same calls as Stripe or Adyen: `checkout` opens\nthe hosted form, `verify` checks the callback, `get` and `refund` work by the payment id. Amounts\nstay integers of minor units; the drivers write the decimals.\n\n**What it brings.**\n\n- A rental can move between the Turkish providers, or add one abroad, in the setup.\n- The order of hashed fields lives in a tested driver, not in the application.",
           "labels": [
             {
@@ -19872,6 +20158,58 @@
                   "package": "@leyyo/payment-paytr",
                   "file": "workspaces/paytr/test/paytr.test.ts",
                   "line": 125
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "payment-u311",
+          "slug": "payment-u311",
+          "title": "Payment connections that open when first used (2026-11-27)",
+          "isPlanned": false,
+          "line": 326,
+          "body": "**Situation.** A rental application sets up Stripe, Craftgate and PayPal, but a test pod, a worker\nand a region use only one of them. Every provider's client is still made at start, and the pod's\nreadiness waits for providers it never calls.\n\n**In NestJS.** A provider written by hand builds its client in `onModuleInit` or in a factory;\ndeferring it is the application's own code, with its own guard against two first calls at once.\n\n**What Leyyo offers.** A payment connection reads and checks its config at start and opens on its\nfirst operation, `verify` of a webhook included; concurrent first operations share one open. Its\nhealth check is `UP` with `{ connection: 'idle' }` until then. `.configure({ eager: true })` or\n`PAYMENT_<DRIVER>_EAGER=true` opens one at start; `PAYMENT_EAGER` decides for all of them.\n\n```ts\nPaymentStripe.configure(PAYMENT_STRIPE_CONFIG); // opens on its first checkout\nPaymentCraftgate.configure(PAYMENT_CRAFTGATE_CONFIG); // PAYMENT_CRAFTGATE_EAGER=true: opens at start\n// PAYMENT_EAGER=true: every payment connection opens at start, whatever the code says\n```\n\n**What it brings.**\n\n- A provider that a process never calls makes no client and delays no start.\n- A wrong config still stops the start; only the open waits.\n- One key opens every provider at start for a deploy that wants them all checked there.\n- The memory connection of the tests (`PaymentMemory`) opens at start, as it loads nothing: a test\n  reads its `native` right after the start. `eager: false` or `PAYMENT_EAGER=false` leaves it for\n  its first operation, to test the lazy path.",
+          "labels": [
+            {
+              "id": "payment-u311",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "payment-t307",
+                  "name": "a connection stays closed at start, healthy, and opens on its first operation, once for concurrent ones",
+                  "package": "@leyyo/payment",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 58
+                },
+                {
+                  "id": "payment-t308",
+                  "name": "a wrong config still stops the start of a connection that would open later",
+                  "package": "@leyyo/payment",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 87
+                },
+                {
+                  "id": "payment-t309",
+                  "name": "an eager connection opens at start, by its option or its key; PAYMENT_EAGER wins over both",
+                  "package": "@leyyo/payment",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 94
+                },
+                {
+                  "id": "payment-t310",
+                  "name": "a payment connection is outbound: no inbound user, no native before its first use, no open after shutdown",
+                  "package": "@leyyo/payment",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 125
+                },
+                {
+                  "id": "payment-t312",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or PAYMENT_EAGER=false leave it for its first use",
+                  "package": "@leyyo/payment",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 150
                 }
               ]
             }
@@ -21104,7 +21442,7 @@
           "title": "A publish-only service opens its pub/sub connection on its first publish",
           "isPlanned": false,
           "line": 508,
-          "body": "**Situation.** A service only publishes signals: an API that sends `caches.entry-changed` and\nsubscribes to nothing. Its pods start often (autoscaling, deploys), and every start connects to\nRedis or NATS though many pods never publish before they are replaced. A CLI task of the same\nimage pays the same to send one message.\n\n**In NestJS.** A `ClientRedis` or `ClientNats` (`ClientProxy`) connects in\n`onApplicationBootstrap` when the code calls `connect()`, else on its first `emit`; the transport\npackage is loaded with the client either way. Whether it connects early or late is decided per\nclient in code.\n\n**What Leyyo offers.** A connection with a `@Subscriber` opens at bootstrap; any other opens on its\nfirst publish (or `subscribe`, `iterate`). Its config is still checked by the start, so a missing\nor wrong value stops it. NATS loads its client library only when the connection opens.\n`.configure({ eager: true })`, `PUBSUB_NATS_EAGER` or `PUBSUB_EAGER` opens it at bootstrap again\nwhere that matters more.\n\n```ts\nPubsubNats.configure(PUBSUB_NATS_CONFIG); // checked at start, opened by the first publish\n\nawait pubsubs.get().publish('caches.entry-changed', { data: { key: 'order:42' } });\n```\n\n**What it brings.**\n\n- A pod that never publishes never connects (and, on NATS, never loads the client); the start is\n  shorter.\n- Readiness is `UP` (`connection: 'idle'`) until the first publish, so a connection nobody used yet\n  never takes a pod out of traffic.\n- Concurrent first publishes share one connect.\n- A task of `leyyo run` mounts no subscriber, so its connection opens only if it publishes.\n- The cost moves to the first publish: it pays the connect, and a wrong secret or an unreachable\n  server shows there, not at start. `PUBSUB_EAGER=true` brings the start-time check back without a\n  code change.\n- A subscriber on a driver that only publishes is a developer error at start\n  (`leyyo.core.connections.inbound-on-outbound`), not a silent subscriber that never runs.",
+          "body": "**Situation.** A service only publishes signals: an API that sends `caches.entry-changed` and\nsubscribes to nothing. Its pods start often (autoscaling, deploys), and every start connects to\nRedis or NATS though many pods never publish before they are replaced. A CLI task of the same\nimage pays the same to send one message.\n\n**In NestJS.** A `ClientRedis` or `ClientNats` (`ClientProxy`) connects in\n`onApplicationBootstrap` when the code calls `connect()`, else on its first `emit`; the transport\npackage is loaded with the client either way. Whether it connects early or late is decided per\nclient in code.\n\n**What Leyyo offers.** A connection with a `@Subscriber` opens at bootstrap; any other opens on its\nfirst publish (or `subscribe`, `iterate`). Its config is still checked by the start, so a missing\nor wrong value stops it. NATS loads its client library only when the connection opens.\n`.configure({ eager: true })`, `PUBSUB_NATS_EAGER` or `PUBSUB_EAGER` opens it at bootstrap again\nwhere that matters more.\n\n```ts\nPubsubNats.configure(PUBSUB_NATS_CONFIG); // checked at start, opened by the first publish\n\nawait pubsubs.get().publish('caches.entry-changed', { data: { key: 'order:42' } });\n```\n\n**What it brings.**\n\n- A pod that never publishes never connects (and, on NATS, never loads the client); the start is\n  shorter.\n- Readiness is `UP` (`connection: 'idle'`) until the first publish, so a connection nobody used yet\n  never takes a pod out of traffic.\n- Concurrent first publishes share one connect.\n- A task of `leyyo run` mounts no subscriber, so its connection opens only if it publishes.\n- The cost moves to the first publish: it pays the connect, and a wrong secret or an unreachable\n  server shows there, not at start. `PUBSUB_EAGER=true` brings the start-time check back without a\n  code change.\n- A subscriber on a driver that only publishes is a developer error at start\n  (`leyyo.core.connections.inbound-on-outbound`), not a silent subscriber that never runs.\n- The memory connection of the tests (`PubsubMemory`) opens at bootstrap, as it loads nothing: a\n  test finds it open right after the start. `eager: false` or `PUBSUB_EAGER=false` leaves it for\n  its first use, to test the lazy path.",
           "labels": [
             {
               "id": "pubsub-u169",
@@ -21145,6 +21483,27 @@
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/health.test.ts",
                   "line": 94
+                },
+                {
+                  "id": "pubsub-t171",
+                  "name": "a first open that fails: a required connection fails the call as unavailable and opens again on its next use; an optional one is marked down, fails at once and is opened again in the background",
+                  "package": "@leyyo/pubsub",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 258
+                },
+                {
+                  "id": "pubsub-t172",
+                  "name": "a first ping opens a connection left for its first use, once for concurrent pings",
+                  "package": "@leyyo/pubsub",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 324
+                },
+                {
+                  "id": "pubsub-t173",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or PUBSUB_EAGER=false leave it for its first use",
+                  "package": "@leyyo/pubsub",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 350
                 }
               ]
             }
@@ -21155,7 +21514,7 @@
           "slug": "pubsub-u170",
           "title": "Web pods and worker pods from one image",
           "isPlanned": false,
-          "line": 548,
+          "line": 551,
           "body": "**Situation.** One service image holds the HTTP API and the subscribers. The team wants web pods\nthat only serve requests (and publish) and worker pods that take the signals, scaled apart,\nwithout building two images or two entry points.\n\n**In NestJS.** The microservice transports are started by `connectMicroservice` and\n`startAllMicroservices` in `main.ts`; a second role means a second bootstrap file, or an\nenvironment check around those calls written by hand.\n\n**What Leyyo offers.** `PUBSUB_LISTENERS=off` on the web pods (or `PUBSUB_REDIS_LISTENERS=off`,\n`.configure({ listeners: false })` for one connection). The subscribers are compiled and checked\nat bootstrap but not subscribed, logged once at `info`, and listed as `held` in the connection's\nhealth check. The connection then opens only for a publish. `subscribers.start(connection?)`\nsubscribes them later, from a command or a hub message, when a pod should take messages after\nall.\n\n```bash\n# web pods\nPUBSUB_LISTENERS=off\n# worker pods: nothing to set, the subscribers subscribe at bootstrap\n```\n\n**What it brings.**\n\n- One image, one `main.ts`; the role of a pod is one environment variable of its deployment.\n- Web pods never listen, so they spend no handler work on signals meant for the workers.\n- An operator sees on `/infra/ready` which subscribers a pod holds back.\n- A wrong subscriber is still caught at start on every pod, held back or not.\n- Pub/sub keeps nothing: a held subscriber gets only what is published after\n  `subscribers.start(...)`.",
           "labels": [
             {
@@ -22340,7 +22699,7 @@
           "title": "A queue connection opens when it is first used",
           "isPlanned": false,
           "line": 489,
-          "body": "**Situation.** An API service adds a report job now and then; the jobs run elsewhere. Opening the\nqueue's connection at every start costs a Redis or PostgreSQL connection per pod, and a queue server\nthat is down at that moment holds the start of a service that may not add a job for hours.\n\n**In NestJS.** `BullModule.registerQueue` (`@nestjs/bullmq`) makes the BullMQ queue when the module\nstarts, and its ioredis connection connects then; opening it later is code by hand.\n\n**What Leyyo offers.** A connection opens at bootstrap only when a pulling worker takes jobs from\nit or it is eager; any other opens on its first add, concurrent first adds sharing one open. The\nconfig is still read and checked at bootstrap.\n\n```ts\nQueuePgboss.configure(QUEUE_PGBOSS_CONFIG); // no worker in this service: opens on its first add\nQueuePgboss.create('reports')\n  .configure({ ...options, eager: true })\n  .attach(); // at bootstrap\n```\n\n**What it brings.**\n\n- No connection to the queue server from a pod that never adds a job.\n- A wrong key still stops the start; only what the server alone can refuse (a password) shows on\n  the first add.\n- Until it opens, the health check is `UP` with `{ connection: 'idle' }`.\n- `QUEUE_EAGER=true` opens every connection at bootstrap without a code change, for a service that\n  wants its queue checked at start; `QUEUE_EAGER=false` turns the `eager` of the setups off.\n- A task of `leyyo run` starts no worker, so it opens a connection only when it adds a job.\n\n**Why it is shaped this way.** Whether a connection is needed at start follows from what is\nmounted on it: a pulling worker must take jobs from the first second, a dispatcher only needs the\nconnection when it adds. A pushed worker takes nothing from its connection, so it opens nothing. A\nworker on a driver that only adds jobs is a mistake of the setup, so it stops the start\n(`leyyo.core.connections.inbound-on-outbound`).",
+          "body": "**Situation.** An API service adds a report job now and then; the jobs run elsewhere. Opening the\nqueue's connection at every start costs a Redis or PostgreSQL connection per pod, and a queue server\nthat is down at that moment holds the start of a service that may not add a job for hours.\n\n**In NestJS.** `BullModule.registerQueue` (`@nestjs/bullmq`) makes the BullMQ queue when the module\nstarts, and its ioredis connection connects then; opening it later is code by hand.\n\n**What Leyyo offers.** A connection opens at bootstrap only when a pulling worker takes jobs from\nit or it is eager; any other opens on its first add, concurrent first adds sharing one open. The\nconfig is still read and checked at bootstrap.\n\n```ts\nQueuePgboss.configure(QUEUE_PGBOSS_CONFIG); // no worker in this service: opens on its first add\nQueuePgboss.create('reports')\n  .configure({ ...options, eager: true })\n  .attach(); // at bootstrap\n```\n\n**What it brings.**\n\n- No connection to the queue server from a pod that never adds a job.\n- A wrong key still stops the start; only what the server alone can refuse (a password) shows on\n  the first add.\n- Until it opens, the health check is `UP` with `{ connection: 'idle' }`.\n- `QUEUE_EAGER=true` opens every connection at bootstrap without a code change, for a service that\n  wants its queue checked at start; `QUEUE_EAGER=false` turns the `eager` of the setups off.\n- A task of `leyyo run` starts no worker, so it opens a connection only when it adds a job.\n- The memory queue of the tests (`QueueMemory`) opens at bootstrap, as it loads nothing: a test\n  finds it open right after the start. `eager: false` or `QUEUE_EAGER=false` leaves it for its\n  first use, to test the lazy path.\n\n**Why it is shaped this way.** Whether a connection is needed at start follows from what is\nmounted on it: a pulling worker must take jobs from the first second, a dispatcher only needs the\nconnection when it adds. A pushed worker takes nothing from its connection, so it opens nothing. A\nworker on a driver that only adds jobs is a mistake of the setup, so it stops the start\n(`leyyo.core.connections.inbound-on-outbound`).",
           "labels": [
             {
               "id": "queue-u225",
@@ -22374,6 +22733,27 @@
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
                   "line": 167
+                },
+                {
+                  "id": "queue-t228",
+                  "name": "a first open that fails: a required connection fails the call as unavailable and opens again on its next use; an optional one is marked down, fails at once and is opened again in the background",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 278
+                },
+                {
+                  "id": "queue-t230",
+                  "name": "it stays closed at start and opens on its first add; QUEUE_QSTASH_EAGER opens it at start, QUEUE_QSTASH_LISTENERS is read",
+                  "package": "@leyyo/queue-qstash",
+                  "file": "workspaces/qstash/test/lazy.test.ts",
+                  "line": 61
+                },
+                {
+                  "id": "queue-t231",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or QUEUE_EAGER=false leave it for its first use",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 336
                 }
               ]
             }
@@ -22384,7 +22764,7 @@
           "slug": "queue-u226",
           "title": "Web pods and worker pods from one image",
           "isPlanned": false,
-          "line": 527,
+          "line": 530,
           "body": "**Situation.** One image runs as web pods that serve HTTP and add jobs, and as worker pods that run\nthem. The web pods must not run jobs: their CPU and memory are sized for HTTP, and a long report\nwould slow the answers.\n\n**In NestJS.** The application leaves the `@Processor` classes out of the web pods' module, or\nreads a variable of its own to skip them; there is no per-connection switch.\n\n**What Leyyo offers.** `listeners: false` on a connection, or `QUEUE_LISTENERS=off` for every\nconnection of the pod, holds the workers back: they are compiled at bootstrap, logged once, listed\nby `workers.held()` and in the health check, and start on `workers.start()`.\n\n```ts\n// worker pods leave QUEUE_LISTENERS unset; web pods set QUEUE_LISTENERS=off\nawait workers.start('reports'); // later, from a command or a hub message\n```\n\n**What it brings.**\n\n- The same code and image for both roles; the deployment sets one variable.\n- A held worker does not open its connection; a web pod opens it on its first add only.\n- The health check shows `held: ['ReportWorker']`, so an operator sees what waits, and it never\n  makes the check `DOWN`.",
           "labels": [
             {
@@ -22408,7 +22788,7 @@
           "slug": "queue-u227",
           "title": "The queue library loads only when a connection opens",
           "isPlanned": false,
-          "line": 554,
+          "line": 557,
           "body": "**Situation.** A service imports `@leyyo/queue-aws` for jobs that run in some deployments only.\nLoading the AWS SDK, BullMQ or pg-boss in every process costs memory and start time for nothing.\n\n**In NestJS.** `@nestjs/bullmq` imports BullMQ with the module, whether or not a queue is used.\n\n**What Leyyo offers.** The drivers load their library when the connection opens, not when the\npackage is imported. The libraries are re-exported only from the `/sdk` entries\n(`import { bullmq } from '@leyyo/queue-bullmq/sdk'`, `import { pgboss } from '@leyyo/queue-pgboss/sdk'`,\n`import { sqs } from '@leyyo/queue-aws/sdk'`), so importing a driver loads none.\n\n**What it brings.**\n\n- A process whose connection never opens never loads the library.\n- Code that needs the library's types or classes imports them from `/sdk` and loads it knowingly.",
           "labels": [
             {
@@ -22429,6 +22809,13 @@
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/lazy.test.ts",
                   "line": 14
+                },
+                {
+                  "id": "queue-t229",
+                  "name": "the main entry loads no pg-boss; pg-boss comes from /sdk",
+                  "package": "@leyyo/queue-pgboss",
+                  "file": "workspaces/pgboss/test/lazy.test.ts",
+                  "line": 14
                 }
               ]
             }
@@ -22439,7 +22826,7 @@
           "slug": "queue-u26",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 573,
+          "line": 576,
           "body": "- Retries with a fixed or doubling wait, delays, priorities and unique keys: `@nestjs/bullmq` has\n  them through BullMQ.\n- Job state and progress (`findJob`, `job.progress`) on drivers that keep them.\n- Prometheus metrics (`queue_jobs_added_total`, `queue_jobs_processed_total`,\n  `queue_job_duration_seconds`) and a health check per connection, with no code once\n  `@leyyo/app-infra` is imported (Nest: `@willsoto/nestjs-prometheus`, `@nestjs/terminus`).\n- Repeated jobs: BullMQ's `repeat` lives in the queue in Nest; in Leyyo they belong to the\n  scheduler (leyyo/scheduler-mono), so Nest is ahead for teams that want them in the queue.\n- A memory queue (`QueueMemory`) and a shared driver suite for tests.",
           "labels": [
             {
@@ -23319,7 +23706,7 @@
           "title": "Sixteen search engines, one API (2026-11-07)",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** A shop starts its product search on PostgreSQL full-text search, moves to\nMeilisearch when the catalog grows, and a customer on Azure asks for Azure AI Search. Each engine\nhas its own client, its own index definition, its own query language and its own idea of a page.\nEvery move is a rewrite of the search layer.\n\n**In NestJS.** `@nestjs/elasticsearch` wraps the Elasticsearch client in a module: the client and\nits query DSL as they are, which is the full power of Elasticsearch and the right tool when a\nproject lives on it. For Meilisearch, Typesense, Algolia and the others there are small community\nmodules or a hand-written provider per engine, each with its own API. Nothing is shared between\nthem.\n\n**What Leyyo offers.** Sixteen drivers and a memory engine behind one base: indexes with typed\nfields (`ensureIndex`, `define`, `hasIndex`, `dropIndex`), documents (`upsert`, `get`, `delete`,\n`count`) and `search`, with the same setup chain, opened at bootstrap and closed at shutdown, and\ninjected by name:\n\n```ts\nimport { SearchMeili } from '@leyyo/search-meili';\n\nconst catalog = SearchMeili.create('catalog').configure({ url, apiKey, timeoutMs: 5_000 }).attach();\n\nawait catalog.ensureIndex('products', {\n  fields: {\n    name: { type: 'text', weight: 3 },\n    brand: 'keyword',\n    price: 'number',\n    createdAt: 'date',\n    tags: { type: 'keyword', isArray: true },\n  },\n  synonyms: [['sofa', 'couch']],\n});\nawait catalog.upsert('products', [{ id: 'p1', name: 'Red shoe', price: 20, tags: ['sale'] }]);\nconst { items, total, facets } = await catalog.search('products', {\n  query: 'red sho',\n  where: [{ name: 'tags', op: 'intersects', values: ['sale', 'new'] }],\n  orderBy: [{ name: 'price', direction: 'asc' }],\n  facets: ['brand'],\n  limit: 20,\n  offset: 0,\n});\n```\n\n**What it brings.**\n\n- Elasticsearch, OpenSearch, Meilisearch, Typesense, Algolia, Azure AI Search, Solr, Manticore,\n  Couchbase Search, PostgreSQL full-text search, MongoDB Atlas Search, Redis Query Engine and the\n  in-process FlexSearch, Fuse.js, MiniSearch and Orama are swapped by changing one setup line.\n- A prototype runs on an in-process engine with no server and moves to a server engine unchanged.\n- What the base does not cover is still at hand through `native`, the engine's own client.\n\n**Why it is shaped this way.** A thin layer over every engine, not a new search language: the base\nkeeps what every engine can run the same way, and each driver says what it has (`filterOps`,\n`hasFacets`, `hasSynonyms`, `languages`, `hasTypoSettings`, `hasFieldWeights`). A request for a\nfeature the engine lacks is a developer error (`leyyo.search.unsupported-filter`,\n`leyyo.search.unsupported-setting`), found in the first test, never ignored in silence.",
+          "body": "**Situation.** A shop starts its product search on PostgreSQL full-text search, moves to\nMeilisearch when the catalog grows, and a customer on Azure asks for Azure AI Search. Each engine\nhas its own client, its own index definition, its own query language and its own idea of a page.\nEvery move is a rewrite of the search layer.\n\n**In NestJS.** `@nestjs/elasticsearch` wraps the Elasticsearch client in a module: the client and\nits query DSL as they are, which is the full power of Elasticsearch and the right tool when a\nproject lives on it. For Meilisearch, Typesense, Algolia and the others there are small community\nmodules or a hand-written provider per engine, each with its own API. Nothing is shared between\nthem.\n\n**What Leyyo offers.** Sixteen drivers and a memory engine behind one base: indexes with typed\nfields (`ensureIndex`, `define`, `hasIndex`, `dropIndex`), documents (`upsert`, `get`, `delete`,\n`count`) and `search`, with the same setup chain, opened on their first call (at bootstrap when\neager) and closed at shutdown, and injected by name:\n\n```ts\nimport { SearchMeili } from '@leyyo/search-meili';\n\nconst catalog = SearchMeili.create('catalog').configure({ url, apiKey, timeoutMs: 5_000 }).attach();\n\nawait catalog.ensureIndex('products', {\n  fields: {\n    name: { type: 'text', weight: 3 },\n    brand: 'keyword',\n    price: 'number',\n    createdAt: 'date',\n    tags: { type: 'keyword', isArray: true },\n  },\n  synonyms: [['sofa', 'couch']],\n});\nawait catalog.upsert('products', [{ id: 'p1', name: 'Red shoe', price: 20, tags: ['sale'] }]);\nconst { items, total, facets } = await catalog.search('products', {\n  query: 'red sho',\n  where: [{ name: 'tags', op: 'intersects', values: ['sale', 'new'] }],\n  orderBy: [{ name: 'price', direction: 'asc' }],\n  facets: ['brand'],\n  limit: 20,\n  offset: 0,\n});\n```\n\n**What it brings.**\n\n- Elasticsearch, OpenSearch, Meilisearch, Typesense, Algolia, Azure AI Search, Solr, Manticore,\n  Couchbase Search, PostgreSQL full-text search, MongoDB Atlas Search, Redis Query Engine and the\n  in-process FlexSearch, Fuse.js, MiniSearch and Orama are swapped by changing one setup line.\n- A prototype runs on an in-process engine with no server and moves to a server engine unchanged.\n- What the base does not cover is still at hand through `native`, the engine's own client.\n\n**Why it is shaped this way.** A thin layer over every engine, not a new search language: the base\nkeeps what every engine can run the same way, and each driver says what it has (`filterOps`,\n`hasFacets`, `hasSynonyms`, `languages`, `hasTypoSettings`, `hasFieldWeights`). A request for a\nfeature the engine lacks is a developer error (`leyyo.search.unsupported-filter`,\n`leyyo.search.unsupported-setting`), found in the first test, never ignored in silence.",
           "labels": [{ "id": "search-u16", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -23382,7 +23769,7 @@
           "title": "One connection for the database and its search (2026-11-08)",
           "isPlanned": true,
           "line": 211,
-          "body": "**Situation.** PostgreSQL full-text search, MongoDB Atlas Search, the Couchbase Search service and\nthe Redis Query Engine run on servers the application already connects to.\n\n**In NestJS.** The search code opens a second client to the same server, or reaches into the ORM's\nconnection by hand.\n\n**What Leyyo offers.** `SearchPostgres`, `SearchMongo`, `SearchCouchbase` and `SearchRedis` build\non `@leyyo/sql-postgres`, `@leyyo/document-mongodb`, `@leyyo/document-couchbase` and\n`@leyyo/cache-redis`, fall back to their config keys and share an attached connection with the same\nparameters.\n\n**What it brings.**\n\n- One pool per server, and no second set of config keys.",
+          "body": "**Situation.** PostgreSQL full-text search, MongoDB Atlas Search, the Couchbase Search service and\nthe Redis Query Engine run on servers the application already connects to.\n\n**In NestJS.** The search code opens a second client to the same server, or reaches into the ORM's\nconnection by hand.\n\n**What Leyyo offers.** `SearchPostgres`, `SearchMongo`, `SearchCouchbase` and `SearchRedis` build\non `@leyyo/sql-postgres`, `@leyyo/document-mongodb`, `@leyyo/document-couchbase` and\n`@leyyo/cache-redis`, fall back to their config keys and share an attached connection with the same\nparameters when they open; the root keys `SQL_POSTGRES_EAGER` and `CACHE_REDIS_EAGER` fall back into the search engine too.\n\n**What it brings.**\n\n- One pool per server, and no second set of config keys.",
           "labels": [{ "id": "search-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -23400,24 +23787,77 @@
           "title": "Health checks, metrics and hooks per engine (2026-11-08, 2026-11-16)",
           "isPlanned": true,
           "line": 259,
-          "body": "**Situation.** Operations want each engine on the health page and its latency in Prometheus.\n\n**In NestJS.** A custom terminus indicator (one exists for Elasticsearch through its client) and\ncounters per engine.\n\n**What Leyyo offers.** A non-critical health check `search-<name>` per engine and the operation\nmetrics (`search_operations_total`, ...) through `metricFactory` of `@leyyo/core`, measured in the\nbase; `searches.hook(...)` for `search.opened` / `search.closed`, with the secrets of the config as\nHMAC digests.\n\n**What it brings.**\n\n- Every driver is measured and reported the same way with no code of its own.",
+          "body": "**Situation.** Operations want each engine on the health page and its latency in Prometheus.\n\n**In NestJS.** A custom terminus indicator (one exists for Elasticsearch through its client) and\ncounters per engine.\n\n**What Leyyo offers.** A non-critical health check `search-<name>` per engine (`UP` and idle until\nthe engine opens, so readiness never waits for an engine not yet used) and the operation\nmetrics (`search_operations_total`, ...) through `metricFactory` of `@leyyo/core`, measured in the\nbase; `searches.hook(...)` for `search.opened` / `search.closed`, with the secrets of the config as\nHMAC digests.\n\n**What it brings.**\n\n- Every driver is measured and reported the same way with no code of its own.",
           "labels": [{ "id": "search-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
           "id": "search-u26",
           "slug": "search-u26",
           "title": "Migrations of a search engine, one pod at a time or one job (2026-11-20)",
-          "isPlanned": true,
-          "line": 277,
+          "isPlanned": false,
+          "line": 278,
           "body": "**Situation.** Velo's catalog search gets a `brand` facet: a new index with the field, the\nproducts copied into it and the alias switched. Three pods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for search indexes; teams write a script per change and\nrun it by hand or in CI, with no history of what ran where.\n\n**What Leyyo offers.** `@leyyo/search-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the engine. Where the engine can write a document\nconditionally (Elasticsearch, OpenSearch, Solr, MongoDB, Couchbase, Redis, PostgreSQL) a lease\nrecord keeps the pods apart; where it cannot (Meilisearch, Typesense, Algolia, Azure AI Search,\nManticore) the migrations run only as a task of a deploy job, and a start that asks for them\nfails as a developer error.\n\n```ts\nsearchMigrations.define({ connection: 'main', version: 2, name: 'products-with-brand', up });\n// leyyo migrate search --elastic   or   SEARCH_MIGRATE_ON_START=true\n```\n\n**What it brings.**\n\n- A reindex runs once per deploy, recorded beside the indexes.\n- An engine that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** A lease kept in another data source would tie the search engine to\na SQL or Redis connection the application may not have; one process of a deploy job is the plain\nway to run once where the engine cannot help.",
-          "labels": [{ "id": "search-u26", "kind": "use-case", "text": null, "tests": [] }]
+          "labels": [
+            {
+              "id": "search-u26",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "search-t367",
+                  "name": "SEARCH_MIGRATE_ON_START opens every engine at start before it migrates; without it they stay idle",
+                  "package": "@leyyo/search-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 202
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "search-u368",
+          "slug": "search-u368",
+          "title": "Search engines that open on their first call (2026-11-27)",
+          "isPlanned": false,
+          "line": 309,
+          "body": "**Situation.** One image runs web pods and worker pods. Only the workers index and search\nElasticsearch; the web pods import the same modules but never touch search. An engine opened at\nstart would make every web pod load the Elasticsearch client and connect, and a wrong secret would\nstop pods that never search.\n\n**In NestJS.** `ElasticsearchModule.register(...)` creates its client when the module is\ninstantiated, so every pod that imports the module loads the library and holds a client; deferring\nit means a provider of its own with a lazy getter, and the library is loaded by the import anyway.\n\n**What Leyyo offers.** An engine opens on its first call: the driver loads its library with\n`await import(...)` then, and concurrent first calls share one open. The config is still read and\nchecked at start. `eager` (`.configure({ eager: true })`, `SEARCH_{DRIVER}_EAGER`) opens an engine\nat bootstrap; `SEARCH_EAGER` decides for every engine of the process, either way. `SearchMemory`\nis eager by default; the in-process drivers (FlexSearch, Fuse.js, Orama, MiniSearch) are lazy like\nthe others.\n\n```ts\nimport { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library\nimport { elasticsearch } from '@leyyo/search-elastic/sdk'; // the library, only where needed\n\nSearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // opens on a search\n// SEARCH_EAGER=true   in a deployment that wants a wrong secret to stop the start\n```\n\n**What it brings.**\n\n- Web pods that never touch search never load the SDK nor connect; their start is shorter.\n- Readiness does not wait for an engine not yet used: its health check is `UP` and idle.\n- `SEARCH_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters\n  more than a fast start.\n- A wrong config is still a failed start, opened or not.",
+          "labels": [
+            {
+              "id": "search-u368",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "search-t364",
+                  "name": "stays idle at start, opens on its first call once for concurrent calls; a wrong config still stops the start",
+                  "package": "@leyyo/search",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 17
+                },
+                {
+                  "id": "search-t365",
+                  "name": "eager, the memory default and SEARCH_EAGER decide what opens at start; the area key wins",
+                  "package": "@leyyo/search",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 57
+                },
+                {
+                  "id": "search-t366",
+                  "name": "the main entry and the start load no library, the open does; SEARCH_ELASTIC_EAGER opens at start; the client comes from /sdk",
+                  "package": "@leyyo/search-elastic",
+                  "file": "workspaces/elastic/test/lazy.test.ts",
+                  "line": 38
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "search-u27",
           "slug": "search-u27",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 308,
+          "line": 345,
           "body": "- **The engine's own client.** `native` gives the library's client, as `@nestjs/elasticsearch`\n  gives `ElasticsearchService`.\n- **Several named engines.** Done in Nest with one module registration each; here by\n  `create(name)` and `@InjectSearch(name)`.",
           "labels": [{ "id": "search-u27", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -26386,7 +26826,7 @@
           "title": "A wrong account found at the start (2026-11-21)",
           "isPlanned": false,
           "line": 239,
-          "body": "**Situation.** A deploy carries a malformed Twilio account SID, a Sinch region that does not\nexist, or no password for Netgsm. Nothing fails until the first customer asks for a code.\n\n**In NestJS.** The SDK client is built without a check; the first send finds the problem.\n\n**What Leyyo offers.** Every driver checks its credentials and options at connect and stops the\nstart when one is missing or malformed. The health check of the Turkish operators reads the\nbalance or the credits, so an emptied account shows on the dashboard.\n\n**What it brings.**\n\n- A broken setup fails the deploy's readiness, not a customer's sign-in.",
+          "body": "**Situation.** A deploy carries a malformed Twilio account SID, a Sinch region that does not\nexist, or no password for Netgsm. Nothing fails until the first customer asks for a code.\n\n**In NestJS.** The SDK client is built without a check; the first send finds the problem.\n\n**What Leyyo offers.** The config and the sender of every connection are read and checked at\nstart. Every driver checks its credentials and options when the connection opens and stops the\nopen when one is missing or malformed. A connection opens on its first send; with\n`SMS_EAGER=true` every SMS connection opens at start, so these checks stop the start too. Once a\nconnection is open, the health check of the Turkish operators reads the balance or the credits, so\nan emptied account shows on the dashboard.\n\n**What it brings.**\n\n- With `SMS_EAGER=true` a broken setup fails the deploy, not a customer's sign-in.",
           "labels": [
             {
               "id": "sms-u32",
@@ -26493,7 +26933,7 @@
           "slug": "sms-u33",
           "title": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
           "isPlanned": false,
-          "line": 258,
+          "line": 261,
           "body": "**Situation.** Tencent Cloud, Alibaba Cloud, Huawei Cloud and Azure Communication Services sign\neach request with their own schemes (TC3, ACS3, X-WSSE, Azure's HMAC). Their SDKs bring their own\nHTTP stacks and retries.\n\n**In NestJS.** The vendor SDK of each.\n\n**What Leyyo offers.** The drivers send through `HttpClient` with the signers of\n`@leyyo/http-signers`; the tests hold a signature that equals the one of each vendor's official\nSDK. ACS signs with its access key or takes an Entra ID token of `@leyyo/cloud-azure`.\n\n**What it brings.**\n\n- One HTTP stack, one timeout and one error mapping; no retries that bill twice.",
           "labels": [
             {
@@ -26587,7 +27027,7 @@
           "slug": "sms-u34",
           "title": "Amazon SMS with the AWS credential chain (2026-11-21)",
           "isPlanned": false,
-          "line": 280,
+          "line": 283,
           "body": "**Situation.** A service on EKS sends SMS through AWS End User Messaging with the role of its\nKubernetes service account; locally the developer uses a profile.\n\n**In NestJS.** The AWS SDK set up by hand, its retries on by default.\n\n**What Leyyo offers.** `@leyyo/sms-aws` takes its region and credential fields from\n`@leyyo/cloud-aws` (keys, a profile, a role, a web identity token file) under `SMS_AWS_*`, one\nattempt per send, one `SendTextMessage` per recipient.\n\n**What it brings.**\n\n- The same credential options as every other AWS data source; options that do not fit together\n  fail at connect, before AWS.",
           "labels": [
             {
@@ -26626,6 +27066,58 @@
               ]
             }
           ]
+        },
+        {
+          "id": "sms-u295",
+          "slug": "sms-u295",
+          "title": "SMS connections that open when first used (2026-11-27)",
+          "isPlanned": false,
+          "line": 303,
+          "body": "**Situation.** A rental service sets up Netgsm, Twilio and AWS End User Messaging, but a worker\nsends only reminders through Netgsm and a test pod sends nothing. Every provider's client is still\nmade at start, the AWS SDK is loaded into every process, and readiness waits for providers the\nprocess never calls.\n\n**In NestJS.** A provider written by hand builds its client in `onModuleInit` or in a factory;\ndeferring it, and loading the SDK only then, is the application's own code, with its own guard\nagainst two first sends at once.\n\n**What Leyyo offers.** An SMS connection reads its config and checks its sender at start and opens\non its first send or ping; concurrent first sends share one open, and a message that fails its\nchecks never opens it. Its health check is `UP` with `{ connection: 'idle' }` until then.\n`@leyyo/sms-aws` loads the AWS SDK only when it opens. `.configure({ eager: true })` or\n`SMS_<DRIVER>_EAGER=true` opens one at start; `SMS_EAGER` decides for all of them.\n\n```ts\nSmsNetgsm.configure(SMS_NETGSM_CONFIG); // opens on its first send\nSmsAws.named('alerts').configure(SMS_AWS_CONFIG); // SMS_AWS_ALERTS_EAGER=true: opens at start\n// SMS_EAGER=true: every SMS connection opens at start, whatever the code says\n```\n\n**What it brings.**\n\n- A provider that a process never calls makes no client, loads no SDK and delays no start.\n- A wrong config or sender still stops the start; only the open waits.\n- One key opens every provider at start for a deploy that wants them all checked there.\n- The memory connection of the tests (`SmsMemory`) opens at start, as it loads nothing: a test\n  reads its `native` right after the start. `eager: false` or `SMS_EAGER=false` leaves it for its\n  first send, to test the lazy path.",
+          "labels": [
+            {
+              "id": "sms-u295",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "sms-t291",
+                  "name": "a connection stays closed at start, healthy, and opens on its first send, once for concurrent ones, as on its first ping; nothing inbound may use it",
+                  "package": "@leyyo/sms",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 20
+                },
+                {
+                  "id": "sms-t292",
+                  "name": "eager opens at start; SMS_EAGER wins over the option either way",
+                  "package": "@leyyo/sms",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 66
+                },
+                {
+                  "id": "sms-t293",
+                  "name": "a wrong sender stops the start without an open; a wrong message never opens",
+                  "package": "@leyyo/sms",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 97
+                },
+                {
+                  "id": "sms-t294",
+                  "name": "importing and starting load no SDK; the first send does, SMS_AWS_EAGER at start",
+                  "package": "@leyyo/sms-aws",
+                  "file": "workspaces/aws/test/lazy.test.ts",
+                  "line": 35
+                },
+                {
+                  "id": "sms-t296",
+                  "name": "a memory connection opens at start, so its native reads at once; eager: false or SMS_EAGER=false leave it for its first use",
+                  "package": "@leyyo/sms",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 117
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -26648,7 +27140,7 @@
           "title": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
           "isPlanned": true,
           "line": 46,
-          "body": "**Situation.** A service talks to its main PostgreSQL, a reporting replica and a local SQLite\ncache. Each library has its own config shape, its own pool options and its own env variables.\n\n**In NestJS.** `TypeOrmModule.forRoot` / `forRootAsync` with named connections and\n`@InjectDataSource('reports')`, which is mature for TypeORM. Raw drivers (`pg`, `mysql2`) get a\ncustom provider per project.\n\n**What Leyyo offers.** One setup chain per driver with the same Leyyo options, a config class per\ndriver (`SQL_POSTGRES_*`, a named connection `SQL_POSTGRES_REPORTS_*`), a pool by name and a lazy\n`@InjectSql` accessor.\n\n```ts\nSqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_*\nSqlSqlite.create('cache').configure({ file: './data/cache.db' }).attach();\n\n@Injectable()\nclass ReportService {\n  @InjectSql(SqlPostgres, 'reports') accessor pg!: SqlPostgres; // typed `native`: pg's Pool\n}\n```\n\n**What it brings.**\n\n- The same options (`pool`, `connectTimeoutMs`, `statementTimeoutMs`, `ssl`) on PostgreSQL,\n  MySQL, SQL Server, Oracle and SQLite.\n- Connections open at bootstrap and close at shutdown, with a bounded close (8 s) that never holds\n  the process.\n- The driver is the only package that installs its library, so one copy runs per process.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API.",
+          "body": "**Situation.** A service talks to its main PostgreSQL, a reporting replica and a local SQLite\ncache. Each library has its own config shape, its own pool options and its own env variables.\n\n**In NestJS.** `TypeOrmModule.forRoot` / `forRootAsync` with named connections and\n`@InjectDataSource('reports')`, which is mature for TypeORM. Raw drivers (`pg`, `mysql2`) get a\ncustom provider per project.\n\n**What Leyyo offers.** One setup chain per driver with the same Leyyo options, a config class per\ndriver (`SQL_POSTGRES_*`, a named connection `SQL_POSTGRES_REPORTS_*`), a pool by name and a lazy\n`@InjectSql` accessor.\n\n```ts\nSqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_*\nSqlSqlite.create('cache').configure({ file: './data/cache.db' }).attach();\n\n@Injectable()\nclass ReportService {\n  @InjectSql(SqlPostgres, 'reports') accessor pg!: SqlPostgres; // typed `native`: pg's Pool\n}\n```\n\n**What it brings.**\n\n- The same options (`pool`, `connectTimeoutMs`, `statementTimeoutMs`, `ssl`) on PostgreSQL,\n  MySQL, SQL Server, Oracle and SQLite.\n- Connections open on their first statement (at bootstrap when eager) and close at shutdown, with\n  a bounded close (8 s) that never holds the process.\n- The driver is the only package that installs its library, so one copy runs per process.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API.",
           "labels": [
             { "id": "sql-u13", "kind": "use-case", "text": null, "tests": [] },
             {
@@ -26797,14 +27289,14 @@
                   "name": "a taken key names its table and columns, or the index of an expression; never the values",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 178
+                  "line": 180
                 },
                 {
                   "id": "sql-t289",
                   "name": "the uniques of a setup are given once",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 205
+                  "line": 207
                 }
               ]
             }
@@ -26870,11 +27362,72 @@
           ]
         },
         {
+          "id": "sql-u309",
+          "slug": "sql-u309",
+          "title": "A SQL connection that opens on its first statement (2026-11-27)",
+          "isPlanned": false,
+          "line": 359,
+          "body": "**Situation.** A service attaches a PostgreSQL connection for a few admin endpoints and a reporting\nreplica that only a nightly job reads. Its pods start often (autoscaling, deploys), and every start\nloads `pg`, opens both pools and waits for them, though most pods never touch the replica before\nthey are replaced. A CLI task of the same image pays the same to run one statement.\n\n**In NestJS.** `TypeOrmModule` initializes its `DataSource` when the module starts and retries\nuntil it connects, unless `manualInitialization` is set and the code calls `initialize()` itself;\nPrisma connects on its first query unless `$connect()` is called. The driver package is imported\nwith the module either way, and whether a connection opens early or late is decided per module in\ncode.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `transaction`, `stream` or\n`batch`; its config is still read and checked at start, with every other section, so a missing key\nstops the start. The driver loads its library only when the connection opens, and keeps it out of\nits main entry (`@leyyo/sql-postgres/sdk`). `.configure({ eager: true })`, `SQL_POSTGRES_EAGER` or\n`SQL_EAGER` opens it at bootstrap again where that matters more.\n\n```ts\nSqlPostgres.configure(SQL_POSTGRES_CONFIG); // checked at start, opened by its first statement\nSqlPostgres.named('reports').configure(SQL_POSTGRES_CONFIG); // SQL_POSTGRES_REPORTS_EAGER=true to open it at start\n\nawait sqls.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic.\n- Concurrent first statements share one open.\n- A first open that fails costs one statement: a required connection fails it and tries again on\n  its next; an optional one is marked down, fails its statements at once and is opened again in\n  the background.\n- The cost moves to the first statement: it pays the connect and the load, and a wrong password\n  or an unreachable server shows there, not at start. `SQL_EAGER=true` brings the start-time check\n  back without a code change.\n- knex and Kysely share the connection as before (`eager` is not a connection parameter) and open\n  it at their own start; migrations and seeds at start open only the connections they have steps\n  for.",
+          "labels": [
+            {
+              "id": "sql-u309",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "sql-t304",
+                  "name": "a connection that is not eager stays closed at start, healthy, and opens on its first statement, once for concurrent ones",
+                  "package": "@leyyo/sql",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 50
+                },
+                {
+                  "id": "sql-t305",
+                  "name": "eager and SQL_EAGER open at start, the area key winning; a driver default opens unless eager is false; every config is read at start",
+                  "package": "@leyyo/sql",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 100
+                },
+                {
+                  "id": "sql-t306",
+                  "name": "the first statement of a connection that cannot open fails with its error; an optional one is marked down, a required one tries again on the next",
+                  "package": "@leyyo/sql",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 150
+                },
+                {
+                  "id": "sql-t307",
+                  "name": "a knex sharing a connection left for its first use opens it at its start, through the connection; eager does not keep them apart",
+                  "package": "@leyyo/sql-knex",
+                  "file": "workspaces/knex/test/knex.test.ts",
+                  "line": 814
+                },
+                {
+                  "id": "sql-t308",
+                  "name": "with SQL_MIGRATE_ON_START and SQL_SEED_ON_START a connection left for its first use opens at start when it has steps; one without stays idle",
+                  "package": "@leyyo/sql-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 417
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sql-u310",
+          "slug": "sql-u310",
+          "title": "Oracle thick mode opens at start (2026-11-27)",
+          "isPlanned": true,
+          "line": 403,
+          "body": "**Situation.** A service talks to an Oracle 11g server through Instant Client (thick mode,\n`SQL_ORACLE_LIB_DIR`) and to a newer one in thin mode. oracledb loads Instant Client once per\nprocess, and never after a connection opened in thin mode. If both connections opened on their\nfirst statement, the order of the first requests would decide whether the thick one can load its\nclient.\n\n**In NestJS.** The application calls `oracledb.initOracleClient(...)` itself, early in `main.ts`,\nbefore any module opens a pool; forgetting it, or a module that opens a thin pool first, shows as\nan error at runtime.\n\n**What Leyyo offers.** A connection in thick mode (`libDir`) is eager by default: it opens at\nbootstrap and loads Instant Client there, before any thin connection opens on its first statement.\nThin connections stay lazy. `eager` of the connection (`SQL_ORACLE_EAGER`) or `SQL_EAGER` still\nwins.\n\n```ts\nSqlOracle.named('legacy').configure(SQL_ORACLE_CONFIG); // SQL_ORACLE_LEGACY_LIB_DIR set: opens at start\nSqlOracle.configure(SQL_ORACLE_CONFIG); // thin: opens on its first statement\n```\n\n**What it brings.**\n\n- Mixed thin and thick connections work whatever order the requests come in.\n- A missing or wrong Instant Client folder fails at start, not on the first request that needs it.\n- No `initOracleClient` call in the application's code.",
+          "labels": [{ "id": "sql-u310", "kind": "use-case", "text": null, "tests": [] }]
+        },
+        {
           "id": "sql-u21",
           "slug": "sql-u21",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 359,
+          "line": 433,
           "body": "- Named connections and injection: `TypeOrmModule` and `@InjectDataSource` give the same for\n  TypeORM; TypeORM supports more databases.\n- knex and Kysely themselves: `nestjs-knex` and `nestjs-kysely` wrap the same libraries.\n- One placeholder style for every database is not offered (todo [3], not possible today); each\n  database keeps its own.",
           "labels": [{ "id": "sql-u21", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -27351,7 +27904,7 @@
           "title": "Fourteen vector stores, one API (2026-11-07)",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** A team builds retrieval for its support articles. It starts on pgvector because\nPostgreSQL is already there, a second team wants Qdrant, and a prototype runs on LanceDB in\nprocess. Every library has its own client, its own way to create a collection, write records and\nquery, and its own options.\n\n**In NestJS.** There is no official vector package. A team writes a custom provider around the\nlibrary, or uses LangChain.js, whose `VectorStore` classes cover more databases than Leyyo does\nand are the better choice when the whole pipeline lives in LangChain. LangChain leaves the\nlifecycle, the injection, the errors, filters (each store takes its own filter object) and the\nscore form (a similarity in one store, a distance in another) to each integration.\n\n**What Leyyo offers.** Thirteen drivers and a memory store behind one base: collections\n(`createCollection`, `hasCollection`, `dropCollection`), records (`upsert`, `get`, `delete`,\n`count`) and similarity queries with filters (`query`), with the same setup chain, opened at\nbootstrap and closed at shutdown, and injected by name:\n\n```ts\nimport { Injectable } from '@leyyo/core';\nimport { InjectVector, type VectorBase } from '@leyyo/vector';\nimport { VectorQdrant } from '@leyyo/vector-qdrant';\n\nVectorQdrant.create('docs').configure({ url, apiKey, timeoutMs: 5_000 }).attach();\n\n@Injectable()\nclass ArticleSearch {\n  @InjectVector('docs') accessor store!: VectorBase;\n\n  async setup(): Promise<void> {\n    await this.store.createCollection('articles', {\n      dimension: 1536,\n      metric: 'cosine',\n      fields: { lang: 'string', year: 'number' },\n    });\n  }\n\n  similar(vector: number[]) {\n    return this.store.query('articles', {\n      vector,\n      limit: 10,\n      filter: [{ name: 'lang', op: 'in', values: ['en', 'tr'] }],\n    }); // [{ id, distance, metadata }], the closest first\n  }\n}\n```\n\n**What it brings.**\n\n- Qdrant, Chroma, PostgreSQL (pgvector), Weaviate, Redis, Pinecone, MongoDB Atlas Vector Search,\n  Milvus, LanceDB, Faiss, SQLite (sqlite-vec), Couchbase 8 and Amazon S3 Vectors are swapped by\n  changing one setup line.\n- Names, ids and metadata are checked against the strictest store, so code written on one store\n  runs on the others (collection names fit Pinecone and Weaviate, ids that are not UUIDs are kept\n  for Qdrant and Weaviate).\n- Whatever the base does not cover (hybrid search, sparse vectors, index options) is still at\n  hand through `native`, the library's own client.\n\n**Why it is shaped this way.** A base of its own, not on `@leyyo/sql` or `@leyyo/document`:\ndimensions, metrics, similarity queries and distances differ from both (decision 2 of\n`design.md`). Embeddings stay out: the vectors come from the application, or from LangChain's\nembeddings through `@leyyo/vector-langchain`.",
+          "body": "**Situation.** A team builds retrieval for its support articles. It starts on pgvector because\nPostgreSQL is already there, a second team wants Qdrant, and a prototype runs on LanceDB in\nprocess. Every library has its own client, its own way to create a collection, write records and\nquery, and its own options.\n\n**In NestJS.** There is no official vector package. A team writes a custom provider around the\nlibrary, or uses LangChain.js, whose `VectorStore` classes cover more databases than Leyyo does\nand are the better choice when the whole pipeline lives in LangChain. LangChain leaves the\nlifecycle, the injection, the errors, filters (each store takes its own filter object) and the\nscore form (a similarity in one store, a distance in another) to each integration.\n\n**What Leyyo offers.** Thirteen drivers and a memory store behind one base: collections\n(`createCollection`, `hasCollection`, `dropCollection`), records (`upsert`, `get`, `delete`,\n`count`) and similarity queries with filters (`query`), with the same setup chain, opened on\ntheir first call (at bootstrap when eager) and closed at shutdown, and injected by name:\n\n```ts\nimport { Injectable } from '@leyyo/core';\nimport { InjectVector, type VectorBase } from '@leyyo/vector';\nimport { VectorQdrant } from '@leyyo/vector-qdrant';\n\nVectorQdrant.create('docs').configure({ url, apiKey, timeoutMs: 5_000 }).attach();\n\n@Injectable()\nclass ArticleSearch {\n  @InjectVector('docs') accessor store!: VectorBase;\n\n  async setup(): Promise<void> {\n    await this.store.createCollection('articles', {\n      dimension: 1536,\n      metric: 'cosine',\n      fields: { lang: 'string', year: 'number' },\n    });\n  }\n\n  similar(vector: number[]) {\n    return this.store.query('articles', {\n      vector,\n      limit: 10,\n      filter: [{ name: 'lang', op: 'in', values: ['en', 'tr'] }],\n    }); // [{ id, distance, metadata }], the closest first\n  }\n}\n```\n\n**What it brings.**\n\n- Qdrant, Chroma, PostgreSQL (pgvector), Weaviate, Redis, Pinecone, MongoDB Atlas Vector Search,\n  Milvus, LanceDB, Faiss, SQLite (sqlite-vec), Couchbase 8 and Amazon S3 Vectors are swapped by\n  changing one setup line.\n- Names, ids and metadata are checked against the strictest store, so code written on one store\n  runs on the others (collection names fit Pinecone and Weaviate, ids that are not UUIDs are kept\n  for Qdrant and Weaviate).\n- Whatever the base does not cover (hybrid search, sparse vectors, index options) is still at\n  hand through `native`, the library's own client.\n\n**Why it is shaped this way.** A base of its own, not on `@leyyo/sql` or `@leyyo/document`:\ndimensions, metrics, similarity queries and distances differ from both (decision 2 of\n`design.md`). Embeddings stay out: the vectors come from the application, or from LangChain's\nembeddings through `@leyyo/vector-langchain`.",
           "labels": [{ "id": "vector-u11", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -27387,7 +27940,7 @@
           "title": "One connection for the SQL, document or cache layer and the vectors (2026-11-07)",
           "isPlanned": true,
           "line": 138,
-          "body": "**Situation.** The application already talks to PostgreSQL through `@leyyo/sql-postgres`, to\nMongoDB, Redis or Couchbase through their Leyyo packages. Opening a second pool to the same server\njust for vectors doubles the connections and the config.\n\n**In NestJS.** The vector code usually opens its own client; sharing the TypeORM or Mongoose\nconnection means reaching into it by hand.\n\n**What Leyyo offers.** The drivers on those systems build on the Leyyo package of the system:\n`VectorPostgres` on `@leyyo/sql-postgres`, `VectorMongo` on `@leyyo/document-mongodb`,\n`VectorRedis` on `@leyyo/cache-redis`, `VectorCouchbase` on `@leyyo/document-couchbase`. At\nbootstrap a store shares an attached connection with the same parameters, or opens its own.\n\n**What it brings.**\n\n- One pool per server, whatever layer uses it.\n- The vector store's `opened` hook names the shared connection in `sharedWith`.",
+          "body": "**Situation.** The application already talks to PostgreSQL through `@leyyo/sql-postgres`, to\nMongoDB, Redis or Couchbase through their Leyyo packages. Opening a second pool to the same server\njust for vectors doubles the connections and the config.\n\n**In NestJS.** The vector code usually opens its own client; sharing the TypeORM or Mongoose\nconnection means reaching into it by hand.\n\n**What Leyyo offers.** The drivers on those systems build on the Leyyo package of the system:\n`VectorPostgres` on `@leyyo/sql-postgres`, `VectorMongo` on `@leyyo/document-mongodb`,\n`VectorRedis` on `@leyyo/cache-redis`, `VectorCouchbase` on `@leyyo/document-couchbase`. When it\nopens, a store shares an attached connection with the same parameters, or opens its own.\n\n**What it brings.**\n\n- One pool per server, whatever layer uses it.\n- The vector store's `opened` hook names the shared connection in `sharedWith`.",
           "labels": [{ "id": "vector-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -27414,24 +27967,77 @@
           "title": "Health checks, metrics and hooks per store (2026-11-07, 2026-11-16)",
           "isPlanned": true,
           "line": 223,
-          "body": "**Situation.** Operations want each vector store on the health page and its latency in Prometheus.\n\n**In NestJS.** A custom terminus indicator and counters per store.\n\n**What Leyyo offers.** A non-critical health check `vector-<name>` per store (running `ping()`),\n`vector_operations_total{connection, op, result}` and\n`vector_operation_duration_seconds{connection, op}` measured in the base around every operation,\nand `vectors.hook(...)` for `vector.opened` / `vector.closed`.\n\n**What it brings.**\n\n- Every driver is measured the same way with no code of its own.\n- The labels never hold a collection, an id, a vector or a filter.",
+          "body": "**Situation.** Operations want each vector store on the health page and its latency in Prometheus.\n\n**In NestJS.** A custom terminus indicator and counters per store.\n\n**What Leyyo offers.** A non-critical health check `vector-<name>` per store (running `ping()`\nonce the store is open, `UP` and idle before, so readiness never waits for a store not yet used),\n`vector_operations_total{connection, op, result}` and\n`vector_operation_duration_seconds{connection, op}` measured in the base around every operation,\nand `vectors.hook(...)` for `vector.opened` / `vector.closed`.\n\n**What it brings.**\n\n- Every driver is measured the same way with no code of its own.\n- The labels never hold a collection, an id, a vector or a filter.",
           "labels": [{ "id": "vector-u18", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
           "id": "vector-u19",
           "slug": "vector-u19",
           "title": "Migrations of a vector store, one pod at a time or one job (2026-11-20)",
-          "isPlanned": true,
-          "line": 241,
+          "isPlanned": false,
+          "line": 242,
           "body": "**Situation.** Velo moves its product search to a larger embedding model: a new collection of\nthe new dimension, every product text embedded again into it, the old one dropped later. Three\npods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for vector stores; teams run a re-embedding script by\nhand, with no record of which store has which collection.\n\n**What Leyyo offers.** `@leyyo/vector-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the store. Where the store can write conditionally\n(PostgreSQL, SQLite, MongoDB, Couchbase, Redis) a lease marker keeps the pods apart; where it\ncannot (Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB, S3 Vectors) the migrations run only as\na task of a deploy job.\n\n```ts\nvectorMigrations.define({ connection: 'main', version: 2, name: 'products-large-model', up });\n// leyyo migrate vector --qdrant   in the deploy job\n```\n\n**What it brings.**\n\n- A costly re-embedding runs once per deploy, not once per pod.\n- A store that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** As in the search area: a lease kept in another data source would\ntie the store to a connection the application may not have.",
-          "labels": [{ "id": "vector-u19", "kind": "use-case", "text": null, "tests": [] }]
+          "labels": [
+            {
+              "id": "vector-u19",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "vector-t217",
+                  "name": "VECTOR_MIGRATE_ON_START opens a store with migrations at start, also one left for its first call; a store without stays closed",
+                  "package": "@leyyo/vector-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 171
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vector-u219",
+          "slug": "vector-u219",
+          "title": "Vector stores that open on their first call (2026-11-27)",
+          "isPlanned": false,
+          "line": 272,
+          "body": "**Situation.** One image runs web pods and worker pods. Only the workers query Qdrant; the web pods\nimport the same modules but never touch the store. A store opened at start would make every web\npod load the Qdrant client and connect, and a wrong or rotated API key would stop pods that never\nneed it.\n\n**In NestJS.** There is no official vector module; a custom provider usually makes its client in\n`onModuleInit`, so every pod that imports the module loads the library and holds a client;\ndeferring it means a hand-written lazy getter with its own locking, and the library is loaded by\nthe import anyway.\n\n**What Leyyo offers.** A store opens on its first call: the driver loads its library with\n`await import(...)` then, and concurrent first calls share one open. The config is still read and\nchecked at start. `eager` (`.configure({ eager: true })`, `VECTOR_{DRIVER}_EAGER`) opens a store at\nbootstrap, and `VECTOR_EAGER` decides for every store of the process, either way:\n\n```ts\nimport { VECTOR_QDRANT_CONFIG, VectorQdrant } from '@leyyo/vector-qdrant'; // loads no library\nimport { qdrant } from '@leyyo/vector-qdrant/sdk'; // the client's library, only where needed\n\nVectorQdrant.create('docs').configure(VECTOR_QDRANT_CONFIG).attach(); // opens on its first query\n// VECTOR_EAGER=true   in a deployment that wants a wrong secret to stop the start\n```\n\n**What it brings.**\n\n- Pods that never use a store never load its SDK nor connect; their start is shorter.\n- Readiness does not wait for a store not yet used: its health check is `UP` and idle.\n- `VECTOR_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters\n  more than a fast start; `VECTOR_EAGER=false` leaves every store, the memory one too, for its\n  first call.\n- A wrong config is still a failed start, opened or not.",
+          "labels": [
+            {
+              "id": "vector-u219",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "vector-t215",
+                  "name": "a store stays closed at start, healthy and idle, and opens on its first call, once for concurrent ones; a failed first open is tried again",
+                  "package": "@leyyo/vector",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 63
+                },
+                {
+                  "id": "vector-t216",
+                  "name": "the config is still checked at start; eager opens at start, VECTOR_<DRIVER>_EAGER too, and VECTOR_EAGER wins either way; the memory store is eager unless eager: false",
+                  "package": "@leyyo/vector",
+                  "file": "workspaces/base/test/lazy.test.ts",
+                  "line": 131
+                },
+                {
+                  "id": "vector-t218",
+                  "name": "the main entry loads no library, the store loads it on its first call; VECTOR_QDRANT_EAGER opens it at start; the library comes from /sdk",
+                  "package": "@leyyo/vector-qdrant",
+                  "file": "workspaces/qdrant/test/lazy.test.ts",
+                  "line": 45
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "vector-u20",
           "slug": "vector-u20",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 271,
+          "line": 308,
           "body": "- **The library's own client.** `native` gives the library's client, as a hand-written provider\n  would.\n- **Several named stores.** Done in Nest with one injection token each; here by\n  `create(name)` and `@InjectVector(name)`.",
           "labels": [{ "id": "vector-u20", "kind": "use-case", "text": null, "tests": [] }]
         }

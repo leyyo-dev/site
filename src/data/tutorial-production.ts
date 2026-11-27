@@ -22,6 +22,7 @@ import {
   kafka,
   QUEUE_PASSWORD,
   SERVERS_UP,
+  START_FAILED_PRINTER,
   startDevWith,
 } from './tutorial-servers.ts';
 
@@ -120,11 +121,13 @@ for (const text of require('node:fs').readFileSync(file, 'utf8').split('\\n')) {
   if (line.fields?.durationMs !== undefined) line.fields.durationMs = '…';
   if (line.error !== undefined) delete line.error.stack;
   const attributes = line.attributes ?? {};
-  // The group of a broadcast consumer ends with the host's name; the offset counts every run.
+  // The group of a broadcast consumer ends with the host's name; the offset counts every run;
+  // a message without a key goes to any partition.
   if (attributes['messaging.consumer.group.name'] !== undefined) {
     attributes['messaging.consumer.group.name'] = attributes['messaging.consumer.group.name'].replace(/\\.[^.]+$/, '.<host>');
   }
   if (attributes['messaging.kafka.offset'] !== undefined) attributes['messaging.kafka.offset'] = '…';
+  if (attributes['messaging.destination.partition.id'] !== undefined) attributes['messaging.destination.partition.id'] = '…';
   console.log(JSON.stringify(line));
 }
 `;
@@ -389,8 +392,8 @@ const RENTALS_CONTROLLER_SETTINGS = swap('src/rentals.controller.ts', [
 const CONFIG_REPORT_TASK = `import { config, tasks } from '@leyyo/core';
 
 /**
- * Prints where each key of the config came from, never a value: \`LEYYO_TASK=ops.config-report
- * npm start\`. Keys that kept their default or that nobody set are left out.
+ * Prints where each key of the config came from, never a value: \`leyyo run ops.config-report\`.
+ * Keys that kept their default or that nobody set are left out.
  */
 tasks.define({
   name: 'ops.config-report',
@@ -442,13 +445,13 @@ const SEND_LEVELS = `echo '${LEVELS_CHANGE}' | docker exec -i my-kafka /opt/kafk
  */
 const SEND_LEVELS_RUN = `for i in $(seq 1 30); do ${SEND_LEVELS}; for j in $(seq 1 8); do grep -q "log levels changed" prod.log && break 2; sleep 0.25; done; done`;
 
-/** A start with two wrong values, as a typo in a deployment would give: the lines of the error. */
+/** A start with two wrong values, as a typo in a deployment would give: the log line of the failed start. */
 const WRONG_START: Call = {
   shown: `${PRODUCTION} RENTALS_HOURLY_EUR=twelve INFRA_DRAIN_DELAY_MS=5s node --env-file=.env dist/main.js`,
-  run: `${WITH_PASSWORD}; env ${PRODUCTION} RENTALS_HOURLY_EUR=twelve INFRA_DRAIN_DELAY_MS=5s node --env-file=.env dist/main.js 2>&1 | grep -E "^ConfigLoadError|^    Suppressed|^    count|^    hint"`,
+  run: `${WITH_PASSWORD}; env ${PRODUCTION} RENTALS_HOURLY_EUR=twelve INFRA_DRAIN_DELAY_MS=5s node --env-file=.env dist/main.js 2>&1 | node .start-failed.cjs`,
 };
 
-/** Runs a task of the application, without the lines of the build. */
+/** The lines of a task run the page shows: without npm's script lines and what changes on every run. */
 const TASK_LINES = `grep -v -E '^(> |$)|manifest written|leyyo\\.cli\\.Cli  written' | sed -E -e 's/  app#[0-9]+·[0-9a-f]+$//' -e 's/durationMs=[0-9]+/durationMs=…/'`;
 
 // ---------------------------------------------------------------------------------------------
@@ -565,14 +568,16 @@ const STEPS: readonly Step[] = [
         write('src/config-report.task.ts', CONFIG_REPORT_TASK),
         write('src/main.ts', main('config')),
         'npm run build > /dev/null 2>&1',
+        START_FAILED_PRINTER,
       ],
       files: ['src/config-report.task.ts'],
+      cleanup: ['rm -f .start-failed.cjs'],
     },
     calls: [
       WRONG_START,
       {
-        shown: 'LEYYO_TASK=ops.config-report npm start',
-        run: `set -o pipefail; ${WITH_PASSWORD}; LEYYO_TASK=ops.config-report npm start 2>&1 | ${TASK_LINES}`,
+        shown: 'leyyo run ops.config-report',
+        run: `set -o pipefail; ${WITH_PASSWORD}; leyyo run ops.config-report 2>&1 | ${TASK_LINES}`,
       },
     ],
   },

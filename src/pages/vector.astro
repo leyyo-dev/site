@@ -90,7 +90,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/vector/testing',
-    what: '`VectorMemory`, a store in memory for tests; loads without Vitest',
+    what: '`VectorMemory`, a store in memory for tests; opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/vector/testing/suite',
@@ -172,7 +172,11 @@ const MORE = [
       A store named other than <code>main</code> reads the same keys with its name after the prefix
       (<code>VECTOR_QDRANT_DOCS_URL</code>). The drivers on a database fall back to that database’s
       keys, secrets excepted (<code>VECTOR_SQLITE_FILE</code>, else <code>SQL_SQLITE_FILE</code>);
-      every driver has <code>TIMEOUT_MS</code>, 5 minutes by default.
+      every driver has <code>TIMEOUT_MS</code>, 5 minutes by default. <code>EAGER</code> opens a
+      store at the start instead of on its first call, and <code>VECTOR_EAGER</code> of{' '}
+      <code>VectorConfig</code> sets it for every store and wins; the memory store is eager by
+      default. Each driver’s client is at its <code>/sdk</code> entry,{' '}
+      <code>@leyyo/vector-qdrant/sdk</code> and the like.
     </p>
 
     <h3 id="the-types">Metrics, field types and operators</h3>

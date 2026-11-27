@@ -26,7 +26,7 @@ export const VECTOR_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A store, a collection and the closest records',
     summary:
-      'A vector store keeps records of an id, a vector (an embedding a model made of a text, an image, a product) and metadata, and finds the records closest to a vector: the articles nearest a question, the products like the one on the screen. It is set up once in `main.ts` with its driver, `VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()`; `VectorHost` opens it at the start and closes it at the end. A collection has a `dimension` (that of the model), a `metric` and the metadata `fields` it filters on. `upsert` writes records, `query` answers the `limit` closest ones with their distance, closest first, `get` (a record with its vector and metadata), `delete` and `count` do what they say. Why a base of its own and not a feature of the document store or of SQL: collections with a dimension and a metric, similarity queries and distances differ from both (vector-mono’s design, decision 2), and full-text search stays in the search area, since “which words match” and “what is close in meaning” are different questions. The vectors themselves come from the application or a model; the store never makes them.',
+      "A vector store keeps records of an id, a vector (an embedding a model made of a text, an image, a product) and metadata, and finds the records closest to a vector: the articles nearest a question, the products like the one on the screen. It is set up once in `main.ts` with its driver, `VectorQdrant.configure(VECTOR_QDRANT_CONFIG).attach()`; `VectorHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `VECTOR_QDRANT_EAGER`, `VECTOR_EAGER`, which wins; the memory store opens at the start unless `eager: false`) and closes it at the end. Until then no library is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong secret or a store that is down shows on that first call; `.native` before it throws `leyyo.vector.not-open`. The client itself is at the driver’s `/sdk` entry (`import { qdrant } from '@leyyo/vector-qdrant/sdk'`), no longer at its main entry. A collection has a `dimension` (that of the model), a `metric` and the metadata `fields` it filters on. `upsert` writes records, `query` answers the `limit` closest ones with their distance, closest first, `get` (a record with its vector and metadata), `delete` and `count` do what they say. Why a base of its own and not a feature of the document store or of SQL: collections with a dimension and a metric, similarity queries and distances differ from both (vector-mono’s design, decision 2), and full-text search stays in the search area, since “which words match” and “what is close in meaning” are different questions. The vectors themselves come from the application or a model; the store never makes them.",
     examples: [
       {
         id: 'vector-connect',
@@ -229,7 +229,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'A store in a service, with the model that embeds',
     summary:
-      '`@InjectVector(name)` gives a service the store of a name; `@InjectVector(VectorQdrant, name)` typed by its class, so `native` is the library’s client. The store keeps vectors; making them is the work of a model (an embeddings API of `@leyyo/llm`, or one in the process), called by the service when a record is written and when a question comes. The service below stands in a word-count model for a real one, so the example runs without a key; what it shows is where each call goes.',
+      '`@InjectVector(name)` gives a service the store of a name; `@InjectVector(VectorQdrant, name)` typed by its class, so `native` is the library’s client once the store is open. The store keeps vectors; making them is the work of a model (an embeddings API of `@leyyo/llm`, or one in the process), called by the service when a record is written and when a question comes. The service below stands in a word-count model for a real one, so the example runs without a key; what it shows is where each call goes.',
     examples: [
       {
         id: 'vector-inject',
@@ -373,7 +373,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a store, and a store it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: a store that cannot be reached is `VectorUnavailableError` (503) and marks the connection down; a call that ran out of its time `VectorTimeoutError` (504, `timeoutMs`, 5 minutes by default, its request aborted too); a rate limit `VectorQuotaError` (429), common on the cloud stores; refused credentials `VectorAuthenticationError`; a call the store could not run `VectorQueryError`; anything else `VectorDatabaseError`. `.optional()` lets the service start without the store: the features that need it answer 503 while the rest works. `VectorQdrant.named('docs').configure(VECTOR_QDRANT_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its calls fail at once with `VectorUnavailableError` until it is back, and its health check says `required: false`.",
+      "Every driver maps its library’s errors to the same classes: a store that cannot be reached is `VectorUnavailableError` (503) and marks the connection down; a call that ran out of its time `VectorTimeoutError` (504, `timeoutMs`, 5 minutes by default, its request aborted too); a rate limit `VectorQuotaError` (429), common on the cloud stores; refused credentials `VectorAuthenticationError`; a call the store could not run `VectorQueryError`; anything else `VectorDatabaseError`. `.optional()` lets the service start without the store: the features that need it answer 503 while the rest works. `VectorQdrant.named('docs').configure(VECTOR_QDRANT_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its calls fail at once with `VectorUnavailableError` until it is back, and its health check says `required: false`.",
     examples: [
       {
         id: 'vector-errors',
@@ -445,13 +445,13 @@ vectorMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`VectorHost` gives every store a non-critical health check, `vector-<name>`, and `vectorMetrics` counts its operations: `vector_operations_total` (`connection`, `op`, `result`: `ok`, `not-found`, `error`) and `vector_operation_duration_seconds`. A collection, an id, a vector or a filter is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`vectors.hook(...)`) is told when a store opens and closes, with how it was configured; a secret field (an API key) goes out as an HMAC digest.',
+      "`VectorHost` gives every store a non-critical health check, `vector-<name>` (`UP` with `connection: 'idle'` before it opens, without opening it), and `vectorMetrics` counts its operations: `vector_operations_total` (`connection`, `op`, `result`: `ok`, `not-found`, `error`) and `vector_operation_duration_seconds`. A collection, an id, a vector or a filter is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`vectors.hook(...)`) is told when a store opens and closes, with how it was configured; a secret field (an API key) goes out as an HMAC digest.",
     examples: [
       {
         id: 'vector-operations',
         title: 'Who connects to the help store, and how',
         intro:
-          'Security asked which services hold a key to the vector stores. A hook in `main.ts` hears each store open at the start and close at the end, with its API key as a digest; here it prints what it hears. The memory store stands for the real one.',
+          'Security asked which services hold a key to the vector stores. A hook in `main.ts` hears each store open (at the start when eager, else at its first call) and close at the end, with its API key as a digest; here it prints what it hears. The memory store stands for the real one and opens at the start by default.',
         kind: 'run',
         logs: false,
         code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
@@ -483,7 +483,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A store the platform has no driver for gets one by extending `VectorBase`, with a setup of `VectorSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes collections from their shape, writes, reads, deletes and counts records, searches (`searchRecords`) and maps its library’s errors (`errorClassOf`). It turns its store’s score into the distance of the base, lower is closer, and says what it has (`metrics`, `hasFilter`, `hasMarkers`). `vectorDriverTool` gives the field and SQL names the drivers share, and `callSignal` the abort signal of each call, to hand to the library so a request that ran out of time ends too. The base gives it the checks of every call, the time limits, metrics, health and hooks. `vectorSuite` of `@leyyo/vector/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new store answers distances, filters and missing ids like the others, and a service that changes stores keeps its thresholds.',
+      'A store the platform has no driver for gets one by extending `VectorBase`, with a setup of `VectorSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes collections from their shape, writes, reads, deletes and counts records, searches (`searchRecords`) and maps its library’s errors (`errorClassOf`). It turns its store’s score into the distance of the base, lower is closer, and says what it has (`metrics`, `hasFilter`, `hasMarkers`). `vectorDriverTool` gives the field and SQL names the drivers share, and `callSignal` the abort signal of each call, to hand to the library so a request that ran out of time ends too. The base gives it the checks of every call, the time limits, metrics, health and hooks. `vectorSuite` of `@leyyo/vector/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new store answers distances, filters and missing ids like the others, and a service that changes stores keeps its thresholds. A driver says in `static defaultEager` whether its stores open at the start when neither their `eager` nor the area’s key decides: `false` on `VectorBase`, `true` on `VectorMemory`, which opens nothing real.',
     examples: [
       {
         id: 'vector-own-driver',
@@ -546,7 +546,11 @@ export const VECTOR_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (the memory store by default), else on its first call',
+  },
 ];
 
 /** What a store does. */
@@ -579,6 +583,6 @@ export const VECTOR_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'answers when the store does; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.vector.not-open`); its errors as the classes of the area',
   },
 ];

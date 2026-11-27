@@ -354,7 +354,7 @@ const log = logger.named('velo.rentals.ImportBikes');
 
 /**
  * Copies the bikes of the SQLite table \`bikes\` into the entity, with their ids, so the rentals
- * keep pointing at them. Run once: \`LEYYO_TASK=fleet.import-bikes npm start\`; a bike that is there
+ * keep pointing at them. Run once: \`leyyo run fleet.import-bikes --build\`; a bike that is there
  * already is left as it is, so a second run copies nothing.
  */
 tasks.define({
@@ -846,8 +846,8 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       plain(psql('CREATE SCHEMA velo_fleet')),
-      withPassword(`LEYYO_TASK=entity.schema LEYYO_TASK_ARGS='["--dry-run"]' npm start`),
-      withPassword('LEYYO_TASK=entity.schema npm start'),
+      withPassword('leyyo run entity.schema --dry-run --build'),
+      withPassword('leyyo run entity.schema'),
       plain(psql('\\\\dt velo_fleet.*')),
     ],
   },
@@ -865,8 +865,8 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       plain('sqlite3 rentals.db "SELECT id, model, kind FROM bikes ORDER BY id"'),
-      withPassword('LEYYO_TASK=fleet.import-bikes npm start'),
-      withPassword('LEYYO_TASK=fleet.import-bikes npm start'),
+      withPassword('leyyo run fleet.import-bikes --build'),
+      withPassword('leyyo run fleet.import-bikes'),
       plain(
         psql(
           "SELECT key, value->>'model' AS model, value->>'_revision' AS revision FROM velo_fleet.bikes ORDER BY key",

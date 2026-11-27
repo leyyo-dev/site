@@ -25,7 +25,7 @@ export const BUCKET_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A bucket and its objects',
     summary:
-      'A bucket is set up once in `main.ts` with its driver: `BucketAws.configure(BUCKET_AWS_CONFIG).attach()` reads `BUCKET_AWS_*` at the start; `BucketHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `buckets.get()` (`main`) or `buckets.get(name)`, or injects it. An object is a key, a body (text, bytes or a stream), a media type and metadata: `put` writes it, `read` gives the whole body (64 MiB at most by default), `get` a stream, `stat` what the storage knows of it, `exists`, `copy`, `delete` and `deleteMany`; deleting a missing object is no error. Keys are paths (`tenants/velo/a.txt`), never with `..` or a leading `/`.',
+      "A bucket is set up once in `main.ts` with its driver: `BucketAws.configure(BUCKET_AWS_CONFIG).attach()` reads `BUCKET_AWS_*` at the start; `BucketHost` checks its config and options at the start, opens it on its first call (or at the start with `shouldCreate`, or `eager: true`, `BUCKET_AWS_EAGER`, `BUCKET_EAGER`, which wins; the memory bucket opens at the start unless `eager: false`) and closes it when it stops. Until then no SDK is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong secret, a missing bucket or a storage that is down shows on that first call; `.native` before it throws `leyyo.bucket.not-open`. The SDK itself is at the driver’s `/sdk` entry (`import { s3 } from '@leyyo/bucket-s3/sdk'`, `@leyyo/bucket-gcs/sdk`, `@leyyo/bucket-azure/sdk`), no longer at its main entry. Code takes it from the pool, `buckets.get()` (`main`) or `buckets.get(name)`, or injects it. An object is a key, a body (text, bytes or a stream), a media type and metadata: `put` writes it, `read` gives the whole body (64 MiB at most by default), `get` a stream, `stat` what the storage knows of it, `exists`, `copy`, `delete` and `deleteMany`; deleting a missing object is no error. Keys are paths (`tenants/velo/a.txt`), never with `..` or a leading `/`.",
     examples: [
       {
         id: 'bucket-connect',
@@ -218,7 +218,7 @@ Date.now = realNow; // hide`,
     level: 'scale',
     label: 'A bucket injected into a service',
     summary:
-      '`@InjectBucket(name)` gives a service the connection of a name, as `BucketBase`; `@InjectBucket(BucketAws, name)` gives it typed by its class, so `native` is the library’s client for what only that storage has. The health check of the connection lists the classes that inject it (`usedBy`), so an operator sees who is hit when it is down. A test replaces the driver by `BucketMemory` in its setup and the service does not change.',
+      '`@InjectBucket(name)` gives a service the connection of a name, as `BucketBase`; `@InjectBucket(BucketAws, name)` gives it typed by its class, so `native` is the library’s client for what only that storage has, once the connection is open (await `bucket.connect()` first, or read it after a call). The health check of the connection lists the classes that inject it (`usedBy`), so an operator sees who is hit when it is down. A test replaces the driver by `BucketMemory` in its setup and the service does not change.',
     examples: [
       {
         id: 'bucket-inject',
@@ -476,8 +476,9 @@ await app.stop(); // hide`,
 import { BUCKET_S3_CONFIG, BucketS3 } from '@leyyo/bucket-s3';
 
 BucketS3.named('thumbnails').configure(BUCKET_S3_CONFIG).optional().attach();
-// down at the start: logged once, probed in the background; its calls fail at once with
-// BucketUnavailableError until it is back; its health check says required: false`,
+// down when it opens (at the start when eager or with shouldCreate, else on its first call):
+// logged once, probed in the background; its calls fail at once with BucketUnavailableError
+// until it is back; its health check says required: false`,
       },
     ],
     nest: 'Each SDK throws its own errors (`NoSuchKey`, `ApiError` with a code, `RestError` with a status), mapped by hand in each service.',
@@ -563,13 +564,13 @@ BucketFs.named('uploads').configure(BUCKET_FS_CONFIG).attach(); // BUCKET_FS_UPL
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`BucketHost` gives every connection a non-critical health check, `bucket-<name>` (the bucket exists), and `bucketMetrics` counts its operations: `bucket_operations_total` (`connection`, `op`, `result`: `ok`, `not-found`, `conflict`, `error`) and `bucket_operation_duration_seconds`. A `get` is measured when its body ends, so a download that breaks halfway counts as an error. The labels never hold a key. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`buckets.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest.',
+      "`BucketHost` gives every connection a non-critical health check, `bucket-<name>` (the bucket exists; `UP` with `connection: 'idle'` and no call before it opens), and `bucketMetrics` counts its operations: `bucket_operations_total` (`connection`, `op`, `result`: `ok`, `not-found`, `conflict`, `error`) and `bucket_operation_duration_seconds`. A `get` is measured when its body ends, so a download that breaks halfway counts as an error. The labels never hold a key. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`buckets.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest.",
     examples: [
       {
         id: 'bucket-operations',
         title: 'What a hook hears',
         intro:
-          'Ops wanted to see, per pod, which bucket it opened and with which settings, without a secret ever reaching the log. A hook on the area, added in `main.ts` before the start, hears the connection open at the start and close at the end. The memory bucket stands in for the storage.',
+          'Ops wanted to see, per pod, which bucket it opened and with which settings, without a secret ever reaching the log. A hook on the area, added in `main.ts` before the start, hears the connection open, and close at the end. The memory bucket stands in for the storage and opens at the start by default; a bucket of a storage is heard at its first call, or at the start when eager.',
         kind: 'run',
         logs: false,
         code: `import { buckets } from '@leyyo/bucket';
@@ -607,7 +608,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A storage the platform has no driver for gets one by extending `BucketBase`, with a setup of `BucketSetup`; an S3-compatible one extends `BucketS3` and sets only its defaults and keys, as the vendor packages do; a file system other than the local one extends `BucketFs` and gives its file operations from `openFiles()` (`BucketFsFiles`), as SFTP does. The driver opens and closes its client (`open`, `shut`), checks and creates its bucket, writes, reads, states, lists, copies and deletes objects (`writeObject`, `readObject`, ...), signs links when it can (`hasLinks`, `signLink`) and maps its library’s errors to the classes of the area. The base gives it the rest: the pool, injection, the checks of keys and metadata, time limits, the size limit of `read`, metrics, health and hooks; `bucketPager` pages for a driver that holds every key itself. `bucketSuite` of `@leyyo/bucket/testing/suite` is the shared suite every driver passes.',
+      'A storage the platform has no driver for gets one by extending `BucketBase`, with a setup of `BucketSetup`; an S3-compatible one extends `BucketS3` and sets only its defaults and keys, as the vendor packages do; a file system other than the local one extends `BucketFs` and gives its file operations from `openFiles()` (`BucketFsFiles`), as SFTP does. The driver opens and closes its client (`open`, `shut`), checks and creates its bucket, writes, reads, states, lists, copies and deletes objects (`writeObject`, `readObject`, ...), signs links when it can (`hasLinks`, `signLink`) and maps its library’s errors to the classes of the area. The base gives it the rest: the pool, injection, the checks of keys and metadata, time limits, the size limit of `read`, metrics, health and hooks; `bucketPager` pages for a driver that holds every key itself. `bucketSuite` of `@leyyo/bucket/testing/suite` is the shared suite every driver passes. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `BucketBase`, `true` on `BucketMemory`, which opens nothing real.',
     examples: [
       {
         id: 'bucket-own-driver',
@@ -665,7 +666,11 @@ export const BUCKET_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap with `shouldCreate` or `eager` (the memory bucket by default), else on its first call',
+  },
 ];
 
 /** The options every driver has. */
@@ -675,7 +680,14 @@ export const BUCKET_OPTIONS: readonly { option: string; does: string }[] = [
     does: 'the bucket in the storage: an S3 bucket, an Azure container, a folder of the file system',
   },
   { option: 'prefix', does: 'the part the connection works under; keys come back without it' },
-  { option: 'shouldCreate', does: 'creates the bucket at the start when it is missing' },
+  {
+    option: 'shouldCreate',
+    does: 'opens the connection at the start and creates the bucket when it is missing',
+  },
+  {
+    option: 'eager',
+    does: 'opens the connection at the start instead of on its first call; off (on for the memory bucket), `BUCKET_EAGER` wins',
+  },
   { option: 'linkTtlSeconds', does: 'how long a link lives by default; 3600' },
   {
     option: 'requestTimeoutMs',
@@ -719,6 +731,6 @@ export const BUCKET_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'the bucket exists; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.bucket.not-open`); its errors as the classes of the area',
   },
 ];

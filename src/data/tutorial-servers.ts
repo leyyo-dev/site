@@ -81,3 +81,26 @@ export const KAFKA_COMMITTED = `for i in $(seq 1 60); do ${kafka('kafka-consumer
  */
 export const RESET_QUEUE =
   'docker exec my-postgres psql -q -U yelmer -d leyyo_test -c "DROP SCHEMA IF EXISTS velo_jobs CASCADE" 2>&1 | grep -v NOTICE || true';
+
+/**
+ * Writes `.start-failed.cjs`, which prints the log line of a failed start (`application start
+ * failed`, one JSON line) from its input with a field per line, without what changes on every
+ * run or machine: the time, the duration, the correlation id and the stacks (absolute paths).
+ */
+export const START_FAILED_PRINTER = `cat > .start-failed.cjs <<'EOF'
+const input = require('node:fs').readFileSync(0, 'utf8');
+const strip = (value) => {
+  if (value !== null && typeof value === 'object') {
+    delete value.stack;
+    Object.values(value).forEach(strip);
+  }
+};
+for (const line of input.split('\\n').filter((l) => l.includes('"application start failed"'))) {
+  const entry = JSON.parse(line);
+  delete entry.time;
+  if (entry.fields !== undefined && 'durationMs' in entry.fields) entry.fields.durationMs = '…';
+  if (entry.context !== undefined && 'correlationId' in entry.context) entry.context.correlationId = '…';
+  strip(entry.error);
+  console.log(JSON.stringify(entry, null, 2));
+}
+EOF`;

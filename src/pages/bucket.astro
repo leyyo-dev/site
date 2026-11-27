@@ -150,6 +150,7 @@ const COMMON_KEYS = new Set([
   'NAME',
   'PREFIX',
   'SHOULD_CREATE',
+  'EAGER',
   'LINK_TTL_SECONDS',
   'REQUEST_TIMEOUT_MS',
   'DOWNLOAD_IDLE_TIMEOUT_MS',
@@ -174,6 +175,7 @@ const KEYS_OF_OPTIONS: Readonly<Record<string, string>> = {
   name: 'NAME',
   prefix: 'PREFIX',
   shouldCreate: 'SHOULD_CREATE',
+  eager: 'EAGER',
   linkTtlSeconds: 'LINK_TTL_SECONDS',
   requestTimeoutMs: 'REQUEST_TIMEOUT_MS',
   downloadIdleTimeoutMs: 'DOWNLOAD_IDLE_TIMEOUT_MS',
@@ -188,7 +190,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/bucket/testing',
-    what: '`BucketMemory`, a bucket in memory for tests; loads without Vitest',
+    what: '`BucketMemory`, a bucket in memory for tests; opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/bucket/testing/suite',
@@ -216,11 +218,11 @@ const MORE = [
   <PartedSections sections={BUCKET_SECTIONS} outputs={outputs} page="bucket" natural>
     <p>
       <code>@leyyo/bucket</code> gives every object storage one shape: a connection set up the same
-      way, opened at the start and closed at the end, injected into services; objects written, read,
-      listed, copied and deleted through one API; signed links that let a browser read or upload an
-      object without passing through the service; the same errors by class, a health check, metrics
-      and hooks. So a service moves from the memory bucket of its tests to S3, or from a folder on
-      NFS to Azure, by changing its setup line.
+      way, opened on its first call (or at the start when eager) and closed at the end, injected
+      into services; objects written, read, listed, copied and deleted through one API; signed links
+      that let a browser read or upload an object without passing through the service; the same
+      errors by class, a health check, metrics and hooks. So a service moves from the memory bucket
+      of its tests to S3, or from a folder on NFS to Azure, by changing its setup line.
     </p>
 
     <h3 id="the-drivers">The drivers</h3>
@@ -293,7 +295,10 @@ const MORE = [
     <p class="ly-small">
       Read only when a connection is configured with the driver’s config; a connection named other
       than <code>main</code> reads the same keys with its name after the prefix (
-      <code>BUCKET_S3_AVATARS_NAME</code>). Keys are paths without a leading or trailing
+      <code>BUCKET_S3_AVATARS_NAME</code>). <code>BUCKET_EAGER</code> (<code>BucketConfig</code>)
+      opens every bucket at the start, or with <code>false</code> leaves every one but those with
+      <code>SHOULD_CREATE</code> for its first call, over each driver’s <code>EAGER</code>. Keys are
+      paths without a leading or trailing
       <code>/</code>, <code>.</code> or <code>..</code>; metadata names are lowercase letters,
       digits and <code>_</code>.
     </p>

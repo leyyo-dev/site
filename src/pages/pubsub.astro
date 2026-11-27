@@ -69,7 +69,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/pubsub/testing',
-    what: '`PubsubMemory`, pub/sub in memory for tests; loads without Vitest',
+    what: '`PubsubMemory`, pub/sub in memory for tests; opens at the start unless `eager: false` (it loads nothing, so a test finds it open right after the start); loads without Vitest',
   },
   {
     pkg: '@leyyo/pubsub/testing/suite',
@@ -240,6 +240,12 @@ const MORE = [
     </div>
   </PartedSections>
 
+  <p class="ly-small">
+    <a href="https://github.com/leyyo-dev/pubsub-mono/blob/main/docs/design.md#10-decisions">
+      The design of pubsub-mono
+    </a>{' '}
+    lists every decision of pub/sub, each with its reason.
+  </p>
   <p class="ly-note">
     NestJS, Redis, NATS and PostgreSQL are projects of their own authors; leyyo is not affiliated
     with them.

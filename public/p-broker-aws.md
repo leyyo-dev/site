@@ -238,5 +238,8 @@ await brokers.get('main').publish('orders.order-created', { key: order.id, data:
   back without a code change.
 - A listener on a driver that only publishes is a developer error at start, not a silent consumer
   that never runs.
+- The memory broker of the tests (`BrokerMemory`) opens at bootstrap, as it loads nothing: a test
+  finds it open right after the start. `eager: false` or `BROKER_EAGER=false` leaves it for
+  its first use, to test the lazy path.
 
-**broker-u327** broker-t319, broker-t320, broker-t321, broker-t322, broker-t324, broker-t325, broker-t330, broker-t331, broker-t332
+**broker-u327** broker-t319, broker-t320, broker-t321, broker-t322, broker-t324, broker-t325, broker-t330, broker-t331, broker-t332, broker-t333

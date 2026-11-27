@@ -24,7 +24,7 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, channels and patterns',
     summary:
-      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` checks its config at the start and closes it at the end; it opens at the start when a pull-mode subscriber uses it (or `eager: true`), else on its first publish, subscribe or iterate. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
+      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` checks its config at the start and closes it at the end; it opens at the start when a pull-mode subscriber uses it (or `eager: true`), else on its first publish, subscribe or iterate, and NATS loads its library only then, so a pod that never uses the connection never opens it; its config is still checked at the start. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
     examples: [
       {
         id: 'pubsub-connect',
@@ -444,7 +444,7 @@ pubsubs.hook({
   closed: (e) => log.info('pub/sub closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 500 }).attach(); } }); // hide
-// a connection with no subscribers opens on its first publish, so the line comes with it
+// the memory driver opens at the start; one of a server with no subscribers would open here, at its first publish
 await pubsubs.get().publish('ops.app-started', { data: {} });
 await app.stop(); // hide
 for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
@@ -458,7 +458,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A server the platform has no driver for gets one by extending `PubsubBase`, with a setup of `PubsubSetup`: the driver opens and closes its client, sends a message on the wire (`WireMessage`: channel, payload, headers; `pubsubEnvelope.pack` when the server has no headers), starts a listener (`WireListener`) for channels and patterns, asks the server for an answer (`ping`) and maps its library’s errors (`errorClassOf`). The base gives it the rest: the channel and header checks, the correlation id, data versions and baggage, `maxPending`, handler timeouts and their grace, `callTimeoutMs`, subscribers and publishers, metrics, health, hooks and endpoints. So a new driver is a few hundred lines that know one library, and every rule on this page holds for it the day it ships. `pubsubSuite` of `@leyyo/pubsub/testing/suite` is the shared suite every driver passes.',
+      'A server the platform has no driver for gets one by extending `PubsubBase`, with a setup of `PubsubSetup`: the driver opens and closes its client, sends a message on the wire (`WireMessage`: channel, payload, headers; `pubsubEnvelope.pack` when the server has no headers), starts a listener (`WireListener`) for channels and patterns, asks the server for an answer (`ping`) and maps its library’s errors (`errorClassOf`). The base gives it the rest: the channel and header checks, the correlation id, data versions and baggage, `maxPending`, handler timeouts and their grace, `callTimeoutMs`, subscribers and publishers, metrics, health, hooks and endpoints. So a new driver is a few hundred lines that know one library, and every rule on this page holds for it the day it ships. `pubsubSuite` of `@leyyo/pubsub/testing/suite` is the shared suite every driver passes. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `PubsubBase`, `true` on `PubsubMemory`, which opens nothing real.',
     examples: [
       {
         id: 'pubsub-own-driver',
@@ -510,7 +510,7 @@ export const PUBSUB_SETUP: readonly { method: string; takes: string }[] = [
   {
     method: '.attach()',
     takes:
-      'adds the connection to the pool; it opens at bootstrap with a pull subscriber or `eager`, else on its first use',
+      'adds the connection to the pool; it opens at bootstrap with a pull subscriber or `eager` (the memory driver by default), else on its first use',
   },
 ];
 
